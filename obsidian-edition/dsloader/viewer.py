@@ -83,6 +83,12 @@ HEX_PREFIX = 17  # width of "+0040  0012a3f0  "
 MAX_HITS = 500
 # what Help opens: the manual's start page, manual/index.html beside the Loader (dsloader.manual)
 HELP_PAGE = manual.START
+# when an option counts, before its text on the Options tab (LOADER.md's "Takes effect")
+NOW, NEXT_START = "Now", "Next start"
+
+
+def marked(when: str, text: str) -> str:
+    return f"[{when}] {text}"
 # Dark Sun Recompiled's section of the Options tab: the lists' lines and the settings' values
 # (launch.ZOOM_SETTING, launch.RIM_SETTING; "": nothing passed, the program's own choice)
 ZOOM_CHOICES = {"The last one used (the default)": "", "2x": "2", "3x": "3", "4x": "4", "5x": "5"}
@@ -464,6 +470,7 @@ class Viewer:
         except launch.SettingsUnreadable as e:
             settings, self._options_unread = {}, e.strerror
         self.sections: Dict[str, theme.Section] = {}
+        self.options_area, self._last_section = area, ""  # (_where: the section opened last)
         opened = settings.get("options_open", [])
         opened = opened if isinstance(opened, list) else []
         # (sections merged 2026-12-19: one remembered open opens the one it went into)
@@ -472,28 +479,30 @@ class Viewer:
         def section(key: str, title: str) -> ttk.Frame:
             """A section that opens and closes (closed until opened; remembered)."""
             part = theme.Section(options, title, open_=key in opened,
-                                 on_toggle=lambda _open: self._sections_changed())
+                                 on_toggle=lambda is_open: self._section_toggled(key, is_open))
             part.pack(fill="x", pady=(8 if self.sections else 0, 0))
             self.sections[key] = part
             return part.body
 
-        note = ttk.Label(options, text="Everything here applies in games started from the Loader or its .bat files. A switch that "
-                         "says \"from the next start\" waits until the game is started again.", wraplength=460)
+        note = ttk.Label(options, text="Everything here applies in games started from the Loader or its .bat files. An option marked "
+                         "[Now] changes the game you are playing. One marked [Next start] waits until you start the "
+                         "game again.", wraplength=460)
         note.pack(anchor="w", pady=(0, 8))
         options.bind("<Configure>", lambda e: note.configure(wraplength=max(200, e.width - 60)), add="+")
         # what the next start runs on, first: the one choice here that everything else waits for (its
         # place under DOSBox hid it from a player of Dark Sun Recompiled)
-        motor = section("runs", "What runs the game (from the next start)")
+        motor = section("runs", "What runs the game")
         in_game = section("in_game", "In fights")
         # long lines wrap to the window (as with larger text) instead of running out of it
         # (only once the tab is on the screen: before that its width is what the wrapped lines ask for, and each
         # wrapping would make the next one narrower, for the dice log's boxes too, which have the same style)
         options.bind("<Configure>", lambda e: [ttk.Style().configure(
-            kind, wraplength=max(200, e.width - 60)) for kind in ("TCheckbutton", "TRadiobutton", "Section.TButton")]
+            kind, wraplength=max(200, e.width - room)) for kind, room in (
+                ("TCheckbutton", 60), ("TRadiobutton", 84), ("Section.TButton", 60))]  # (some choices stand 20 further in)
             if area.canvas.winfo_width() > 1 else None, add="+")
         # the combat log's panel over the map, shown and hidden with L (combatlog.py), at a level of its own
         # (always there: its switch gone, game.ALWAYS_ON)
-        about_log = ttk.Label(in_game, text="The combat log in the game (L on the map shows and hides it):", justify="left")
+        about_log = ttk.Label(in_game, text=marked(NOW, "The combat log in the game (L on the map shows and hides it):"), justify="left")
         about_log.pack(anchor="w")
         in_game.bind("<Configure>", lambda e: about_log.configure(wraplength=max(200, e.width - 20)), add="+")
         self.combat_log_level = tk.StringVar(value=dicelog.combat_log_level(settings))
@@ -509,11 +518,15 @@ class Viewer:
                                       "the rest.",
                         variable=self.monster_info, command=self._options_changed).pack(anchor="w", pady=(4, 0))
         # names floating over figures on the map for a moment (labels.py)
-        self.floating_names = tk.BooleanVar(value=bool(settings.get("floating_names", True)))
-        ttk.Checkbutton(in_game, text="Names over figures: a spell's name shows over its caster, and \"Miss\" over "
-                                      "whoever an attack missed. A used charge (\"Armor: 7 left\") shows over its "
-                                      "owner. The arrows left show over a party archer after each shot.",
-                        variable=self.floating_names, command=self._options_changed).pack(anchor="w")
+        ttk.Label(in_game, text=marked(NOW, "Names and numbers over figures:")).pack(anchor="w", pady=(4, 0))
+        self.floating_text = tk.StringVar(value=dicelog.floating_text(settings))
+        for value, text in ((dicelog.FLOATING_OFF, "... none"),
+                            (dicelog.FLOATING_SHORT, "... in short: a spell's name, \"Miss\", and the charges and arrows left. On Dark Sun "
+                                                     "Recompiled, damage too"),
+                            (dicelog.FLOATING_ALL, "... all: also saving throws (\"Slow: saved\"), magic resistance, healing, and effects such as "
+                                                   "\"Paralyzed\"")):
+            ttk.Radiobutton(in_game, text=text, value=value, variable=self.floating_text,
+                            command=self._options_changed).pack(anchor="w", padx=(20, 0))
         # the red ring under the enemy chosen with Tab (rings.py; choosing one is always on: targeting.py)
         self.ring_mode = tk.StringVar(value=rings.mode(settings))
         # (one box: its "every enemy" choice is gone, rings.mode)
@@ -554,7 +567,7 @@ class Viewer:
                         variable=self.night_tint, command=self._options_changed).pack(anchor="w")
         self.steady_pace = tk.BooleanVar(value=settings.get("steady_pace", True) is not False)
         ttk.Checkbutton(on_map, text="Steady pace: the party walks at full speed on a busy map, because the game "
-                                     "leaves out some pictures instead of slowing down (from the next start)", variable=self.steady_pace,
+                                     "leaves out some pictures instead of slowing down", variable=self.steady_pace,
                         command=self._options_changed).pack(anchor="w", pady=(4, 0))
         # the rule changes that keep a switch (game.RULE_SETTINGS; the rest are always on: game.ALWAYS_ON),
         # with the character creation's kits and starting gear
@@ -690,11 +703,11 @@ class Viewer:
         motor.bind("<Configure>", lambda e: [label.configure(wraplength=max(200, e.width - 20))
                                              for label in (*wrapped, about_x)], add="+")
         # the game's speed (DOSBox's CPU)
-        pace = section("engine", "DOSBox: speed, picture and music (from the next start)")
+        pace = section("engine", "DOSBox: speed, picture and music")
         if launch.RECOMPILED_NOW is not None:
             ttk.Label(pace, text="The games you start here run on Dark Sun Recompiled, which uses none of these.",
                       style="Status.TLabel").pack(anchor="w", pady=(0, 6))
-        ttk.Label(pace, text="Game speed", font="LedgerHeading").pack(anchor="w")
+        ttk.Label(pace, text=marked(NEXT_START, "Game speed"), font="LedgerHeading").pack(anchor="w")
         speed = settings.get("cycles", launch.DEFAULT_SPEED)
         speed = launch.SPEEDS[-1] if speed == launch.FASTEST_BEFORE else speed
         self.game_speed = tk.StringVar(value=str(speed if speed in launch.SPEEDS or speed == launch.GOG_SPEED
@@ -709,7 +722,7 @@ class Viewer:
             engine_controls.append(radio)
         # how DOSBox draws the game larger, and where it sends the music (launch.display_lines, midiout.py)
         look = pace
-        ttk.Label(look, text="Picture", font="LedgerHeading").pack(anchor="w", pady=(10, 0))
+        ttk.Label(look, text=marked(NEXT_START, "Picture"), font="LedgerHeading").pack(anchor="w", pady=(10, 0))
         chosen = settings.get("picture", launch.DEFAULT_PICTURE)
         self.picture = tk.StringVar(value=chosen if chosen in launch.PICTURES else launch.DEFAULT_PICTURE)
         for value, text in ((launch.PLAIN, "Plain: every pixel of the game as a block (the default)"),
@@ -728,7 +741,7 @@ class Viewer:
         ttk.Label(look, text="Music", font="LedgerHeading").pack(anchor="w", pady=(10, 0))
         music = theme.Flow(look)
         music.pack(anchor="w", fill="x", pady=(2, 0))
-        music.add(ttk.Label(music, text="Music device"))
+        music.add(ttk.Label(music, text=marked(NEXT_START, "Music device")))
         device = midiout.setting(settings)
         self.midi_names = midiout.devices()  # (Windows' MIDI outputs by name; None where they can't be read)
         if self.midi_names is None:
@@ -755,7 +768,7 @@ class Viewer:
             settings.get(dosboxx.SOUNDFONT_SETTING), str) else ""
         font = theme.Flow(look)
         font.pack(anchor="w", fill="x", pady=(8, 0))
-        font.add(ttk.Label(font, text="Soundfont file (DOSBox-X only)"))
+        font.add(ttk.Label(font, text=marked(NEXT_START, "Soundfont file (DOSBox-X only)")))
         for text, command in (("Choose a soundfont file...", self.choose_soundfont), ("No soundfont", self.no_soundfont)):
             button = font.add(ttk.Button(font, text=text, command=command), 6)
             engine_controls.append(button)
@@ -771,7 +784,7 @@ class Viewer:
         # the switches only Dark Sun Recompiled reads, either game (launch.recompiled_switches_env): its
         # wide view, the wide map's glide, light and zoom, Ravager's rim rate, the frames a second, the MT-32's ROMs, the GUS patches
         # and the full log
-        part = section("recompiled", "Dark Sun Recompiled: wide view and music (from the next start)")
+        part = section("recompiled", "Dark Sun Recompiled: wide view and music")
         self.recompiled_status = tk.StringVar(value=self._recompiled_line(settings))
         on_found = ttk.Label(part, textvariable=self.recompiled_status, style="Status.TLabel", wraplength=460,
                           justify="left")
@@ -797,8 +810,17 @@ class Viewer:
         rich = ttk.Checkbutton(part, text="Richer map colors: glowing lava and fires, deeper water, taller cliffs, "
                                           "varied sand and stone (needs Full color light)", variable=self.recompiled_rich, command=self._options_changed)
         rich.pack(anchor="w", pady=(4, 0))
-        self.wide_controls: List[tk.Widget] = [glide, light, lift, rich]  # (greyed out with the wide view off: _wide_controls_state)
-        self.light_controls: List[tk.Widget] = [lift, rich]  # (and with the full color light off)
+        self.recompiled_sun = tk.BooleanVar(value=settings.get(launch.SUN_SETTING) is not False)
+        sun = ttk.Checkbutton(part, text="Moving shadows: outdoors, they follow the sun by day and a moon by night "
+                                         "(needs Full color light, and Day and night)", variable=self.recompiled_sun, command=self._options_changed)
+        sun.pack(anchor="w", pady=(4, 0))
+        self.recompiled_relief = tk.BooleanVar(value=settings.get(launch.RELIEF_SETTING) is not False)
+        relief = ttk.Checkbutton(part, text="Lifelike light: walls, people and objects stop it, uneven ground catches it, and lava glows. "
+                                            "At night, a wall keeps whoever stands behind it in the dark (needs Full color light, and "
+                                            "Richer map colors)", variable=self.recompiled_relief, command=self._options_changed)
+        relief.pack(anchor="w", pady=(4, 0))
+        self.wide_controls: List[tk.Widget] = [glide, light, lift, rich, sun, relief]  # (greyed out with the wide view off: _wide_controls_state)
+        self.light_controls: List[tk.Widget] = [lift, rich, sun, relief]  # (and with the full color light off)
         self.recompiled_zoom = self._choice_row(part, "Map zoom at the start", ZOOM_CHOICES,
                                                 settings.get(launch.ZOOM_SETTING))
         about_zoom = ttk.Label(part, text="The mouse wheel still zooms the wide map from 2x to 5x while playing.",
@@ -819,7 +841,7 @@ class Viewer:
         # music, from the player's own files
         self.mt32_roms = settings.get(launch.MT32_SETTING) if isinstance(
             settings.get(launch.MT32_SETTING), str) else ""
-        ttk.Label(part, text="MT-32 ROMs").pack(anchor="w", pady=(8, 0))
+        ttk.Label(part, text=marked(NEXT_START, "MT-32 ROMs")).pack(anchor="w", pady=(8, 0))
         mt32 = theme.Flow(part)
         mt32.pack(anchor="w", fill="x", pady=(2, 0))
         mt32.add(ttk.Button(mt32, text="Choose a folder...", command=self.choose_mt32))
@@ -831,7 +853,7 @@ class Viewer:
         self.gus_patches = settings.get(launch.GUS_SETTING) if isinstance(
             settings.get(launch.GUS_SETTING), str) else ""
         # (its name on a line of its own: beside three buttons it pushed No patches off the pane's edge)
-        ttk.Label(part, text="GUS patches").pack(anchor="w", pady=(8, 0))
+        ttk.Label(part, text=marked(NEXT_START, "GUS patches")).pack(anchor="w", pady=(8, 0))
         gus = theme.Flow(part)
         gus.pack(anchor="w", fill="x", pady=(2, 0))
         gus.add(ttk.Button(gus, text="Choose a folder...", command=self.choose_gus_folder))
@@ -859,8 +881,7 @@ class Viewer:
         # Shattered Lands' screens and icons in the sequel (ravui: RESOURC2.GFF, from the sequel's next start)
         self.sl_interface = tk.BooleanVar(value=settings.get("sl_interface", True) is not False)
         ttk.Checkbutton(ravager, text="Shattered Lands' screens and icons in Wake of the Ravager: the USE screen, "
-                                      "the inventory, the menus, and the spell and psionic icons (from its next "
-                                      "start)",
+                                      "the inventory, the menus, and the spell and psionic icons",
                         variable=self.sl_interface, command=self._options_changed).pack(anchor="w", pady=(4, 0))
         # the party into the sequel (ravtransfer.transfer): every item, the ages and the months between
         about_party = ttk.Label(ravager, text="This adds a saved party to Wake of the Ravager's list of "
@@ -904,6 +925,7 @@ class Viewer:
         self.developer_tabs = tk.BooleanVar(value=settings.get(DEVELOPER_TABS) is True)
         ttk.Checkbutton(dev, text="Show the tabs for mapping the game's memory (All fields and Memory tools)",
                         variable=self.developer_tabs, command=self._developer_switched).pack(anchor="w")
+        self._mark_options()
         ttk.Button(options, text="Restore defaults", command=self.restore_defaults).pack(anchor="w", pady=(12, 0))
         self._options_shown = self._option_values()  # (as read: only what changes from it is saved)
 
@@ -986,6 +1008,22 @@ class Viewer:
         return dosboxx.music_line({dosboxx.SOUNDFONT_SETTING: self.soundfont,
                                    midiout.SETTING: getattr(self, "_options_shown", {}).get(midiout.SETTING)})
 
+    def _mark_options(self) -> None:
+        """[Now] or [Next start] before the text of each box, and of the choices that have no heading to carry it (the
+        rest have theirs above). The game's copies, made at its start, hold what waits (launch.CONTENT, ravui), and a
+        program reads its own switches as it starts."""
+        waits = {str(var) for var in (self.engine, self.steady_pace, self.sl_interface, self.recompiled_wide,
+                                      self.recompiled_glide, self.recompiled_light, self.recompiled_lift,
+                                      self.recompiled_rich, self.recompiled_sun, self.recompiled_relief, self.recompiled_fps, self.recompiled_full_log,
+                                      *(var for key, var in self.content_vars.items() if key in launch.WAITING))}
+        under_a_heading = {str(var) for var in (self.combat_log_level, self.floating_text, self.game_speed, self.picture)}
+        for part in self.sections.values():
+            for control in part.body.winfo_children():
+                if control.winfo_class() in ("TCheckbutton", "TRadiobutton"):
+                    var = str(control.cget("variable"))
+                    if var not in under_a_heading:
+                        control.configure(text=marked(NEXT_START if var in waits else NOW, control.cget("text")))
+
     @staticmethod
     def _labelled(choices: Dict[str, str], value: str) -> str:
         """The line of CHOICES ({line: value}) for VALUE."""
@@ -996,7 +1034,7 @@ class Viewer:
         default's, "", if CHOSEN is none of the values); a choice saves the options. Its variable."""
         row = theme.Flow(part)
         row.pack(anchor="w", fill="x", pady=(6, 0))
-        row.add(ttk.Label(row, text=text))
+        row.add(ttk.Label(row, text=marked(NEXT_START, text)))
         var = tk.StringVar(value=self._labelled(choices, chosen if chosen in choices.values() else ""))
         box = ttk.Combobox(row, textvariable=var, state="readonly", width=26, values=list(choices))
         row.add(box, 6)
@@ -1119,14 +1157,32 @@ class Viewer:
                                 parent=self.root)
         return game_dir
 
+    def _where(self) -> str:
+        """The part of the window the player is in, as manual.HELP names it: the tab on the right, and on the Options tab
+        its open section in view (the one opened last, else the topmost). "" for the manual's start page: before a
+        game runs the Dice log is empty, and Start here is what the window shows."""
+        tab = self.tabs.nametowidget(self.tabs.select())
+        if tab is self.options_area:
+            view = self.options_area.canvas
+            top, bottom = view.winfo_rooty(), view.winfo_rooty() + view.winfo_height()
+            seen = [key for key, part in self.sections.items() if part.is_open
+                    and part.winfo_rooty() < bottom and part.winfo_rooty() + part.winfo_height() > top]
+            return self._last_section if self._last_section in seen else seen[0] if seen else "options"
+        name = self.tabs.tab(tab, "text")
+        return "journal" if name == "Journal" else "dice" if name == "Dice log" and self.guest is not None else ""
+
     def open_guide(self) -> None:
         """The manual, made from the player's pages (README.md, PLAYER-GUIDE.md, CHARACTERS.md, ...) and shipped beside
-        the Loader in manual/, at its start page, in the browser."""
-        if not os.path.exists(HELP_PAGE):
+        the Loader in manual/, in the browser: at the section on the part of the window the player is in (_where), else
+        at its start page."""
+        page = manual.help_page(self._where())
+        if not os.path.exists(page):
+            page = HELP_PAGE
+        if not os.path.exists(page):
             self.status.set(f"The manual isn't there: {HELP_PAGE}")
             return
         try:
-            opened = webbrowser.open(Path(HELP_PAGE).as_uri())
+            opened = webbrowser.open(Path(page).as_uri())
         except webbrowser.Error:
             opened = False
         # (said either way: an opener can report success and still find no browser, as gio did)
@@ -1227,9 +1283,10 @@ class Viewer:
             return
         for var in list(self.rule_vars.values()) + list(self.content_vars.values()):
             var.set(True)
-        for var in (self.monster_info, self.floating_names, self.starting_gear, self.strong_spells, self.death_rules, self.species_enemy, self.steady_pace,
+        for var in (self.monster_info, self.starting_gear, self.strong_spells, self.death_rules, self.species_enemy, self.steady_pace,
                     self.hit_chance, self.hit_hover, self.aoo_count, self.night_tint, self.move_back, self.quick_save, self.autosave,
-                    self.sl_interface, self.recompiled_wide, self.recompiled_glide, self.recompiled_light, self.recompiled_lift, self.recompiled_rich,
+                    self.sl_interface, self.recompiled_wide, self.recompiled_glide, self.recompiled_light, self.recompiled_lift, self.recompiled_rich, self.recompiled_sun,
+                    self.recompiled_relief,
                     self.tell_new_release):
             var.set(True)
         self.recompiled_fps.set(False)
@@ -1238,6 +1295,7 @@ class Viewer:
         self.recompiled_zoom.set(self._labelled(ZOOM_CHOICES, ""))
         self.recompiled_rim.set(self._labelled(RIM_CHOICES, ""))
         self.combat_log_level.set(dicelog.combat_log_level({}))
+        self.floating_text.set(dicelog.floating_text({}))
         self.ring_mode.set(rings.mode({}))
         self.game_speed.set(str(launch.DEFAULT_SPEED))
         self.picture.set(launch.DEFAULT_PICTURE)
@@ -1252,8 +1310,12 @@ class Viewer:
         self._refresh_window_choices()  # (no engine chosen: Recompiled's 16:9 list when it is found)
         self.recompiled_status.set(self._recompiled_line(launch.load_settings()))
         self._start_here()
-        self.status.set("The options are set back to their defaults. A switch marked \"from the next start\" changes "
-                        "from the next start.")
+        self.status.set("The options are set back to their defaults. Those marked [Next start] change when you "
+                        "start the game again.")
+
+    def _section_toggled(self, key: str, is_open: bool) -> None:
+        self._last_section = key if is_open else ""
+        self._sections_changed()
 
     def _sections_changed(self) -> None:
         """Remember which of the Options tab's sections are open."""
@@ -2062,7 +2124,7 @@ class Viewer:
                 self.dice.arena_ring = self.content_vars[launch.NEW_ITEMS].get()
                 self.dice.starting_gear = self.starting_gear.get()
                 self.dice.combat_log_level = self.combat_log_level.get()
-                self.dice.floating_names = self.floating_names.get()
+                self.dice.set_floating_text(self.floating_text.get())
                 self.dice.journal = self.journal if self.keep_journal.get() else None
                 self.dice.game_dir = launch.find_game_dir()
                 self.dice.ring_mode = self.ring_mode.get()
@@ -2266,7 +2328,7 @@ class Viewer:
 
     def _option_values(self) -> dict:
         """Every switch of the Options tab as the tab shows it: {settings key: value}."""
-        values = {"monster_info": self.monster_info.get(), "floating_names": self.floating_names.get(),
+        values = {"monster_info": self.monster_info.get(), "floating_text": self.floating_text.get(),
                   "combat_log_level": self.combat_log_level.get(), "starting_gear": self.starting_gear.get(),
                   "rings": self.ring_mode.get(), "steady_pace": self.steady_pace.get(),
                   "hit_chance": self.hit_chance.get(), "hit_hover": self.hit_hover.get(), AOO_COUNT: self.aoo_count.get(), "night_tint": self.night_tint.get(), "move_back": self.move_back.get(),
@@ -2277,7 +2339,8 @@ class Viewer:
                   dosboxx.SETTING: self.engine.get(),
                   launch.WIDE_VIEW_SETTING: self.recompiled_wide.get(), launch.GLIDE_SETTING: self.recompiled_glide.get(),
                   launch.LIGHT_SETTING: self.recompiled_light.get(), launch.LIFT_SETTING: self.recompiled_lift.get(),
-                  launch.RICH_SETTING: self.recompiled_rich.get(),
+                  launch.RICH_SETTING: self.recompiled_rich.get(), launch.SUN_SETTING: self.recompiled_sun.get(),
+                  launch.RELIEF_SETTING: self.recompiled_relief.get(),
                   launch.ZOOM_SETTING: ZOOM_CHOICES.get(self.recompiled_zoom.get(), ""),
                   launch.RIM_SETTING: RIM_CHOICES.get(self.recompiled_rim.get(), ""),
                   launch.FPS_SETTING: self.recompiled_fps.get(), launch.FULL_LOG_SETTING: self.recompiled_full_log.get(),
@@ -2323,7 +2386,7 @@ class Viewer:
             self.dice.arena_ring = self.content_vars[launch.NEW_ITEMS].get()
             self.dice.starting_gear = self.starting_gear.get()
             self.dice.combat_log_level = self.combat_log_level.get()
-            self.dice.floating_names = self.floating_names.get()
+            self.dice.set_floating_text(self.floating_text.get())
             self.dice.ring_mode = self.ring_mode.get()
             self.dice.hit_chance = self.hit_chance.get()
             self.dice.hit_hover = self.hit_hover.get()

@@ -567,6 +567,7 @@ class Editor:
 
     def check_all(self):
         """Every map of this game together, shipped and staged, with this one as it stands."""
+        self.root.update()  # (the map drawn where Check area or a menu closed: that stayed blank for the whole check)
         paths = areaset.files(self.stock.game)
         try:
             layouts, damaged = areaset.read(paths)

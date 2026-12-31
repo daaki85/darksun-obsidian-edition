@@ -1222,5 +1222,16 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-30](2026-12-30-old-class-and-computer-control.md) | A human's old class rests, and Computer Control stays on when an effect ends, both games on DOSBox and Recompiled |
 | [2026-12-30](2026-12-30-log-order-and-look.md) | The log's "has died" before the fall, Look on the Garden's grates, KITS through a closing window, and three things Codex saw once |
 | [2026-12-30](2026-12-30-tunnel-fall-xp.md) | The experience for reaching the fall in the Collapsed Tunnel, whichever way the party walks, and saves made before |
+| [2026-12-30](2026-12-30-idle-head-turns.md) | Standing figures turn the whole head, both games on Recompiled: standing, in a fight, and walking off in the middle of a turn |
 | [2026-12-30](2026-12-30-shop-shelf-order.md) | A click in a shop buys what it shows, after a magical item is sold too, both games on DOSBox and Recompiled |
 | [2026-12-30](2026-12-30-release-build-in-wake.md) | 3.0.5's final build in Wake of the Ravager on Recompiled: a fight, a night at the inn, a sale and a purchase |
+| [2026-12-30](2026-12-30-stuck-talks.md) | Two talks with no reply left that lock the game: Asim Drac, Kalinin |
+| [2026-12-30](2026-12-30-gifts-leave-the-pack.md) | Abelard's orange leaves the pack, a saved one gets its icon back, and gifts laid down in Shattered Lands without a copy |
+| [2026-12-30](2026-12-30-log-purchases.md) | The combat log's line for a purchase, both games on DOSBox and Recompiled |
+| [2026-12-30](2026-12-30-small-log-finds.md) | Small faults in the combat log: cones on empty ground, Prayer in a spell's damage, saves of the dead, a blow on a very slow computer, both games |
+| [2026-12-30](2026-12-30-floating-texts.md) | A text for every blow, and what came of a spell, over the figures: both games, on Recompiled and in DOSBox |
+| [2026-12-30](2026-12-30-lifelike-light.md) | Walls stop the light, and the ground has slopes: both games on Recompiled |
+| [2026-12-30](2026-12-30-joined-3-0-6.md) | The joined 3.0.6 build: a fight in each game, then the new light by night |
+| [2026-12-30](2026-12-30-fan-book-talks.md) | Seven more talks on the Isles and in Draj, and the second way to unmask Dirssa |
+| [2026-12-30](2026-12-30-questions-once.md) | Questions asked twice after No (Draj), Wake's log and a caster who cast nothing, hit points back over a rest, and a lost fight's fade |
+| [2026-12-30](2026-12-30-weapon-window-pictures.md) | Where the weapon window's words stand in 3.0.5, both games, and the manual's three pictures of it taken again |

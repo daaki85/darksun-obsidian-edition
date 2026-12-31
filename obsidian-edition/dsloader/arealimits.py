@@ -157,6 +157,8 @@ def measure(borrowed, region, chunks, edits):
             ops = gpl.decode(master, b"")
         hooks = sum(op.code in HOOKS for op in common + ops)
         rectangles = sum(op.code == 0x6a for op in ops)
+        if n == area:  # (the four that a question lays out round it: areastory.Story.walked)
+            hooks += 4 * sum(map(areastory.asks_again, layout.get("triggers", [])))
         usage.append(Usage(f"Triggers on area {n} ({rectangles} to walk into)", hooks, 200,
                            tip="Places, people and things on the map that start a script."))
         usage.append(Usage(f"Size of area {n}'s main script", len(master), 11774,

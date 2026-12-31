@@ -320,6 +320,11 @@ in the *Dark Sun Boxed Set* (1991), *Rules Book*, p. 87. The trader's
 stall reserves the place for the relic from *Psionic Artifacts of
 Athas*, p. 65. All references are AD&D 2nd edition.
 
+Four talks take their lore, and no numbers, from *Scale, Tail, and Claw* (athas.org, 2024, a fan book): the shaman's story of the
+world as an egg (pp. 38-39), the hatchling carried in its father's mouth (pp. 36 and 41), silt runners who leave House Tsalaxa
+alone (p. 105) and the old pilot's far land (p. 107). The shaman's story sets `Heard of the egg` (number 180, bit 2), and
+Dirssa can then be asked the same question once the tribe is gathered. His answer unmasks him, as the hunting songs do.
+
 ## Small finds
 
 Things to search in the furniture and bones, as few and as plain as the games' own

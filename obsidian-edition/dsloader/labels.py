@@ -16,6 +16,12 @@ The same slots carry the names of things that can be used while Alt is held (usa
 standing labels of the lowest priority, which take free slots only, and which a click acts on as on
 their things (CLICK: DSCLOG's NAME_HIT); and, in a fight, the chance to
 hit over the enemy under the pointer (hover.py; Labels.hover), one standing label lower still.
+
+Dark Sun Recompiled draws the labels itself (its runtime/fight_text.c), and keeps those that pass (moving, 2026-12-30):
+each rises over its figure, older ones pushed up, and fades. Such a label has a mark in its mask's last row, which never
+has ink: its KIND and its time in tenths of a second. The program sets TAKEN there once it has it, and the slot is free
+for the next (_pump), so every miss is seen and four slots do for any number. A program that doesn't (an older one, or
+one with another screen up) leaves the mark alone, and the labels stand in their slots as in DOSBox.
 """
 
 import struct
@@ -41,7 +47,23 @@ UP = 34                 # its bottom row this far above the figure's feet: over 
 SPELL_INK = (255, 220, 90)
 MISS_INK = (225, 225, 225)
 CHARGE_INK = (150, 200, 255)  # (an effect's charge used: "Armor: 7 left")
+DAMAGE_INK = (255, 96, 72)
+HEAL_INK = (120, 230, 90)
+RESULT_INK = (200, 170, 255)  # (what came of a spell: "Slow: saved", "Paralyzed")
+# (each as Shattered Lands' palette shows it: Recompiled draws a passing label in this full color, so both games match)
+FULL = {SPELL_INK: (255, 203, 81), MISS_INK: (215, 215, 227), CHARGE_INK: (158, 199, 255), DAMAGE_INK: (255, 85, 85),
+        HEAL_INK: (85, 255, 85), RESULT_INK: (195, 195, 219)}
 EDGE = (12, 8, 4)
+MARK = 8 + ROW * (HEIGHT_MOST - 1) + 14  # a passing label's mark in its slot, for Recompiled: its kind, its tenths of a second
+MARK_FULL = MARK - 2 * ROW  # ... its ink in full color, in the two rows above: red and green, then blue and a 1
+STANDS = 8              # a standing label's ink in the ink mask's first row, which never has any: a 1, its full color, the palette's nearest
+MARKED_MOST = (ROW - 2) * 8  # (its width at most: the mark is past it)
+WORD, NUMBER, COUNT, NONE = 1, 2, 3, 255  # (its kinds; a COUNT takes the last one's place over its figure, NONE takes all of them off)
+TAKEN = 0x80            # (in the tenths: Recompiled has it, and the slot is free)
+TAKEN_WITHIN = 0.5      # seconds a marked label waits to be taken: past it, the program doesn't
+NUMBER_LATE = 0.3       # ... a number starts after its blow there (NUMBER_AFTER_US)
+MOVING_FOR = {"number": 1.2, "miss": 1.2, "word": 2.0, "charge": 3.0}  # seconds
+WAIT_MOST = 1.0         # seconds a passing label waits for a free slot, at most
 MISS = "Miss"
 # (words shortened, in turn, until a spell's name fits WIDTH_MOST)
 SHORTER = (("Conjure ", ""), ("Elemental", "Elem."), ("Protection", "Prot."), ("Prot'n", "Prot."),
@@ -51,19 +73,35 @@ SHORTER = (("Conjure ", ""), ("Elemental", "Elem."), ("Protection", "Prot."), ("
 Masks = Tuple[int, int, bytes, bytes]   # width, height, the ink's mask, the edge's
 
 
+def ink(dac: bytes, colour, first: int) -> int:
+    """COLOUR's nearest index in DAC from FIRST; healing's among its greens, if it has any (the sequel's nearest is grey)."""
+    if colour == HEAL_INK:
+        rgb = {n: combatlog.dac_rgb(dac, n) for n in range(first, combatlog.LAST + 1)}
+        greens = [n for n, (r, g, b) in rgb.items() if g >= 96 and g > 1.5 * max(r, b)]
+        if greens:
+            return min(greens, key=lambda n: sum((v - w) ** 2 for v, w in zip(rgb[n], FULL[colour])))
+    return combatlog.nearest(dac, colour, first)
+
+
 def width(font, text: str) -> int:
     return sum(font.glyph(c)[0] for c in text) + 2
 
 
-def fit(font, text: str) -> str:
-    """TEXT, shortened if need be to fit WIDTH_MOST: words first, then letters off its end."""
+def fit(font, text: str, most: int = WIDTH_MOST) -> str:
+    """TEXT, shortened if need be to fit MOST dots: words first, then letters off its end."""
     for old, new in SHORTER:
-        if width(font, text) <= WIDTH_MOST:
+        if width(font, text) <= most:
             break
         text = text.replace(old, new)
-    while width(font, text) > WIDTH_MOST and len(text) > 1:
+    while width(font, text) > most and len(text) > 1:
         text = text[:-2].rstrip() + "."
     return text
+
+
+def about(font, name: str, what: str) -> str:
+    """"Slow: saved": NAME shortened as need be, and never WHAT came of it."""
+    what = f": {what}"
+    return fit(font, name, MARKED_MOST - (width(font, what) - 2)) + what
 
 
 def masks(font, text: str) -> Masks:
@@ -129,6 +167,11 @@ class Labels:
         self._ups = {}  # {slot: how far over its thing's feet its name is}
         self._stale = False  # a label was taken off or changed since took_off() was last asked
         self._swept = False  # the slots another Loader left filled have been emptied (tick)
+        self.recompiled = False  # the program is Dark Sun Recompiled: passing labels are marked for it
+        self.moves: Optional[bool] = None  # ... and takes them (None: none sent yet)
+        self._marked: Dict[int, float] = {}  # {slot: when it was written} for the marked ones not yet taken
+        self._waiting: List[tuple] = []  # (since, thing, text, colour, kind, seconds, priority) for want of a slot
+        self._over: Dict[int, float] = {}  # {thing: until when its taken ones show}
 
     def attached(self) -> None:
         """A game newly attached: none of its slots is this Loader's yet."""
@@ -136,6 +179,8 @@ class Labels:
         self._swept = False
         self._clicks = 0
         self._ups = {}
+        self.moves = None
+        self._marked, self._waiting, self._over = {}, [], {}
 
     def took_off(self) -> bool:
         """Whether a label has been taken off, moved or reworded since the last asking. DSCLOG has
@@ -157,6 +202,7 @@ class Labels:
         self._clickable(guest, tsr_hdr, n, False)
         guest.write(slots_at(guest, tsr_hdr) + n * SIZE, b"\0")
         self._slots[n] = None
+        self._marked.pop(n, None)
         self._stale = True
 
     def clear(self, guest, tsr_hdr: Optional[int]) -> None:
@@ -164,13 +210,24 @@ class Labels:
         for n, s in enumerate(self._slots):
             if s is not None and tsr_hdr is not None:
                 self._clear(guest, tsr_hdr, n)
+        self._waiting.clear()
+        if self._over and tsr_hdr is not None:  # (those Recompiled keeps)
+            self._over.clear()
+            self._put(guest, tsr_hdr, 0, 0, "", None, 0.0, 0, UP, (1, HEIGHT_MOST), (NONE, 0.1))
 
     def show(self, guest, tsr_hdr: Optional[int], thing: Optional[int], text: str, colour, now: float,
-             priority: int = 0) -> None:
+             priority: int = 0, number: bool = False) -> None:
         """TEXT over map thing THING (a combatant) for SHOW_FOR seconds (CHARGE_FOR with PRIORITY 1),
         in COLOUR (0-255 a channel). A label of lower priority than one showing over the same figure,
-        or than both shown when no slot is free, is left out."""
+        or than both shown when no slot is free, is left out. NUMBER: hit points. Where Recompiled takes
+        them, each has its place and time there, whatever else shows (MOVING_FOR)."""
         if not self.on or self.font is None or tsr_hdr is None or thing is None or thing < 0 or not text:
+            return
+        seconds = MOVING_FOR["charge" if priority else "number" if number else "miss" if text == MISS else "word"]
+        mark = (NUMBER if number else COUNT if priority else WORD, seconds) if self.recompiled else None
+        if self.recompiled and self.moves is not False:
+            self._waiting.append((now, thing, text, colour, mark[0], seconds, priority))
+            self._pump(guest, tsr_hdr, now)
             return
         hold = CHARGE_FOR if priority else SHOW_FOR
         same = next((n for n, s in enumerate(self._slots) if s and s[1] == thing), None)
@@ -185,23 +242,59 @@ class Labels:
             if self._slots[n][3] > priority:
                 return
         n = same if same is not None else free if free is not None else n
-        self._put(guest, tsr_hdr, n, thing, text, colour, now + hold, priority, UP)
+        self._put(guest, tsr_hdr, n, thing, text, colour, now + hold, priority, UP, mark=mark)
+        if mark:
+            self._marked[n] = now
+
+    def _pump(self, guest, tsr_hdr: int, now: float) -> None:
+        """Recompiled's: the slots of the marked labels it has taken freed, and those waiting put in the free ones
+        (or a name's, the pointer's chance's or an empty one's). One not taken stands as in DOSBox."""
+        for n, since in list(self._marked.items()):
+            if guest.read(slots_at(guest, tsr_hdr) + n * SIZE + MARK + 1, 1)[0] & TAKEN:
+                self.moves = True
+                self._clear(guest, tsr_hdr, n)
+            elif now - since > TAKEN_WITHIN:
+                del self._marked[n]
+                self.moves = False
+        if self.moves is False:
+            self._waiting.clear()
+        self._waiting = [w for w in self._waiting if now - w[0] <= WAIT_MOST]
+        while self._waiting:
+            n = min(range(SLOTS), key=lambda k: self._slots[k][3] if self._slots[k] else COVER - 1)
+            if self._slots[n] is not None and self._slots[n][3] >= 0:
+                return
+            _, thing, text, colour, kind, seconds, priority = self._waiting.pop(0)
+            self._put(guest, tsr_hdr, n, thing, text, colour, now + (CHARGE_FOR if priority else SHOW_FOR), priority, UP,
+                      mark=(kind, seconds))
+            self._marked[n] = now
+            self._over[thing] = max(self._over.get(thing, 0.0), now + seconds + (NUMBER_LATE if kind == NUMBER else 0.0))
 
     def _put(self, guest, tsr_hdr: int, n: int, thing: int, text: str, colour, until: float, priority: int,
-             up: int, blank: Optional[Tuple[int, int]] = None) -> None:
-        """Slot N written: its number 0 first, the new one last. BLANK: nothing in it, this wide and high."""
+             up: int, blank: Optional[Tuple[int, int]] = None, mark: Optional[Tuple[int, float]] = None) -> None:
+        """Slot N written: its number 0 first, the new one last. BLANK: nothing in it, this wide and high.
+        MARK: Recompiled's, (kind, seconds)."""
         self._number = self._number % 255 + 1
         at = slots_at(guest, tsr_hdr) + n * SIZE
         self._stale = self._stale or self._slots[n] is not None
+        self._marked.pop(n, None)
         self._clickable(guest, tsr_hdr, n, False)
         guest.write(at, b"\0")
         if blank is not None:
             data = slot_bytes(self._number, thing, blank + (bytes(MASK), bytes(MASK)), 0, 0, up)
         else:
             dac = _dac(guest, tsr_hdr)
-            data = slot_bytes(self._number, thing, masks(self.font, text),
-                              combatlog.nearest(dac, colour, self.ink_first),
+            data = slot_bytes(self._number, thing, masks(self.font, fit(self.font, text, MARKED_MOST) if mark else text),
+                              ink(dac, colour, self.ink_first),
                               combatlog.nearest(dac, EDGE, self.ink_first), up)
+        if mark is not None:
+            data = data[:MARK] + bytes((mark[0], round(mark[1] * 10))) + data[MARK + 2:]
+            if colour is not None:
+                r, g, b = FULL.get(colour, colour)
+                for at_mask, pair in ((MARK_FULL, (r, g)), (MARK_FULL + ROW, (b, 1))):
+                    data = data[:at_mask] + bytes(pair) + data[at_mask + 2:]
+        elif blank is None and data[2] == HEIGHT_MOST and combatlog.takes_colors(guest):
+            stands = bytes((1, *colour, *combatlog.dac_rgb(dac, data[4])))
+            data = data[:STANDS] + stands + data[STANDS + len(stands):]
         guest.write(at + 1, data[1:])
         guest.write(at, data[:1])
         self._slots[n] = (until, thing, text, priority)
@@ -251,7 +344,8 @@ class Labels:
         if tsr_hdr is None:
             return
         mine = next((n for n, s in enumerate(self._slots) if s is not None and s[3] == HOVER), None)
-        other = thing is not None and any(s is not None and s[1] == thing and s[3] != HOVER for s in self._slots)
+        other = thing is not None and (any(s is not None and s[1] == thing and s[3] != HOVER for s in self._slots)
+                                           or now < self._over.get(thing, 0.0))
         if thing is None or not text or self.font is None or other:
             if mine is not None:
                 self._clear(guest, tsr_hdr, mine)
@@ -298,6 +392,11 @@ class Labels:
             for n, s in enumerate(self._slots):
                 if s is None and guest.read(slots_at(guest, tsr_hdr) + n * SIZE, 1)[0]:
                     self._clear(guest, tsr_hdr, n)
+        if self.recompiled:
+            self._over = {thing: until for thing, until in self._over.items() if now < until}
+            if not self.on:
+                self._waiting.clear()
+            self._pump(guest, tsr_hdr, now)
         for n, s in enumerate(self._slots):
             if s is not None and (now >= s[0] or (not self.on and s[3] >= 0)):
                 self._clear(guest, tsr_hdr, n)

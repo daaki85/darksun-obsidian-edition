@@ -760,13 +760,24 @@ both stood. The game has no chance in a script, so the step routine got one:
 - **A step is one byte**: a script has 256 of them at most. One without the room gets two rounds, and one with less still a plain loop
   (`TooLong`). Without that, Wake's giants stood still.
 - **What a person does** (`idlepeople.py`): a breath and a smaller one; a look one way and the other; the weight shifted one way
-  and the other, the head first; a long rest. No round ends and the next begins with a deep breath (Codex's review, #1982). A person has
-  `POSES` new poses a side, or `FEWER` where the picture has no room for them. The new frames are made from the standing one. `build` follows the body up from the belly to find the head, which goes a
+  and the other; a long rest. No round ends and the next begins with a deep breath (Codex's review, #1982). A person has
+  `POSES` new poses a side, or `SUDDEN` or `FEWER` where the picture has no room for them. The new frames are made from the standing one. `build` follows the body up from the belly to find the head, which goes a
   dot aside whole, down to its `chin` and without the shoulders beside it (`head`); who has a head outside what `build` measured (a slaad's
   snout, a thri-kreen from the side) doesn't turn it; for the shift everything over the hips goes, with whatever hangs or is held there (`leaning`: a hand, a cloth, a shaft with
   its blade, also where it crosses a leg: `shafts` finds it beside the body, `lower` follows it down to its foot a row at a time). The party needs no such guess: its frames are made
   from the member without gear, and what they carry is put on whole (`carrying`). `EMPTY_HANDED` rest longer, `GIANTS` are slower,
   `ONLY_BREATHE` have no head to turn. A new map's people belong in one of the first two if they are peaceful or huge.
+- **A head that turns** (`facing.py`): a person looks about by turning the head halfway, by a smaller step, hair, hood and helmet with it. The games drew
+  everybody from the front, the side and behind, and a turned head is made of two of those: the front's head with every dot two columns over, the side view's hair
+  behind it, or the back's hair with a little of the side view's cheek. Never further: a whole side view on shoulders seen from the front looked wrong (Daaki,
+  2026-12-30). All of a face goes equally far, a column at a time, or an eye seems to stay behind, and the light stays on its side: a mirrored head put the eyes back
+  where they had been (`turned`). `facing.json` has the 35 head shapes, measured by hand: the first and last column of head and face in each row, no dot of the games. What hangs under the head between the shoulders,
+  a chin or a beard, goes with it: `c` for all heads of a shape, `beards` for one head, known by the digest of its rows (`facing.digest`). A
+  shape is known by the front view's top five rows, and the side and the back must fit too (`unlike`): the lizard people have a man's outline from the front and a snout from the
+  side. Who has no such shape moves the head aside as before. For a new figure's head, add its shape, and look at every figure that has the same outline.
+- **Nobody looks about in a fight**: the head turns in the second half of a stance's rounds (`Rounds.looks`), and a jump's second byte says which bits of its goal
+  are left to chance in a fight (`chosen` in `stepper.asm`). A round begun before the fight is played to its end, so the head turns back and doesn't jump. A walk starts at once, as from any pose.
+  The routine reads the fight's state, not `IN_COMBAT`, which stays up after a load until the party has walked together.
 - **Creatures that come in numbers** (`idlecrowds.py`): as those below, with four rounds each. `bent` bends a soft limb: each dot goes
   by how far along the limb it is. Limbs a dot thick (a spider's legs) break into notches however they are bent: leave them.
 - **Look at them as silhouettes first, and have somebody look who doesn't know which version is which**: that found the bent spears,
@@ -890,6 +901,14 @@ top bit of a thing's kind byte (`LIT`) says it stands in a light, for the shot r
 **Recompiled's wider light** (2026-12-29): while its wide map draws the *Player's Handbook*'s reaches (p. 118, Table 63) it writes `BOOK` at FFFE4h
 (`nighttint.BOOK_AT`), and `lit_things` and `dark_things` take `worldlights.BOOK` for the radii, with campfires and bonfires told by picture
 (`BOOK_FIRES`; keep it the same as `fire_kind` in Recompiled's `runtime/wide_glow.h`). No mark, as in DOSBox: the helper's `light_sizes.inc`.
+**Walls stop Recompiled's light** (2026-12-30): while they do, the program writes `WALL` at FFFD4h (`nighttint.WALLS_AT`), and `lit_things` gets the
+game's map of ways (`squares.walk_map`). A light then counts for a combatant only if at least two of five places in their square have a clear line
+to it (`worldlights.sees`): a wall or a shut door is C0h there, and a window open to sight is not. A flame on a wall counts from the ground before
+it, as the program draws it (`runtime/wide_walls.c`); keep the two the same. The shadows of things and people are the look alone.
+**Recompiled's moving shadows** (2026-12-30, `sunshade.py`): each start writes `SUNSHADE.DAT` (the sequel's `SUNSHAD2.DAT`) beside the copies, and
+`_tell_hour` the hour at FFFE8h where the program has put `SUN1`. The file says, for each map under the open sky, where its sky is, what ground its
+walls stand on, and which colors are the shade painted beside them (`LIFTS`, SL's seven walled maps); and for all, which pictures cast (`CASTS`).
+A new map's things cast by themselves; a new picture casts once it is listed, and not if shade is drawn in it.
 
 **People's lights** (`npclights.py`). 49 placements (30 in SL, 19 in the sequel), keyed by the region, the
 placement's number in the region's `ETAB` and its stock object, with the light's profile and its square; read from

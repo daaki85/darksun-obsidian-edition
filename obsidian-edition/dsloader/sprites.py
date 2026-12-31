@@ -35,7 +35,7 @@ import os
 import struct
 from typing import Callable, Collection, Dict, List, Optional, Sequence, Set, Tuple
 
-from . import (art, classoutfits, figures, game, gff, greyhair, halfelf, idlebreath, idlepeople, loadgate, partyweapons,
+from . import (art, classoutfits, colors, figures, game, gff, greyhair, halfelf, idlebreath, idlepeople, loadgate, partyweapons,
                owncolors, shines, spritegear as sg, spriteparts as sp, spriteskin)
 from .game import GameData
 from .files import find_file
@@ -682,6 +682,7 @@ class Dresser:
 
     shines: Optional["shines.Added"] = None  # (what shines on them, for Recompiled)
     own_colors: Optional["owncolors.Added"] = None  # (and the colors the game hasn't)
+    painted: Optional["colors.Added"] = None  # (and those no palette has)
     waker: Optional["idle.Waker"] = None  # (the figures of an older save set going: idle.py)
 
     def __init__(self, gd: GameData, objects_file: str, palette: List[Tuple[int, int, int]],
@@ -711,6 +712,7 @@ class Dresser:
         self.shown: Dict[int, tuple] = {}  # object: the outfit its pictures in the copy show
         if copy_file:
             self.shines = shines.Added(os.path.dirname(copy_file), False)
+            self.painted = colors.Added(os.path.dirname(copy_file), False)
             self.own_colors = owncolors.Added(os.path.dirname(copy_file), owncolors.HOME)
         self.request_redraw: Optional[Callable[[], None]] = None  # has the view drawn again (DSCLOG)
         self._redraw_at: Optional[float] = None  # (once pictures loaded anew are in)
@@ -726,7 +728,7 @@ class Dresser:
 
     def tell(self) -> None:
         """What shines on the pictures built since, and their own colors, told to Recompiled."""
-        for added in (self.shines, self.own_colors):
+        for added in (self.shines, self.own_colors, self.painted):
             if added is not None:
                 added.add()
 

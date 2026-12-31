@@ -50,7 +50,7 @@ class ManualSearchTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.made = manual.outputs()
-        cls.pages = {os.path.basename(p): t for p, t in cls.made.items() if p.endswith(".html")}
+        cls.pages = {os.path.basename(p): t for p, t in cls.made.items() if p.endswith(".html") and not os.path.basename(p).startswith("help-")}
         text = cls.made[os.path.join(manual.MANUAL, manualsearch.FILE)]
         data = re.search(r"^window\.MANUAL_SEARCH = (.*?\]);$", text, re.M | re.S).group(1)
         cls.names, cls.entries, cls.synonyms = json.loads(data)

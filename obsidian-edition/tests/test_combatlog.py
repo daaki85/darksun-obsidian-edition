@@ -90,12 +90,24 @@ class LinesTests(unittest.TestCase):
         log.add(["Cilla starts with more gear: Belt, Boots", "Cilla hides in shadows: d100 = 81, needs 25 or "
                  "less -> seen", "  (her cloak's +10)", "Character creation: STR 3d6 = 12", "Gerakis HP: 1d12 = 7",
                  "Gerakis sells Wooden Club for 1 ceramic piece",
-                 "Cilla sells 2 things for 90 ceramic pieces: Belt 30, Boots 60"],
+                 "Cilla sells 2 things for 90 ceramic pieces: Belt 30, Boots 60",
+                 "Cilla buys Guava for 5 ceramic pieces"],
                 rolls_only=True)
         self.assertEqual([line for _, line in log.lines], [
             "Cilla hides in shadows: d100 = 81, needs 25 or less -> seen", "  (her cloak's +10)",
             "Gerakis HP: 1d12 = 7", "Gerakis sells Wooden Club for 1 ceramic piece",
-            "Cilla sells 2 things for 90 ceramic pieces: Belt 30, Boots 60"])
+            "Cilla sells 2 things for 90 ceramic pieces: Belt 30, Boots 60", "Cilla buys Guava for 5 ceramic pieces"])
+
+    def test_a_spells_damage_with_what_was_added(self):
+        for line, want in (("Fireball damage: 2d6 = [3 + 5] = 8 (1d6 for each caster level: 2 at caster level 2)", "2d6 = 8"),
+                           ("Fireball damage: 2d6 = [3 + 5] +1 Prayer = 9 (1d6 for each caster level: 2 at caster level 2)", "2d6 = 9"),
+                           ("Cause Serious Wounds damage: 2d8 = [3 + 5] +1 +2 Wilderness Avenger = 11", "2d8 = 11")):
+            self.assertEqual(c.shorten(line, c.SHORT), line.split(":")[0] + ": " + want)
+
+    def test_a_save_rolled_for_the_dead(self):
+        """In Detail alone: nothing came of it."""
+        line = "Pethius's saving throw vs Fireball from Lanthazla (spell): Pethius is already dead -> unaffected"
+        self.assertEqual([c.shorten(line, level) for level in (c.DETAIL, c.SHORT, c.MINIMAL)], [line, None, None])
 
     def test_short(self):
         texts = [line.text for line in self.log.at(c.SHORT, NAMES)]
@@ -653,6 +665,31 @@ class StatesTests(unittest.TestCase):
         self.assertEqual(c.struct.unpack_from("<HH", g.mem, HDR + c.TSR_PANEL_TOP),
                          (c.SIZES[c.COLLAPSED].top, c.SIZES[c.COLLAPSED].height))
         self.assertEqual(c.struct.unpack_from("<H", g.mem, HDR + c.TSR_PANEL_NEW)[0], 1)
+
+    def test_full_color_in_recompiled(self):
+        """Once the program has read the colors' file, the picture has the file's numbers and says so; before, the palette's."""
+        import tempfile
+        g = self.game.guest
+        g.mem.extend(bytes(0x100000 - len(g.mem)))
+        g.mem[HDR + c.TSR_PANEL_SEG:HDR + c.TSR_PANEL_SEG + 2] = c.struct.pack("<H", 0x800)
+        g.mem[HDR + c.TSR_FAR_SEG:HDR + c.TSR_FAR_SEG + 2] = c.struct.pack("<H", 0x200)
+        self.panel.update(self.game, HDR, True, 1, "Round 1", NAMES)
+        self.assertEqual(self.panel._ink, c.inks(bytes(768), self.panel.ink_first))
+        self.assertEqual(g.mem[c.COLORS_AT:c.COLORS_AT + 5], bytes(5))
+        g.mem[c.COLORS_AT:c.COLORS_AT + 4] = c.COLORS_READ
+        self.panel.update(self.game, HDR, True, 1, "Round 1", NAMES)
+        self.assertEqual(g.mem[c.COLORS_AT:c.COLORS_AT + 5], b"LOG1\1")
+        size = c.PANEL_W * self.panel.g.height
+        self.assertEqual(bytes(g.mem[0x8000:0x8000 + size]),
+                         c.planar(c.draw(c.render(b"", c.FULL_INKS), None, c.FULL_INKS, "Round 1", [], NAMES, None), c.PANEL_W))
+        with tempfile.TemporaryDirectory() as folder:
+            c.write_colors(folder)
+            with open(c.os.path.join(folder, c.COLORS_FILE), "rb") as f:
+                data = f.read()
+        self.assertEqual(data[:8], c.COLORS_MAGIC)
+        for name, colour in c.COLOURS.items():
+            n = c.FULL_INKS[name]
+            self.assertEqual(tuple(data[8 + 3 * n:11 + 3 * n]), c.rgb(colour))
 
     def test_the_hidden_panel_is_drawn_in_the_next_area_s_palette(self):
         """DSCLOG puts the picture it has back on a new area's first view: it is in that area's colours by then, the

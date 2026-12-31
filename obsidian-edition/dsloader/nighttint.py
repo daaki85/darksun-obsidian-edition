@@ -22,7 +22,7 @@ import struct
 from typing import Callable, Dict, FrozenSet, List, Optional, Tuple
 
 from . import (arealights, areapalette, combatlog, gearlight, game, lightart, lightslot, moonlight, npclights,
-               ravshine, rings, shadows, stealth, torchfuel, worldlights)
+               ravshine, rings, shadows, squares, stealth, torchfuel, worldlights, sunshade)
 
 TSR_NIGHT_OFF = 1901  # DSCLOG's header: NIGHT_ON's offset in the tail (NIGHT_TAB right after it)
 TSR_TAIL_SEG = 1834  # (the tail's segment)
@@ -85,6 +85,7 @@ DARK_BANDS = (0.6, 0.46, 0.36)
 # The tables below go on as they are: the game's own 320x200 picture is drawn with them.
 EXACT_AT, EXACT_MARK = 0xFFFD8, b"LIT1"
 EXACT_SIZE = 12
+WALLS_AT, WALLS_MARK = EXACT_AT - 4, b"WALL"  # (it stops lights at walls and shut doors: worldlights.sees)
 BOOK_AT, BOOK_MARK = EXACT_AT + EXACT_SIZE, b"BOOK"  # (it draws lights as far as the Player's Handbook says: worldlights.BOOK)
 TAIL_SPAN = 1 + 256 * (DARK_PAGE + len(DARK_BANDS))  # (NIGHT_ON to the last of them)
 
@@ -301,6 +302,7 @@ class NightTint:
         self._table: Optional[bytes] = None  # that table (None: the pass off), so that a palette changed only in
         # the cycled colours (KEEP: never matched to) leaves it and the view as they are
         self._exact: Optional[bytes] = None  # (exact_record's, as last written)
+        self._hour: Optional[bytes] = None  # (sunshade.record's)
         self._redraw_at: Optional[float] = None
         self._at: Optional[int] = None  # NIGHT_ON's address once MARK is found before it; -1: not this helper's
 
@@ -414,7 +416,9 @@ class NightTint:
                         # (who stands in a light, for NIGHT_HIT's shot in the dark: at night only)
                         book = guest.read(BOOK_AT, len(BOOK_MARK)) == BOOK_MARK
                         if night:
-                            self.lit = worldlights.lit_things(gd, rv, world, equipped, self._radii(guest, at), book)
+                            stops = book and guest.read(WALLS_AT, len(WALLS_MARK)) == WALLS_MARK
+                            self.lit = worldlights.lit_things(gd, rv, world, equipped, self._radii(guest, at), book,
+                                                              squares.walk_map(gd) if stops else b"")
                         self.dark = worldlights.dark_things(gd, rv, world, equipped, book=book) if shroud else set()
                     self._poll_equipment_at = now + 0.25
                 else:
@@ -432,6 +436,7 @@ class NightTint:
         lit = any(equipped) or world != worldlights.EMPTY
         want = (rgb, (own or palettes) if rgb is not None else None, lit, shroud, night)
         changed = self._tell_exact(guest, rgb)
+        self._tell_hour(guest, seconds)
         if want != self._written:
             table = None
             if rgb is not None:
@@ -503,6 +508,13 @@ class NightTint:
             return False
         guest.write(EXACT_AT, record)
         return not first or rgb is not None
+
+    def _tell_hour(self, guest, seconds) -> None:
+        """Dark Sun Recompiled told the hour, for its shadows (sunshade.record)."""
+        record = sunshade.record(seconds)
+        if record != self._hour and guest.read(sunshade.RECORD_AT, len(sunshade.RECORD_MARK)) == sunshade.RECORD_MARK:
+            guest.write(sunshade.RECORD_AT, record)
+        self._hour = record
 
     def _radii(self, guest, at: int):
         """Each light kind's outer radius as the helper has it (dos/light_sizes.inc's 15 radii after

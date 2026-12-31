@@ -386,6 +386,8 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
 
 **Quick saves in odd places** ([2026-12-27](logs/2026-12-27-quick-saves-and-old-map-names.md)):
 
+- **A walk box runs its script at every square** the leader steps on inside it, not only on the way in. Test a question on a map with No, then one
+  more step inside the box, then a walk out and back ([log](logs/2026-12-30-questions-once.md)).
 - `startat.py` switches quick saves and autosaves off in `settings.json`: turn both on again before you press F5.
 - Saves that are only in the cloud: [2026-12-27-cloud-only-saves.c](logs/files/2026-12-27-cloud-only-saves.c), built with
   `gcc -shared -fPIC -o cloudoff.so FILE -ldl`, in the Loader's `LD_PRELOAD`, with `CLOUD_OFF` naming a list of the files. For the
@@ -1043,6 +1045,8 @@ who stands there, the ground and the doors.
   class reads the sheet's flags word: `sheetedit.py 0 "flags|=2"` makes the leader a cleric too, and `sheetscore.py 0 wis=20` passes any wisdom check.
   A race is the sheet's byte 18h (`sheetbyte.py 0 0x18 3` an elf; the figure stays), and a thief's skill needs `thief.py 0 18`: the flag alone
   rolls against 0. [Draj's race and class](logs/2026-12-26-draj-race-class.md), whose player takes "race Elf" and "class Thief" among a scene's flags.
+  An unmasking (`reveal`) opened with the eye waits until `pointer.py walk 60 150`; click its boxes through one at a time, for the
+  tool's fast clicks run past them ([the fan book talks](logs/2026-12-30-fan-book-talks.md)).
 - **A map with its flags and hour set**: the area editor's **Test from here** (or `dsloader play --area-test PLAN`,
   areatest.py) sets a layout's flags by name and rolls its encounters, which `startat.py` doesn't. On Linux it
   needs a stand-in `DOSBOX/DOSBox.exe` that runs `dosbox "$@"`. [Test from here](logs/2026-12-22-test-from-here.md)
@@ -2010,6 +2014,8 @@ a roll's whole line shows ([log](logs/2026-12-27-night-natural-attacks.md)). For
   not only the shelf's picture. An open shop knows its goods by their place in the trader's lists, so nothing may put an item before others there,
   or move them, until it closes. The goods' slot bytes are the shelf's numbers 1, 2, 3 then, not places on the body. In Wake the prices are the
   mod's only with `ravdice.py` running, and `ravclick.py`'s y is the picture's row on the 240-line screen times 5/6.
+- **The log's line for a purchase** (logs/2026-12-30-log-purchases.md): the shop's flag is up in a talk too, so to know that the shop's
+  screen is up use `sell.shop_in_front`. The log has the clicks through both shops in the small window and how to turn them into the wide one's.
 - **What a trader says after the shop** (logs/2026-12-30-words-after-a-shop.md): look at the talk's box once the shop closes, in DOSBox and on
   Recompiled's wide view. The shop wipes the box, so a script silent after it leaves it empty. The log has the ways to Kel sold out, Wake's
   road traders and the jann's leader from any save.

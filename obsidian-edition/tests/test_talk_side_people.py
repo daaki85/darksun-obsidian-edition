@@ -36,6 +36,8 @@ TALKS = {
         (), ("Brother known",), ("Brother known", "Ylakez dead"), ("Cuetzal told",), ("Cuetzal told", "Tally"), ("Tally found",), ("Balint paid",),
         ("Balint gone",), ("Balint gone", "Izel has tally"), ("Balint gone", "Balint dead"),
         ("Balint gone", "Balint dead", "Cuetzal told")),
+    ("draj-market.json", "Potter", None): states(
+        *((*at, *more) for at in ((), ("Basin done",)) for more in ((), ("Grain opened",), ("Obelisk lit",), ("Walked out",), ("Walked out", "Braxat gone"))), items=((), ("obelisk-gem",))),
     ("draj-villa.json", "Slave", None): states((), ("Tlotipec dead",), ("Knots known",), ("Knots known", "Tlotipec dead"), ("Knots known", "Knots found")),
     ("draj-villa.json", "Tlotipec", None): states(
         *((*met, *more) for met in ((), ("Met Ydris",), ("Met Ydris", "Ydris dead"))
@@ -78,6 +80,7 @@ TALKS = {
         *((("Daughter called", "Plea heard", *more)) for more in ((), ("Matriarch dead",))), items=((), ("cure",))),
     ("tribe-village.json", "Ssurran warrior", 4): states((), ("Village roused",), ("Pens freed",), ("Shaman dead",), ("Shaman dead", "Pens freed")),
     ("tribe-village.json", "Ssurran tanner", 6): states((), ("Village roused",), ("Dirssa unmasked",), ("Shaman dead",)),
+    ("tribe-village.json", "Ssurran hatchling", 7): states((), ("Village roused",), ("Shaman dead",), ("Pens freed",)),
     ("druids-isle.json", "Heir", "Boy"): states((), ("Druid dead",), ("Heir home",), ("Heir home", "Daughter dead")),
     ("giants-isle.json", "Old Gardener", None): states(
         *((*lamp, *fight, *cut) for lamp in ((), ("Promised",), ("Promised", "Met the brother"), ("Promised", "Watcher dead"), ("Promised", "Met the brother", "Watcher dead"))

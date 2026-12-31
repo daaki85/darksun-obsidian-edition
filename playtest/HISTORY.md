@@ -113,7 +113,7 @@ every script in the built copy should decode.
   or Reyhan and Space at the region's picture. Every Grey Isles check started that way.
 - 2026-12-21 ([log](logs/2026-12-21-start-here.md)): `startat.py` replaced it. Found on the way: a walk
   trigger fires only on a step into its box from outside (standing in it, or stepping inside it, does
-  nothing), so the tool puts a 1x1 box on each square round the leader; a 3x3 box round him in the busy pens
+  nothing; wrong: a step inside it runs it again, [2026-12-30](logs/2026-12-30-questions-once.md)), so the tool puts a 1x1 box on each square round the leader; a 3x3 box round him in the busy pens
   was set off by a passer-by. The game keeps a script it has run, so a second jump through the same number
   went back to the first place: 64 numbers in turn. The flaky "BAD GPL EXIT" (and once "Memory is running
   low: 0 KB" and a crash) at kalprobe jumps came from rewriting the whole GPLDATA.GFF while the game read it;

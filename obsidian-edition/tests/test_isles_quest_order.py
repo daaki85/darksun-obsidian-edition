@@ -349,8 +349,9 @@ class Hadra(unittest.TestCase):
                 if len(replies) < 5 or "Goodbye." not in replies:  # (her cold greeting, the handover)
                     continue
                 with self.subTest(road=road, line=line["text"], flags=world.flags):
-                    asked = {"House Tsalaxa": "Who buys your salt?", "Gladiators": "Who buys your salt?", "Silt runners": "What lives out here?"}
-                    left = self.QUESTIONS - {asked.get(line["text"].split("!")[0].split(",")[0])}
+                    asked = {"House Tsalaxa": "Who buys your salt?", "Gladiators": "Who buys your salt?", "Silt runners": "What lives out here?",
+                             "Not House Tsalaxa": "What lives out here?", "Because small traders get scared and sell to the house instead": "What lives out here?"}
+                    left = self.QUESTIONS - {asked.get(line["text"].split("!")[0].split(",")[0].split(".")[0])}
                     # (two lines of her brother's leave the small talk out: six replies are enough there)
                     if "ten days ago" in line["text"]:
                         left = set()

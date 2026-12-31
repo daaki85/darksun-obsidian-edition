@@ -262,6 +262,9 @@ SLIPS = {
     "drinker_93": (93, 0x708, "5c8f019102a97ffe270f", "5c7fff9102a97ffe270f"),
     "drinker_236": (236, 0x786, "5c8f019102a97ffe270f", "5c7fff9102a97ffe270f"),
     "drinker_252": (252, 0xC27, "5c8f019102a97ffe270f", "5c7fff9102a97ffe270f"),
+    # Asim Drac (GPL 57), begging for mercy in a fight, answers "I've got some questions." with "just ask!" and then ran a
+    # menu that has no lines, for ever: the game had to be closed (played 2026-12-30). His questions at 63Eh now, as out of one.
+    "asim_questions": (57, 0x62D, "188e00d78f00" "63063d" "4886044a" "64062d" "15", "13063e" "15" + "31" * 13),
 }
 
 
@@ -415,12 +418,37 @@ SCRIPT_DETOURS += (scriptfixes.Repair(229, 0x1326, bytes.fromhex("4f007392058283
 #   from her, TAKE 5Ch, then a new one made, 1Eh, and handed over by GPL 27 at 491, which gives it to the
 #   active member or drops it at their feet) and keeps her two Nets +1, which no one else has: the player never
 #   saw one (the owner's choice, 2026-11-29: she gives one of them too). After the cloak's hand-over (the CALL
-#   at 4EAh) the same three for one Net +1 (object 735), so she keeps the other.
+#   at 4EAh) the same three for one Net +1 (object 735), so she keeps the other. One is 137 to a TAKE (abelard_fruit, below).
 HELMINE_NET = 735
 SCRIPT_DETOURS += (scriptfixes.Repair(3, 0x4EA, bytes.fromhex("1401eb001b"),
-                                      bytes.fromhex("1401eb001b" "5c0001" f"91{HELMINE_NET:04x}" "910001270f"
+                                      bytes.fromhex("1401eb001b" "5c0089" f"91{HELMINE_NET:04x}" "910001270f"
                                                     f"16e28c1e91{HELMINE_NET:04x}e18702" "1401eb001b"),
                                       "helmine_net"),)
+
+#   abelard_fruit: Abelard, in the cage under the Garden (GPL 304), takes 1 of the fruit the party gives him, by his menu
+#   (17CFh) or by a fruit used on him (1C18h). A TAKE counts the item's word at +02h, which is a pile's number but a magic
+#   fruit's spell: 1 taken from an orange's 128 left it in the pack, its box showing the spell before Aid's (#1998, the
+#   original game's fault too; ravgear.fruit_spell mends such a fruit in a saved game). So he takes as many as the fruit's
+#   spell, found by its object: local number 1 holds it in the menu.
+ABELARD_FRUIT = {31940: 116, 31941: 118, 31942: 124, 31950: 128, 31951: 130, 31952: 134, 31960: 147, 31961: 149, 31962: 160,
+                 31970: 171, 31971: 176, 31972: 179, 31973: 184, 31980: 195, 31981: 201, 31990: 326}
+_FRUIT_COUNT = 3  # (a local number the script doesn't use)
+
+
+def _abelard_takes() -> Iterator[scriptfixes.Repair]:
+    held = ["(", ("op", gpl.Op(0, 0x1E, [("field", 0x8027, [0])])), ")"]  # (the used item's object, as the script asks it at 1C4Ch)
+    menu = bytes.fromhex("16e28c5c8f01e28c1f8201e18925270fe18202")
+    used = bytes.fromhex("18e28c5c8f0189277ffe270fe1")
+    for at, was, given, name in ((0x17CF, menu, [("var", 130, 1)], "abelard_fruit"), (0x1C18, used, held, "abelard_fruit_used")):
+        parts = []
+        for fruit, spell in ABELARD_FRUIT.items():
+            parts += [gpl.encode_op((scriptfixes.TEST, [("expr", [*given, "==", ("n", fruit)])])), (scriptfixes.IF, f"not {fruit}"),
+                      gpl.encode_op((0x16, [("n", spell), ("var", 2, _FRUIT_COUNT)])), ("label", f"not {fruit}"), bytes([scriptfixes.ENDIF])]
+        now, relocate = scriptfixes.flow(*parts, was.replace(b"\x5c\x8f\x01", bytes([0x5C, 0x82, _FRUIT_COUNT])))
+        yield scriptfixes.Repair(304, at, was, now, name, relocate)
+
+
+SCRIPT_DETOURS += tuple(_abelard_takes())
 
 #   nest_helm: the clue book has the Helm +3 (object 805) in the Clouds, but nothing in the sequel gives it: its
 #   one object is in Limbo. The air drakes' nest's treasure (GPL 1 at 561h: the Lyre of the Winds dropped at

@@ -22,7 +22,7 @@ sys.path.insert(0, TESTS)
 sys.path.insert(0, os.path.dirname(TESTS))
 
 import test_dsclog_drawing as drawing  # noqa: E402
-from dsloader import areapalette, nighttint  # noqa: E402
+from dsloader import areapalette, nighttint, sunshade  # noqa: E402
 
 FLOOR_ON = 0x2F44
 UNTIL = 0x1234
@@ -388,12 +388,39 @@ class LitThingsTests(unittest.TestCase):
         put(6, feet=(290, 108))
         self.assertEqual(lit(bytes((1, 0, 0, 0))), {0, 5, 7})
         self.assertEqual(lit(bytes((3, 0, 0, 0))), {0, 5, 6, 7})
+        # Nobody behind a wall or a shut door stands in the light; an opened door, a window or a table lets it through.
+        from dsloader import squares
+        walls = bytearray(squares.MAP_W * squares.MAP_H)
+        put(6, feet=(200, 108))
+        for row in range(squares.MAP_H):
+            walls[row * squares.MAP_W + 9] = 0xC0
+        coin = partial(lit, bytes((3, 0, 0, 0)))
+        self.assertEqual((coin(walls=bytes(walls)), coin()), ({0, 5, 7}, {0, 5, 6, 7}))     # (7 has the campfire beside it)
+        for way in (0, 0x40, 0x60):
+            walls[6 * squares.MAP_W + 9] = way
+            self.assertEqual(coin(walls=bytes(walls)), {0, 5, 6, 7})
         # The darkness lantern's dark is as wide as ever, and the wider coin cancels more of it.
         dark = partial(worldlights.dark_things, gd, False, worldlights.EMPTY, book=True)
         put(1, feet=(280, 108))
         self.assertEqual(dark(bytes((6, 0, 0, 0))), {0, 5})
         self.assertEqual(dark(bytes((6, 3, 0, 0))), set())
         self.assertEqual(worldlights.dark_things(gd, False, worldlights.EMPTY, bytes((6, 3, 0, 0))), {0, 5})
+
+
+class WallTests(unittest.TestCase):
+    def test_a_light_and_the_walls_round_it(self):
+        from dsloader import squares, worldlights
+        walls = bytearray(squares.MAP_W * squares.MAP_H)
+        for col in range(10, 31):
+            walls[20 * squares.MAP_W + col] = 0xC0
+        sees = partial(worldlights.sees, bytes(walls))
+        self.assertTrue(sees((328, 360), (400, 380)))       # (the same side)
+        self.assertFalse(sees((328, 360), (328, 300)))      # (through the wall)
+        self.assertTrue(sees((100, 360), (100, 300)))       # (past its end)
+        self.assertTrue(sees((328, 328), (328, 380)))       # (a torch on the wall shines before it, not behind)
+        self.assertFalse(sees((328, 328), (328, 300)))
+        self.assertTrue(sees((328, 360), (328, 360)))
+        self.assertTrue(sees((5, 5), (2040, 5)))            # (the map's edge)
 
 
 class Memory:
@@ -514,6 +541,22 @@ class LoaderTests(unittest.TestCase):
         nt.update(gd, HDR, False, 1, 4.0)  # (the option off: the colours as they are)
         self.assertEqual(gd.guest.read(at, size), nighttint.exact_record(None))
 
+    def test_recompiled_told_the_hour(self):
+        """The hour for its shadows, by day too, only where the program asks; none with Day and night off."""
+        at = sunshade.RECORD_AT
+        for marked in (False, True):
+            gd = game(MIDNIGHT)
+            if marked:
+                gd.guest.write(at, sunshade.RECORD_MARK)
+            gd.guest.writes.clear()
+            nt = nighttint.NightTint()
+            for tick in range(3):
+                nt.update(gd, HDR, True, 1, float(tick))
+            told = [data for where, data in gd.guest.writes if where == at]
+            self.assertEqual(told, [sunshade.record(gd.game_time())] if marked else [])
+        nt.update(gd, HDR, False, 1, 4.0)
+        self.assertEqual(gd.guest.read(at, sunshade.RECORD_SIZE), sunshade.record(None))
+
     def test_the_rules_follow_recompiled_s_wider_light(self):
         """Who stands in a light goes by the Player's Handbook's reaches only while the program says it draws them."""
         for says in (b"", b"BOOK", bytes(4)):
@@ -524,7 +567,20 @@ class LoaderTests(unittest.TestCase):
             with patch.object(nighttint.worldlights, "profiles", return_value=nighttint.worldlights.EMPTY), \
                     patch.object(nighttint.worldlights, "lit_things", return_value=set()) as lit:
                 nighttint.NightTint().update(gd, HDR, True, 1, 1.0)
-            self.assertEqual(lit.call_args.args[-1], says == b"BOOK")
+            self.assertEqual(lit.call_args.args[-2:], (says == b"BOOK", b""))
+
+    def test_walls_stop_the_light_only_while_the_program_says_so(self):
+        for says, book in ((b"WALL", b"BOOK"), (bytes(4), b"BOOK"), (b"WALL", bytes(4))):
+            gd = game(MIDNIGHT)
+            gd.guest.write(TAIL * 16 + NIGHT - 10, b"LIGHTNIGHT")
+            gd.guest.write(TAIL * 16 + NIGHT + nighttint.LIGHT_BYTES, b"WLD1")
+            gd.guest.write(nighttint.BOOK_AT, book)
+            gd.guest.write(nighttint.WALLS_AT, says)
+            with patch.object(nighttint.worldlights, "profiles", return_value=nighttint.worldlights.EMPTY), \
+                    patch.object(nighttint.squares, "walk_map", return_value=b"the map"), \
+                    patch.object(nighttint.worldlights, "lit_things", return_value=set()) as lit:
+                nighttint.NightTint().update(gd, HDR, True, 1, 1.0)
+            self.assertEqual(lit.call_args.args[-1], b"the map" if says + book == b"WALLBOOK" else b"")
 
     def test_light_through_the_day(self):
         self.assertEqual(nighttint.light(0), (0.36, 0.44, 0.74))

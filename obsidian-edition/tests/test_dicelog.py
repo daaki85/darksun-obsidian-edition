@@ -1015,6 +1015,42 @@ class SaveTests(unittest.TestCase):
                          ["Mountain Stalker's saving throw vs Hold Person from Dag (spell): d20 = 13 +2 other = 15, "
                           "needs 14 (45% to save) -> saved"])
 
+    def test_a_result_floats_with_its_spells_name(self):
+        """What came of a spell floats over its target, named: saved, resisted; nothing for a failed save."""
+        def floated(entries, results=True):
+            log, out = make_game(), []
+            log.floating_results = results
+            log._labels.font, log._labels_font_tried = mock.Mock(glyph=lambda c: (3, b"")), True
+            log._float = lambda thing, text, colour, now, *more, **kind: out.append((thing, text, now))
+            for e in entries:
+                log.describe(e, now=1.0)
+            return out
+        log = make_game()
+        self.assertEqual(floated([self.save_roll(log, 13), self.probe(15)]), [(0x29, "Hold Person: saved", 1.0)])
+        self.assertEqual(floated([self.save_roll(log, 13), self.probe(15)], results=False), [])
+        self.assertEqual(floated([self.save_roll(log, 2), self.probe(4)]), [])
+        self.assertEqual(floated([self.save_roll(log, 1)]), [])
+
+    def test_hit_points_float(self):
+        """Damage on Recompiled alone, where the number outlasts the game's burst; a spell's healing in both."""
+        for recomp, results, expect in ((True, True, ["7", "+5"]), (False, True, ["+5"]), (True, False, ["7"])):
+            log, out = make_game(), []
+            log.floating_results = results
+            log._float = lambda thing, text, *more, **kind: out.append(text)
+            with mock.patch.object(dicelog, "recompiled", return_value=recomp):
+                log._float_hp(0x29, -7, False, 1.0)
+                log._float_hp(0, 5, True, 1.0)
+                log._float_hp(0, 5, False, 1.0)  # (rest, a druid's change of shape)
+            self.assertEqual(out, expect)
+
+    def test_a_last_blow_floats_whole(self):
+        """The game's burst said 16 and the number after it 6, the hit points the Templar had left."""
+        log = make_game()
+        log._hits = {STALKER: {"hits": [9, 7]}}
+        self.assertEqual(log._last_blow(STALKER, 6), 16)
+        log._hits, log._last_damage = {}, (FIREBALL, 22)
+        self.assertEqual((log._last_blow(STALKER, 6), log._last_blow(STALKER, 22)), (0, 22))
+
     def test_a_trap_s_spell_is_from_a_trap(self):
         line = make_game()._save_line(0x29, 0x3F, FIREBALL, 5, 13, 15, 14)
         self.assertTrue(line.startswith("Mountain Stalker's saving throw vs Fireball from a trap (spell): d20 = 13"), line)
@@ -1112,6 +1148,23 @@ class SaveTests(unittest.TestCase):
                 dice = [entry(raw_for(f, 8), dicelog.DICE_SITE, words(0, 0, 2, 8), words(0, 0, kits.CAUSE_SERIOUS, 9),
                               parent_code=dicelog.SPELL_DAMAGE_RETURN) for f in (3, 5)]
                 self.assertEqual(sum((log.describe(d) for d in dice), []), [want])
+
+    def test_prayer_on_a_spells_caster(self):
+        """A Prayer on the caster is in a spell's damage, before a save halves it (a Fireball "27" took 14 saved, a
+        Lightning Bolt "22" took 23): the caster's, not the target's; none known without the cast seen."""
+        log = make_game()
+        self.damage_formula(log, FIREBALL, 0x01, 0x17, 0x08)
+        dice = [entry(raw_for(f, 8), dicelog.DICE_SITE, words(0, 0, 2, 8), words(0, 0, FIREBALL, 9),
+                      parent_code=dicelog.SPELL_DAMAGE_RETURN) for f in (3, 5)]
+        cast = entry(FIREBALL, frame=words(0, 0, 0, 0x29, FIREBALL), kind=dicelog.KIND_CAST)
+        for seen, owner, caster, want in ((True, 0, 0, "+1 +1 Prayer = 10"), (True, 0, 0x29, "+1 -1 Prayer = 8"),
+                                          (True, 0x29, 0, "+1 = 9"), (False, 0, 0, "+1 = 9")):
+            with self.subTest(seen=seen, owner=owner, caster=caster):
+                set_effects(log, [(owner, caster, game.EFFECT_PRAYER)])
+                log._cast = (None, None)
+                if seen:
+                    log.describe(cast)
+                self.assertEqual(sum((log.describe(d) for d in dice), []), [f"Fireball damage: 2d8 = [3 + 5] {want}"])
 
     def test_missile_damage(self):
         """Flame Arrow, Minute Meteors, Magic Missile: rolled behind the overlay manager, with
@@ -1788,7 +1841,7 @@ class SaveTests(unittest.TestCase):
     def test_a_hits_hp_taken_late(self):
         """A busy machine: the game takes a hit's HP off later than HIT_WAIT, the turn still the
         attacker's. No "takes none of the 17 damage" before its "(-17)" (seen twice, 2026-12-24). One
-        that never takes any is said once the turn has passed, or after HIT_WAIT_MOST."""
+        that never takes any is said once the turn has passed, or after HIT_WAIT_UNKNOWN (HIT_WAIT_MOST when it is known why)."""
         log = make_game()
         m = log.guest.mem
         stalker = CREATURES + STALKER * game.CREATURE_SIZE
@@ -1804,8 +1857,16 @@ class SaveTests(unittest.TestCase):
         self.assertEqual(log.hp_changes(60.0), [])
         none = ["  Mountain Stalker takes none of the 9 damage: a protection or resistance took it"]
         log._hit(STALKER, 9, 70.0)
-        self.assertEqual(log.hp_changes(69.9 + dicelog.HIT_WAIT_MOST), [])
-        self.assertEqual(log.hp_changes(70.0 + dicelog.HIT_WAIT_MOST), none)
+        self.assertEqual(log.hp_changes(69.9 + dicelog.HIT_WAIT_UNKNOWN), [])
+        self.assertEqual(log.hp_changes(70.0 + dicelog.HIT_WAIT_UNKNOWN), none)
+        log._hit(STALKER, 9, 170.0)  # (the turn passed)
+        turn[0] = 3
+        self.assertEqual(log.hp_changes(170.0 + dicelog.HIT_WAIT), none)
+        log._weapon_reason = lambda index: "immune to crushing"
+        log._hit(STALKER, 9, 270.0)
+        self.assertEqual(log.hp_changes(269.9 + dicelog.HIT_WAIT_MOST), [])
+        self.assertEqual(log.hp_changes(270.0 + dicelog.HIT_WAIT_MOST),
+                         ["  Mountain Stalker takes none of the 9 damage: immune to crushing"])
 
     def test_charges(self):
         """A negative duration unit: the effect lasts that many uses (Stoneskin: 1 a level + 1d4)."""
@@ -2133,6 +2194,24 @@ class SaveTests(unittest.TestCase):
         log._rest_cures[combatant] = ["Cure Light Wounds"]
         struct.pack_into("<h", m, stalker, 2)
         self.assertEqual(log.hp_changes(1.5), ["  Mountain Stalker regains 1 HP from Cure Light Wounds, now 2 HP"])
+
+    def test_regeneration_over_a_rest(self):
+        """The hours of a rest give a CON of 20 its hit points at once, after the sleep's: said as regeneration, and no
+        more of them than those hours give (Ulf's "+8", 2026-12-30)."""
+        log = make_game()
+        m, stalker, clock = log.guest.mem, CREATURES + STALKER * game.CREATURE_SIZE, [600]
+        log.game.game_time = lambda: clock[0]
+        struct.pack_into("<h", m, stalker, 12)
+        m[stalker + game.CREATURE_ABILITIES + 2] = 20
+        log.hp_changes(0.5)
+        clock[0] += 8 * 3600
+        log.hp_changes(1.0)
+        struct.pack_into("<h", m, stalker, 20)
+        self.assertEqual(log.hp_changes(1.5), ["  Mountain Stalker regenerates 8 HP (CON 20), now 20 HP"])
+        struct.pack_into("<h", m, stalker, 32)
+        self.assertEqual(log.hp_changes(2.0), ["  Mountain Stalker now 32 HP (+12)"])
+        struct.pack_into("<h", m, stalker, 36)
+        self.assertEqual(log.hp_changes(60.0), ["  Mountain Stalker now 36 HP (+4)"])
 
     def test_regeneration(self):
         """A hit point back by itself, CON 20 or more (the game's own rule): said so."""
@@ -2462,6 +2541,16 @@ class OtherTests(unittest.TestCase):
         set_effects(log, [(1, 0, 34, -1, 0), (2, 0, 34, HOLD_PERSON, 0)])
         rule = ": loses its turns, can't move, fails every saving throw"
         self.assertEqual(log.effect_changes(20.0), [f"Paralyzed on Daaki{rule}", f"Dag gives Paralyzed to Jellybelly{rule}"])
+
+    def test_a_scripts_other_number_is_no_giver(self):
+        """The scripts also hand the number 1 (Matthias's Blinking and his missile immunity in Wake), the second
+        member's; that member's own spell still names them (issue 2004)."""
+        log = make_game()
+        set_effects(log, [])
+        log.effect_changes(10.0)
+        set_effects(log, [(2, 1, 34, -1, 0), (0, 1, 34, HOLD_PERSON, 0)])
+        rule = ": loses its turns, can't move, fails every saving throw"
+        self.assertEqual(log.effect_changes(20.0), [f"Paralyzed on Jellybelly{rule}", f"Daaki gives Paralyzed to Dag{rule}"])
 
     def test_healing_at_rest_named_by_whom_it_was_cast_on(self):
         """Several cures cast at a rest before the hit points are read: each one's healing by the spells cast on

@@ -83,6 +83,7 @@ LASTING = {
     "Pilot insulted": "only the pilot himself speaks of it, on the next isle",
     "Third measure": "the hunter drank the cure: it counts the doses left",
     "Tribe gathered": "the tribe stays gathered when the shaman dies",
+    "Heard of the egg": "she did tell the story, and Dirssa doesn't know it either way",
     "Saw the lane watch": "the party saw him", "Saw the fire hunter": "the party saw him",
     "Kivssan spoke": "the ghost did speak",
     "Hired": "the captain knows the house hired the party",
