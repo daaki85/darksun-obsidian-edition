@@ -14,9 +14,9 @@ maps give them. They are in the objects' copy whatever the switches, and the scr
 
 import struct
 from types import SimpleNamespace
-from typing import Dict, NamedTuple, Tuple
+from typing import Dict, NamedTuple, Optional, Tuple
 
-from . import gpl
+from . import gpl, monsters
 
 FIRST, FIRST_PICTURE = 2770, 3160  # (the object numbers run on from FIRST; two pictures each, walking and fighting)
 
@@ -24,6 +24,7 @@ FIRST, FIRST_PICTURE = 2770, 3160  # (the object numbers run on from FIRST; two 
 class Foe(NamedTuple):
     art: str
     stats: Dict[str, object]  # (what differs from islesrules.PROFILES)
+    kind: Optional[int] = None  # (its monster kind here, where the Isles' has a book's attack too much for a young party's wave)
 
 
 # In order of strength: RANDOM draws from all but the last, STRONG from the last two (script_part)
@@ -33,14 +34,22 @@ FOES = (
     Foe("kank", {"name": "Soldier Kank", "level": 3, "hp": 13, "thac0": 17, "sides": 8, "xp": 175}),
     Foe("erdlu", {"name": "Erdlu"}),
     Foe("silt-spawn", {"name": "Silt Spawn"}),
-    Foe("floater", {"name": "Floater"}),
-    Foe("wall-walker", {"name": "Wall-Walker"}),
-    Foe("giant", {"name": "Giant"}),
+    Foe("floater", {"name": "Floater"}, 0),
+    Foe("wall-walker", {"name": "Wall-Walker"}, 27),
+    Foe("giant", {"name": "Giant"}, 0),
 )
 PAIR = RUNNER, SPEARMAN = FIRST, FIRST + 1  # (the two in the second visit's fight)
 LAST = FIRST + len(FOES) - 1
 OBJECTS = tuple(range(FIRST, LAST + 1))
 POLEARM_TYPE = 19  # (worldgear.BONE_POLEARM: the game's, of bone)
+
+
+def with_kind(chunk: bytes, kind: Optional[int]) -> bytes:
+    """A creature's RDFF with monster kind KIND, or as it is for None."""
+    if kind is None:
+        return chunk
+    at = monsters.RDFF_CREATURE + monsters.CREATURE_KIND
+    return chunk[:at] + struct.pack("<H", kind) + chunk[at + 2:]
 
 
 def object_chunks(chunks) -> Dict[Tuple[str, int], bytes]:
@@ -55,7 +64,7 @@ def object_chunks(chunks) -> Dict[Tuple[str, int], bytes]:
     try:
         for number, picture, foe in zip(OBJECTS, pictures[::2], FOES):
             ref = {**isles.reference(stock, foe.art), "stats": foe.stats}
-            out["RDFF", number] = isles.creature(stock, chunks, ref, number)
+            out["RDFF", number] = with_kind(isles.creature(stock, chunks, ref, number), foe.kind)
             x, y = isles.bank(foe.art)["base"][0]
             out["OJFF", number] = struct.pack("<Hhh6xHH", 16, x, y, picture, picture)
             out["BMP ", picture] = isles.picture(foe.art, "base", False)

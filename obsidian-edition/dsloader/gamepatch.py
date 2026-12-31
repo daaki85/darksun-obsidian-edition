@@ -1752,7 +1752,7 @@ PATCHES = (
     Patch("shadow_drain", 0x7A9AB, bytes.fromhex("8b76088a460a"), _site(DRAIN_SITE, 6)),
     # The braxat's acid breath (acidbreath.py; none of the game's creatures has kind 18, bit 26 is its alone, and
     # nothing names power 193 or picture 2Bh): the kind keeps its class (11, +1 weapons) and the breath's bit; the
-    # special actions' table (48F30h: 11 bits, then 11 powers) gives that bit power 193, not Fireball; the record is
+    # special actions' table (bookpowers.ACTIONS) gives that bit power 193, not Fireball; the record is
     # the Styr's breath (185: the same cone, target choice and save for half) with a green flash (8010), acid's splash
     # (8200) and sound (50h), picture 2Bh, acid (40h) and 2d10; the picture's entry is the fire breath's (28h), keyed
     # to 193, its object the green one.
@@ -1765,7 +1765,6 @@ PATCHES = (
     Patch("mastyrial_shape", _kind(10), struct.pack("<I", 0x10080020), struct.pack("<I", 1 << 14)),
     Patch("mastyrial_shape_class", KINDS_FILE + 0xA8 + 10, bytes((2,)), bytes((3,))),
     Patch("braxat_kind", _kind(acidbreath.KIND), struct.pack("<I", 0x3C000400), struct.pack("<I", 0x04000400)),
-    Patch("special_action_acid", 0x48F30 + 11, bytes((27,)), bytes((acidbreath.POWER,))),
     Patch("acid_breath", 0x41F70 + acidbreath.POWER * 32,
           bytes.fromhex("061c000010000001000c000001ffff4dff00404cffff622bff000200001104a1"),
           bytes.fromhex("061400001000000100280000064a1f50ff0040490820622bff00400000110a81")),
@@ -3172,9 +3171,9 @@ MENU_PATCHES = frozenset(p.name for p in PATCHES if p.name.startswith(
     ("menu_corner", "menu_frame", "menu_click", "menu_button_", "menu_map_")))
 
 
-from . import computercontrol, idle, oldclass, psionicbook, speciesenemy  # noqa: E402  (their patches are made with Patch)
+from . import bookpowers, computercontrol, idle, oldclass, psionicbook, speciesenemy  # noqa: E402  (their patches are made with Patch)
 PATCHES = psionicbook.laid_over(PATCHES + idle.patches(False) + speciesenemy.patches(False) + oldclass.patches(False)
-                                + computercontrol.patches(False), psionicbook.SL)
+                                + computercontrol.patches(False) + bookpowers.patches(Patch, acidbreath.POWER), psionicbook.SL)
 
 
 class PatchError(Exception):

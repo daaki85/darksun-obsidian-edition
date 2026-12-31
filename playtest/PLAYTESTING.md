@@ -1318,7 +1318,7 @@ to check the clear approach to the seat.
   each. After combat, walk south past the broken column to (36,55)
   before heading west. Exit and repeat until another pair appears.
   For the shore, stand at (64,46) in 1 and compare clock 14400
-  with 54000. Step off and back for the eight floaters. Restore
+  with 54000. Step off and back for the four floaters. Restore
   the clock before stopping.
 - **[Tunnel figure motion](logs/2026-12-20-isles-stride.md)**.
   On the return hunt above, frame the fork at camera (424,680).

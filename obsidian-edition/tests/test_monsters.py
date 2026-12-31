@@ -62,7 +62,7 @@ class DefenceTests(unittest.TestCase):
     def test_properties_and_undead(self):
         d = M.defences([], (1 << 5) | (1 << 9) | (1 << 3), True)
         self.assertEqual(d.immune, ["poison", "draining"])  # undead
-        self.assertEqual(d.special, ["paralysis"])
+        self.assertEqual(d.special, ["paralysis (2d6 rounds)"])
         text = " ".join(M.describe(d))
         self.assertIn("can't be charmed or held", text.lower())
         self.assertIn("Not held by Grease", text)

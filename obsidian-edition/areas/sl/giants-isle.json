@@ -4379,25 +4379,27 @@
     [null,[1577,564,0,8,-2027]], [null,[201,576,0,8,-9373]], [null,[15,577,0,8,-9373]],
     [null,[662,577,0,8,-9239]], [null,[680,579,0,8,-9239]], [null,[177,580,0,8,-9373]],
     [null,[2012,588,0,8,-10042]], [null,[236,592,0,8,-9373]],
-    [null,[1680,592,0,0,{"art":"grey-isles/silt-spawn","base":157,"stats":{"name":"Silt Spawn","level":2,"hp":9,"ac":8,"thac0":19,"attacks":2,"dice":1,"sides":8,"bonus":0,"xp":65}}]],
-    [null,[1760,592,0,0,{"art":"grey-isles/silt-spawn","base":157,"stats":{"name":"Silt Spawn","level":2,"hp":9,"ac":8,"thac0":19,"attacks":2,"dice":1,"sides":8,"bonus":0,"xp":65}}]],
+    [null,[1680,592,0,0,-119]],
+    [null,[1760,592,0,0,-119]],
+    [null,[1728,608,0,0,-119]],
     [null,[1507,593,0,8,-10042]], [null,[1976,593,0,8,-10042]], [null,[1379,597,0,8,-9239]],
     [null,[1396,600,0,8,{"art":"grey-isles/fallen-hut"}]], [null,[640,600,0,8,-9179]],
     [null,[1452,604,0,8,-10042]], [null,[765,607,0,8,-9100]],
     [null,[548,612,0,8,{"art":"grey-isles/squat-hut"}]], [null,[1144,616,0,8,-1630]],
     [null,[765,619,0,8,-10042]], [null,[1145,620,20,8,-1635]], [null,[720,620,0,8,-2027]],
-    [null,[1712,624,0,0,{"art":"grey-isles/silt-spawn","base":157,"stats":{"name":"Silt Spawn","level":2,"hp":9,"ac":8,"thac0":19,"attacks":2,"dice":1,"sides":8,"bonus":0,"xp":65}}]],
-    [null,[1792,624,0,0,{"art":"grey-isles/silt-spawn","base":157,"stats":{"name":"Silt Spawn","level":2,"hp":9,"ac":8,"thac0":19,"attacks":2,"dice":1,"sides":8,"bonus":0,"xp":65}}]],
+    [null,[1712,624,0,0,-119]],
+    [null,[1792,624,0,0,-119]],
     [null,[2024,625,0,8,-9370]], [null,[1048,632,0,8,{"art":"grey-isles/lit-signal-pyre"}]],
     [null,[746,632,0,8,-10042]], [null,[1976,633,0,8,-10089]],
-    [null,[1744,640,0,0,{"art":"grey-isles/silt-spawn","base":157,"stats":{"name":"Silt Spawn","level":2,"hp":9,"ac":8,"thac0":19,"attacks":2,"dice":1,"sides":8,"bonus":0,"xp":65}}]],
+    [null,[1744,640,0,0,-119]],
     [null,[727,652,0,8,-10162]],
     [null,[1120,656,0,0,{"art":"grey-isles/giant","base":308,"stats":{"name":"Giant"}}]],
-    [null,[1680,656,0,0,{"art":"grey-isles/silt-spawn","base":157,"stats":{"name":"Silt Spawn","level":2,"hp":9,"ac":8,"thac0":19,"attacks":2,"dice":1,"sides":8,"bonus":0,"xp":65}}]],
+    [null,[1680,656,0,0,-119]],
+    [null,[1792,656,0,0,-119]],
     [null,[489,658,0,8,-10042]], [null,[763,665,0,8,-2006]], [null,[499,672,0,8,-10089]],
     [null,[960,672,0,0,{"art":"grey-isles/giant","base":308,"stats":{"name":"Giant"}}]],
-    [null,[1712,672,0,0,{"art":"grey-isles/silt-spawn","base":157,"stats":{"name":"Silt Spawn","level":2,"hp":9,"ac":8,"thac0":19,"attacks":2,"dice":1,"sides":8,"bonus":0,"xp":65}}]],
-    [null,[1776,672,0,0,{"art":"grey-isles/silt-spawn","base":157,"stats":{"name":"Silt Spawn","level":2,"hp":9,"ac":8,"thac0":19,"attacks":2,"dice":1,"sides":8,"bonus":0,"xp":65}}]],
+    [null,[1712,672,0,0,-119]],
+    [null,[1776,672,0,0,-119]],
     [null,[212,676,0,8,-10089]], [null,[629,678,0,8,-10116]], [null,[1887,681,0,8,-9370]],
     [null,[578,681,0,8,-10042]], [null,[184,683,0,8,-10042]], [null,[487,690,0,8,-10116]],
     [null,[202,691,0,8,-10116]], [null,[583,692,0,8,-10116]], [null,[161,694,0,8,-10160]],
@@ -4492,14 +4494,14 @@
     [null,[1066,1248,0,8,-2027]], [null,[1635,1250,0,8,-10089]], [null,[988,1254,0,8,-2024]],
     [null,[1559,1255,0,8,-9373]], [null,[381,1255,0,8,-2025]], [null,[418,1256,0,8,-9238]],
     [null,[938,1266,0,8,-10089]], [null,[966,1266,0,8,-10116]], [null,[685,1270,0,8,-9370]],
-    [null,[1200,1280,0,0,{"art":"grey-isles/silt-spawn","base":157,"stats":{"name":"Silt Spawn","level":2,"hp":9,"ac":8,"thac0":19,"attacks":2,"dice":1,"sides":8,"bonus":0,"xp":65}}]],
+    [null,[1200,1280,0,0,{"art":"grey-isles/black-horror","base":157,"stats":{"name":"Black Horror"}}]],
     [null,[1584,1286,0,8,-9373]], [null,[562,1292,0,8,-10042]], [null,[5,1293,0,8,-9239]],
     [null,[43,1294,0,8,-9249]],
-    [null,[1168,1296,0,0,{"art":"grey-isles/silt-spawn","base":157,"stats":{"name":"Silt Spawn","level":2,"hp":9,"ac":8,"thac0":19,"attacks":2,"dice":1,"sides":8,"bonus":0,"xp":65}}]],
+    [null,[1168,1296,0,0,{"art":"grey-isles/black-horror","base":157,"stats":{"name":"Black Horror"}}]],
     [null,[1721,1300,0,8,-9370]], [null,[1096,1304,0,8,{"art":"grey-isles/signal-pyre"}]],
-    [null,[1232,1312,0,0,{"art":"grey-isles/silt-spawn","base":157,"stats":{"name":"Silt Spawn","level":2,"hp":9,"ac":8,"thac0":19,"attacks":2,"dice":1,"sides":8,"bonus":0,"xp":65}}]],
+    [null,[1232,1312,0,0,{"art":"grey-isles/black-horror","base":157,"stats":{"name":"Black Horror"}}]],
     [null,[60,1314,0,8,-2028]], [null,[800,1320,0,8,-9899]], [null,[532,1327,0,8,-10042]],
-    [null,[1200,1328,0,0,{"art":"grey-isles/silt-spawn","base":157,"stats":{"name":"Silt Spawn","level":2,"hp":9,"ac":8,"thac0":19,"attacks":2,"dice":1,"sides":8,"bonus":0,"xp":65}}]],
+    [null,[1200,1328,0,0,{"art":"grey-isles/black-horror","base":157,"stats":{"name":"Black Horror"}}]],
     [null,[771,1336,0,8,-9100]], [null,[13,1340,0,8,-2006]], [null,[101,1343,0,8,-9238]],
     [null,[1357,1348,0,8,-10042]], [null,[762,1348,0,8,-10116]], [null,[740,1351,0,8,-9100]],
     [null,[1364,1351,0,8,-2006]], [null,[1382,1356,0,8,-9999]], [null,[791,1359,0,8,-10116]],
@@ -6334,10 +6336,10 @@
           ]
         },
         {
-          "text": "My cove's quiet! I heard them squealing from here. Did you leave me any?",
-          "if": ["Cove fight", {"gone": "Spawn"}],
+          "text": "My cove's quiet! I heard the thrashing from here. Did you leave me any?",
+          "if": ["Cove fight", {"gone": "Horror"}],
           "answers": [
-            {"text": "  They're all yours.", "next": 19},
+            {"text": "  It's all yours.", "next": 19},
             {"text": "  Plenty. What do we get for it?", "next": 19},
             {"text": "Goodbye."}
           ]
@@ -6458,7 +6460,7 @@
           ]
         },
         {
-          "text": "Good! Go east, past the big hut. They hide under the silt, so watch your toes.",
+          "text": "Good! Go east, past the big hut. It hides under the silt, so watch your toes.",
           "answers": [
             {"text": "  Who's the little gardener?", "next": 10, "if": "Cove asked"},
             {"text": "  Do the shapechangers ever come here?", "next": 9},
@@ -6467,7 +6469,7 @@
           ]
         },
         {
-          "text": "Flat things with too many teeth! They grab an erdlu by the legs, and then there's only a beak.",
+          "text": "Arms! Long gray arms come up out of the silt and pull an erdlu under. Then there's only a beak.",
           "answers": [
             {"text": "  Who's the little gardener?", "next": 10, "if": "Cove asked"},
             {"text": "  Do the shapechangers ever come here?", "next": 9},
@@ -6476,13 +6478,13 @@
           ]
         },
         {
-          "text": "Silt spawn for supper! Here, take this pouch. I can't pick up the pieces. They're too small!",
+          "text": "Silt horror for supper! Here, take this pouch. I can't pick up the pieces. They're too small!",
           "actions": [
             {"set": "Chief paid"},
             {"money": 800},
             {"message": "The party receives 800 ceramic pieces!"},
             {
-              "message": "The giants roast the spawn over the fire. They pass you a piece as long as your arm."
+              "message": "The giants roast the tentacles over the fire. They pass you a slice as wide as a shield."
             },
             {"message": "The party gains 4,000 experience points!"},
             {"xp": 4000}
@@ -6543,7 +6545,7 @@
           },
           {
             "when": {
-              "if": ["Cove fight", {"gone": "Spawn"}],
+              "if": ["Cove fight", {"gone": "Horror"}],
               "unless": "Cove cleared",
               "actions": [{"set": "Cove cleared"}]
             }
@@ -6619,8 +6621,8 @@
       "face": "giant-herder",
       "talk": [
         {
-          "text": "Listen! Nothing's squealing in the cove. My erdlus are lying down already, and so am I!",
-          "if": ["Cove fight", {"gone": "Spawn"}],
+          "text": "Listen! It's quiet in the cove. My erdlus are lying down already, and so am I!",
+          "if": ["Cove fight", {"gone": "Horror"}],
           "answers": [{"text": "Goodbye."}]
         },
         {
@@ -6703,198 +6705,16 @@
       "mood": "peaceful",
       "group": "Herd"
     },
-    {
-      "at": [
-        1680,
-        592,
-        {
-          "art": "grey-isles/silt-spawn",
-          "base": 157,
-          "stats": {
-            "name": "Silt Spawn",
-            "level": 2,
-            "hp": 9,
-            "ac": 8,
-            "thac0": 19,
-            "attacks": 2,
-            "dice": 1,
-            "sides": 8,
-            "bonus": 0,
-            "xp": 65
-          }
-        }
-      ],
-      "mood": "peaceful",
-      "group": "Spawn"
-    },
-    {
-      "at": [
-        1712,
-        624,
-        {
-          "art": "grey-isles/silt-spawn",
-          "base": 157,
-          "stats": {
-            "name": "Silt Spawn",
-            "level": 2,
-            "hp": 9,
-            "ac": 8,
-            "thac0": 19,
-            "attacks": 2,
-            "dice": 1,
-            "sides": 8,
-            "bonus": 0,
-            "xp": 65
-          }
-        }
-      ],
-      "mood": "peaceful",
-      "group": "Spawn"
-    },
-    {
-      "at": [
-        1760,
-        592,
-        {
-          "art": "grey-isles/silt-spawn",
-          "base": 157,
-          "stats": {
-            "name": "Silt Spawn",
-            "level": 2,
-            "hp": 9,
-            "ac": 8,
-            "thac0": 19,
-            "attacks": 2,
-            "dice": 1,
-            "sides": 8,
-            "bonus": 0,
-            "xp": 65
-          }
-        }
-      ],
-      "mood": "peaceful",
-      "group": "Spawn"
-    },
-    {
-      "at": [
-        1792,
-        624,
-        {
-          "art": "grey-isles/silt-spawn",
-          "base": 157,
-          "stats": {
-            "name": "Silt Spawn",
-            "level": 2,
-            "hp": 9,
-            "ac": 8,
-            "thac0": 19,
-            "attacks": 2,
-            "dice": 1,
-            "sides": 8,
-            "bonus": 0,
-            "xp": 65
-          }
-        }
-      ],
-      "mood": "peaceful",
-      "group": "Spawn"
-    },
-    {
-      "at": [
-        1680,
-        656,
-        {
-          "art": "grey-isles/silt-spawn",
-          "base": 157,
-          "stats": {
-            "name": "Silt Spawn",
-            "level": 2,
-            "hp": 9,
-            "ac": 8,
-            "thac0": 19,
-            "attacks": 2,
-            "dice": 1,
-            "sides": 8,
-            "bonus": 0,
-            "xp": 65
-          }
-        }
-      ],
-      "mood": "peaceful",
-      "group": "Spawn"
-    },
-    {
-      "at": [
-        1712,
-        672,
-        {
-          "art": "grey-isles/silt-spawn",
-          "base": 157,
-          "stats": {
-            "name": "Silt Spawn",
-            "level": 2,
-            "hp": 9,
-            "ac": 8,
-            "thac0": 19,
-            "attacks": 2,
-            "dice": 1,
-            "sides": 8,
-            "bonus": 0,
-            "xp": 65
-          }
-        }
-      ],
-      "mood": "peaceful",
-      "group": "Spawn"
-    },
-    {
-      "at": [
-        1744,
-        640,
-        {
-          "art": "grey-isles/silt-spawn",
-          "base": 157,
-          "stats": {
-            "name": "Silt Spawn",
-            "level": 2,
-            "hp": 9,
-            "ac": 8,
-            "thac0": 19,
-            "attacks": 2,
-            "dice": 1,
-            "sides": 8,
-            "bonus": 0,
-            "xp": 65
-          }
-        }
-      ],
-      "mood": "peaceful",
-      "group": "Spawn"
-    },
-    {
-      "at": [
-        1776,
-        672,
-        {
-          "art": "grey-isles/silt-spawn",
-          "base": 157,
-          "stats": {
-            "name": "Silt Spawn",
-            "level": 2,
-            "hp": 9,
-            "ac": 8,
-            "thac0": 19,
-            "attacks": 2,
-            "dice": 1,
-            "sides": 8,
-            "bonus": 0,
-            "xp": 65
-          }
-        }
-      ],
-      "mood": "peaceful",
-      "group": "Spawn"
-    },
+    {"at": [1680, 592, 119], "mood": "peaceful", "group": "Horror", "sheet": {"level 1": 14, "prior 1": 14, "thac0": 7, "award": 700}},
+    {"at": [1712, 624, 119], "mood": "peaceful", "group": "Horror", "sheet": {"level 1": 14, "prior 1": 14, "thac0": 7, "award": 700}},
+    {"at": [1760, 592, 119], "mood": "peaceful", "group": "Horror", "sheet": {"level 1": 14, "prior 1": 14, "thac0": 7, "award": 700}},
+    {"at": [1728, 608, 119], "mood": "peaceful", "group": "Horror", "sheet": {"level 1": 14, "prior 1": 14, "thac0": 7, "award": 700}},
+    {"at": [1792, 624, 119], "mood": "peaceful", "group": "Horror", "sheet": {"level 1": 14, "prior 1": 14, "thac0": 7, "award": 700}},
+    {"at": [1680, 656, 119], "mood": "peaceful", "group": "Horror", "sheet": {"level 1": 14, "prior 1": 14, "thac0": 7, "award": 700}},
+    {"at": [1792, 656, 119], "mood": "peaceful", "group": "Horror", "sheet": {"level 1": 14, "prior 1": 14, "thac0": 7, "award": 700}},
+    {"at": [1712, 672, 119], "mood": "peaceful", "group": "Horror", "sheet": {"level 1": 14, "prior 1": 14, "thac0": 7, "award": 700}},
+    {"at": [1744, 640, 119], "mood": "peaceful", "group": "Horror", "sheet": {"level 1": 14, "prior 1": 14, "thac0": 7, "award": 700}},
+    {"at": [1776, 672, 119], "mood": "peaceful", "group": "Horror", "sheet": {"level 1": 14, "prior 1": 14, "thac0": 7, "award": 700}},
     {
       "at": [816, 384, {"art": "grey-isles/watcher", "base": 114, "stats": {"name": "Old Gardener"}}],
       "mood": "talk",
@@ -7269,102 +7089,10 @@
         ]
       }
     },
-    {
-      "at": [
-        1200,
-        1328,
-        {
-          "art": "grey-isles/silt-spawn",
-          "base": 157,
-          "stats": {
-            "name": "Silt Spawn",
-            "level": 2,
-            "hp": 9,
-            "ac": 8,
-            "thac0": 19,
-            "attacks": 2,
-            "dice": 1,
-            "sides": 8,
-            "bonus": 0,
-            "xp": 65
-          }
-        }
-      ],
-      "mood": "hostile",
-      "group": "Shoal spawn"
-    },
-    {
-      "at": [
-        1232,
-        1312,
-        {
-          "art": "grey-isles/silt-spawn",
-          "base": 157,
-          "stats": {
-            "name": "Silt Spawn",
-            "level": 2,
-            "hp": 9,
-            "ac": 8,
-            "thac0": 19,
-            "attacks": 2,
-            "dice": 1,
-            "sides": 8,
-            "bonus": 0,
-            "xp": 65
-          }
-        }
-      ],
-      "mood": "hostile",
-      "group": "Shoal spawn"
-    },
-    {
-      "at": [
-        1200,
-        1280,
-        {
-          "art": "grey-isles/silt-spawn",
-          "base": 157,
-          "stats": {
-            "name": "Silt Spawn",
-            "level": 2,
-            "hp": 9,
-            "ac": 8,
-            "thac0": 19,
-            "attacks": 2,
-            "dice": 1,
-            "sides": 8,
-            "bonus": 0,
-            "xp": 65
-          }
-        }
-      ],
-      "mood": "hostile",
-      "group": "Shoal spawn"
-    },
-    {
-      "at": [
-        1168,
-        1296,
-        {
-          "art": "grey-isles/silt-spawn",
-          "base": 157,
-          "stats": {
-            "name": "Silt Spawn",
-            "level": 2,
-            "hp": 9,
-            "ac": 8,
-            "thac0": 19,
-            "attacks": 2,
-            "dice": 1,
-            "sides": 8,
-            "bonus": 0,
-            "xp": 65
-          }
-        }
-      ],
-      "mood": "hostile",
-      "group": "Shoal spawn"
-    },
+    {"at": [1200, 1328, {"art": "grey-isles/black-horror", "base": 157, "stats": {"name": "Black Horror"}}], "mood": "hostile", "group": "Shoal horrors"},
+    {"at": [1232, 1312, {"art": "grey-isles/black-horror", "base": 157, "stats": {"name": "Black Horror"}}], "mood": "hostile", "group": "Shoal horrors"},
+    {"at": [1200, 1280, {"art": "grey-isles/black-horror", "base": 157, "stats": {"name": "Black Horror"}}], "mood": "hostile", "group": "Shoal horrors"},
+    {"at": [1168, 1296, {"art": "grey-isles/black-horror", "base": 157, "stats": {"name": "Black Horror"}}], "mood": "hostile", "group": "Shoal horrors"},
     {"at": [1626, 289, 9232], "loot": [1189, 1384]},
     {"at": [1180, 500, 9948], "loot": [1187, 1502]},
     {"at": [620, 770, 9232], "loot": [1051, 1388]}
@@ -7427,7 +7155,7 @@
     },
     {
       "rect": [102, 36, 1, 8],
-      "if": ["Cove fight", {"gone": "Spawn"}],
+      "if": ["Cove fight", {"gone": "Horror"}],
       "unless": "Cove cleared",
       "actions": [{"set": "Cove cleared"}]
     },
@@ -7437,8 +7165,8 @@
       "actions": [
         {"set": "Cove fight"},
         {"sound": 103},
-        {"message": "The silt boils! Flat shapes full of teeth burst up all around you!"},
-        {"ambush": "Spawn"}
+        {"message": "The silt boils! Long gray tentacles burst up all around you!"},
+        {"ambush": "Horror"}
       ]
     },
     {
@@ -7474,12 +7202,12 @@
     {
       "rect": [104, 35, 10, 10],
       "if": "Cove fight",
-      "unless": {"gone": "Spawn"},
-      "actions": [{"set": "Cove fight"}, {"fight": "Spawn"}]
+      "unless": {"gone": "Horror"},
+      "actions": [{"set": "Cove fight"}, {"fight": "Horror"}]
     }
   ],
   "encounter": [
-    {"visit": "Shoal roll", "every": true, "chance": 35, "group": "Shoal spawn"},
+    {"visit": "Shoal roll", "every": true, "chance": 35, "group": "Shoal horrors"},
     {"visit": "Pilot roll", "every": true, "unless": "Pilot dead", "chance": 100, "group": "Pilot"}
   ],
   "drawn shade": [

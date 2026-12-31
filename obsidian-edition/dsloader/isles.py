@@ -37,7 +37,10 @@ MORE_FIGURES = {"heir-well": (78, 131), "survivor-well": (114, 131), "chief-gian
                 # The side stories': each on a record of the game's that wears the same body.
                 "ular-lael": (208, 131), "citlali": (118, 131), "ohtli": (87, 131), "tochtli": (95, 131),
                 "cipac": (32, 131), "white-jaguar": (166, 521)}  # (the house guard with empty hands: the maze's prisoner)
+# Horrors of the silt and what hunts the floaters: on the records of the silt spawn's and the floater's.
+SILT_FIGURES = {"red-horror": (157, 523), "black-horror": (157, 523), "razorwing": (177, 422)}
 ART_BASES.update(OUTER_FIGURES)
+ART_BASES.update(SILT_FIGURES)
 ART_BASES.update(MORE_FIGURES)
 # Those with a spear, a staff or a long axe in one hand. Both games stand a picture on its middle, so a weapon held out to one
 # side would push its bearer to the other, up to 7 dots in a blow. These stand on their foot points instead (flag 40h):
@@ -198,8 +201,7 @@ def apply_profile(c, s, a, b, rules, values):
     # change of attack rate instead uses the editor's single damage set.
     if len(rules.strikes) > 1 and values["attacks"] == rules.defaults()["attacks"]:
         s[b(game.SHEET_NATURAL_HALVES)] = 2 * rules.strikes[0][0]
-        # The tunnel pair already uses the second set for the bite.
-        first = 1 if rules == islesrules.WALL_WALKER or len(rules.strikes) == 3 else 2
+        first = 1 if len(rules.strikes) == 3 else 2
         for slot, (n, dice, sides, bonus) in enumerate(rules.strikes[1:], first):
             for offset, value in ((game.SHEET_NATURAL_HALVES, n*2), (game.SHEET_NATURAL_COUNT, dice),
                                   (game.SHEET_NATURAL_SIDES, sides), (game.SHEET_NATURAL_BONUS, bonus)):

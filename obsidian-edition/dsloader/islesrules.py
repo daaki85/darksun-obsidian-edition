@@ -3,7 +3,7 @@ conversion notes and abilities that need more than a creature record.
 """
 from dataclasses import dataclass
 
-from . import tables
+from . import bookpowers, tables
 
 
 @dataclass(frozen=True)
@@ -34,7 +34,7 @@ class Profile:
     def defaults(self):
         _, dice, sides, bonus = self.strikes[0]
         return dict(level=self.level, hp=self.hp, ac=self.ac, thac0=self.thac0, xp=self.xp,
-                    attacks=2 * sum(hit[0] for hit in self.strikes), dice=dice, sides=sides, bonus=bonus)
+                    attacks=min(12, 2 * sum(hit[0] for hit in self.strikes)), dice=dice, sides=sides, bonus=bonus)
 
     def saves(self, level):
         return tables.class_saves([(self.profession, self.save_as or level)])
@@ -84,17 +84,20 @@ DRUID = Profile(9, 47, 6, 16, 12, "M", 2000, ((1, 1, 6, 0),), race=1, profession
 
 # Terrors of the Desert, Floater sheet (PDF 45). Revised Wanderer's
 # Chronicle pp.127-128 and 123. Dune Trader p.84 (pack kank).
-FLOATER = Profile(3, average(3), 8, 17, 12, "S", 420, ((6, 1, 4, 0),), psp=90, psionics=9)
-GIANT = Profile(14, average(14), 4, 7, 15, "H", 6000, ((1, 2, 8, 8),), alignment=6)
+# A floater's first tentacle is a set of its own: the kind's paralysis comes with the first set's hits, so one a round.
+FLOATER = Profile(3, average(3), 8, 17, 12, "S", 420, ((1, 1, 4, 0), (5, 1, 4, 0)), psp=90, psionics=9,
+                  sl_kind=bookpowers.FLOATER)
+GIANT = Profile(14, average(14), 4, 7, 15, "H", 6000, ((1, 2, 8, 8),), alignment=6, sl_kind=bookpowers.GIANT)
 # The thri-kreen's race is for its bite: from the 5th level both games make it paralyse for 2d8 rounds, unless saved against,
 # in place of the soldier kank's poison (class O: it takes hold after 2d12 rounds, Terrors of the Desert, PDF p. 56, and lasts
 # 2d6 hours, DMG p. 73). Only the Far Sands' soldiers have the level (the layout's); the pack kank here and the arena's don't bite so. sizes.py keeps them large.
 KANK = Profile(2, 10, 5, 19, 15, "L", 35, ((1, 1, 6, 0),), race=8)
 ERDLU = Profile(3, average(3), 7, 17, 18, "M", 65, ((1, 1, 6, 0), (1, 1, 4, 0)))
 
-# City by the Silt Sea, monster book pp. 30–31. Two claws and a bite.
-WALL_WALKER = Profile(6, average(6), 3, 14, 9, "M", 1500, ((2, 2, 6, 0), (1, 2, 4, 0)),
-                      alignment=3, abilities=(12, 12, 12, 6, 12, 12), psp=80, sl_kind=27, wake_resist=15)
+# City by the Silt Sea, monster book pp. 30–31. Two claws and a bite. The stinger, which the page has it use before
+# anything else, goes with the first claw: a set of its own, so it can paralyse once a round (bookpowers.WALL_WALKER).
+WALL_WALKER = Profile(6, average(6), 3, 14, 9, "M", 1500, ((1, 2, 6, 0), (1, 2, 6, 0), (1, 2, 4, 0)),
+                      alignment=3, abilities=(12, 12, 12, 6, 12, 12), psp=80, sl_kind=bookpowers.WALL_WALKER, wake_resist=15)
 
 # City by the Silt Sea, monster book p. 26: no special defences, no special attacks (the slime the
 # figure is built on is immune to crushing and pointed weapons and burns with acid: kind 0 clears both).
@@ -111,12 +114,13 @@ SILT_SPEARMAN = Profile(2, average(2), 7, 19, 48, "S", 35, ((1, 1, 6, 0), (1, 1,
 # (AC 6 bare: the wooden shield he carries makes it the book's 5)
 SILT_LEADER = Profile(4, average(4), 6, 17, 48, "S", 120, ((1, 1, 8, 0), (1, 1, 6, 0)), alignment=9, armed=True)
 
-# The Druid's wood golem: no book creature, our own numbers (a golem of 8 hit dice, two fists of 2d8+3);
-# no spell resistance of the donor's.
-WOOD_GOLEM = Profile(8, 47, 6, 13, 9, "L", 3000, ((2, 2, 8, 3),), race=14)
-# Draj's golem of obsidian: as strong as Wake of the Ravager's own golem (object 540), one blow of 4d10. Kind 23 is
-# what the books give every golem: only +1 weapons, no poison, charm or hold (Terrors Beyond Tyr).
-OBSIDIAN_GOLEM = Profile(12, 96, 4, 9, 6, "L", 9000, ((1, 4, 10, 0),), race=14, sl_kind=23)
+# Kind 23 is what the books give every golem: only +1 weapons, no poison, charm or hold (Terrors Beyond Tyr).
+# The Druid's wood golem: Terrors of the Desert, PDF p. 51, two fists of 2d8 and 3 more. It casts from the Sphere of the
+# Cosmos; its layout gives the spells and the INT of 10 without which the game's creatures never think of one (the page's is 2-4).
+WOOD_GOLEM = Profile(8, 47, 6, 13, 6, "L", 3000, ((2, 2, 8, 3),), race=14, sl_kind=23)
+# Draj's golem of obsidian: as strong as Wake of the Ravager's own golem (object 540), one blow of 4d10.
+# Its kind is the golems' with the smash of its two fists (bookpowers.OBSIDIAN).
+OBSIDIAN_GOLEM = Profile(12, 96, 4, 9, 6, "L", 9000, ((1, 4, 10, 0),), race=14, sl_kind=bookpowers.OBSIDIAN)
 
 # Draj's jaguar: Monstrous Manual p. 36, two claws, the hind claws' rake and a bite. The book rakes when both front claws
 # hit; the games can't tie one blow to another, so each hind claw rolls to hit. 8 hit dice for the page's 4+1, as Daaki picked
@@ -140,6 +144,15 @@ WHITE_JAGUAR = Profile(9, average(9) + 9 * 5, 6, 11, 15, "L", 2000, JAGUAR.strik
 BRAXAT = Profile(14, average(14) + 14 * 6, 0, 11, 15, "H", 9000, ((2, 2, 4, 0),), alignment=6,
                  abilities=(22, 16, 22, 14, 19, 12), armed=True, psp=80, sl_kind=18)
 
+# Terrors Beyond Tyr, PDF pages 96 and 94: the red silt horror (eight tentacles in two sets of the game's, six attacks being
+# the most one holds; the land's move) and the black one (one attack for all its tentacles). The bite comes first, since the
+# paralysis goes with the first set's hits. Terrors of the Desert, PDF page 71: the razorwing, two wings and a bite; it flies
+# at the pace of the game's wyverns (24), not the page's 30.
+RED_HORROR = Profile(8, average(8), 6, 13, 6, "L", 2000, ((1, 1, 6, 0), (4, 1, 8, 0), (4, 1, 8, 0)),
+                     sl_kind=bookpowers.HORROR)
+BLACK_HORROR = Profile(5, average(5), 7, 15, 9, "M", 650, ((1, 1, 4, 0), (1, 1, 8, 0)), sl_kind=bookpowers.HORROR)
+RAZORWING = Profile(4, average(4), 3, 17, 24, "M", 420, ((2, 2, 4, 0), (1, 1, 4, 0)))
+
 # People drawn on a body of the game's own that kept that body's sheet: its numbers stay, but not its class,
 # race or spells (the Sage's and Linara's preserver lists, the halfling's cleric list). Fighters, as the
 # game's own merchants and guards are; the pilots and Garr are the mul the figure shows (art README).
@@ -158,4 +171,5 @@ PROFILES = {
     "obsidian-golem": OBSIDIAN_GOLEM, "jaguar": JAGUAR, "white-jaguar": WHITE_JAGUAR, "braxat": BRAXAT, "salt-trader": SALT_TRADER,
     "survivor": SURVIVOR, "heir": SURVIVOR, "heir-well": SURVIVOR, "survivor-well": HAULER, "salt-guard": SALT_GUARD,
     "meorty": MEORTY, "court-guard": COURT_GUARD,
+    "red-horror": RED_HORROR, "black-horror": BLACK_HORROR, "razorwing": RAZORWING,
 }

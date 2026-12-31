@@ -6090,7 +6090,9 @@
         }
       ],
       "mood": "peaceful",
-      "group": "Golem"
+      "group": "Golem",
+      "sheet": {"class 2": 6, "level 2": 8, "prior 2": 8, "INT": 10, "base INT": 10},
+      "spells": [73, 82, 86, 112]
     },
     {
       "at": [912, 368, {"art": "grey-isles/druid", "base": 17, "stats": {"name": "Druid"}}],
@@ -6234,7 +6236,7 @@
           "answers": [
             {"text": "  We waited to be asked in.", "next": 51, "unless": "Warned"},
             {"text": "  They threw a rock at us first.", "next": 52, "if": "Warned"},
-            {"text": "  We killed the silt spawn in his cove.", "next": 53, "unless": "Giants fought"},
+            {"text": "  We killed the silt horror in his cove.", "next": 53, "unless": "Giants fought"},
             {"text": "  Can you brew the cure now?", "next": 54, "if": {"has": {"item": "bloom"}}},
             {"text": "  Your son is dead.", "next": 30, "if": "Heir dead", "unless": "Told the boy died"},
             {"text": "Goodbye."}
@@ -7167,7 +7169,7 @@
           "text": "Good. He'd have thrown rocks at you otherwise. He never misses.",
           "answers": [
             {"text": "  Can you brew the cure now?", "next": 54, "if": {"has": {"item": "bloom"}}},
-            {"text": "  We killed the spawn in the chief's cove.", "next": 53, "unless": "Giants fought"},
+            {"text": "  We killed the horror in the chief's cove.", "next": 53, "unless": "Giants fought"},
             {"text": "Goodbye."}
           ]
         },
@@ -7175,7 +7177,7 @@
           "text": "Only one? They must have liked you.",
           "answers": [
             {"text": "  Can you brew the cure now?", "next": 54, "if": {"has": {"item": "bloom"}}},
-            {"text": "  We killed the spawn in the chief's cove.", "next": 53, "unless": "Giants fought"},
+            {"text": "  We killed the horror in the chief's cove.", "next": 53, "unless": "Giants fought"},
             {"text": "  Your son is dead.", "next": 30, "if": "Heir dead", "unless": "Told the boy died"},
             {
               "text": "  Will they still give us the flower?",

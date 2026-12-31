@@ -10,7 +10,7 @@ breath weapon save (6, its place in the table at DS:1E75h, is taken as "no save"
   * the picture it leaves for a moment, entry PICTURE_ENTRY of the game's table of them, which only
     that record names: the fire breath's burst in green (OBJECT, in the Loader's copy of SEGOBJEX.GFF).
 
-gamepatch.py's "braxat_kind", "special_action_acid", "acid_breath" and "acid_breath_picture" put them in the
+gamepatch.py's "braxat_kind", "special_actions" (bookpowers.py), "acid_breath" and "acid_breath_picture" put them in the
 copy of DSUN.EXE; chunks makes the picture from the player's own files."""
 
 import struct

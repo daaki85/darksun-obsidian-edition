@@ -42,8 +42,8 @@ From the mod directory, check a disposable build of the Isles with
   which the party can take or leave with her; Garr is paid only if she
   keeps it. Then she leaves for the Cliff, and Garr keeps the camp.
   With Toma dead she takes the cord and stays, with no reward.
-  By day silt runners raid the sands on half the visits, a leader, three
-  spearmen and four runners, at one of [eight places](#the-packs-that-roam-the-isles).
+  By day silt runners raid the sands on half the visits, a leader, two
+  guards of his, four spearmen and five runners, at one of [eight places](#the-packs-that-roam-the-isles).
   They come back on later days, even after a win. They never come at night. Runners claw twice
   and bite (1d3, 1d3, 1d6). Spearmen carry a bone polearm and an obsidian
   javelin, and the leader a bone short sword and a wooden shield; both
@@ -63,7 +63,7 @@ From the mod directory, check a disposable build of the Isles with
   offers the cord again, but never once the party has it.
   Once Hadra knows where he is she waits by him and asks the party to find
   a cure for his bite (the Druid's).
-  Slot 1 keeps its shore music. Eight floaters hunt in the narrows
+  Slot 1 keeps its shore music. Four floaters hunt in the narrows
   (columns 64–73, rows 38–63) on a crossing after dark. They come
   back on a later night, once the party has left the Cliff.
 * Head north through the arch at (103,21). In the tunnel follow the
@@ -287,7 +287,7 @@ runs at it ([wandering foes](../../DEVELOPMENT-AREAS.md#encounters-and-linked-re
 | Area | When | Chance | Foes | One of these places |
 | --- | --- | --- | --- | --- |
 | 19 | By day | 20% | Two dune reapers, and a third a quarter of the time | (34,10), (36,73), (45,33), (70,22), (78,79), (82,56), (95,26), (103,53) |
-| 19 | By day, without the reapers | 50% | The silt runners: a leader, three spearmen, four runners | the same eight |
+| 19 | By day, without the reapers | 50% | The silt runners: a leader, two guards, four spearmen, five runners | the same eight |
 | 19 | By night | 35% | Eight sand howlers | the same eight |
 | 12 | By day | 35% | Four silt spawn | (62,62), (50,50), (65,73), (71,45), (25,66), (111,61) |
 | 12 | By night, once the street's own floaters have been met | 35% | Three floaters | the same six |

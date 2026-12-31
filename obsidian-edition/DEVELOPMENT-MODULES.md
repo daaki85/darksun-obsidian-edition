@@ -64,6 +64,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `monsters.py` | what the game knows of a monster but never shows (what hurts it) | [SCREENS: the Look box](DEVELOPMENT-SCREENS.md#what-hurts-a-monster-the-look-box) |
 | `resistance.py` | the magic resistance a spell meets, for the dice log and the Look box | [SCREENS: the Look box](DEVELOPMENT-SCREENS.md#what-hurts-a-monster-the-look-box) |
 | `acidbreath.py` | the braxat's acid breath: its power's numbers, the fire breath's burst in green | [RULES: the braxat's acid breath](DEVELOPMENT-RULES.md#the-braxats-acid-breath) |
+| `bookpowers.py` | the books' attacks of the Isles' creatures: paralysis, thrown rocks, the obsidian golem's smash | [RULES: the attacks of the Isles' creatures](DEVELOPMENT-RULES.md#the-attacks-of-the-isles-creatures) |
 | `sizes.py` | AD&D's size for each creature | [RULES: creature size](DEVELOPMENT-RULES.md#creature-size) |
 | `tracker.py` | kills, XP and level-ups noted | [DICE-LOG](DICE-LOG.md) |
 | `searches.py` | searching junk, hay and wardrobes: the rolls' lines | [INTERNALS: searching](DEVELOPMENT-INTERNALS.md#searching-junk-hay-and-wardrobes) |

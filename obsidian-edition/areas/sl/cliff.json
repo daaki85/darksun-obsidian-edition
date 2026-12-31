@@ -3430,10 +3430,11 @@
     [null,[1128,824,0,0,{"art":"grey-isles/floater","base":177}]],
     [null,[1192,808,0,0,{"art":"grey-isles/floater","base":177}]],
     [null,[1160,856,0,0,{"art":"grey-isles/floater","base":177}]],
-    [null,[1064,712,0,0,{"art":"grey-isles/floater","base":177}]],
-    [null,[1112,744,0,0,{"art":"grey-isles/floater","base":177}]],
-    [null,[1176,728,0,0,{"art":"grey-isles/floater","base":177}]],
-    [null,[1080,856,0,0,{"art":"grey-isles/floater","base":177}]], [null,[415,1089,32,14,-9015]],
+    [null,[1064,712,0,0,{"art":"grey-isles/razorwing","base":177}]],
+    [null,[1112,744,0,0,{"art":"grey-isles/razorwing","base":177}]],
+    [null,[1176,728,0,0,{"art":"grey-isles/razorwing","base":177}]],
+    [null,[1080,856,0,0,{"art":"grey-isles/razorwing","base":177}]],
+    [null,[415,1089,32,14,-9015]],
     [null,[500,1095,0,14,-9016]], [null,[384,1101,0,14,-9017]], [null,[504,1114,32,14,-9018]],
     [null,[412,1115,32,14,-9019]], [null,[510,1139,0,14,-9022]],
     [null,[784,880,0,0,{"art":"grey-isles/survivor","base":78,"stats":{"name":"Toma"}}]],
@@ -3448,6 +3449,10 @@
     {"at": [1128, 824, {"art": "grey-isles/floater", "base": 177}], "mood": "peaceful", "group": "Drifters"},
     {"at": [1192, 808, {"art": "grey-isles/floater", "base": 177}], "mood": "peaceful", "group": "Drifters"},
     {"at": [1160, 856, {"art": "grey-isles/floater", "base": 177}], "mood": "peaceful", "group": "Drifters"},
+    {"at": [1064, 712, {"art": "grey-isles/razorwing", "base": 177}], "mood": "peaceful", "group": "Drifters"},
+    {"at": [1112, 744, {"art": "grey-isles/razorwing", "base": 177}], "mood": "peaceful", "group": "Drifters"},
+    {"at": [1176, 728, {"art": "grey-isles/razorwing", "base": 177}], "mood": "peaceful", "group": "Drifters"},
+    {"at": [1080, 856, {"art": "grey-isles/razorwing", "base": 177}], "mood": "peaceful", "group": "Drifters"},
     {
       "at": [256, 784, {"art": "grey-isles/standing-stones"}],
       "switch": {
@@ -3497,10 +3502,6 @@
         "if": {"has": {"item": "skimmer-key"}}
       }
     },
-    {"at": [1064, 712, {"art": "grey-isles/floater", "base": 177}], "mood": "peaceful", "group": "Drifters"},
-    {"at": [1112, 744, {"art": "grey-isles/floater", "base": 177}], "mood": "peaceful", "group": "Drifters"},
-    {"at": [1176, 728, {"art": "grey-isles/floater", "base": 177}], "mood": "peaceful", "group": "Drifters"},
-    {"at": [1080, 856, {"art": "grey-isles/floater", "base": 177}], "mood": "peaceful", "group": "Drifters"},
     {
       "at": [832, 896, {"art": "grey-isles/jars"}],
       "use": {

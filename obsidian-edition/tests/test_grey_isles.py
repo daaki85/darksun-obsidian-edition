@@ -670,7 +670,7 @@ class CampaignTests(unittest.TestCase):
             sheet = areasheet.read(dataitems.records(made["RDFF", number])[0], False)
             self.assertEqual([sheet[k] for k in ("name", "level 1", "hp", "ac", "thac0", "award",
                                                  "move", "psp", "monster kind", "alignment", "footprint")],
-                             ["Wall-Walker", 6, 27, 3, 14, 1500, 9, 80, 27, 3, 0])
+                             ["Wall-Walker", 6, 27, 3, 14, 1500, 9, 80, 28, 3, 0])
             self.assertEqual([[sheet[f"{k} {i}"] for k in ("halves", "dice", "sides", "bonus")]
                               for i in (1, 2)], [[4, 2, 6, 0], [2, 2, 4, 0]])
             self.assertEqual([sheet["save " + k] for k in ("death", "wand", "petrify", "breath", "spell")],
@@ -713,7 +713,7 @@ class CampaignTests(unittest.TestCase):
         areas.doorway(chunks, layout)
         areastory.compile_story(imports, region, chunks)
         created = {abs(row[-1]) for row in imports.ambush_rows}
-        self.assertEqual(len(created), 9)  # Eight floaters, and Hadra once she has the cord.
+        self.assertEqual(len(created), 5)  # Four floaters, and Hadra once she has the cord.
         for row in areas.OBJECT.iter_unpack(region["ETAB", 1]):
             self.assertNotIn(abs(row[-1]), created)
         ops = [op for (kind, n), data in chunks.items() if kind == "GPL " and (kind, n) not in stock.scripts
@@ -774,7 +774,7 @@ class CampaignTests(unittest.TestCase):
                                                            for name in ("On watch", "Reaper roll", "Raid roll", "Howler roll")])
             self.assertEqual(ops[4].code, 0x5e)
         # The silt runners' raid rolls on every daytime visit: no permanent flag, the night
-        # word tested before the roll, and its eight runners created only behind both gates.
+        # word tested before the roll, and its twelve runners created only behind both gates.
         raid = gpl.decode(chunks["GPL ", raid_call.args[1][1]], b"")
         self.assertEqual(raid[-1].code, 0x19)
         rolled = layout["flags"]["Raid roll"]
@@ -785,9 +785,9 @@ class CampaignTests(unittest.TestCase):
         self.assertIn(("var", 135, layout["flags"]["Night"]), [a for op in raid for a in repr_vars(op)])
         self.assertIn("('n', 50)", text)
         runners = [abs(op.args[0][1]) for op in raid if op.code == 0x25]
-        self.assertEqual(len(set(runners)), 8)
+        self.assertEqual(len(set(runners)), 12)
         names = {areasheet.read(dataitems.records(made["RDFF", n])[0], False)["name"] for n in runners}
-        self.assertEqual(names, {"Silt Runner", "Runner Leader"})
+        self.assertEqual(names, {"Silt Runner", "Runner Guard", "Runner Leader"})
         # Dune reapers by day, two or three, in place of the raid; sand howlers by night (Daaki, 2026-12-25).
         wild = {}
         for name, called in (("reapers", reaper_call), ("howlers", howler_call)):
