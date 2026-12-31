@@ -228,7 +228,8 @@ def kit_member(gd, member: int, sheet: bytes, new_items: bool = True) -> List[st
         out += _in_hand(gd, member, sheet, read, kits.DAGGER, new_items, "a Ghetto Fighter fights best with one")
     if kid == kits.BATTLE_MAGE and chosen \
             and not any(specialize.kind_of(_type(i)) == chosen[0] for _, i, _ in worn()):
-        out += _in_hand(gd, member, sheet, read, chosen[0], new_items, "the Battle Mage's weapon specialization")
+        out += _in_hand(gd, member, sheet, read, chosen[0], new_items,
+                        f"the Battle Mage's {specialize.term(sheet, chosen[0])}")
     return out
 
 
@@ -293,13 +294,13 @@ def _myrmidon_polearm(gd, member: int, sheet: bytes, read, chosen: List[int]) ->
         if not any(i[game.ITEM_SLOT] == left for _, i, _ in gd._worn(member)) \
                 and npcitems.add_to(gd, member, weapon.record, left):
             instead = f", in place of the {shield}" if shield else ""
-            return [f"{who} starts with a plain {what} in the left hand{instead}: a Myrmidon's second weapon specialization"]
+            return [f"{who} starts with a plain {what} in the left hand{instead}: a Myrmidon's second weapon spec"]
     slot = weaponchoice.MISSILE_SLOT if chosen[1] in ravfirstweapon.MISSILE_KINDS \
         and not any(i[game.ITEM_SLOT] == weaponchoice.MISSILE_SLOT for _, i, _ in gd._worn(member)) else None
     if not npcitems.add_to(gd, member, weapon.record, slot):
         return []
     where = "" if slot is not None else " in the backpack"
-    return [f"{who} starts with a plain {what}{where} too: a Myrmidon's second weapon specialization"]
+    return [f"{who} starts with a plain {what}{where} too: a Myrmidon's second weapon spec"]
 
 
 def _poisoner_blades(gd, member: int, sheet: bytes, read, chosen: List[int], new_items: bool) -> List[str]:

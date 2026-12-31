@@ -3273,14 +3273,15 @@ class GameData:
 
     def specializations(self, creature: int) -> List[Tuple[str, str]]:
         """With weapon specialization, (kind, skill) for each weapon kind the creature has chosen:
-        "specialized", "mastery", "grand mastery", "expertise", or "not yet" for a dual-classed
-        warrior whose warrior class isn't back yet; then a ranger's bow, chosen or not (DSCLOG's
-        EF_LINES_OF)."""
+        "specialized", "mastery", "grand mastery", "expertise", a Swashbuckler's "weapon of choice",
+        or "not yet" for a dual-classed warrior whose warrior class isn't back yet; then a ranger's
+        bow, chosen or not (DSCLOG's EF_LINES_OF)."""
         from . import specialize
         sheet = self.sheet(creature)
         if len(sheet) < SHEET_SIZE:
             return []
-        names = {**specialize.SKILL_NAMES, specialize.EXPERT: "expertise", specialize.PLAIN: "not yet"}
+        names = {**specialize.SKILL_NAMES, specialize.EXPERT: "expertise",
+                 specialize.PLAIN: specialize.CHOICE if specialize.swashbuckler(sheet) else "not yet"}
         out = []
         for k in spec_kinds(sheet):
             if 0 < k <= len(specialize.KINDS):
