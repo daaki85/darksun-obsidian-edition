@@ -21,10 +21,23 @@ the mends (branch `claude/wake-leads-from-ward`), and Shattered Lands for the sa
 A blue gem turned down in Wake's mines (GPL 267 at A76h) falls as itself (956), no longer as a red one (955).
 
 **How:** Tyr's ambush with Gerakis given a bow and 40 arrows of spell 188 in memory, a foe of 70 hit points held at a distance, and the
-two sides' AC moved so that the arrows miss and the rest hit. Not played: Dark Sun Recompiled.
+two sides' AC moved so that the arrows miss and the rest hit.
+
+**The same on Dark Sun Recompiled** (main ebc6ac4 built with the mod at 4b8ef99f, `DS_WIDE=0`, both games):
+
+| Play | Result |
+|---|---|
+| Wake, throws after a missed arrow | four hits with the word at 189 before them (Thy'rokh twice, Ar'Anda twice): it goes to 0, and every "Thorns of Binding" save in the dice log is from Gerakis's arrows |
+| Wake, 1 of 3 red gems laid down; the blue gem | 1 falls, 2 stay, the list whole; the blue one falls blue |
+| Shattered Lands, 5 of 20 arrows | 5 on the ground, 15 in the pack |
+| Shattered Lands, the guavas | one pack full: the next member gets all four. All full: the line, then four on the ground |
+
+No "no function" line in `dsun.log` in any of them.
 
 **Learned:**
 - An Arrow of Binding doesn't pile: one shot uses it up. For a run of shots the test item was type 6 with that power.
 - A foe's bowman clears the power on its turn (the ammunition check), so it shows only when no bowman comes between.
 - `startat.py --run` can fill a pack: 14 gifts (39h) of a thing that doesn't pile, 30119, stop at 12.
 - `scriptfixes.Repair` whose WAS is wrong is left out without a word in play. The game's files in the tests catch it: set `DSUN_GPLDATA`.
+- Tyr's ambush on the program: `RAV_MENU=1 ravload_recomp.sh`, S, about 85 s, one click up the street, and the talk opens. Keys go through only with the
+  window focused and held a moment (`xdotool keydown`, 0.15 s, `keyup`). The records in memory read right before the opening is over, so don't wait on them.
