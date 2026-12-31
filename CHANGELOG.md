@@ -59,6 +59,15 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**More faults of the games that ElWardoLoco found** (both games, branch `claude/wards-number-mixups`, 2026-12-31)
+
+- **Changed** (Wake): Spike Growth does 2d4 damage, and slows whoever fails the save by a third, as in the Player's Handbook (Daaki's cards). It did no damage, and the Lowered Movement it gave slowed nobody. The dice log says that a save leaves the damage whole.
+- **Fixed: the game** (Wake): seven places asked about the wrong creature: whom a foe strikes (Sanctuary, entranced), whose turn is lost as a hold ends, whose
+  Strength breaks free, who strikes from inside an Anti-Magic Shell, a bolt with no caster, and the way the dying Tarr turns.
+- **Fixed: the game** (Shattered Lands): the outline as a turn begins asked another creature whether to flash.
+- **Fixed: the game** (both): a save file numbered 11 to 99, put in by hand, was read over other data as the load window opened: Shattered Lands froze, and the sequel quit.
+- **Dev**: Loader patches alone, no helper change; the pieces are in `dos/rav_number_mixups.asm`, checked in `tests/test_ravwardfaults.py`. Both programs change, so Dark Sun Recompiled needs a new lift.
+
 **Half-giant Brutes can hold two great axes or great swords** (both games, branch `claude/brute-two-greatweapons`; Daaki's idea and cards, 2026-12-30)
 
 - **New**: one in each hand, the left one bone or obsidian. The kit's +2 to hit and damage is off meanwhile, and both hands have −3 to hit past the

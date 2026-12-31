@@ -29,6 +29,9 @@ class StubGame:
     def save_negates_damage(self, spell):
         return self.negates
 
+    def save_keeps_damage(self, spell):
+        return False
+
     def spell_name(self, spell):
         return self.name
 

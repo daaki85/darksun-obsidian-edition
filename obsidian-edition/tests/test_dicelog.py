@@ -758,6 +758,17 @@ class PsionicBookTests(unittest.TestCase):
                              ["Mountain Stalker's Mind Bar stops 90 in 100 (+15 Amulet of Magic Resistance) against "
                               f"Domination: d100 = {roll} -> {end}"])
 
+    def test_a_save_that_leaves_the_damage_whole(self):
+        """The sequel's Spike Growth: "half damage, 3 of 7", and 7 came off (2026-12-31)."""
+        from dsloader import ravager, ravlog
+        log = make_game()
+        log._last_damage = (FIREBALL, 7)
+        log.game.spell_damage = lambda spell: types.SimpleNamespace(sides=4)
+        log.game.save_keeps_damage = lambda spell: ravlog.RavGameData.save_keeps_damage(log.game, ravager.SPIKE_GROWTH)
+        self.assertIn("-> saved: full damage all the same, 7", log._save_line(0, 0x29, FIREBALL, 5, 19, 19, 13))
+        self.assertIn("-> failed: full damage, 7", log._save_line(0, 0x29, FIREBALL, 5, 4, 4, 13))
+        self.assertFalse(ravlog.RavGameData.save_keeps_damage(log.game, FIREBALL))
+
     def test_energy_containment(self):
         log = make_game()
         set_effects(log, [(0x29, 0x29, game.ENERGY_EFFECT, 145)])

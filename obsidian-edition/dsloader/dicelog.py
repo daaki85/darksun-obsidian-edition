@@ -6917,6 +6917,8 @@ class DiceLog:
             return f"failed: half damage, {rolled // 2} of {rolled}" if rolled is not None else "failed: half damage"
         if not saved:
             return f"failed: full damage, {rolled}" if rolled is not None else "failed: full damage"
+        if self.game.save_keeps_damage(spell) and not contained:
+            return f"saved: full damage all the same, {rolled}" if rolled is not None else "saved: full damage all the same"
         if contained or self.game.save_negates_damage(spell):
             return f"saved: no damage (not {rolled})" if rolled is not None else "saved: no damage"
         return f"saved: half damage, {rolled // 2} of {rolled}" if rolled is not None else "saved: half damage"

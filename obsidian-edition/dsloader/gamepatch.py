@@ -2664,6 +2664,13 @@ PATCHES = (
     Patch("purchase_refused", 0x838C1, bytes.fromhex(
         "8bc1f7eb660fb7c0bac0028ec26626290657039a6b0078051e68e12e9a7000780583c40456900ee8b70059eb"), bytes.fromhex(
         "6650560ee8da0059bac0028ec266587428eb119a6b0078051e68e12eeb1300780583c404662629065703ebe7")),
+    # Two of ElWardoLoco's. A save file numbered 11 to 99, put in by hand, was read into a place past the list's ten
+    # (743E2h), over the window's own words and what lies after them: such a file is passed over now ("jl" on a number
+    # below 0 made "jae" on the list's length)
+    Patch("save_list_ten", 0x744B9, bytes.fromhex("0bf67c3a"), bytes.fromhex("3bf7733a")),
+    # ... and whether the outline flashes round the one whose turn begins (57797h, not under Computer Control) was asked
+    # of the record with that creature's thing number, not of its own record ([di])
+    Patch("turn_outline", 0x57797, bytes.fromhex("8bc6"), bytes.fromhex("8b05")),
     Patch("stack_price_one", 0x83BE5, bytes.fromhex("742c"), bytes.fromhex("7428")),
     Patch("stack_price_line", 0x83C0B, bytes.fromhex("508bc15af7ea8bc8511e68f82e"),
           bytes.fromhex("f7e1eb048bc131d2") + _site(PRICE_LINE, 3) + bytes.fromhex("eb0d")),

@@ -130,7 +130,8 @@ def save_text(gd: GameData, spell: int, rec: bytes, damages: bool) -> str:
     if len(rec) > 0x11 and rec[0x11] & CATEGORY_DODGE:
         text += ", DEX defensive adjustment counts (dodging)"
     if damages:
-        text += "; saving stops the damage" if gd.save_negates_damage(spell) else "; saving halves the damage"
+        text += "; saving stops the damage" if gd.save_negates_damage(spell) else \
+            "; saving leaves the damage whole" if gd.save_keeps_damage(spell) else "; saving halves the damage"
     return text
 
 
