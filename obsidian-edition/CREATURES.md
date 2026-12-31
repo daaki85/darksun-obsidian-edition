@@ -268,6 +268,7 @@ the [Isles' creature ledger](https://github.com/daaki85/darksun-obsidian-edition
 
 | Figure | Creature | Size | Cahulaks can tangle it | Carries |
 |---|---|---|---|---|
+| ![](docs/creatures/isles/black-horror-monster.png) | Black Horror | M | yes | nothing |
 | ![](docs/creatures/isles/champion-monster.png) | Champion | M | yes | nothing |
 | ![](docs/creatures/isles/court-guard-undead.png) | Court Guard | M | yes | Obsidian Long Sword, Wooden Shield |
 | ![](docs/creatures/isles/dirssa-monster.png) | Dirssa | M | yes | nothing |
@@ -280,15 +281,21 @@ the [Isles' creature ledger](https://github.com/daaki85/darksun-obsidian-edition
 | ![](docs/creatures/isles/giant-chief-monster.png) | Giant Chief | H | no: too big | nothing |
 | ![](docs/creatures/isles/giant-herder-monster.png) | Giant Herder | H | no: too big | Guava |
 | ![](docs/creatures/isles/kivssan-undead.png) | Kivssan | M | yes | nothing |
+| ![](docs/creatures/isles/mastyrial-monster.png) | Mastyrial | L | no: too big | nothing |
 | ![](docs/creatures/isles/matriarch-monster.png) | Matriarch (her double in the maze) | M | yes | nothing |
 | ![](docs/creatures/isles/meorty-undead.png) | Meorty | M | yes | Last Word +3, Judge's Collar |
 | ![](docs/creatures/isles/old-gardener-undead.png) | Old Gardener | M | yes | nothing; gives: Halfling Bloom |
 | ![](docs/creatures/isles/old-pilot-monster.png) | Old Pilot (his double in the maze) | M | yes | nothing |
 | ![](docs/creatures/isles/old-watcher-undead.png) | Old Watcher | M | yes | nothing |
+| ![](docs/creatures/isles/raider-leader-monster.png) | Raider Leader | M | yes | nothing |
+| ![](docs/creatures/isles/razorwing-monster.png) | Razorwing | M | yes | nothing |
+| ![](docs/creatures/isles/red-horror-monster.png) | Red Horror | L | no: too big | nothing |
 | ![](docs/creatures/isles/ruler-monster.png) | Ruler | L | no: too big | Cloak of Displacement |
+| ![](docs/creatures/isles/runner-guard-monster.png) | Runner Guard | S | yes | Bone Short Sword, Wooden Shield |
 | ![](docs/creatures/isles/runner-leader-monster.png) | Runner Leader | S | yes | Bone Short Sword, Wooden Shield; some also: Grapes |
 | ![](docs/creatures/isles/sand-howler-monster.png) | Sand Howler | M ? | no: can't be tangled | nothing |
 | ![](docs/creatures/isles/shaman-monster.png) | Shaman | M | yes | nothing; gives: Black Relic |
+| ![](docs/creatures/isles/silt-horror-monster.png) | Silt Horror | G | no: too big | nothing |
 | ![](docs/creatures/isles/silt-runner-monster.png) | Silt Runner | S | yes | some: Bone Polearm, Javelin, Guava |
 | ![](docs/creatures/isles/silt-spawn-monster.png) | Silt Spawn | M | yes | nothing |
 | ![](docs/creatures/isles/soldier-kank-monster.png) | Soldier Kank | L | no: too big | nothing |

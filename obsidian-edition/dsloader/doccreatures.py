@@ -367,7 +367,7 @@ elemental.
 **Size** and the cahulaks work as in Shattered Lands. A size with a **?** is the mod's own guess.
 
 **Drawn** tells you whose figure you see. *Redrawn* ones have
-[Shattered Lands' style](RAVAGER.md#shattered-lands-look-in-the-sequel). *The game's* are as the original has them.
+[Shattered Lands' style](RAVAGER.md#shattered-lands-look-in-the-sequel). *The game's* are the original game's figures.
 *The game's (kept)* are originals that already fitted the style.
 
 Some of them turn up late, or only for a while:
@@ -379,7 +379,7 @@ Some of them turn up late, or only for a while:
 - **Garzak** carries nothing at first. If you gave him the magic tapestry, it is on his body.
 - **The Bit o'Tarrasque** is only a speck in the game's files. For the creature in the fight, see the Tarrasque.
 - **Feyrs** come out in Tyr's streets [at night](PLAYING-WITH-THE-MOD.md#day-and-night), one to four together. The mod
-  made them from the Great Feyr, but small, so cahulaks can tangle them.
+  made them from the Great Feyr, but small, so cahulaks can tangle them. Every third night one Great Feyr comes in their place.
 """
 
 
