@@ -67,6 +67,12 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed: the combat log** (both games, #2015): a cure that gave exactly 1 HP to someone with a Constitution of 20 or more read "Gerakis regenerates 1 HP (CON 22)".
   The log now looks for what the cure's dice gave, once a cure (`DiceLog._cured`).
 
+**At night the street stays dark round a lit house** (branch `claude/street-dark-from-indoors`)
+
+- **Fixed** (both games on Dark Sun Recompiled): from inside a house the street was as bright at night as the room, and from the street the rooms were as dark as the
+  night. Each now keeps its light, wherever the party stands.
+- **Dev**: `nighttint._other_light` and `other_record` (`LIT2`, 12 bytes at FFF10h, written only where the program asks); `tests/test_nighttint.py`.
+
 ## Pull request #2016 ([merged 2026-12-30](https://github.com/daaki85/darksun-obsidian-edition/pull/2016))
 
 Obsidian Edition 3.0.6 ([release notes](release-notes/v3.0.6.md)).
