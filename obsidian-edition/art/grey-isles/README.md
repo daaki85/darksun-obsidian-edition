@@ -116,7 +116,8 @@ head. The number before the slash is the body's walking picture, the one after i
 | 195 / 196, man in hides, with `npcgear`'s quarterstaff | `cipac` |
 
 Eight stand on no body of the games'. The book's picture gives each its shape, and the games' own monsters of its size how much
-detail, shade and texture it carries. They are built as solid shapes, lit from above and the left:
+detail, shade and texture it carries. They are built as solid shapes, lit from above and the left. No figure
+uses colours 80 to 127 or 224 to 239: each Shattered Lands map has its own there:
 
 | Figure | Book | What the picture shows |
 | --- | --- | --- |

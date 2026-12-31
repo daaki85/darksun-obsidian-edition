@@ -52,11 +52,15 @@ holds changed (`areanumbers`: every part of 3.0.6 keeps its own, the new ones go
 
 ## The figures drawn again after the books' pictures
 
-The user asked for the books' pictures as the guide. The red, black and white horrors and the razorwing were drawn new and filmed on
-Recompiled at 1920x1080 in the ruins' east yard, the giants' cove and at the Cliff: they stand, move, strike and fall as they should.
+The user asked for the books' pictures as the guide, and for Shattered Lands' monsters as the measure of detail and texture. Eight were
+drawn new: the red, black and white horrors, the razorwing, the silt spawn, the wood and the obsidian golem and the wall-walker. Each was
+filmed on Recompiled at 1920x1080 on its map, in a copy of the mod whose creatures had 230 hit points, so that they lived to walk and strike.
 
-- **Colours 112 to 127 are each map's**: a red horror with colour 119 in its arms was right on the sheet and magenta in the Curse
-  Ruins. A figure that goes on more than one map keeps out of them, and out of 0 to 15 and 240 to 248, which move.
+- **Colours 80 to 127 and 224 to 239 are each map's**: the palettes (`PAL` in GPLDATA, one a map) agree on the rest alone. A silt spawn
+  whose shadows were 82 and 84 was plum on the sheet, navy in the Curse Ruins, and would have been magenta in the arena. Every figure keeps
+  out of them, and out of 0 to 15 and 240 to 248, which move. `test_isles_act_one_art` checks it now. Wake's maps differ in nearly all
+  the others; `isles.chunk` picks only from the ones they share.
+- **Look at a figure on its map's ground**, not on a plain sheet: the wall-walker's brown body was lost on the tunnel's cobbles.
 - **Film a fight, don't grab it**: at 1920x1080 a PNG grab takes over a second. `ffmpeg -f x11grab` at 5 pictures a second keeps up.
 - **Don't leave the pointer at the window's edge**: the map scrolls away.
 - **Night fights by daylight**: `gameclock.py 11` once the fight has begun.
