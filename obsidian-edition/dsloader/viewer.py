@@ -640,7 +640,7 @@ class Viewer:
 
         self.proficiencies = tk.BooleanVar(value=proficiencies.on(settings))
         ttk.Checkbutton(rules, text="Proficiencies: gladiators, rangers, thieves and fighters learn them by themselves as "
-                                    "they gain levels, and roll for them in every fight.",
+                                    "they gain levels. The dice for them are rolled in every fight.",
                         variable=self.proficiencies, command=self._options_changed).pack(anchor="w", pady=(4, 0))
 
         self.content_vars: Dict[str, tk.BooleanVar] = {}
