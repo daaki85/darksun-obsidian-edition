@@ -3078,8 +3078,8 @@ class ManualGroup3Tests(unittest.TestCase):
         self.assertTrue(say(dicelog.MANUAL_TRIP, 0x29, 0, 20, 21)[0].endswith("-> saved"))
         self.assertEqual(say(dicelog.MANUAL_SECOND, 0x29, 0, 1, 0),
                          ["    Dag's last attack with the lotulis goes to Mountain Stalker, beside Daaki "
-                          "(weapon specialization: the last attack goes to a second enemy)"])
-        self.assertTrue(say(dicelog.MANUAL_SECOND, 0x29, 0, 1, 1)[0].endswith("(weapon specialization: the last attack goes to a second enemy, for 1 less damage)"))
+                          "(weapon spec: the last attack goes to a second enemy)"])
+        self.assertTrue(say(dicelog.MANUAL_SECOND, 0x29, 0, 1, 1)[0].endswith("(weapon spec: the last attack goes to a second enemy, for 1 less damage)"))
 
     def test_piercing_line(self):
         """The gythka's piercing attack's wound (KIND_MANUAL 18: target, attacker, wounds, the AC now)."""

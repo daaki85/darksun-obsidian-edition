@@ -182,7 +182,7 @@ class KitGearTests(test_ravfirstweapon.FillTests):
         self.put(self.the("quarterstaff").record, right)
         out = K.kit_gear(self.gd)
         self.assertEqual((self.item(0), self.plus(0)), ((self.the("axe").type, right), 1))
-        self.assertIn("Battle Mage's weapon spec", out[0])
+        self.assertIn("Battle Mage's weapon expertise", out[0])
 
     def test_a_plain_weapon_made_plain(self):
         """A ranger's plain long sword (no kit forbids it here: a Shinobi's for the test) made a plain one."""

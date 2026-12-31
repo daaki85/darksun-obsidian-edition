@@ -139,9 +139,16 @@ def kinds_for(sheet: bytes, allowed: Optional[List[int]] = None) -> List[int]:
         return [first, kits.POLEARM + 1, 0, 0]
     if FIGHTER in classes or classes & set(RANGERS) or specialize.battle_mage(sheet) \
             or specialize.war_kit(sheet) is not None \
-            or game.RULES_IN_FORCE & game.RULE_KITS and kits.SWASHBUCKLER in kitpages.kit_ids(sheet):
+            or specialize.swashbuckler(sheet):
         return [chosen[0] or defaults[0], 0, 0, 0]
     return [0, 0, 0, 0]
+
+
+def chosen_as(sheet: bytes, kind: int) -> str:
+    """The dice log's words for what KIND was chosen as: "the weapon spec chosen", "the weapon expertise
+    chosen" or a Swashbuckler's "the weapon of choice" (specialize.term)."""
+    word = specialize.term(sheet, kind)
+    return f"the {word}" if word == specialize.CHOICE else f"the {word} chosen"
 
 
 def start_weapon(sheet: bytes, kinds: List[int], type_record) -> Optional[Tuple[int, Tuple[int, int, int, int]]]:
@@ -325,7 +332,7 @@ def finish_new(gd) -> List[str]:
                 material = MATERIALS.get(read(weapon[0])[8] & 0x4F, "")
                 why = "" if kind == kinds[0] - 1 else f" (there is no starting {specialize.KINDS[kinds[0] - 1]} they can use)"
                 out.append(f"{gd.creature_name(member)} starts with a plain {material}{specialize.KINDS[kind]} "
-                           f"for the weapon specialization chosen, in place of the bone long sword{why}")
+                           f"for {chosen_as(game.with_specs(sheet, kinds), kinds[0] - 1)}, in place of the bone long sword{why}")
                 break
     return out
 
@@ -448,7 +455,7 @@ def _spec_in_hand(gd, member: int, sheet: bytes, kit: str, kind: int, read) -> L
         if moved is None:
             return []
     who = f"{gd.creature_name(member)} starts with a plain {MATERIALS.get(read(new[1][0])[8] & 0x4F, '')}" \
-          f"{specialize.KINDS[kind]} for the {kit}'s weapon specialization"
+          f"{specialize.KINDS[kind]} for the {kit}'s {specialize.term(sheet, kind)}"
     if held is None:  # (its classes left the game's weapon behind)
         return [who] + moved if npcitems.add_to(gd, member, plain_weapon(owned[0][1], *new)[0], RIGHT_HAND) else moved
     at = items + held[0] * game.ITEM_SIZE
@@ -591,7 +598,7 @@ def _kit_second_weapon(gd, member: int, sheet: bytes, kid: int, chosen: List[int
                     and npcitems.add_to(gd, member, rec, left):
                 instead = f", in place of the {shield}" if shield else ""
                 return [f"{who} starts with a plain {material}{specialize.KINDS[new[0]]} in the left hand"
-                        f"{instead}: a Myrmidon's second weapon specialization"]
+                        f"{instead}: a Myrmidon's second weapon spec"]
         if not npcitems.add_to(gd, member, rec, slot):
             return []
         if new[0] == BOW:
@@ -599,7 +606,7 @@ def _kit_second_weapon(gd, member: int, sheet: bytes, kid: int, chosen: List[int
             bow_ahead(gd, member)
         where = "" if slot is not None else " in the backpack"
         return [f"{who} starts with a plain {material}{specialize.KINDS[new[0]]}{where} too: a Myrmidon's "
-                f"second weapon specialization"]
+                f"second weapon spec"]
     if kid in (kits.RAVAGER, kits.BATTLE_DANCER) and hand is not None:
         kind, type_ = kind_of(hand), struct.unpack_from("<H", hand, game.ITEM_TYPE)[0]
         if kind is None or kind in MISSILE_KINDS or two_handed(gd, sheet, type_) \

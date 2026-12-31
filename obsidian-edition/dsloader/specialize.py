@@ -180,6 +180,24 @@ def war_kit(sheet: bytes) -> Optional[int]:
     return next((k for k in kits.WAR_KIT_EXPERT if k in kitpages.kit_ids(sheet)), None)
 
 
+def swashbuckler(sheet: bytes) -> bool:
+    """A Swashbuckler (kits.py) awake, the rule for kits in force (game.RULES_IN_FORCE)."""
+    from . import kitpages, kits
+    return bool(game.RULES_IN_FORCE & game.RULE_KITS) and kits.SWASHBUCKLER in kitpages.kit_ids(sheet)
+
+
+CHOICE = "weapon of choice"  # (a Swashbuckler's: PLAIN by its skill, a warrior's THAC0 by its kit, kits.war_hit)
+
+
+def term(sheet: bytes, kind: int) -> str:
+    """What the chosen weapon KIND is to the character, in the manual's words (WEAPON-SPECS.md's first
+    table): "weapon expertise", a Swashbuckler's "weapon of choice", else "weapon spec"."""
+    skill = kind_skill(sheet, kind)
+    if skill == EXPERT:
+        return "weapon expertise"
+    return CHOICE if skill == PLAIN and swashbuckler(sheet) else "weapon spec"
+
+
 def expert_attacks(halves: int, level: int, sheet: bytes) -> int:
     """The melee attacks a round (in halves) of a character who isn't a warrior (HALVES the game's,
     2 or fewer) with skill LEVEL, as DSCLOG's EXPERT_HALVES: a Battle Mage's, Crusader's or Mind
