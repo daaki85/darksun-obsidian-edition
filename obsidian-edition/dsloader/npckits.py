@@ -39,6 +39,8 @@ from . import dataitems, game, kitpages, specialize
 
 FIGHTER, GLADIATOR, AIR_CLERIC = 9, 10, 1
 FLAGS = {FIGHTER: 0x20, GLADIATOR: 0x40, AIR_CLERIC: 0x01}  # (the sheet's class flags)
+WARRIORS = (FIGHTER, GLADIATOR)
+NO_CLASS = 64  # (what three of Wake's gladiators have in place of a class)
 FILLER = "chatkcha"  # (a Wake fighter's first kind)
 WORDS = -1101  # the first sheet word of these, and down: one a Change
 APART = -1201  # ... and of those who can't stay on the sheet they shared (_apart)
@@ -213,10 +215,12 @@ def changed(rdff: bytes, change: Change, word: int, wake: bool) -> bytes:
     if change.cls is not None:
         fields["class flags"] = FLAGS[change.cls]
     before = areasheet.read(recs, wake)
-    if change.cls is not None and before["class 2"]:
-        raise ValueError("a class to change, and there are more")
+    if change.cls is not None and (before["class 2"] or before["class 1"] not in (*WARRIORS, *((NO_CLASS,) if wake else ()))):
+        raise ValueError("not the one class to change")
     areasheet.apply(recs, wake, fields)
     values = areasheet.read(recs, wake)
+    if change.kit is None and not set(areasheet.classes(values)) & set(WARRIORS):  # (a kit has a check of its class: kit_number)
+        raise ValueError("a warrior's weapon specs and attacks, and no warrior")
     if change.halves is not None and change.halves != warrior_halves(values["level 1"]):
         raise ValueError("not the level whose attacks these are")
     if change.kit is not None:
@@ -296,7 +300,7 @@ def _on_sheet_of(rdff: bytes, other: bytes) -> bytes:
     recs, end = dataitems.records(rdff)
     lent, _ = dataitems.records(other)
     mine, theirs = areasheet.read(list(recs), False), areasheet.read(list(lent), False)
-    if any(values["class 1"] not in (FIGHTER, GLADIATOR) or values["class 2"] for values in (mine, theirs)) \
+    if any(values["class 1"] not in WARRIORS or values["class 2"] for values in (mine, theirs)) \
             or mine["level 1"] != theirs["level 1"] or mine["race"] != theirs["race"]:
         raise ValueError("not a warrior like the sheet's owner")
     recs = list(recs)

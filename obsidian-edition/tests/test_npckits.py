@@ -178,6 +178,8 @@ class ShatteredLandsTests(unittest.TestCase):
     def test_an_unexpected_record_stays_whole(self):
         """Another class than the kit's, another level than the attacks', a record cut short: as they were, and no others changed."""
         odd = {200: altered(self.before["RDFF", 200], False, **{"class 1": 17}),
+               22: altered(self.before["RDFF", 22], False, **{"class 1": 17}),
+               23: altered(self.before["RDFF", 23], False, **{"class 1": 17}),
                195: altered(self.before["RDFF", 195], False, **{"level 1": 13}),
                77: self.before["RDFF", 77][:40]}
         made = npckits.object_chunks({**self.before, **{("RDFF", obj): rdff for obj, rdff in odd.items()}})
