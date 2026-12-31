@@ -25,7 +25,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 from tkinter import font as tkfont
 from typing import Callable, Dict, Iterator, List, Optional, Set, Tuple
 
-from . import __version__, art, bothgames, combatlog, deathrules, dicelog, dosboxx, earlystart, enemyspells, folderlock, following, gamereports, journal, ledger, freeze, game, gff, kits, launch, manual, midiout, namedsaves, newrelease, oldrecompiled, ownsaves, partyview, quests, rings, speakers, speciesenemy, startpanel, theme, values
+from . import __version__, art, bothgames, combatlog, deathrules, dicelog, dosboxx, earlystart, enemyspells, folderlock, following, gamereports, journal, ledger, freeze, game, gff, kits, launch, manual, midiout, namedsaves, newrelease, oldrecompiled, ownsaves, partyview, proficiencies, quests, rings, speakers, speciesenemy, startpanel, theme, values
 from .dicelog import DiceLog
 from .guestmem import GuestMemory, GuestMemoryError, text_bytes
 from .layout import Layout
@@ -637,6 +637,11 @@ class Viewer:
                                     "If the choice opens after you load a game, click EXIT twice to put it off until "
                                     "the next load.",
                         variable=self.species_enemy, command=self._options_changed).pack(anchor="w", pady=(4, 0))
+
+        self.proficiencies = tk.BooleanVar(value=proficiencies.on(settings))
+        ttk.Checkbutton(rules, text="Proficiencies: gladiators, rangers, thieves and fighters learn them by themselves as "
+                                    "they gain levels, and roll for them in every fight.",
+                        variable=self.proficiencies, command=self._options_changed).pack(anchor="w", pady=(4, 0))
 
         self.content_vars: Dict[str, tk.BooleanVar] = {}
         for key, text in (
@@ -1283,7 +1288,7 @@ class Viewer:
             return
         for var in list(self.rule_vars.values()) + list(self.content_vars.values()):
             var.set(True)
-        for var in (self.monster_info, self.starting_gear, self.strong_spells, self.death_rules, self.species_enemy, self.steady_pace,
+        for var in (self.monster_info, self.starting_gear, self.strong_spells, self.death_rules, self.species_enemy, self.proficiencies, self.steady_pace,
                     self.hit_chance, self.hit_hover, self.aoo_count, self.night_tint, self.move_back, self.quick_save, self.autosave,
                     self.sl_interface, self.recompiled_wide, self.recompiled_glide, self.recompiled_light, self.recompiled_lift, self.recompiled_rich, self.recompiled_sun,
                     self.recompiled_relief,
@@ -2136,6 +2141,7 @@ class Viewer:
                 self.dice.strong_spells = self.strong_spells.get()
                 self.dice.deaths.on = self.death_rules.get()
                 self.dice.species.on = self.species_enemy.get()
+                self.dice.proficient.on = self.proficiencies.get()
                 self.dice.quicksave.keys = self.quick_save.get()
                 self.dice.quicksave.auto = self.autosave.get()
                 self.dice.vulture_on = self.content_vars["vulture"].get()
@@ -2334,6 +2340,7 @@ class Viewer:
                   "hit_chance": self.hit_chance.get(), "hit_hover": self.hit_hover.get(), AOO_COUNT: self.aoo_count.get(), "night_tint": self.night_tint.get(), "move_back": self.move_back.get(),
                   enemyspells.SETTING: self.strong_spells.get(), deathrules.SETTING: self.death_rules.get(),
                   speciesenemy.SETTING: self.species_enemy.get(),
+                  proficiencies.SETTING: self.proficiencies.get(),
                   "quick_save": self.quick_save.get(),
                   "autosave": self.autosave.get(), "picture": self.picture.get(), "sl_interface": self.sl_interface.get(),
                   dosboxx.SETTING: self.engine.get(),
@@ -2396,6 +2403,7 @@ class Viewer:
             self.dice.strong_spells = self.strong_spells.get()
             self.dice.deaths.on = self.death_rules.get()
             self.dice.species.on = self.species_enemy.get()
+            self.dice.proficient.on = self.proficiencies.get()
             self.dice.quicksave.keys = self.quick_save.get()
             self.dice.quicksave.auto = self.autosave.get()
             self.dice.vulture_on = self.content_vars["vulture"].get()

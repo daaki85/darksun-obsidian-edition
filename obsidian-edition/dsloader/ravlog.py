@@ -3667,6 +3667,7 @@ RavDiceLog.PASS = (
     _own("creation", lambda log, now, loading: log._creation_pass(now)),
     _take("kit_tick"),  # (the kits: who is under the open sky, a fight's end)
     _take("night_vision"),
+    _take("proficiencies"),  # (what gladiators, rangers, thieves and fighters learn: DSCLOG2's PROF_ROWS)
     _take("answer_look", run=lambda log, now, loading: log._look_answered()),
     _own("labels", lambda log, now, loading: log._labels_tick(now), says=False),
     _own("targeting", lambda log, now, loading: log._target_pass(now)),  # (Tab, Enter and the ring)

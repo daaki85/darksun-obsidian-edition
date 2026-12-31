@@ -1288,6 +1288,8 @@ probe_ac:
         add ax, [bp-6]
         call kit_ac             ; (the kits' AC: KITS)
         call cursed_ac          ; (Bloodletter's curse)
+        push word prof_ac_t   ; (the proficiencies': PROFICIENCIES THAT CLASSES LEARN)
+        call tail_call
         mov word [cs:kind], 2
         call record
         pop si
@@ -1376,6 +1378,8 @@ missile_rear:
 .out:   call kit_rear                   ; (the kits': KITS)
         call item_rear                  ; (the girdles: ITEM_REAR)
         call thief_rear                 ; (class restrictions: no backstab in heavy armour)
+        push word prof_rear_t   ; (the proficiencies': PROFICIENCIES THAT CLASSES LEARN)
+        call tail_call
         call stab_first                 ; (Thieves as in AD&D: a member's first attack of a round only)
         call dark_rear                  ; (no backstab into or out of magical darkness)
         mov al, [bp - 0x19]
@@ -1868,7 +1872,9 @@ acid_round:
         mov word [cs:poison_used], 0    ; (and each Poisoner's weapon poisons again: POISON_HIT)
         push word rw_round              ; (nobody in the last fight's Reverse Winds: this and .on's
         call tail_call                  ;   together empty both rounds' marks)
-.on:    push word rw_round              ; (Reverse Winds: last round's marks kept a round, this round's
+.on:    push word prof_round_t   ; (the proficiencies': PROFICIENCIES THAT CLASSES LEARN)
+        call tail_call
+        push word rw_round              ; (Reverse Winds: last round's marks kept a round, this round's
         call tail_call                  ;   anew; the game's own spell, so with New spells off too)
         push word aoo_mark              ; (the squares as the round begins: AOO_OLD, the tail's)
         call tail_call
@@ -2206,77 +2212,9 @@ pf_failed  dw 0                         ; reused slots let go after a failed rea
 probe_dos_open:
         cmp ah, 3Dh
         jne .chain
-        push ax
-        push bx
-        push cx
-        push si
-        push di
-        push fs                 ; (COPIES: the tail's)
-        call tail_fs
-        mov si, dx
-        mov cx, 128
-.end:   cmp byte [si], 0
-        je .at_end
-        inc si
-        loop .end
-        jmp .no
-.at_end:
-        mov cx, si
-        sub cx, dx              ; CX: the path's length
-        mov bx, copies          ; each: its name's length, the name, the copy's path, its COPIED bit
-.entry: xor ax, ax
-        mov al, [fs:bx]
-        or ax, ax
-        jz .no                  ; (none of them)
-        cmp cx, ax
-        jb .next
-        mov si, dx
-        add si, cx
-        sub si, ax              ; where the name would start
-        cmp cx, ax
-        je .compare             ; (the path is just the name)
-        mov ah, [si - 1]
-        cmp ah, '\'
-        je .compare
-        cmp ah, ':'
-        je .compare
-        cmp ah, '/'
-        jne .next
-.compare:
-        push cx
-        xor cx, cx
-        mov cl, [fs:bx]
-        lea di, [bx + 1]
-.cmp:   mov al, [si]
-        cmp al, 'a'
-        jb .upper
-        cmp al, 'z'
-        ja .upper
-        sub al, 20h
-.upper: cmp al, [fs:di]
-        jne .differ
-        inc si
-        inc di
-        loop .cmp
-        pop cx
-        jmp .match              ; (DI: the entry's copy path)
-.differ:
-        pop cx
-.next:  xor ax, ax
-        mov al, [fs:bx]
-        add bx, ax
-        add bx, 5               ; (the length byte, the path's word, the bit's word)
-        jmp .entry
-.match: mov si, [fs:di]         ; the copy's path
-        mov di, [fs:di + 2]     ; its COPIED bit
-        mov [cs:dos_bit], di
-        mov [cs:dos_path], si
-        pop fs
-        pop di
-        pop si
-        pop cx
-        pop bx
-        pop ax
+        push word copy_find     ; (its name among COPIES', the tail's)
+        call tail_call
+        jc .chain
         sti
         push ax                 ; (the game's AX, for its own file if there's no copy)
         push ds
@@ -2296,17 +2234,112 @@ probe_dos_open:
         retf 2
 .own:   pop ax
         jmp .chain
-.no:    pop fs
-        pop di
-        pop si
-        pop cx
-        pop bx
-        pop ax
 .chain: jmp far [cs:old21]
 
 dos_path dw 0
 dos_bit  dw 0
 section tail
+; the proficiencies' (TAIL_CALL), the ones that read the segment with GS its
+prof_hit_w:
+        push gs
+        call seg_gs
+        call prof_hit_t
+        pop gs
+        ret
+prof_damage_w:
+        push gs
+        call seg_gs
+        call prof_damage_t
+        pop gs
+        ret
+        SHARED_prof_far 0x14, 0x16, 0x0C, 0x0E, FIGHTERS_SEG, FIGHTERS_OFF, ITEMS_PTR, ITEM_SIZE, ITEM_SLOT, {byte [FIRST_ROUND]}
+        SHARED_prof_rear 0x19, 0x21, 0x1E, byte, TYPES_PTR, TYPE_SIZE, byte, 2
+; COPY_FIND (PROBE_DOS_OPEN's, by TAIL_CALL): DS:DX the path a file is opened by. Each of COPIES' names (its length
+; first, a ? any letter) is matched against the path's end, where it starts the path or follows a \, : or /. CF set:
+; none of them; else DOS_PATH its copy's path, the letters the ?s stood for put in the same places of it (the path is
+; the name and more, "D:\" first), and DOS_BIT its COPIED bit. All registers kept.
+copy_find:
+        push ax
+        push bx
+        push cx
+        push si
+        push di
+        push gs
+        call seg_gs
+        mov si, dx
+        mov cx, 128
+.end:   cmp byte [si], 0
+        je .at_end
+        inc si
+        loop .end
+.no:    stc
+        jmp .out
+.at_end:
+        mov bx, copies          ; each: its name's length, the name, the copy's path, its COPIED bit
+.entry: movzx cx, byte [cs:bx]
+        jcxz .no                ; (none of them)
+        push si
+        sub si, cx              ; where the name would start
+        cmp si, dx
+        jb .differ              ; (a longer name than the path)
+        je .compare             ; (the path is just the name)
+        mov al, [si - 1]
+        cmp al, '\'
+        je .compare
+        cmp al, ':'
+        je .compare
+        cmp al, '/'
+        jne .differ
+.compare:
+        lea di, [bx + 1]
+.cmp:   call .upper
+        cmp byte [cs:di], '?'
+        je .same
+        cmp al, [cs:di]
+        jne .differ
+.same:  inc di
+        loop .cmp
+        mov ax, [cs:di]         ; the copy's path
+        mov [gs:dos_path], ax
+        mov cx, [cs:di + 2]     ; its COPIED bit
+        mov [gs:dos_bit], cx
+        pop si
+        movzx cx, byte [cs:bx]
+        sub si, cx
+        inc bx
+        mov di, ax
+        add di, 3               ; (past D:\)
+.letter:
+        call .upper
+        cmp byte [cs:bx], '?'
+        jne .past
+        mov [cs:di], al
+.past:  inc bx
+        inc di
+        loop .letter
+        clc
+        jmp .out
+.differ:
+        pop si
+        movzx cx, byte [cs:bx]
+        add bx, cx
+        add bx, 5               ; (the length byte, the path's word, the bit's word)
+        jmp .entry
+.out:   pop gs
+        pop di
+        pop si
+        pop cx
+        pop bx
+        pop ax
+        ret
+.upper: mov al, [si]
+        inc si
+        cmp al, 'a'
+        jb .big
+        cmp al, 'z'
+        ja .big
+        sub al, 20h
+.big:   ret
 copies  db 12, 'RESOURCE.GFF'
         dw res_copy, 1
         db 11, 'GPLDATA.GFF'
@@ -2329,27 +2362,12 @@ copies  db 12, 'RESOURCE.GFF'
         dw sorrows_copy, 512
         db 6, 'DJ.DAT'          ; the CD's track list, for the editor's maps with music of their own (areamusic.py)
         dw music_copy, 0
-        ; Editor layouts for the other regions. As above, RGN035.GFF
+        ; Editor layouts for the other regions, any two letters or digits (areas.SLOTS). As above, RGN035.GFF
         ; opens RGN0352.GFF if present. No furniture flag for these.
-%macro layout_regions 1
-%assign area_id 50
-%rep 42                           ; (to 91, the last of areas.SLOTS)
-%if area_id != 33h && area_id != 38h && area_id != 3Ah && area_id != 3Dh && area_id != 3Eh && area_id != 45h
-%substr high_digit '0123456789ABCDEF' (area_id >> 4) + 1
-%substr low_digit  '0123456789ABCDEF' (area_id & 15) + 1
-%if %1
-layout_%+area_id db 'D:\RGN0', high_digit, low_digit, '2.GFF', 0
-%else
-        db 10, 'RGN0', high_digit, low_digit, '.GFF'
-        dw layout_%+area_id, 0
-%endif
-%endif
-%assign area_id area_id + 1
-%endrep
-%endmacro
-        layout_regions 0
+        db 10, 'RGN0??.GFF'
+        dw layout_copy, 0
         db 0
-        layout_regions 1
+layout_copy db 'D:\RGN0??2.GFF', 0     ; (COPY_FIND's: the region's two letters)
 res_copy db 'D:\RESOURC2.GFF', 0
 gpl_copy db 'D:\GPLDAT2.GFF', 0
 obj_copy db 'D:\OBJEX2.GFF', 0
@@ -5899,6 +5917,8 @@ enl_site:
         iret
 enlarges dw 0                   ; (hits enlarged by the dice, for a look in play)
 stab_times:
+        push word prof_stab_t   ; (the proficiencies': PROFICIENCIES THAT CLASSES LEARN)
+        call tail_call
         test word [cs:rules_hi], RULE_HI_KITS
         jz .rule
         cmp word [bp + 0x0E], 3
@@ -14525,6 +14545,9 @@ kit_forbids_one_t:                      ; (KIT_FORBIDS_ONE, the tail's: TAIL_CAL
         push es
         mov cl, al              ; CL the kit, CH 1 for a half-giant with RULE_HALF_GIANT
         xor ch, ch
+        mov si, [gs:kit_where]
+        mov al, [es:bx + si + SH_LEVELS]
+        mov [cs:prof_level], al ; (for a Seeker's bow)
         cmp byte [es:bx + SH_RACE], KG_HALF_GIANT
         jne .sphere0
         test word [gs:rules], RULE_HALF_GIANT
@@ -14641,6 +14664,15 @@ kit_forbids_one_t:                      ; (KIT_FORBIDS_ONE, the tail's: TAIL_CAL
         sub ah, 1
         jc .ok                  ; (no kind: as the game has it)
         mov [gs:cu_kind], ah
+        cmp ah, BOW_KIND - 1    ; (a Seeker's bow, any one from SEEKER_BOW on: proficiencies.py)
+        jne .no_bow
+        cmp cl, KIT_SEEKER
+        jne .no_bow
+        cmp byte [cs:prof_level], SEEKER_BOW
+        jb .no_bow
+        cmp byte [cs:prof_bows], 0
+        jne .ok
+.no_bow:
         mov ax, si
         mov [gs:cu_flags], al
         mov al, [es:bx + KG_MATERIAL]   ; (the material, as CLASS_FORBIDS keeps it)
@@ -16375,6 +16407,8 @@ dual_primes_of db 0, 16, 16, 16, 16, 48, 48, 48, 48, 1, 1, 8, 20, 19, 19, 19, 19
 DUAL_CLASSES equ $ - dual_primes_of
 manual_count dw 0                          ; (the sites above at work, counted for a look in play)
 held_damage:
+        push word prof_double_t   ; (the proficiencies': PROFICIENCIES THAT CLASSES LEARN)
+        call tail_call
         mov ax, [bp - 4]
         test word [cs:rules_hi], RULE_HI_HELD
         jnz .out
@@ -16567,7 +16601,9 @@ off_hand:
         jne .store
         mov ax, 2
         inc word [cs:off_count]
-.store: mov [bp - 0x0A], ax
+.store: push word prof_off_t   ; (the proficiencies': PROFICIENCIES THAT CLASSES LEARN)
+        call tail_call
+        mov [bp - 0x0A], ax
         iret
 ; MELEE_IN: CF if creature BX (DS the game's) has a melee weapon in slot AL, in any of its item lists
 ; (+8, +0Ah, +0Ch: each a thing, the combatants' table's kind 1 an item, the first of a list linked by
@@ -16713,7 +16749,9 @@ spec_attacks:                   ; AX the attacks a round (halves): made the skil
         dec word [bp + 0x0A]
         jmp .done
 .three: sub word [bp + 0x0A], 3
-.done:  pop dx
+.done:  push word prof_attacks_t   ; (the proficiencies': PROFICIENCIES THAT CLASSES LEARN)
+        call tail_call
+        pop dx
 .ret:   ret
 spec_damage:                    ; (site 51) the strength bonus added, the kits' and the skill's
         add [bp - 0x14], ax
@@ -18792,6 +18830,8 @@ champ_sentinel db 0
 ; (SL's PROBE_SPEC_DAMAGE's): in melee an Arena Champion's 1 with a shield, KIT_MELEE's; melee or missile
 ; KIT_EXTRA's; Wild Fighting passed, 3 more. All registers kept.
 kit_damage:
+        push word prof_damage_w   ; (the proficiencies': PROFICIENCIES THAT CLASSES LEARN)
+        call tail_call
         test word [cs:rules_hi], RULE_HI_KITS
         jz .ret
         push ax
@@ -19087,6 +19127,8 @@ kit_two:
 WAYFINDER_INIT equ 2
 kit_init:
         add dx, 20
+        push word prof_init_t   ; (the proficiencies': PROFICIENCIES THAT CLASSES LEARN)
+        call tail_call
         test word [cs:rules_hi], RULE_HI_KITS
         jz .ret
         push ax
@@ -21035,6 +21077,8 @@ cah_two:
 .two:   iret
 cah_swing:
         mov word [bp - 4], 0
+        push word prof_swing_t   ; (the proficiencies': PROFICIENCIES THAT CLASSES LEARN)
+        call tail_call
         call size_dice                  ; (the creature size rule: a large target's dice, the call's first swing)
         call spell_blades               ; (the Flame Blade on an undead, the Spiritual Hammer's plus: the first swing)
         call night_natural              ; (claws, bites and fists in the night: the first swing)
@@ -22825,6 +22869,7 @@ large_dice   db 1, 12, 0            ; long sword: 1d12 (DSCLOG's LARGE_DICE, siz
 section tailz
 large_bits times LARGE_MOST / 8 + 1 db 0
         SHARED_enemy_bits               ; (the Loader's: ENEMY_HIT)
+        SHARED_prof_table               ; (the Loader's: PROFICIENCIES THAT CLASSES LEARN)
 untangled_bits times LARGE_MOST / 8 + 1 db 0  ; (UNTANGLED: cahulaks.Untangled's, the shapeless and those spared by name)
 section image
 large_hits   dw 0               ; (hits on large targets, for a look in play)
@@ -34342,7 +34387,7 @@ night_hit:
         push es
         mov ax, [bp + 0x10]
         cmp ax, SHEETS_COUNT
-        jae .out
+        jae .none
         call kit_sheet_ax
         cmp byte [es:bx + SHEET_RACE], UNDEAD_RACE
         jne .dark
@@ -34354,12 +34399,16 @@ night_hit:
         call night_dark
         neg ax
 .sum:   call dark_hit                   ; (magical darkness' 4)
+.prof:  push word prof_hit_w   ; (the proficiencies': PROFICIENCIES THAT CLASSES LEARN)
+        call tail_call
         call enemy_hit                  ; (a ranger's species enemy: 4)
         sub [bp + 0x0A], ax
-.out:   pop es
+        pop es
         pop bx
         pop ax
         ret
+.none:  xor ax, ax                      ; (no sheet, a creature's: an enraged one's all the same)
+        jmp .prof
 DARK_BLIND equ 4                ; (magical darkness: this much worse to hit for anyone in it, and easier to hit:
                                 ;   daynight.DARK_BLIND; Daaki's 2026-12-22)
         SHARED_in_the_dark

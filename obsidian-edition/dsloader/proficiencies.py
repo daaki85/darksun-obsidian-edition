@@ -1,0 +1,559 @@
+"""The proficiencies gladiators, rangers, thieves and fighters learn by their level, in both games (Daaki's plan, 2026-12-31).
+
+Nothing is picked and nothing is kept in a save: what a character knows is worked out from its class, its level and its
+kits. A check is a d20 at or under an ability score with a change, and a natural 20 always fails; it is rolled once a fight.
+
+The Loader rolls the checks of the next fight ahead, while the last one's still count, and leaves what the made ones do in
+the helper's PROF_NEXT, a row for each member. As a fight's first round begins, the helper makes them its PROF_ROWS (so
+the first round's initiative has them) and counts a fight in PROF_FIGHTS; the Loader then says the rolls and rolls the
+next ones. Taunting and the save against it are rolled as the first foe is attacked, a Seeker's Tend Wounds after a fight.
+The rows are described in dos/shared_routines.inc (PROFICIENCIES THAT CLASSES LEARN), and what each one does to an attack
+is its PROF_*_T routines'; the dice log's parts of it are Fight's, here.
+
+Books (AD&D 2nd edition; ours where a rule had to fit a fight of a few rounds): Taunting, Weakness Identification and
+Tactics from The Complete Gladiator's Handbook p. 30, Arena Acting its p. 29; Armor Skill from the Dark Sun rules p. 44
+(Armor Optimization there); Alertness and Camouflage from The Complete Ranger's Handbook p. 82, Seasoned Hunter its p. 14
+(Tracking); from the Player's Handbook Blind-fighting and Tumbling p. 79, Strong Draw p. 80 (Bowyer/Fletcher), Tend Wounds
+p. 81 (Healing) and Hunting p. 82. Exploit Weakness is Weakness Identification for two rounds. Relentless Attack, Off-hand
+Expertise, the levels and what the kits change are ours.
+"""
+
+import random
+import struct
+from dataclasses import dataclass, field
+from typing import Callable, Dict, FrozenSet, List, NamedTuple, Optional, Sequence, Set, Tuple
+
+from . import daynight, game, kits, speciesenemy
+
+SETTING = "proficiencies"  # (the Options tab's switch)
+ON = True  # (the switch as it is now, for what asks with no dice log at hand: any_bow)
+
+FIGHTER, GLADIATOR = 9, 10
+STR, DEX, CON, INT, WIS, CHA = range(6)
+ABILITIES = ("STR", "DEX", "CON", "INT", "WIS", "CHA")
+DIE = 20
+
+TAUNTING, ARMOR, ACTING, WEAKNESS, BLIND, TACTICS, EXPLOIT, RELENTLESS = (
+    "Taunting", "Armor Skill", "Arena Acting", "Weakness Identification", "Blind-fighting", "Tactics", "Exploit Weakness",
+    "Relentless Attack")
+ALERTNESS, CAMOUFLAGE, HUNTING, DRAW, SEASONED, OFF_HAND, WOUNDS = (
+    "Alertness", "Camouflage", "Hunting", "Strong Draw", "Seasoned Hunter", "Off-hand Expertise", "Tend Wounds")
+TUMBLING, BACKSTAB = "Tumbling", "Backstab"
+
+GLADIATOR_LEARNS = ((3, TAUNTING), (5, ARMOR), (7, ACTING), (9, WEAKNESS), (12, BLIND), (15, TACTICS), (18, EXPLOIT),
+                    (21, RELENTLESS))
+RANGER_LEARNS = ((3, ALERTNESS), (5, CAMOUFLAGE), (7, HUNTING), (9, DRAW), (12, BLIND), (15, SEASONED), (18, OFF_HAND))
+STALKER_LEARNS = ((7, BACKSTAB),)
+SEEKER_LEARNS = ((6, WOUNDS),)
+THIEF_LEARNS = ((1, TUMBLING), (12, BLIND))
+FIGHTER_LEARNS = ((12, BLIND),)
+
+CHECKS: Dict[str, Tuple[int, int]] = {  # what each check is against: an ability and the change to it
+    TAUNTING: (WIS, 0), ARMOR: (DEX, -2), ACTING: (CHA, -1), WEAKNESS: (WIS, -2), TACTICS: (INT, -1), EXPLOIT: (WIS, -2),
+    RELENTLESS: (CON, -8), ALERTNESS: (WIS, 1), CAMOUFLAGE: (WIS, 0), HUNTING: (WIS, -1), DRAW: (DEX, -1),
+    OFF_HAND: (DEX, -2), WOUNDS: (WIS, -2), TUMBLING: (DEX, 0)}
+KIT_CHECKS: Dict[Tuple[int, str], int] = {  # and what a kit changes it by
+    (kits.CHAMPION, WEAKNESS): -2, (kits.CHAMPION, EXPLOIT): -2, (kits.TWIN_BLADE, ARMOR): -2,
+    (kits.BRUTE, WEAKNESS): 2, (kits.BRUTE, EXPLOIT): 2, (kits.BRUTE, TAUNTING): -2,
+    (kits.STALKER, HUNTING): -2, (kits.JUSTIFIER, DRAW): -2}
+
+# The helpers' numbers (dos/shared_routines.inc)
+MARK, ROW, ROWS = b"PROFS", 16, 4
+PR_DOUBLE, PR_ACT, PR_ALERT, PR_BONUS, PR_HUNT, PR_OTHERS, PR_DRAW_HIT, PR_DRAW_DAM, PR_AC, PR_TUMBLE, PR_STAB, PR_FLAGS = range(12)
+PF_MORE, PF_OFF_HAND, PF_BLIND, PF_TUMBLER = 1, 2, 4, 8
+TABLE = ROW * ROWS
+NOW, FIGHTS, TAUNT = TABLE, 2 * TABLE, 2 * TABLE + 1  # (after PROF_NEXT: PROF_ROWS, PROF_FIGHTS, PROF_TAUNT)
+TRIED, BY, AT = TAUNT + 8, TAUNT + 12, TAUNT + 20
+ROUND, SEEN, BOWS = TAUNT + 24, TAUNT + 25, TAUNT + 30
+SIZE = BOWS + 1
+NOBODY = 0xFFFF
+WEAK_TO_HIT, ACT_BONUS, ALERT_BONUS, TUMBLE_AC, TAUNT_HIT = 4, 3, 2, 4, 2
+RELENTLESS_HALVES = 2  # (one more attack a round)
+SEEKER_BOW = 9  # (the level a Seeker may use any bow from, whatever its sphere)
+STAB_LEVELS = ((13, 3), (7, 2))  # (a Stalker's backstab: its dice times this from that level on)
+HIDE_BONUS = 10  # (Camouflage, on the chance to hide)
+IMMUNE_WIS, IMMUNE_LEVELS = 14, 5  # (a foe with this WIS, or this many levels above, is not enraged)
+PARALYZATION = 0  # (the first of a creature's five saves)
+
+FIGHT_OVER = 2.0  # (seconds with no fight on before it is over, as nightvision's)
+LOOK_EVERY = 0.25
+
+
+def on(settings: dict) -> bool:
+    return settings.get(SETTING, True) is not False
+
+
+def any_bow(level: int) -> bool:
+    """Whether a Seeker of LEVEL may use a bow its sphere forbids."""
+    return ON and level >= SEEKER_BOW
+
+
+def learned(classes: Dict[int, int], kids: Sequence[int]) -> Dict[str, int]:
+    """{proficiency: the level it was learned at} for a character with CLASSES ({class number: level}) and kits KIDS."""
+    ranger = max((n for c, n in classes.items() if c in game.RANGER_CLASSES), default=0)
+    out: Dict[str, int] = {}
+    for level, learns in ((classes.get(GLADIATOR, 0), GLADIATOR_LEARNS), (ranger, RANGER_LEARNS),
+                          (classes.get(game.THIEF, 0), THIEF_LEARNS), (classes.get(FIGHTER, 0), FIGHTER_LEARNS),
+                          (ranger if kits.STALKER in kids else 0, STALKER_LEARNS),
+                          (ranger if kits.SEEKER in kids else 0, SEEKER_LEARNS)):
+        for at, what in learns:
+            if level >= at:
+                out.setdefault(what, at)
+    if EXPLOIT in out:  # (it takes the other's place)
+        out.pop(WEAKNESS, None)
+    return out
+
+
+def change(what: str, kids: Sequence[int]) -> int:
+    """What WHAT's check changes the ability score by, with kits KIDS."""
+    return CHECKS[what][1] + sum(KIT_CHECKS.get((kid, what), 0) for kid in set(kids))
+
+
+class Check(NamedTuple):
+    """One roll: WHAT against an ability's SCORE and its CHANGE."""
+    what: str
+    ability: int
+    score: int
+    change: int
+    d20: int
+
+    @property
+    def need(self) -> int:
+        return min(self.score + self.change, DIE - 1)
+
+    @property
+    def made(self) -> bool:
+        return self.d20 <= self.need
+
+    def text(self) -> str:
+        by = f" {'+' if self.change > 0 else '-'} {abs(self.change)}" if self.change else ""
+        return f"d20 = {self.d20}, needs {self.need} or less ({ABILITIES[self.ability]} {self.score}{by})"
+
+
+@dataclass
+class Effects:
+    """What a member's proficiencies do in a fight, as the helper's row has it."""
+    double: int = 0  # (rounds, a bit each)
+    act: int = 0
+    alert: int = 0
+    bonus: int = 0
+    hunt: int = 0
+    others: int = 0
+    draw_hit: int = 0
+    draw_damage: int = 0
+    ac: int = 0
+    tumble: int = 0
+    stab: int = 0
+    flags: int = 0
+
+    def row(self) -> bytes:
+        return bytes((self.double, self.act, self.alert, self.bonus, self.hunt, self.others, self.draw_hit,
+                      self.draw_damage, self.ac, self.tumble, self.stab, self.flags)).ljust(ROW, b"\0")
+
+    @staticmethod
+    def in_round(bits: int, number: Optional[int]) -> bool:
+        return bool(number) and number <= 8 and bool(bits >> number - 1 & 1)
+
+
+@dataclass
+class Dice:
+    """A fight's d20s, rolled before it: one for each member and check, and one a round for eight rounds of Tumbling."""
+    checks: List[Dict[str, int]]
+    tumbles: List[List[int]]
+
+    @classmethod
+    def rolled(cls, roll: Callable[[], int]) -> "Dice":
+        return cls([{what: roll() for what in CHECKS} for _ in range(ROWS)], [[roll() for _ in range(8)] for _ in range(ROWS)])
+
+
+@dataclass
+class Fight:
+    """A fight's rolls and what they do, by member."""
+    dice: Dice
+    checks: Dict[int, List[Check]] = field(default_factory=dict)
+    effects: Dict[int, Effects] = field(default_factory=dict)
+
+    def made(self, member: int) -> FrozenSet[str]:
+        return frozenset(c.what for c in self.checks.get(member, ()) if c.made)
+
+
+def classes_of(gd, member: int) -> Dict[int, int]:
+    """The member's classes awake with their levels."""
+    sheet = gd.sheet(member)
+    if len(sheet) < game.SHEET_SIZE:
+        return {}
+    return {c: gd.class_level(member, c) for c in sheet[game.SHEET_CLASSES:game.SHEET_CLASSES + 3]
+            if c and gd.class_level(member, c)}
+
+
+def _able(gd, member: int) -> bool:
+    rec = gd.creature(member)
+    return gd.in_party(member) and len(rec) >= game.CREATURE_SIZE and rec[game.CREATURE_STATUS] in game.STATUS_ABLE
+
+
+def _score(gd, member: int, ability: int) -> int:
+    return gd.creature(member)[game.CREATURE_ABILITIES + ability]
+
+
+def strength(gd, member: int) -> Tuple[int, int]:
+    """What STR adds to hit and to damage in melee, never a penalty."""
+    score = _score(gd, member, STR)
+    hit = struct.unpack("b", gd.guest.read(gd.ds * 16 + game.STR_TO_HIT + score, 1))[0] if 1 <= score <= 25 else 0
+    return max(0, hit), max(0, gd.str_damage(score))
+
+
+def checks(gd, member: int, dice: Dice) -> List[Check]:
+    """The rolls MEMBER makes as a fight starts, those with a use in it: Armor Skill in armor or with a shield,
+    Camouflage under the open sky, Hunting with a species enemy, Strong Draw with a STR bonus."""
+    if not _able(gd, member):
+        return []
+    kids = gd.kit_ids(member)
+    known = learned(classes_of(gd, member), kids)
+    out = []
+    for what in known:
+        if what not in CHECKS or what in (TAUNTING, TUMBLING, WOUNDS):  # (rolled when they are used)
+            continue
+        if what == ARMOR and not (gd.armour_worn(member) or gd.holds_shield(member)) \
+                or what == CAMOUFLAGE and not gd.outdoors(member) \
+                or what == HUNTING and not speciesenemy.enemy(gd, member) \
+                or what == DRAW and not any(strength(gd, member)):
+            continue
+        ability = CHECKS[what][0]
+        out.append(Check(what, ability, _score(gd, member, ability), change(what, kids), dice.checks[member][what]))
+    return out
+
+
+def effects(gd, member: int, made: FrozenSet[str], dice: Dice) -> Effects:
+    """What the checks MADE do for MEMBER as things stand, and what needs none."""
+    out = Effects()
+    kids = gd.kit_ids(member)
+    classes = classes_of(gd, member)
+    known = learned(classes, kids)
+    ranger = max((n for c, n in classes.items() if c in game.RANGER_CLASSES), default=0)
+    if EXPLOIT in made:
+        out.double = 0b11
+    elif WEAKNESS in made:
+        out.double = 0b1
+    if ACTING in made:
+        out.act = 0b110 if kits.TWIN_BLADE in kids else 0b10
+    if ALERTNESS in made:
+        out.alert = 0b11 if kits.JUSTIFIER in kids else 0b1
+    if TACTICS in made:
+        out.bonus = 1
+    if HUNTING in made:
+        less = 2 if kits.SEEKER in kids else 1
+        out.hunt = 4 // less
+        out.others = 2 // less if SEASONED in known else 0
+    if DRAW in made:
+        out.draw_hit, out.draw_damage = strength(gd, member)
+    if ARMOR in made and (gd.armour_worn(member) or gd.holds_shield(member)):
+        out.ac = 2 if kits.CHAMPION in kids else 1
+    out.flags = PF_MORE * (RELENTLESS in made) | PF_OFF_HAND * (OFF_HAND in made) | PF_BLIND * (BLIND in known)
+    light = not gd.heavy_armour_worn(member)
+    if TUMBLING in known:
+        out.tumble = sum(1 << n for n, d20 in enumerate(dice.tumbles[member]) if tumble_check(gd, member, d20).made)
+        if light and _able(gd, member) and not gd.helpless(member):
+            out.flags |= PF_TUMBLER
+    if BACKSTAB in known and light:
+        out.stab = next(times for level, times in STAB_LEVELS if ranger >= level)
+    return out
+
+
+def tumble_check(gd, member: int, d20: int) -> Check:
+    return Check(TUMBLING, DEX, _score(gd, member, DEX), change(TUMBLING, gd.kit_ids(member)), d20)
+
+
+def place(guest, tsr_hdr: int) -> Optional[int]:
+    """Where the helper's PROF_NEXT is (after ENEMY_BITS' part: PROF_AFTER), None in one without it."""
+    enemies = speciesenemy.place(guest, tsr_hdr)
+    if enemies is None:
+        return None
+    at = enemies + speciesenemy.PART
+    return at + len(MARK) if guest.read(at, len(MARK)) == MARK else None
+
+
+WHAT_IT_DOES = {
+    ARMOR: "AC {ac} better this fight", ACTING: "+3 to hit and damage in {act}", WEAKNESS: "double damage and -4 to hit in round 1",
+    EXPLOIT: "double damage and -4 to hit in rounds 1 and 2", TACTICS: "+1 to hit and damage this fight",
+    RELENTLESS: "1 more attack a round this fight with weapons they have a weapon spec for", ALERTNESS: "+2 initiative in {alert}",
+    CAMOUFLAGE: "+10 to the chance to hide this fight", DRAW: "{draw} with a bow this fight",
+    OFF_HAND: "the off hand attacks 3 times in 2 rounds this fight with a chosen weapon"}
+
+
+def outcome(what: str, now: Effects) -> str:
+    """What a check made does, for the log."""
+    if what == HUNTING:
+        return f"+{now.hunt} damage to species enemies" + (f" and +{now.others} to all other foes" if now.others else "") + " this fight"
+    return WHAT_IT_DOES[what].format(
+        ac=now.ac, act="rounds 2 and 3" if now.act & 4 else "round 2", alert="rounds 1 and 2" if now.alert & 2 else "round 1",
+        draw=" and ".join(f"+{n} {to}" for n, to in ((now.draw_hit, "to hit"), (now.draw_damage, "damage")) if n))
+
+
+class Proficiencies:
+    """The party's proficiencies, pass by pass."""
+
+    def __init__(self, roll: Callable[[int, int], int] = random.randint):
+        self.on = True
+        self.species = True  # (the species enemies' switch: Hunting needs them)
+        self._roll = roll
+        self.start()
+
+    def _d20(self) -> int:
+        return self._roll(1, DIE)
+
+    def start(self) -> None:
+        """A game attached: its helper's table is as built."""
+        self.next = Fight(Dice.rolled(self._d20))
+        self.now: Optional[Fight] = None
+        self.number: Optional[int] = None  # (the fight's round, the helper's)
+        self.enraged: Dict[int, int] = {}  # {gladiator: the foe it enraged, a combatant}
+        self._taunted: Set[int] = set()  # (those whose Taunting was rolled this fight)
+        self._fights: Optional[int] = None
+        self._tried: Optional[bytes] = None
+        self._tumbled: Set[Tuple[int, int]] = set()  # ((member, round) already matched with its attack line)
+        self._wrote: Dict[int, bytes] = {}
+        self._over_since: Optional[float] = None
+        self._look_at = 0.0
+        self._load = None
+        self._had: Dict[Tuple[int, str], Dict[str, int]] = {}
+        self._at: Optional[int] = None
+
+    def _write(self, gd, at: int, data: bytes, allow) -> None:
+        if self._wrote.get(at) != data:
+            allow([(at, len(data))])
+            gd.guest.write(at, data)
+            self._wrote[at] = data
+
+    def update(self, gd, tsr_hdr: int, load, now: float, loading: bool = False,
+               allow=lambda ranges: None) -> List[str]:
+        """Every pass: the next fight's rolls in place, this one's kept to what still holds. The log's lines. LOAD a mark
+        of the game loaded."""
+        global ON
+        ON = self.on
+        gd.camouflaged = frozenset()
+        gd.proficient = self
+        at = self._at = place(gd.guest, tsr_hdr)
+        if at is None:
+            return []
+        if load != self._load:
+            self._load, self._had, self.now, self._over_since = load, {}, None, None
+            self.enraged, self._taunted, self._look_at = {}, set(), 0.0
+        said: List[str] = []
+        fights = gd.guest.read(at + FIGHTS, 1)[0]
+        self.number = gd.guest.read(at + ROUND, 1)[0] or None
+        if self._fights is None:
+            self._fights = fights
+        elif fights != self._fights and not loading:
+            self._fights = fights
+            said += self._begins(gd, at)
+        fight = gd.in_combat()
+        if fight:
+            self._over_since = None
+            said += self._tumbles(gd, at)
+        elif self.now is not None:
+            if self._over_since is None:
+                self._over_since = now
+            if now - self._over_since >= FIGHT_OVER and not loading:
+                said += self._ends(gd, allow)
+        if self.now is not None:
+            gd.camouflaged = frozenset(m for m in range(ROWS) if CAMOUFLAGE in self.now.made(m))
+        if now < self._look_at and not said or loading:
+            return said
+        self._look_at = now + LOOK_EVERY
+        self._write(gd, at + BOWS, bytes([self.on]), allow)
+        said += self._learned(gd)
+        for fight_, where in ((self.next, 0), (self.now, NOW)):
+            table = b""
+            for member in range(ROWS):
+                if fight_ is None or not self.on or not gd.in_party(member) or len(gd.sheet(member)) < game.SHEET_SIZE:
+                    table += bytes(ROW)
+                    continue
+                if where == 0:  # (this one's checks stay as they were rolled)
+                    fight_.checks[member] = [c for c in checks(gd, member, fight_.dice) if self.species or c.what != HUNTING]
+                fight_.effects[member] = effects(gd, member, fight_.made(member), fight_.dice)
+                table += fight_.effects[member].row()
+            if where == NOW and self.now is None and gd.in_combat():
+                continue  # (a fight the Loader came into the middle of: as it is)
+            self._write(gd, at + where, table, allow)
+        return said
+
+    def _begins(self, gd, at: int) -> List[str]:
+        """The helper has begun a fight: its rolls are the ones that were ready."""
+        self.now, self.next = self.next, Fight(Dice.rolled(self._d20))
+        self.enraged, self._taunted, self._tumbled = {}, set(), set()
+        self._tried = gd.guest.read(at + TRIED, 4)
+        self._wrote.pop(at + NOW, None)
+        self._look_at = 0.0
+        if not self.on:
+            return []
+        out = []
+        for member, rolls in self.now.checks.items():
+            for c in rolls:
+                now = effects(gd, member, frozenset((c.what,)), self.now.dice)
+                out.append(f"{gd.creature_name(member)} uses {c.what}: {c.text()} -> " + (outcome(c.what, now) if c.made else "fails"))
+        return out
+
+    def _ends(self, gd, allow) -> List[str]:
+        """The fight is over: a Seeker tends the party's wounds."""
+        self.now, self.enraged = None, {}
+        self._look_at = 0.0
+        out: List[str] = []
+        for member in range(ROWS) if self.on else ():
+            kids = gd.kit_ids(member)
+            classes = classes_of(gd, member)
+            if WOUNDS not in learned(classes, kids) or not _able(gd, member):
+                continue
+            hurt = [m for m in range(ROWS) if self._wounds(gd, m) > 0]
+            if not hurt:
+                continue
+            c = Check(WOUNDS, WIS, _score(gd, member, WIS), change(WOUNDS, kids), self._d20())
+            who = f"{gd.creature_name(member)} uses {WOUNDS}: {c.text()} -> "
+            if not c.made:
+                out.append(who + "fails")
+                continue
+            dice = max(n for k, n in classes.items() if k in game.RANGER_CLASSES) // 3
+            healed = []
+            for m in hurt:
+                got = min(self._wounds(gd, m), sum(self._roll(1, 3) for _ in range(dice)))
+                record = game.table_pointer(gd.guest, gd.ds, game.CREATURES_PTR) + m * game.CREATURE_SIZE
+                allow([(record, 2)])
+                hp = struct.unpack_from("<h", gd.creature(m))[0]
+                gd.guest.write(record, struct.pack("<h", hp + got))
+                healed.append(f"{gd.creature_name(m)} +{got}")
+            out.append(who + f"heals {dice}d3 each: {', '.join(healed)}")
+        return out
+
+    @staticmethod
+    def _wounds(gd, member: int) -> int:
+        """The hit points MEMBER is short of, 0 for one fallen or gone."""
+        rec, sheet = gd.creature(member), gd.sheet(member)
+        if not gd.in_party(member) or len(rec) < game.CREATURE_SIZE or len(sheet) < game.SHEET_SIZE \
+                or rec[game.CREATURE_STATUS] not in game.STATUS_ABLE:
+            return 0
+        hp, most = struct.unpack_from("<h", rec)[0], struct.unpack_from("<h", sheet, game.SHEET_MAX_HP)[0]
+        return max(0, most - hp) if hp > 0 else 0
+
+    def _learned(self, gd) -> List[str]:
+        """A line for each proficiency a member has learned since the last look."""
+        out, had = [], self._had
+        self._had = {}
+        for m in range(ROWS):
+            if not gd.in_party(m) or len(gd.sheet(m)) < game.SHEET_SIZE:
+                continue
+            key, known = (m, gd.creature_name(m)), learned(classes_of(gd, m), gd.kit_ids(m))
+            self._had[key] = known
+            if self.on and key in had:
+                out += [f"{key[1]} has learned {what}." for what in known if what not in had[key]]
+        return out
+
+    def _tumbles(self, gd, at: int) -> List[str]:
+        """The lines of the tumbles tried since the last look."""
+        tried = gd.guest.read(at + TRIED, 4)
+        if self._tried is None or tried == self._tried or self.now is None:
+            self._tried = tried
+            return []
+        out = []
+        for m in range(ROWS):
+            if tried[m] != self._tried[m]:
+                by, = struct.unpack("<H", gd.guest.read(at + BY + 2 * m, 2))
+                number = gd.guest.read(at + AT + m, 1)[0]
+                c = tumble_check(gd, m, self.now.dice.tumbles[m][number - 1 & 7])
+                out.append(f"{gd.creature_name(m)} uses {TUMBLING}: {c.text()} -> "
+                           + (f"AC {TUMBLE_AC} better against {gd.combatant_name(by)}'s attack" if c.made else "fails"))
+        self._tried = tried
+        return out
+
+    # what the dice log asks
+
+    def of(self, member: Optional[int]) -> Effects:
+        """What MEMBER's proficiencies do now, nothing for anyone else or out of a fight."""
+        return self.now.effects.get(member, Effects()) if self.on and self.now is not None and member is not None else Effects()
+
+    def attacked(self, gd, member: Optional[int], target: Optional[int], allow=lambda ranges: None) -> List[str]:
+        """Party MEMBER attacked combatant TARGET: a gladiator taunts the first foe it attacks in a fight."""
+        if not self.on or self.now is None or self._at is None or member is None or not 0 <= member < ROWS \
+                or member in self._taunted or target is None:
+            return []
+        classes, kids = classes_of(gd, member), gd.kit_ids(member)
+        foe = gd.combatant_creature(target)
+        if TAUNTING not in learned(classes, kids) or foe is None:
+            return []
+        rec, sheet = gd.creature(foe), gd.sheet(foe)
+        if len(rec) < game.CREATURE_SIZE or rec[game.CREATURE_SIDE] == gd.creature(member)[game.CREATURE_SIDE]:
+            return []
+        self._taunted.add(member)
+        who, whom = gd.creature_name(member), gd.combatant_name(target)
+        c = Check(TAUNTING, WIS, _score(gd, member, WIS), change(TAUNTING, kids), self.now.dice.checks[member][TAUNTING])
+        line = f"{who} uses {TAUNTING} on {whom}: {c.text()} -> "
+        if not c.made:
+            return [line + "fails"]
+        level = max(sheet[game.SHEET_LEVELS:game.SHEET_LEVELS + 3], default=0)
+        if rec[game.CREATURE_ABILITIES + WIS] >= IMMUNE_WIS:
+            return [line + f"no effect, {whom} has WIS {rec[game.CREATURE_ABILITIES + WIS]}"]
+        if level >= classes[GLADIATOR] + IMMUNE_LEVELS:
+            return [line + f"no effect, {whom} is level {level}"]
+        saves = gd.saves_now(foe)
+        need, d20 = saves[PARALYZATION].needs if saves else DIE, self._d20()
+        save = f"{whom} saves against paralyzation: d20 = {d20}, needs {need}+ -> "
+        if d20 >= need:
+            return [line + "works", save + "saved, no effect"]
+        self.enraged[member] = target
+        at = self._at + TAUNT + 2 * member
+        allow([(at, 2)])
+        gd.guest.write(at, struct.pack("<H", target))
+        return [line + "works", save + f"failed, enraged this fight: {TAUNT_HIT} worse to hit, AC 1 worse, +1 damage"]
+
+    def blind(self, member: Optional[int], parts: List[Tuple[str, int]]) -> List[Tuple[str, int]]:
+        """The dark's PARTS of MEMBER's to hit (daynight's), its penalties halved with Blind-fighting."""
+        if not self.on or not self.of(member).flags & PF_BLIND:
+            return parts
+        return [(f"{why} ({BLIND})", -(-n // 2)) if n < 0 else (why, n) for why, n in parts]
+
+    def to_hit(self, member: Optional[int], attacker: Optional[int], target: Optional[int], bow: bool,
+               number: Optional[int]) -> List[Tuple[str, int]]:
+        """What the proficiencies add to hit in round NUMBER, as PROF_HIT_T: MEMBER the attacker's creature, ATTACKER and
+        TARGET the combatants, BOW a shot with one."""
+        e, out = self.of(member), []
+        if e.in_round(e.double, number):
+            out.append((self._weakness(member), -WEAK_TO_HIT))
+        if e.in_round(e.act, number):
+            out.append((ACTING, ACT_BONUS))
+        out += [(TACTICS, e.bonus), (DRAW, e.draw_hit if bow else 0)] + self._rage(attacker, target, -TAUNT_HIT, 1)
+        return [(why, n) for why, n in out if n]
+
+    def damage(self, member: Optional[int], attacker: Optional[int], hated: bool, bow: bool,
+               number: Optional[int]) -> List[Tuple[str, int]]:
+        """... and to damage, as PROF_DAMAGE_T; HATED: the target is of the member's species enemy's kind."""
+        e = self.of(member)
+        out = [(ACTING, ACT_BONUS if e.in_round(e.act, number) else 0), (TACTICS, e.bonus),
+               (HUNTING, e.hunt) if hated else (SEASONED, e.others), (DRAW, e.draw_damage if bow else 0)]
+        return [(why, n) for why, n in out + self._rage(attacker, None, 1, 0) if n]
+
+    def _rage(self, attacker: Optional[int], target: Optional[int], mine: int, theirs: int) -> List[Tuple[str, int]]:
+        foes = self.enraged.values() if self.on else ()
+        return ([("enraged", mine)] if attacker is not None and attacker in foes else []) \
+            + ([("target enraged", theirs)] if target is not None and target in foes else [])
+
+    def _weakness(self, member: Optional[int]) -> str:
+        return EXPLOIT if self.of(member).double & 2 else WEAKNESS
+
+    def doubles(self, member: Optional[int], number: Optional[int]) -> Optional[str]:
+        """The proficiency that doubles MEMBER's damage in round NUMBER, None without."""
+        e = self.of(member)
+        return self._weakness(member) if e.in_round(e.double, number) else None
+
+    def initiative(self, member: int, number: Optional[int]) -> int:
+        e = self.of(member)
+        return ALERT_BONUS if e.in_round(e.alert, number) else 0
+
+    def tumbled(self, gd, target: Optional[int], attacker: Optional[int], number: Optional[int]) -> List[Tuple[str, int]]:
+        """The to hit a melee attack by combatant ATTACKER at party member TARGET lost to a tumble: the round's first."""
+        if not self.on or self.now is None or self._at is None or target is None or not 0 <= target < ROWS or not number \
+                or (target, number) in self._tumbled:
+            return []
+        if gd.guest.read(self._at + AT + target, 1)[0] != number & 0xFF \
+                or struct.unpack("<H", gd.guest.read(self._at + BY + 2 * target, 2))[0] != attacker:
+            return []
+        self._tumbled.add((target, number))
+        made = tumble_check(gd, target, self.now.dice.tumbles[target][number - 1 & 7]).made
+        return [("target tumbles", -TUMBLE_AC)] if made else []

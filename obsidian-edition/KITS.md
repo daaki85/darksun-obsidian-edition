@@ -91,13 +91,13 @@ one in place of the shield.
 ## Gladiator kits
 
 A gladiator starts with a bone long sword, a club in the off hand, leather arm
-armour.
+armour. The kits change some of the gladiator's [proficiencies](CHARACTERS.md#proficiencies).
 
 | Kit | Gives | Costs |
 |---|---|---|
-| [Arena Champion](#arena-champion) | With a shield, +1 to hit and damage in melee and AC 1 better. | −1 to hit in melee without a shield. |
-| [Twin-blade](#twin-blade) | No penalty for two weapons in light armour. | No shield. Only weapons held in one hand, and cahulaks. |
-| [Brute](#brute) | +2 to hit and damage with two-handed melee weapons. A half-giant can hold two great axes or great swords. | Only two-handed weapons in melee, and no cahulaks. Can't specialize in missile weapons. |
+| [Arena Champion](#arena-champion) | With a shield, +1 to hit and damage in melee and AC 1 better. Armor Skill makes AC 2 better, not 1. | −1 to hit in melee without a shield. Checks for Weakness Identification and Exploit Weakness are 2 harder. |
+| [Twin-blade](#twin-blade) | No penalty for two weapons in light armour. Arena Acting counts in rounds 2 and 3. | No shield. Only weapons held in one hand, and cahulaks. Armor Skill's check is 2 harder. |
+| [Brute](#brute) | +2 to hit and damage with two-handed melee weapons. A half-giant can hold two great axes or great swords. Checks for Weakness Identification and Exploit Weakness are 2 easier. | Only two-handed weapons in melee, and no cahulaks. Can't specialize in missile weapons. Taunting's check is 2 harder. |
 
 #### Arena Champion
 
@@ -121,18 +121,21 @@ While you hold two, you lose the +2 to hit and damage, and both hands have −3 
 ## Ranger kits
 
 A ranger starts with a bone long sword, bow and arrows, leather chest and arm
-armour.
+armour. The kits change some of the ranger's [proficiencies](CHARACTERS.md#proficiencies).
 
 | Kit | Gives | Costs |
 |---|---|---|
-| [Stalker](#stalker) | +2 movement in a fight. +15 hide in shadows and move silently. Being indoors does not halve its hiding. [Sees in the dark](PLAYER-GUIDE.md#hitting). | Light armour only (leather, hide or silk). |
-| [Justifier](#justifier) | Specializes in its chosen weapon. No penalty for two weapons in any armour. | Fewer priest spells, and none before 10th level. |
-| [Seeker](#seeker) | More priest spells, from 6th level. | Only its sphere's weapons. No extra attacks with the bow unless it is your chosen weapon. |
+| [Stalker](#stalker) | +2 movement in a fight. +15 hide in shadows and move silently. Being indoors does not halve its hiding. [Sees in the dark](PLAYER-GUIDE.md#hitting). Backstabs from 7th level. | Light armour only (leather, hide or silk). Hunting's check is 2 harder. |
+| [Justifier](#justifier) | Specializes in its chosen weapon. No penalty for two weapons in any armour. Alertness counts in rounds 1 and 2. | Fewer priest spells, and none before 10th level. Strong Draw's check is 2 harder. |
+| [Seeker](#seeker) | More priest spells, from 6th level. Tends the party's wounds after a fight. Any bow from 9th level. | Only its sphere's weapons. No extra attacks with the bow unless it is your chosen weapon. Hunting gives +2 damage, not +4, and Seasoned Hunter +1, not +2. |
 
 #### Stalker
 
 With [fuller starting gear](FEATURES.md#fuller-starting-gear) you also start with a cloak. The guide explains
 [how to hide in a fight](PLAYER-GUIDE.md#hiding-in-shadows).
+
+From ranger level 7 you backstab as a thief does. Your first melee attack of a round, from behind or from hiding, multiplies the weapon's dice
+by 2, and by 3 from level 13. The weapon must weigh 4 lb or less.
 
 #### Justifier
 
@@ -155,7 +158,11 @@ You cast as a priest of your ranger level minus 5, and no higher than level 11. 
 
 You choose from [your sphere's weapons](#sphere-weapon-limits). You start with a weapon of the kind you choose, in a material
 that your sphere allows ([Starting weapons](WEAPON-SPECS.md#starting-weapons)). You don't have a ranger's skill with the bow
-unless you choose the bow. If your sphere forbids the bow, your starting bow goes into your pack.
+unless you choose the bow. If your sphere forbids the bow, your starting bow goes into your pack
+until ranger level 9.
+
+From ranger level 6 you know **Tend Wounds**. After a fight you make a check against your WIS −2. If it succeeds, each wounded party member
+who is still standing gets back 1d3 hit points for every three ranger levels, so 2d3 at level 6 and 3d3 at level 9.
 
 ## Thief kits
 

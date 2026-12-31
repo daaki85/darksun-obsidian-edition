@@ -77,8 +77,7 @@ Every roll in the game goes through one function, Borland C++'s `rand()`.
 
    DSCLOG also hooks:
    - DOS's `INT 21h`, to open the Loader's copies of `SEGOBJEX.GFF`,
-     `RESOURCE.GFF`, `GPLDATA.GFF` and some regions' files (its table `copies`: each name once,
-     the copy's `D:\` path made in `COPY_PATH` as the file is opened) (for the [new
+     `RESOURCE.GFF`, `GPLDATA.GFF` and the regions' files (its table `copies`: each name once, `RGN??.GFF` for them all, and a file with no copy is the game's; the copy's `D:\` path made in `COPY_PATH` as the file is opened) (for the [new
      items](FEATURES.md#new-items), [Celgor](FEATURES.md#celgor),
      [Semyon](FEATURES.md#semyon) and [no manual
      check](FEATURES.md#no-manual-check)), and to keep what the game last wrote
@@ -309,7 +308,7 @@ So DSCLOG's needs (`UMB_NEED`, sized for D00Ah-F000h) fit with about 10 KB less 
 ### The limits
 
 Each fails the build when passed (a negative `times`). The figures are the committed `dos/DSCLOG.EXE`'s,
-95,520 bytes: the 32-byte header, the segment's image of 65,168 and the tail's 30,320 (`TAIL_BYTES`).
+95,520 bytes: the 32-byte header, the segment's image of 65,072 and the tail's 30,416 (`TAIL_BYTES`).
 `test_dsclog_room` fails when this page gives another build's (`test_the_page_gives_this_builds_room`,
 which names each figure to write), so a change to the helper brings them level in the same commit.
 What each change took or gave back is in the [CHANGELOG](../CHANGELOG.md) and the memory passes' logs
@@ -317,7 +316,7 @@ What each change took or gave back is in the [CHANGELOG](../CHANGELOG.md) and th
 
 | Limit | Used | Room | Spare |
 |---|---|---|---|
-| [DSCLOG's segment](#dsclogs-segment): `kept_end` (`resident_end` 64,176 + `AFTER_INSTALL` 992) | 65,168 bytes | 65,536 | 368 bytes: 112 past `test_dsclog_room`'s margin of 256 |
+| [DSCLOG's segment](#dsclogs-segment): `kept_end` (`resident_end` 64,080 + `AFTER_INSTALL` 992) | 65,072 bytes | 65,536 | 464 bytes: 208 past `test_dsclog_room`'s margin of 256 |
 | [the far block](#the-far-block): `FAR_END` (its buffers from `FAR_RING`, 10h: 65,484 bytes) | 65,500 | 65,536 | 36 bytes |
 | upper memory as DSCLOG loads, its tail and stack too, with the overlay buffer: `UMB_NEED` (the header's +372; `test_fits_upper_memory` checks it too) | 8,064 paragraphs | 8,182 (`UMB_PLAIN`: D00Ah to F000h, upper memory without `UMBPLUS.COM`, so the helper loads high on any DOSBox) | 118 |
 | upper memory once installed: `UMB_KEPT` (DSCLOG, the overlay buffer, the music buffer and the see-through figures' tables, with their MCBs) | 9,686 paragraphs | 9,718 (`UMB_ROOM`: CA0Ah to F000h, the room the Loader really gives it, DOSBox 0.74 with `UMBPLUS.COM`, measured; DOSBox-X's block, to FBFFh, is bigger) | 32 (about 0.5 KB; `test_dsclog_room` keeps 32): the limit for new code and data, the segment's and the tail's alike. Counted so by Daaki's choice (2026-11-29). On a DOSBox whose upper memory `UMBPLUS.COM` can't move, the music buffer or the see-through tables may find no room: the dice log reports it (`heapcheck.GHOST_LOW_LINE`) |
@@ -547,8 +546,8 @@ there (every write to DSCLOG2 goes through `ravlog.ReadOnlyGuest`, which drops a
 ported feature names), so it holds code: `SPEC_OF_SHEET`, `FIG_OF` and `GHOST_DRAW` (1,424 bytes; 30
 left as zeros). A field the sequel gains there takes their place: move one of them back out first.
 **Now** (the committed build's figures: `test_dsclog2_room` fails when this page gives another's):
-`IMAGE_END` 63,488, so 2,048 bytes of the segment free, 0 past `MARGIN`; `UMB_NEED` 8,087 paragraphs of the 8,182 (`UMB_PLAIN`) and `UMB_KEPT` 8,370 of the 9,718 (`UMB_ROOM`);
-the tail 64,512 bytes of its own 65,536, so 1,024 free. The segment and the tail's own 64 KB are the nearest limits, then `UMB_NEED`: 95 paragraphs, 1,520 bytes, for both together. A port that needs more of the segment
+`IMAGE_END` 63,408, so 2,128 bytes of the segment free, 80 past `MARGIN`; `UMB_NEED` 8,093 paragraphs of the 8,182 (`UMB_PLAIN`) and `UMB_KEPT` 8,376 of the 9,718 (`UMB_ROOM`);
+the tail 64,688 bytes of its own 65,536, so 848 free. The segment and the tail's own 64 KB are the nearest limits, then `UMB_NEED`: 89 paragraphs, 1,424 bytes, for both together. A port that needs more of the segment
 moves a table or a routine to the tail first.
 
 What the changes since 2026-12-16 took, in bytes (a dash: nothing, or not noted):
@@ -601,6 +600,7 @@ What the changes since 2026-12-16 took, in bytes (a dash: nothing, or not noted)
 | | Mislead cast again keeps the double (`MISLEAD_AGAIN`) | - | 32 |
 | | the ranger's species enemy: its to hit, its table and its window (`ENEMY_HIT`, `ENEMY_BITS`, `ENEMY_ASK`; DSCLOG 528 and 400) | 640 | 768 |
 | 12-30 | no arrow while a map scene's voice plays (`VOICE_IP`) | 32 | - |
+| 12-31 | the proficiencies (`PROF_*`, SHARED_prof_far), with the file names' matching moved to the tail (`COPY_FIND`) | 80 back | 176 |
 
 **To make room for a port**: put a table or buffer that only a few routines read in the tail (a
 `section tail` / `section image` pair around it, in place, so the lines round it are untouched) and
