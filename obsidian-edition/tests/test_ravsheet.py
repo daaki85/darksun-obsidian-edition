@@ -109,6 +109,7 @@ def run_code(code: bytes, **regs):
 # oldclass.py jumps over it (61D07h: the bytes stay, the table's address after them doesn't)
 REGEN = (0x2653F, 0x26550)  # (in mindskills' psp_over_most, which has the PSP by the hour's code replaced)
 REWRITTEN = {0x8614D, 0x86199, 0x61D07}
+PSP_OVER_MOST = 0x26522  # (that patch's stride, written new for the 48h sheet)
 
 
 @unittest.skipIf(Uc is None, "needs unicorn")
@@ -194,7 +195,7 @@ class StrideScanTests(unittest.TestCase):
     def test_no_42h_stride_left(self):
         self.assertEqual(self.strides(self.exe, 0x42), sorted((*ravager.SHEET_STRIDES, *REGEN)))
         self.assertEqual(self.strides(self.patched, 0x42), [])
-        self.assertEqual(self.strides(self.patched, 0x48), [at for at in ravager.SHEET_STRIDES if at not in REWRITTEN])
+        self.assertEqual(self.strides(self.patched, 0x48), sorted([at for at in ravager.SHEET_STRIDES if at not in REWRITTEN] + [PSP_OVER_MOST]))
         self.assertEqual(self.strides(self.exe, 0x48), [])  # (none of the game's own)
         # (nor any imul of 42h at all, register or memory, byte or word immediate)
         self.assertEqual(len(re.findall(rb"\x6b[\x00-\xff]\x42", self.patched[0x5200:])) -
