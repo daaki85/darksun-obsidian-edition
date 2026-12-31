@@ -379,6 +379,18 @@ class HelperTests(KeyRig, unittest.TestCase):
                 self.go("panel_tick")
             self.game(0x0D9C, 0)
             self.assertEqual(mk(0x324D), answer)
+        # I or U pressed while a map loads (#2010): the game keeps the key and opens the screen once the map is there; the
+        # same key then closes it, by the window in front. A shop has the inventory's window too: I there stays the game's
+        front = window_list(self.mu, self.GAME_DS * 16 + 0xA105)
+        self.assertEqual(mk(0x2F76), 0x2F76)
+        for key, other, window in ((0x1769, 0x1675, 13500), (0x1675, 0x1769, 11500)):
+            front(19501)  # (the map's window: loading)
+            self.assertEqual((mk(key), mk(key)), (key, key))
+            front(window)
+            self.assertEqual((mk(0x2F76), mk(key, read=0), mk(key), mk(other)), (0x2F76, 0x011B, 0x011B, other))
+        front(13500)
+        self.game(0x143D, 1, 1)
+        self.assertEqual((mk(0x2F76), mk(0x1769)), (0x2F76, 0x1769))
 
 
 class PatchTests(unittest.TestCase):

@@ -905,7 +905,7 @@ who stands there, the ground and the doors.
 - **See any talk page in the talk box** (both games, [log](logs/2026-12-30-talk-letters.md)): `stagetalk.py` makes the words of a game's own
   script, with a face and replies, into the hex for `startat.py --run`. The party need not find the person.
 - **A talk face on the screen without its person** ([log](logs/2026-12-30-richer-paintings.md)): `--run` of the script that sets it (command 54h),
-  begun at that command. Escape closes the inventory; **I** opens it but doesn't always close it. A `54h` followed by `4Fh` shows the face with a
+  begun at that command. Escape closes the inventory; **I** opens and closes it. A `54h` followed by `4Fh` shows the face with a
   line; one that asks for a reply stays up, so end the run with it ([log](logs/2026-12-30-all-paintings.md)).
 - **An inventory painting of another class**: `sheetbyte.py` on the classes. The race and sex stay as loaded, and a Ranger brings the species
   enemy window at the next step (the same log).
@@ -1844,6 +1844,9 @@ a roll's whole line shows ([log](logs/2026-12-27-night-natural-attacks.md)). For
   instead (logs/2026-11-16-spellarcher-fine-bow.md).
 
 ## Inventory, looting, selling and shops
+
+- **Any words in the inventory's message bar**: write them over the quiver slot's name in memory
+  ([how](logs/2026-12-30-dark-rest-and-long-messages.md#learned)), to see how a long message fits.
 
 - **Wake of the Ravager's inventory**: [its recipes](RESEARCH-RAVAGER-RECORDS.md#its-inventory-items-and-shops); its outfits: [its pictures](RESEARCH-RAVAGER-SCREENS.md#its-grabs-outfits-and-creation-pictures).
 - **The party column's small figures** (logs/2026-11-27-small-party-figures.md): each is frame 0 of the member's walking picture in the Loader's SEGOBJEX (DSCLOG's `SMALL_FIGURE`; the member's picture in the header's `SMALL_PICS`, +1893), so with the Loader attached it is their map figure, outfit and gear; with it detached (0 there) the game's stock figure from start-up. To see a class change, close the inventory and open it again (Escape, I) after the Loader's pass (about 2 s).

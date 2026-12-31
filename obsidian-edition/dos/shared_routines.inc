@@ -1033,13 +1033,15 @@ map_open:
 
 ; OVERHEAD, the screen its key asked for, is kept for one more pass of the map's main loop (PANEL_TICK moves OVERHEAD_NEXT down to it):
 ; the loop may run again before that screen comes up, on a busy computer above all, and M then didn't close the map it had opened.
-%macro SHARED_map_key 0
+WIN_INVENTORY equ 13500
+WIN_USE       equ 11500
+%macro SHARED_map_key 2
 map_key:
         push bx
         mov bx, ax
         or bl, 0x20                     ; either case, still check the scan code
         cmp bx, KEY_O
-        je .key
+        je .o
         cmp bx, KEY_M
         je .key
         cmp bx, KEY_U
@@ -1052,38 +1054,47 @@ map_key:
         je .ret
         mov bl, 0
         jmp .move
+.o:     call map_open
+        jne .ret                        ; (O over a screen: the game's)
+        mov ax, KEY_NONE                ; (OUR_KEY takes it)
+        jmp .ret
 .key:   call map_open
         jne .up
-        cmp bl, 'o'
-        je .drop
-        cmp byte [cs:mk_read], 0
-        je .fresh
-        mov bh, bl
-        mov [cs:overhead], bx           ; (OVERHEAD_NEXT too)
-.fresh: cmp bl, 'm'
-        jne .ret
+        cmp bl, 'm'
+        jne .move
         mov ax, KEY_O
-        jmp .ret
-.drop:  mov ax, KEY_NONE                ; (OUR_KEY takes it)
-        jmp .ret
-.up:    cmp bl, 'o'                     ; (O over a screen: the game's)
-        je .ret
-        mov bh, [cs:overhead]
+        jmp .move
+.up:    mov bh, [cs:overhead]
         cmp bh, bl
-        jne .other
-        mov ax, KEY_ESCAPE
-        jmp .ret
-.other: cmp bl, 'm'
+        je .shut
+        cmp bl, 'm'
         je .ret
-        cmp bh, 'u'                     ; (U on the inventory, I on USE: the game switches)
-        je .move
-        cmp bh, 'i'
+        push ds                         ; I with the inventory in front, U with USE: Escape too, however the screen came up: a key
+        push si                         ;  pressed while a map loads is kept by the game, and opens it later (#2010)
+        mov ds, [cs:pointer_ds]
+        cmp %1 [%2], 1                  ; (a shop is the inventory's window too: I there stays the game's)
+        lds si, [WIN_LIST]              ; (the flags kept)
+        mov si, [si + WIN_ID]
+        jne .front
+        mov si, bx                      ; (no window's number)
+.front: cmp bl, 'i'
+        jne .use
+        add si, WIN_USE - WIN_INVENTORY
+.use:   cmp si, WIN_USE
+        pop si
+        pop ds
+        je .shut
+        xor bh, bl                      ; (U on the inventory, I on USE: the game switches)
+        cmp bh, 'u' ^ 'i'
         jne .ret
 .move:  cmp byte [cs:mk_read], 0
         je .ret
-        mov [cs:overhead], bl
+        mov bh, bl
+        mov [cs:overhead], bx           ; (OVERHEAD_NEXT too)
 .ret:   pop bx
         ret
+.shut:  mov ax, KEY_ESCAPE
+        jmp .ret
 %endmacro
 
 ; PICK_MOUSE: (MOUSE_EVENT's) a press of the left or right button beside a pick window (CHOOSE A SPELL, the
