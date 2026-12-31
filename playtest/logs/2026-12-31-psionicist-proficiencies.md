@@ -16,6 +16,8 @@ Under test: branch `claude/psionicist-proficiencies`, on top of [the other class
 | Mind Bender | Telepathy 2 better, psychokinesis nothing | The same |
 | Mind Warrior | No Power Manipulation, Harness 2 easier | The same |
 | Rejuvenation at level 9 | 18 PSP back, and no more than the most | The same |
+| Two rests one after the other, the second with all PSP full (after Codex's review) | One roll of each kind a rest | Not played again: the same code |
+| A level 9 gladiator dropped at VIEW CHARACTER, then a fight | No line of its checks | Not played again: the same code |
 
 A most of 60 PSP on the sheet for a member given scores of 25 is the game's sum at its level-up check, not this.
 
@@ -25,6 +27,8 @@ A most of 60 PSP on the sheet for a member given scores of 25 is the game's sum 
 - The ring in `rest-no-call-user` is clicked at 208,116: at 205,120 the click falls on the log's panel.
 - Class 12 is the psionicist and 13 the ranger: a member made 13 by mistake opens the species enemy window.
 - `ravkeys.py effect OBJECT 69` holds a foe in the sequel. It takes the object's number, not the creature's.
+- VIEW CHARACTER in a 320x240 window: DROP is at 120,69 and its YES at 120,57 for the first place. In `fountain-user` the species enemy
+  window has to be answered first, or I doesn't open the inventory.
 
 ## Dark Sun Recompiled, before its lists were made
 
