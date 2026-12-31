@@ -229,9 +229,9 @@ def fill_member(gd, member: int, new_items: bool = True) -> List[str]:
         # (the record as it is now: moving the other hand's item out of the list may have changed its link)
         now = gd.guest.read(items + held[0] * game.ITEM_SIZE, game.ITEM_SIZE)
         gd.guest.write(items + held[0] * game.ITEM_SIZE, made_over(now, weapon))
-        line = f"{who} starts with {_a(given)} for the weapon specialization chosen, in place of the {was}"
+        line = f"{who} starts with {_a(given)} for {weaponchoice.chosen_as(sheet, kind)}, in place of the {was}"
     elif npcitems.add_to(gd, member, weapon.record, slot):
-        line = f"{who} starts with {_a(given)} for the weapon specialization chosen"
+        line = f"{who} starts with {_a(given)} for {weaponchoice.chosen_as(sheet, kind)}"
     else:
         return [f"{who} keeps the starting weapon: no room for {_a(what)} +1"]
     if weapon.made:

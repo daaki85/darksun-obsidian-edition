@@ -4897,7 +4897,7 @@ class DiceLog:
             weapon, less = ("double spear", ", for 1 less damage") if c else ("lotulis", "")
             self._second_head = (who, a, False) if c else None
             return [f"    {self._name(a)}'s last attack with the {weapon} goes to {name}, beside {self._name(b)} "
-                    f"(weapon specialization: the last attack goes to a second enemy{less})"]
+                    f"(weapon spec: the last attack goes to a second enemy{less})"]
         if e.raw == MANUAL_STINK:
             if b == STINK_SAVES:  # (the game's save line next, named for it: _save_line)
                 self._stink = (who, a, False)
@@ -4959,11 +4959,11 @@ class DiceLog:
         if e.raw == REST_HEAL:
             self._rest_goes_on = True
             self.deaths.rested(self.game)
-            self.proficient.mind.rest()
             self._rest_from = self._rest_from if self._rest_from is not None else self._clock_seen
             # Both helpers emit this in the normal rest recovery pass, even at full HP.
             self._torch_rest_pending = True
             member, before, con_part, after, most, con = args
+            self.proficient.mind.rest(member)
             natural = max(1, game.REST_NATURAL + con_part)
             creature = self.game.combatant_creature(member)
             if creature is not None:  # (said here: not again as a change of HP, nor put down to a cure)

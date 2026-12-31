@@ -136,6 +136,7 @@ class RowTests(unittest.TestCase):
     def setUp(self):
         old, p.place = p.place, lambda guest, tsr_hdr: AT
         self.addCleanup(setattr, p, "place", old)
+        self.addCleanup(setattr, p, "ON", p.ON)
 
     def effects(self, gd, rolls=lambda a, b: 3):
         helped = Helped(rolls)
@@ -292,6 +293,26 @@ class RowTests(unittest.TestCase):
         gd.in_party = lambda i: i != 0
         helped.go(gd)
         self.assertEqual(helped.of(0), p.Effects())
+
+    def test_a_member_dropped_before_the_fight_rolls_nothing(self):
+        """Dropped by View Character, whether the Loader has looked since or not, and somebody else in the place."""
+        gd, helped = four("Darok", 1, [GLADIATOR]), Helped(lambda a, b: 2)
+        helped.go(gd)
+        gd.in_party = lambda i: 0 < i < 4
+        self.assertEqual(helped.begin(gd), [])
+        gd, helped = four("Darok", 1, [GLADIATOR]), Helped(lambda a, b: 2)
+        helped.go(gd)
+        gd.in_party = lambda i: 0 < i < 4
+        helped.go(gd)
+        self.assertEqual((helped.next.checks.get(0), helped.next.owners.get(0), helped.begin(gd)), (None, None, []))
+        gd, helped = four("Darok", 1, [GLADIATOR]), Helped(lambda a, b: 2)
+        helped.go(gd)
+        name = gd.creature_name
+        gd.creature_name = lambda i: "Another" if i == 0 else name(i)
+        self.assertEqual(helped.begin(gd), [])
+        gd, helped = four("Darok", 1, [GLADIATOR]), Helped(lambda a, b: 2)
+        helped.go(gd)
+        self.assertEqual(len(helped.begin(gd)), 3)  # (with nobody dropped)
 
     def test_a_taunt_waits_for_a_foe(self):
         gd, helped = self.started("Darok", 1, [GLADIATOR], rolls=lambda a, b: 1, scores=(18, 16, 15, 12, 12, 12))

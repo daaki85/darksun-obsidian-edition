@@ -320,6 +320,9 @@ class SequelPartyTests(unittest.TestCase):
             # (a game just begun: every slot there, as Shattered Lands' party starts; Thy'rokh's spent ones too)
             self.assertEqual([priest(m) for m in (1, 2)], [bytes((3, 3, 3, 3, 0))] * 2)
             self.assertEqual(len(lines), 7)
+            self.assertEqual([line for line in lines if "long sword" in line],  # (Terrannus's is his Crusader's)
+                             ["Terrannus has weapon expertise with the long sword.",
+                              "Gerakis specializes in the long sword and the gythka and the trikal."])
             names = lambda m: [specialize.KINDS[k - 1] for k in game.spec_kinds(gd.sheet(m)) if k]
             self.assertEqual([names(m) for m in range(4)], [[], ["long sword"], ["gythka"], ["long sword", "gythka", "trikal"]])
             self.assertEqual(kitpages.kit_ids(gd.sheet(1)), [kits.CRUSADER])
