@@ -315,13 +315,14 @@ A Wanderer in an older save becomes a Shapeshifter.
 
 ## Psionicist kits
 
-A psionicist starts with a club, a bow with arrows, and leather armour for the chest.
+A psionicist starts with a club, a bow with arrows, and leather armour for the chest. The kits change some of the psionicist's
+[proficiencies](CHARACTERS.md#proficiencies), the skills it learns as it gains levels. Most of them take a roll of a d20, and a low roll succeeds.
 
 | Kit | Gives | Costs |
 |---|---|---|
-| [Mind Bender](#mind-bender) | Telepathy powers cost 2 PSP less. | Psychokinesis powers cost 2 PSP more. |
-| [Mind Warrior](#mind-warrior) | You have a [warrior's THAC0](#a-warriors-thac0) and extra attacks with your chosen weapon. | You have 20% fewer PSP. |
-| [Kineticist](#kineticist) | Psychokinesis powers cost 2 PSP less. | Telepathy powers cost 2 PSP more. |
+| [Mind Bender](#mind-bender) | Telepathy powers cost 2 PSP less, and Meditative Focus makes their scores 2 better, not 1. | Psychokinesis powers cost 2 PSP more, and Meditative Focus does nothing for them. |
+| [Mind Warrior](#mind-warrior) | You have a [warrior's THAC0](#a-warriors-thac0) and extra attacks with your chosen weapon. You can roll 2 higher and still succeed at Harness Subconscious. | You have 20% fewer PSP. You never learn Power Manipulation. |
+| [Kineticist](#kineticist) | Psychokinesis powers cost 2 PSP less, and Meditative Focus makes their scores 2 better, not 1. | Telepathy powers cost 2 PSP more, and Meditative Focus does nothing for them. |
 
 The USE screen's line under the pointer shows each power's cost with the kit's change, in both games.
 
@@ -359,7 +360,7 @@ under one.
 | [Ghetto Fighter](#ghetto-fighter) | dwarf fighter/thief | +1 to hit and damage with a dagger. With two daggers you have 0 and −2 to hit, not −2 and −4. +5 pick pockets and hide in shadows. | −1 to hit with anything but a dagger. −5 find/remove traps. You can't use a shield. −3 fast-talking with guards, templars and soldiers. |
 | [Wayfinder](#wayfinder) | dwarf fighter/thief | +10 hide in shadows and move silently. +3 initiative, and +1 for the rest of the party. | −10 pick pockets. −2 fast-talking with other dwarves. |
 | [Spellarcher](#spellarcher) | half-elf fighter/preserver | You can put touch spells on arrows. A hit casts the spell. | You can specialize only in the bow. You can't use armour, helms or shields. |
-| [Titan Mind](#titan-mind) | half-giant fighter/psionicist | Psychometabolism powers cost 2 PSP less. | Telepathy powers cost 2 PSP more. |
+| [Titan Mind](#titan-mind) | half-giant fighter/psionicist | Psychometabolism powers cost 2 PSP less, and Meditative Focus makes their scores 2 better, not 1. | Telepathy powers cost 2 PSP more, and Meditative Focus does nothing for them. |
 | [Poisoner](#poisoner) | halfling fighter/thief | In a fight, your first melee hit with each hand is poisoned. The target must save or take 10 damage. | You can specialize only in the dagger or short sword. You can wear only light armour. −2 fast-talking, except with halflings. |
 | [Spirit Caller](#spirit-caller) | halfling cleric/psionicist | Under the open sky you cast cleric spells 2 levels higher. | Under a roof you cast them 1 level lower. |
 | [Wasteland Seer](#wasteland-seer) | thri-kreen druid/fighter/psionicist | Under the open sky you cast druid spells 2 levels higher, your powers cost 2 PSP less, and you can change shape four times a day. | Under a roof you cast spells 1 level lower, your powers cost 1 PSP more, and you can change shape only twice a day. |

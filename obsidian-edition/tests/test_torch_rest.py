@@ -22,7 +22,7 @@ class TorchRestTests(unittest.TestCase):
     def check_rest(self, ravager):
         log_class = ravlog.RavDiceLog if ravager else dicelog.DiceLog
         log = object.__new__(log_class)
-        log.deaths = Mock()
+        log.deaths, log.proficient = Mock(), Mock()
         log.game = Mock()
         log._items_writable = nullcontext
         log._name = lambda member: "Carrier"

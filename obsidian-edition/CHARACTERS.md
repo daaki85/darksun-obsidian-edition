@@ -345,10 +345,10 @@ to cast. A thri-kreen gets nothing more. [A kit can change the gear](KITS.md#sta
 
 ### Proficiencies
 
-Gladiators, rangers, thieves and fighters learn **proficiencies**, special skills, by themselves as they gain levels. You choose nothing. A party
+Gladiators, rangers, psionicists, thieves and fighters learn **proficiencies**, special skills, by themselves as they gain levels. You choose nothing. A party
 from an older save has those of its levels at once.
 
-Most of them begin with a **check** in every fight, and in every wave of the arena. The game rolls a d20 for you. The check succeeds if the roll is no
+Most of them begin with a **check** in every fight, and in every wave of the arena. The psionicist's come at other times. The game rolls a d20 for you. The check succeeds if the roll is no
 higher than the ability score with the change in the table, so WIS −2 with Wisdom 15 means 13 or less. A 20 always fails. The [dice log](DICE-LOG.md#checks-thief-skills-and-searches) shows every
 roll. With two or three classes, the level of the class that teaches a proficiency counts. Some [kits](KITS.md) change a proficiency or its check.
 
@@ -376,6 +376,18 @@ roll. With two or three classes, the level of the class that teaches a proficien
 | 12 | Blind-fighting | none | The dark hinders you half as much when [Night Vision](PLAYER-GUIDE.md#hitting) fails. |
 | 15 | Seasoned Hunter | Hunting's | When Hunting succeeds, you also have +2 damage against all other foes. |
 | 18 | Off-hand Expertise | DEX −2 | Your left hand attacks 3 times in 2 rounds for the fight, not 2, if it holds your chosen weapon. |
+
+**Psionicists**
+
+| Level | Proficiency | Check | What it does |
+|---|---|---|---|
+| 3 | Meditative Focus | WIS +1, after each rest | The scores of all your powers are 1 better until the next rest. |
+| 5 | Rejuvenation | WIS −1, after a fight | You get PSP back, twice your psionicist level, unless you are stunned or unconscious. |
+| 7 | Harness Subconscious | WIS −1, after each rest | You wake with 20% more PSP. Once you have spent them, they don't come back before the next rest. |
+| 9 | Power Manipulation | INT −4, when a power works | The power does one more damage die for every 3 psionicist levels, and costs 5 PSP more. |
+
+Power Manipulation counts for Ballistic Attack, Detonate, Life Draining, Project Force and Psychic Crush. You need the 5 PSP on top of the
+power's cost. Without them, you don't roll.
 
 **Thieves** know **Tumbling** from the start. When somebody attacks you in melee and you haven't acted yet in the round, you roll against your DEX.
 If it succeeds, your AC is 4 better against that attack. You roll for the first such attack in a round only. **WAIT** doesn't count as acting. You need
@@ -859,13 +871,13 @@ many [powers](PLAYER-GUIDE.md#psionics) you pick at each level.
 |---|---|---|---|---|
 | 1 | 0 | 20 | 4 | |
 | 2 | 2,200 | 20 | 1 | |
-| 3 | 4,400 | 19 | 2 | |
+| 3 | 4,400 | 19 | 2 | You learn [Meditative Focus](#proficiencies). |
 | 4 | 8,800 | 19 | 2 | |
-| 5 | 16,500 | 18 | 2 | Your saves get better. |
+| 5 | 16,500 | 18 | 2 | Your saves get better. You learn [Rejuvenation](#proficiencies). |
 | 6 | 30,000 | 18 | 1 | |
-| 7 | 55,000 | 17 | 2 | |
+| 7 | 55,000 | 17 | 2 | You learn [Harness Subconscious](#proficiencies). |
 | 8 | 100,000 | 17 | 1 | |
-| 9 | 200,000 | 16 | 2 | Your saves get better. |
+| 9 | 200,000 | 16 | 2 | Your saves get better. You learn [Power Manipulation](#proficiencies). |
 | 10 | 400,000 | 16 | 1 | |
 | 11 | 600,000 | 15 | 2 | |
 

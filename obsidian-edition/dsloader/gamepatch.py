@@ -312,6 +312,7 @@ SHAPE_OVER_SITE = NS_IMAGE + 24  # ... and is itself again as the fight ends)
 PICK_NEXT_SITE = NS_IMAGE + 169  # (CHOOSE A SPELL's LEVEL button: the next page with a spell left, DSCLOG's PICK_NEXT)
 FLESH_ROLL_SITE, FLESH_KEEP_SITE, FLESH_LEVEL_SITE = NS_IMAGE + 170, NS_IMAGE + 171, NS_IMAGE + 172  # (Flesh Armor by the power check, DSCLOG's FLESH ARMOR)
 FOE_WAY_SITE = NS_IMAGE + 173  # (the square beside a foe to walk to, DSCLOG's FOE_WAY: foeways.py)
+MANIP_DICE_SITE = NS_IMAGE + 174  # (a spell's damage dice counted, DSCLOG's MANIP_DICE: mindskills.py)
 DUAL_GEAR_SITE = NS_IMAGE + 168  # (DUAL gave a character not yet played its new gear: the Loader's waited for, DSCLOG's DUAL_GEAR)
 LOAD_SITE = NS_IMAGE + 167  # (the save and load window's row shown as chosen: LOAD in use or not for it, DSCLOG's LOAD_PICK)
 CAST_LIST_SITE = NS_IMAGE + 156  # (the computer's casting: the area editor's creatures with spells of their own, DSCLOG's OWN SPELLS)
@@ -3186,8 +3187,8 @@ MENU_PATCHES = frozenset(p.name for p in PATCHES if p.name.startswith(
     ("menu_corner", "menu_frame", "menu_click", "menu_button_", "menu_map_")))
 
 
-from . import bookpowers, computercontrol, idle, oldclass, psionicbook, speciesenemy  # noqa: E402  (their patches are made with Patch)
-PATCHES = psionicbook.laid_over(PATCHES + idle.patches(False) + speciesenemy.patches(False) + oldclass.patches(False)
+from . import bookpowers, computercontrol, idle, mindskills, oldclass, psionicbook, speciesenemy  # noqa: E402  (their patches are made with Patch)
+PATCHES = psionicbook.laid_over(PATCHES + idle.patches(False) + speciesenemy.patches(False) + mindskills.patches(False) + oldclass.patches(False)
                                 + computercontrol.patches(False) + bookpowers.patches(Patch, acidbreath.POWER), psionicbook.SL)
 
 

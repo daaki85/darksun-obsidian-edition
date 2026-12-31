@@ -1,4 +1,5 @@
-"""The proficiencies gladiators, rangers, thieves and fighters learn by their level, in both games (Daaki's plan, 2026-12-31).
+"""The proficiencies gladiators, rangers, thieves, fighters and psionicists learn by their level, in both games (Daaki's plan,
+2026-12-31). What the psionicists' do is in mindskills.py.
 
 Nothing is picked and nothing is kept in a save: what a character knows is worked out from its class, its level and its
 kits. A check is a d20 at or under an ability score with a change, and a natural 20 always fails; it is rolled once a fight.
@@ -39,6 +40,8 @@ TAUNTING, ARMOR, ACTING, WEAKNESS, BLIND, TACTICS, EXPLOIT, RELENTLESS = (
 ALERTNESS, CAMOUFLAGE, HUNTING, DRAW, SEASONED, OFF_HAND, WOUNDS = (
     "Alertness", "Camouflage", "Hunting", "Strong Draw", "Seasoned Hunter", "Off-hand Expertise", "Tend Wounds")
 TUMBLING, BACKSTAB = "Tumbling", "Backstab"
+FOCUS, REJUVENATION, HARNESS, MANIPULATION = (
+    "Meditative Focus", "Rejuvenation", "Harness Subconscious", "Power Manipulation")
 
 GLADIATOR_LEARNS = ((3, TAUNTING), (5, ARMOR), (7, ACTING), (9, WEAKNESS), (12, BLIND), (15, TACTICS), (18, EXPLOIT),
                     (21, RELENTLESS))
@@ -47,19 +50,24 @@ STALKER_LEARNS = ((7, BACKSTAB),)
 SEEKER_LEARNS = ((6, WOUNDS),)
 THIEF_LEARNS = ((1, TUMBLING), (12, BLIND))
 FIGHTER_LEARNS = ((12, BLIND),)
+PSIONICIST_LEARNS = ((3, FOCUS), (5, REJUVENATION), (7, HARNESS), (9, MANIPULATION))  # (a Mind Warrior not the last)
 
 CHECKS: Dict[str, Tuple[int, int]] = {  # what each check is against: an ability and the change to it
     TAUNTING: (WIS, 0), ARMOR: (DEX, -2), ACTING: (CHA, -1), WEAKNESS: (WIS, -2), TACTICS: (INT, -1), EXPLOIT: (WIS, -2),
     RELENTLESS: (CON, -8), ALERTNESS: (WIS, 1), CAMOUFLAGE: (WIS, 0), HUNTING: (WIS, -1), DRAW: (DEX, -1),
-    OFF_HAND: (DEX, -2), WOUNDS: (WIS, -2), TUMBLING: (DEX, 0)}
+    OFF_HAND: (DEX, -2), WOUNDS: (WIS, -2), TUMBLING: (DEX, 0),
+    FOCUS: (WIS, 1), REJUVENATION: (WIS, -1), HARNESS: (WIS, -1), MANIPULATION: (INT, -4)}
 KIT_CHECKS: Dict[Tuple[int, str], int] = {  # and what a kit changes it by
     (kits.CHAMPION, WEAKNESS): -2, (kits.CHAMPION, EXPLOIT): -2, (kits.TWIN_BLADE, ARMOR): -2,
     (kits.BRUTE, WEAKNESS): 2, (kits.BRUTE, EXPLOIT): 2, (kits.BRUTE, TAUNTING): -2,
-    (kits.STALKER, HUNTING): -2, (kits.JUSTIFIER, DRAW): -2}
+    (kits.STALKER, HUNTING): -2, (kits.JUSTIFIER, DRAW): -2, (kits.MIND_WARRIOR, HARNESS): 2}
+ELSEWHERE = frozenset((TAUNTING, TUMBLING, WOUNDS, FOCUS, REJUVENATION, HARNESS, MANIPULATION))  # (rolled as they are used, not as
+#                                                                                                 a fight starts)
 
 # The helpers' numbers (dos/shared_routines.inc)
 MARK, ROW, ROWS = b"PROFS", 16, 4
 PR_DOUBLE, PR_ACT, PR_ALERT, PR_BONUS, PR_HUNT, PR_OTHERS, PR_DRAW_HIT, PR_DRAW_DAM, PR_AC, PR_TUMBLE, PR_STAB, PR_FLAGS = range(12)
+PR_FOCUS, PR_MANIP = 12, 15  # (in PROF_NEXT alone: the psionicists', mindskills.Mind.row)
 PF_MORE, PF_OFF_HAND, PF_BLIND, PF_TUMBLER = 1, 2, 4, 8
 PF_CAMOUFLAGE = 16  # (the Loader's alone, for one that attaches in the middle of a fight: Proficiencies._adopt)
 TABLE = ROW * ROWS
@@ -79,7 +87,6 @@ PARALYZATION = 0  # (the first of a creature's five saves)
 
 FIGHT_OVER = 2.0  # (seconds with no fight on before it is over, as nightvision's)
 LOOK_EVERY = 0.25
-ARENAS = (0x2A,)  # (Draj's arena: its waves are one fight)
 LIVING = (*game.STATUS_ABLE, 2, game.OUT_COLD)  # (stunned and out cold too)
 
 
@@ -98,6 +105,7 @@ def learned(classes: Dict[int, int], kids: Sequence[int]) -> Dict[str, int]:
     out: Dict[str, int] = {}
     for level, learns in ((classes.get(GLADIATOR, 0), GLADIATOR_LEARNS), (ranger, RANGER_LEARNS),
                           (classes.get(game.THIEF, 0), THIEF_LEARNS), (classes.get(FIGHTER, 0), FIGHTER_LEARNS),
+                          (classes.get(game.PSIONICIST, 0), PSIONICIST_LEARNS),
                           (ranger if kits.STALKER in kids else 0, STALKER_LEARNS),
                           (ranger if kits.SEEKER in kids else 0, SEEKER_LEARNS)):
         for at, what in learns:
@@ -105,6 +113,8 @@ def learned(classes: Dict[int, int], kids: Sequence[int]) -> Dict[str, int]:
                 out.setdefault(what, at)
     if EXPLOIT in out:  # (it takes the other's place)
         out.pop(WEAKNESS, None)
+    if kits.MIND_WARRIOR in kids:
+        out.pop(MANIPULATION, None)
     return out
 
 
@@ -229,7 +239,7 @@ def checks(gd, member: int, dice: Dice) -> List[Check]:
     known = learned(classes_of(gd, member), kids)
     out = []
     for what in known:
-        if what not in CHECKS or what in (TAUNTING, TUMBLING, WOUNDS):  # (rolled when they are used)
+        if what not in CHECKS or what in ELSEWHERE:
             continue
         if what == ARMOR and not (gd.armour_worn(member) or gd.holds_shield(member)) \
                 or what == CAMOUFLAGE and not gd.outdoors(member) \
@@ -316,6 +326,8 @@ class Proficiencies:
         self.on = True
         self.species = True  # (the species enemies' switch: Hunting needs them)
         self._roll = roll
+        from .mindskills import Mind
+        self.mind = Mind(self._d20)
         self.start()
 
     def _d20(self) -> int:
@@ -323,6 +335,7 @@ class Proficiencies:
 
     def start(self) -> None:
         """A game attached: its helper's table is as built."""
+        self.mind.start()
         self.next = Fight(Dice.rolled(self._d20))
         self.now: Optional[Fight] = None
         self.number: Optional[int] = None  # (the fight's round, the helper's)
@@ -361,6 +374,7 @@ class Proficiencies:
         if load != self._load:
             self._load, self._had, self.now, self._over_since = load, {}, None, None
             self.enraged, self._taunted, self._look_at = {}, set(), 0.0
+            self.mind.loaded()
         fight = gd.in_combat()
         if self._fights is None:
             self._adopt(gd, at, fight)
@@ -374,11 +388,19 @@ class Proficiencies:
                 self._over_since = now
             if now - self._over_since >= FIGHT_OVER and not loading:
                 said += self._ends(gd, allow)
+        if not loading:
+            said += self.mind.after_rest(gd, now, self.on, allow)
+            for member in range(ROWS):
+                if lines := self.mind.taken(gd, member, gd.guest.read(at + member * ROW + PR_MANIP, 1)[0]):
+                    said += lines
+                    self._wrote.pop(at, None)
         if self.now is not None and self.on:  # (under the open sky as they stand now)
             gd.camouflaged = frozenset(m for m in range(ROWS) if self.of(m).flags & PF_CAMOUFLAGE and gd.outdoors(m))
         if now < self._look_at and not said or loading:
             return said
         self._look_at = now + LOOK_EVERY
+        if not self.on:
+            self.mind.off(gd, allow)
         self._write(gd, at + BOWS, bytes([self.on]), allow)
         said += self._learned(gd)
         for fight_, where in ((self.next, 0), (self.now, NOW)):
@@ -391,13 +413,16 @@ class Proficiencies:
                         if where == 0 and not gd.in_party(member):  # (one dropped from the party rolls nothing in the next)
                             fight_.checks.pop(member, None)
                             fight_.owners.pop(member, None)
+                    if where == 0:
+                        self.mind.none(member)
                     continue
                 if where == 0:  # (this one's checks stay as they were rolled)
                     fight_.checks[member] = [c for c in checks(gd, member, fight_.dice) if self.species or c.what != HUNTING]
                     fight_.owners[member] = gd.creature_name(member)
                 made = fight_.made(member) if fight_.owners.get(member) == gd.creature_name(member) else frozenset()
                 fight_.effects[member] = effects(gd, member, made, fight_.dice)
-                table += fight_.effects[member].row()
+                row = fight_.effects[member].row()
+                table += row if where else row[:PR_FOCUS] + self.mind.row(gd, member)
             if where == NOW and self.now is None and gd.in_combat():
                 continue  # (a fight the Loader came into the middle of: as it is)
             self._write(gd, at + where, table, allow)
@@ -448,8 +473,8 @@ class Proficiencies:
 
     def _begins(self, gd, at: int, allow) -> List[str]:
         """The helper has begun a fight: its rolls are the ones that were ready."""
-        # (the last one over, its wounds not tended yet: the next came within FIGHT_OVER. An arena's next wave is the same fight)
-        out = self._ends(gd, allow) if self.now is not None and self._over_since is not None and gd.region() not in ARENAS else []
+        # (the last one over, its wounds not tended yet: the next came within FIGHT_OVER, an arena's next wave too)
+        out = self._ends(gd, allow) if self.now is not None else []
         self.now, self.next = self.next, Fight(Dice.rolled(self._d20))
         self.enraged, self._taunted, self._reroll, self._over_since = {}, set(), 1, None
         self._wrote.pop(at + TAUNT, None)
@@ -465,7 +490,7 @@ class Proficiencies:
         return out
 
     def _ends(self, gd, allow) -> List[str]:
-        """The fight is over: a Seeker tends the party's wounds."""
+        """The fight is over: a Seeker tends the party's wounds, a psionicist gets PSP back."""
         self.now, self.enraged = None, {}
         self._look_at = 0.0
         out: List[str] = []
@@ -492,7 +517,7 @@ class Proficiencies:
                 gd.guest.write(record, struct.pack("<h", hp + got))
                 healed.append(f"{gd.creature_name(m)} +{got}")
             out.append(who + f"heals {dice}d3 each: {', '.join(healed)}")
-        return out
+        return out + (self.mind.after_fight(gd, allow) if self.on else [])
 
     @staticmethod
     def _wounds(gd, member: int) -> int:

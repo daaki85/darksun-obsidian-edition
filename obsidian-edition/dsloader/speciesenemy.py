@@ -77,7 +77,7 @@ def choices(kit_ids) -> Tuple[int, ...]:
 SHEET_VALUE = 4  # (four bytes)
 OURS_SHIFT, OURS = 30, 1  # (bits 30 and 31: 01 for a value of the mod's)
 ENEMY_SHIFT, ENEMY_MASK = 22, 0x1F  # (bits 22-26: the enemy's kind, 0 none; 0-21 are kept free for weapon
-#                                       proficiencies and 27-29 for a dwarf's focus)
+#                                       proficiencies, 27 is a psionicist's Meditative Focus, mindskills.FOCUS_BIT, and 28-29 are free)
 
 
 def enemy_of(value: int) -> int:
