@@ -50,4 +50,15 @@ holds changed (`areanumbers`: every part of 3.0.6 keeps its own, the new ones go
 - **The pyramid's golem** comes only after the basin's end. For a test, a copy whose trigger over the garden's west end does
   `{"ambush": "Golem"}` at once.
 
+## The figures drawn again after the books' pictures
+
+The user asked for the books' pictures as the guide. The red, black and white horrors and the razorwing were drawn new and filmed on
+Recompiled at 1920x1080 in the ruins' east yard, the giants' cove and at the Cliff: they stand, move, strike and fall as they should.
+
+- **Colours 112 to 127 are each map's**: a red horror with colour 119 in its arms was right on the sheet and magenta in the Curse
+  Ruins. A figure that goes on more than one map keeps out of them, and out of 0 to 15 and 240 to 248, which move.
+- **Film a fight, don't grab it**: at 1920x1080 a PNG grab takes over a second. `ffmpeg -f x11grab` at 5 pictures a second keeps up.
+- **Don't leave the pointer at the window's edge**: the map scrolls away.
+- **Night fights by daylight**: `gameclock.py 11` once the fight has begun.
+
 Water: none new.

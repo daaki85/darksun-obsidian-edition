@@ -120,14 +120,18 @@ head. The number before the slash is the body's walking picture, the one after i
 | Gilad, Wake of the Ravager 2469 | `giant`, `chief-giant` |
 | 563 / 564, bald man with an axe | `salt-guard` |
 | 1131 / 1132, boulder walker | `wood-golem`, `obsidian-golem` |
-| 2224 / 2225, tentacled beast | `silt-spawn`, `red-horror`, `black-horror` (at three quarters of the size) |
-| 2170, silt horror's tentacle | `white-horror` (its pool in the greys of the silt) |
-| 1204 / 1205, wyvern | `razorwing` (at two thirds, slate with edges of bone) |
+| 2224 / 2225, tentacled beast | `silt-spawn` |
 | 162, sick patient in his bed | `heir` |
 | 987 / 988, woman in straps | `ular-lael` |
 | 154 / 155, robed woman | `citlali` |
 | 150 / 151, man in hides | `tochtli` |
 | 195 / 196, man in hides, with `npcgear`'s quarterstaff | `cipac` |
+
+Four stand on no body of the games'. They are built as solid shapes, lit from above and the left, after the books' pictures:
+`red-horror` (*Terrors Beyond Tyr*, p. 95) is a ridged body in three parts with eyes on stalks, a clawed tail and pale arms, four to
+walk on and four to grab with. `black-horror` (the same book, p. 93) is a smooth black dome with a skirt, yellow eyes and eight
+barbed arms. `white-horror` (*Terrors of the Desert*, "Silt Horror") shows only a thick pale arm blotched black at its root.
+`razorwing` (the same book) has a toothed beak, a swept crest, wings edged with bone and a paddle at the end of its tail.
 
 `kalkin` is Draj's: Count Kalkin, a frightened noble in a turquoise cloak, a gold headcloth with the one feather a Draji who is no
 warrior may wear (*Veiled Alliance*, p. 40), and a silver necklace with one blue stone. His dagger shows only in
