@@ -12,7 +12,7 @@ import tempfile
 import threading
 import time
 from contextlib import contextmanager
-from typing import NamedTuple
+from typing import Callable, NamedTuple
 
 from . import buttonlook, freeze, gff
 
@@ -214,8 +214,8 @@ def show(log, title, make, older=None, key=None):
     except (OSError, subprocess.SubprocessError):
         restore = None
     try:
-        with display(title, pages.wide) as present, (paused(proc) if native else held(log, proc)):
-            present(pages, key)
+        with display(title, pages.wide, key) as present, (paused(proc) if native else held(log, proc)):
+            present(pages)
     except tk.TclError:
         return f"{title} needs Tk"
     finally:
@@ -359,8 +359,8 @@ def paused(proc):
 
 
 @contextmanager
-def display(title, wide):
-    """Give DOSBox the focus loss before suspension so SDL releases its mouse grab."""
+def display(title, wide, key=None):
+    """Give DOSBox the focus loss before suspension so SDL releases its mouse grab. KEY opened the pages."""
     import tkinter as tk
     window = tk.Toplevel() if tk._default_root is not None else tk.Tk()
     try:
@@ -375,10 +375,11 @@ def display(title, wide):
         view = tk.Label(window, borderwidth=0, highlightthickness=0)
         view.pack(expand=True)
         window.update_idletasks()
+        own = key and key_state(key)
         window.focus_force()
         window.after(100)  # allow SDL to process the focus change
         window.grab_set()
-        yield lambda pages, key=None: interact(window, view, scale, pages, key)
+        yield lambda pages: interact(window, view, scale, pages, own)
     finally:
         try:
             window.destroy()
@@ -391,13 +392,13 @@ class OwnKey:
     window, it does nothing: X11 repeats a held key as pairs of let go and press, Windows as presses alone. And it is up
     again before the game has the keyboard back, which would open the page once more.
 
-    AFTER and CANCEL are Tk's; DOWN says if the key is down (None: can't tell), for one let go before the window had the
-    keyboard, which gets no word of it; NOW a clock."""
+    AFTER and CANCEL are Tk's; UP says that it was let go before the window had the keyboard, which gets no word of it, and
+    DOWN if it is down now (None: can't tell), for one let go just as the window got it; NOW a clock."""
     REPEAT, HELD = 60, .7  # (milliseconds between a repeat's two; seconds, the longest wait for the first repeat)
 
-    def __init__(self, shut, after, cancel, down=lambda: None, now=time.monotonic):
+    def __init__(self, shut, after, cancel, up=False, down=lambda: None, now=time.monotonic):
         self.shut, self.after, self.cancel, self.now = shut, after, cancel, now
-        self.up = self.fresh = False
+        self.up, self.fresh = up, False
         self.last, self.waiting = now(), None
         self.down, self.heard = down, False
         self.look()
@@ -405,7 +406,7 @@ class OwnKey:
     def look(self, ups=0):
         """Until the window hears of the key: up at two looks in a row, it was let go before."""
         down = self.down()
-        if self.heard or down is None:
+        if self.up or self.heard or down is None:
             return
         if not down and ups:
             self.up = True
@@ -435,8 +436,14 @@ class OwnKey:
 SCANS = {"j": 0x24, "c": 0x2E, "o": 0x18, "k": 0x25}  # the places of the pages' keys, as the game reads them (MAP_KEYS)
 
 
+class Own(NamedTuple):
+    ours: Callable  # whether a Tk key event is of the key
+    down: Callable  # whether it is down now, None: can't tell
+    up: bool        # it was not, as this was asked
+
+
 def key_state(name):
-    """(whether a Tk key event is of the key NAME, whether that key is down now or None). DOSBox goes by a key's place and Tk by
+    """What `Own` holds of the key NAME. DOSBox goes by a key's place and Tk by
     its letter, which another keyboard layout has elsewhere: either counts."""
     import ctypes
     scan = SCANS[name]
@@ -466,8 +473,8 @@ def key_state(name):
                 return now
             codes = {scan + 8}  # (X11's code is the place's and 8; its letter Tk tells)
     except (AttributeError, OSError):
-        return lambda event: event.keysym.lower() == name, lambda: None
-    return lambda event: event.keysym.lower() == name or event.keycode in codes, down
+        return Own(lambda event: event.keysym.lower() == name, lambda: None, False)
+    return Own(lambda event: event.keysym.lower() == name or event.keycode in codes, down, down() is False)
 
 
 def interact(window, view, scale, pages, own=None):
@@ -566,8 +573,7 @@ def interact(window, view, scale, pages, own=None):
         window.bind(f"<Button-{number}>", lambda event, key=key: press(key))
     window.bind("<Escape>", lambda event: turn(CLOSE))
     if own:
-        ours, down = key_state(own)
-        key = OwnKey(lambda: turn(CLOSE), window.after, window.after_cancel, down)
-        window.bind("<KeyPress>", lambda event: key.pressed() if ours(event) else None)  # (the keys above have their bindings)
-        window.bind("<KeyRelease>", lambda event: key.released() if ours(event) else None)
+        key = OwnKey(lambda: turn(CLOSE), window.after, window.after_cancel, own.up, own.down)
+        window.bind("<KeyPress>", lambda event: key.pressed() if own.ours(event) else None)  # (the keys above have their bindings)
+        window.bind("<KeyRelease>", lambda event: key.released() if own.ours(event) else None)
     window.wait_window()
