@@ -65,6 +65,8 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed: the dice log**: the starting weapon's line said "weapon specialization" for every class. It now says weapon spec, weapon expertise or weapon of choice, by the
   class and kit. In Wake, Terrannus has weapon expertise with the long sword, where the log said he specializes in it.
 - **Dev**: `specialize.term` and `weaponchoice.chosen_as` give the word. No rule changed.
+- **Dev**: `run_tests.py` gives each test file that is running an Xvfb screen for itself. On the shared one, `test_viewer_settings.py`'s windows sometimes took the
+  keyboard from `test_viewer_large_text.py`'s, and the check failed.
 
 **A new pass over the manual's wording** (both games, branch `claude/clearer-manual`; Daaki's ask, 2026-12-31)
 
