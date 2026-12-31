@@ -1870,6 +1870,7 @@ PATCHES: Tuple[Patch, ...] = (
     # The bigger game menu (SL's menu_corner and menu_click; menuwindow.py's buttons).
     *gamepatch.big_menu(0x6835C, 0x68382, 0x5F0, 0x9D, 0x67F23, 0x448, 0x682E4, 0x68290, 0x682F8, MENU_WORD),
     *gamepatch.menu_key(0x79C93, 0x79D0A, 0x798ED, 0x7A2D2, 0x15A3, 0x1EC9),
+    gamepatch.spell_key(0x7A24C, 0x1A8E, 0x1EC9),
     gamepatch.menu_map_button(0x68340, bytes.fromhex("6668010001009a3403"), bytes.fromhex("6668010000009a9107")),
     *gamepatch.menu_map(0x68136, bytes.fromhex("e88403"), 0x6831C, 0x289),
     # RESTART's title menu: the leader is the first member again (SL's title_leader)

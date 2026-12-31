@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Keys for the pages, and W, A, S and D to walk** (both games, branch `claude/journal-and-wasd-keys`; Daaki's idea and card, 2026-12-31)
+
+- **New**: on the map **J** opens the Journal, **C** the calendar, **O** the world map and **K** the Keys page, and the same key closes it. **W**, **A**, **S** and
+  **D** walk as the arrow keys do, but not in a fight, where W is Wait. The Keys page lists them.
+- **Changed**: **U** alone opens the spells and psionic powers. C did too. **F6** turns the animations on and off outside a fight, where A now walks.
+- **Dev**: `MAP_KEYS` in both helpers, `gamepatch.spell_key`, `pagescreen.OwnKey`; `tests/test_map_keys.py`. The helpers' test for a fight is one routine now
+  (`PP_FIGHTING`), so DSCLOG grew by 16 bytes. Dark Sun Recompiled needs its lists made again. [Played](playtest/logs/2026-12-31-page-keys-and-wasd.md).
+
 **More faults of the games that ElWardoLoco found** (both games, branch `claude/wards-number-mixups`, 2026-12-31)
 
 - **Changed** (Wake): Spike Growth does 2d4 damage, and slows whoever fails the save by a third, as in the Player's Handbook (Daaki's cards). It did no damage, and the Lowered Movement it gave slowed nobody. The dice log says that a save leaves the damage whole.
