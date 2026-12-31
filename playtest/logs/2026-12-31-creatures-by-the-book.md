@@ -68,4 +68,26 @@ filmed on Recompiled at 1920x1080 on its map, in a copy of the mod whose creatur
 - **Don't leave the pointer at the window's edge**: the map scrolls away.
 - **Night fights by daylight**: `gameclock.py 11` once the fight has begun.
 
+## Drawn a third time, with six pictures to a blow and idle movements
+
+The user on the second drawings: the red horror's shape was misread ("compare to black horror"), the blows needed work, there was no idle
+movement, and the drawings had fewer colours than Shattered Lands' monsters and moved stiffly. All eight were drawn new once more and filmed
+at 1920x1080, 15 pictures a second, 45 seconds each, on their maps (230 hit points each, as before).
+
+- **The red horror lies low and long**: the great gilled shell with its eyes on stalks behind, two joints, a long snout with the beak in
+  front, the arms under it. From the side its arms first hid the joints and the snout; they start lower now.
+- **Colours in a standing picture**: 27 to 60 (10 to 28 before). Shattered Lands' monsters have 8 (Dark Spider) to 47 (Dune Reaper).
+- **A blow has six pictures** (three before): gather, highest, on the way, hit, past the foe, back. The waits differ by creature (`isles.BLOWS`): a
+  golem gathers long, a razorwing hardly.
+- **Idle movements are drawn** (`idledrawn.py`), six or seven pictures a side, not made by moving a standing picture's dots.
+- **A foe goes black for a moment as its turn begins**: that is the game's own blink, an Elite Guard's too. In a film of a dark figure it looks
+  like a fault (half of it black, when the picture was taken between two draws). Check a stock foe in the same film first.
+- **A straight edge reads as a cut picture**: the razorwing's wings ended in a straight line from finger to finger and looked cropped. The
+  web hangs in bows now.
+- **Thin legs all in one colour hide the body**: the wall-walker's far legs are dark now, the near ones pale.
+- **Where to film**: silt spawn, Curse Ruins from (47, 60) with a walk west; red horror, there from (80, 60), east; black horrors, there from
+  (60, 65); white horror, Giants' Isle from (101, 38), east; razorwing, Cliff from (62, 46), east, by night (`gameclock.py 11` once the
+  fight has begun); obsidian golem, Draj's pyramid from (58, 44), south; wall-walkers, Collapsed Tunnel from (33, 52).
+- **Stand the party some way off**: beside the pack, everybody stands on one heap, and nobody can see a crawl or a walk.
+
 Water: none new.

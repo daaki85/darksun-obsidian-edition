@@ -30,8 +30,7 @@ their anchors in `anchors.json`.
 Layouts refer to a figure by name. The Loader chooses picture numbers and
 reads the base creature's rules from the local game when building a map.
 
-The wall-walker has its own 15 base and 11 combat frames, drawn after the book's picture (below).
-It has no talk portrait. The front, rear and side views share the same ground contact across cropped frames.
+The wall-walker has frames of its own, drawn after the book's picture (below). It has no talk portrait.
 A foot on the ground goes back four pixels a frame as the body goes on, and the others swing forward in the air.
 
 The ruler uses the common doppelganger’s grey ramp. Its front stance is
@@ -116,19 +115,24 @@ head. The number before the slash is the body's walking picture, the one after i
 | 195 / 196, man in hides, with `npcgear`'s quarterstaff | `cipac` |
 
 Eight stand on no body of the games'. The book's picture gives each its shape, and the games' own monsters of its size how much
-detail, shade and texture it carries. They are built as solid shapes, lit from above and the left. No figure
-uses colours 80 to 127 or 224 to 239: each Shattered Lands map has its own there:
+detail, shade and texture it carries. They are built as solid shapes, lit in full colour from above and the left, and each dot then takes
+the nearest of the colours every map shares: 27 to 58 of them a picture, where Shattered Lands' Dune Reaper has 39 to 47 and its Psurlon
+36. No figure uses colours 80 to 127 or 224 to 239: each Shattered Lands map has its own there:
 
 | Figure | Book | What the picture shows |
 | --- | --- | --- |
-| `red-horror` | *Terrors Beyond Tyr*, p. 95 | A ragged red shell slashed with black, held high on a jointed body, two pairs of eyes on stalks, pale arms all from the narrow end |
-| `black-horror` | the same, p. 93 | A smooth black dome, a low wrinkled violet head with dull yellow eyes, eight thin barbed arms |
-| `white-horror` | *Terrors of the Desert*, "Silt Horror" | One tall pale arm each, blotched black at the root and dotted above: the body stays under the silt |
-| `razorwing` | the same, "Razorwing" | A long toothed jaw, a ribbed body, wide wings edged with bone, a paddle at the end of the tail |
+| `red-horror` | *Terrors Beyond Tyr*, p. 95 | A long body that lies low: a beak on a wrinkled snout and four reaching arms in front, four arms that carry it, a great ragged shell with gills behind, two pairs of eyes on stalks at its top |
+| `black-horror` | the same, p. 93 | A glossy black mantle veined at its hem, a low wrinkled grey head with gold eyes, eight barbed arms, silt heaped along its sides |
+| `white-horror` | *Terrors of the Desert*, "Silt Horror" | Two tall pale arms, blotched black at the root and dotted above, hooked at the tip: the body stays under the silt that churns round them |
+| `razorwing` | the same, "Razorwing" | A long toothed jaw, a ribbed body, wide stiff wings edged with bone, a paddle at the end of the tail |
 | `silt-spawn` | *City by the Silt Sea*, monster pages, p. 27 | A pitted head that is mostly a round toothed mouth, a ringed neck, a sheaf of arms behind |
-| `wall-walker` | the same, p. 31 | A narrow body slung between eight great thin legs, a ringed belly, feelers; the sting is from the text |
-| `wood-golem` | *Terrors of the Desert*, "Golems, Sand/Wood" | A tree trunk with bare boughs for a head, its limbs logs bound on with cords |
-| `obsidian-golem` | the same, "Golems, Obsidian/Rock" | A heavy man of black glass, a bright line where two planes meet |
+| `wall-walker` | the same, p. 31 | A small scaled body slung between eight great thin legs, a bristled head with two round eyes, a ringed belly curled under it, feelers; the sting is from the text |
+| `wood-golem` | *Terrors of the Desert*, "Golems, Sand/Wood" | A dead tree with bare boughs for a head, its limbs logs bound on with rope |
+| `obsidian-golem` | the same, "Golems, Obsidian/Rock" | A strong man of black glass, a bright line where two muscles meet, his teeth bared |
+
+These eight have more pictures than the others. `combat.chunk` has 20: the usual 11, then three more for each side they face (front, behind,
+side), so that a blow has six (`isles.BLOWS`: their order, and how long each is shown). `idle.chunk` has six or seven for each side, what they do while they
+stand, once round (`dsloader/idledrawn.py`). Every one stands on its foot point, so a body stays where it is while its arms go out.
 
 `kalkin` is Draj's: Count Kalkin, a frightened noble in a turquoise cloak, a gold headcloth with the one feather a Draji who is no
 warrior may wear (*Veiled Alliance*, p. 40), and a silver necklace with one blue stone. His dagger shows only in

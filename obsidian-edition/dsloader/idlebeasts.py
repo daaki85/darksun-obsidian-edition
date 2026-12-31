@@ -157,27 +157,6 @@ BEETLE = own({idle.TOWARD: Side((27, 27), beetle_toward, CLICKS), idle.AWAY: Sid
               idle.EAST: Side((34, 17), beetle_side, CLICKS)})
 
 
-# ---- the Isles' wall-walker: the sting is held ready and curls, the feelers stir, and a foreclaw shifts ----------------
-def walker_toward(dots: Dots) -> List[Dots]:
-    sting = box(16, 0, 19, 4)
-    return [moved(dots, (sting, -1, 0)), moved(dots, up(sting)), moved(dots, (box(27, 21, 28, 27), 1, -1))]
-
-
-def walker_away(dots: Dots) -> List[Dots]:
-    left, right = box(14, 0, 17, 5), box(27, 0, 32, 5)
-    return [moved(dots, (left, -1, 0)), moved(dots, (left, 1, 0), (right, 1, 0)), moved(dots, (right, -1, 0))]
-
-
-def walker_side(dots: Dots) -> List[Dots]:
-    sting, high, low = box(5, 7, 10, 10), box(34, 1, 40, 4), box(35, 9, 40, 10)
-    return [moved(dots, (sting, 1, 0)), moved(dots, up(high), (low, 0, 1)), moved(dots, up(box(32, 19, 34, 22)))]
-
-
-STING = seconds((0, 1.5), (2, .45), (1, .14), (2, .5), (0, 1.9), (3, .25), (0, 1.1), (1, .16), (0, .2), (1, .3))
-WALKER = own({idle.TOWARD: Side((42, 36), walker_toward, STING), idle.AWAY: Side((42, 42), walker_away, STING),
-              idle.EAST: Side((41, 37), walker_side, STING)})
-
-
 # ---- the Isles' floater: it rises a dot and sinks, whole, and what hangs from it follows ------------------------------
 def hovering(bell: int, ends: Sequence[Tuple[Part, int]]) -> Callable[[Dots], List[Dots]]:
     """Up with the bell, whose last row is over BELL: first it, then what hangs from it to its lower half; then the bell
@@ -448,7 +427,7 @@ NUMBERED = (
     idle.Figure(2109, 0, idle.breathing),  # (the air elemental, which breathes in the sequel by the common rule)
 )
 # Our own, known by their drawing: each map with one gives its picture a number, and so does a player's own map.
-DRAWN = {"floater": FLOATER, "wall-walker": WALKER, "erdlu": ERDLU, "braxat": BRAXAT}
+DRAWN = {"floater": FLOATER, "erdlu": ERDLU, "braxat": BRAXAT}
 
 
 def figures(objects: gff.Chunks, wake: bool, numbered=NUMBERED, drawn=DRAWN) -> List[idle.Figure]:

@@ -46,6 +46,13 @@ ART_BASES.update(MORE_FIGURES)
 # side would push its bearer to the other, up to 7 dots in a blow. These stand on their foot points instead (flag 40h):
 # where the game stands the original each is drawn on.
 BEARERS = ("guard", "cipac", "silt-spearman", "silt-leader", "shaman", "druid", "captain")
+# Those drawn after the books' pictures, on their foot points too: a body stays where it is while an arm or a wing goes out.
+# Their blows have six drawings: for each facing a moment before, between and after the three that everybody has (combat 11 on),
+# and each is shown for so many 96ths of a second: slow to gather, quick to land, a moment on the blow, and back.
+BLOWS = {"red-horror": (9, 12, 5, 4, 10, 8), "black-horror": (7, 10, 4, 4, 9, 7), "white-horror": (10, 12, 5, 4, 12, 9),
+         "razorwing": (7, 9, 4, 4, 8, 8), "silt-spawn": (7, 9, 4, 4, 8, 7), "wall-walker": (6, 9, 4, 4, 8, 7),
+         "wood-golem": (11, 14, 6, 4, 13, 10), "obsidian-golem": (10, 13, 5, 4, 13, 10)}
+PLACED = {*BEARERS, *BLOWS}
 # Figures drawn lying down: placed on a bed or the ground, talked to from beside it, no shadow thrown (no_shadow).
 LYING = ("heir", "survivor")
 # The heir and Toma never leave their beds, so they only toss and turn: the frame and its wait, over and over,
@@ -310,23 +317,23 @@ def motion(name, rav, change=False):
     Diagonals use the east bank but advance on both axes.
     """
     points = bank(name, rav)
-    widths = {part: frame_widths(picture(name, part, rav)) for part in points} if name in BEARERS else {}
+    widths = {part: frame_widths(picture(name, part, rav)) for part in points} if name in PLACED else {}
     slots = [0] * 36
     steps = bytearray()
 
-    def sequence(slot, frames, dx=0, dy=0):
+    def sequence(slot, frames, dx=0, dy=0, waits=()):
         slots[slot] = len(steps) // 8
         # Each facing has eight slots. +1 walks straight, +7 walks
         # diagonally. +5 stays in place.
         walking = slot % 8 in (1, 7)
         for i, (part, frame) in enumerate(frames):
             x, y = points[part][frame]
-            if name in BEARERS and dx < 0:
+            if name in PLACED and dx < 0:
                 x = widths[part][frame] - x
-            flags = (4 if dx < 0 else 0) | (32 if part == "combat" else 0) | (64 if name in BEARERS else 0)
+            flags = (4 if dx < 0 else 0) | (32 if part == "combat" else 0) | (64 if name in PLACED else 0)
             if i == len(frames)-1:
                 flags |= 2
-            steps.extend(struct.pack("<BBBbbBBB", frame, 7 if walking else 0, flags,
+            steps.extend(struct.pack("<BBBbbBBB", frame, 7 if walking else waits[i] if i < len(waits) else 0, flags,
                                      dx*4 if walking else 0, dy*4 if walking else 0, x, y, 0))
 
     for slot, facing, dx, dy in ((0, 1, 0, -1), (8, 2, 1, 0), (16, 0, 0, 1), (24, 2, -1, 0)):
@@ -336,9 +343,13 @@ def motion(name, rav, change=False):
         sequence(slot+1, walk, dx, dy)
         if not change:
             sequence(slot+3, [("combat", facing*3), stance], dx)
-            sequence(slot+4, [("combat", facing*3+i) for i in range(3)] + [stance], dx)
+            blow = [facing*3+i for i in range(3)]
+            if name in BLOWS:
+                before, between, after = (11+facing*3+i for i in range(3))
+                blow = [before, blow[0], between, *blow[1:], after]
+            sequence(slot+4, [*(("combat", frame) for frame in blow), stance], dx, waits=BLOWS.get(name, ()))
             # +5 is a shot, as in the game's own scripts: frames 11-13 for who has a bow, by facing.
-            sequence(slot+5, [("combat", 11+facing if len(points["combat"]) > 11 else 9), stance], dx)
+            sequence(slot+5, [("combat", 11+facing if len(points["combat"]) > 11 and name not in BLOWS else 9), stance], dx)
         diagonal = [("change", 8+i) if change else ("base", 11+i) for i in range(4)]
         sequence(slot+7, diagonal, 1 if slot < 16 else -1, -1 if slot in (0, 24) else 1)
     if not change:

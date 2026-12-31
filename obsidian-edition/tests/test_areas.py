@@ -623,21 +623,22 @@ class AreaChecks:
         imports = areaart.Imports(self.stock)
         self.stock.build(dict(self.layout, objects=objects), borrowed=imports)
         for name in isles.ART_BASES:
-            for part, count in (("base", 15), ("combat", 11)):
+            for part, count in (("base", 15), ("combat", 20 if name in isles.BLOWS else 11)):
                 bank = isles.picture(name, part, rav)
                 self.assertIn(bank, imports.chunks.values())
                 anchors = isles.bank(name, rav)[part]
                 self.assertEqual(len(anchors), count)
                 for i, (x, y) in enumerate(anchors):
                     w, h, pixels = art.decode_frame(bank, i)
-                    # (a bearer stands where the game stands the body it is drawn on: just under its last row)
-                    self.assertTrue(0 <= x < w and 0 <= y < h + (name in isles.BEARERS) + 14 * (name == "razorwing"),
-                                    (name, part, i))  # (a razorwing flies: its feet's square is under it)
+                    # (a bearer stands where the game stands the body it is drawn on: just under its last row; those on their
+                    # own foot points may lunge or fly off them, but not by much)
+                    off = 26 if name in isles.BLOWS else 0
+                    self.assertTrue(-off <= x < w + off and 0 <= y < h + (name in isles.BEARERS) + off, (name, part, i))
                     colours = {p for row in pixels for p in row if p is not None}
                     # The game's own animated bodies go down to 9 colours a frame, its people to 12 (1610).
-                    # (the white horror's tentacle going under is a stub in a small pool; the red and black ones, the spawn and
-                    # the razorwing are shades of one colour, fewer in the sequel's palette)
-                    least = {"white-horror": 6, "red-horror": 8, "black-horror": 6, "razorwing": 6, "silt-spawn": 8}.get(name, 10)
+                    # Those drawn after the books have as many as Shattered Lands' finest, the reaper and the psurlon (36 to 47),
+                    # or nearly: glass, wood and one bare arm need fewer. The sequel's palette has fewer of them.
+                    least = (12 if rav else 20) if name in isles.BLOWS else 10
                     self.assertGreaterEqual(len(colours), least, (name, part, i))
                     if name == "survivor":  # (he tosses in 1, 2, 4 and 5; every other slot lies as the first)
                         same = (w, h, pixels) == art.decode_frame(bank, 0)
@@ -726,7 +727,7 @@ class AreaChecks:
         walker = isles.picture("wall-walker", "base", rav)
         for i in range(3):
             w, h, _ = art.decode_frame(walker, i)
-            self.assertLessEqual(max(w, h), 44)  # (its legs' span: the book's are longer than its body)
+            self.assertLessEqual(max(w, h), 54)  # (its legs' span: the book's stand far above its body and twice as wide)
 
     def test_isles_motion_advances_only_during_walks(self):
         import struct
@@ -750,7 +751,8 @@ class AreaChecks:
                     cycle = []
                     for frame, speed, flags, x, y in steps[start:]:
                         self.assertEqual((x, y), walks.get(slot, (0, 0)))
-                        self.assertEqual(speed, 7 if slot in walks else 0)
+                        if slot % 8 != 4 or name not in isles.BLOWS:  # (their blows have a pace of their own: test_idledrawn)
+                            self.assertEqual(speed, 7 if slot in walks else 0)
                         if slot in walks:
                             self.assertEqual(bool(flags & 4), walks[slot][0] < 0)
                         cycle.append((bool(flags & 32), frame))
@@ -763,8 +765,8 @@ class AreaChecks:
                         self.assertEqual(len(set(cycle)), 4)
                     elif slot % 8 == 4:
                         facing = (1, 2, 0, 2)[slot // 8]
-                        self.assertEqual(cycle, [(True, facing*3 + i) for i in range(3)]
-                                         + [(False, facing)])
+                        order = (11, 0, 12, 1, 2, 13) if name in isles.BLOWS else range(3)
+                        self.assertEqual(cycle, [(True, facing*3 + i) for i in order] + [(False, facing)])
 
     def test_the_lying_throw_no_shadow(self):
         import struct
@@ -805,14 +807,14 @@ class AreaChecks:
 
     def test_wall_walker_motion(self):
         from dsloader import art, isles
-        for part, count in (("base", 15), ("combat", 11)):
+        for part, count in (("base", 15), ("combat", 20), ("idle", 21)):
             bank = isles.picture("wall-walker", part, self.game == "wotr")
             points = isles.bank("wall-walker")[part]
             self.assertEqual(len(points), count)
             poses = set()
             for i, (x, y) in enumerate(points):
                 width, height, rows = art.decode_frame(bank, i)
-                self.assertTrue(0 <= x < width and 0 <= y < height)
+                self.assertTrue(0 <= x < width and 0 <= y < height + 12)  # (one point for a figure in all its poses)
                 pixels = {(u-x, v-y): c for v, row in enumerate(rows)
                           for u, c in enumerate(row) if c is not None}
                 self.assertTrue(pixels)
