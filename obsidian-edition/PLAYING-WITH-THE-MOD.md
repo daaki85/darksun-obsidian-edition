@@ -9,8 +9,8 @@ and [the Loader's options](LOADER.md#the-options-tab-at-a-glance).
 - [The game menu: Esc](#the-game-menu-esc), [the combat log on the map](#the-combat-log-on-the-map), [looking at a
   monster](#looking-at-a-monster), [names over figures](#names-over-figures)
 - [Choosing an enemy: Tab and Enter](#choosing-an-enemy-tab-and-enter), [Alt](#showing-what-can-be-used-alt),
-  [the map, the view and the pointer](#the-map-the-view-and-the-pointer), [keys on the
-  screens](#keys-on-the-screens-t-s-m-u-and-i), [shops](#shops)
+  [the map, the view and the pointer](#the-map-the-view-and-the-pointer), [the mod's
+  keys](#the-mods-keys), [shops](#shops)
 - [What the screens show](#what-the-screens-show), [saving and loading](#saving-and-loading)
 - [The Merchants' Calendar](#the-merchants-calendar), [the world map](#the-world-map), [day and night](#day-and-night), [travel and waiting](#travel-and-waiting), [game speed](#game-speed), [how the party looks](#how-the-party-looks),
   [the Grey Isles](#the-grey-isles), [the City of Draj](#the-city-of-draj), [no manual check](#no-manual-check)
@@ -35,6 +35,7 @@ In the window that opens, click the shield beside the arch at the bottom right.
 ![The game menu, the same in both games: three columns of buttons with their names, PARTY, WORLD and GAME, and Return at the bottom right](docs/game-menu-sl.png)
 
 The game pauses while you read. Close a page with **Done** or Esc.
+**J** opens the Journal without the menu, **C** the calendar, **O** the world map and **K** the keys. The same key closes the page again.
 **Keys** shows the main keys, and [the player guide](PLAYER-GUIDE.md#the-games-keys) has them all. F5 and F9 aren't there when quick saves are off.
 
 ### The controller's buttons
@@ -48,7 +49,7 @@ This works from the mod's 3.0.1 and Recompiled's 0.3.1 on. In DOSBox you play wi
 
 ### The Journal in the game
 
-Choose **Journal** in the menu. **Quests** lists your unfinished tasks first.
+Press **J**, or choose **Journal** in the menu. **Quests** lists your unfinished tasks first.
 **Talks** lists your conversations by day and place, and opens at the latest one. Your answers are in green.
 
 - Click a name to read it. The wheel or the up and down arrows move through the list.
@@ -156,15 +157,20 @@ In Dark Sun Recompiled they cover everything you see on the map.
 - When the computer plays a turn, the pointer changes to Walk by itself, unless it holds an item.
 - A click skips a scene, the logos at the start too. It also ends a voice in Wake's spoken scenes and brings up the text.
 
-## Keys on the screens: T, S, M, U and I
+## The mod's keys
 
 | Key | What it does |
 |---|---|
+| W, A, S, D | Walk up, left, down and right, like the arrow keys. Hold a key to keep walking. In a fight only the arrow keys move you, and W is Wait. |
+| J | Opens and closes the Journal. |
+| C | Opens and closes the calendar. |
+| O | Opens and closes the world map. |
+| K | Opens and closes the Keys page. |
 | T | Takes everything that fits from an open body or chest. The first member's pack fills up first, then the next one's, and coins need no room. The dice log tells who took what. |
 | Shift+T | Does the same, but leaves weapons that have no plus and no power. Press T if you want those as well. |
 | S | In a shop, offers to sell the spare plain gear of the character on show: weapons, armour, shields and clothes. You see what you would get for all of it. TAKE IT sells it, and LEAVE IT keeps it. |
-| M | Opens and closes the area map. The game's own O key does nothing here. |
-| U, I | Open the USE window and the inventory. Press the same key again to close, or the other key to switch. |
+| M | Opens and closes the area map. In the original games O did this. |
+| U, I | Open the spells and psionic powers (USE) and the inventory. Press the same key again to close, or the other key to switch. In the original games C opened the spells too. |
 
 **S** never offers what you wear or hold, metal, magic, named things such as the Chitinward, ammunition, keys, scrolls,
 food and drink, gems, quest items or anything the shop won't buy.
@@ -266,7 +272,7 @@ It holds the characters that you made or dropped from the party: up to 29 in Sha
 
 ## The Merchants' Calendar
 
-Choose **Calendar** in the menu, even in combat. Turn the months with Prev and Next or the left and right arrows.
+Press **C**, or choose **Calendar** in the menu, even in combat. Turn the months with Prev and Next or the left and right arrows.
 **Today** or the Home key goes back to today. In DOSBox you may have to click the game's window once when you close the calendar.
 
 Both games begin at 08:00. Shattered Lands starts on 15 Macro in the year of Priest's Defiance.
@@ -305,7 +311,7 @@ From your 1,000th arena visit on, the first visit on a festival day brings the k
 
 ## The world map
 
-Choose **World map** in the menu. The game pauses while the map shows the places you have been to and the roads you know.
+Press **O**, or choose **World map** in the menu. The game pauses while the map shows the places you have been to and the roads you know.
 The blue arrow is your party. Dust covers the land you haven't seen, but the great cities have their names from the start.
 Shattered Lands has two pages, Draj and the Tablelands, and the buttons or the arrow keys turn them. Wake has only the Tablelands.
 

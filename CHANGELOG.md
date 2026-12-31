@@ -59,6 +59,23 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Keys for the pages, and W, A, S and D to walk** (both games, branch `claude/journal-and-wasd-keys`; Daaki's idea and card, 2026-12-31)
+
+- **New**: on the map **J** opens the Journal, **C** the calendar, **O** the world map and **K** the Keys page, and the same key closes it. **W**, **A**, **S** and
+  **D** walk as the arrow keys do, but not in a fight, where W is Wait. The Keys page lists them.
+- **Changed**: **U** alone opens the spells and psionic powers. C did too. **F6** turns the animations on and off outside a fight, where A now walks.
+- **Dev**: `MAP_KEYS` in both helpers, `gamepatch.spell_key`, `pagescreen.OwnKey`; `tests/test_map_keys.py`. The helpers' test for a fight is one routine now
+  (`PP_FIGHTING`), so DSCLOG grew by 16 bytes. Dark Sun Recompiled needs its lists made again. [Played](playtest/logs/2026-12-31-page-keys-and-wasd.md).
+
+**More faults of the games that ElWardoLoco found** (both games, branch `claude/wards-number-mixups`, 2026-12-31)
+
+- **Changed** (Wake): Spike Growth does 2d4 damage, and slows whoever fails the save by a third, as in the Player's Handbook (Daaki's cards). It did no damage, and the Lowered Movement it gave slowed nobody. The dice log says that a save leaves the damage whole.
+- **Fixed: the game** (Wake): seven places asked about the wrong creature: whom a foe strikes (Sanctuary, entranced), whose turn is lost as a hold ends, whose
+  Strength breaks free, who strikes from inside an Anti-Magic Shell, a bolt with no caster, and the way the dying Tarr turns.
+- **Fixed: the game** (Shattered Lands): the outline as a turn begins asked another creature whether to flash.
+- **Fixed: the game** (both): a save file numbered 11 to 99, put in by hand, was read over other data as the load window opened: Shattered Lands froze, and the sequel quit.
+- **Dev**: Loader patches alone, no helper change; the pieces are in `dos/rav_number_mixups.asm`, checked in `tests/test_ravwardfaults.py`. Both programs change, so Dark Sun Recompiled needs a new lift.
+
 **Half-giant Brutes can hold two great axes or great swords** (both games, branch `claude/brute-two-greatweapons`; Daaki's idea and cards, 2026-12-30)
 
 - **New**: one in each hand, the left one bone or obsidian. The kit's +2 to hit and damage is off meanwhile, and both hands have −3 to hit past the
@@ -102,6 +119,8 @@ Releases, newest first (2.20.0 and older in the archive):
   Cliff's floaters, a mastyrial on the Far Sands and, in Tyr every third night, a Great Feyr.
 - **Changed**: floaters, wall-walkers and the horrors' bites paralyse, giants throw rocks, the wood golem casts and only magic
   weapons hurt it, obsidian golems smash their fists, Ssurran leaders and the shaman cast. Silt runners come twelve strong.
+- **Changed**: the three silt horrors, the silt spawn, the razorwing, the wall-walker and the wood and obsidian golems are drawn new after the books'
+  pictures, with 27 to 60 colors each (10 to 28 before) and six pictures to a blow. On Dark Sun Recompiled they go on moving while they stand.
 
 **At night the street stays dark round a lit house** (branch `claude/street-dark-from-indoors`)
 

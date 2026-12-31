@@ -760,6 +760,13 @@ def menu_key(at: int, ask: int, menu: int, table: int, tab: int, end: int) -> Tu
     )
 
 
+def spell_key(at: int, screen: int, end: int) -> "Patch":
+    """C opens the spells no more: it is the calendar's key on the map (DSCLOG's MAP_KEYS), and U alone the spells'
+    (Daaki, 2026-12-31). AT: C's place, the first, in the table of what the letters do on the map and its screens. It held
+    SCREEN, which opens the four screens, and is END now, the routine's end."""
+    return Patch("spell_key_c", at, struct.pack("<H", screen), struct.pack("<H", end))
+
+
 def menu_map_button(at: int, call: bytes, off: bytes) -> "Patch":
     """The map's own menu button (28 by 16 at 10, 10) taken off the picture as the bigger menu opens: a part of it showed
     between the points of the menu's corner. The menu's opening drew it lit by the CALL at AT, its words the picture (1),
@@ -2355,6 +2362,7 @@ PATCHES = (
     Patch("page_free_none", 0x248F4, bytes.fromhex("7409"), bytes.fromhex("7418")),
     *big_menu(0x61B20, 0x61B46, 0x580, 0x98, 0x616C3, 0x46F, 0x61AAB, 0x61A57, 0x61ABF, MENU_WORD),
     *menu_key(0x71669, 0x716DF, 0x712D5, 0x71C69, 0x14FB, 0x1DD0),
+    spell_key(0x71BE3, 0x19D5, 0x1DD0),
     menu_map_button(0x61B05, bytes.fromhex("666a016a019a7e03"), bytes.fromhex("666a006a019add07")),
     # Exit's or Saves' question left for the menu: closing it had drawn the map's button under the menu's corner again.
     # Both end in the same code, written twice (61794h, 61867h): the menu's window drawn, then its buttons. The second is now
@@ -2663,6 +2671,13 @@ PATCHES = (
     Patch("purchase_refused", 0x838C1, bytes.fromhex(
         "8bc1f7eb660fb7c0bac0028ec26626290657039a6b0078051e68e12e9a7000780583c40456900ee8b70059eb"), bytes.fromhex(
         "6650560ee8da0059bac0028ec266587428eb119a6b0078051e68e12eeb1300780583c404662629065703ebe7")),
+    # Two of ElWardoLoco's. A save file numbered 11 to 99, put in by hand, was read into a place past the list's ten
+    # (743E2h), over the window's own words and what lies after them: such a file is passed over now ("jl" on a number
+    # below 0 made "jae" on the list's length)
+    Patch("save_list_ten", 0x744B9, bytes.fromhex("0bf67c3a"), bytes.fromhex("3bf7733a")),
+    # ... and whether the outline flashes round the one whose turn begins (57797h, not under Computer Control) was asked
+    # of the record with that creature's thing number, not of its own record ([di])
+    Patch("turn_outline", 0x57797, bytes.fromhex("8bc6"), bytes.fromhex("8b05")),
     Patch("stack_price_one", 0x83BE5, bytes.fromhex("742c"), bytes.fromhex("7428")),
     Patch("stack_price_line", 0x83C0B, bytes.fromhex("508bc15af7ea8bc8511e68f82e"),
           bytes.fromhex("f7e1eb048bc131d2") + _site(PRICE_LINE, 3) + bytes.fromhex("eb0d")),

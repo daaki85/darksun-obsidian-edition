@@ -155,7 +155,7 @@ playing-with-the-mod.html#names-over-figures 86
 playing-with-the-mod.html#choosing-an-enemy-tab-and-enter 84
 playing-with-the-mod.html#showing-what-can-be-used-alt 169
 playing-with-the-mod.html#the-map-the-view-and-the-pointer 185
-playing-with-the-mod.html#keys-on-the-screens-t-s-m-u-and-i 163
+playing-with-the-mod.html#the-mods-keys 163
 playing-with-the-mod.html#shops 57
 playing-with-the-mod.html#what-the-screens-show 488
 playing-with-the-mod.html#saving-and-loading 438
@@ -299,7 +299,7 @@ features.html#psionic-defence-modes 17
 features.html#the-game-menu 48
 features.html#looting-a-body-t-and-shiftt 15
 features.html#selling-plain-gear-s 20
-features.html#m-u-and-i-open-a-screen-close-it-again 17
+features.html#a-key-opens-a-screen-and-closes-it-again 17
 features.html#magic-items-icons 12
 features.html#spells-on-the-ground 14
 features.html#the-loader 111

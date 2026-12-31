@@ -702,7 +702,7 @@ These notes follow the [player list](FEATURES.md) in order.
 - [The game menu](DEVELOPMENT-SCREENS.md#the-game-menu)
 - [Looting a body: T and Shift+T](DEVELOPMENT-SCREENS.md#looting-a-body-t-and-shiftt)
 - [Selling plain gear: S](DEVELOPMENT-SCREENS.md#selling-plain-gear-s)
-- [M, U and I: open a screen, close it again](DEVELOPMENT-SCREENS.md#m-u-and-i-open-a-screen-close-it-again)
+- [A key opens a screen and closes it again](DEVELOPMENT-SCREENS.md#a-key-opens-a-screen-and-closes-it-again)
 - [Magic items' icons](DEVELOPMENT-CONTENT.md#new-items)
 - [Spells on the ground](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest)
 

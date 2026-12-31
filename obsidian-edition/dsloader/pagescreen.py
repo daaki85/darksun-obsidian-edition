@@ -162,11 +162,11 @@ def _warm(folder, wide, sequel):
         time.sleep(.05)
 
 
-def show(log, title, make, older=None):
+def show(log, title, make, older=None, key=None):
     """Open the pages MAKE(folder, wide) gives, None for none. Gives back a line for the combat log, or None.
 
     OLDER makes the packet for a Recompiled that has the calendar alone; without it such a program gets the
-    window DOSBox does."""
+    window DOSBox does. KEY opens the pages on the map (DSCLOG's MAP_KEYS) and shuts them; Recompiled knows it itself."""
     from . import launch
     guest = getattr(log.guest, "guest", log.guest)
     proc = guest.proc
@@ -215,7 +215,7 @@ def show(log, title, make, older=None):
         restore = None
     try:
         with display(title, pages.wide) as present, (paused(proc) if native else held(log, proc)):
-            present(pages)
+            present(pages, key)
     except tk.TclError:
         return f"{title} needs Tk"
     finally:
@@ -378,7 +378,7 @@ def display(title, wide):
         window.focus_force()
         window.after(100)  # allow SDL to process the focus change
         window.grab_set()
-        yield lambda pages: interact(window, view, scale, pages)
+        yield lambda pages, key=None: interact(window, view, scale, pages, key)
     finally:
         try:
             window.destroy()
@@ -386,7 +386,38 @@ def display(title, wide):
             pass  # already closed by a button, Escape or the window manager
 
 
-def interact(window, view, scale, pages):
+class OwnKey:
+    """The key that opened a window shuts it, once pressed anew and let go: SHUT is called then. Held since it opened the
+    window, it does nothing: X11 repeats a held key as pairs of let go and press, Windows as presses alone. And it is up
+    again before the game has the keyboard back, which would open the page once more.
+
+    AFTER and CANCEL are Tk's; NOW a clock."""
+    REPEAT, HELD = 60, .7  # (milliseconds between a repeat's two; seconds, the longest wait for the first repeat)
+
+    def __init__(self, shut, after, cancel, now=time.monotonic):
+        self.shut, self.after, self.cancel, self.now = shut, after, cancel, now
+        self.up = self.fresh = False
+        self.last, self.waiting = now(), None
+
+    def pressed(self, event=None):
+        if self.waiting is not None:  # (a repeat)
+            self.cancel(self.waiting)
+            self.waiting = None
+        elif self.up or self.now() - self.last > self.HELD:
+            self.fresh = True
+        self.up, self.last = False, self.now()
+
+    def released(self, event=None):
+        if self.waiting is None:
+            self.last, self.waiting = self.now(), self.after(self.REPEAT, self.let_go)
+
+    def let_go(self):
+        self.up, self.waiting = True, None
+        if self.fresh:
+            self.shut()
+
+
+def interact(window, view, scale, pages, own=None):
     import tkinter as tk
     w, h = SIZES[pages.wide]
     index, drawn, buttons = pages.first, b"", []
@@ -481,4 +512,9 @@ def interact(window, view, scale, pages):
     for number, key in ((4, "Up"), (5, "Down")):
         window.bind(f"<Button-{number}>", lambda event, key=key: press(key))
     window.bind("<Escape>", lambda event: turn(CLOSE))
+    if own:
+        key = OwnKey(lambda: turn(CLOSE), window.after, window.after_cancel)
+        for name in (own, own.upper()):
+            window.bind(f"<KeyPress-{name}>", key.pressed)
+            window.bind(f"<KeyRelease-{name}>", key.released)
     window.wait_window()

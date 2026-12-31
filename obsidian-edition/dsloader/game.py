@@ -2140,6 +2140,10 @@ class GameData:
         rec = self.spell_record(spell)
         return len(rec) >= SPELL_SIZE and bool(struct.unpack_from("<H", rec, 0x11)[0] & 0x8000)
 
+    def save_keeps_damage(self, spell: int) -> bool:
+        """A successful save leaves the damage whole (the sequel's Spike Growth: RavGameData)."""
+        return False
+
     def spell_damage(self, spell: int) -> Optional[SpellDamage]:
         """The damage dice of SPELL's whole record (+1Ch to +1Eh), from spell_record: so the sequel's
         powers past 255 (its own spell_record's range) have theirs too (issue #550)."""

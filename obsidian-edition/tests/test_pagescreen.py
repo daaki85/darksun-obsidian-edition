@@ -85,6 +85,31 @@ class PagesTests(unittest.TestCase):
             pagescreen.interact(window, Mock(), 1, book)
         self.assertEqual(asked, [7, 7])
 
+    def test_the_key_that_opened_it_shuts_it(self):
+        """OwnKey. Each step: a press (P), a let go (R) or a wait (seconds; Tk's timers run); the shuts after them."""
+        for steps, shuts in ((("R", .1, "P", .1, "R", .1), 1),                      # a tap opened it, the next shuts it
+                             ((*("R", .02, "P", .02) * 20, "R", .1), 0),            # held since: X11's repeats
+                             ((*("P", .03) * 20, "R", .1), 0),                      # ... and Windows'
+                             ((*("P", .03) * 20, "R", .1, "P", .1, "R", .1), 1),    # held, let go, then pressed
+                             ((1, "P", .1, "R", .1), 1),                            # let go before the window was up
+                             (("R", .1, "P", *(.03, "P") * 5), 0),                  # not before it is up again
+                             ((), 0)):
+            clock, timers, shut = [0.0], {}, Mock()
+            key = pagescreen.OwnKey(shut, lambda ms, call: timers.setdefault(object(), (clock[0] + ms / 1000, call)) and next(reversed(timers)),
+                                    timers.pop, lambda: clock[0])
+            for step in steps:
+                if step == "P":
+                    key.pressed()
+                elif step == "R":
+                    key.released()
+                else:
+                    clock[0] += step
+                    for timer, (at, call) in list(timers.items()):
+                        if at <= clock[0]:
+                            del timers[timer]
+                            call()
+            self.assertEqual(shut.call_count, shuts, steps)
+
     def test_asks_are_answered_until_the_pages_close(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "calendar"

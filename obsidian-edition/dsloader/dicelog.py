@@ -2026,19 +2026,23 @@ class DiceLog:
 
     def _menu_click(self) -> List[str]:
         """The game menu's new buttons (menuwindow.py): the one clicked is in the word gamepatch.big_menu keeps,
-        the menu closing. Its screen opens once the map is up."""
+        the menu closing. Its screen opens once the map is up. A page's key on the map (DSCLOG's MAP_KEYS) leaves the same."""
         from . import gamepatch, menuwindow
         word = self._menu_word()
         button = menuwindow.CLICKED.get(struct.unpack("<H", self.guest.read(word, 2))[0])
         if button is None or not self._map_up():
             return []
+        time.sleep(.02)  # (Dark Sun Recompiled looks for the word too, about once a millisecond, and missed one in ten)
         self.guest.write(word, gamepatch.MENU_FATAL)
         if button == menuwindow.LOG:
             self._panel.open = not self._panel.open
             return []
         from . import calendarscreen, journalscreen, keysscreen, worldmapscreen
-        return self._open_page({menuwindow.JOURNAL: journalscreen, menuwindow.CALENDAR: calendarscreen,
-                                menuwindow.WORLD_MAP: worldmapscreen, menuwindow.KEYS: keysscreen}[button])
+        lines = self._open_page({menuwindow.JOURNAL: journalscreen, menuwindow.CALENDAR: calendarscreen,
+                                 menuwindow.WORLD_MAP: worldmapscreen, menuwindow.KEYS: keysscreen}[button])
+        if struct.unpack("<H", self.guest.read(word, 2))[0] in menuwindow.CLICKED:  # (its key pressed twice: once is enough)
+            self.guest.write(word, gamepatch.MENU_FATAL)
+        return lines
 
     def _lines(self, show_all: bool, now: Optional[float]) -> List[str]:
         self._by_the_clock = now is None
@@ -6917,6 +6921,8 @@ class DiceLog:
             return f"failed: half damage, {rolled // 2} of {rolled}" if rolled is not None else "failed: half damage"
         if not saved:
             return f"failed: full damage, {rolled}" if rolled is not None else "failed: full damage"
+        if self.game.save_keeps_damage(spell) and not contained:
+            return f"saved: full damage all the same, {rolled}" if rolled is not None else "saved: full damage all the same"
         if contained or self.game.save_negates_damage(spell):
             return f"saved: no damage (not {rolled})" if rolled is not None else "saved: no damage"
         return f"saved: half damage, {rolled // 2} of {rolled}" if rolled is not None else "saved: half damage"

@@ -627,7 +627,7 @@ The spells of [level 6](#new-priest-spells) and of [levels 8 to 10](#other-high-
 | Scirocco | Burns enemies with a hot wind. |
 | Silence 15' Radius | Nobody inside it can cast. |
 | Soothe | Gives extra hit points for a time, but −2 to hit. |
-| Spike Growth, Spike Stones | Covers the ground with spikes. Keep your party off it. |
+| Spike Growth, Spike Stones | Covers the ground with spikes. Keep your party off it. Spike Growth does 2d4 damage and makes whoever fails a save move a third slower. |
 | Strength of One | Gives the whole group the Strength of its strongest member. |
 | Sunray | Blinds whoever fails a save for 1d3 rounds, and hurts the undead as well. |
 | Symbol of Hopelessness | Its victims can't attack. |

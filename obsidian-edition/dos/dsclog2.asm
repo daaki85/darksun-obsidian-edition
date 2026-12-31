@@ -24326,10 +24326,7 @@ camera_walk:
         push es
         call fl_hold
         jc .keep                        ; (the player's view in a foe's turn: FREE_LOOK)
-        mov ax, ds
-        sub ax, FS_SEG_GAP
-        mov es, ax
-        cmp word [es:0x19], 0
+        call pp_fighting
         je .game                        ; (out of a fight: the game's)
         mov ax, si
         sub ax, [CAM_X]
@@ -24691,10 +24688,7 @@ pace_draw:
 .high:  mov [cs:pace_debt], ax
 .judge: mov cx, [bp + 24]
         jcxz .draw                      ; (nothing new: drawn for what was kept)
-        mov ax, ds
-        sub ax, FS_SEG_GAP
-        mov es, ax
-        cmp word [es:0x19], 0
+        call pp_fighting
         jne .draw                       ; (a fight draws every frame)
         cmp word [cs:pace_debt], 0
         jle .draw
@@ -26662,7 +26656,7 @@ int16:
         iret
 
 our_key:                                ; AX a key: CF set (and counted) if it is one of ours
-        cmp ax, KEY_NONE                ; (MAP_KEY's O)
+        cmp ax, KEY_NONE                ; (a page's key)
         je .took
         call pick_keys                  ; (a pick window up: every key taken, PICK_KEY)
         jc .took
@@ -28725,14 +28719,7 @@ fl_wait:
 ; loop ends FL_FREE (PROBE_SCROLL: a party member's turn, or no fight; a guard's blow in a foe's turn
 ; sets whose turn it is for a moment). DS the game's; keeps all but flags.
 fl_hold:
-        push ax
-        push es
-        mov ax, ds
-        sub ax, FS_SEG_GAP
-        mov es, ax
-        cmp word [es:0x19], 0           ; (a fight on: the fight state's +19h)
-        pop es
-        pop ax
+        call pp_fighting
         je .on
         cmp word [WHOSE_TURN], 4
         jb .on
@@ -30481,10 +30468,10 @@ sell_tick  dw 0                         ; tick of the S awaiting the next pass
 sell_asked dw 0                 ; (the SELL_SEQ shown or discarded)
 
 ; MAP_KEY: (DSCLOG's) M on the map (nothing over it: MAP_OPEN, the map the screen on
-; show) made O, the game's key for its overhead map, and O there dropped (KEY_NONE, taken by OUR_KEY: M
-; alone opens it); U and I there left as they are, the game's keys for
-; the USE and inventory screens (each switches to the other on its own too); OVERHEAD then the key's
-; letter. The same key again with that screen up (MAP_OPEN no more; PANEL_TICK clears
+; show) made O, the game's key for its overhead map. MAP_KEYS there: J, C, O and K open the Journal, the calendar, the
+; world map and the Keys page (KEY_NONE then, taken by OUR_KEY), and W, A, S and D are the arrow keys out of a fight.
+; U and I there left as they are, the game's keys for the USE and inventory screens (each switches to the other on its
+; own too); OVERHEAD then the key's letter. The same key again with that screen up (MAP_OPEN no more; PANEL_TICK clears
 ; OVERHEAD) made Escape, the key that closes it; U or I on the other screen of the two, left as it is,
 ; moves OVERHEAD to it, and any other key there clears it (V's screen, typing...): AX the key, changed or
 ; kept; others kept. (A peek and the read after it give the same: OVERHEAD changes only on the read,
@@ -30496,11 +30483,15 @@ KEY_SHIFT_U equ 0x1655
 KEY_I       equ 0x1769
 KEY_SHIFT_I equ 0x1749
 KEY_O       equ 0x186F
-KEY_SHIFT_O equ 0x184F
-KEY_NONE    equ 0xFFFF            ; (MAP_KEY's O on the map: taken by OUR_KEY, the game never sees it)
+KEY_NONE    equ 0xFFFF            ; (a page's key on the map, MAP_KEY's: taken by OUR_KEY, the game never sees it)
+MENU_WORD   equ 0x1F7E            ; (the game's DS, ravager.MENU_WORD)
+%macro LOADER_OR_MADE 0
+        call loader_fresh
+        jne .made
+%endmacro
         SHARED_key_clock
         SHARED_map_open
-        SHARED_map_key byte, SHOP_SCREEN
+        SHARED_map_key byte, SHOP_SCREEN, LOADER_OR_MADE
 mk_read db 0                    ; (1 when MAP_KEY's key is being read, 0 when peeked at)
 overhead db 0                   ; ('m', 'u' or 'i': the screen its key opened, 0 none)
 overhead_next db 0             ; (what OVERHEAD is after one more pass of the map's main loop)

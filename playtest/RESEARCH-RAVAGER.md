@@ -414,7 +414,7 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
   screen; lit orange when on; the upper one marks the character shown). All four on won the opening
   ambush by itself (3 Draxans, a templar) with the party standing. Once the inventory has been opened in a fight,
   the top-left icon brings it back (the menu keeps its last screen) and its lower icons may miss one
-  (2026-11-25): **C** then the USE screen's lower small icons (47,53 / 98,53 / 47,112 / 98,112) is sure.
+  (2026-11-25): **U** (C before 2026-12-31) then the USE screen's lower small icons (47,53 / 98,53 / 47,112 / 98,112) is sure.
 - **Talk to a foe in a fight** (2026-12-30): on a party member's turn, two right clicks turn the sword into the eye; click the foe and press the
   first button of its Look box (the mouth). `ravager-roost` has Computer Control on: turn it off first, or the party kills the foe.
 - **Sides**: creature +15h: 0 the party, 7 the opening's Draxans, 1 the town's people.

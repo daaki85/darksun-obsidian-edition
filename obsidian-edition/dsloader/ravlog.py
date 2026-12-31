@@ -1364,6 +1364,10 @@ class RavGameData(game.GameData):
             return ravpriest.staged(rec, self.storm_stage)
         return prismatic.record(rec, self.ray) if spell == prismatic.SPELL else rec
 
+    def save_keeps_damage(self, spell: int) -> bool:
+        """Spike Growth's save is against the slowing alone (ravager.py's spike_growth_full)."""
+        return spell == ravager.SPIKE_GROWTH
+
     def spell_rules(self, spell: int) -> Optional[game.SpellRules]:
         """SL's (the save modifier in the record's +1Fh bits 1-4: the saving throw's 66E99h), for all the
         sequel's spells."""
