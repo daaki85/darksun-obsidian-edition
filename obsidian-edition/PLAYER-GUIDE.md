@@ -269,7 +269,7 @@ There is one try a round. These things change it:
 - **A light**: at night, carrying a [lit light](ITEMS.md#carried-lights) halves the chance, indoors too.
 - **Cloaks and boots**: a cloak adds 10 to hiding, and boots add 10 to moving silently.
   A Cloak of Elvenkind gives at least 95 outdoors and 90 indoors, by day too. Boots of Elvenkind give at least 95. A light you carry
-  and a Swashbuckler's bad luck count after that.
+  or a Swashbuckler's [bad luck](KITS.md#swashbuckler) can still lower these chances.
   Wake has [more items that help](RAVAGER.md#every-feature-in-the-sequel).
 - **Fire Shield, Mirror Image or [armour that is too heavy](#thieves-skills-and-picking-pockets)** stop you from hiding at all.
 - **An enemy beside you** stops everyone but a Shadowblade.
