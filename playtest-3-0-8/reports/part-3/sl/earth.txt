@@ -1,0 +1,261 @@
+Round 1: Balthbeorn 32, Finster 30, Earth Elemental 29, Cromwell 28, Cenna 25
+    Balthbeorn 32 = 20 + 9 (0-9 roll) +3 DEX
+    Finster 30 = 20 + 6 (0-9 roll) +4 DEX
+    Earth Elemental 29 = 20 + 9 (0-9 roll)
+    Cromwell 28 = 20 + 4 (0-9 roll) +4 DEX
+    Cenna 25 = 20 + 1 (0-9 roll) +4 DEX
+Finster dances: d20 = 10, needs 18 or less (DEX 22 -4) -> +1 to hit and damage, AC 1 better for 8 rounds
+Balthbeorn fights wild: d20 = 16, needs 17 or less (CON 21 -4) -> 1 more melee attack a round and +3 damage, -3 to hit and AC 3 worse (10 at worst) for the fight
+Balthbeorn's turn
+Finster's turn
+Finster attacks Earth Elemental with Obsidian Bloodwrath +1 (1d8+1): d20 = 2, needs 8+ (65%), hits AC 7, target AC 1 -> miss
+    THAC0 17, +1 Blessed, +3 STR, +1 weapon, +1 specialized, +1 Battle Dancer, +1 elf = 9
+Finster attacks Earth Elemental with Obsidian Bloodwrath +1 (1d8+1): d20 = 15, needs 8+ (65%), hits AC -6, target AC 1 -> HIT
+    THAC0 17, +1 Blessed, +3 STR, +1 weapon, +1 specialized, +1 Battle Dancer, +1 elf = 9
+  Finster hits Earth Elemental for 23: 1d12 = [11] +1 weapon +2 specialized +1 Battle Dancer (1d12 instead of 1d8: a large target) +8 STR 20
+Finster attacks Earth Elemental with Bone Long Sword (1d8): d20 = 14, needs 10+ (55%), hits AC -3, target AC 1 -> HIT
+    THAC0 17, +1 Blessed, +3 STR, -1 bone, +1 specialized, +1 Battle Dancer, +1 elf = 11
+  Finster hits Earth Elemental for 21: 1d12 = [11] -1 bone +2 specialized +1 Battle Dancer (1d12 instead of 1d8: a large target) +8 STR 20
+Earth Elemental's turn
+Earth Elemental attacks Finster: d20 = 17, needs 9+ (60%), hits AC -10, target AC -2 -> HIT
+    THAC0 7 = 7
+  Earth Elemental hits Finster for 24: 4d12 = [10 + 6 + 4 + 4]
+  Finster now 18/42 HP (-24)
+Cromwell's turn
+  Earth Elemental takes none of the 44 damage: only +2 or better weapons hurt it
+Cromwell attacks Earth Elemental with Axe (1d8): d20 = 11, needs 15+ (30%), hits AC 5, target AC 1 -> miss
+    THAC0 17, +1 Blessed = 16
+Cenna's turn
+Cenna hides in shadows: d100 = 57, needs 72 or less (62 +10 cloak = 72, out of the sun) -> hidden
+  Cenna moves silently: d100 = 62, needs 83 (73 +10 boots) or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Cenna attacks Earth Elemental BACKSTAB with Shadowseeker +1 (1d6+1): d20 = 2, needs 7+ (70%), hits AC 6, target AC 1 -> miss
+    THAC0 17, +2 from behind, +2 backstab, +1 Blessed, +2 STR, +1 weapon, +1 specialized = 8
+Cenna attacks Earth Elemental BACKSTAB with Shadowseeker +1 (1d6+1): d20 = 5, needs 7+ (70%), hits AC 3, target AC 1 -> miss
+    THAC0 17, +2 from behind, +2 backstab, +1 Blessed, +2 STR, +1 weapon, +1 specialized = 8
+Cenna attacks Earth Elemental with Bone Hayneedle +1 (1d4+1): d20 = 10, needs 12+ (45%), hits AC 3, target AC 1 -> miss
+    THAC0 17, +1 Blessed, +2 STR, +1 weapon = 13
+Blessed ends on Cromwell, Balthbeorn, Finster, Cenna
+Round 2: Cenna 32, Finster 30, Earth Elemental 29, Balthbeorn 28, Cromwell 24
+    Cenna 32 = 20 + 8 (0-9 roll) +4 DEX
+    Finster 30 = 20 + 6 (0-9 roll) +4 DEX
+    Earth Elemental 29 = 20 + 9 (0-9 roll)
+    Balthbeorn 28 = 20 + 5 (0-9 roll) +3 DEX
+    Cromwell 24 = 20 + 0 (0-9 roll) +4 DEX
+Cenna walks out of Earth Elemental's reach: an attack of opportunity (4 more this round)
+Earth Elemental attacks Cenna: d20 = 6, needs 7+ (70%), hits AC 1, target AC 0 -> miss
+    THAC0 7 = 7
+Cenna's turn
+Cenna hides in shadows: d100 = 18, needs 72 or less (62 +10 cloak = 72, out of the sun) -> hidden
+  Cenna moves silently: d100 = 93, needs 83 (73 +10 boots) or less -> heard
+Cenna attacks Earth Elemental with Shadowseeker +1 (1d6+1): d20 = 13, needs 12+ (45%), hits AC 0, target AC 1 -> HIT
+    THAC0 17, +2 STR, +1 weapon, +1 specialized = 13
+  Cenna hits Earth Elemental for 12: 1d8 = [5] +1 weapon +2 specialized (1d8 instead of 1d6: a large target) +4 STR 18
+Earth Elemental's saving throw vs Poison (10 damage) from Cenna (paralysis/poison/death): d20 = 19, needs 5 (80% to save) -> saved
+Cenna attacks Earth Elemental with Bone Hayneedle +1 (1d4+1): d20 = 12, needs 13+ (40%), hits AC 2, target AC 1 -> miss
+    THAC0 17, +2 STR, +1 weapon = 14
+Finster's turn
+Finster walks out of Earth Elemental's reach: an attack of opportunity (3 more this round)
+Earth Elemental attacks Finster: d20 = 13, needs 9+ (60%), hits AC -6, target AC -2 -> HIT
+    THAC0 7 = 7
+  Earth Elemental hits Finster for 14: 4d12 = [4 + 1 + 8 + 1]
+  Finster now 4/42 HP (-14)
+Finster attacks Earth Elemental with Obsidian Bloodwrath +1 (1d8+1): d20 = 2, needs 9+ (60%), hits AC 8, target AC 1 -> miss
+    THAC0 17, +3 STR, +1 weapon, +1 specialized, +1 Battle Dancer, +1 elf = 10
+Finster attacks Earth Elemental with Bone Long Sword (1d8): d20 = 13, needs 11+ (50%), hits AC -1, target AC 1 -> HIT
+    THAC0 17, +3 STR, -1 bone, +1 specialized, +1 Battle Dancer, +1 elf = 12
+  Finster hits Earth Elemental for 13: 1d12 = [3] -1 bone +2 specialized +1 Battle Dancer (1d12 instead of 1d8: a large target) +8 STR 20
+Balthbeorn's turn
+Balthbeorn attacks Earth Elemental with Bone Cahulaks +1 (1d6+1): d20 = 10, needs 14+ (35%), hits AC 5, target AC 1 -> miss
+    THAC0 17, +3 STR, +1 weapon, +1 specialized, -3 Wild Fighting = 15
+Balthbeorn attacks Earth Elemental with Bone Cahulaks +1 (1d6+1): d20 = 9, needs 14+ (35%), hits AC 6, target AC 1 -> miss
+    THAC0 17, +3 STR, +1 weapon, +1 specialized, -3 Wild Fighting = 15
+Balthbeorn attacks Earth Elemental with Bone Cahulaks +1 (1d6+1): d20 = 16, needs 15+ (30%), hits AC 0, target AC 1 -> HIT
+    THAC0 17, +3 STR, +1 weapon, -1 cahulaks, off head at DEX 20, +1 specialized, -3 Wild Fighting = 16
+  Balthbeorn hits Earth Elemental for 19: 1d6 = [5] +1 weapon +2 specialized +3 Wild Fighting +8 STR 20
+Cromwell's turn
+Cromwell walks out of Earth Elemental's reach: an attack of opportunity (2 more this round)
+Earth Elemental attacks Cromwell: d20 = 4, needs 4+ (85%), hits AC 3, target AC 3 -> HIT
+    THAC0 7 = 7
+  Earth Elemental hits Cromwell for 23: 4d12 = [8 + 4 + 4 + 7]
+  Cromwell now 14/37 HP (-23)
+Cromwell attacks Earth Elemental with Axe (1d8): d20 = 19, needs 16+ (25%), hits AC -2, target AC 1 -> HIT
+    THAC0 17 = 17
+  Cromwell hits Earth Elemental for 10: 1d10 = [9] (1d10 instead of 1d8: a large target) +1 STR 16
+  Earth Elemental takes none of the 54 damage: only +2 or better weapons hurt it
+Round 3: Cromwell 30, Finster 30, Balthbeorn 29, Cenna 29, Earth Elemental 20
+    Cromwell 30 = 20 + 6 (0-9 roll) +4 DEX, tie broken by 164 (0-199 roll)
+    Finster 30 = 20 + 6 (0-9 roll) +4 DEX, tie broken by 83 (0-199 roll)
+    Balthbeorn 29 = 20 + 6 (0-9 roll) +3 DEX, tie broken by 135 (0-199 roll)
+    Cenna 29 = 20 + 5 (0-9 roll) +4 DEX, tie broken by 113 (0-199 roll)
+    Earth Elemental 20 = 20 + 0 (0-9 roll)
+Cromwell's turn
+Cromwell attacks Earth Elemental with Axe (1d8): d20 = 5, needs 16+ (25%), hits AC 12, target AC 1 -> miss
+    THAC0 17 = 17
+Finster's turn
+Finster attacks Earth Elemental with Obsidian Bloodwrath +1 (1d8+1): d20 = 10, needs 9+ (60%), hits AC 0, target AC 1 -> HIT
+    THAC0 17, +3 STR, +1 weapon, +1 specialized, +1 Battle Dancer, +1 elf = 10
+  Finster hits Earth Elemental for 18: 1d12 = [6] +1 weapon +2 specialized +1 Battle Dancer (1d12 instead of 1d8: a large target) +8 STR 20
+Finster attacks Earth Elemental with Obsidian Bloodwrath +1 (1d8+1): d20 = 10, needs 9+ (60%), hits AC 0, target AC 1 -> HIT
+    THAC0 17, +3 STR, +1 weapon, +1 specialized, +1 Battle Dancer, +1 elf = 10
+  Finster hits Earth Elemental for 24: 1d12 = [12] +1 weapon +2 specialized +1 Battle Dancer (1d12 instead of 1d8: a large target) +8 STR 20
+Finster attacks Earth Elemental with Bone Long Sword (1d8): d20 = 1 (natural 1), needs 11+ (50%), hits AC 11, target AC 1 -> miss
+    THAC0 17, +3 STR, -1 bone, +1 specialized, +1 Battle Dancer, +1 elf = 12
+Balthbeorn's turn
+Balthbeorn walks out of Earth Elemental's reach: an attack of opportunity (1 more this round)
+Earth Elemental attacks Balthbeorn: d20 = 5, hits on anything but a 1 (95%), hits AC 2, target AC 7 -> HIT
+    THAC0 7 = 7
+  Earth Elemental hits Balthbeorn for 23: 4d12 = [4 + 1 + 9 + 9]
+  Balthbeorn now 30/53 HP (-23)
+Balthbeorn attacks Earth Elemental from behind with Bone Cahulaks +1 (1d6+1): d20 = 13, needs 12+ (45%), hits AC 0, target AC 1 -> HIT
+    THAC0 17, +2 from behind, +3 STR, +1 weapon, +1 specialized, -3 Wild Fighting = 13
+  Balthbeorn hits Earth Elemental for 19: 1d6 = [5] +1 weapon +2 specialized +3 Wild Fighting +8 STR 20
+Balthbeorn attacks Earth Elemental from behind with Bone Cahulaks +1 (1d6+1): d20 = 12, needs 12+ (45%), hits AC 1, target AC 1 -> HIT
+    THAC0 17, +2 from behind, +3 STR, +1 weapon, +1 specialized, -3 Wild Fighting = 13
+  Balthbeorn hits Earth Elemental for 19: 1d6 = [5] +1 weapon +2 specialized +3 Wild Fighting +8 STR 20
+Balthbeorn attacks Earth Elemental from behind with Bone Cahulaks +1 (1d6+1): d20 = 17, needs 12+ (45%), hits AC -4, target AC 1 -> HIT
+    THAC0 17, +2 from behind, +3 STR, +1 weapon, +1 specialized, -3 Wild Fighting = 13
+  Balthbeorn hits Earth Elemental for 16: 1d6 = [2] +1 weapon +2 specialized +3 Wild Fighting +8 STR 20
+Balthbeorn attacks Earth Elemental from behind with Bone Cahulaks +1 (1d6+1): d20 = 15, needs 13+ (40%), hits AC -1, target AC 1 -> HIT
+    THAC0 17, +2 from behind, +3 STR, +1 weapon, -1 cahulaks, off head at DEX 20, +1 specialized, -3 Wild Fighting = 14
+  Balthbeorn hits Earth Elemental for 19: 1d6 = [5] +1 weapon +2 specialized +3 Wild Fighting +8 STR 20
+Cenna's turn
+Cenna can't hide in shadows: Earth Elemental is right beside them
+  Earth Elemental takes none of the 115 damage: only +2 or better weapons hurt it
+Cenna attacks Earth Elemental with Shadowseeker +1 (1d6+1): d20 = 18, needs 12+ (45%), hits AC -5, target AC 1 -> HIT
+    THAC0 17, +2 STR, +1 weapon, +1 specialized = 13
+  Cenna hits Earth Elemental for 14: 1d8 = [7] +1 weapon +2 specialized (1d8 instead of 1d6: a large target) +4 STR 18
+Cenna attacks Earth Elemental with Shadowseeker +1 (1d6+1): d20 = 18, needs 12+ (45%), hits AC -5, target AC 1 -> HIT
+    THAC0 17, +2 STR, +1 weapon, +1 specialized = 13
+  Cenna hits Earth Elemental for 8: 1d8 = [1] +1 weapon +2 specialized (1d8 instead of 1d6: a large target) +4 STR 18
+Cenna attacks Earth Elemental with Bone Hayneedle +1 (1d4+1): d20 = 19, needs 13+ (40%), hits AC -5, target AC 1 -> HIT
+    THAC0 17, +2 STR, +1 weapon = 14
+  Cenna hits Earth Elemental for 7: 1d3 = [2] +1 weapon (1d3 instead of 1d4: a large target) +4 STR 18
+Earth Elemental's saving throw vs Poison (10 damage) from Cenna (paralysis/poison/death): d20 = 1 (natural 1) -> failed
+  Earth Elemental now 53/63 HP (-10: 10 of the 29 rolled, only +2 or better weapons hurt it)
+Round 4: Cromwell 33, Finster 31, Balthbeorn 27, Cenna 25, Earth Elemental 23
+    Cromwell 33 = 20 + 9 (0-9 roll) +4 DEX
+    Finster 31 = 20 + 7 (0-9 roll) +4 DEX
+    Balthbeorn 27 = 20 + 4 (0-9 roll) +3 DEX
+    Cenna 25 = 20 + 1 (0-9 roll) +4 DEX
+    Earth Elemental 23 = 20 + 3 (0-9 roll)
+Cromwell's turn
+Cromwell attacks Earth Elemental with Axe (1d8): d20 = 14, needs 16+ (25%), hits AC 3, target AC 1 -> miss
+    THAC0 17 = 17
+Finster's turn
+Finster attacks Earth Elemental with Obsidian Bloodwrath +1 (1d8+1): d20 = 8, needs 9+ (60%), hits AC 2, target AC 1 -> miss
+    THAC0 17, +3 STR, +1 weapon, +1 specialized, +1 Battle Dancer, +1 elf = 10
+Finster attacks Earth Elemental with Bone Long Sword (1d8): d20 = 14, needs 11+ (50%), hits AC -2, target AC 1 -> HIT
+    THAC0 17, +3 STR, -1 bone, +1 specialized, +1 Battle Dancer, +1 elf = 12
+  Finster hits Earth Elemental for 16: 1d12 = [6] -1 bone +2 specialized +1 Battle Dancer (1d12 instead of 1d8: a large target) +8 STR 20
+Balthbeorn's turn
+  Earth Elemental takes none of the 16 damage: only +2 or better weapons hurt it
+Balthbeorn attacks Earth Elemental with Bone Cahulaks +1 (1d6+1): d20 = 3, needs 14+ (35%), hits AC 12, target AC 1 -> miss
+    THAC0 17, +3 STR, +1 weapon, +1 specialized, -3 Wild Fighting = 15
+Balthbeorn attacks Earth Elemental with Bone Cahulaks +1 (1d6+1): d20 = 1 (natural 1), needs 14+ (35%), hits AC 14, target AC 1 -> miss
+    THAC0 17, +3 STR, +1 weapon, +1 specialized, -3 Wild Fighting = 15
+Balthbeorn attacks Earth Elemental with Bone Cahulaks +1 (1d6+1): d20 = 11, needs 15+ (30%), hits AC 5, target AC 1 -> miss
+    THAC0 17, +3 STR, +1 weapon, -1 cahulaks, off head at DEX 20, +1 specialized, -3 Wild Fighting = 16
+Cenna's turn
+Cenna can't hide in shadows: Earth Elemental is right beside them
+Cenna attacks Earth Elemental with Shadowseeker +1 (1d6+1): d20 = 17, needs 12+ (45%), hits AC -4, target AC 1 -> HIT
+    THAC0 17, +2 STR, +1 weapon, +1 specialized = 13
+  Cenna hits Earth Elemental for 15: 1d8 = [8] +1 weapon +2 specialized (1d8 instead of 1d6: a large target) +4 STR 18
+Cenna attacks Earth Elemental with Bone Hayneedle +1 (1d4+1): d20 = 20 (natural 20), needs 13+ (40%), hits AC -6, target AC 1 -> HIT
+    THAC0 17, +2 STR, +1 weapon = 14
+  Cenna hits Earth Elemental for 7: 1d3 = [2] +1 weapon (1d3 instead of 1d4: a large target) +4 STR 18
+Earth Elemental's turn
+Earth Elemental attacks Cromwell: d20 = 5, needs 4+ (85%), hits AC 2, target AC 3 -> HIT
+    THAC0 7 = 7
+  Earth Elemental hits Cromwell for 35: 4d12 = [11 + 6 + 8 + 10]
+  Cromwell now 0/37 HP (-14)
+Finster's turn
+Cromwell has died
+  Earth Elemental takes none of the 22 damage: only +2 or better weapons hurt it
+Round 5: Finster 26, Balthbeorn 24, Cenna 24, Earth Elemental 23
+    Finster 26 = 20 + 2 (0-9 roll) +4 DEX
+    Balthbeorn 24 = 20 + 1 (0-9 roll) +3 DEX, tie broken by 197 (0-199 roll)
+    Cenna 24 = 20 + 0 (0-9 roll) +4 DEX, tie broken by 141 (0-199 roll)
+    Earth Elemental 23 = 20 + 3 (0-9 roll)
+Finster walks out of Earth Elemental's reach: an attack of opportunity (4 more this round)
+Earth Elemental attacks Finster: d20 = 9, needs 9+ (60%), hits AC -2, target AC -2 -> HIT
+    THAC0 7 = 7
+  Earth Elemental hits Finster for 34: 4d12 = [8 + 5 + 11 + 10]
+Finster's turn
+  Finster now 0/42 HP (-4)
+Finster has died
+Balthbeorn's turn
+Balthbeorn walks out of Earth Elemental's reach: an attack of opportunity (3 more this round)
+Earth Elemental attacks Balthbeorn: d20 = 14, hits on anything but a 1 (95%), hits AC -7, target AC 7 -> HIT
+    THAC0 7 = 7
+  Earth Elemental hits Balthbeorn for 18: 4d12 = [9 + 2 + 4 + 3]
+  Balthbeorn now 12/53 HP (-18)
+Balthbeorn attacks Earth Elemental with Bone Cahulaks +1 (1d6+1): d20 = 1 (natural 1), needs 14+ (35%), hits AC 14, target AC 1 -> miss
+    THAC0 17, +3 STR, +1 weapon, +1 specialized, -3 Wild Fighting = 15
+Balthbeorn attacks Earth Elemental with Bone Cahulaks +1 (1d6+1): d20 = 18, needs 14+ (35%), hits AC -3, target AC 1 -> HIT
+    THAC0 17, +3 STR, +1 weapon, +1 specialized, -3 Wild Fighting = 15
+  Balthbeorn hits Earth Elemental for 17: 1d6 = [3] +1 weapon +2 specialized +3 Wild Fighting +8 STR 20
+Balthbeorn attacks Earth Elemental with Bone Cahulaks +1 (1d6+1): d20 = 11, needs 14+ (35%), hits AC 4, target AC 1 -> miss
+    THAC0 17, +3 STR, +1 weapon, +1 specialized, -3 Wild Fighting = 15
+Balthbeorn attacks Earth Elemental with Bone Cahulaks +1 (1d6+1): d20 = 5, needs 15+ (30%), hits AC 11, target AC 1 -> miss
+    THAC0 17, +3 STR, +1 weapon, -1 cahulaks, off head at DEX 20, +1 specialized, -3 Wild Fighting = 16
+Cenna's turn
+Cenna can't hide in shadows: Earth Elemental is right beside them
+  Earth Elemental takes none of the 17 damage: only +2 or better weapons hurt it
+Round 6: Balthbeorn 32, Earth Elemental 29, Cenna 27
+    Balthbeorn 32 = 20 + 9 (0-9 roll) +3 DEX
+    Earth Elemental 29 = 20 + 9 (0-9 roll)
+    Cenna 27 = 20 + 3 (0-9 roll) +4 DEX
+Balthbeorn's turn
+Balthbeorn attacks Earth Elemental with Bone Cahulaks +1 (1d6+1): d20 = 15, needs 14+ (35%), hits AC 0, target AC 1 -> HIT
+    THAC0 17, +3 STR, +1 weapon, +1 specialized, -3 Wild Fighting = 15
+  Balthbeorn hits Earth Elemental for 20: 1d6 = [6] +1 weapon +2 specialized +3 Wild Fighting +8 STR 20
+Balthbeorn attacks Earth Elemental with Bone Cahulaks +1 (1d6+1): d20 = 14, needs 14+ (35%), hits AC 1, target AC 1 -> HIT
+    THAC0 17, +3 STR, +1 weapon, +1 specialized, -3 Wild Fighting = 15
+  Balthbeorn hits Earth Elemental for 16: 1d6 = [2] +1 weapon +2 specialized +3 Wild Fighting +8 STR 20
+Balthbeorn attacks Earth Elemental with Bone Cahulaks +1 (1d6+1): d20 = 4, needs 15+ (30%), hits AC 12, target AC 1 -> miss
+    THAC0 17, +3 STR, +1 weapon, -1 cahulaks, off head at DEX 20, +1 specialized, -3 Wild Fighting = 16
+Earth Elemental's turn
+Earth Elemental attacks Balthbeorn: d20 = 12, hits on anything but a 1 (95%), hits AC -5, target AC 7 -> HIT
+    THAC0 7 = 7
+  Earth Elemental hits Balthbeorn for 26: 4d12 = [11 + 2 + 2 + 11]
+  Balthbeorn now 0/53 HP (-12)
+Balthbeorn has died
+Cenna's turn
+Cenna can't hide in shadows: Earth Elemental is right beside them
+Cenna walks out of Earth Elemental's reach: an attack of opportunity (4 more this round)
+Earth Elemental attacks Cenna: d20 = 20 (natural 20), needs 7+ (70%), hits AC -13, target AC 0 -> HIT
+    THAC0 7 = 7
+  Earth Elemental hits Cenna for 30: 4d12 = [9 + 5 + 5 + 11]
+  Earth Elemental takes none of the 36 damage: only +2 or better weapons hurt it
+  Cenna now 14/44 HP (-30)
+Cenna attacks Earth Elemental with Shadowseeker +1 (1d6+1): d20 = 8, needs 12+ (45%), hits AC 5, target AC 1 -> miss
+    THAC0 17, +2 STR, +1 weapon, +1 specialized = 13
+Cenna attacks Earth Elemental with Bone Hayneedle +1 (1d4+1): d20 = 18, needs 13+ (40%), hits AC -4, target AC 1 -> HIT
+    THAC0 17, +2 STR, +1 weapon = 14
+  Cenna hits Earth Elemental for 8: 1d3 = [3] +1 weapon (1d3 instead of 1d4: a large target) +4 STR 18
+  Earth Elemental takes none of the 8 damage: only +2 or better weapons hurt it
+Round 7: Cenna 31, Earth Elemental 27
+    Cenna 31 = 20 + 7 (0-9 roll) +4 DEX
+    Earth Elemental 27 = 20 + 7 (0-9 roll)
+Cenna's turn
+Cenna hides in shadows: d100 = 36, needs 72 or less (62 +10 cloak = 72, out of the sun) -> hidden
+  Cenna moves silently: d100 = 52, needs 83 (73 +10 boots) or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Cenna attacks Earth Elemental BACKSTAB with Shadowseeker +1 (1d6+1): d20 = 3, needs 8+ (65%), hits AC 6, target AC 1 -> miss
+    THAC0 17, +2 from behind, +2 backstab, +2 STR, +1 weapon, +1 specialized = 9
+Cenna attacks Earth Elemental BACKSTAB with Shadowseeker +1 (1d6+1): d20 = 13, needs 8+ (65%), hits AC -4, target AC 1 -> HIT
+    THAC0 17, +2 from behind, +2 backstab, +2 STR, +1 weapon, +1 specialized = 9
+  Cenna hits Earth Elemental for 14: 1d8 = [7] +1 weapon +2 specialized (1d8 instead of 1d6: a large target) +4 STR 18
+Cenna attacks Earth Elemental with Bone Hayneedle +1 (1d4+1): d20 = 2, needs 13+ (40%), hits AC 12, target AC 1 -> miss
+    THAC0 17, +2 STR, +1 weapon = 14
+Earth Elemental's turn
+Earth Elemental attacks Cenna: d20 = 8, needs 7+ (70%), hits AC -1, target AC 0 -> HIT
+    THAC0 7 = 7
+  Earth Elemental hits Cenna for 26: 4d12 = [8 + 3 + 6 + 9]
+  Cenna now 0/44 HP (-14)
+Cenna has died
+  Earth Elemental takes none of the 14 damage: only +2 or better weapons hurt it
+Fight lost, with the whole party down: 7 rounds, 0 kills; the party dealt 10 damage and took 176
+    Finster: 6 of 10 attacks hit, took 42
+    Cromwell: 1 of 4 attacks hit, took 37
+    Cenna: 8 of 15 attacks hit, 10 dealt, took 44
+    Balthbeorn: 8 of 17 attacks hit, took 53

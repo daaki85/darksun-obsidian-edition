@@ -1,0 +1,717 @@
+Finster's species enemy: Templars and defilers. +4 to hit them from now on.
+  >> [Narration] The sand in the yard starts to crawl toward you!
+Alura uses Armor Skill: d20 = 17, needs 11 or less (DEX 13 - 2) -> fails
+Alura uses Arena Acting: d20 = 8, needs 16 or less (CHA 17 - 1) -> +3 to hit and damage in round 2
+Finster uses Alertness: d20 = 9, needs 17 or less (WIS 16 + 1) -> +2 initiative in round 1
+Finster uses Camouflage: d20 = 10, needs 16 or less (WIS 16) -> +10 to the chance to hide this fight
+Round 1: Finster 29, Khamarr 29, Zertus 29, Alura 27, Red Horror 24
+    Finster 29 = 20 + 5 (0-9 roll) +2 DEX +2 Alertness, tie broken by 101 (0-199 roll)
+    Khamarr 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 92 (0-199 roll)
+    Zertus 29 = 20 + 9 (0-9 roll), tie broken by 32 (0-199 roll)
+    Alura 27 = 20 + 7 (0-9 roll)
+    Red Horror 24 = 20 + 3 (0-9 roll) +1 DEX
+Finster's turn
+Finster hides in shadows: d100 = 84, needs 67 or less (57, a ranger under the open sky; +10 Camouflage) -> seen
+Khamarr's turn
+Khamarr attacks Red Horror with Wooden Club +2 (1d6+2): d20 = 5, needs 7+ (70%), hits AC 6, target AC 4 -> miss
+    THAC0 16, +3 STR, +2 weapon = 11
+Zertus's turn
+Zertus hides in shadows: d100 = 28, needs 21 or less (43, halved in daylight) -> seen
+Zertus attacks Red Horror with Obsidian Great Sword +2 (1d10+2): d20 = 19, needs 6+ (75%), hits AC -9, target AC 4 -> HIT
+    THAC0 15, +2 weapon, +3 mastery = 10
+  Zertus hits Red Horror for 16: 3d6 = [2 + 3 + 6] +2 weapon +3 mastery (3d6 instead of 1d10: a large target)
+  Red Horror now 86/102 HP (-16)
+Alura's turn
+Alura attacks Red Horror with Wooden Trikal +2 (1d10+2): d20 = 3, needs 5+ (80%), hits AC 6, target AC 4 -> miss
+    THAC0 14, +4 STR, +2 weapon, -2 two weapons, main hand at DEX 13, +1 specialized = 9
+Alura uses Taunting on Red Horror: d20 = 20, needs 13 or less (WIS 13) -> fails
+Alura attacks Red Horror with Wooden Trikal +2 (1d10+2): d20 = 14, needs 5+ (80%), hits AC -5, target AC 4 -> HIT
+    THAC0 14, +4 STR, +2 weapon, -2 two weapons, main hand at DEX 13, +1 specialized = 9
+  Alura hits Red Horror for 18: 1d10 = [4] +2 weapon +2 specialized +10 STR 22
+  Red Horror now 68/102 HP (-18)
+Alura attacks Red Horror with Wooden Club +2 (1d6+2): d20 = 8, needs 8+ (65%), hits AC 4, target AC 4 -> HIT
+    THAC0 14, +4 STR, +2 weapon, -4 two weapons, off hand at DEX 13 = 12
+  Alura hits Red Horror for 13: 1d3 = [1] +2 weapon (1d3 instead of 1d6: a large target) +10 STR 22
+  Red Horror now 55/102 HP (-13)
+Red Horror's turn
+Red Horror attacks Alura: d20 = 17, needs 9+ (60%), hits AC -8, target AC 0 -> HIT
+    THAC0 9 = 9
+  Red Horror hits Alura for 3: 1d6 = [3]
+    Paralyzing attack lasts 7 rounds (dice 2d6 = [1 + 6])
+Alura's saving throw vs Paralyzing attack from Red Horror (paralysis/poison/death): d20 = 2, needs 10 (55% to save) -> failed
+  Alura now 119/122 HP (-3)
+Red Horror gives Paralyzed to Alura: loses its turns, can't move, fails every saving throw
+Red Horror attacks Alura: d20 = 17, needs 9+ (60%), hits AC -8, target AC 0 -> HIT
+    THAC0 9 = 9
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Red Horror hits Alura for 5: 1d8 = [5]
+Red Horror attacks Alura: d20 = 16, needs 9+ (60%), hits AC -7, target AC 0 -> HIT
+    THAC0 9 = 9
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Red Horror hits Alura for 1: 1d8 = [1]
+  Alura now 114/122 HP (-5)
+Red Horror attacks Alura: d20 = 7, needs 9+ (60%), hits AC 2, target AC 0 -> HIT (Paralyzed)
+    THAC0 9 = 9
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Red Horror hits Alura for 3: 1d8 = [3]
+  Alura now 113/122 HP (-1)
+Red Horror attacks Alura: d20 = 18, needs 9+ (60%), hits AC -9, target AC 0 -> HIT
+    THAC0 9 = 9
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Red Horror hits Alura for 8: 1d8 = [8]
+  Alura now 110/122 HP (-3)
+Red Horror attacks Alura: d20 = 18, needs 9+ (60%), hits AC -9, target AC 0 -> HIT
+    THAC0 9 = 9
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Red Horror hits Alura for 8: 1d8 = [8]
+  Alura now 102/122 HP (-8)
+Red Horror attacks Alura: d20 = 3, needs 9+ (60%), hits AC 6, target AC 0 -> HIT (Paralyzed)
+    THAC0 9 = 9
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Red Horror hits Alura for 4: 1d8 = [4]
+  Alura now 94/122 HP (-8)
+Red Horror attacks Alura: d20 = 18, needs 9+ (60%), hits AC -9, target AC 0 -> HIT
+    THAC0 9 = 9
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Red Horror hits Alura for 4: 1d8 = [4]
+  Alura now 90/122 HP (-4)
+Red Horror attacks Alura: d20 = 17, needs 9+ (60%), hits AC -8, target AC 0 -> HIT
+    THAC0 9 = 9
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Red Horror hits Alura for 6: 1d8 = [6]
+  Alura now 86/122 HP (-4)
+  Alura now 80/122 HP (-6)
+Round 2: Khamarr 29, Finster 26, Zertus 26, Red Horror 25, Alura 21
+    Khamarr 29 = 20 + 7 (0-9 roll) +2 DEX
+    Finster 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 131 (0-199 roll)
+    Zertus 26 = 20 + 6 (0-9 roll), tie broken by 59 (0-199 roll)
+    Red Horror 25 = 20 + 4 (0-9 roll) +1 DEX
+    Alura 21 = 20 + 1 (0-9 roll)
+Khamarr's turn
+Khamarr walks out of Red Horror's reach: an attack of opportunity (4 more this round)
+Red Horror attacks Khamarr: d20 = 12, hits on anything but a 1 (95%), hits AC -3, target AC 7 -> HIT
+    THAC0 9 = 9
+  Red Horror hits Khamarr for 4: 1d6 = [4]
+  Khamarr now 62/66 HP (-4)
+Khamarr attacks Red Horror with Wooden Club +2 (1d6+2): d20 = 3, needs 7+ (70%), hits AC 8, target AC 4 -> miss
+    THAC0 16, +3 STR, +2 weapon = 11
+Finster's turn
+Finster hides in shadows: d100 = 11, needs 67 or less (57, a ranger under the open sky; +10 Camouflage) -> hidden
+  Finster moves silently: d100 = 96, needs 62 or less -> heard
+Finster attacks Red Horror with Obsidian Great Sword +2 (1d10+2): d20 = 1 (natural 1), needs 9+ (60%), hits AC 12, target AC 4 -> miss
+    THAC0 15, +2 weapon = 13
+Finster attacks Red Horror with Obsidian Great Sword +2 (1d10+2): d20 = 13, needs 9+ (60%), hits AC 0, target AC 4 -> HIT
+    THAC0 15, +2 weapon = 13
+  Finster hits Red Horror for 11: 3d6 = [2 + 1 + 5] +2 weapon (3d6 instead of 1d10: a large target) +1 STR 16
+  Red Horror now 44/102 HP (-11)
+Zertus's turn
+Zertus can't hide in shadows: Red Horror is right beside them
+Zertus attacks Red Horror with Obsidian Great Sword +2 (1d10+2): d20 = 2, needs 6+ (75%), hits AC 8, target AC 4 -> miss
+    THAC0 15, +2 weapon, +3 mastery = 10
+Zertus attacks Red Horror with Obsidian Great Sword +2 (1d10+2): d20 = 8, needs 6+ (75%), hits AC 2, target AC 4 -> HIT
+    THAC0 15, +2 weapon, +3 mastery = 10
+  Zertus hits Red Horror for 16: 3d6 = [2 + 5 + 4] +2 weapon +3 mastery (3d6 instead of 1d10: a large target)
+  Red Horror now 28/102 HP (-16)
+Round 3: Finster 30, Red Horror 27, Alura 27, Khamarr 25, Zertus 24
+    Finster 30 = 20 + 8 (0-9 roll) +2 DEX
+    Red Horror 27 = 20 + 6 (0-9 roll) +1 DEX, tie broken by 198 (0-199 roll)
+    Alura 27 = 20 + 7 (0-9 roll), tie broken by 25 (0-199 roll)
+    Khamarr 25 = 20 + 3 (0-9 roll) +2 DEX
+    Zertus 24 = 20 + 4 (0-9 roll)
+Finster's turn
+Finster can't hide in shadows: Red Horror is right beside them
+Finster walks out of Red Horror's reach: an attack of opportunity (3 more this round)
+Red Horror attacks Finster: d20 = 4, needs 3+ (90%), hits AC 5, target AC 6 -> HIT
+    THAC0 9 = 9
+  Red Horror hits Finster for 6: 1d6 = [6]
+  Finster now 30/36 HP (-6)
+Finster attacks Red Horror with Obsidian Great Sword +2 (1d10+2): d20 = 3, needs 9+ (60%), hits AC 10, target AC 4 -> miss
+    THAC0 15, +2 weapon = 13
+Khamarr's turn
+Khamarr attacks Red Horror with Wooden Club +2 (1d6+2): d20 = 10, needs 7+ (70%), hits AC 1, target AC 4 -> HIT
+    THAC0 16, +3 STR, +2 weapon = 11
+  Khamarr hits Red Horror for 11: 1d3 = [1] +2 weapon (1d3 instead of 1d6: a large target) +8 STR 20
+  Red Horror now 17/102 HP (-11)
+Zertus attacks Red Horror with Obsidian Great Sword +2 (1d10+2): d20 = 5, needs 6+ (75%), hits AC 5, target AC 4 -> miss
+    THAC0 15, +2 weapon, +3 mastery = 10
+Zertus's turn
+Zertus can't hide in shadows: Red Horror is right beside them
+Khamarr's turn
+Round 4: Alura 29, Khamarr 27, Finster 25, Red Horror 22, Zertus 22
+    Alura 29 = 20 + 9 (0-9 roll)
+    Khamarr 27 = 20 + 5 (0-9 roll) +2 DEX
+    Finster 25 = 20 + 3 (0-9 roll) +2 DEX
+    Red Horror 22 = 20 + 1 (0-9 roll) +1 DEX, tie broken by 74 (0-199 roll)
+    Zertus 22 = 20 + 2 (0-9 roll), tie broken by 52 (0-199 roll)
+Khamarr attacks Red Horror with Wooden Club +2 (1d6+2): d20 = 4, needs 7+ (70%), hits AC 7, target AC 4 -> miss
+    THAC0 16, +3 STR, +2 weapon = 11
+Finster's turn
+Finster can't hide in shadows: Red Horror is right beside them
+Finster attacks Red Horror with Obsidian Great Sword +2 (1d10+2): d20 = 6, needs 9+ (60%), hits AC 7, target AC 4 -> miss
+    THAC0 15, +2 weapon = 13
+Finster attacks Red Horror with Obsidian Great Sword +2 (1d10+2): d20 = 1 (natural 1), needs 9+ (60%), hits AC 12, target AC 4 -> miss
+    THAC0 15, +2 weapon = 13
+Red Horror's turn
+Red Horror attacks Finster: d20 = 2, needs 3+ (90%), hits AC 7, target AC 6 -> miss
+    THAC0 9 = 9
+Red Horror attacks Finster: d20 = 13, needs 3+ (90%), hits AC -4, target AC 6 -> HIT
+    THAC0 9 = 9
+  Red Horror hits Finster for 7: 1d8 = [7]
+Red Horror attacks Finster: d20 = 19, needs 3+ (90%), hits AC -10, target AC 6 -> HIT
+    THAC0 9 = 9
+  Red Horror hits Finster for 6: 1d8 = [6]
+  Finster now 23/36 HP (-7)
+Red Horror attacks Finster: d20 = 5, needs 3+ (90%), hits AC 4, target AC 6 -> HIT
+    THAC0 9 = 9
+  Red Horror hits Finster for 5: 1d8 = [5]
+  Finster now 17/36 HP (-6)
+Red Horror attacks Finster: d20 = 1 (natural 1), needs 3+ (90%), hits AC 8, target AC 6 -> miss
+    THAC0 9 = 9
+  Finster now 12/36 HP (-5)
+Red Horror attacks Finster: d20 = 8, needs 3+ (90%), hits AC 1, target AC 6 -> HIT
+    THAC0 9 = 9
+  Red Horror hits Finster for 3: 1d8 = [3]
+Red Horror attacks Finster: d20 = 3, needs 3+ (90%), hits AC 6, target AC 6 -> HIT
+    THAC0 9 = 9
+  Red Horror hits Finster for 4: 1d8 = [4]
+  Finster now 9/36 HP (-3)
+Red Horror attacks Finster: d20 = 6, needs 3+ (90%), hits AC 3, target AC 6 -> HIT
+    THAC0 9 = 9
+  Red Horror hits Finster for 1: 1d8 = [1]
+  Finster now 5/36 HP (-4)
+Red Horror attacks Finster: d20 = 1 (natural 1), needs 3+ (90%), hits AC 8, target AC 6 -> miss
+    THAC0 9 = 9
+  Finster now 4/36 HP (-1)
+Zertus's turn
+Zertus can't hide in shadows: Red Horror is right beside them
+Zertus attacks Red Horror with Obsidian Great Sword +2 (1d10+2): d20 = 5, needs 6+ (75%), hits AC 5, target AC 4 -> miss
+    THAC0 15, +2 weapon, +3 mastery = 10
+Zertus attacks Red Horror with Obsidian Great Sword +2 (1d10+2): d20 = 9, needs 6+ (75%), hits AC 1, target AC 4 -> HIT
+    THAC0 15, +2 weapon, +3 mastery = 10
+  Zertus hits Red Horror for 15: 3d6 = [1 + 3 + 6] +2 weapon +3 mastery (3d6 instead of 1d10: a large target)
+  Red Horror now 2/102 HP (-15)
+Round 5: Khamarr 30, Red Horror 28, Finster 27, Zertus 27, Alura 26
+    Khamarr 30 = 20 + 8 (0-9 roll) +2 DEX
+    Red Horror 28 = 20 + 7 (0-9 roll) +1 DEX
+    Finster 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 182 (0-199 roll)
+    Zertus 27 = 20 + 7 (0-9 roll), tie broken by 1 (0-199 roll)
+    Alura 26 = 20 + 6 (0-9 roll)
+Khamarr's turn
+Khamarr walks out of Red Horror's reach: an attack of opportunity (4 more this round)
+Red Horror attacks Khamarr: d20 = 3, hits on anything but a 1 (95%), hits AC 6, target AC 7 -> HIT
+    THAC0 9 = 9
+  Red Horror hits Khamarr for 2: 1d6 = [2]
+  Khamarr now 60/66 HP (-2)
+Khamarr attacks Red Horror with Wooden Club +2 (1d6+2): d20 = 10, needs 7+ (70%), hits AC 1, target AC 4 -> HIT
+    THAC0 16, +3 STR, +2 weapon = 11
+  Khamarr hits Red Horror for 13: 1d3 = [3] +2 weapon (1d3 instead of 1d6: a large target) +8 STR 20
+  Red Horror now 0/102 HP (-2)
+Red Horror is killed
+XP for Red Horror (worth 6,000):
+  Khamarr +1,650 XP (+150 bonus: Druid, WIS 18 CHA 17)
+  Alura +1,650 XP (+150 bonus: Gladiator, STR 22)
+  Finster +825 XP (+75 bonus: Ranger, STR 16 DEX 18 WIS 16; Preserver, INT 16)
+  Zertus +750 XP
+Paralyzed ends on Alura
+Round 6: Khamarr 29, Alura 28, Finster 27, Zertus 26
+    Khamarr 29 = 20 + 7 (0-9 roll) +2 DEX
+    Alura 28 = 20 + 8 (0-9 roll)
+    Finster 27 = 20 + 5 (0-9 roll) +2 DEX
+    Zertus 26 = 20 + 6 (0-9 roll)
+Fight over: 6 rounds, 1 kill; the party dealt 102 damage and took 80
+    Khamarr: 2 of 5 attacks hit, 13 dealt, 1 kill, took 6
+    Zertus: 3 of 6 attacks hit, 47 dealt
+    Alura: 2 of 3 attacks hit, 31 dealt, took 42
+    Finster: 1 of 5 attacks hit, 11 dealt, took 32
+  >> [Narration] The sand in the yard starts to crawl toward you!
+Alura uses Armor Skill: d20 = 11, needs 11 or less (DEX 13 - 2) -> AC 1 better this fight
+Alura uses Arena Acting: d20 = 19, needs 16 or less (CHA 17 - 1) -> fails
+Finster uses Alertness: d20 = 8, needs 17 or less (WIS 16 + 1) -> +2 initiative in round 1
+Finster uses Camouflage: d20 = 2, needs 16 or less (WIS 16) -> +10 to the chance to hide this fight
+Round 1: Khamarr 31, Finster 31, Zertus 28, Silt Spawn 28, Silt Spawn 28, Silt Spawn 27, Alura 26, Silt Spawn 26, Silt Spawn 24, Silt Spawn 20
+    Khamarr 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 112 (0-199 roll)
+    Finster 31 = 20 + 7 (0-9 roll) +2 DEX +2 Alertness, tie broken by 96 (0-199 roll)
+    Zertus 28 = 20 + 8 (0-9 roll), tie broken by 157 (0-199 roll)
+    Silt Spawn 28 = 20 + 8 (0-9 roll), tie broken by 90 (0-199 roll)
+    Silt Spawn 28 = 20 + 8 (0-9 roll), tie broken by 55 (0-199 roll)
+    Silt Spawn 27 = 20 + 7 (0-9 roll)
+    Alura 26 = 20 + 6 (0-9 roll), tie broken by 111 (0-199 roll)
+    Silt Spawn 26 = 20 + 6 (0-9 roll), tie broken by 11 (0-199 roll)
+    Silt Spawn 24 = 20 + 4 (0-9 roll)
+    Silt Spawn 20 = 20 + 0 (0-9 roll)
+Khamarr's turn
+Finster's turn
+Finster hides in shadows: d100 = 91, needs 67 or less (57, a ranger under the open sky; +10 Camouflage) -> seen
+Finster attacks Silt Spawn with Obsidian Great Sword +2 (1d10+2): d20 = 11, needs 5+ (80%), hits AC 2, target AC 8 -> HIT
+    THAC0 15, +2 weapon = 13
+  Finster hits Silt Spawn for 6: 1d10 = [3] +2 weapon +1 STR 16
+  Silt Spawn now 3/9 HP (-6)
+Zertus's turn
+Zertus hides in shadows: d100 = 67, needs 21 or less (43, halved in daylight) -> seen
+Zertus attacks Silt Spawn with Obsidian Great Sword +2 (1d10+2): d20 = 14, hits on anything but a 1 (95%), hits AC -4, target AC 8 -> HIT
+    THAC0 15, +2 weapon, +3 mastery = 10
+  Zertus hits Silt Spawn for 7: 1d10 = [2] +2 weapon +3 mastery
+  Silt Spawn now 2/9 HP (-7)
+Silt Spawn's turn
+Silt Spawn attacks Khamarr: d20 = 16, needs 12+ (45%), hits AC 3, target AC 7 -> HIT
+    THAC0 19 = 19
+  Silt Spawn hits Khamarr for 3: 1d8 = [3]
+  Khamarr now 57/66 HP (-3)
+Silt Spawn's turn
+Silt Spawn attacks Finster: d20 = 17, needs 13+ (40%), hits AC 2, target AC 6 -> HIT
+    THAC0 19 = 19
+  Silt Spawn hits Finster for 3: 1d8 = [3]
+  Finster now 1/36 HP (-3)
+Silt Spawn's turn
+Silt Spawn attacks Finster: d20 = 18, needs 13+ (40%), hits AC 1, target AC 6 -> HIT
+    THAC0 19 = 19
+  Silt Spawn hits Finster for 5: 1d8 = [5]
+  Finster now 0/36 HP (-1)
+Finster falls Out Cold, bleeding at -4 HP (dies at -10)
+Alura's turn
+Alura attacks Silt Spawn with Wooden Trikal +2 (1d10+2): d20 = 18, hits on anything but a 1 (95%), hits AC -9, target AC 8 -> HIT
+    THAC0 14, +4 STR, +2 weapon, -2 two weapons, main hand at DEX 13, +1 specialized = 9
+Alura uses Taunting on Silt Spawn: d20 = 11, needs 13 or less (WIS 13) -> works
+Silt Spawn saves against paralyzation: d20 = 6, needs 14+ -> failed, enraged this fight: 2 worse to hit, AC 1 worse, +1 damage
+  Alura hits Silt Spawn for 23: 1d10 = [9] +2 weapon +2 specialized +10 STR 22
+  Silt Spawn now 0/9 HP (-9)
+Silt Spawn is killed
+Alura attacks Silt Spawn with Wooden Trikal +2 (1d10+2): d20 = 6, hits on anything but a 1 (95%), hits AC 3, target AC 8 -> HIT
+    THAC0 14, +4 STR, +2 weapon, -2 two weapons, main hand at DEX 13, +1 specialized = 9
+  Alura hits Silt Spawn for 20: 1d10 = [6] +2 weapon +2 specialized +10 STR 22
+XP for Silt Spawn (worth 65):
+  Khamarr +17 XP (+1 bonus: Druid, WIS 18 CHA 17)
+  Alura +17 XP (+1 bonus: Gladiator, STR 22)
+  Finster +8 XP
+  Zertus +8 XP
+  Silt Spawn now 0/9 HP (-9)
+Silt Spawn is killed
+XP for Silt Spawn (worth 65):
+  Khamarr +17 XP (+1 bonus: Druid, WIS 18 CHA 17)
+  Alura +17 XP (+1 bonus: Gladiator, STR 22)
+  Finster +8 XP
+  Zertus +8 XP
+Alura attacks Silt Spawn with Wooden Club +2 (1d6+2): d20 = 19, needs 4+ (85%), hits AC -7, target AC 8 -> HIT
+    THAC0 14, +4 STR, +2 weapon, -4 two weapons, off hand at DEX 13 = 12
+  Alura hits Silt Spawn for 16: 1d6 = [4] +2 weapon +10 STR 22
+  Silt Spawn now 0/9 HP (-2)
+Silt Spawn is killed
+XP for Silt Spawn (worth 65):
+  Khamarr +17 XP (+1 bonus: Druid, WIS 18 CHA 17)
+  Alura +17 XP (+1 bonus: Gladiator, STR 22)
+  Finster +8 XP
+  Zertus +8 XP
+Silt Spawn's turn
+Silt Spawn attacks Alura: d20 = 2, needs 20+ (5%), hits AC 17, target AC -1 -> miss
+    THAC0 19 = 19
+Silt Spawn's turn
+Silt Spawn attacks Zertus: d20 = 12, needs 19+ (10%), hits AC 7, target AC 0 -> miss
+    THAC0 19 = 19
+Round 2: Khamarr 30, Alura 29, Silt Spawn 29, Silt Spawn 27, Silt Spawn 26, Zertus 20
+    Khamarr 30 = 20 + 8 (0-9 roll) +2 DEX
+    Alura 29 = 20 + 9 (0-9 roll), tie broken by 119 (0-199 roll)
+    Silt Spawn 29 = 20 + 9 (0-9 roll), tie broken by 73 (0-199 roll)
+    Silt Spawn 27 = 20 + 7 (0-9 roll)
+    Silt Spawn 26 = 20 + 6 (0-9 roll)
+    Zertus 20 = 20 + 0 (0-9 roll)
+Finster bleeds, now at -5
+Khamarr's turn
+Khamarr attacks Silt Spawn with Wooden Club +2 (1d6+2): d20 = 18, needs 3+ (90%), hits AC -7, target AC 8 -> HIT
+    THAC0 16, +3 STR, +2 weapon = 11
+  Khamarr hits Silt Spawn for 13: 1d6 = [3] +2 weapon +8 STR 20
+  Silt Spawn now 0/9 HP (-9)
+Silt Spawn is killed
+Alura's turn
+XP for Silt Spawn (worth 65):
+  Khamarr +17 XP (+1 bonus: Druid, WIS 18 CHA 17)
+  Alura +17 XP (+1 bonus: Gladiator, STR 22)
+  Finster +8 XP
+  Zertus +8 XP
+Alura attacks Silt Spawn with Wooden Trikal +2 (1d10+2): d20 = 7, hits on anything but a 1 (95%), hits AC 2, target AC 8 -> HIT
+    THAC0 14, +4 STR, +2 weapon, -2 two weapons, main hand at DEX 13, +1 specialized = 9
+  Alura hits Silt Spawn for 18: 1d10 = [4] +2 weapon +2 specialized +10 STR 22
+  Silt Spawn now 0/9 HP (-9)
+Silt Spawn is killed
+XP for Silt Spawn (worth 65):
+  Khamarr +17 XP (+1 bonus: Druid, WIS 18 CHA 17)
+  Alura +17 XP (+1 bonus: Gladiator, STR 22)
+  Finster +8 XP
+  Zertus +8 XP
+Alura attacks Silt Spawn with Wooden Trikal +2 (1d10+2): d20 = 8, hits on anything but a 1 (95%), hits AC 1, target AC 8 -> HIT
+    THAC0 14, +4 STR, +2 weapon, -2 two weapons, main hand at DEX 13, +1 specialized = 9
+  Alura hits Silt Spawn for 19: 1d10 = [5] +2 weapon +2 specialized +10 STR 22
+  Silt Spawn now 0/9 HP (-3)
+Silt Spawn is killed
+  Finster now 1/36 HP (+1)
+XP for Silt Spawn (worth 65):
+  Khamarr +17 XP (+1 bonus: Druid, WIS 18 CHA 17)
+  Alura +17 XP (+1 bonus: Gladiator, STR 22)
+  Finster +8 XP
+  Zertus +8 XP
+Fight over: 2 rounds, 6 kills; the party dealt 54 damage and took 7
+    Finster: 1 of 1 attacks hit, 6 dealt, took 4
+    Zertus: 1 of 1 attacks hit, 7 dealt
+    Khamarr: 1 of 1 attacks hit, 9 dealt, 1 kill, took 3
+    Alura: 5 of 5 attacks hit, 32 dealt, 5 kills
+The party traveled 6 hours by skimmer.
+Finster's species enemy: Templars and defilers. +4 to hit them from now on.
+  Ulf regenerates 8 HP (CON 20), now 76/76 HP
+T'Sharr uses Armor Skill: d20 = 12, needs 17 or less (DEX 19 - 2) -> AC 1 better this fight
+  >> [Narration] The silt boils! Long pale tentacles burst up all around you!
+Round 1: Silt Horror 29, Silt Horror 28, Silt Horror 27, T'Sharr 26, Ulf 26, Silt Horror 25, Silt Horror 24, Silt Horror 24, Silt Horror 23, Railune 22, Silt Horror 22, Silt Horror 21, Silt Horror 20
+    Silt Horror 29 = 20 + 9 (0-9 roll)
+    Silt Horror 28 = 20 + 8 (0-9 roll)
+    Silt Horror 27 = 20 + 7 (0-9 roll)
+    T'Sharr 26 = 20 + 3 (0-9 roll) +3 DEX, tie broken by 152 (0-199 roll)
+    Ulf 26 = 20 + 5 (0-9 roll) +1 DEX, tie broken by 15 (0-199 roll)
+    Silt Horror 25 = 20 + 5 (0-9 roll)
+    Silt Horror 24 = 20 + 4 (0-9 roll), tie broken by 61 (0-199 roll)
+    Silt Horror 24 = 20 + 4 (0-9 roll), tie broken by 1 (0-199 roll)
+    Silt Horror 23 = 20 + 3 (0-9 roll)
+    Railune 22 = 20 + 1 (0-9 roll) +1 DEX, tie broken by 107 (0-199 roll)
+    Silt Horror 22 = 20 + 2 (0-9 roll), tie broken by 94 (0-199 roll)
+    Silt Horror 21 = 20 + 1 (0-9 roll)
+    Silt Horror 20 = 20 + 0 (0-9 roll)
+Silt Horror's turn
+Silt Horror attacks T'Sharr: d20 = 7, needs 7+ (70%), hits AC 0, target AC 0 -> HIT
+    THAC0 7 = 7
+  Silt Horror hits T'Sharr for 5: 1d8 = [5]
+Silt Horror attacks T'Sharr: d20 = 10, needs 7+ (70%), hits AC -3, target AC 0 -> HIT
+    THAC0 7 = 7
+  Silt Horror hits T'Sharr for 1: 1d8 = [1]
+  T'Sharr now 49/73 HP (-5)
+  T'Sharr now 48/73 HP (-1)
+Silt Horror's turn
+Silt Horror attacks T'Sharr: d20 = 5, needs 7+ (70%), hits AC 2, target AC 0 -> miss
+    THAC0 7 = 7
+Silt Horror attacks T'Sharr: d20 = 15, needs 7+ (70%), hits AC -8, target AC 0 -> HIT
+    THAC0 7 = 7
+  Silt Horror hits T'Sharr for 5: 1d8 = [5]
+  T'Sharr now 43/73 HP (-5)
+Silt Horror's turn
+Silt Horror attacks T'Sharr: d20 = 15, needs 7+ (70%), hits AC -8, target AC 0 -> HIT
+    THAC0 7 = 7
+  Silt Horror hits T'Sharr for 3: 1d8 = [3]
+Silt Horror attacks T'Sharr: d20 = 8, needs 7+ (70%), hits AC -1, target AC 0 -> HIT
+    THAC0 7 = 7
+  Silt Horror hits T'Sharr for 6: 1d8 = [6]
+  T'Sharr now 40/73 HP (-3)
+  T'Sharr now 34/73 HP (-6)
+T'Sharr's turn
+T'Sharr attacks Silt Horror with Bone Swiftbite +2 (1d8+2): d20 = 12, hits on anything but a 1 (95%), hits AC -2, target AC 8 -> HIT
+    THAC0 15, +2 STR, +2 weapon, +1 specialized = 10
+T'Sharr uses Taunting on Silt Horror: d20 = 17, needs 17 or less (WIS 17) -> works
+Silt Horror saves against paralyzation: d20 = 17, needs 5+ -> saved, no effect
+  T'Sharr hits Silt Horror for 10: 1d12 = [2] +2 weapon +2 specialized (1d12 instead of 1d8: a large target) +4 STR 18
+T'Sharr attacks Silt Horror with Obsidian Bloodwrath +1 (1d8+1): d20 = 10, needs 4+ (85%), hits AC 2, target AC 8 -> HIT
+    THAC0 15, +2 STR, +1 weapon, -1 two weapons, off hand at DEX 19, +1 specialized = 12
+  T'Sharr hits Silt Horror for 10: 1d12 = [3] +1 weapon +2 specialized (1d12 instead of 1d8: a large target) +4 STR 18
+  Silt Horror now 16/26 HP (-10)
+  Silt Horror now 6/26 HP (-10)
+Ulf's turn
+Ulf attacks Silt Horror with Bone Axe (1d8): d20 = 4, hits on anything but a 1 (95%), hits AC 6, target AC 8 -> HIT
+    THAC0 15, +3 STR, -1 bone, +3 mastery = 10
+  Ulf hits Silt Horror for 19: 1d10 = [10] -1 bone +3 mastery (1d10 instead of 1d8: a large target) +7 STR 19
+  Silt Horror now 0/26 HP (-6)
+Silt Horror is killed
+XP for Silt Horror (worth 700):
+  T'Sharr +256 XP (+23 bonus: Gladiator, STR 18)
+  Ulf +256 XP (+23 bonus: Fighter, STR 19)
+  Railune +127 XP (+11 bonus: Preserver, INT 18; Thief, DEX 16)
+Silt Horror's turn
+Silt Horror attacks T'Sharr: d20 = 19, needs 7+ (70%), hits AC -12, target AC 0 -> HIT
+    THAC0 7 = 7
+  Silt Horror hits T'Sharr for 7: 1d8 = [7]
+Silt Horror attacks T'Sharr: d20 = 1 (natural 1), needs 7+ (70%), hits AC 6, target AC 0 -> miss
+    THAC0 7 = 7
+  T'Sharr now 27/73 HP (-7)
+Silt Horror's turn
+Silt Horror attacks T'Sharr: d20 = 9, needs 7+ (70%), hits AC -2, target AC 0 -> HIT
+    THAC0 7 = 7
+  Silt Horror hits T'Sharr for 1: 1d8 = [1]
+Silt Horror attacks T'Sharr: d20 = 7, needs 7+ (70%), hits AC 0, target AC 0 -> HIT
+    THAC0 7 = 7
+  Silt Horror hits T'Sharr for 1: 1d8 = [1]
+  T'Sharr now 26/73 HP (-1)
+  T'Sharr now 25/73 HP (-1)
+Silt Horror's turn
+Silt Horror attacks T'Sharr: d20 = 3, needs 7+ (70%), hits AC 4, target AC 0 -> miss
+    THAC0 7 = 7
+Silt Horror attacks T'Sharr: d20 = 6, needs 7+ (70%), hits AC 1, target AC 0 -> miss
+    THAC0 7 = 7
+Silt Horror's turn
+Silt Horror attacks Railune: d20 = 7, needs 8+ (65%), hits AC 4, target AC 3 -> miss
+    THAC0 7, -4 target tumbles = 11
+Railune uses Tumbling: d20 = 14, needs 16 or less (DEX 16) -> AC 4 better against Silt Horror's attack
+Silt Horror attacks Railune: d20 = 19, needs 4+ (85%), hits AC -12, target AC 3 -> HIT
+    THAC0 7 = 7
+  Silt Horror hits Railune for 6: 1d8 = [6]
+    Improved AC on Railune: one charge used, 2 left
+  Railune now 27/33 HP (-6)
+Railune's turn
+Railune can't hide in shadows: Silt Horror is right beside them
+Railune attacks Silt Horror with Wooden Broken Weapon (1d1): d20 = 16, needs 14+ (35%), hits AC 6, target AC 8 -> HIT
+    THAC0 18, -3 wooden, -1 two weapons, main hand at DEX 16 = 22
+  Railune hits Silt Horror for 2: 1d1 = [1] -2 wooden (raised to the minimum of 1) +1 STR 16
+Railune attacks Silt Horror with Leather Chameleon Gloves (1d2): d20 = 16, needs 13+ (40%), hits AC 5, target AC 8 -> HIT
+    THAC0 18, -3 two weapons, off hand at DEX 16 = 21
+  Railune hits Silt Horror for 2: 1d2 = [1] +1 STR 16
+  Silt Horror now 24/26 HP (-2)
+Silt Horror's saving throw vs Cause Blindness or Deafness from Railune (spell): d20 = 16, needs 8 (65% to save) -> saved
+  Silt Horror now 22/26 HP (-2)
+Silt Horror's turn
+Silt Horror attacks Ulf: d20 = 19, needs 5+ (80%), hits AC -12, target AC 2 -> HIT
+    THAC0 7 = 7
+  Silt Horror hits Ulf for 1: 1d8 = [1]
+Silt Horror attacks Ulf: d20 = 4, needs 5+ (80%), hits AC 3, target AC 2 -> miss
+    THAC0 7 = 7
+  Ulf now 75/76 HP (-1)
+Silt Horror's turn
+Silt Horror attacks Ulf: d20 = 13, needs 5+ (80%), hits AC -6, target AC 2 -> HIT
+    THAC0 7 = 7
+  Silt Horror hits Ulf for 4: 1d8 = [4]
+Silt Horror attacks Ulf: d20 = 14, needs 5+ (80%), hits AC -7, target AC 2 -> HIT
+    THAC0 7 = 7
+  Silt Horror hits Ulf for 4: 1d8 = [4]
+  Ulf now 71/76 HP (-4)
+  Ulf now 67/76 HP (-4)
+Silt Horror's turn
+Silt Horror attacks T'Sharr: d20 = 16, needs 7+ (70%), hits AC -9, target AC 0 -> HIT
+    THAC0 7 = 7
+  Silt Horror hits T'Sharr for 7: 1d8 = [7]
+Silt Horror attacks T'Sharr: d20 = 11, needs 7+ (70%), hits AC -4, target AC 0 -> HIT
+    THAC0 7 = 7
+  Silt Horror hits T'Sharr for 5: 1d8 = [5]
+  T'Sharr now 18/73 HP (-7)
+  T'Sharr now 13/73 HP (-5)
+Silt Horror's turn
+Round 2: Silt Horror 28, T'Sharr 28, Silt Horror 27, Railune 27, Silt Horror 26, Silt Horror 26, Silt Horror 25, Silt Horror 25, Silt Horror 21, Ulf 21, Silt Horror 21, Silt Horror 20
+    Silt Horror 28 = 20 + 8 (0-9 roll), tie broken by 160 (0-199 roll)
+    T'Sharr 28 = 20 + 5 (0-9 roll) +3 DEX, tie broken by 22 (0-199 roll)
+    Silt Horror 27 = 20 + 7 (0-9 roll), tie broken by 48 (0-199 roll)
+    Railune 27 = 20 + 6 (0-9 roll) +1 DEX, tie broken by 34 (0-199 roll)
+    Silt Horror 26 = 20 + 6 (0-9 roll), tie broken by 75 (0-199 roll)
+    Silt Horror 26 = 20 + 6 (0-9 roll), tie broken by 25 (0-199 roll)
+    Silt Horror 25 = 20 + 5 (0-9 roll), tie broken by 194 (0-199 roll)
+    Silt Horror 25 = 20 + 5 (0-9 roll), tie broken by 124 (0-199 roll)
+    Silt Horror 21 = 20 + 1 (0-9 roll), tie broken by 49 (0-199 roll)
+    Ulf 21 = 20 + 0 (0-9 roll) +1 DEX, tie broken by 25 (0-199 roll)
+    Silt Horror 21 = 20 + 1 (0-9 roll), tie broken by 22 (0-199 roll)
+    Silt Horror 20 = 20 + 0 (0-9 roll)
+Silt Horror attacks T'Sharr: d20 = 12, needs 7+ (70%), hits AC -5, target AC 0 -> HIT
+    THAC0 7 = 7
+  Silt Horror hits T'Sharr for 4: 1d8 = [4]
+Silt Horror's turn
+Silt Horror attacks T'Sharr: d20 = 17, needs 7+ (70%), hits AC -10, target AC 0 -> HIT
+    THAC0 7 = 7
+  Silt Horror hits T'Sharr for 1: 1d8 = [1]
+  T'Sharr now 9/73 HP (-4)
+  T'Sharr now 8/73 HP (-1)
+T'Sharr's turn
+T'Sharr attacks Silt Horror with Bone Swiftbite +2 (1d8+2): d20 = 9, hits on anything but a 1 (95%), hits AC 1, target AC 8 -> HIT
+    THAC0 15, +2 STR, +2 weapon, +1 specialized = 10
+  T'Sharr hits Silt Horror for 14: 1d12 = [6] +2 weapon +2 specialized (1d12 instead of 1d8: a large target) +4 STR 18
+T'Sharr attacks Silt Horror with Bone Swiftbite +2 (1d8+2): d20 = 5, hits on anything but a 1 (95%), hits AC 5, target AC 8 -> HIT
+    THAC0 15, +2 STR, +2 weapon, +1 specialized = 10
+  T'Sharr hits Silt Horror for 9: 1d12 = [1] +2 weapon +2 specialized (1d12 instead of 1d8: a large target) +4 STR 18
+  Silt Horror now 12/26 HP (-14)
+T'Sharr attacks Silt Horror with Obsidian Bloodwrath +1 (1d8+1): d20 = 17, needs 4+ (85%), hits AC -5, target AC 8 -> HIT
+    THAC0 15, +2 STR, +1 weapon, -1 two weapons, off hand at DEX 19, +1 specialized = 12
+  T'Sharr hits Silt Horror for 18: 1d12 = [11] +1 weapon +2 specialized (1d12 instead of 1d8: a large target) +4 STR 18
+  Silt Horror now 3/26 HP (-9)
+  Silt Horror now 0/26 HP (-3)
+Silt Horror is killed
+XP for Silt Horror (worth 700):
+  T'Sharr +256 XP (+23 bonus: Gladiator, STR 18)
+  Ulf +256 XP (+23 bonus: Fighter, STR 19)
+  Railune +127 XP (+11 bonus: Preserver, INT 18; Thief, DEX 16)
+Silt Horror's turn
+Silt Horror attacks T'Sharr: d20 = 13, needs 7+ (70%), hits AC -6, target AC 0 -> HIT
+    THAC0 7 = 7
+  Silt Horror hits T'Sharr for 2: 1d8 = [2]
+Silt Horror attacks T'Sharr: d20 = 18, needs 7+ (70%), hits AC -11, target AC 0 -> HIT
+    THAC0 7 = 7
+  Silt Horror hits T'Sharr for 6: 1d8 = [6]
+  T'Sharr now 6/73 HP (-2)
+  T'Sharr now 0/73 HP (-6)
+T'Sharr falls Out Cold, bleeding at 0 HP (dies at -10)
+Railune's turn
+Railune can't hide in shadows: Silt Horror is right beside them
+Railune walks out of Silt Horror's reach: an attack of opportunity (2 more this round)
+Silt Horror attacks Railune: d20 = 14, needs 4+ (85%), hits AC -7, target AC 3 -> HIT
+    THAC0 7 = 7
+  Silt Horror hits Railune for 4: 1d8 = [4]
+    Improved AC on Railune: one charge used, 1 left
+Railune walks out of Silt Horror's reach: an attack of opportunity (2 more this round)
+Silt Horror attacks Railune: d20 = 14, needs 4+ (85%), hits AC -7, target AC 3 -> HIT
+    THAC0 7 = 7
+  Silt Horror hits Railune for 2: 1d8 = [2]
+  Railune now 23/33 HP (-4)
+    Improved AC on Railune: one charge used, none left: it ends
+Improved AC ends on Railune
+Railune walks out of Silt Horror's reach: an attack of opportunity (2 more this round)
+Silt Horror attacks Railune: d20 = 15, hits on anything but a 1 (95%), hits AC -8, target AC 7 -> HIT
+    THAC0 7 = 7
+  Silt Horror hits Railune for 2: 1d8 = [2]
+  Railune now 21/33 HP (-2)
+Railune walks out of Silt Horror's reach: an attack of opportunity (2 more this round)
+Silt Horror attacks Railune: d20 = 17, hits on anything but a 1 (95%), hits AC -10, target AC 7 -> HIT
+    THAC0 7 = 7
+  Silt Horror hits Railune for 1: 1d8 = [1]
+  Railune now 19/33 HP (-2)
+  Railune now 18/33 HP (-1)
+Railune attacks Silt Horror with Wooden Broken Weapon (1d1): d20 = 4, needs 14+ (35%), hits AC 18, target AC 8 -> miss
+    THAC0 18, -3 wooden, -1 two weapons, main hand at DEX 16 = 22
+Railune attacks Silt Horror with Leather Chameleon Gloves (1d2): d20 = 17, needs 13+ (40%), hits AC 4, target AC 8 -> HIT
+    THAC0 18, -3 two weapons, off hand at DEX 16 = 21
+  Railune hits Silt Horror for 2: 1d2 = [1] +1 STR 16
+Silt Horror's saving throw vs Cause Blindness or Deafness from Railune (spell): d20 = 18, needs 8 (65% to save) -> saved
+  Silt Horror now 20/26 HP (-2)
+Silt Horror attacks Ulf: d20 = 5, needs 5+ (80%), hits AC 2, target AC 2 -> HIT
+    THAC0 7 = 7
+  Silt Horror hits Ulf for 8: 1d8 = [8]
+Silt Horror's turn
+Silt Horror attacks Ulf: d20 = 16, needs 5+ (80%), hits AC -9, target AC 2 -> HIT
+    THAC0 7 = 7
+  Silt Horror hits Ulf for 5: 1d8 = [5]
+  Ulf now 59/76 HP (-8)
+  Ulf now 54/76 HP (-5)
+Silt Horror's turn
+Silt Horror attacks Railune: d20 = 3, hits on anything but a 1 (95%), hits AC 4, target AC 7 -> HIT
+    THAC0 7 = 7
+  Silt Horror hits Railune for 7: 1d8 = [7]
+Silt Horror attacks Railune: d20 = 10, hits on anything but a 1 (95%), hits AC -3, target AC 7 -> HIT
+    THAC0 7 = 7
+  Silt Horror hits Railune for 4: 1d8 = [4]
+  Railune now 11/33 HP (-7)
+  Railune now 7/33 HP (-4)
+Ulf's turn
+Silt Horror's turn
+Silt Horror attacks Ulf: d20 = 17, needs 5+ (80%), hits AC -10, target AC 2 -> HIT
+    THAC0 7 = 7
+  Silt Horror hits Ulf for 4: 1d8 = [4]
+Silt Horror attacks Ulf: d20 = 19, needs 5+ (80%), hits AC -12, target AC 2 -> HIT
+    THAC0 7 = 7
+  Silt Horror hits Ulf for 3: 1d8 = [3]
+  Ulf now 50/76 HP (-4)
+  Ulf now 47/76 HP (-3)
+Silt Horror's turn
+Round 3: Silt Horror 29, Silt Horror 29, Railune 25, Silt Horror 25, Silt Horror 24, Silt Horror 24, Ulf 23, Silt Horror 22, Silt Horror 21, Silt Horror 21
+    Silt Horror 29 = 20 + 9 (0-9 roll), tie broken by 50 (0-199 roll)
+    Silt Horror 29 = 20 + 9 (0-9 roll), tie broken by 16 (0-199 roll)
+    Railune 25 = 20 + 4 (0-9 roll) +1 DEX, tie broken by 165 (0-199 roll)
+    Silt Horror 25 = 20 + 5 (0-9 roll), tie broken by 28 (0-199 roll)
+    Silt Horror 24 = 20 + 4 (0-9 roll), tie broken by 149 (0-199 roll)
+    Silt Horror 24 = 20 + 4 (0-9 roll), tie broken by 75 (0-199 roll)
+    Ulf 23 = 20 + 2 (0-9 roll) +1 DEX
+    Silt Horror 22 = 20 + 2 (0-9 roll)
+    Silt Horror 21 = 20 + 1 (0-9 roll), tie broken by 113 (0-199 roll)
+    Silt Horror 21 = 20 + 1 (0-9 roll), tie broken by 49 (0-199 roll)
+Ulf binds T'Sharr's wounds: T'Sharr stays at 0
+Silt Horror attacks Ulf: d20 = 2, needs 5+ (80%), hits AC 5, target AC 2 -> miss
+    THAC0 7 = 7
+Silt Horror's turn
+Silt Horror attacks Ulf: d20 = 10, needs 5+ (80%), hits AC -3, target AC 2 -> HIT
+    THAC0 7 = 7
+  Silt Horror hits Ulf for 1: 1d8 = [1]
+  Ulf now 46/76 HP (-1)
+Silt Horror's turn
+Silt Horror attacks Ulf: d20 = 3, needs 5+ (80%), hits AC 4, target AC 2 -> miss
+    THAC0 7 = 7
+Silt Horror attacks Ulf: d20 = 16, needs 5+ (80%), hits AC -9, target AC 2 -> HIT
+    THAC0 7 = 7
+  Silt Horror hits Ulf for 8: 1d8 = [8]
+  Ulf now 38/76 HP (-8)
+Railune's turn
+Railune can't hide in shadows: Silt Horror is right beside them
+Railune walks out of Silt Horror's reach: an attack of opportunity (2 more this round)
+Silt Horror attacks Railune: d20 = 4, hits on anything but a 1 (95%), hits AC 3, target AC 7 -> HIT
+    THAC0 7 = 7
+  Silt Horror hits Railune for 3: 1d8 = [3]
+  Railune now 4/33 HP (-3)
+Railune attacks Silt Horror with Wooden Broken Weapon (1d1): d20 = 12, needs 14+ (35%), hits AC 10, target AC 8 -> miss
+    THAC0 18, -3 wooden, -1 two weapons, main hand at DEX 16 = 22
+Railune attacks Silt Horror with Leather Chameleon Gloves (1d2): d20 = 14, needs 13+ (40%), hits AC 7, target AC 8 -> HIT
+    THAC0 18, -3 two weapons, off hand at DEX 16 = 21
+  Railune hits Silt Horror for 3: 1d2 = [2] +1 STR 16
+Silt Horror's saving throw vs Cause Blindness or Deafness from Railune (spell): d20 = 15, needs 8 (65% to save) -> saved
+  Silt Horror now 17/26 HP (-3)
+Silt Horror's turn
+Silt Horror attacks Ulf: d20 = 1 (natural 1), needs 5+ (80%), hits AC 6, target AC 2 -> miss
+    THAC0 7 = 7
+Silt Horror attacks Ulf: d20 = 1 (natural 1), needs 5+ (80%), hits AC 6, target AC 2 -> miss
+    THAC0 7 = 7
+Silt Horror's turn
+Silt Horror attacks Ulf: d20 = 19, needs 5+ (80%), hits AC -12, target AC 2 -> HIT
+    THAC0 7 = 7
+  Silt Horror hits Ulf for 1: 1d8 = [1]
+Silt Horror attacks Ulf: d20 = 9, needs 5+ (80%), hits AC -2, target AC 2 -> HIT
+    THAC0 7 = 7
+  Silt Horror hits Ulf for 2: 1d8 = [2]
+  Ulf now 37/76 HP (-1)
+  Ulf now 35/76 HP (-2)
+Ulf's turn
+Ulf attacks Silt Horror with Bone Axe (1d8): d20 = 16, hits on anything but a 1 (95%), hits AC -6, target AC 8 -> HIT
+    THAC0 15, +3 STR, -1 bone, +3 mastery = 10
+  Ulf hits Silt Horror for 18: 1d10 = [9] -1 bone +3 mastery (1d10 instead of 1d8: a large target) +7 STR 19
+  Silt Horror now 8/26 HP (-18)
+Silt Horror's turn
+Silt Horror attacks Ulf: d20 = 16, needs 5+ (80%), hits AC -9, target AC 2 -> HIT
+    THAC0 7 = 7
+  Silt Horror hits Ulf for 7: 1d8 = [7]
+Silt Horror attacks Ulf: d20 = 4, needs 5+ (80%), hits AC 3, target AC 2 -> miss
+    THAC0 7 = 7
+  Ulf now 28/76 HP (-7)
+Silt Horror's turn
+Silt Horror attacks Railune: d20 = 2, hits on anything but a 1 (95%), hits AC 5, target AC 7 -> HIT
+    THAC0 7 = 7
+  Silt Horror hits Railune for 7: 1d8 = [7]
+  Railune now 0/33 HP (-4)
+Railune falls Out Cold, bleeding at -3 HP (dies at -10)
+Silt Horror attacks Ulf from behind: d20 = 16, hits on anything but a 1 (95%), hits AC -11, target AC 5 -> HIT
+    THAC0 7, +2 from behind = 5
+  Silt Horror hits Ulf for 5: 1d8 = [5]
+  Ulf now 23/76 HP (-5)
+Silt Horror's turn
+Silt Horror attacks Ulf: d20 = 14, needs 5+ (80%), hits AC -7, target AC 2 -> HIT
+    THAC0 7 = 7
+  Silt Horror hits Ulf for 4: 1d8 = [4]
+Silt Horror attacks Ulf: d20 = 12, needs 5+ (80%), hits AC -5, target AC 2 -> HIT
+    THAC0 7 = 7
+  Silt Horror hits Ulf for 1: 1d8 = [1]
+  Ulf now 19/76 HP (-4)
+  Ulf now 18/76 HP (-1)
+Round 4: Silt Horror 29, Silt Horror 29, Ulf 25, Silt Horror 24, Silt Horror 24, Silt Horror 24, Silt Horror 23, Silt Horror 22, Silt Horror 21
+    Silt Horror 29 = 20 + 9 (0-9 roll), tie broken by 124 (0-199 roll)
+    Silt Horror 29 = 20 + 9 (0-9 roll), tie broken by 79 (0-199 roll)
+    Ulf 25 = 20 + 4 (0-9 roll) +1 DEX
+    Silt Horror 24 = 20 + 4 (0-9 roll), tie broken by 115 (0-199 roll)
+    Silt Horror 24 = 20 + 4 (0-9 roll), tie broken by 85 (0-199 roll)
+    Silt Horror 24 = 20 + 4 (0-9 roll), tie broken by 71 (0-199 roll)
+    Silt Horror 23 = 20 + 3 (0-9 roll)
+    Silt Horror 22 = 20 + 2 (0-9 roll)
+    Silt Horror 21 = 20 + 1 (0-9 roll)
+Railune bleeds, now at -4
+Silt Horror attacks Ulf: d20 = 9, needs 5+ (80%), hits AC -2, target AC 2 -> HIT
+    THAC0 7 = 7
+  Silt Horror hits Ulf for 4: 1d8 = [4]
+Silt Horror's turn
+Silt Horror attacks Ulf: d20 = 11, needs 5+ (80%), hits AC -4, target AC 2 -> HIT
+    THAC0 7 = 7
+  Silt Horror hits Ulf for 6: 1d8 = [6]
+  Ulf now 14/76 HP (-4)
+Silt Horror's turn
+  Ulf now 8/76 HP (-6)
+Silt Horror attacks Ulf from behind: d20 = 12, hits on anything but a 1 (95%), hits AC -7, target AC 5 -> HIT
+    THAC0 7, +2 from behind = 5
+  Silt Horror hits Ulf for 6: 1d8 = [6]
+Silt Horror attacks Ulf from behind: d20 = 20 (natural 20), hits on anything but a 1 (95%), hits AC -15, target AC 5 -> HIT
+    THAC0 7, +2 from behind = 5
+  Silt Horror hits Ulf for 6: 1d8 = [6]
+  Ulf now 2/76 HP (-6)
+  Ulf now 0/76 HP (-2)
+Ulf falls Out Cold, bleeding at -4 HP (dies at -10)
+Fight lost, with the whole party down: 4 rounds, 2 kills; the party dealt 79 damage and took 163
+    T'Sharr: 5 of 5 attacks hit, 46 dealt, 1 kill, took 54
+    Ulf: 2 of 2 attacks hit, 24 dealt, 1 kill, took 76
+    Railune: 4 of 6 attacks hit, 9 dealt, took 33

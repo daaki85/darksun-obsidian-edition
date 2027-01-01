@@ -1,0 +1,1177 @@
+Garn is now a 15th level Gladiator
+    max HP 27 -> 150 (+123)
+Garn has learned Taunting.
+Garn has learned Armor Skill.
+Garn has learned Arena Acting.
+Garn has learned Identify Weakness.
+Garn has learned Blind-fighting.
+Garn has learned Tactics.
+  Garn now 150/150 HP, was 27/27
+  Aticus now 150/150 HP, was 31/31
+Aticus has learned Alertness.
+Aticus has learned Camouflage.
+Aticus has learned Hunting.
+Aticus has learned Strong Draw.
+Aticus has learned Blind-fighting.
+Aticus has learned Seasoned Hunter.
+Aticus has learned Backstab.
+Aticus is now a 15th level Ranger (air)
+    max HP 31 -> 150 (+119)
+Deestan has learned Blind-fighting.
+Deestan has learned Meditative Focus.
+Deestan has learned Rejuvenation.
+Deestan has learned Harness Subconscious.
+Deestan has learned Power Manipulation.
+  Deestan now 150/150 HP, was 28/28
+    Deestan spends 23 PSP (39 -> 16)
+Deestan is now a 12th level Fighter
+Deestan is now a 9th level Psionicist
+    max HP 28 -> 150 (+122)
+  Seneca now 150/150 HP, was 36/36
+Seneca has learned Tumbling.
+Seneca has learned Blind-fighting.
+Seneca is now a 12th level Thief
+    max HP 36 -> 150 (+114)
+  >> [Guard] Halt! State your business.
+      1.   What are you doing out here? 
+      2.   Who are you? 
+      3.   Get out of my way!
+      4. Goodbye.
+      > Get out of my way!
+  >> [Guard] Calm down! If it means that much to you, go ahead! I'm not going to risk my life to stop some hot-headed wanderer. You'll find the commander in the middle of the camp. He's the short one.
+  >> [Guard] Hey ARANT! There's someone wandering around camp! Just letting you know I'm doing my job!
+  >> [Commander Arant] I know! I can see them, you idiot!
+Look: Arant: HP 68/68, AC -2, THAC0 13, 2 attacks a round.
+Garn attacks Arant with Bone Long Sword (1d8): d20 = 3, needs 19+ (10%), hits AC 14, target AC -2 -> miss
+    THAC0 18, +1 STR, -1 bone, +1 specialized = 17
+Garn attacks Arant with Bone Long Sword (1d8): d20 = 11, needs 19+ (10%), hits AC 6, target AC -2 -> miss
+    THAC0 18, +1 STR, -1 bone, +1 specialized = 17
+Garn uses Armor Skill: d20 = 4, needs 14 or less (DEX 16 - 2) -> AC 1 better this fight
+Garn uses Arena Acting: d20 = 18, needs 15 or less (CHA 16 - 1) -> fails
+Garn uses Identify Weakness: d20 = 1, needs 14 or less (WIS 16 - 2) -> double damage and -4 to hit in round 1
+Garn uses Tactics: d20 = 6, needs 16 or less (INT 17 - 1) -> +1 to hit and damage this fight
+Aticus uses Alertness: d20 = 11, needs 19 or less (WIS 19 + 1) -> +2 initiative in rounds 1 and 2
+Aticus uses Hunting: d20 = 15, needs 18 or less (WIS 19 - 1) -> +4 damage to species enemies and +2 to all other foes this fight
+Round 1: Arant's Guard 31, Arant's Guard 31, Arant's Guard 29, Arant's Guard 28, Deestan 27, Garn 27, Arant's Guard 27, Arant's Guard 26, Seneca 26, Arant's Guard 26, Aticus 25, Lazy guard 25, Arant's Guard 24, Arant 23, Arant's Guard 23
+    Arant's Guard 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 178 (0-199 roll)
+    Arant's Guard 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 14 (0-199 roll)
+    Arant's Guard 29 = 20 + 7 (0-9 roll) +2 DEX
+    Arant's Guard 28 = 20 + 6 (0-9 roll) +2 DEX
+    Deestan 27 = 20 + 6 (0-9 roll) +1 DEX, tie broken by 180 (0-199 roll)
+    Garn 27 = 20 + 6 (0-9 roll) +1 DEX, tie broken by 111 (0-199 roll)
+    Arant's Guard 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 42 (0-199 roll)
+    Arant's Guard 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 132 (0-199 roll)
+    Seneca 26 = 20 + 6 (0-9 roll), tie broken by 76 (0-199 roll)
+    Arant's Guard 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 49 (0-199 roll)
+    Aticus 25 = 20 + 3 (0-9 roll) +2 Alertness, tie broken by 48 (0-199 roll)
+    Lazy guard 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 33 (0-199 roll)
+    Arant's Guard 24 = 20 + 2 (0-9 roll) +2 DEX
+    Arant 23 = 20 + 1 (0-9 roll) +2 DEX, tie broken by 11 (0-199 roll)
+    Arant's Guard 23 = 20 + 1 (0-9 roll) +2 DEX, tie broken by 7 (0-199 roll)
+Arant's Guard's turn
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 1 (natural 1), needs 11+ (50%), hits AC 15, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 2, needs 11+ (50%), hits AC 14, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard's turn
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 1 (natural 1), needs 11+ (50%), hits AC 15, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 3, needs 11+ (50%), hits AC 13, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard's turn
+Arant's Guard attacks Garn with Wooden Bow (1d8): d20 = 20 (natural 20), needs 13+ (40%), hits AC -4, target AC 3 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Garn for 3: 1d8 = [3]
+Arant's Guard attacks Garn with Wooden Bow (1d8): d20 = 6, needs 13+ (40%), hits AC 10, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+  Garn now 147/150 HP (-3)
+Arant's Guard's turn
+Arant's Guard attacks Garn with Wooden Bow (1d8): d20 = 10, needs 13+ (40%), hits AC 6, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard attacks Garn with Wooden Bow (1d8): d20 = 2, needs 13+ (40%), hits AC 14, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+Deestan's turn
+Message: ANIMATIONS OFF
+Message: Deestan WAITS
+Garn's turn
+Arant's Guard's turn
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 18, needs 11+ (50%), hits AC -2, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Aticus for 5: 1d8 = [5]
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 17, needs 11+ (50%), hits AC -1, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Aticus for 1: 1d8 = [1]
+  Aticus now 145/150 HP (-5)
+  Aticus now 144/150 HP (-1)
+Arant's Guard's turn
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 3, needs 11+ (50%), hits AC 13, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 11, needs 11+ (50%), hits AC 5, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Aticus for 1: 1d8 = [1]
+  Aticus now 143/150 HP (-1)
+Seneca's turn
+Seneca can't hide in shadows: Arant is right beside them
+Seneca attacks Arant with Bone Long Sword (1d8): d20 = 16, needs 20+ (5%), hits AC 2, target AC -2 -> miss
+    THAC0 18, +1 STR, -1 bone = 18
+Seneca attacks Arant with Bone Long Sword (1d8): d20 = 13, needs 20+ (5%), hits AC 5, target AC -2 -> miss
+    THAC0 18, +1 STR, -1 bone = 18
+Arant's Guard's turn
+Arant's Guard attacks Deestan with Wooden Double Spear +2 (1d8+2): d20 = 1 (natural 1), needs 11+ (50%), hits AC 14, target AC 4 -> miss
+    THAC0 18, +1 STR, +2 weapon = 15
+Aticus's turn
+Aticus can't hide in shadows: Arant's Guard is right beside them
+Aticus attacks Arant's Guard with Bone Long Sword (1d8): d20 = 1 (natural 1), needs 12+ (45%), hits AC 15, target AC 4 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+Aticus attacks Arant's Guard with Bone Long Sword (1d8): d20 = 3, needs 12+ (45%), hits AC 13, target AC 4 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+Lazy guard's turn
+Lazy guard attacks Deestan with Wooden Bow (1d8): d20 = 15, needs 12+ (45%), hits AC 1, target AC 4 -> HIT
+    THAC0 18, +2 DEX = 16
+  Lazy guard hits Deestan for 2: 1d8 = [2]
+Lazy guard attacks Deestan with Wooden Bow (1d8): d20 = 9, needs 12+ (45%), hits AC 7, target AC 4 -> miss
+    THAC0 18, +2 DEX = 16
+  Deestan now 148/150 HP (-2)
+Arant's Guard's turn
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 12, needs 11+ (50%), hits AC 4, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Seneca for 4: 1d8 = [4]
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 6, needs 11+ (50%), hits AC 10, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+  Seneca now 146/150 HP (-4)
+Arant's turn
+Arant attacks Garn with Bone Cahulaks +1 (1d6+1): d20 = 12, needs 7+ (70%), hits AC -2, target AC 3 -> HIT
+    THAC0 13, +1 STR, +1 weapon, +1 specialized = 10
+  Arant hits Garn for 5: 1d6 = [1] +1 weapon +2 specialized +1 STR 17
+    Arant's cahulaks tangle Garn? Save against petrification: d20 = 4, needs 14+ -> tangled: loses its next turn
+Arant attacks Garn with Bone Cahulaks +1 (1d6+1): d20 = 9, needs 7+ (70%), hits AC 1, target AC 3 -> HIT
+    THAC0 13, +1 STR, +1 weapon, +1 specialized = 10
+  Arant hits Garn for 6: 1d6 = [2] +1 weapon +2 specialized +1 STR 17
+  Garn now 142/150 HP (-5)
+    Arant's cahulaks tangle Garn? Save against petrification: d20 = 19, needs 14+ -> saved
+Arant attacks Garn with Bone Cahulaks +1 (1d6+1): d20 = 20 (natural 20), needs 9+ (60%), hits AC -8, target AC 3 -> HIT
+    THAC0 13, +1 STR, +1 weapon, -2 cahulaks, off head at DEX 17, +1 specialized = 12
+  Arant hits Garn for 9: 1d6 = [5] +1 weapon +2 specialized +1 STR 17
+  Garn now 136/150 HP (-6)
+    Arant's cahulaks tangle Garn? Save against petrification: d20 = 20, needs 14+ -> saved
+  Garn now 127/150 HP (-9)
+Arant's Guard's turn
+Arant's Guard attacks Garn with Wooden Bow (1d8): d20 = 12, needs 13+ (40%), hits AC 4, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard attacks Garn with Wooden Bow (1d8): d20 = 4, needs 13+ (40%), hits AC 12, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+Deestan's turn
+Deestan attacks Arant with Bone Long Sword (1d8): d20 = 13, needs 18+ (15%), hits AC 3, target AC -2 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+Deestan attacks Arant with Bone Long Sword (1d8): d20 = 18, needs 18+ (15%), hits AC -2, target AC -2 -> HIT
+    THAC0 18, +3 STR, -1 bone = 16
+  Deestan hits Arant for 14: 1d8 = [8] -1 bone +7 STR 19
+  Arant now 54/68 HP (-14)
+Round 2: Arant's Guard 30, Aticus 28, Arant's Guard 28, Arant's Guard 28, Arant's Guard 27, Deestan 27, Arant's Guard 27, Arant's Guard 26, Seneca 26, Arant's Guard 26, Arant's Guard 26, Arant's Guard 25, Garn 24, Lazy guard 22, Arant 22
+    Arant's Guard 30 = 20 + 8 (0-9 roll) +2 DEX
+    Aticus 28 = 20 + 6 (0-9 roll) +2 Alertness, tie broken by 138 (0-199 roll)
+    Arant's Guard 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 130 (0-199 roll)
+    Arant's Guard 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 47 (0-199 roll)
+    Arant's Guard 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 141 (0-199 roll)
+    Deestan 27 = 20 + 6 (0-9 roll) +1 DEX, tie broken by 130 (0-199 roll)
+    Arant's Guard 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 55 (0-199 roll)
+    Arant's Guard 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 199 (0-199 roll)
+    Seneca 26 = 20 + 6 (0-9 roll), tie broken by 162 (0-199 roll)
+    Arant's Guard 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 29 (0-199 roll)
+    Arant's Guard 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 22 (0-199 roll)
+    Arant's Guard 25 = 20 + 3 (0-9 roll) +2 DEX
+    Garn 24 = 20 + 3 (0-9 roll) +1 DEX
+    Lazy guard 22 = 20 + 0 (0-9 roll) +2 DEX, tie broken by 82 (0-199 roll)
+    Arant 22 = 20 + 0 (0-9 roll) +2 DEX, tie broken by 16 (0-199 roll)
+Arant's Guard's turn
+Arant's Guard attacks Garn with Wooden Bow (1d8): d20 = 7, needs 13+ (40%), hits AC 9, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard attacks Garn with Wooden Bow (1d8): d20 = 5, needs 13+ (40%), hits AC 11, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+Aticus's turn
+Aticus can't hide in shadows: Arant's Guard is right beside them
+Aticus walks out of Arant's Guard's reach: an attack of opportunity (2 more this round)
+Arant's Guard attacks Aticus with Wooden Double Spear +2 (1d8+2): d20 = 17, needs 10+ (55%), hits AC -2, target AC 5 -> HIT
+    THAC0 18, +1 STR, +2 weapon = 15
+  Arant's Guard hits Aticus for 10: 1d8 = [7] +2 weapon +1 STR 17
+Aticus walks out of Arant's reach: an attack of opportunity (3 more this round)
+Arant attacks Aticus with Bone Cahulaks +1 (1d6+1): d20 = 17, needs 5+ (80%), hits AC -7, target AC 5 -> HIT
+    THAC0 13, +1 STR, +1 weapon, +1 specialized = 10
+  Arant hits Aticus for 8: 1d6 = [4] +1 weapon +2 specialized +1 STR 17
+  Aticus now 133/150 HP (-10)
+    Arant's cahulaks tangle Aticus? Save against petrification: d20 = 7, needs 14+ -> tangled: loses its next turn
+  Aticus now 125/150 HP (-8)
+Aticus attacks Arant's Guard with Bone Long Sword (1d8): d20 = 6, needs 12+ (45%), hits AC 10, target AC 4 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+Arant's Guard's turn
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 7, needs 11+ (50%), hits AC 9, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 17, needs 11+ (50%), hits AC -1, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Seneca for 4: 1d8 = [4]
+Arant's Guard's turn
+  Seneca now 142/150 HP (-4)
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 19, needs 11+ (50%), hits AC -3, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Aticus for 4: 1d8 = [4]
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 13, needs 11+ (50%), hits AC 3, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Aticus for 5: 1d8 = [5]
+  Aticus now 121/150 HP (-4)
+  Aticus now 116/150 HP (-5)
+Deestan's turn
+Deestan attacks Arant with Bone Long Sword (1d8): d20 = 8, needs 18+ (15%), hits AC 8, target AC -2 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+Arant's Guard's turn
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 5, needs 11+ (50%), hits AC 11, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 11, needs 11+ (50%), hits AC 5, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Aticus for 8: 1d8 = [8]
+  Aticus now 108/150 HP (-8)
+Arant's Guard's turn
+Arant's Guard attacks Garn with Wooden Bow (1d8): d20 = 18, needs 13+ (40%), hits AC -2, target AC 3 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Garn for 5: 1d8 = [5]
+Arant's Guard attacks Garn with Wooden Bow (1d8): d20 = 5, needs 13+ (40%), hits AC 11, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+  Garn now 122/150 HP (-5)
+Seneca's turn
+Seneca can't hide in shadows: Arant is right beside them
+Seneca attacks Arant with Bone Long Sword (1d8): d20 = 19, needs 20+ (5%), hits AC -1, target AC -2 -> miss
+    THAC0 18, +1 STR, -1 bone = 18
+Arant's Guard's turn
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 14, needs 11+ (50%), hits AC 2, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Seneca for 6: 1d8 = [6]
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 2, needs 11+ (50%), hits AC 14, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+  Seneca now 136/150 HP (-6)
+Arant's Guard's turn
+Arant's Guard attacks Garn with Wooden Bow (1d8): d20 = 14, needs 13+ (40%), hits AC 2, target AC 3 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Garn for 8: 1d8 = [8]
+Arant's Guard attacks Garn with Wooden Bow (1d8): d20 = 16, needs 13+ (40%), hits AC 0, target AC 3 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Garn for 4: 1d8 = [4]
+  Garn now 114/150 HP (-8)
+  Garn now 110/150 HP (-4)
+Arant's Guard's turn
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 12, needs 11+ (50%), hits AC 4, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Aticus for 3: 1d8 = [3]
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 12, needs 11+ (50%), hits AC 4, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Aticus for 8: 1d8 = [8]
+  Aticus now 105/150 HP (-3)
+  Aticus now 97/150 HP (-8)
+Lazy guard's turn
+Lazy guard attacks Deestan with Wooden Bow (1d8): d20 = 6, needs 12+ (45%), hits AC 10, target AC 4 -> miss
+    THAC0 18, +2 DEX = 16
+Lazy guard attacks Deestan with Wooden Bow (1d8): d20 = 18, needs 12+ (45%), hits AC -2, target AC 4 -> HIT
+    THAC0 18, +2 DEX = 16
+  Lazy guard hits Deestan for 3: 1d8 = [3]
+  Deestan now 145/150 HP (-3)
+Round 3: Arant's Guard 29, Arant's Guard 29, Arant's Guard 27, Arant's Guard 27, Arant's Guard 26, Arant's Guard 26, Arant's Guard 25, Lazy guard 25, Deestan 25, Arant 24, Arant's Guard 24, Aticus 24, Seneca 24, Arant's Guard 23, Garn 22
+    Arant's Guard 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 166 (0-199 roll)
+    Arant's Guard 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 132 (0-199 roll)
+    Arant's Guard 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 74 (0-199 roll)
+    Arant's Guard 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 15 (0-199 roll)
+    Arant's Guard 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 100 (0-199 roll)
+    Arant's Guard 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 90 (0-199 roll)
+    Arant's Guard 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 156 (0-199 roll)
+    Lazy guard 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 52 (0-199 roll)
+    Deestan 25 = 20 + 4 (0-9 roll) +1 DEX, tie broken by 31 (0-199 roll)
+    Arant 24 = 20 + 2 (0-9 roll) +2 DEX, tie broken by 55 (0-199 roll)
+    Arant's Guard 24 = 20 + 2 (0-9 roll) +2 DEX, tie broken by 29 (0-199 roll)
+    Aticus 24 = 20 + 4 (0-9 roll), tie broken by 25 (0-199 roll)
+    Seneca 24 = 20 + 4 (0-9 roll), tie broken by 18 (0-199 roll)
+    Arant's Guard 23 = 20 + 1 (0-9 roll) +2 DEX
+    Garn 22 = 20 + 1 (0-9 roll) +1 DEX
+Arant's Guard attacks Garn with Wooden Bow (1d8): d20 = 12, needs 13+ (40%), hits AC 4, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard's turn
+Arant's Guard attacks Garn with Wooden Bow (1d8): d20 = 8, needs 13+ (40%), hits AC 8, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard's turn
+Arant's Guard attacks Garn with Wooden Bow (1d8): d20 = 15, needs 13+ (40%), hits AC 1, target AC 3 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Garn for 3: 1d8 = [3]
+Arant's Guard attacks Garn with Wooden Bow (1d8): d20 = 3, needs 13+ (40%), hits AC 13, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+  Garn now 107/150 HP (-3)
+Arant's Guard's turn
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 4, needs 11+ (50%), hits AC 12, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 5, needs 11+ (50%), hits AC 11, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard's turn
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 9, needs 11+ (50%), hits AC 7, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 13, needs 11+ (50%), hits AC 3, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Aticus for 2: 1d8 = [2]
+Arant's Guard's turn
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 13, needs 11+ (50%), hits AC 3, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Seneca for 6: 1d8 = [6]
+  Aticus now 95/150 HP (-2)
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 15, needs 11+ (50%), hits AC 1, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Seneca for 5: 1d8 = [5]
+  Seneca now 130/150 HP (-6)
+  Seneca now 125/150 HP (-5)
+Arant's Guard's turn
+Arant's Guard attacks Deestan with Wooden Double Spear +2 (1d8+2): d20 = 19, needs 11+ (50%), hits AC -4, target AC 4 -> HIT
+    THAC0 18, +1 STR, +2 weapon = 15
+  Arant's Guard hits Deestan for 4: 1d8 = [1] +2 weapon +1 STR 17
+Arant's Guard's turn
+  Deestan now 141/150 HP (-4)
+Arant's Guard attacks Garn with Wooden Bow (1d8): d20 = 1 (natural 1), needs 13+ (40%), hits AC 15, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard attacks Garn with Wooden Bow (1d8): d20 = 1 (natural 1), needs 13+ (40%), hits AC 15, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+Lazy guard's turn
+Lazy guard attacks Deestan with Wooden Bow (1d8): d20 = 6, needs 12+ (45%), hits AC 10, target AC 4 -> miss
+    THAC0 18, +2 DEX = 16
+Lazy guard attacks Deestan with Wooden Bow (1d8): d20 = 8, needs 12+ (45%), hits AC 8, target AC 4 -> miss
+    THAC0 18, +2 DEX = 16
+Deestan's turn
+Deestan attacks Arant's Guard with Bone Long Sword (1d8): d20 = 2, needs 12+ (45%), hits AC 14, target AC 4 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+Deestan attacks Arant's Guard with Bone Long Sword (1d8): d20 = 13, needs 12+ (45%), hits AC 3, target AC 4 -> HIT
+    THAC0 18, +3 STR, -1 bone = 16
+  Deestan hits Arant's Guard for 10: 1d8 = [4] -1 bone +7 STR 19
+  Arant's Guard now 20/30 HP (-10)
+Arant's turn
+Arant attacks Garn with Bone Cahulaks +1 (1d6+1): d20 = 14, needs 7+ (70%), hits AC -4, target AC 3 -> HIT
+    THAC0 13, +1 STR, +1 weapon, +1 specialized = 10
+  Arant hits Garn for 9: 1d6 = [5] +1 weapon +2 specialized +1 STR 17
+    Arant's cahulaks tangle Garn? Save against petrification: d20 = 16, needs 14+ -> saved
+Arant attacks Garn with Bone Cahulaks +1 (1d6+1): d20 = 9, needs 7+ (70%), hits AC 1, target AC 3 -> HIT
+    THAC0 13, +1 STR, +1 weapon, +1 specialized = 10
+  Arant hits Garn for 6: 1d6 = [2] +1 weapon +2 specialized +1 STR 17
+  Garn now 98/150 HP (-9)
+    Arant's cahulaks tangle Garn? Save against petrification: d20 = 10, needs 14+ -> tangled: loses its next turn
+Arant attacks Garn with Bone Cahulaks +1 (1d6+1): d20 = 18, needs 9+ (60%), hits AC -6, target AC 3 -> HIT
+    THAC0 13, +1 STR, +1 weapon, -2 cahulaks, off head at DEX 17, +1 specialized = 12
+  Arant hits Garn for 8: 1d6 = [4] +1 weapon +2 specialized +1 STR 17
+  Garn now 92/150 HP (-6)
+    Arant's cahulaks tangle Garn? Save against petrification: d20 = 7, needs 14+ -> tangled: loses its next turn
+  Garn now 84/150 HP (-8)
+Arant's Guard's turn
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 17, needs 11+ (50%), hits AC -1, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Aticus for 4: 1d8 = [4]
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 8, needs 11+ (50%), hits AC 8, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+  Aticus now 91/150 HP (-4)
+Seneca's turn
+Seneca can't hide in shadows: Arant is right beside them
+Seneca attacks Arant with Bone Long Sword (1d8): d20 = 12, needs 20+ (5%), hits AC 6, target AC -2 -> miss
+    THAC0 18, +1 STR, -1 bone = 18
+Seneca attacks Arant with Bone Long Sword (1d8): d20 = 15, needs 20+ (5%), hits AC 3, target AC -2 -> miss
+    THAC0 18, +1 STR, -1 bone = 18
+Arant's Guard's turn
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 15, needs 11+ (50%), hits AC 1, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Seneca for 6: 1d8 = [6]
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 3, needs 11+ (50%), hits AC 13, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+  Seneca now 119/150 HP (-6)
+Arant's Guard's turn
+Round 4: Arant's Guard 31, Arant 30, Seneca 29, Arant's Guard 28, Arant's Guard 27, Arant's Guard 26, Arant's Guard 25, Arant's Guard 25, Arant's Guard 25, Lazy guard 24, Arant's Guard 22, Deestan 22, Arant's Guard 22, Garn 21, Aticus 20
+    Arant's Guard 31 = 20 + 9 (0-9 roll) +2 DEX
+    Arant 30 = 20 + 8 (0-9 roll) +2 DEX
+    Seneca 29 = 20 + 9 (0-9 roll)
+    Arant's Guard 28 = 20 + 6 (0-9 roll) +2 DEX
+    Arant's Guard 27 = 20 + 5 (0-9 roll) +2 DEX
+    Arant's Guard 26 = 20 + 4 (0-9 roll) +2 DEX
+    Arant's Guard 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 179 (0-199 roll)
+    Arant's Guard 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 75 (0-199 roll)
+    Arant's Guard 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 66 (0-199 roll)
+    Lazy guard 24 = 20 + 2 (0-9 roll) +2 DEX
+    Arant's Guard 22 = 20 + 0 (0-9 roll) +2 DEX, tie broken by 182 (0-199 roll)
+    Deestan 22 = 20 + 1 (0-9 roll) +1 DEX, tie broken by 63 (0-199 roll)
+    Arant's Guard 22 = 20 + 0 (0-9 roll) +2 DEX, tie broken by 0 (0-199 roll)
+    Garn 21 = 20 + 0 (0-9 roll) +1 DEX
+    Aticus 20 = 20 + 0 (0-9 roll)
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 17, needs 11+ (50%), hits AC -1, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Aticus for 4: 1d8 = [4]
+Arant's Guard's turn
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 3, needs 11+ (50%), hits AC 13, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+  Aticus now 87/150 HP (-4)
+    Deestan regains 1 PSP (16 -> 17)
+Arant attacks Garn with Bone Cahulaks +1 (1d6+1): d20 = 19, needs 7+ (70%), hits AC -9, target AC 3 -> HIT
+    THAC0 13, +1 STR, +1 weapon, +1 specialized = 10
+  Arant hits Garn for 7: 1d6 = [3] +1 weapon +2 specialized +1 STR 17
+Arant's turn
+    Arant's cahulaks tangle Garn? Save against petrification: d20 = 10, needs 14+ -> tangled: loses its next turn
+Arant attacks Garn with Bone Cahulaks +1 (1d6+1): d20 = 6, needs 7+ (70%), hits AC 4, target AC 3 -> miss
+    THAC0 13, +1 STR, +1 weapon, +1 specialized = 10
+  Garn now 77/150 HP (-7)
+Arant attacks Garn with Bone Cahulaks +1 (1d6+1): d20 = 18, needs 9+ (60%), hits AC -6, target AC 3 -> HIT
+    THAC0 13, +1 STR, +1 weapon, -2 cahulaks, off head at DEX 17, +1 specialized = 12
+  Arant hits Garn for 10: 1d6 = [6] +1 weapon +2 specialized +1 STR 17
+    Arant's cahulaks tangle Garn? Save against petrification: d20 = 8, needs 14+ -> tangled: loses its next turn
+  Garn now 67/150 HP (-10)
+Seneca's turn
+Seneca can't hide in shadows: Arant is right beside them
+Seneca attacks Arant with Bone Long Sword (1d8): d20 = 16, needs 20+ (5%), hits AC 2, target AC -2 -> miss
+    THAC0 18, +1 STR, -1 bone = 18
+Arant's Guard's turn
+Arant's Guard attacks Deestan with Wooden Double Spear +2 (1d8+2): d20 = 17, needs 11+ (50%), hits AC -2, target AC 4 -> HIT
+    THAC0 18, +1 STR, +2 weapon = 15
+  Arant's Guard hits Deestan for 7: 1d8 = [4] +2 weapon +1 STR 17
+Arant's Guard's turn
+  Deestan now 134/150 HP (-7)
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 8, needs 11+ (50%), hits AC 8, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 20 (natural 20), needs 11+ (50%), hits AC -4, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Seneca for 5: 1d8 = [5]
+  Seneca now 114/150 HP (-5)
+Arant's Guard's turn
+Arant's Guard attacks Garn with Wooden Bow (1d8): d20 = 8, needs 13+ (40%), hits AC 8, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard attacks Garn with Wooden Bow (1d8): d20 = 2, needs 13+ (40%), hits AC 14, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard's turn
+Arant's Guard attacks Garn with Wooden Bow (1d8): d20 = 7, needs 13+ (40%), hits AC 9, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard attacks Garn with Wooden Bow (1d8): d20 = 7, needs 13+ (40%), hits AC 9, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard's turn
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 14, needs 11+ (50%), hits AC 2, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Seneca for 5: 1d8 = [5]
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 17, needs 11+ (50%), hits AC -1, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Seneca for 6: 1d8 = [6]
+  Seneca now 109/150 HP (-5)
+Arant's Guard's turn
+  Seneca now 103/150 HP (-6)
+Arant's Guard attacks Garn with Wooden Bow (1d8): d20 = 1 (natural 1), needs 13+ (40%), hits AC 15, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard attacks Garn with Wooden Bow (1d8): d20 = 10, needs 13+ (40%), hits AC 6, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+Lazy guard's turn
+Lazy guard attacks Deestan with Wooden Bow (1d8): d20 = 16, needs 12+ (45%), hits AC 0, target AC 4 -> HIT
+    THAC0 18, +2 DEX = 16
+  Lazy guard hits Deestan for 2: 1d8 = [2]
+Lazy guard attacks Deestan with Wooden Bow (1d8): d20 = 12, needs 12+ (45%), hits AC 4, target AC 4 -> HIT
+    THAC0 18, +2 DEX = 16
+  Lazy guard hits Deestan for 7: 1d8 = [7]
+  Deestan now 132/150 HP (-2)
+  Deestan now 125/150 HP (-7)
+Arant's Guard's turn
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 16, needs 11+ (50%), hits AC 0, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Aticus for 5: 1d8 = [5]
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 14, needs 11+ (50%), hits AC 2, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Aticus for 7: 1d8 = [7]
+  Aticus now 82/150 HP (-5)
+Deestan's turn
+Deestan attacks Arant with Bone Long Sword (1d8): d20 = 1 (natural 1), needs 18+ (15%), hits AC 15, target AC -2 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+  Aticus now 75/150 HP (-7)
+Arant's Guard's turn
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 4, needs 11+ (50%), hits AC 12, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 3, needs 11+ (50%), hits AC 13, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Aticus's turn
+Aticus can't hide in shadows: Arant's Guard is right beside them
+Aticus attacks Arant's Guard with Bone Long Sword (1d8): d20 = 15, needs 12+ (45%), hits AC 1, target AC 4 -> HIT
+    THAC0 18, +3 STR, -1 bone = 16
+  Aticus hits Arant's Guard for 10: 1d8 = [2] -1 bone +2 Seasoned Hunter +7 STR 19
+Arant's Guard's turn
+  Arant's Guard now 10/30 HP (-10)
+Round 5: Arant's Guard 30, Arant's Guard 30, Arant's Guard 29, Deestan 29, Arant's Guard 28, Arant's Guard 27, Garn 27, Arant's Guard 27, Seneca 26, Arant 26, Arant's Guard 26, Arant's Guard 24, Arant's Guard 24, Aticus 23, Lazy guard 22
+    Arant's Guard 30 = 20 + 8 (0-9 roll) +2 DEX, tie broken by 173 (0-199 roll)
+    Arant's Guard 30 = 20 + 8 (0-9 roll) +2 DEX, tie broken by 36 (0-199 roll)
+    Arant's Guard 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 21 (0-199 roll)
+    Deestan 29 = 20 + 8 (0-9 roll) +1 DEX, tie broken by 9 (0-199 roll)
+    Arant's Guard 28 = 20 + 6 (0-9 roll) +2 DEX
+    Arant's Guard 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 199 (0-199 roll)
+    Garn 27 = 20 + 6 (0-9 roll) +1 DEX, tie broken by 64 (0-199 roll)
+    Arant's Guard 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 34 (0-199 roll)
+    Seneca 26 = 20 + 6 (0-9 roll), tie broken by 179 (0-199 roll)
+    Arant 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 126 (0-199 roll)
+    Arant's Guard 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 2 (0-199 roll)
+    Arant's Guard 24 = 20 + 2 (0-9 roll) +2 DEX, tie broken by 153 (0-199 roll)
+    Arant's Guard 24 = 20 + 2 (0-9 roll) +2 DEX, tie broken by 89 (0-199 roll)
+    Aticus 23 = 20 + 3 (0-9 roll)
+    Lazy guard 22 = 20 + 0 (0-9 roll) +2 DEX
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 9, needs 11+ (50%), hits AC 7, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard's turn
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 8, needs 11+ (50%), hits AC 8, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard's turn
+Arant's Guard attacks Garn with Wooden Bow (1d8): d20 = 16, needs 13+ (40%), hits AC 0, target AC 3 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Garn for 3: 1d8 = [3]
+Arant's Guard attacks Garn with Wooden Bow (1d8): d20 = 7, needs 13+ (40%), hits AC 9, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+  Garn now 64/150 HP (-3)
+Arant's Guard's turn
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 2, needs 11+ (50%), hits AC 14, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 6, needs 11+ (50%), hits AC 10, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Deestan's turn
+Deestan attacks Arant with Bone Long Sword (1d8): d20 = 4, needs 18+ (15%), hits AC 12, target AC -2 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+Deestan attacks Arant with Bone Long Sword (1d8): d20 = 16, needs 18+ (15%), hits AC 0, target AC -2 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+Arant's Guard's turn
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 9, needs 11+ (50%), hits AC 7, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 17, needs 11+ (50%), hits AC -1, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Aticus for 2: 1d8 = [2]
+  Aticus now 73/150 HP (-2)
+Arant's Guard's turn
+Arant's Guard attacks Deestan with Wooden Double Spear +2 (1d8+2): d20 = 4, needs 11+ (50%), hits AC 11, target AC 4 -> miss
+    THAC0 18, +1 STR, +2 weapon = 15
+Arant's Guard's turn
+Arant's Guard attacks Garn with Wooden Bow (1d8): d20 = 1 (natural 1), needs 13+ (40%), hits AC 15, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard attacks Garn with Wooden Bow (1d8): d20 = 15, needs 13+ (40%), hits AC 1, target AC 3 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Garn for 4: 1d8 = [4]
+  Garn now 60/150 HP (-4)
+Seneca's turn
+Seneca can't hide in shadows: Arant is right beside them
+Seneca attacks Arant with Bone Long Sword (1d8): d20 = 4, needs 20+ (5%), hits AC 14, target AC -2 -> miss
+    THAC0 18, +1 STR, -1 bone = 18
+Seneca attacks Arant with Bone Long Sword (1d8): d20 = 5, needs 20+ (5%), hits AC 13, target AC -2 -> miss
+    THAC0 18, +1 STR, -1 bone = 18
+Arant's turn
+Arant attacks Garn with Bone Cahulaks +1 (1d6+1): d20 = 17, needs 7+ (70%), hits AC -7, target AC 3 -> HIT
+    THAC0 13, +1 STR, +1 weapon, +1 specialized = 10
+  Arant hits Garn for 6: 1d6 = [2] +1 weapon +2 specialized +1 STR 17
+    Arant's cahulaks tangle Garn? Save against petrification: d20 = 7, needs 14+ -> tangled: loses its next turn
+Arant attacks Garn with Bone Cahulaks +1 (1d6+1): d20 = 19, needs 7+ (70%), hits AC -9, target AC 3 -> HIT
+    THAC0 13, +1 STR, +1 weapon, +1 specialized = 10
+  Arant hits Garn for 9: 1d6 = [5] +1 weapon +2 specialized +1 STR 17
+  Garn now 54/150 HP (-6)
+    Arant's cahulaks tangle Garn? Save against petrification: d20 = 7, needs 14+ -> tangled: loses its next turn
+Arant attacks Garn with Bone Cahulaks +1 (1d6+1): d20 = 8, needs 9+ (60%), hits AC 4, target AC 3 -> miss
+    THAC0 13, +1 STR, +1 weapon, -2 cahulaks, off head at DEX 17, +1 specialized = 12
+  Garn now 45/150 HP (-9)
+Arant's Guard's turn
+Arant's Guard attacks Garn with Wooden Bow (1d8): d20 = 10, needs 13+ (40%), hits AC 6, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard attacks Garn with Wooden Bow (1d8): d20 = 3, needs 13+ (40%), hits AC 13, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard's turn
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 17, needs 11+ (50%), hits AC -1, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Aticus for 3: 1d8 = [3]
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 17, needs 11+ (50%), hits AC -1, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Aticus for 7: 1d8 = [7]
+  Aticus now 70/150 HP (-3)
+  Aticus now 63/150 HP (-7)
+Arant's Guard's turn
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 15, needs 11+ (50%), hits AC 1, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Aticus for 6: 1d8 = [6]
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 20 (natural 20), needs 11+ (50%), hits AC -4, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Aticus for 2: 1d8 = [2]
+  Aticus now 57/150 HP (-6)
+Aticus's turn
+Aticus can't hide in shadows: Arant's Guard is right beside them
+Aticus attacks Arant's Guard with Bone Long Sword (1d8): d20 = 2, needs 12+ (45%), hits AC 14, target AC 4 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+  Aticus now 55/150 HP (-2)
+Aticus attacks Arant's Guard with Bone Long Sword (1d8): d20 = 3, needs 12+ (45%), hits AC 13, target AC 4 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+Lazy guard's turn
+Lazy guard attacks Deestan with Wooden Bow (1d8): d20 = 16, needs 12+ (45%), hits AC 0, target AC 4 -> HIT
+    THAC0 18, +2 DEX = 16
+  Lazy guard hits Deestan for 7: 1d8 = [7]
+Lazy guard attacks Deestan with Wooden Bow (1d8): d20 = 16, needs 12+ (45%), hits AC 0, target AC 4 -> HIT
+    THAC0 18, +2 DEX = 16
+  Lazy guard hits Deestan for 1: 1d8 = [1]
+  Deestan now 118/150 HP (-7)
+Arant's Guard's turn
+  Deestan now 117/150 HP (-1)
+Round 6: Arant's Guard 31, Arant 30, Seneca 28, Deestan 28, Garn 28, Lazy guard 27, Arant's Guard 26, Arant's Guard 26, Arant's Guard 25, Arant's Guard 25, Arant's Guard 25, Arant's Guard 24, Arant's Guard 24, Arant's Guard 24, Aticus 24
+    Arant's Guard 31 = 20 + 9 (0-9 roll) +2 DEX
+    Arant 30 = 20 + 8 (0-9 roll) +2 DEX
+    Seneca 28 = 20 + 8 (0-9 roll), tie broken by 166 (0-199 roll)
+    Deestan 28 = 20 + 7 (0-9 roll) +1 DEX, tie broken by 158 (0-199 roll)
+    Garn 28 = 20 + 7 (0-9 roll) +1 DEX, tie broken by 56 (0-199 roll)
+    Lazy guard 27 = 20 + 5 (0-9 roll) +2 DEX
+    Arant's Guard 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 133 (0-199 roll)
+    Arant's Guard 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 28 (0-199 roll)
+    Arant's Guard 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 139 (0-199 roll)
+    Arant's Guard 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 116 (0-199 roll)
+    Arant's Guard 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 114 (0-199 roll)
+    Arant's Guard 24 = 20 + 2 (0-9 roll) +2 DEX, tie broken by 165 (0-199 roll)
+    Arant's Guard 24 = 20 + 2 (0-9 roll) +2 DEX, tie broken by 66 (0-199 roll)
+    Arant's Guard 24 = 20 + 2 (0-9 roll) +2 DEX, tie broken by 66 (0-199 roll)
+    Aticus 24 = 20 + 4 (0-9 roll), tie broken by 53 (0-199 roll)
+Arant's Guard attacks Garn with Wooden Bow (1d8): d20 = 18, needs 13+ (40%), hits AC -2, target AC 3 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Garn for 4: 1d8 = [4]
+Arant's Guard's turn
+Arant's Guard attacks Garn with Wooden Bow (1d8): d20 = 5, needs 13+ (40%), hits AC 11, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+  Garn now 41/150 HP (-4)
+Arant's turn
+Arant attacks Garn with Bone Cahulaks +1 (1d6+1): d20 = 13, needs 7+ (70%), hits AC -3, target AC 3 -> HIT
+    THAC0 13, +1 STR, +1 weapon, +1 specialized = 10
+  Arant hits Garn for 8: 1d6 = [4] +1 weapon +2 specialized +1 STR 17
+    Arant's cahulaks tangle Garn? Save against petrification: d20 = 18, needs 14+ -> saved
+Arant attacks Garn with Bone Cahulaks +1 (1d6+1): d20 = 8, needs 7+ (70%), hits AC 2, target AC 3 -> HIT
+    THAC0 13, +1 STR, +1 weapon, +1 specialized = 10
+  Arant hits Garn for 8: 1d6 = [4] +1 weapon +2 specialized +1 STR 17
+  Garn now 33/150 HP (-8)
+    Arant's cahulaks tangle Garn? Save against petrification: d20 = 10, needs 14+ -> tangled: loses its next turn
+Arant attacks Garn with Bone Cahulaks +1 (1d6+1): d20 = 20 (natural 20), needs 9+ (60%), hits AC -8, target AC 3 -> HIT
+    THAC0 13, +1 STR, +1 weapon, -2 cahulaks, off head at DEX 17, +1 specialized = 12
+  Arant hits Garn for 7: 1d6 = [3] +1 weapon +2 specialized +1 STR 17
+  Garn now 25/150 HP (-8)
+    Arant's cahulaks tangle Garn? Save against petrification: d20 = 16, needs 14+ -> saved
+  Garn now 18/150 HP (-7)
+Seneca's turn
+Seneca can't hide in shadows: Arant is right beside them
+Seneca attacks Arant with Bone Long Sword (1d8): d20 = 10, needs 20+ (5%), hits AC 8, target AC -2 -> miss
+    THAC0 18, +1 STR, -1 bone = 18
+Deestan's turn
+Deestan attacks Arant's Guard with Bone Long Sword (1d8): d20 = 7, needs 12+ (45%), hits AC 9, target AC 4 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+Lazy guard's turn
+Lazy guard attacks Deestan with Wooden Bow (1d8): d20 = 13, needs 12+ (45%), hits AC 3, target AC 4 -> HIT
+    THAC0 18, +2 DEX = 16
+  Lazy guard hits Deestan for 3: 1d8 = [3]
+Lazy guard attacks Deestan with Wooden Bow (1d8): d20 = 4, needs 12+ (45%), hits AC 12, target AC 4 -> miss
+    THAC0 18, +2 DEX = 16
+  Deestan now 114/150 HP (-3)
+Arant's Guard's turn
+Arant's Guard attacks Garn with Wooden Bow (1d8): d20 = 17, needs 13+ (40%), hits AC -1, target AC 3 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Garn for 5: 1d8 = [5]
+Arant's Guard attacks Garn with Wooden Bow (1d8): d20 = 8, needs 13+ (40%), hits AC 8, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+  Garn now 13/150 HP (-5)
+Arant's Guard's turn
+Arant's Guard attacks Garn with Wooden Bow (1d8): d20 = 11, needs 13+ (40%), hits AC 5, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard attacks Garn with Wooden Bow (1d8): d20 = 4, needs 13+ (40%), hits AC 12, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard's turn
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 6, needs 11+ (50%), hits AC 10, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 2, needs 11+ (50%), hits AC 14, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard's turn
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 18, needs 11+ (50%), hits AC -2, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Aticus for 8: 1d8 = [8]
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 2, needs 11+ (50%), hits AC 14, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+  Aticus now 47/150 HP (-8)
+Arant's Guard's turn
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 8, needs 11+ (50%), hits AC 8, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 16, needs 11+ (50%), hits AC 0, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Seneca for 8: 1d8 = [8]
+  Seneca now 95/150 HP (-8)
+Arant's Guard's turn
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 12, needs 11+ (50%), hits AC 4, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Aticus for 5: 1d8 = [5]
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 20 (natural 20), needs 11+ (50%), hits AC -4, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Aticus for 1: 1d8 = [1]
+  Aticus now 42/150 HP (-5)
+  Aticus now 41/150 HP (-1)
+Arant's Guard's turn
+Arant's Guard attacks Deestan from behind with Wooden Double Spear +2 (1d8+2): d20 = 5, needs 6+ (75%), hits AC 8, target AC 7 -> miss
+    THAC0 18, +2 from behind, +1 STR, +2 weapon = 13
+Arant's Guard's turn
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 3, needs 11+ (50%), hits AC 13, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 2, needs 11+ (50%), hits AC 14, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Aticus's turn
+Aticus can't hide in shadows: Arant's Guard is right beside them
+Aticus attacks Arant's Guard with Bone Long Sword (1d8): d20 = 10, needs 12+ (45%), hits AC 6, target AC 4 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+Round 7: Arant's Guard 31, Lazy guard 31, Garn 29, Arant's Guard 29, Arant's Guard 29, Arant's Guard 29, Arant's Guard 28, Arant 28, Arant's Guard 24, Deestan 24, Arant's Guard 23, Aticus 23, Seneca 23, Arant's Guard 22, Arant's Guard 22
+    Arant's Guard 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 58 (0-199 roll)
+    Lazy guard 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 18 (0-199 roll)
+    Garn 29 = 20 + 8 (0-9 roll) +1 DEX, tie broken by 150 (0-199 roll)
+    Arant's Guard 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 88 (0-199 roll)
+    Arant's Guard 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 73 (0-199 roll)
+    Arant's Guard 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 3 (0-199 roll)
+    Arant's Guard 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 191 (0-199 roll)
+    Arant 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 8 (0-199 roll)
+    Arant's Guard 24 = 20 + 2 (0-9 roll) +2 DEX, tie broken by 145 (0-199 roll)
+    Deestan 24 = 20 + 3 (0-9 roll) +1 DEX, tie broken by 67 (0-199 roll)
+    Arant's Guard 23 = 20 + 1 (0-9 roll) +2 DEX, tie broken by 186 (0-199 roll)
+    Aticus 23 = 20 + 3 (0-9 roll), tie broken by 146 (0-199 roll)
+    Seneca 23 = 20 + 3 (0-9 roll), tie broken by 57 (0-199 roll)
+    Arant's Guard 22 = 20 + 0 (0-9 roll) +2 DEX, tie broken by 45 (0-199 roll)
+    Arant's Guard 22 = 20 + 0 (0-9 roll) +2 DEX, tie broken by 8 (0-199 roll)
+Arant's Guard's turn
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 4, needs 11+ (50%), hits AC 12, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 1 (natural 1), needs 11+ (50%), hits AC 15, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Lazy guard's turn
+Lazy guard attacks Deestan with Wooden Bow (1d8): d20 = 17, needs 12+ (45%), hits AC -1, target AC 4 -> HIT
+    THAC0 18, +2 DEX = 16
+  Lazy guard hits Deestan for 6: 1d8 = [6]
+Lazy guard attacks Deestan with Wooden Bow (1d8): d20 = 4, needs 12+ (45%), hits AC 12, target AC 4 -> miss
+    THAC0 18, +2 DEX = 16
+  Deestan now 108/150 HP (-6)
+Arant's Guard's turn
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 9, needs 11+ (50%), hits AC 7, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 15, needs 11+ (50%), hits AC 1, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Aticus for 2: 1d8 = [2]
+Arant's Guard's turn
+Arant's Guard attacks Deestan from behind with Wooden Double Spear +2 (1d8+2): d20 = 7, needs 6+ (75%), hits AC 6, target AC 7 -> HIT
+    THAC0 18, +2 from behind, +1 STR, +2 weapon = 13
+  Arant's Guard hits Deestan for 5: 1d8 = [2] +2 weapon +1 STR 17
+  Aticus now 39/150 HP (-2)
+  Deestan now 103/150 HP (-5)
+Arant's Guard's turn
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 18, needs 11+ (50%), hits AC -2, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Aticus for 7: 1d8 = [7]
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 15, needs 11+ (50%), hits AC 1, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Aticus for 8: 1d8 = [8]
+  Aticus now 32/150 HP (-7)
+  Aticus now 24/150 HP (-8)
+Arant's Guard's turn
+Arant's Guard attacks Garn with Wooden Bow (1d8): d20 = 15, needs 13+ (40%), hits AC 1, target AC 3 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Garn for 8: 1d8 = [8]
+Arant's Guard attacks Garn with Wooden Bow (1d8): d20 = 20 (natural 20), needs 13+ (40%), hits AC -4, target AC 3 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Garn for 2: 1d8 = [2]
+  Garn now 5/150 HP (-8)
+  Garn now 3/150 HP (-2)
+Arant's turn
+Arant attacks Garn with Bone Cahulaks +1 (1d6+1): d20 = 6, needs 7+ (70%), hits AC 4, target AC 3 -> miss
+    THAC0 13, +1 STR, +1 weapon, +1 specialized = 10
+Arant attacks Garn with Bone Cahulaks +1 (1d6+1): d20 = 11, needs 7+ (70%), hits AC -1, target AC 3 -> HIT
+    THAC0 13, +1 STR, +1 weapon, +1 specialized = 10
+  Arant hits Garn for 7: 1d6 = [3] +1 weapon +2 specialized +1 STR 17
+  Garn now 0/150 HP (-3)
+Arant attacks Aticus with Bone Cahulaks +1 (1d6+1): d20 = 7, needs 7+ (70%), hits AC 5, target AC 5 -> HIT
+    THAC0 13, +1 STR, +1 weapon, -2 cahulaks, off head at DEX 17, +1 specialized = 12
+  Arant hits Aticus for 7: 1d6 = [3] +1 weapon +2 specialized +1 STR 17
+Garn falls Out Cold, bleeding at -4 HP (dies at -10)
+    Arant's cahulaks tangle Aticus? Save against petrification: d20 = 4, needs 14+ -> tangled: loses its next turn
+  Aticus now 17/150 HP (-7)
+Arant's Guard's turn
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 12, needs 11+ (50%), hits AC 4, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Seneca for 7: 1d8 = [7]
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 18, needs 11+ (50%), hits AC -2, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Seneca for 3: 1d8 = [3]
+  Seneca now 88/150 HP (-7)
+  Seneca now 85/150 HP (-3)
+Deestan's turn
+Deestan attacks Arant's Guard with Bone Long Sword (1d8): d20 = 5, needs 12+ (45%), hits AC 11, target AC 4 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+Deestan attacks Arant's Guard with Bone Long Sword (1d8): d20 = 12, needs 12+ (45%), hits AC 4, target AC 4 -> HIT
+    THAC0 18, +3 STR, -1 bone = 16
+  Deestan hits Arant's Guard for 11: 1d8 = [5] -1 bone +7 STR 19
+    Deestan's Bone Long Sword nearly broke: rolled 0 on 0-7, then 2 on 0-19 (two 0s break it)
+  Arant's Guard now 0/30 HP (-10)
+Arant's Guard is killed
+Arant's Guard's turn
+XP for Arant's Guard (worth 120):
+  Garn +33 XP (+3 bonus: Gladiator, STR 17)
+  Aticus +30 XP
+  Deestan +33 XP (+3 bonus: Fighter, STR 19)
+  Seneca +30 XP
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 8, needs 11+ (50%), hits AC 8, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 17, needs 11+ (50%), hits AC -1, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Aticus for 1: 1d8 = [1]
+  Aticus now 16/150 HP (-1)
+Seneca's turn
+Seneca can't hide in shadows: Arant is right beside them
+Seneca attacks Arant with Bone Long Sword (1d8): d20 = 1 (natural 1), needs 20+ (5%), hits AC 17, target AC -2 -> miss
+    THAC0 18, +1 STR, -1 bone = 18
+Seneca attacks Arant with Bone Long Sword (1d8): d20 = 11, needs 20+ (5%), hits AC 7, target AC -2 -> miss
+    THAC0 18, +1 STR, -1 bone = 18
+Arant's Guard's turn
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 8, needs 11+ (50%), hits AC 8, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 19, needs 11+ (50%), hits AC -3, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Aticus for 8: 1d8 = [8]
+  Aticus now 8/150 HP (-8)
+Arant's Guard's turn
+Arant's Guard attacks Aticus with Wooden Bow (1d8): d20 = 16, needs 11+ (50%), hits AC 0, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Aticus for 8: 1d8 = [8]
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 2, needs 11+ (50%), hits AC 14, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+  Aticus now 0/150 HP (-8)
+Aticus falls Out Cold, bleeding at 0 HP (dies at -10)
+Round 8: Arant 31, Arant's Guard 31, Arant's Guard 30, Deestan 28, Arant's Guard 27, Arant's Guard 27, Arant's Guard 26, Seneca 26, Arant's Guard 25, Arant's Guard 25, Arant's Guard 25, Lazy guard 23
+    Arant 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 110 (0-199 roll)
+    Arant's Guard 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 17 (0-199 roll)
+    Arant's Guard 30 = 20 + 8 (0-9 roll) +2 DEX
+    Deestan 28 = 20 + 7 (0-9 roll) +1 DEX
+    Arant's Guard 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 150 (0-199 roll)
+    Arant's Guard 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 67 (0-199 roll)
+    Arant's Guard 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 106 (0-199 roll)
+    Seneca 26 = 20 + 6 (0-9 roll), tie broken by 4 (0-199 roll)
+    Arant's Guard 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 85 (0-199 roll)
+    Arant's Guard 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 83 (0-199 roll)
+    Arant's Guard 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 34 (0-199 roll)
+    Lazy guard 23 = 20 + 1 (0-9 roll) +2 DEX
+Garn bleeds, now at -5
+Aticus bleeds, now at -1
+Arant's turn
+Arant attacks Deestan with Bone Cahulaks +1 (1d6+1): d20 = 13, needs 6+ (75%), hits AC -3, target AC 4 -> HIT
+    THAC0 13, +1 STR, +1 weapon, +1 specialized = 10
+  Arant hits Deestan for 5: 1d6 = [1] +1 weapon +2 specialized +1 STR 17
+    Arant's cahulaks tangle Deestan? Save against petrification: d20 = 13, needs 14+ -> tangled: loses its next turn
+Arant attacks Deestan with Bone Cahulaks +1 (1d6+1): d20 = 13, needs 6+ (75%), hits AC -3, target AC 4 -> HIT
+    THAC0 13, +1 STR, +1 weapon, +1 specialized = 10
+  Arant hits Deestan for 9: 1d6 = [5] +1 weapon +2 specialized +1 STR 17
+  Deestan now 98/150 HP (-5)
+    Arant's cahulaks tangle Deestan? Save against petrification: d20 = 16, needs 14+ -> saved
+Arant attacks Deestan with Bone Cahulaks +1 (1d6+1): d20 = 4, needs 8+ (65%), hits AC 8, target AC 4 -> miss
+    THAC0 13, +1 STR, +1 weapon, -2 cahulaks, off head at DEX 17, +1 specialized = 12
+  Deestan now 89/150 HP (-9)
+Arant's Guard's turn
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 18, needs 11+ (50%), hits AC -2, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Seneca for 3: 1d8 = [3]
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 9, needs 11+ (50%), hits AC 7, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+  Seneca now 82/150 HP (-3)
+Arant's Guard's turn
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 17, needs 11+ (50%), hits AC -1, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Seneca for 3: 1d8 = [3]
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 8, needs 11+ (50%), hits AC 8, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+  Seneca now 79/150 HP (-3)
+Arant's Guard's turn
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 8, needs 11+ (50%), hits AC 8, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 10, needs 11+ (50%), hits AC 6, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard's turn
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 6, needs 11+ (50%), hits AC 10, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 8, needs 11+ (50%), hits AC 8, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard's turn
+Arant's Guard attacks Deestan with Wooden Bow (1d8): d20 = 2, needs 12+ (45%), hits AC 14, target AC 4 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard attacks Deestan with Wooden Bow (1d8): d20 = 10, needs 12+ (45%), hits AC 6, target AC 4 -> miss
+    THAC0 18, +2 DEX = 16
+Seneca's turn
+Seneca can't hide in shadows: Arant is right beside them
+Arant's Guard's turn
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 14, needs 11+ (50%), hits AC 2, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Seneca for 1: 1d8 = [1]
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 4, needs 11+ (50%), hits AC 12, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+  Seneca now 78/150 HP (-1)
+Arant's Guard's turn
+Arant's Guard attacks Deestan with Wooden Bow (1d8): d20 = 7, needs 12+ (45%), hits AC 9, target AC 4 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard attacks Deestan with Wooden Bow (1d8): d20 = 7, needs 12+ (45%), hits AC 9, target AC 4 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard's turn
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 1 (natural 1), needs 11+ (50%), hits AC 15, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 11, needs 11+ (50%), hits AC 5, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Seneca for 6: 1d8 = [6]
+  Seneca now 72/150 HP (-6)
+Lazy guard's turn
+Lazy guard attacks Deestan with Wooden Bow (1d8): d20 = 19, needs 12+ (45%), hits AC -3, target AC 4 -> HIT
+    THAC0 18, +2 DEX = 16
+  Lazy guard hits Deestan for 4: 1d8 = [4]
+Lazy guard attacks Deestan with Wooden Bow (1d8): d20 = 3, needs 12+ (45%), hits AC 13, target AC 4 -> miss
+    THAC0 18, +2 DEX = 16
+  Deestan now 85/150 HP (-4)
+Round 9: Arant's Guard 31, Arant's Guard 31, Arant's Guard 30, Arant's Guard 30, Arant's Guard 29, Arant's Guard 27, Seneca 26, Arant's Guard 25, Lazy guard 25, Deestan 23, Arant 23, Arant's Guard 22
+    Arant's Guard 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 191 (0-199 roll)
+    Arant's Guard 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 55 (0-199 roll)
+    Arant's Guard 30 = 20 + 8 (0-9 roll) +2 DEX, tie broken by 182 (0-199 roll)
+    Arant's Guard 30 = 20 + 8 (0-9 roll) +2 DEX, tie broken by 140 (0-199 roll)
+    Arant's Guard 29 = 20 + 7 (0-9 roll) +2 DEX
+    Arant's Guard 27 = 20 + 5 (0-9 roll) +2 DEX
+    Seneca 26 = 20 + 6 (0-9 roll)
+    Arant's Guard 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 145 (0-199 roll)
+    Lazy guard 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 134 (0-199 roll)
+    Deestan 23 = 20 + 2 (0-9 roll) +1 DEX, tie broken by 180 (0-199 roll)
+    Arant 23 = 20 + 1 (0-9 roll) +2 DEX, tie broken by 147 (0-199 roll)
+    Arant's Guard 22 = 20 + 0 (0-9 roll) +2 DEX
+Garn bleeds, now at -6
+Seneca binds Aticus's wounds: Aticus stays at -1
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 12, needs 11+ (50%), hits AC 4, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Seneca for 2: 1d8 = [2]
+Arant's Guard's turn
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 11, needs 11+ (50%), hits AC 5, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Seneca for 6: 1d8 = [6]
+  Seneca now 70/150 HP (-2)
+  Seneca now 64/150 HP (-6)
+Arant's Guard's turn
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 19, needs 11+ (50%), hits AC -3, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Seneca for 3: 1d8 = [3]
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 5, needs 11+ (50%), hits AC 11, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+  Seneca now 61/150 HP (-3)
+Arant's Guard's turn
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 18, needs 11+ (50%), hits AC -2, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Seneca for 4: 1d8 = [4]
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 18, needs 11+ (50%), hits AC -2, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Seneca for 8: 1d8 = [8]
+  Seneca now 57/150 HP (-4)
+  Seneca now 49/150 HP (-8)
+Arant's Guard's turn
+Arant's Guard attacks Deestan with Wooden Bow (1d8): d20 = 16, needs 12+ (45%), hits AC 0, target AC 4 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Deestan for 7: 1d8 = [7]
+Arant's Guard attacks Deestan with Wooden Bow (1d8): d20 = 1 (natural 1), needs 12+ (45%), hits AC 15, target AC 4 -> miss
+    THAC0 18, +2 DEX = 16
+  Deestan now 78/150 HP (-7)
+Arant's Guard's turn
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 2, needs 11+ (50%), hits AC 14, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 20 (natural 20), needs 11+ (50%), hits AC -4, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Seneca for 3: 1d8 = [3]
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 12, needs 11+ (50%), hits AC 4, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Seneca for 4: 1d8 = [4]
+  Seneca now 46/150 HP (-3)
+Arant's Guard's turn
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 10, needs 11+ (50%), hits AC 6, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+  Seneca now 42/150 HP (-4)
+Seneca's turn
+Seneca can't hide in shadows: Arant is right beside them
+Seneca attacks Arant with Bone Long Sword (1d8): d20 = 4, needs 20+ (5%), hits AC 14, target AC -2 -> miss
+    THAC0 18, +1 STR, -1 bone = 18
+Seneca attacks Arant with Bone Long Sword (1d8): d20 = 18, needs 20+ (5%), hits AC 0, target AC -2 -> miss
+    THAC0 18, +1 STR, -1 bone = 18
+Arant's Guard's turn
+Arant's Guard attacks Deestan with Wooden Bow (1d8): d20 = 16, needs 12+ (45%), hits AC 0, target AC 4 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Deestan for 8: 1d8 = [8]
+Arant's Guard attacks Deestan with Wooden Bow (1d8): d20 = 12, needs 12+ (45%), hits AC 4, target AC 4 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Deestan for 7: 1d8 = [7]
+  Deestan now 70/150 HP (-8)
+Lazy guard's turn
+Lazy guard attacks Deestan with Wooden Bow (1d8): d20 = 16, needs 12+ (45%), hits AC 0, target AC 4 -> HIT
+    THAC0 18, +2 DEX = 16
+  Lazy guard hits Deestan for 5: 1d8 = [5]
+  Deestan now 63/150 HP (-7)
+Lazy guard attacks Deestan with Wooden Bow (1d8): d20 = 16, needs 12+ (45%), hits AC 0, target AC 4 -> HIT
+    THAC0 18, +2 DEX = 16
+  Lazy guard hits Deestan for 5: 1d8 = [5]
+  Deestan now 58/150 HP (-5)
+  Deestan now 53/150 HP (-5)
+Deestan's turn
+Deestan attacks Arant with Bone Long Sword (1d8): d20 = 17, needs 18+ (15%), hits AC -1, target AC -2 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+Deestan attacks Arant with Bone Long Sword (1d8): d20 = 13, needs 18+ (15%), hits AC 3, target AC -2 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+Arant's turn
+Arant attacks Deestan with Bone Cahulaks +1 (1d6+1): d20 = 12, needs 6+ (75%), hits AC -2, target AC 4 -> HIT
+    THAC0 13, +1 STR, +1 weapon, +1 specialized = 10
+  Arant hits Deestan for 9: 1d6 = [5] +1 weapon +2 specialized +1 STR 17
+    Arant's cahulaks tangle Deestan? Save against petrification: d20 = 18, needs 14+ -> saved
+Arant attacks Deestan with Bone Cahulaks +1 (1d6+1): d20 = 5, needs 6+ (75%), hits AC 5, target AC 4 -> miss
+    THAC0 13, +1 STR, +1 weapon, +1 specialized = 10
+  Deestan now 44/150 HP (-9)
+Arant attacks Deestan with Bone Cahulaks +1 (1d6+1): d20 = 9, needs 8+ (65%), hits AC 3, target AC 4 -> HIT
+    THAC0 13, +1 STR, +1 weapon, -2 cahulaks, off head at DEX 17, +1 specialized = 12
+  Arant hits Deestan for 7: 1d6 = [3] +1 weapon +2 specialized +1 STR 17
+    Arant's cahulaks tangle Deestan? Save against petrification: d20 = 16, needs 14+ -> saved
+  Deestan now 37/150 HP (-7)
+Arant's Guard's turn
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 10, needs 11+ (50%), hits AC 6, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 10, needs 11+ (50%), hits AC 6, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Round 10: Arant 31, Arant's Guard 31, Arant's Guard 30, Arant's Guard 30, Arant's Guard 29, Seneca 29, Lazy guard 27, Deestan 26, Arant's Guard 25, Arant's Guard 24, Arant's Guard 24, Arant's Guard 23
+    Arant 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 172 (0-199 roll)
+    Arant's Guard 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 111 (0-199 roll)
+    Arant's Guard 30 = 20 + 8 (0-9 roll) +2 DEX, tie broken by 199 (0-199 roll)
+    Arant's Guard 30 = 20 + 8 (0-9 roll) +2 DEX, tie broken by 174 (0-199 roll)
+    Arant's Guard 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 198 (0-199 roll)
+    Seneca 29 = 20 + 9 (0-9 roll), tie broken by 186 (0-199 roll)
+    Lazy guard 27 = 20 + 5 (0-9 roll) +2 DEX
+    Deestan 26 = 20 + 5 (0-9 roll) +1 DEX
+    Arant's Guard 25 = 20 + 3 (0-9 roll) +2 DEX
+    Arant's Guard 24 = 20 + 2 (0-9 roll) +2 DEX, tie broken by 122 (0-199 roll)
+    Arant's Guard 24 = 20 + 2 (0-9 roll) +2 DEX, tie broken by 113 (0-199 roll)
+    Arant's Guard 23 = 20 + 1 (0-9 roll) +2 DEX
+Garn bleeds, now at -7
+Arant attacks Deestan with Bone Cahulaks +1 (1d6+1): d20 = 1 (natural 1), needs 6+ (75%), hits AC 9, target AC 4 -> miss
+    THAC0 13, +1 STR, +1 weapon, +1 specialized = 10
+Arant's turn
+Arant attacks Deestan with Bone Cahulaks +1 (1d6+1): d20 = 19, needs 6+ (75%), hits AC -9, target AC 4 -> HIT
+    THAC0 13, +1 STR, +1 weapon, +1 specialized = 10
+  Arant hits Deestan for 8: 1d6 = [4] +1 weapon +2 specialized +1 STR 17
+    Arant's cahulaks tangle Deestan? Save against petrification: d20 = 11, needs 14+ -> tangled: loses its next turn
+Arant attacks Deestan with Bone Cahulaks +1 (1d6+1): d20 = 17, needs 8+ (65%), hits AC -5, target AC 4 -> HIT
+    THAC0 13, +1 STR, +1 weapon, -2 cahulaks, off head at DEX 17, +1 specialized = 12
+  Arant hits Deestan for 10: 1d6 = [6] +1 weapon +2 specialized +1 STR 17
+  Deestan now 29/150 HP (-8)
+    Arant's cahulaks tangle Deestan? Save against petrification: d20 = 5, needs 14+ -> tangled: loses its next turn
+  Deestan now 19/150 HP (-10)
+    Deestan regains 1 PSP (17 -> 18)
+Arant's Guard's turn
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 17, needs 11+ (50%), hits AC -1, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Seneca for 3: 1d8 = [3]
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 9, needs 11+ (50%), hits AC 7, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+  Seneca now 39/150 HP (-3)
+Arant's Guard's turn
+Arant's Guard attacks Deestan with Wooden Bow (1d8): d20 = 19, needs 12+ (45%), hits AC -3, target AC 4 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Deestan for 5: 1d8 = [5]
+Arant's Guard attacks Deestan with Wooden Bow (1d8): d20 = 9, needs 12+ (45%), hits AC 7, target AC 4 -> miss
+    THAC0 18, +2 DEX = 16
+  Deestan now 14/150 HP (-5)
+Arant's Guard's turn
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 17, needs 11+ (50%), hits AC -1, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Seneca for 4: 1d8 = [4]
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 4, needs 11+ (50%), hits AC 12, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+  Seneca now 35/150 HP (-4)
+Arant's Guard's turn
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 15, needs 11+ (50%), hits AC 1, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Seneca for 2: 1d8 = [2]
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 7, needs 11+ (50%), hits AC 9, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+  Seneca now 33/150 HP (-2)
+Seneca's turn
+Seneca can't hide in shadows: Arant is right beside them
+Seneca attacks Arant with Bone Long Sword (1d8): d20 = 4, needs 20+ (5%), hits AC 14, target AC -2 -> miss
+    THAC0 18, +1 STR, -1 bone = 18
+Lazy guard attacks Deestan with Wooden Bow (1d8): d20 = 3, needs 12+ (45%), hits AC 13, target AC 4 -> miss
+    THAC0 18, +2 DEX = 16
+Lazy guard's turn
+Lazy guard attacks Deestan with Wooden Bow (1d8): d20 = 7, needs 12+ (45%), hits AC 9, target AC 4 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard's turn
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 5, needs 11+ (50%), hits AC 11, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 18, needs 11+ (50%), hits AC -2, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Seneca for 8: 1d8 = [8]
+  Seneca now 25/150 HP (-8)
+Arant's Guard's turn
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 8, needs 11+ (50%), hits AC 8, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 18, needs 11+ (50%), hits AC -2, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Seneca for 2: 1d8 = [2]
+  Seneca now 23/150 HP (-2)
+Arant's Guard's turn
+Arant's Guard attacks Deestan with Wooden Bow (1d8): d20 = 11, needs 12+ (45%), hits AC 5, target AC 4 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard attacks Deestan with Wooden Bow (1d8): d20 = 16, needs 12+ (45%), hits AC 0, target AC 4 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Deestan for 1: 1d8 = [1]
+Arant's Guard's turn
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 12, needs 11+ (50%), hits AC 4, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Seneca for 8: 1d8 = [8]
+  Deestan now 13/150 HP (-1)
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 2, needs 11+ (50%), hits AC 14, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+  Seneca now 15/150 HP (-8)
+Arant's turn
+Round 11: Arant 28, Arant's Guard 28, Arant's Guard 27, Arant's Guard 27, Seneca 27, Lazy guard 25, Arant's Guard 25, Arant's Guard 24, Arant's Guard 23, Deestan 23, Arant's Guard 23, Arant's Guard 22
+    Arant 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 189 (0-199 roll)
+    Arant's Guard 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 106 (0-199 roll)
+    Arant's Guard 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 184 (0-199 roll)
+    Arant's Guard 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 171 (0-199 roll)
+    Seneca 27 = 20 + 7 (0-9 roll), tie broken by 33 (0-199 roll)
+    Lazy guard 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 168 (0-199 roll)
+    Arant's Guard 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 17 (0-199 roll)
+    Arant's Guard 24 = 20 + 2 (0-9 roll) +2 DEX
+    Arant's Guard 23 = 20 + 1 (0-9 roll) +2 DEX, tie broken by 156 (0-199 roll)
+    Deestan 23 = 20 + 2 (0-9 roll) +1 DEX, tie broken by 137 (0-199 roll)
+    Arant's Guard 23 = 20 + 1 (0-9 roll) +2 DEX, tie broken by 104 (0-199 roll)
+    Arant's Guard 22 = 20 + 0 (0-9 roll) +2 DEX
+Garn bleeds, now at -8
+Arant attacks Deestan with Bone Cahulaks +1 (1d6+1): d20 = 12, needs 6+ (75%), hits AC -2, target AC 4 -> HIT
+    THAC0 13, +1 STR, +1 weapon, +1 specialized = 10
+  Arant hits Deestan for 7: 1d6 = [3] +1 weapon +2 specialized +1 STR 17
+Arant's turn
+    Arant's cahulaks tangle Deestan? Save against petrification: d20 = 3, needs 14+ -> tangled: loses its next turn
+Arant attacks Deestan with Bone Cahulaks +1 (1d6+1): d20 = 7, needs 6+ (75%), hits AC 3, target AC 4 -> HIT
+    THAC0 13, +1 STR, +1 weapon, +1 specialized = 10
+  Arant hits Deestan for 10: 1d6 = [6] +1 weapon +2 specialized +1 STR 17
+  Deestan now 6/150 HP (-7)
+  Deestan now 0/150 HP (-6)
+Deestan falls Out Cold, bleeding at -4 HP (dies at -10)
+Arant attacks Seneca with Bone Cahulaks +1 (1d6+1): d20 = 20 (natural 20), needs 11+ (50%), hits AC -4, target AC 5 -> HIT
+    THAC0 13, +1 STR, +1 weapon, -2 cahulaks, off head at DEX 17, +1 specialized, -4 target tumbles = 16
+  Arant hits Seneca for 8: 1d6 = [4] +1 weapon +2 specialized +1 STR 17
+Seneca uses Tumbling: d20 = 13, needs 15 or less (DEX 15) -> AC 4 better against Arant's attack
+    Arant's cahulaks tangle Seneca? Save against petrification: d20 = 1, needs 14+ -> tangled: loses its next turn
+  Seneca now 7/150 HP (-8)
+Arant's Guard's turn
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 19, needs 11+ (50%), hits AC -3, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Seneca for 2: 1d8 = [2]
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 6, needs 11+ (50%), hits AC 10, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+  Seneca now 5/150 HP (-2)
+Arant's Guard's turn
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 1 (natural 1), needs 11+ (50%), hits AC 15, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 3, needs 11+ (50%), hits AC 13, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Arant's Guard's turn
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 18, needs 11+ (50%), hits AC -2, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Seneca for 1: 1d8 = [1]
+Arant's Guard attacks Seneca with Wooden Bow (1d8): d20 = 13, needs 11+ (50%), hits AC 3, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arant's Guard hits Seneca for 5: 1d8 = [5]
+  Seneca now 4/150 HP (-1)
+  Seneca now 0/150 HP (-4)
+Seneca falls Out Cold, bleeding at -1 HP (dies at -10)
+Fight lost, with the whole party down: 11 rounds, 1 kill; the party dealt 44 damage and took 600
+    Garn: took 150
+    Aticus: 1 of 7 attacks hit, 10 dealt, took 150
+    Seneca: 0 of 14 attacks hit, took 150
+    Deestan: 3 of 13 attacks hit, 34 dealt, 1 kill, took 150

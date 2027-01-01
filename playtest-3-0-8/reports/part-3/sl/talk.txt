@@ -1,0 +1,45 @@
+  >> [The Trustee] Okay, it's open. Don't tell anyone I did this for you! I'm going to get back to work.
+  >> [Narration] Gerakis receives 200 experience points!
+Message: Cermak is 2nd level Preserver
+Cermak is now a 2nd level Preserver
+    no hit points: a human who changed class gains them in the new class only once its level passes the old class's
+XP gained:
+  Gerakis +220 XP (+20 bonus: Gladiator, STR 24)
+    Cermak regains 4 PSP (35 -> 39)
+Cromwell's saving throws worked out again: PPD 12 to 13, RSW 10 to 11, PP 12 to 13, BW 14 to 15, SP 11 to 12.
+Cenna's saving throws worked out again: PPD 7 to 13, RSW 9 to 14, PP 8 to 12, BW 10 to 16, SP 10 to 15. These numbers no longer include a halfling's bonus. The game adds it when they roll against poison, rods, staves, wands and wizard spells.
+Look: Semyon: HP 30/30, AC 10, THAC0 18, 1 attack a round.
+  >> [Semyon / The dying prisoner] Hail, comrade! Still in one piece, I see.
+      1.   Why did they tie you up out there?
+      2.   Have you heard anything useful?
+      3.   We found what was in that crate.
+      4.   Tell me about the Alliance.
+      5.   Farewell.
+      > We found what was in that crate.
+  >> [Semyon / The dying prisoner] So that's what had the guards so nervous!
+  >> [Narration] Each party member receives 250 experience points!
+XP gained:
+  Cromwell +137 XP (+12 bonus: Fighter, STR 16; Preserver, INT 19)
+  Balthbeorn +137 XP (+12 bonus: Fighter, STR 20; Druid, WIS 20 CHA 16)
+  Finster +137 XP (+12 bonus: Fighter, STR 20; Cleric, WIS 19)
+  Cenna +137 XP (+12 bonus: Fighter, STR 18; Thief, DEX 22)
+  >> [Semyon / The dying prisoner] A weapon like that is wasted on Draj's templars. Put it to good use when we break out.
+      1.   Why did they tie you up out there?
+      2.   Have you heard anything useful?
+      3.   Tell me about the Alliance.
+      4.   Farewell.
+      > Farewell.
+  >> [Semyon / The dying prisoner] Hail the Veiled Alliance!
+Look: Semyon: HP 30/30, AC 10, THAC0 18, 1 attack a round.
+  >> [Semyon / The dying prisoner] Hail, comrade! Still in one piece, I see.
+      1.   Why did they tie you up out there?
+      2.   Have you heard anything useful?
+      3.   Tell me about the Alliance.
+      4.   Farewell.
+      > Why did they tie you up out there?
+  >> [Semyon / The dying prisoner] Someone told the templars I'd been asking about the Veiled Alliance. They tied me out in the sun to make me talk. I kept my mouth shut. After the fight they threw me back in here.
+      1.   Have you heard anything useful?
+      2.   Tell me about the Alliance.
+      3.   Farewell.
+      > Farewell.
+  >> [Semyon / The dying prisoner] Hail the Veiled Alliance!

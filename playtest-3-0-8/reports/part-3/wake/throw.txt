@@ -1,0 +1,44 @@
+    Terrannus 28 = 20 + 6 (0-9 roll) +2 DEX
+    Miner 25 = 20 + 5 (0-9 roll)
+    Gerakis 24 = 20 + 7 (0-9 roll) -3 DEX, tie broken by 143 (0-199 roll)
+    Thy'rokh 24 = 20 + 0 (0-9 roll) +4 DEX, tie broken by 75 (0-199 roll)
+Gerakis fights wild: d20 = 10, needs 18 or less (CON 22 -4) -> 1 more melee attack a round and +3 damage, -3 to hit and AC 3 worse (10 at worst) for the fight
+Ar'Anda's turn
+Ar'Anda hides in shadows: d100 = 78, needs 73 or less (73, out of the sun) -> seen
+Terrannus's turn
+Miner's turn
+Miner attacks Thy'rokh with Stone Pick (1d4+1): d20 = 20 (natural 20), needs 18+ (15%), hits AC -4, target AC -2 -> HIT
+    THAC0 13, -2 stone, -1 difficulty = 16
+  Miner hits Thy'rokh for 2: 1d4 = [1] -1 stone (raised to the minimum of 1) +1 STR 16
+Miner attacks Thy'rokh with Stone Pick (1d4+1): d20 = 4, needs 18+ (15%), hits AC 12, target AC -2 -> miss
+    THAC0 13, -2 stone, -1 difficulty = 16
+  Thy'rokh now 73/75 HP (-2)
+Gerakis's turn
+Gerakis walks out of Miner's reach: an attack of opportunity (3 more this round)
+Miner attacks Gerakis with Stone Pick (1d4+1): d20 = 2, needs 6+ (75%), hits AC 14, target AC 10 -> miss
+    THAC0 13, -2 stone, -1 difficulty = 16
+Chosen with Tab: Miner (80 HP), only a 20 hits (5%) - Enter attacks it
+Gerakis attacks Miner with Wooden Bow (1d8): d20 = 4, only a 20 hits (5%), hits AC 33, target AC 9 -> miss
+    THAC0 31, -3 DEX, -3 Wild Fighting = 37
+Gerakis uses Taunting on Miner: d20 = 8, needs 15 or less (WIS 15) -> no effect, Miner has WIS 14
+Gerakis has no clear shot at Miner
+Thy'rokh's turn
+Thy'rokh walks out of Miner's reach: an attack of opportunity (2 more this round)
+Miner attacks Thy'rokh with Stone Pick (1d4+1): d20 = 15, needs 18+ (15%), hits AC 1, target AC -2 -> miss
+    THAC0 13, -2 stone, -1 difficulty = 16
+Chosen with Tab: Miner (80 HP), Bone Gythka +1 needs 3+ (90%), from behind 2+ (95%); Obsidian Chatchka +1 hits on anything but a 1 (95%) - Enter attacks it
+Thy'rokh attacks Miner with Obsidian Chatchka +1 (1d6+3): d20 = 8, hits on anything but a 1 (95%), hits AC 2, target AC 9 -> HIT
+    THAC0 15, +4 DEX, +1 weapon = 10
+  Thy'rokh hits Miner for 6: 1d6 = [3] +3 weapon
+Thy'rokh attacks Miner with Obsidian Chatchka +1 (1d6+3): d20 = 1 (natural 1), hits on anything but a 1 (95%), hits AC 9, target AC 9 -> miss
+    THAC0 15, +4 DEX, +1 weapon = 10
+  Miner now 74/80 HP (-6)
+Round 2: Ar'Anda 32, Thy'rokh 32, Terrannus 28, Gerakis 24, Miner 21
+    Ar'Anda 32 = 20 + 8 (0-9 roll) +4 DEX, tie broken by 175 (0-199 roll)
+    Thy'rokh 32 = 20 + 8 (0-9 roll) +4 DEX, tie broken by 133 (0-199 roll)
+    Terrannus 28 = 20 + 6 (0-9 roll) +2 DEX
+    Gerakis 24 = 20 + 7 (0-9 roll) -3 DEX
+    Miner 21 = 20 + 1 (0-9 roll)
+Ar'Anda's turn
+Ar'Anda hides in shadows: d100 = 19, needs 73 or less (73, out of the sun) -> hidden
+  Ar'Anda moves silently: d100 = 9, needs 85 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)

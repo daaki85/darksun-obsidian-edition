@@ -1,0 +1,21 @@
+~ Dice: 3d4 = [4 + 3 + 4] = 11
+~ Spike Growth damage: 2d4 = [4 + 4] = 8
+~     Spike Growth lasts 140 rounds (caster level 9: 1 for each caster level = 9 + 5 from the dice, times 10 rounds; dice 3d4 = [2 + 1 + 2])
+~ Thy'rokh's saving throw vs Spike Growth (spell): d20 = 14, needs 12 (45% to save) -> saved: full damage all the same, 8
+~   Thy'rokh takes 8 from Spike Growth, now 112/135 HP
+~ Spike Growth damage: 2d4 = [1 + 4] = 5
+~     Spike Growth lasts 150 rounds (caster level 9: 1 for each caster level = 9 + 6 from the dice, times 10 rounds; dice 3d4 = [2 + 1 + 3])
+~ Ar'Anda's saving throw vs Spike Growth (spell): d20 = 20 (natural 20) -> saved: full damage all the same, 5
+~   Ar'Anda takes 5 from Spike Growth, now 69/130 HP
+~ Lowered Movement on Terrannus
+~ Spike Growth damage: 2d4 = [3 + 4] = 7
+~     Spike Growth lasts 170 rounds (caster level 9: 1 for each caster level = 9 + 8 from the dice, times 10 rounds; dice 3d4 = [3 + 1 + 4])
+~ Terrannus's saving throw vs Spike Growth (spell): d20 = 4, needs 12 (45% to save) -> failed: full damage, 7
+~   Terrannus takes 7 from Spike Growth, now 123/130 HP
+~ Lowered Movement on Gerakis
+~ Spike Growth damage: 2d4 = [2 + 2] = 4
+~     Spike Growth lasts 210 rounds (caster level 9: 1 for each caster level = 9 + 12 from the dice, times 10 rounds; dice 3d4 = [4 + 4 + 4])
+~ Gerakis's saving throw vs Spike Growth (spell): d20 = 12, needs 13 (40% to save) -> failed: full damage, 4
+~   Gerakis takes 4 from Spike Growth, now 161/165 HP
+~ Lowered Movement ends on Terrannus
+~ Lowered Movement ends on Gerakis

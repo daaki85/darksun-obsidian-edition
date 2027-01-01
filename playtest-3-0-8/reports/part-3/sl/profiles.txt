@@ -1,0 +1,4 @@
+0 Garn race 1 cls [10, 0, 0] lv [15, 0, 0] halves 3 specs ['long sword'] kits [] HP 150 PSP 39 of 39 scores [17, 16, 18, 17, 16, 16] knows Taunting, Armor Skill, Arena Acting, Identify Weakness, Blind-fighting, Tactics
+1 Aticus race 1 cls [13, 0, 0] lv [15, 0, 0] halves 3 specs [] kits [30] HP 150 PSP 46 of 46 scores [19, 15, 17, 19, 19, 15] knows Alertness, Hunting, Strong Draw, Blind-fighting, Seasoned Hunter
+2 Deestan race 1 cls [9, 12, 0] lv [12, 9, 0] halves 3 specs [] kits [] HP 150 PSP 16 of 60 scores [19, 16, 20, 14, 16, 15] knows Blind-fighting, Meditative Focus, Rejuvenation, Harness Subconscious, Power Manipulation
+3 Seneca race 1 cls [17, 0, 0] lv [12, 0, 0] halves 3 specs [] kits [] HP 150 PSP 44 of 44 scores [17, 15, 18, 16, 19, 18] knows Tumbling, Blind-fighting

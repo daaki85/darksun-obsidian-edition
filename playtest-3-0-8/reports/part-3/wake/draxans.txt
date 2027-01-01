@@ -1,0 +1,176 @@
+~ Gerakis is now a 12th level Gladiator
+~ Gerakis has learned Identify Weakness.
+~ Gerakis has learned Blind-fighting.
+~ Gerakis's Great Axe is put away in the backpack (it had been counted as held)
+~ Gerakis's Great Axe is put away in the backpack (it had been counted as held)
+~   Terrannus now 130/130 HP, was 64/64
+~ Terrannus is now a 14th level Ranger (air)
+~     max HP 64 -> 130 (+66)
+~ Terrannus has learned Alertness.
+~ Terrannus has learned Hunting.
+~ Terrannus has learned Strong Draw.
+~ Terrannus has learned Blind-fighting.
+~   Thy'rokh now 135/135 HP, was 75/75
+~ Thy'rokh is now a 14th level Fighter
+~ Thy'rokh is now a 9th level Druid (fire)
+~     max HP 75 -> 135 (+60)
+~ Thy'rokh has learned Blind-fighting.
+~   Ar'Anda now 130/130 HP, was 49/49
+~ Ar'Anda is now a 9th level Preserver
+~ Ar'Anda is now a 12th level Psionicist
+~ Ar'Anda is now a 14th level Thief
+~     max HP 49 -> 130 (+81)
+~ Ar'Anda has learned Blind-fighting.
+~ Ar'Anda has learned Power Manipulation.
+~ Terrannus's Bow is now held, ready to use (it had been counted as worn)
+~ Terrannus attacks Draxan with Wooden Bow (1d8): d20 = 6, needs 9+ (60%), hits AC 5, target AC 2 -> miss
+~     THAC0 16, +2 DEX, +3 Strong Draw = 11. Strong Draw: d20 = 6, needs 11 or less (STR 19 - 8) -> +3 to hit and +7 damage
+~ Terrannus attacks Draxan with Wooden Bow (1d8): d20 = 12, needs 9+ (60%), hits AC -1, target AC 2 -> HIT
+~     THAC0 16, +2 DEX, +3 Strong Draw = 11. Strong Draw: d20 = 8, needs 11 or less (STR 19 - 8) -> +3 to hit and +7 damage
+~   Terrannus hits Draxan for 15: 1d8 = [8] +7 Strong Draw
+~ Terrannus attacks Draxan with Wooden Bow (1d8): d20 = 13, needs 12+ (45%), hits AC 1, target AC 2 -> HIT
+~     THAC0 16, +2 DEX = 14. Strong Draw: d20 = 20, needs 11 or less (STR 19 - 8) -> fails
+~   Terrannus hits Draxan for 2: 1d8 = [2]
+~   Draxan now 55/70 HP (-15)
+~ Terrannus attacks Draxan with Wooden Bow (1d8): d20 = 6, needs 9+ (60%), hits AC 5, target AC 2 -> miss
+~     THAC0 16, +2 DEX, +3 Strong Draw = 11. Strong Draw: d20 = 4, needs 11 or less (STR 19 - 8) -> +3 to hit and +7 damage
+~   Draxan now 53/70 HP (-2)
+Terrannus uses Alertness: d20 = 6, needs 19 or less (WIS 19 + 1) -> +2 initiative in rounds 1 and 2
+Terrannus uses Hunting: d20 = 8, needs 18 or less (WIS 19 - 1) -> +4 damage to species enemies this fight
+Gerakis uses Armor Skill: d20 = 6, needs 13 or less (DEX 15 - 2) -> AC 1 better this fight
+Gerakis uses Arena Acting: d20 = 11, needs 13 or less (CHA 14 - 1) -> +3 to hit and damage in round 2
+Gerakis uses Identify Weakness: d20 = 20, needs 15 or less (WIS 15) -> fails
+Round 1: Gerakis 29, Thy'rokh 29, Ar'Anda 29, Terrannus 25, Draxan 22, Draxan 22
+    Gerakis 29 = 20 + 9 (0-9 roll), tie broken by 187 (0-199 roll)
+    Thy'rokh 29 = 20 + 5 (0-9 roll) +4 DEX, tie broken by 119 (0-199 roll)
+    Ar'Anda 29 = 20 + 5 (0-9 roll) +4 DEX, tie broken by 93 (0-199 roll)
+    Terrannus 25 = 20 + 1 (0-9 roll) +2 DEX +2 Alertness
+    Draxan 22 = 20 + 0 (0-9 roll) +2 DEX, tie broken by 156 (0-199 roll)
+    Draxan 22 = 20 + 0 (0-9 roll) +2 DEX, tie broken by 134 (0-199 roll)
+Gerakis's turn
+Message: ANIMATIONS ON
+Message: Gerakis WAITS
+Thy'rokh's turn
+Chosen with Tab: Draxan (70 HP), Bone Gythka +1 needs 11+ (50%); Obsidian Chatchka +1 needs 9+ (60%) - Enter attacks it
+Thy'rokh attacks Draxan with Bone Gythka +1 (2d4+1): d20 = 17, needs 10+ (55%), hits AC -5, target AC 2 -> HIT
+    THAC0 15, +3 STR, +1 weapon, +3 grand mastery, -4 Piercing Strike = 12
+  Thy'rokh hits Draxan for 17: 2d6 = [2 + 4] +1 weapon +3 grand mastery (d6 instead of d4: grand mastery) +7 STR 19
+    Thy'rokh's gythka makes Draxan's AC worse: AC 3 until the fight ends (1 hit so far)
+Thy'rokh attacks Draxan with Bone Gythka +1 (2d4+1): d20 = 19, needs 5+ (80%), hits AC -11, target AC 3 -> HIT
+    THAC0 15, +3 STR, +1 weapon, +3 grand mastery = 8
+  Thy'rokh hits Draxan for 14: 2d6 = [2 + 1] +1 weapon +3 grand mastery (d6 instead of d4: grand mastery) +7 STR 19
+  Draxan now 53/70 HP (-17)
+Chosen with Tab: Draxan (53 HP), Bone Gythka +1 needs 11+ (50%); Obsidian Chatchka +1 needs 9+ (60%) - Enter attacks it
+Thy'rokh attacks Draxan with Bone Gythka +1 (2d4+1): d20 = 19, needs 5+ (80%), hits AC -11, target AC 3 -> HIT
+    THAC0 15, +3 STR, +1 weapon, +3 grand mastery = 8
+  Thy'rokh hits Draxan for 20: 2d6 = [5 + 4] +1 weapon +3 grand mastery (d6 instead of d4: grand mastery) +7 STR 19
+  Draxan now 39/70 HP (-14)
+Thy'rokh attacks Draxan with its bite (1d4+1): d20 = 13, needs 8+ (65%), hits AC -2, target AC 3 -> HIT
+    THAC0 15, +3 STR, +1 off-hand and other = 11
+  Thy'rokh hits Draxan for 9: 1d4 = [1] +1 bite +7 STR 19
+  Draxan now 19/70 HP (-20)
+Chosen with Tab: Draxan (19 HP), needs 9+ (60%) - Enter attacks it
+    Paralyzing attack lasts 5 rounds (dice 2d8 = [4 + 1])
+Draxan's saving throw vs Paralyzing attack from Thy'rokh (paralysis/poison/death): d20 = 11 +1 CON 20 = 12, needs 10 (60% to save) -> saved
+  Draxan now 10/70 HP (-9)
+Chosen with Tab: Draxan (53 HP), Bone Gythka +1 needs 11+ (50%); Obsidian Chatchka +1 needs 9+ (60%) - Enter attacks it
+Ar'Anda's turn
+Ar'Anda hides in shadows: d100 = 54, needs 95 or less (95, out of the sun) -> hidden
+  Ar'Anda moves silently: d100 = 91, needs 95 (95 +10 boots) or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Chosen with Tab: Draxan (53 HP), Metal Shadowseeker +1 needs 4+ (85%) a backstab; Obsidian Dagger needs 16+ (25%); Leather Sling needs 6+ (75%) unseen - Enter attacks it
+Ar'Anda attacks Draxan BACKSTAB with Shadowseeker +1 (1d6+1): d20 = 11, needs 3+ (90%), hits AC -2, target AC 6 -> HIT
+    THAC0 17, +2 from behind, +2 backstab, +2 STR, +1 weapon, +1 elf = 9
+  Ar'Anda hits Draxan for 30: 1d6 = [5] +1 weapon +4 STR 18 +20 backstab (the dice 5 x5 = 25)
+Ar'Anda attacks Draxan with Obsidian Dagger (1d4): d20 = 18, needs 15+ (30%), hits AC -1, target AC 2 -> HIT
+    THAC0 17, +2 STR, -2 obsidian = 17
+  Ar'Anda hits Draxan for 5: 1d4 = [2] -1 obsidian +4 STR 18
+  Draxan now 23/70 HP (-30)
+Chosen with Tab: Draxan (10 HP), Metal Shadowseeker +1 needs 10+ (55%), a backstab 2+ (95%); Obsidian Dagger needs 14+ (35%), from behind 8+ (65%); Leather Sling needs 10+ (55%) - Enter attacks it
+  Draxan now 18/70 HP (-5)
+Terrannus's turn
+Terrannus hides in shadows: d100 = 51, needs 47 or less (95, halved indoors for a ranger) -> seen
+Message: NO PATH FROM HERE
+Chosen with Tab: Draxan (10 HP), Metal Longsword +1 needs 8+ (65%), from behind 2+ (95%); Wooden Bow needs 11+ (50%), with Strong Draw 8+ (65%) - Enter attacks it
+Terrannus attacks Draxan with Longsword +1 (1d8+1): d20 = 3, needs 8+ (65%), hits AC 8, target AC 3 -> miss
+    THAC0 16, +3 STR, +1 weapon, +1 specialized = 11
+Draxan's turn
+Draxan attacks Ar'Anda with Bone Polearm (1d10): d20 = 17, needs 7+ (70%), hits AC -6, target AC 4 -> HIT
+    THAC0 13, +4 STR, -1 bone, -1 difficulty = 11
+  Draxan hits Ar'Anda for 17: 1d10 = [8] -1 bone +10 STR 22
+Draxan attacks Ar'Anda with Bone Polearm (1d10): d20 = 17, needs 7+ (70%), hits AC -6, target AC 4 -> HIT
+    THAC0 13, +4 STR, -1 bone, -1 difficulty = 11
+  Draxan hits Ar'Anda for 13: 1d10 = [4] -1 bone +10 STR 22
+  Ar'Anda now 113/130 HP (-17)
+  Ar'Anda now 100/130 HP (-13)
+Draxan's turn
+Draxan attacks Thy'rokh with Longsword (1d8): d20 = 15, needs 13+ (40%), hits AC -5, target AC -3 -> HIT
+    THAC0 13, +4 STR, -1 difficulty = 10
+  Draxan hits Thy'rokh for 15: 1d12 = [5] (1d12 instead of 1d8: a large target) +10 STR 22
+Draxan attacks Thy'rokh with Longsword (1d8): d20 = 5, needs 13+ (40%), hits AC 5, target AC -3 -> miss
+    THAC0 13, +4 STR, -1 difficulty = 10
+  Thy'rokh now 120/135 HP (-15)
+Gerakis's turn
+Chosen with Tab: Draxan (10 HP), Metal Great Axe needs 10+ (55%), from behind 4+ (85%); Bone Great Axe needs 13+ (40%), from behind 7+ (70%) - Enter attacks it
+Gerakis attacks Draxan with Great Axe (1d10): d20 = 15, needs 11+ (50%), hits AC -2, target AC 2 -> HIT
+    THAC0 14, +6 STR, -5 two weapons, main hand, Brute at DEX 15 = 13
+Gerakis uses Taunting on Draxan: d20 = 20, needs 13 or less (WIS 15 - 2) -> fails
+  Gerakis hits Draxan for 15: 1d10 = [3] +12 STR 24
+  Draxan now 0/70 HP (-10)
+Draxan is killed
+Chosen with Tab: Draxan (18 HP), Metal Great Axe needs 11+ (50%), from behind 5+ (80%); Bone Great Axe needs 14+ (35%), from behind 8+ (65%) - Enter attacks it
+XP for Draxan (worth 4,000):
+  Ar'Anda +366 XP (+33 bonus: Preserver, INT 18; Psionicist, CON 17 WIS 18; Thief, DEX 21)
+  Terrannus +1,100 XP (+100 bonus: Ranger, STR 19 DEX 17 WIS 19)
+  Thy'rokh +525 XP (+25 bonus, Fighter: STR 19)
+  Gerakis +1,100 XP (+100 bonus: Gladiator, STR 24)
+Round 2: Draxan 30, Ar'Anda 30, Terrannus 30, Gerakis 26, Thy'rokh 24
+    Draxan 30 = 20 + 7 (0-9 roll) +3 DEX, tie broken by 189 (0-199 roll)
+    Ar'Anda 30 = 20 + 6 (0-9 roll) +4 DEX, tie broken by 55 (0-199 roll)
+    Terrannus 30 = 20 + 6 (0-9 roll) +2 DEX +2 Alertness, tie broken by 27 (0-199 roll)
+    Gerakis 26 = 20 + 6 (0-9 roll)
+    Thy'rokh 24 = 20 + 0 (0-9 roll) +4 DEX
+Draxan's turn
+Draxan attacks Ar'Anda with Bone Polearm (1d10): d20 = 19, needs 12+ (45%), hits AC -3, target AC 4 -> HIT
+    THAC0 13, +3 STR, -1 bone, -1 difficulty, -4 target tumbles = 16
+  Draxan hits Ar'Anda for 12: 1d10 = [5] -1 bone +8 STR 20
+Ar'Anda uses Tumbling: d20 = 7, needs 19 or less (DEX 21) -> AC 4 better against Draxan's attack
+Draxan attacks Ar'Anda with Bone Polearm (1d10): d20 = 10, needs 8+ (65%), hits AC 2, target AC 4 -> HIT
+    THAC0 13, +3 STR, -1 bone, -1 difficulty = 12
+  Draxan hits Ar'Anda for 14: 1d10 = [7] -1 bone +8 STR 20
+  Ar'Anda now 88/130 HP (-12)
+  Ar'Anda now 74/130 HP (-14)
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Draxan is right beside them
+Chosen with Tab: Draxan (18 HP), Metal Shadowseeker +1 needs 11+ (50%); Obsidian Dagger needs 15+ (30%) - Enter attacks it
+Ar'Anda attacks Draxan with Shadowseeker +1 (1d6+1): d20 = 14, needs 12+ (45%), hits AC -1, target AC 1 -> HIT
+    THAC0 17, +2 STR, +1 weapon, +1 elf = 13
+  Ar'Anda hits Draxan for 9: 1d6 = [4] +1 weapon +4 STR 18
+Ar'Anda attacks Draxan with Obsidian Dagger (1d4): d20 = 6, needs 16+ (25%), hits AC 11, target AC 1 -> miss
+    THAC0 17, +2 STR, -2 obsidian = 17
+  Draxan now 9/70 HP (-9)
+Chosen with Tab: Draxan (9 HP), Metal Longsword +1 needs 10+ (55%), from behind 4+ (85%); Wooden Bow needs 13+ (40%), with Strong Draw 10+ (55%)
+Terrannus's turn
+Terrannus hides in shadows: d100 = 39, needs 47 or less (95, halved indoors for a ranger) -> hidden
+  Terrannus moves silently: d100 = 53, needs 95 or less -> unheard: their next attack this turn is from behind
+Terrannus can't reach Draxan this turn. To shoot, right-click until you have the attack pointer
+Chosen with Tab: Draxan (9 HP), Metal Longsword +1 needs 4+ (85%) from behind; Wooden Bow needs 7+ (70%) unseen, with Strong Draw 4+ (85%) - Enter attacks it
+Chosen with Tab: Draxan (9 HP), Metal Longsword +1 needs 4+ (85%) from behind; Wooden Bow needs 7+ (70%) unseen, with Strong Draw 4+ (85%) - Enter attacks it
+Terrannus attacks Draxan from behind with Longsword +1 (1d8+1): d20 = 12, needs 4+ (85%), hits AC -3, target AC 5 -> HIT
+    THAC0 16, +2 from behind, +3 STR, +1 weapon, +1 specialized = 9
+  Terrannus hits Draxan for 16: 1d8 = [6] +1 weapon +2 specialized +7 STR 19
+  Draxan now 0/70 HP (-9)
+Draxan is killed
+XP for Draxan (worth 4,000):
+  Ar'Anda +366 XP (+33 bonus: Preserver, INT 18; Psionicist, CON 17 WIS 18; Thief, DEX 21)
+  Terrannus +1,100 XP (+100 bonus: Ranger, STR 19 DEX 17 WIS 19)
+  Thy'rokh +525 XP (+25 bonus, Fighter: STR 19)
+  Gerakis +1,100 XP (+100 bonus: Gladiator, STR 24)
+    Ar'Anda regains 65 PSP (130 -> 195)
+    Terrannus regains 28 PSP (59 -> 87)
+    Thy'rokh regains 28 PSP (61 -> 89)
+    Gerakis regains 12 PSP (63 -> 75)
+Fight over: 2 rounds, 2 kills; the party dealt 123 damage and took 71
+    Thy'rokh: 4 of 4 attacks hit, 60 dealt, took 15
+    Ar'Anda: 3 of 4 attacks hit, 44 dealt, took 56
+    Terrannus: 1 of 2 attacks hit, 9 dealt, 1 kill
+    Gerakis: 1 of 1 attacks hit, 10 dealt, 1 kill

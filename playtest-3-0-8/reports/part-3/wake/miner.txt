@@ -1,0 +1,189 @@
+~     Terrannus's STR 19 -> 9, DEX 17 -> 4
+~ Terrannus attacks Miner with Wooden Bow (1d8): d20 = 12, needs 9+ (60%), hits AC 6, target AC 9 -> HIT
+~     THAC0 16, -2 DEX = 18
+~   Terrannus hits Miner for 8: 1d8 = [8]
+~   Miner now 72/80 HP (-8)
+Terrannus attacks Miner with Wooden Bow (1d8): d20 = 13, needs 9+ (60%), hits AC 5, target AC 9 -> HIT
+    THAC0 16, -2 DEX = 18
+  Terrannus hits Miner for 5: 1d8 = [5]
+  Miner now 67/80 HP (-5)
+Terrannus attacks Miner with Wooden Bow (1d8): d20 = 4, needs 9+ (60%), hits AC 14, target AC 9 -> miss
+    THAC0 16, -2 DEX = 18
+Terrannus attacks Miner with Wooden Bow (1d8): d20 = 3, needs 9+ (60%), hits AC 15, target AC 9 -> miss
+    THAC0 16, -2 DEX = 18
+Terrannus uses Alertness: d20 = 1, needs 19 or less (WIS 19 + 1) -> +2 initiative in rounds 1 and 2
+Terrannus uses Hunting: d20 = 10, needs 18 or less (WIS 19 - 1) -> +4 damage to species enemies this fight
+Gerakis uses Armor Skill: d20 = 5, needs 13 or less (DEX 15 - 2) -> AC 1 better this fight
+Gerakis uses Arena Acting: d20 = 6, needs 13 or less (CHA 14 - 1) -> +3 to hit and damage in round 2
+Gerakis uses Identify Weakness: d20 = 14, needs 15 or less (WIS 15) -> double damage and -4 to hit in round 1
+Round 1: Terrannus 29, Thy'rokh 28, Ar'Anda 28, Gerakis 25, Miner 22
+    Terrannus 29 = 20 + 9 (0-9 roll) -2 DEX +2 Alertness
+    Thy'rokh 28 = 20 + 4 (0-9 roll) +4 DEX, tie broken by 129 (0-199 roll)
+    Ar'Anda 28 = 20 + 4 (0-9 roll) +4 DEX, tie broken by 80 (0-199 roll)
+    Gerakis 25 = 20 + 5 (0-9 roll)
+    Miner 22 = 20 + 2 (0-9 roll)
+Terrannus's turn
+Terrannus hides in shadows: d100 = 8, needs 41 or less (83, halved indoors for a ranger) -> hidden
+  Terrannus moves silently: d100 = 10, needs 79 or less -> unheard: their next attack this turn is from behind
+Thy'rokh's turn
+Ar'Anda's turn
+Ar'Anda hides in shadows: d100 = 27, needs 95 or less (95, out of the sun) -> hidden
+  Ar'Anda moves silently: d100 = 46, needs 95 (95 +10 boots) or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Chosen with Tab: Miner (67 HP), Metal Shadowseeker +1 hits on anything but a 1 (95%) a backstab; Obsidian Dagger needs 8+ (65%); Metal Dagger +5 hits on anything but a 1 (95%) unseen - Enter attacks it
+Ar'Anda attacks Miner BACKSTAB with Shadowseeker +1 (1d6+1): d20 = 2, hits on anything but a 1 (95%), hits AC 7, target AC 9 -> HIT
+    THAC0 17, +2 from behind, +2 backstab, +2 STR, +1 weapon, +1 elf = 9
+  Ar'Anda hits Miner for 35: 1d6 = [6] +1 weapon +4 STR 18 +24 backstab (the dice 6 x5 = 30)
+Ar'Anda attacks Miner with Obsidian Dagger (1d4): d20 = 7, needs 8+ (65%), hits AC 10, target AC 9 -> miss
+    THAC0 17, +2 STR, -2 obsidian = 17
+  Miner now 32/80 HP (-35)
+Gerakis's turn
+Miner attacks Ar'Anda with Stone Pick (1d4+1): d20 = 13, needs 12+ (45%), hits AC 3, target AC 4 -> HIT
+    THAC0 13, -2 stone, -1 difficulty = 16
+  Miner hits Ar'Anda for 5: 1d4 = [4] +1 weapon -1 stone +1 STR 16
+Miner's turn
+Miner attacks Ar'Anda with Stone Pick (1d4+1): d20 = 17, needs 12+ (45%), hits AC -1, target AC 4 -> HIT
+    THAC0 13, -2 stone, -1 difficulty = 16
+  Miner hits Ar'Anda for 4: 1d4 = [3] +1 weapon -1 stone +1 STR 16
+  Ar'Anda now 64/130 HP (-5)
+  Ar'Anda now 60/130 HP (-4)
+Round 2: Thy'rokh 33, Terrannus 27, Ar'Anda 27, Gerakis 24, Miner 20
+    Thy'rokh 33 = 20 + 9 (0-9 roll) +4 DEX
+    Terrannus 27 = 20 + 7 (0-9 roll) -2 DEX +2 Alertness, tie broken by 60 (0-199 roll)
+    Ar'Anda 27 = 20 + 3 (0-9 roll) +4 DEX, tie broken by 6 (0-199 roll)
+    Gerakis 24 = 20 + 4 (0-9 roll)
+    Miner 20 = 20 + 0 (0-9 roll)
+Thy'rokh's turn
+Terrannus's turn
+Terrannus hides in shadows: d100 = 40, needs 41 or less (83, halved indoors for a ranger) -> hidden
+  Terrannus moves silently: d100 = 49, needs 79 or less -> unheard: their next attack this turn is from behind
+Chosen with Tab: Miner (32 HP), unarmed needs 5+ (80%) from behind; Wooden Bow needs 7+ (70%) unseen - Enter attacks it
+Terrannus fights bare-handed in Miner's reach: an attack of opportunity (3 more this round)
+Miner attacks Terrannus with Stone Pick (1d4+1): d20 = 15, needs 6+ (75%), hits AC 1, target AC 10 -> HIT
+    THAC0 13, -2 stone, -1 difficulty = 16
+  Miner hits Terrannus for 2: 1d4 = [1] +1 weapon -1 stone +1 STR 16
+Terrannus attacks Miner from behind with Longsword +1 (1d8+1): d20 = 10, needs 3+ (90%), hits AC 2, target AC 9 -> HIT
+    THAC0 16, +2 from behind, +1 weapon, +1 specialized = 12
+  Terrannus hits Miner for 10: 1d8 = [7] +1 weapon +2 specialized
+  Terrannus now 121/130 HP (-2)
+  Miner now 22/80 HP (-10)
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Miner is right beside them
+  Miner now 400/80 HP (+378)
+Ar'Anda walks out of Miner's reach: an attack of opportunity (2 more this round)
+Miner attacks Ar'Anda with Stone Pick (1d4+1): d20 = 6, needs 12+ (45%), hits AC 10, target AC 4 -> miss
+    THAC0 13, -2 stone, -1 difficulty = 16
+Gerakis's turn
+Round 3: Ar'Anda 30, Gerakis 29, Thy'rokh 26, Miner 24, Terrannus 18
+    Ar'Anda 30 = 20 + 6 (0-9 roll) +4 DEX
+    Gerakis 29 = 20 + 9 (0-9 roll)
+    Thy'rokh 26 = 20 + 2 (0-9 roll) +4 DEX
+    Miner 24 = 20 + 4 (0-9 roll)
+    Terrannus 18 = 20 + 0 (0-9 roll) -2 DEX
+Ar'Anda's turn
+Ar'Anda hides in shadows: d100 = 86, needs 95 or less (95, out of the sun) -> hidden
+  Ar'Anda moves silently: d100 = 2, needs 95 (95 +10 boots) or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Gerakis's turn
+Thy'rokh's turn
+Miner's turn
+Miner attacks Terrannus with Stone Pick (1d4+1): d20 = 9, needs 6+ (75%), hits AC 7, target AC 10 -> HIT
+    THAC0 13, -2 stone, -1 difficulty = 16
+  Miner hits Terrannus for 4: 1d4 = [3] +1 weapon -1 stone +1 STR 16
+Miner attacks Terrannus with Stone Pick (1d4+1): d20 = 15, needs 6+ (75%), hits AC 1, target AC 10 -> HIT
+    THAC0 13, -2 stone, -1 difficulty = 16
+  Miner hits Terrannus for 3: 1d4 = [2] +1 weapon -1 stone +1 STR 16
+  Terrannus now 117/130 HP (-4)
+  Terrannus now 114/130 HP (-3)
+Terrannus's turn
+Terrannus can't hide in shadows: Miner is right beside them
+Terrannus walks out of Miner's reach: an attack of opportunity (3 more this round)
+Miner attacks Terrannus with Stone Pick (1d4+1): d20 = 15, needs 6+ (75%), hits AC 1, target AC 10 -> HIT
+    THAC0 13, -2 stone, -1 difficulty = 16
+  Miner hits Terrannus for 3: 1d4 = [2] +1 weapon -1 stone +1 STR 16
+  Terrannus now 111/130 HP (-3)
+Chosen with Tab: Miner (400 HP), unarmed needs 7+ (70%); Wooden Bow needs 9+ (60%) - Enter attacks it
+Terrannus attacks Miner with Longsword +1 (1d8+1): d20 = 3, needs 5+ (80%), hits AC 11, target AC 9 -> miss
+    THAC0 16, +1 weapon, +1 specialized = 14
+Round 4: Ar'Anda 33, Miner 29, Thy'rokh 26, Gerakis 20, Terrannus 18
+    Ar'Anda 33 = 20 + 9 (0-9 roll) +4 DEX
+    Miner 29 = 20 + 9 (0-9 roll)
+    Thy'rokh 26 = 20 + 2 (0-9 roll) +4 DEX
+    Gerakis 20 = 20 + 0 (0-9 roll)
+    Terrannus 18 = 20 + 0 (0-9 roll) -2 DEX
+Ar'Anda's turn
+Ar'Anda hides in shadows: d100 = 5, needs 95 or less (95, out of the sun) -> hidden
+  Ar'Anda moves silently: d100 = 40, needs 95 (95 +10 boots) or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Chosen with Tab: Miner (400 HP), unarmed needs 4+ (85%) from behind; Metal Dagger +5 hits on anything but a 1 (95%) unseen - Enter attacks it
+Ar'Anda attacks Miner unseen with Dagger +5 (1d4+5): d20 = 16, hits on anything but a 1 (95%), hits AC -10, target AC 9 -> HIT
+    THAC0 17, +2 unseen, +4 DEX, +5 weapon = 6
+  Ar'Anda hits Miner for 6: 1d4 = [1] +5 weapon
+  Miner now 394/80 HP (-6)
+Miner's turn
+Miner attacks Terrannus with Stone Pick (1d4+1): d20 = 2, needs 6+ (75%), hits AC 14, target AC 10 -> miss
+    THAC0 13, -2 stone, -1 difficulty = 16
+Miner attacks Terrannus with Stone Pick (1d4+1): d20 = 15, needs 6+ (75%), hits AC 1, target AC 10 -> HIT
+    THAC0 13, -2 stone, -1 difficulty = 16
+  Miner hits Terrannus for 5: 1d4 = [4] +1 weapon -1 stone +1 STR 16
+  Terrannus now 106/130 HP (-5)
+Thy'rokh's turn
+Gerakis's turn
+Terrannus's turn
+Terrannus can't hide in shadows: Miner is right beside them
+Terrannus walks out of Miner's reach: an attack of opportunity (3 more this round)
+Miner attacks Terrannus with Stone Pick (1d4+1): d20 = 19, needs 6+ (75%), hits AC -3, target AC 10 -> HIT
+    THAC0 13, -2 stone, -1 difficulty = 16
+  Miner hits Terrannus for 4: 1d4 = [3] +1 weapon -1 stone +1 STR 16
+    Miner's Stone Pick nearly broke: rolled 0 on 0-7, then 2 on 0-19 (two 0s break it)
+  Terrannus now 102/130 HP (-4)
+Chosen with Tab: Miner (394 HP), unarmed needs 7+ (70%), from behind 5+ (80%); Wooden Bow needs 9+ (60%) - Enter attacks it
+Terrannus attacks Miner with Wooden Bow (1d8): d20 = 11, needs 9+ (60%), hits AC 7, target AC 9 -> HIT
+    THAC0 16, -2 DEX = 18
+  Terrannus hits Miner for 1: 1d8 = [1]
+  Miner now 393/80 HP (-1)
+    Thorns of Binding lasts 70 rounds (caster level 6: 1 for each caster level = 6 + 1, times 10 rounds)
+Miner's saving throw vs Thorns of Binding from Terrannus (spell): d20 = 6 -4 Bound By Thorns +4 other = 6, needs 13 (40% to save) -> failed
+Terrannus gives Bound By Thorns to Miner
+Terrannus gives Paralyzed to Miner: loses its turns, can't move, fails every saving throw
+Terrannus attacks Miner with Wooden Bow (1d8): d20 = 19, needs 9+ (60%), hits AC -1, target AC 9 -> HIT
+    THAC0 16, -2 DEX = 18
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Terrannus hits Miner for 1: 1d8 = [1]
+  Miner now 392/80 HP (-1)
+    Thorns of Binding lasts 70 rounds (caster level 6: 1 for each caster level = 6 + 1, times 10 rounds)
+Terrannus attacks Miner with Wooden Bow (1d8): d20 = 13, needs 9+ (60%), hits AC 5, target AC 9 -> HIT
+    THAC0 16, -2 DEX = 18
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Terrannus hits Miner for 2: 1d8 = [2]
+  Miner now 390/80 HP (-2)
+    Thorns of Binding lasts 70 rounds (caster level 6: 1 for each caster level = 6 + 1, times 10 rounds)
+Terrannus attacks Miner with Wooden Bow (1d8): d20 = 14, needs 9+ (60%), hits AC 4, target AC 9 -> HIT
+    THAC0 16, -2 DEX = 18
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Terrannus hits Miner for 7: 1d8 = [7]
+  Miner now 383/80 HP (-7)
+    Thorns of Binding lasts 70 rounds (caster level 6: 1 for each caster level = 6 + 1, times 10 rounds)
+Round 5: Miner 29, Gerakis 29, Ar'Anda 28, Thy'rokh 28, Terrannus 18
+    Miner 29 = 20 + 9 (0-9 roll), tie broken by 97 (0-199 roll)
+    Gerakis 29 = 20 + 9 (0-9 roll), tie broken by 30 (0-199 roll)
+    Ar'Anda 28 = 20 + 4 (0-9 roll) +4 DEX, tie broken by 14 (0-199 roll)
+    Thy'rokh 28 = 20 + 4 (0-9 roll) +4 DEX, tie broken by 0 (0-199 roll)
+    Terrannus 18 = 20 + 0 (0-9 roll) -2 DEX
+Miner's saving throw vs Thorns of Binding from Terrannus (spell): d20 = 14 -4 Bound By Thorns = 10, needs 13 (20% to save) -> failed
+  Miner takes 11 from Thorns of Binding (Paralyzed: the most the dice can do), now 372/80 HP
+Gerakis's turn
+Dice: 1d4 = [2] = 2
+Ar'Anda's turn
+Ar'Anda hides in shadows: d100 = 76, needs 95 or less (95, out of the sun) -> hidden
+  Ar'Anda moves silently: d100 = 67, needs 95 (95 +10 boots) or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Thy'rokh's turn
+Terrannus's turn
+Terrannus hides in shadows: d100 = 98, needs 41 or less (83, halved indoors for a ranger) -> seen
+Round 6: Thy'rokh 32, Miner 27, Ar'Anda 25, Gerakis 21, Terrannus 18
+    Thy'rokh 32 = 20 + 8 (0-9 roll) +4 DEX
+    Miner 27 = 20 + 7 (0-9 roll)
+    Ar'Anda 25 = 20 + 1 (0-9 roll) +4 DEX
+    Gerakis 21 = 20 + 1 (0-9 roll)
+    Terrannus 18 = 20 + 0 (0-9 roll) -2 DEX
+Thy'rokh's turn
+~ Ar'Anda is an Elven Shadow-walker who casts in light armour.
+~ Terrannus has weapon expertise with the long sword.
+~ Terrannus is a Crusader.

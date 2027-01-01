@@ -1,0 +1,149 @@
+Round 1: Seneca 27, Garn 26, Deestan 26, Aticus 25, Wood Golem 20
+    Seneca 27 = 20 + 7 (0-9 roll)
+    Garn 26 = 20 + 5 (0-9 roll) +1 DEX, tie broken by 103 (0-199 roll)
+    Deestan 26 = 20 + 5 (0-9 roll) +1 DEX, tie broken by 4 (0-199 roll)
+    Aticus 25 = 20 + 5 (0-9 roll)
+    Wood Golem 20 = 20 + 0 (0-9 roll)
+Seneca's turn
+Garn's turn
+Garn attacks Wood Golem with Bone Long Sword (1d8): d20 = 18, needs 12+ (45%), hits AC 0, target AC 6 -> HIT
+    THAC0 18, +1 STR, -1 bone = 18
+  Garn hits Wood Golem for 2: 1d12 = [2] -1 bone (1d12 instead of 1d8: a large target) +1 STR 17
+Deestan's turn
+  Wood Golem takes none of the 2 damage: only +1 or better weapons hurt it
+Deestan attacks Wood Golem with Bone Long Sword (1d8): d20 = 8, needs 10+ (55%), hits AC 8, target AC 6 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+Aticus's turn
+Aticus attacks Wood Golem with Bone Long Sword (1d8): d20 = 6, needs 10+ (55%), hits AC 10, target AC 6 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+Wood Golem's turn
+Wood Golem attacks Garn: d20 = 15, needs 3+ (90%), hits AC -8, target AC 4 -> HIT
+    THAC0 7 = 7
+  Wood Golem hits Garn for 13: 2d8 = [5 + 5] +3 weapon
+Wood Golem attacks Garn: d20 = 10, needs 3+ (90%), hits AC -3, target AC 4 -> HIT
+    THAC0 7 = 7
+  Wood Golem hits Garn for 15: 2d8 = [6 + 6] +3 weapon
+  Garn now 14/27 HP (-13)
+  Garn now 0/27 HP (-14)
+Garn falls Out Cold, bleeding at -1 HP (dies at -10)
+Round 2: Aticus 22, Deestan 22, Wood Golem 22, Seneca 20
+    Aticus 22 = 20 + 2 (0-9 roll), tie broken by 149 (0-199 roll)
+    Deestan 22 = 20 + 1 (0-9 roll) +1 DEX, tie broken by 135 (0-199 roll)
+    Wood Golem 22 = 20 + 2 (0-9 roll), tie broken by 128 (0-199 roll)
+    Seneca 20 = 20 + 0 (0-9 roll)
+Garn bleeds, now at -2
+Aticus attacks Wood Golem with Bone Long Sword (1d8): d20 = 4, needs 10+ (55%), hits AC 12, target AC 6 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+Aticus's turn
+Aticus attacks Wood Golem with Bone Long Sword (1d8): d20 = 7, needs 10+ (55%), hits AC 9, target AC 6 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+Deestan's turn
+Deestan attacks Wood Golem with Bone Long Sword (1d8): d20 = 10, needs 10+ (55%), hits AC 6, target AC 6 -> HIT
+    THAC0 18, +3 STR, -1 bone = 16
+  Deestan hits Wood Golem for 10: 1d12 = [4] -1 bone (1d12 instead of 1d8: a large target) +7 STR 19
+Deestan attacks Wood Golem with Bone Long Sword (1d8): d20 = 10, needs 10+ (55%), hits AC 6, target AC 6 -> HIT
+    THAC0 18, +3 STR, -1 bone = 16
+  Deestan hits Wood Golem for 11: 1d12 = [5] -1 bone (1d12 instead of 1d8: a large target) +7 STR 19
+Wood Golem's turn
+Wood Golem walks out of Aticus's reach: an attack of opportunity (2 more this round)
+Aticus attacks Wood Golem with Bone Long Sword (1d8): d20 = 1 (natural 1), needs 10+ (55%), hits AC 15, target AC 6 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+Wood Golem walks out of Deestan's reach: an attack of opportunity (2 more this round)
+Deestan attacks Wood Golem with Bone Long Sword (1d8): d20 = 4, needs 10+ (55%), hits AC 12, target AC 6 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+  Wood Golem takes none of the 21 damage: only +1 or better weapons hurt it
+Aticus's saving throw vs Charm Person or Mammal from Wood Golem (spell): d20 = 6 +4 WIS 19 = 10, needs 16 (45% to save) -> failed
+Message: Aticus is charmed
+Wood Golem gives Charmed to Aticus: joins the caster's side, the computer controlling it
+Seneca's turn
+Seneca attacks Aticus with Bone Long Sword (1d8): d20 = 19, needs 13+ (40%), hits AC -1, target AC 5 -> HIT
+    THAC0 18, +1 STR, -1 bone = 18
+  Seneca hits Aticus for 8: 1d8 = [8] -1 bone +1 STR 17
+Seneca attacks Aticus with Bone Long Sword (1d8): d20 = 8, needs 13+ (40%), hits AC 10, target AC 5 -> miss
+    THAC0 18, +1 STR, -1 bone = 18
+  Aticus now 23/31 HP (-8)
+Round 3: Aticus 26, Seneca 26, Deestan 25, Wood Golem 20
+    Aticus 26 = 20 + 6 (0-9 roll), tie broken by 133 (0-199 roll)
+    Seneca 26 = 20 + 6 (0-9 roll), tie broken by 56 (0-199 roll)
+    Deestan 25 = 20 + 4 (0-9 roll) +1 DEX
+    Wood Golem 20 = 20 + 0 (0-9 roll)
+Garn bleeds, now at -3
+Aticus's turn
+Aticus attacks Deestan with Bone Long Sword (1d8): d20 = 15, needs 12+ (45%), hits AC 1, target AC 4 -> HIT
+    THAC0 18, +3 STR, -1 bone = 16
+  Aticus hits Deestan for 13: 1d8 = [7] -1 bone +7 STR 19
+  Deestan now 15/28 HP (-13)
+Seneca's turn
+Seneca attacks Aticus with Bone Long Sword (1d8): d20 = 18, needs 13+ (40%), hits AC 0, target AC 5 -> HIT
+    THAC0 18, +1 STR, -1 bone = 18
+  Seneca hits Aticus for 8: 1d8 = [8] -1 bone +1 STR 17
+  Aticus now 15/31 HP (-8)
+Deestan's turn
+Deestan attacks Aticus with Bone Long Sword (1d8): d20 = 4, needs 11+ (50%), hits AC 12, target AC 5 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+Wood Golem's turn
+Wood Golem attacks Deestan: d20 = 1 (natural 1), needs 3+ (90%), hits AC 6, target AC 4 -> miss
+    THAC0 7 = 7
+Wood Golem attacks Deestan: d20 = 17, needs 3+ (90%), hits AC -10, target AC 4 -> HIT
+    THAC0 7 = 7
+  Wood Golem hits Deestan for 16: 2d8 = [8 + 5] +3 weapon
+  Deestan now 0/28 HP (-15)
+Round 4: Seneca 28, Aticus 28, Wood Golem 24
+    Seneca 28 = 20 + 8 (0-9 roll), tie broken by 52 (0-199 roll)
+    Aticus 28 = 20 + 8 (0-9 roll), tie broken by 26 (0-199 roll)
+    Wood Golem 24 = 20 + 4 (0-9 roll)
+Garn bleeds, now at -4
+Deestan bleeds, now at -2
+Seneca attacks Aticus with Bone Long Sword (1d8): d20 = 17, needs 13+ (40%), hits AC 1, target AC 5 -> HIT
+    THAC0 18, +1 STR, -1 bone = 18
+  Seneca hits Aticus for 5: 1d8 = [5] -1 bone +1 STR 17
+Seneca's turn
+Deestan falls Out Cold, bleeding at -1 HP (dies at -10)
+Seneca attacks Aticus with Bone Long Sword (1d8): d20 = 10, needs 13+ (40%), hits AC 8, target AC 5 -> miss
+    THAC0 18, +1 STR, -1 bone = 18
+  Aticus now 10/31 HP (-5)
+Aticus's turn
+Aticus attacks Seneca with Bone Long Sword (1d8): d20 = 10, needs 11+ (50%), hits AC 6, target AC 5 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+Aticus attacks Seneca with Bone Long Sword (1d8): d20 = 9, needs 11+ (50%), hits AC 7, target AC 5 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+Wood Golem's turn
+Wood Golem walks out of Seneca's reach: an attack of opportunity (2 more this round)
+Seneca attacks Wood Golem with Bone Long Sword (1d8): d20 = 7, needs 12+ (45%), hits AC 11, target AC 6 -> miss
+    THAC0 18, +1 STR, -1 bone = 18
+Seneca's saving throw vs Charm Person or Mammal from Wood Golem (spell): d20 = 20 (natural 20) -> saved
+Round 5: Seneca 29, Aticus 24, Wood Golem 21
+    Seneca 29 = 20 + 9 (0-9 roll)
+    Aticus 24 = 20 + 4 (0-9 roll)
+    Wood Golem 21 = 20 + 1 (0-9 roll)
+Garn bleeds, now at -5
+Deestan bleeds, now at -3
+Seneca attacks Aticus with Bone Long Sword (1d8): d20 = 19, needs 13+ (40%), hits AC -1, target AC 5 -> HIT
+    THAC0 18, +1 STR, -1 bone = 18
+  Seneca hits Aticus for 6: 1d8 = [6] -1 bone +1 STR 17
+Seneca's turn
+  Aticus now 4/31 HP (-6)
+Aticus's turn
+Aticus attacks Seneca with Bone Long Sword (1d8): d20 = 15, needs 11+ (50%), hits AC 1, target AC 5 -> HIT
+    THAC0 18, +3 STR, -1 bone = 16
+  Aticus hits Seneca for 12: 1d8 = [6] -1 bone +7 STR 19
+  Seneca now 24/36 HP (-12)
+Wood Golem's turn
+Wood Golem attacks Seneca from behind: d20 = 5, hits on anything but a 1 (95%), hits AC 0, target AC 7 -> HIT
+    THAC0 7, +2 from behind = 5
+  Wood Golem hits Seneca for 18: 2d8 = [8 + 7] +3 weapon
+Wood Golem attacks Seneca from behind: d20 = 8, hits on anything but a 1 (95%), hits AC -3, target AC 7 -> HIT
+    THAC0 7, +2 from behind = 5
+  Wood Golem hits Seneca for 13: 2d8 = [7 + 3] +3 weapon
+  Seneca now 6/36 HP (-18)
+  Seneca now 0/36 HP (-6)
+Seneca falls Out Cold, bleeding at -7 HP (dies at -10)
+  Garn now 1/27 HP (+1)
+  Deestan now 1/28 HP (+1)
+  Seneca now 1/36 HP (+1)
+Charmed ends on Aticus
+Fight lost, with the whole party down: 5 rounds, 0 kills; the party dealt 0 damage and took 118
+    Garn: 1 of 1 attacks hit, took 27
+    Deestan: 2 of 5 attacks hit, took 28
+    Aticus: 2 of 8 attacks hit, took 27
+    Seneca: 4 of 7 attacks hit, took 36

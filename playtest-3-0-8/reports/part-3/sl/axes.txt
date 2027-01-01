@@ -1,0 +1,73 @@
+Gerakis is now a 9th level Gladiator
+Gerakis has learned Armor Skill.
+Gerakis has learned Arena Acting.
+Gerakis has learned Identify Weakness.
+Gerakis attacks Elite Guard with Leather Sling (1d4): d20 = 13, needs 15+ (30%), hits AC 4, target AC 2 -> miss
+    THAC0 17 = 17
+Gerakis uses Armor Skill: d20 = 8, needs 13 or less (DEX 15 - 2) -> AC 1 better this fight
+Gerakis uses Arena Acting: d20 = 17, needs 13 or less (CHA 14 - 1) -> fails
+Gerakis uses Identify Weakness: d20 = 18, needs 15 or less (WIS 15) -> fails
+Round 1: Maxtlixoco 32, Cilla 29, Jaguar Warrior 28, Cermak 27, Gerakis 27, K'ratchek 26, Elite Guard 25, Jaguar Warrior 24, Jaguar Warrior 24, Moon Priest 24, Moon Priest 23, Jaguar Warrior 21, Jaguar Warrior 21
+    Maxtlixoco 32 = 20 + 9 (0-9 roll) +3 DEX
+    Cilla 29 = 20 + 5 (0-9 roll) +4 DEX
+    Jaguar Warrior 28 = 20 + 8 (0-9 roll) +2 DEX -2 Myrmidon
+    Cermak 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 32 (0-199 roll)
+    Gerakis 27 = 20 + 7 (0-9 roll), tie broken by 30 (0-199 roll)
+    K'ratchek 26 = 20 + 2 (0-9 roll) +4 DEX
+    Elite Guard 25 = 20 + 5 (0-9 roll) +2 DEX -2 Myrmidon
+    Jaguar Warrior 24 = 20 + 4 (0-9 roll) +2 DEX -2 Myrmidon, tie broken by 90 (0-199 roll)
+    Jaguar Warrior 24 = 20 + 4 (0-9 roll) +2 DEX -2 Myrmidon, tie broken by 85 (0-199 roll)
+    Moon Priest 24 = 20 + 4 (0-9 roll), tie broken by 39 (0-199 roll)
+    Moon Priest 23 = 20 + 3 (0-9 roll)
+    Jaguar Warrior 21 = 20 + 1 (0-9 roll) +2 DEX -2 Myrmidon, tie broken by 131 (0-199 roll)
+    Jaguar Warrior 21 = 20 + 1 (0-9 roll) +2 DEX -2 Myrmidon, tie broken by 124 (0-199 roll)
+Maxtlixoco's turn
+Flame Strike damage: 6d8 = [8 + 3 + 1 + 3 + 8 + 8] = 31
+Cilla's saving throw vs Flame Strike from Maxtlixoco (spell): d20 = 17 +2 druid against fire and electricity +5 DEX 21 dodging = 24, needs 12 (80% to save) -> saved: half damage, 15 of 31
+Flame Strike damage: 6d8 = [8 + 3 + 8 + 2 + 5 + 2] = 28
+Cermak's saving throw vs Flame Strike from Maxtlixoco (spell): d20 = 1 (natural 1) -> failed: full damage, 28
+  Cilla takes 15 from Flame Strike, now 0/15 HP
+Cilla falls Out Cold, bleeding at 0 HP (dies at -10)
+Flame Strike damage: 6d8 = [3 + 6 + 6 + 8 + 1 + 3] = 27
+K'ratchek's saving throw vs Flame Strike from Maxtlixoco (spell): d20 = 9 +2 druid against fire and electricity +5 DEX 21 dodging = 16, needs 15 (65% to save) -> saved: half damage, 13 of 27
+  Cermak takes 28 from Flame Strike, now 17/45 HP
+Flame Strike damage: 6d8 = [4 + 5 + 2 + 2 + 7 + 2] = 22
+Gerakis's saving throw vs Flame Strike from Maxtlixoco (spell): d20 = 11 +1 DEX 15 dodging = 12, needs 16 (30% to save) -> failed: full damage, 22
+  K'ratchek takes 13 from Flame Strike, now 6/19 HP
+  Gerakis takes 22 from Flame Strike, now 32/54 HP
+Jaguar Warrior's turn
+Cermak's turn
+Cermak attacks Jaguar Warrior with Leather Sling (1d4): d20 = 3, needs 15+ (30%), hits AC 15, target AC 3 -> miss
+    THAC0 20, +2 DEX = 18
+Gerakis's turn
+Gerakis attacks Elite Guard with Great Axe (1d10): d20 = 13, needs 14+ (35%), hits AC 3, target AC 2 -> miss
+    THAC0 17, +6 STR, -5 two weapons, main hand, Brute at DEX 15 = 16
+Gerakis uses Taunting on Elite Guard: d20 = 6, needs 13 or less (WIS 15 - 2) -> no effect, Elite Guard has WIS 17
+Gerakis attacks Elite Guard with Bone Great Axe (1d10): d20 = 4, needs 17+ (20%), hits AC 15, target AC 2 -> miss
+    THAC0 17, +6 STR, -1 bone, -7 two weapons, off hand, Brute at DEX 15 = 19
+K'ratchek's turn
+K'ratchek attacks Elite Guard with a claw (1d4): d20 = 3, needs 13+ (40%), hits AC 12, target AC 2 -> miss
+    THAC0 18, +3 STR = 15
+K'ratchek attacks Elite Guard with a claw (1d4): d20 = 16, needs 13+ (40%), hits AC -1, target AC 2 -> HIT
+    THAC0 18, +3 STR = 15
+  K'ratchek hits Elite Guard for 11: 1d4 = [4] +7 STR 19
+K'ratchek attacks Elite Guard with a claw (1d4): d20 = 17, needs 13+ (40%), hits AC -2, target AC 2 -> HIT
+    THAC0 18, +3 STR = 15
+  K'ratchek hits Elite Guard for 8: 1d4 = [1] +7 STR 19
+  Elite Guard now 79/90 HP (-11)
+K'ratchek attacks Elite Guard with a claw (1d4): d20 = 9, needs 13+ (40%), hits AC 6, target AC 2 -> miss
+    THAC0 18, +3 STR = 15
+  Elite Guard now 71/90 HP (-8)
+K'ratchek attacks Elite Guard with its bite (1d4+1): d20 = 2, needs 13+ (40%), hits AC 13, target AC 2 -> miss
+    THAC0 18, +3 STR = 15
+Elite Guard's turn
+Elite Guard attacks Gerakis with Long Sword (1d8): d20 = 9, hits on anything but a 1 (95%), hits AC -4, target AC 5 -> HIT
+    THAC0 9, +3 STR, +1 specialized = 5
+  Elite Guard hits Gerakis for 12: 1d12 = [3] +2 specialized (1d12 instead of 1d8: a large target) +7 STR 19
+Elite Guard attacks Gerakis with Long Sword (1d8): d20 = 15, hits on anything but a 1 (95%), hits AC -10, target AC 5 -> HIT
+    THAC0 9, +3 STR, +1 specialized = 5
+  Elite Guard hits Gerakis for 12: 1d12 = [3] +2 specialized (1d12 instead of 1d8: a large target) +7 STR 19
+  Gerakis now 20/54 HP (-12)
+  Gerakis now 8/54 HP (-12)
+Jaguar Warrior's turn
+Jaguar Warrior's turn

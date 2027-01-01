@@ -1,0 +1,4 @@
+0 Ar'Anda race 3 cls [11, 12, 17] lv [9, 12, 14] halves 2 specs [] kits [] HP 130 PSP 130 of 109 scores [18, 21, 17, 18, 18, 18] knows Tumbling, Blind-fighting, Meditative Focus, Rejuvenation, Harness Subconscious, Power Manipulation
+1 Terrannus race 1 cls [13, 0, 0] lv [14, 0, 0] halves 2 specs ['long sword'] kits [30] HP 130 PSP 59 of 59 scores [19, 17, 18, 12, 19, 18] knows Alertness, Hunting, Strong Draw, Blind-fighting
+2 Thy'rokh race 8 cls [9, 7, 0] lv [14, 9, 0] halves 3 specs ['gythka'] kits [] HP 135 PSP 61 of 61 scores [19, 21, 19, 16, 19, 15] knows Blind-fighting
+3 Gerakis race 5 cls [10, 0, 0] lv [12, 0, 0] halves 4 specs ['long sword', 'gythka', 'trikal'] kits [19] HP 165 PSP 63 of 63 scores [24, 15, 22, 13, 15, 14] knows Taunting, Armor Skill, Arena Acting, Identify Weakness, Blind-fighting

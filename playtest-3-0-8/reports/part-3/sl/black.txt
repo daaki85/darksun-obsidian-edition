@@ -1,0 +1,601 @@
+Cromwell's saving throws worked out again: PPD 12 to 13, RSW 10 to 11, PP 12 to 13, BW 14 to 15, SP 11 to 12.
+Cenna's saving throws worked out again: PPD 7 to 13, RSW 9 to 14, PP 8 to 12, BW 10 to 16, SP 10 to 15. These numbers no longer include a halfling's bonus. The game adds it when they roll against poison, rods, staves, wands and wizard spells.
+Blessed ends on Cromwell, Balthbeorn, Finster, Cenna
+Round 1: Balthbeorn 29, Black Horror 26, Cenna 26, Finster 25, Black Horror 24, Cromwell 24, Black Horror 24, Black Horror 22, Black Horror 22, Black Horror 21
+    Balthbeorn 29 = 20 + 6 (0-9 roll) +3 DEX
+    Black Horror 26 = 20 + 5 (0-9 roll) +1 DEX, tie broken by 86 (0-199 roll)
+    Cenna 26 = 20 + 2 (0-9 roll) +4 DEX, tie broken by 5 (0-199 roll)
+    Finster 25 = 20 + 1 (0-9 roll) +4 DEX
+    Black Horror 24 = 20 + 3 (0-9 roll) +1 DEX, tie broken by 195 (0-199 roll)
+    Cromwell 24 = 20 + 0 (0-9 roll) +4 DEX, tie broken by 48 (0-199 roll)
+    Black Horror 24 = 20 + 3 (0-9 roll) +1 DEX, tie broken by 2 (0-199 roll)
+    Black Horror 22 = 20 + 1 (0-9 roll) +1 DEX, tie broken by 191 (0-199 roll)
+    Black Horror 22 = 20 + 1 (0-9 roll) +1 DEX, tie broken by 53 (0-199 roll)
+    Black Horror 21 = 20 + 0 (0-9 roll) +1 DEX
+Finster dances: d20 = 4, needs 18 or less (DEX 22 -4) -> +1 to hit and damage, AC 1 better for 14 rounds
+Balthbeorn fights wild: d20 = 4, needs 17 or less (CON 21 -4) -> 1 more melee attack a round and +3 damage, -3 to hit and AC 3 worse (10 at worst) for the fight
+Balthbeorn's turn
+Black Horror's turn
+Black Horror attacks Balthbeorn: d20 = 10, needs 6+ (75%), hits AC 3, target AC 7 -> HIT
+    THAC0 13 = 13
+  Black Horror hits Balthbeorn for 2: 1d4 = [2]
+    Paralyzing attack lasts 7 rounds (dice 2d6 = [1 + 6])
+Balthbeorn's saving throw vs Paralyzing attack from Black Horror (paralysis/poison/death): d20 = 2 +1 Ring of Protection +1 Cloak of Protection +2 CON 21 = 6, needs 9 (80% to save) -> failed
+  Balthbeorn now 51/53 HP (-2)
+Black Horror gives Paralyzed to Balthbeorn: loses its turns, can't move, fails every saving throw
+Black Horror attacks Balthbeorn: d20 = 20 (natural 20), needs 6+ (75%), hits AC -7, target AC 7 -> HIT
+    THAC0 13 = 13
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Black Horror hits Balthbeorn for 1: 1d8 = [1]
+  Balthbeorn now 50/53 HP (-1)
+Cenna's turn
+Cenna can't hide in shadows: Black Horror is right beside them
+Cenna walks out of Black Horror's reach: an attack of opportunity (3 more this round)
+Black Horror attacks Cenna: d20 = 9, needs 13+ (40%), hits AC 4, target AC 0 -> miss
+    THAC0 13 = 13
+Cenna attacks Black Horror with Shadowseeker +1 (1d6+1): d20 = 17, needs 8+ (65%), hits AC -4, target AC 5 -> HIT
+    THAC0 17, +2 STR, +1 weapon, +1 specialized = 13
+  Cenna hits Black Horror for 13: 1d6 = [6] +1 weapon +2 specialized +4 STR 18
+Black Horror's saving throw vs Poison (10 damage) from Cenna (paralysis/poison/death): d20 = 7, needs 10 (55% to save) -> failed
+  Black Horror now 32/45 HP (-13)
+Cenna attacks Black Horror with Bone Hayneedle +1 (1d4+1): d20 = 8, needs 9+ (60%), hits AC 6, target AC 5 -> miss
+    THAC0 17, +2 STR, +1 weapon = 14
+  Black Horror takes 10 from Poison (10 damage), now 22/45 HP
+Finster's turn
+Finster walks out of Black Horror's reach: an attack of opportunity (2 more this round)
+Black Horror attacks Finster: d20 = 14, needs 15+ (30%), hits AC -1, target AC -2 -> miss
+    THAC0 13 = 13
+Finster attacks Black Horror with Obsidian Bloodwrath +1 (1d8+1): d20 = 1 (natural 1), needs 5+ (80%), hits AC 9, target AC 5 -> miss
+    THAC0 17, +3 STR, +1 weapon, +1 specialized, +1 Battle Dancer, +1 elf = 10
+Finster attacks Black Horror with Bone Long Sword (1d8): d20 = 7, needs 7+ (70%), hits AC 5, target AC 5 -> HIT
+    THAC0 17, +3 STR, -1 bone, +1 specialized, +1 Battle Dancer, +1 elf = 12
+  Finster hits Black Horror for 14: 1d8 = [4] -1 bone +2 specialized +1 Battle Dancer +8 STR 20
+  Black Horror now 8/45 HP (-14)
+Black Horror's turn
+Black Horror attacks Cenna: d20 = 11, needs 13+ (40%), hits AC 2, target AC 0 -> miss
+    THAC0 13 = 13
+Black Horror attacks Cenna: d20 = 19, needs 13+ (40%), hits AC -6, target AC 0 -> HIT
+    THAC0 13 = 13
+  Black Horror hits Cenna for 5: 1d8 = [5]
+  Cenna now 39/44 HP (-5)
+Cromwell's turn
+Cromwell attacks Black Horror with Axe (1d8): d20 = 20 (natural 20), needs 12+ (45%), hits AC -3, target AC 5 -> HIT
+    THAC0 17 = 17
+  Cromwell hits Black Horror for 6: 1d8 = [5] +1 STR 16
+  Black Horror now 39/45 HP (-6)
+Black Horror's turn
+Black Horror attacks Cenna: d20 = 20 (natural 20), needs 13+ (40%), hits AC -7, target AC 0 -> HIT
+    THAC0 13 = 13
+  Black Horror hits Cenna for 3: 1d4 = [3]
+    Paralyzing attack lasts 3 rounds (dice 2d6 = [2 + 1])
+Cenna's saving throw vs Paralyzing attack from Black Horror (paralysis/poison/death): d20 = 15 +5 halfling CON 19 = 20, needs 13 (65% to save) -> saved
+Black Horror attacks Cenna: d20 = 5, needs 13+ (40%), hits AC 8, target AC 0 -> miss
+    THAC0 13 = 13
+  Cenna now 36/44 HP (-3)
+Black Horror's turn
+Black Horror attacks Balthbeorn: d20 = 12, needs 6+ (75%), hits AC 1, target AC 7 -> HIT
+    THAC0 13 = 13
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Black Horror hits Balthbeorn for 1: 1d4 = [1]
+    Paralyzing attack lasts 5 rounds (dice 2d6 = [3 + 2])
+  Balthbeorn now 49/53 HP (-1)
+Black Horror gives Paralyzed to Balthbeorn, in place of the one it had: loses its turns, can't move, fails every saving throw
+Black Horror attacks Balthbeorn: d20 = 7, needs 6+ (75%), hits AC 6, target AC 7 -> HIT
+    THAC0 13 = 13
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Black Horror hits Balthbeorn for 6: 1d8 = [6]
+  Balthbeorn now 43/53 HP (-6)
+Black Horror's turn
+Black Horror attacks Finster: d20 = 9, needs 15+ (30%), hits AC 4, target AC -2 -> miss
+    THAC0 13 = 13
+Black Horror attacks Finster: d20 = 17, needs 15+ (30%), hits AC -4, target AC -2 -> HIT
+    THAC0 13 = 13
+  Black Horror hits Finster for 2: 1d8 = [2]
+  Finster now 40/42 HP (-2)
+Black Horror's turn
+Black Horror attacks Balthbeorn: d20 = 11, needs 6+ (75%), hits AC 2, target AC 7 -> HIT
+    THAC0 13 = 13
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Black Horror hits Balthbeorn for 1: 1d4 = [1]
+    Paralyzing attack lasts 9 rounds (dice 2d6 = [3 + 6])
+  Balthbeorn now 42/53 HP (-1)
+Black Horror gives Paralyzed to Balthbeorn, in place of the one it had: loses its turns, can't move, fails every saving throw
+Black Horror attacks Balthbeorn: d20 = 2, needs 6+ (75%), hits AC 11, target AC 7 -> HIT (Paralyzed)
+    THAC0 13 = 13
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Black Horror hits Balthbeorn for 7: 1d8 = [7]
+  Balthbeorn now 35/53 HP (-7)
+Cenna's turn
+Cenna can't hide in shadows: Black Horror is right beside them
+Round 2: Cenna 31, Cromwell 29, Black Horror 29, Finster 28, Black Horror 27, Black Horror 27, Black Horror 27, Balthbeorn 27, Black Horror 22, Black Horror 21
+    Cenna 31 = 20 + 7 (0-9 roll) +4 DEX
+    Cromwell 29 = 20 + 5 (0-9 roll) +4 DEX, tie broken by 113 (0-199 roll)
+    Black Horror 29 = 20 + 8 (0-9 roll) +1 DEX, tie broken by 90 (0-199 roll)
+    Finster 28 = 20 + 4 (0-9 roll) +4 DEX
+    Black Horror 27 = 20 + 6 (0-9 roll) +1 DEX, tie broken by 175 (0-199 roll)
+    Black Horror 27 = 20 + 6 (0-9 roll) +1 DEX, tie broken by 129 (0-199 roll)
+    Black Horror 27 = 20 + 6 (0-9 roll) +1 DEX, tie broken by 123 (0-199 roll)
+    Balthbeorn 27 = 20 + 4 (0-9 roll) +3 DEX, tie broken by 44 (0-199 roll)
+    Black Horror 22 = 20 + 1 (0-9 roll) +1 DEX
+    Black Horror 21 = 20 + 0 (0-9 roll) +1 DEX
+Cenna's turn
+Cenna hides in shadows: d100 = 56, needs 36 or less (62 +10 cloak = 72, halved in daylight) -> seen
+Cenna walks out of Black Horror's reach: an attack of opportunity (3 more this round)
+Black Horror attacks Cenna: d20 = 2, needs 13+ (40%), hits AC 11, target AC 0 -> miss
+    THAC0 13 = 13
+Cenna walks out of Black Horror's reach: an attack of opportunity (3 more this round)
+Black Horror attacks Cenna: d20 = 5, needs 13+ (40%), hits AC 8, target AC 0 -> miss
+    THAC0 13 = 13
+Cenna walks out of Black Horror's reach: an attack of opportunity (3 more this round)
+Black Horror attacks Cenna: d20 = 16, needs 13+ (40%), hits AC -3, target AC 0 -> HIT
+    THAC0 13 = 13
+  Black Horror hits Cenna for 2: 1d4 = [2]
+  Cenna now 34/44 HP (-2)
+Cenna attacks Black Horror with Shadowseeker +1 (1d6+1): d20 = 13, needs 8+ (65%), hits AC 0, target AC 5 -> HIT
+    THAC0 17, +2 STR, +1 weapon, +1 specialized = 13
+  Cenna hits Black Horror for 11: 1d6 = [4] +1 weapon +2 specialized +4 STR 18
+Cenna attacks Black Horror with Shadowseeker +1 (1d6+1): d20 = 3, needs 8+ (65%), hits AC 10, target AC 5 -> miss
+    THAC0 17, +2 STR, +1 weapon, +1 specialized = 13
+  Black Horror now 28/45 HP (-11)
+Cenna attacks Black Horror with Bone Hayneedle +1 (1d4+1): d20 = 2, needs 9+ (60%), hits AC 12, target AC 5 -> miss
+    THAC0 17, +2 STR, +1 weapon = 14
+Cromwell's turn
+Cromwell walks out of Black Horror's reach: an attack of opportunity (1 more this round)
+Black Horror attacks Cromwell: d20 = 20 (natural 20), needs 10+ (55%), hits AC -7, target AC 3 -> HIT
+    THAC0 13 = 13
+  Black Horror hits Cromwell for 1: 1d4 = [1]
+Cromwell attacks Black Horror with Axe (1d8): d20 = 4, needs 12+ (45%), hits AC 13, target AC 5 -> miss
+    THAC0 17 = 17
+  Cromwell now 36/37 HP (-1)
+Finster's turn
+Finster walks out of Black Horror's reach: an attack of opportunity (2 more this round)
+Black Horror attacks Finster: d20 = 19, needs 15+ (30%), hits AC -6, target AC -2 -> HIT
+    THAC0 13 = 13
+  Black Horror hits Finster for 3: 1d4 = [3]
+Finster walks out of Black Horror's reach: an attack of opportunity (2 more this round)
+Black Horror attacks Finster: d20 = 10, needs 15+ (30%), hits AC 3, target AC -2 -> miss
+    THAC0 13 = 13
+  Finster now 37/42 HP (-3)
+Finster attacks Black Horror with Obsidian Bloodwrath +1 (1d8+1): d20 = 7, needs 5+ (80%), hits AC 3, target AC 5 -> HIT
+    THAC0 17, +3 STR, +1 weapon, +1 specialized, +1 Battle Dancer, +1 elf = 10
+  Finster hits Black Horror for 16: 1d8 = [4] +1 weapon +2 specialized +1 Battle Dancer +8 STR 20
+  Black Horror now 0/45 HP (-8)
+Black Horror is killed
+XP for Black Horror (worth 1,400):
+  Cromwell +192 XP (+17 bonus: Fighter, STR 16; Preserver, INT 19)
+  Balthbeorn +192 XP (+17 bonus: Fighter, STR 20; Druid, WIS 20 CHA 16)
+  Finster +192 XP (+17 bonus: Fighter, STR 20; Cleric, WIS 19)
+  Cenna +192 XP (+17 bonus: Fighter, STR 18; Thief, DEX 22)
+Finster attacks Black Horror with Obsidian Bloodwrath +1 (1d8+1): d20 = 5, needs 5+ (80%), hits AC 5, target AC 5 -> HIT
+    THAC0 17, +3 STR, +1 weapon, +1 specialized, +1 Battle Dancer, +1 elf = 10
+  Finster hits Black Horror for 15: 1d8 = [3] +1 weapon +2 specialized +1 Battle Dancer +8 STR 20
+Finster attacks Black Horror with Bone Long Sword (1d8): d20 = 6, needs 7+ (70%), hits AC 6, target AC 5 -> miss
+    THAC0 17, +3 STR, -1 bone, +1 specialized, +1 Battle Dancer, +1 elf = 12
+  Black Horror now 30/45 HP (-15)
+Black Horror's turn
+Black Horror attacks Balthbeorn: d20 = 20 (natural 20), needs 6+ (75%), hits AC -7, target AC 7 -> HIT
+    THAC0 13 = 13
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Black Horror hits Balthbeorn for 2: 1d4 = [2]
+    Paralyzing attack lasts 5 rounds (dice 2d6 = [2 + 3])
+  Balthbeorn now 33/53 HP (-2)
+Black Horror gives Paralyzed to Balthbeorn, in place of the one it had: loses its turns, can't move, fails every saving throw
+Black Horror attacks Balthbeorn: d20 = 12, needs 6+ (75%), hits AC 1, target AC 7 -> HIT
+    THAC0 13 = 13
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Black Horror hits Balthbeorn for 4: 1d8 = [4]
+  Balthbeorn now 29/53 HP (-4)
+Black Horror's turn
+Black Horror attacks Balthbeorn: d20 = 17, needs 6+ (75%), hits AC -4, target AC 7 -> HIT
+    THAC0 13 = 13
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Black Horror hits Balthbeorn for 1: 1d4 = [1]
+    Paralyzing attack lasts 7 rounds (dice 2d6 = [2 + 5])
+  Balthbeorn now 28/53 HP (-1)
+Black Horror gives Paralyzed to Balthbeorn, in place of the one it had: loses its turns, can't move, fails every saving throw
+Black Horror attacks Balthbeorn: d20 = 9, needs 6+ (75%), hits AC 4, target AC 7 -> HIT
+    THAC0 13 = 13
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Black Horror hits Balthbeorn for 6: 1d8 = [6]
+  Balthbeorn now 22/53 HP (-6)
+Round 3: Cenna 31, Cromwell 30, Black Horror 30, Black Horror 29, Black Horror 28, Black Horror 28, Balthbeorn 26, Finster 25, Black Horror 21
+    Cenna 31 = 20 + 7 (0-9 roll) +4 DEX
+    Cromwell 30 = 20 + 6 (0-9 roll) +4 DEX, tie broken by 157 (0-199 roll)
+    Black Horror 30 = 20 + 9 (0-9 roll) +1 DEX, tie broken by 123 (0-199 roll)
+    Black Horror 29 = 20 + 8 (0-9 roll) +1 DEX
+    Black Horror 28 = 20 + 7 (0-9 roll) +1 DEX, tie broken by 47 (0-199 roll)
+    Black Horror 28 = 20 + 7 (0-9 roll) +1 DEX, tie broken by 15 (0-199 roll)
+    Balthbeorn 26 = 20 + 3 (0-9 roll) +3 DEX
+    Finster 25 = 20 + 1 (0-9 roll) +4 DEX
+    Black Horror 21 = 20 + 0 (0-9 roll) +1 DEX
+Cenna's turn
+Cenna can't hide in shadows: Black Horror is right beside them
+Cenna attacks Black Horror with Shadowseeker +1 (1d6+1): d20 = 12, needs 8+ (65%), hits AC 1, target AC 5 -> HIT
+    THAC0 17, +2 STR, +1 weapon, +1 specialized = 13
+  Cenna hits Black Horror for 11: 1d6 = [4] +1 weapon +2 specialized +4 STR 18
+Cenna attacks Black Horror with Bone Hayneedle +1 (1d4+1): d20 = 12, needs 9+ (60%), hits AC 2, target AC 5 -> HIT
+    THAC0 17, +2 STR, +1 weapon = 14
+  Cenna hits Black Horror for 7: 1d4 = [2] +1 weapon +4 STR 18
+  Black Horror now 34/45 HP (-11)
+Black Horror's saving throw vs Poison (10 damage) from Cenna (paralysis/poison/death): d20 = 9, needs 10 (55% to save) -> failed
+  Black Horror now 27/45 HP (-7)
+  Black Horror takes 10 from Poison (10 damage), now 17/45 HP
+Cromwell's turn
+Cromwell attacks Black Horror with Axe (1d8): d20 = 15, needs 12+ (45%), hits AC 2, target AC 5 -> HIT
+    THAC0 17 = 17
+  Cromwell hits Black Horror for 3: 1d8 = [2] +1 STR 16
+  Black Horror now 42/45 HP (-3)
+Black Horror's turn
+Black Horror attacks Finster: d20 = 15, needs 15+ (30%), hits AC -2, target AC -2 -> HIT
+    THAC0 13 = 13
+  Black Horror hits Finster for 3: 1d4 = [3]
+    Paralyzing attack lasts 9 rounds (dice 2d6 = [3 + 6])
+Finster's saving throw vs Paralyzing attack from Black Horror (paralysis/poison/death): d20 = 18 +1 Ring of Protection = 19, needs 9 (65% to save) -> saved
+Black Horror attacks Finster: d20 = 15, needs 15+ (30%), hits AC -2, target AC -2 -> HIT
+    THAC0 13 = 13
+  Black Horror hits Finster for 6: 1d8 = [6]
+  Finster now 34/42 HP (-3)
+  Finster now 28/42 HP (-6)
+Black Horror's turn
+Black Horror attacks Cenna: d20 = 4, needs 13+ (40%), hits AC 9, target AC 0 -> miss
+    THAC0 13 = 13
+Black Horror attacks Cenna: d20 = 6, needs 13+ (40%), hits AC 7, target AC 0 -> miss
+    THAC0 13 = 13
+Black Horror's turn
+Black Horror attacks Balthbeorn: d20 = 16, needs 6+ (75%), hits AC -3, target AC 7 -> HIT
+    THAC0 13 = 13
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Black Horror hits Balthbeorn for 4: 1d4 = [4]
+    Paralyzing attack lasts 7 rounds (dice 2d6 = [4 + 3])
+  Balthbeorn now 18/53 HP (-4)
+Black Horror gives Paralyzed to Balthbeorn, in place of the one it had: loses its turns, can't move, fails every saving throw
+Black Horror attacks Balthbeorn: d20 = 16, needs 6+ (75%), hits AC -3, target AC 7 -> HIT
+    THAC0 13 = 13
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Black Horror hits Balthbeorn for 4: 1d8 = [4]
+Black Horror's turn
+Black Horror attacks Balthbeorn: d20 = 12, needs 6+ (75%), hits AC 1, target AC 7 -> HIT
+    THAC0 13 = 13
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Black Horror hits Balthbeorn for 1: 1d4 = [1]
+  Balthbeorn now 14/53 HP (-4)
+    Paralyzing attack lasts 3 rounds (dice 2d6 = [2 + 1])
+  Balthbeorn now 13/53 HP (-1)
+Black Horror gives Paralyzed to Balthbeorn, in place of the one it had: loses its turns, can't move, fails every saving throw
+Black Horror attacks Balthbeorn: d20 = 11, needs 6+ (75%), hits AC 2, target AC 7 -> HIT
+    THAC0 13 = 13
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Black Horror hits Balthbeorn for 3: 1d8 = [3]
+  Balthbeorn now 10/53 HP (-3)
+Finster's turn
+Finster attacks Black Horror with Obsidian Bloodwrath +1 (1d8+1): d20 = 17, needs 5+ (80%), hits AC -7, target AC 5 -> HIT
+    THAC0 17, +3 STR, +1 weapon, +1 specialized, +1 Battle Dancer, +1 elf = 10
+  Finster hits Black Horror for 13: 1d8 = [1] +1 weapon +2 specialized +1 Battle Dancer +8 STR 20
+Finster attacks Black Horror with Bone Long Sword (1d8): d20 = 13, needs 7+ (70%), hits AC -1, target AC 5 -> HIT
+    THAC0 17, +3 STR, -1 bone, +1 specialized, +1 Battle Dancer, +1 elf = 12
+  Finster hits Black Horror for 17: 1d8 = [7] -1 bone +2 specialized +1 Battle Dancer +8 STR 20
+  Black Horror now 4/45 HP (-13)
+  Black Horror now 0/45 HP (-4)
+Black Horror is killed
+XP for Black Horror (worth 1,400):
+  Cromwell +192 XP (+17 bonus: Fighter, STR 16; Preserver, INT 19)
+  Balthbeorn +192 XP (+17 bonus: Fighter, STR 20; Druid, WIS 20 CHA 16)
+  Finster +192 XP (+17 bonus: Fighter, STR 20; Cleric, WIS 19)
+  Cenna +192 XP (+17 bonus: Fighter, STR 18; Thief, DEX 22)
+Black Horror's turn
+Black Horror attacks Balthbeorn: d20 = 20 (natural 20), needs 6+ (75%), hits AC -7, target AC 7 -> HIT
+    THAC0 13 = 13
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Black Horror hits Balthbeorn for 1: 1d4 = [1]
+    Paralyzing attack lasts 7 rounds (dice 2d6 = [5 + 2])
+  Balthbeorn now 9/53 HP (-1)
+Black Horror gives Paralyzed to Balthbeorn, in place of the one it had: loses its turns, can't move, fails every saving throw
+Black Horror attacks Balthbeorn: d20 = 14, needs 6+ (75%), hits AC -1, target AC 7 -> HIT
+    THAC0 13 = 13
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Black Horror hits Balthbeorn for 6: 1d8 = [6]
+  Balthbeorn now 3/53 HP (-6)
+Black Horror's turn
+Round 4: Balthbeorn 30, Black Horror 30, Cenna 30, Cromwell 29, Black Horror 29, Finster 27, Black Horror 23, Black Horror 23
+    Balthbeorn 30 = 20 + 7 (0-9 roll) +3 DEX, tie broken by 179 (0-199 roll)
+    Black Horror 30 = 20 + 9 (0-9 roll) +1 DEX, tie broken by 97 (0-199 roll)
+    Cenna 30 = 20 + 6 (0-9 roll) +4 DEX, tie broken by 33 (0-199 roll)
+    Cromwell 29 = 20 + 5 (0-9 roll) +4 DEX, tie broken by 90 (0-199 roll)
+    Black Horror 29 = 20 + 8 (0-9 roll) +1 DEX, tie broken by 16 (0-199 roll)
+    Finster 27 = 20 + 3 (0-9 roll) +4 DEX
+    Black Horror 23 = 20 + 2 (0-9 roll) +1 DEX, tie broken by 129 (0-199 roll)
+    Black Horror 23 = 20 + 2 (0-9 roll) +1 DEX, tie broken by 112 (0-199 roll)
+Black Horror attacks Finster: d20 = 12, needs 15+ (30%), hits AC 1, target AC -2 -> miss
+    THAC0 13 = 13
+Black Horror attacks Finster: d20 = 3, needs 15+ (30%), hits AC 10, target AC -2 -> miss
+    THAC0 13 = 13
+Cenna's turn
+Cenna hides in shadows: d100 = 31, needs 36 or less (62 +10 cloak = 72, halved in daylight) -> hidden
+  Cenna moves silently: d100 = 51, needs 83 (73 +10 boots) or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Cenna attacks Black Horror BACKSTAB with Shadowseeker +1 (1d6+1): d20 = 1 (natural 1), hits on anything but a 1 (95%), hits AC 8, target AC 7 -> miss
+    THAC0 17, +2 from behind, +2 backstab, +2 STR, +1 weapon, +1 specialized = 9
+Cenna attacks Black Horror BACKSTAB with Shadowseeker +1 (1d6+1): d20 = 4, hits on anything but a 1 (95%), hits AC 5, target AC 7 -> HIT
+    THAC0 17, +2 from behind, +2 backstab, +2 STR, +1 weapon, +1 specialized = 9
+  Cenna hits Black Horror for 11: 1d6 = [4] +1 weapon +2 specialized +4 STR 18
+Cenna attacks Black Horror with Bone Hayneedle +1 (1d4+1): d20 = 20 (natural 20), needs 9+ (60%), hits AC -6, target AC 5 -> HIT
+    THAC0 17, +2 STR, +1 weapon = 14
+  Cenna hits Black Horror for 8: 1d4 = [3] +1 weapon +4 STR 18
+  Black Horror now 17/45 HP (-11)
+  Black Horror now 9/45 HP (-8)
+Cromwell's turn
+Cromwell walks out of Black Horror's reach: an attack of opportunity (3 more this round)
+Black Horror attacks Cromwell: d20 = 14, needs 10+ (55%), hits AC -1, target AC 3 -> HIT
+    THAC0 13 = 13
+  Black Horror hits Cromwell for 3: 1d4 = [3]
+  Cromwell now 33/37 HP (-3)
+Cromwell attacks Black Horror with Axe (1d8): d20 = 1 (natural 1), needs 12+ (45%), hits AC 16, target AC 5 -> miss
+    THAC0 17 = 17
+Black Horror attacks Balthbeorn: d20 = 12, needs 6+ (75%), hits AC 1, target AC 7 -> HIT
+    THAC0 13 = 13
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Black Horror hits Balthbeorn for 3: 1d4 = [3]
+Black Horror's turn
+Black Horror gives Paralyzed to Balthbeorn, in place of the one it had: loses its turns, can't move, fails every saving throw
+    Paralyzing attack lasts 8 rounds (dice 2d6 = [5 + 3])
+  Balthbeorn now 0/53 HP (-3)
+Balthbeorn falls Out Cold, bleeding at 0 HP (dies at -10)
+Black Horror attacks Cenna: d20 = 4, needs 13+ (40%), hits AC 9, target AC 0 -> miss
+    THAC0 13 = 13
+Finster's turn
+Finster walks out of Black Horror's reach: an attack of opportunity (3 more this round)
+Black Horror attacks Finster: d20 = 6, needs 15+ (30%), hits AC 7, target AC -2 -> miss
+    THAC0 13 = 13
+Finster attacks Black Horror with Obsidian Bloodwrath +1 (1d8+1): d20 = 5, needs 5+ (80%), hits AC 5, target AC 5 -> HIT
+    THAC0 17, +3 STR, +1 weapon, +1 specialized, +1 Battle Dancer, +1 elf = 10
+  Finster hits Black Horror for 15: 1d8 = [3] +1 weapon +2 specialized +1 Battle Dancer +8 STR 20
+Finster attacks Black Horror with Obsidian Bloodwrath +1 (1d8+1): d20 = 4, needs 5+ (80%), hits AC 6, target AC 5 -> miss
+    THAC0 17, +3 STR, +1 weapon, +1 specialized, +1 Battle Dancer, +1 elf = 10
+  Black Horror now 15/45 HP (-15)
+Finster attacks Black Horror with Bone Long Sword (1d8): d20 = 3, needs 7+ (70%), hits AC 9, target AC 5 -> miss
+    THAC0 17, +3 STR, -1 bone, +1 specialized, +1 Battle Dancer, +1 elf = 12
+Black Horror's turn
+Black Horror attacks Cenna: d20 = 18, needs 13+ (40%), hits AC -5, target AC 0 -> HIT
+    THAC0 13 = 13
+  Black Horror hits Cenna for 1: 1d4 = [1]
+    Paralyzing attack lasts 6 rounds (dice 2d6 = [5 + 1])
+Cenna's saving throw vs Paralyzing attack from Black Horror (paralysis/poison/death): d20 = 8 +5 halfling CON 19 = 13, needs 13 (65% to save) -> saved
+Black Horror attacks Cenna: d20 = 4, needs 13+ (40%), hits AC 9, target AC 0 -> miss
+    THAC0 13 = 13
+  Cenna now 33/44 HP (-1)
+Cromwell's turn
+Round 5: Cromwell 30, Black Horror 29, Cenna 28, Finster 26, Black Horror 25, Black Horror 23, Black Horror 21
+    Cromwell 30 = 20 + 6 (0-9 roll) +4 DEX
+    Black Horror 29 = 20 + 8 (0-9 roll) +1 DEX
+    Cenna 28 = 20 + 4 (0-9 roll) +4 DEX
+    Finster 26 = 20 + 2 (0-9 roll) +4 DEX
+    Black Horror 25 = 20 + 4 (0-9 roll) +1 DEX
+    Black Horror 23 = 20 + 2 (0-9 roll) +1 DEX
+    Black Horror 21 = 20 + 0 (0-9 roll) +1 DEX
+Balthbeorn bleeds, now at -1
+Cromwell's turn
+Cromwell walks out of Black Horror's reach: an attack of opportunity (3 more this round)
+Black Horror attacks Cromwell: d20 = 16, needs 10+ (55%), hits AC -3, target AC 3 -> HIT
+    THAC0 13 = 13
+  Black Horror hits Cromwell for 2: 1d4 = [2]
+  Cromwell now 31/37 HP (-2)
+Cromwell attacks Black Horror with Axe (1d8): d20 = 3, needs 12+ (45%), hits AC 14, target AC 5 -> miss
+    THAC0 17 = 17
+Black Horror's turn
+Black Horror attacks Cromwell: d20 = 2, needs 10+ (55%), hits AC 11, target AC 3 -> miss
+    THAC0 13 = 13
+Black Horror attacks Cromwell: d20 = 10, needs 10+ (55%), hits AC 3, target AC 3 -> HIT
+    THAC0 13 = 13
+  Black Horror hits Cromwell for 6: 1d8 = [6]
+  Cromwell now 25/37 HP (-6)
+Cenna's turn
+Cenna can't hide in shadows: Black Horror is right beside them
+Cenna walks out of Black Horror's reach: an attack of opportunity (3 more this round)
+Black Horror attacks Cenna: d20 = 17, needs 13+ (40%), hits AC -4, target AC 0 -> HIT
+    THAC0 13 = 13
+  Black Horror hits Cenna for 4: 1d4 = [4]
+Cenna walks out of Black Horror's reach: an attack of opportunity (2 more this round)
+Black Horror attacks Cenna: d20 = 8, needs 13+ (40%), hits AC 5, target AC 0 -> miss
+    THAC0 13 = 13
+  Cenna now 29/44 HP (-4)
+Cenna attacks Black Horror with Shadowseeker +1 (1d6+1): d20 = 1 (natural 1), needs 8+ (65%), hits AC 12, target AC 5 -> miss
+    THAC0 17, +2 STR, +1 weapon, +1 specialized = 13
+Cenna attacks Black Horror with Bone Hayneedle +1 (1d4+1): d20 = 12, needs 9+ (60%), hits AC 2, target AC 5 -> HIT
+    THAC0 17, +2 STR, +1 weapon = 14
+  Cenna hits Black Horror for 9: 1d4 = [4] +1 weapon +4 STR 18
+  Black Horror now 36/45 HP (-9)
+Finster's turn
+Finster attacks Black Horror with Obsidian Bloodwrath +1 (1d8+1): d20 = 16, needs 5+ (80%), hits AC -6, target AC 5 -> HIT
+    THAC0 17, +3 STR, +1 weapon, +1 specialized, +1 Battle Dancer, +1 elf = 10
+  Finster hits Black Horror for 19: 1d8 = [7] +1 weapon +2 specialized +1 Battle Dancer +8 STR 20
+  Black Horror now 0/45 HP (-15)
+Black Horror is killed
+XP for Black Horror (worth 1,400):
+  Cromwell +192 XP (+17 bonus: Fighter, STR 16; Preserver, INT 19)
+  Balthbeorn +192 XP (+17 bonus: Fighter, STR 20; Druid, WIS 20 CHA 16)
+  Finster +192 XP (+17 bonus: Fighter, STR 20; Cleric, WIS 19)
+  Cenna +192 XP (+17 bonus: Fighter, STR 18; Thief, DEX 22)
+Finster attacks Black Horror with Bone Long Sword (1d8): d20 = 2, needs 7+ (70%), hits AC 10, target AC 5 -> miss
+    THAC0 17, +3 STR, -1 bone, +1 specialized, +1 Battle Dancer, +1 elf = 12
+Round 6: Finster 30, Cromwell 30, Black Horror 30, Black Horror 27, Cenna 26, Black Horror 23
+    Finster 30 = 20 + 6 (0-9 roll) +4 DEX, tie broken by 134 (0-199 roll)
+    Cromwell 30 = 20 + 6 (0-9 roll) +4 DEX, tie broken by 124 (0-199 roll)
+    Black Horror 30 = 20 + 9 (0-9 roll) +1 DEX, tie broken by 49 (0-199 roll)
+    Black Horror 27 = 20 + 6 (0-9 roll) +1 DEX
+    Cenna 26 = 20 + 2 (0-9 roll) +4 DEX
+    Black Horror 23 = 20 + 2 (0-9 roll) +1 DEX
+Balthbeorn bleeds, now at -2
+Finster's turn
+Finster walks out of Black Horror's reach: an attack of opportunity (2 more this round)
+Black Horror attacks Finster: d20 = 9, needs 15+ (30%), hits AC 4, target AC -2 -> miss
+    THAC0 13 = 13
+Finster attacks Black Horror with Wooden Bow (1d8): d20 = 12, needs 6+ (75%), hits AC -1, target AC 5 -> HIT
+    THAC0 17, +4 DEX, +1 Battle Dancer, +1 elf = 11
+  Finster hits Black Horror for 2: 1d8 = [1] +1 Battle Dancer
+Finster attacks Black Horror with Wooden Bow (1d8): d20 = 2, needs 6+ (75%), hits AC 9, target AC 5 -> miss
+    THAC0 17, +4 DEX, +1 Battle Dancer, +1 elf = 11
+  Black Horror now 34/45 HP (-2)
+Cromwell's turn
+Cromwell walks out of Black Horror's reach: an attack of opportunity (3 more this round)
+Black Horror attacks Cromwell: d20 = 8, needs 10+ (55%), hits AC 5, target AC 3 -> miss
+    THAC0 13 = 13
+Cromwell attacks Black Horror with Axe (1d8): d20 = 10, needs 12+ (45%), hits AC 7, target AC 5 -> miss
+    THAC0 17 = 17
+Black Horror's turn
+Black Horror attacks Cenna: d20 = 15, needs 17+ (20%), hits AC 2, target AC 0 -> miss
+    THAC0 13, -4 target tumbles = 17
+Cenna uses Tumbling: d20 = 16, needs 19 or less (DEX 22) -> AC 4 better against Black Horror's attack
+Black Horror attacks Cenna: d20 = 11, needs 13+ (40%), hits AC 2, target AC 0 -> miss
+    THAC0 13 = 13
+Cenna's turn
+Cenna can't hide in shadows: Black Horror is right beside them
+Cenna walks out of Black Horror's reach: an attack of opportunity (3 more this round)
+Black Horror attacks Cenna: d20 = 1 (natural 1), needs 13+ (40%), hits AC 12, target AC 0 -> miss
+    THAC0 13 = 13
+Cenna attacks Black Horror with Shadowseeker +1 (1d6+1): d20 = 17, needs 8+ (65%), hits AC -4, target AC 5 -> HIT
+    THAC0 17, +2 STR, +1 weapon, +1 specialized = 13
+  Cenna hits Black Horror for 9: 1d6 = [2] +1 weapon +2 specialized +4 STR 18
+Cenna attacks Black Horror with Shadowseeker +1 (1d6+1): d20 = 20 (natural 20), needs 8+ (65%), hits AC -7, target AC 5 -> HIT
+    THAC0 17, +2 STR, +1 weapon, +1 specialized = 13
+  Cenna hits Black Horror for 13: 1d6 = [6] +1 weapon +2 specialized +4 STR 18
+  Black Horror now 25/45 HP (-9)
+Cenna attacks Black Horror with Bone Hayneedle +1 (1d4+1): d20 = 13, needs 9+ (60%), hits AC 1, target AC 5 -> HIT
+    THAC0 17, +2 STR, +1 weapon = 14
+  Cenna hits Black Horror for 7: 1d4 = [2] +1 weapon +4 STR 18
+  Black Horror now 12/45 HP (-13)
+  Black Horror now 5/45 HP (-7)
+Round 7: Cromwell 33, Black Horror 30, Finster 29, Black Horror 29, Black Horror 28, Cenna 25
+    Cromwell 33 = 20 + 9 (0-9 roll) +4 DEX
+    Black Horror 30 = 20 + 9 (0-9 roll) +1 DEX
+    Finster 29 = 20 + 5 (0-9 roll) +4 DEX, tie broken by 181 (0-199 roll)
+    Black Horror 29 = 20 + 8 (0-9 roll) +1 DEX, tie broken by 51 (0-199 roll)
+    Black Horror 28 = 20 + 7 (0-9 roll) +1 DEX
+    Cenna 25 = 20 + 1 (0-9 roll) +4 DEX
+Balthbeorn bleeds, now at -3
+Cromwell's turn
+Cromwell attacks Black Horror with Axe (1d8): d20 = 20 (natural 20), needs 12+ (45%), hits AC -3, target AC 5 -> HIT
+    THAC0 17 = 17
+  Cromwell hits Black Horror for 5: 1d8 = [4] +1 STR 16
+  Black Horror now 37/45 HP (-5)
+Black Horror's turn
+Black Horror attacks Cromwell: d20 = 6, needs 10+ (55%), hits AC 7, target AC 3 -> miss
+    THAC0 13 = 13
+Black Horror attacks Cromwell: d20 = 15, needs 10+ (55%), hits AC -2, target AC 3 -> HIT
+    THAC0 13 = 13
+  Black Horror hits Cromwell for 8: 1d8 = [8]
+  Cromwell now 17/37 HP (-8)
+Finster's turn
+Finster attacks Black Horror with Wooden Bow (1d8): d20 = 1 (natural 1), needs 6+ (75%), hits AC 10, target AC 5 -> miss
+    THAC0 17, +4 DEX, +1 Battle Dancer, +1 elf = 11
+Finster attacks Black Horror with Wooden Bow (1d8): d20 = 10, needs 6+ (75%), hits AC 1, target AC 5 -> HIT
+    THAC0 17, +4 DEX, +1 Battle Dancer, +1 elf = 11
+  Finster hits Black Horror for 5: 1d8 = [4] +1 Battle Dancer
+  Black Horror now 0/45 HP (-5)
+Black Horror is killed
+XP for Black Horror (worth 1,400):
+  Cromwell +192 XP (+17 bonus: Fighter, STR 16; Preserver, INT 19)
+  Balthbeorn +192 XP (+17 bonus: Fighter, STR 20; Druid, WIS 20 CHA 16)
+  Finster +192 XP (+17 bonus: Fighter, STR 20; Cleric, WIS 19)
+  Cenna +192 XP (+17 bonus: Fighter, STR 18; Thief, DEX 22)
+Black Horror's turn
+Black Horror attacks Cenna: d20 = 19, needs 17+ (20%), hits AC -2, target AC 0 -> HIT
+    THAC0 13, -4 target tumbles = 17
+  Black Horror hits Cenna for 4: 1d4 = [4]
+Cenna uses Tumbling: d20 = 17, needs 19 or less (DEX 22) -> AC 4 better against Black Horror's attack
+    Paralyzing attack lasts 9 rounds (dice 2d6 = [4 + 5])
+Cenna's saving throw vs Paralyzing attack from Black Horror (paralysis/poison/death): d20 = 7 +5 halfling CON 19 = 12, needs 13 (65% to save) -> failed
+  Cenna now 25/44 HP (-4)
+Black Horror gives Paralyzed to Cenna: loses its turns, can't move, fails every saving throw
+Black Horror attacks Cenna: d20 = 18, needs 13+ (40%), hits AC -5, target AC 0 -> HIT
+    THAC0 13 = 13
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Black Horror hits Cenna for 2: 1d8 = [2]
+  Cenna now 23/44 HP (-2)
+Cromwell's turn
+Round 8: Cromwell 29, Black Horror 28, Cenna 26, Finster 25, Black Horror 25
+    Cromwell 29 = 20 + 5 (0-9 roll) +4 DEX
+    Black Horror 28 = 20 + 7 (0-9 roll) +1 DEX
+    Cenna 26 = 20 + 2 (0-9 roll) +4 DEX
+    Finster 25 = 20 + 1 (0-9 roll) +4 DEX, tie broken by 55 (0-199 roll)
+    Black Horror 25 = 20 + 4 (0-9 roll) +1 DEX, tie broken by 25 (0-199 roll)
+Balthbeorn bleeds, now at -4
+Cromwell's turn
+Cromwell walks out of Black Horror's reach: an attack of opportunity (3 more this round)
+Black Horror attacks Cromwell: d20 = 3, needs 10+ (55%), hits AC 10, target AC 3 -> miss
+    THAC0 13 = 13
+Cromwell attacks Black Horror with Axe (1d8): d20 = 19, needs 12+ (45%), hits AC -2, target AC 5 -> HIT
+    THAC0 17 = 17
+  Cromwell hits Black Horror for 7: 1d8 = [6] +1 STR 16
+  Black Horror now 30/45 HP (-7)
+Black Horror attacks Cenna: d20 = 18, needs 13+ (40%), hits AC -5, target AC 0 -> HIT
+    THAC0 13 = 13
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Black Horror hits Cenna for 3: 1d4 = [3]
+Black Horror's turn
+    Paralyzing attack lasts 3 rounds (dice 2d6 = [1 + 2])
+  Cenna now 20/44 HP (-3)
+Black Horror gives Paralyzed to Cenna, in place of the one it had: loses its turns, can't move, fails every saving throw
+Black Horror attacks Cenna: d20 = 8, needs 13+ (40%), hits AC 5, target AC 0 -> HIT (Paralyzed)
+    THAC0 13 = 13
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Black Horror hits Cenna for 6: 1d8 = [6]
+Finster's turn
+  Cenna now 14/44 HP (-6)
+Finster attacks Black Horror with Obsidian Bloodwrath +1 (1d8+1): d20 = 2, needs 5+ (80%), hits AC 8, target AC 5 -> miss
+    THAC0 17, +3 STR, +1 weapon, +1 specialized, +1 Battle Dancer, +1 elf = 10
+Finster attacks Black Horror with Obsidian Bloodwrath +1 (1d8+1): d20 = 14, needs 5+ (80%), hits AC -4, target AC 5 -> HIT
+    THAC0 17, +3 STR, +1 weapon, +1 specialized, +1 Battle Dancer, +1 elf = 10
+  Finster hits Black Horror for 20: 1d8 = [8] +1 weapon +2 specialized +1 Battle Dancer +8 STR 20
+  Black Horror now 0/45 HP (-9)
+Black Horror is killed
+XP for Black Horror (worth 1,400):
+  Cromwell +192 XP (+17 bonus: Fighter, STR 16; Preserver, INT 19)
+  Balthbeorn +192 XP (+17 bonus: Fighter, STR 20; Druid, WIS 20 CHA 16)
+  Finster +192 XP (+17 bonus: Fighter, STR 20; Cleric, WIS 19)
+  Cenna +192 XP (+17 bonus: Fighter, STR 18; Thief, DEX 22)
+Finster attacks Black Horror with Bone Long Sword (1d8): d20 = 15, needs 7+ (70%), hits AC -3, target AC 5 -> HIT
+    THAC0 17, +3 STR, -1 bone, +1 specialized, +1 Battle Dancer, +1 elf = 12
+  Finster hits Black Horror for 16: 1d8 = [6] -1 bone +2 specialized +1 Battle Dancer +8 STR 20
+  Black Horror now 14/45 HP (-16)
+Black Horror's turn
+Round 9: Black Horror 29, Cromwell 26, Cenna 26, Finster 25
+    Black Horror 29 = 20 + 8 (0-9 roll) +1 DEX
+    Cromwell 26 = 20 + 2 (0-9 roll) +4 DEX, tie broken by 181 (0-199 roll)
+    Cenna 26 = 20 + 2 (0-9 roll) +4 DEX, tie broken by 166 (0-199 roll)
+    Finster 25 = 20 + 1 (0-9 roll) +4 DEX
+Balthbeorn bleeds, now at -5
+Black Horror attacks Cromwell: d20 = 1 (natural 1), needs 10+ (55%), hits AC 12, target AC 3 -> miss
+    THAC0 13 = 13
+Black Horror's turn
+Black Horror attacks Cromwell: d20 = 8, needs 10+ (55%), hits AC 5, target AC 3 -> miss
+    THAC0 13 = 13
+Cromwell's turn
+Cromwell walks out of Black Horror's reach: an attack of opportunity (3 more this round)
+Black Horror attacks Cromwell: d20 = 10, needs 10+ (55%), hits AC 3, target AC 3 -> HIT
+    THAC0 13 = 13
+  Black Horror hits Cromwell for 3: 1d4 = [3]
+  Cromwell now 14/37 HP (-3)
+Cromwell attacks Black Horror with Axe (1d8): d20 = 16, needs 12+ (45%), hits AC 1, target AC 5 -> HIT
+    THAC0 17 = 17
+  Cromwell hits Black Horror for 5: 1d8 = [4] +1 STR 16
+  Black Horror now 9/45 HP (-5)
+Finster's turn
+Finster walks out of Black Horror's reach: an attack of opportunity (2 more this round)
+Black Horror attacks Finster: d20 = 5, needs 15+ (30%), hits AC 8, target AC -2 -> miss
+    THAC0 13 = 13
+Finster attacks Black Horror with Obsidian Bloodwrath +1 (1d8+1): d20 = 9, needs 5+ (80%), hits AC 1, target AC 5 -> HIT
+    THAC0 17, +3 STR, +1 weapon, +1 specialized, +1 Battle Dancer, +1 elf = 10
+  Finster hits Black Horror for 16: 1d8 = [4] +1 weapon +2 specialized +1 Battle Dancer +8 STR 20
+  Black Horror now 0/45 HP (-9)
+Black Horror is killed
+XP for Black Horror (worth 1,400):
+  Cromwell +192 XP (+17 bonus: Fighter, STR 16; Preserver, INT 19)
+  Balthbeorn +192 XP (+17 bonus: Fighter, STR 20; Druid, WIS 20 CHA 16)
+  Finster +192 XP (+17 bonus: Fighter, STR 20; Cleric, WIS 19)
+  Cenna +192 XP (+17 bonus: Fighter, STR 18; Thief, DEX 22)
+  Balthbeorn now 1/53 HP (+1)
+Paralyzed ends on Balthbeorn, Cenna
+Fight over: 9 rounds, 6 kills; the party dealt 270 damage and took 120
+    Balthbeorn: took 53
+    Cenna: 10 of 15 attacks hit, 119 dealt, took 30
+    Finster: 12 of 20 attacks hit, 125 dealt, 6 kills, took 14
+    Cromwell: 5 of 9 attacks hit, 26 dealt, took 23

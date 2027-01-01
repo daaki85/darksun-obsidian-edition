@@ -1,0 +1,438 @@
+Gerakis attacks Legcrusher with Bone Gythka (2d4): d20 = 8, needs 11+ (50%), hits AC 9, target AC 6 -> miss
+    THAC0 17, +6 STR, -1 bone, -2 two weapons, main hand at DEX 15, +1 specialized, -4 Piercing Strike = 17
+Gerakis attacks Legcrusher with Bone Long Sword (1d8): d20 = 11, needs 9+ (60%), hits AC 4, target AC 6 -> HIT
+    THAC0 17, +6 STR, -1 bone, -4 two weapons, off hand at DEX 15, +1 specialized = 15
+  Gerakis hits Legcrusher for 21: 1d12 = [8] -1 bone +2 specialized (1d12 instead of 1d8: a large target) +12 STR 24
+  Legcrusher now 29/50 HP (-21)
+  >> [Guard] Help! Somebody sound the alarm! Call for reinforcements!
+Round 1: Arena Guard 29, Cilla 28, Templar 28, Arena Guard 27, K'ratchek 27, Guard 27, Gerakis 25, Cermak 24, Arena Guard 23, Legcrusher 22, Guard 20
+    Arena Guard 29 = 20 + 7 (0-9 roll) +2 DEX
+    Cilla 28 = 20 + 4 (0-9 roll) +4 DEX, tie broken by 162 (0-199 roll)
+    Templar 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 81 (0-199 roll)
+    Arena Guard 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 168 (0-199 roll)
+    K'ratchek 27 = 20 + 3 (0-9 roll) +4 DEX, tie broken by 96 (0-199 roll)
+    Guard 27 = 20 + 9 (0-9 roll) -2 Myrmidon, tie broken by 62 (0-199 roll)
+    Gerakis 25 = 20 + 5 (0-9 roll)
+    Cermak 24 = 20 + 2 (0-9 roll) +2 DEX
+    Arena Guard 23 = 20 + 1 (0-9 roll) +2 DEX
+    Legcrusher 22 = 20 + 4 (0-9 roll) -2 Myrmidon
+    Guard 20 = 20 + 2 (0-9 roll) -2 Myrmidon
+Gerakis fights wild: d20 = 16, needs 18 or less (CON 22 -4) -> 1 more melee attack a round and +3 damage, -3 to hit and AC 3 worse (10 at worst) for the fight
+Arena Guard's turn
+Cilla's turn
+Cilla hides in shadows: d100 = 100, needs 50 or less (50, not halved in daylight for the Elven Shadow-walker) -> seen
+Templar's turn
+K'ratchek's turn
+K'ratchek attacks Legcrusher with a claw (1d4): d20 = 19, needs 9+ (60%), hits AC -4, target AC 6 -> HIT
+    THAC0 18, +3 STR = 15
+  K'ratchek hits Legcrusher for 11: 1d4 = [4] +7 STR 19
+K'ratchek attacks Legcrusher with a claw (1d4): d20 = 6, needs 9+ (60%), hits AC 9, target AC 6 -> miss
+    THAC0 18, +3 STR = 15
+  Legcrusher now 18/50 HP (-11)
+K'ratchek attacks Legcrusher with a claw (1d4): d20 = 19, needs 9+ (60%), hits AC -4, target AC 6 -> HIT
+    THAC0 18, +3 STR = 15
+  K'ratchek hits Legcrusher for 11: 1d4 = [4] +7 STR 19
+K'ratchek attacks Legcrusher with a claw (1d4): d20 = 12, needs 9+ (60%), hits AC 3, target AC 6 -> HIT
+    THAC0 18, +3 STR = 15
+  K'ratchek hits Legcrusher for 8: 1d4 = [1] +7 STR 19
+  Legcrusher now 7/50 HP (-11)
+  Legcrusher now 0/50 HP (-7)
+Round 1: Gerakis 29, Arena Guard 29, Arena Guard 28, K'ratchek 28, Cilla 27, Guard 27, Cermak 26, Kurzak 25, Arena Guard 24, Templar 23, Guard 21
+    Gerakis 29 = 20 + 9 (0-9 roll), tie broken by 192 (0-199 roll)
+    Arena Guard 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 45 (0-199 roll)
+    Arena Guard 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 178 (0-199 roll)
+    K'ratchek 28 = 20 + 4 (0-9 roll) +4 DEX, tie broken by 12 (0-199 roll)
+    Cilla 27 = 20 + 3 (0-9 roll) +4 DEX, tie broken by 145 (0-199 roll)
+    Guard 27 = 20 + 9 (0-9 roll) -2 Myrmidon, tie broken by 65 (0-199 roll)
+    Cermak 26 = 20 + 4 (0-9 roll) +2 DEX
+    Kurzak 25 = 20 + 3 (0-9 roll) +2 DEX
+    Arena Guard 24 = 20 + 2 (0-9 roll) +2 DEX
+    Templar 23 = 20 + 1 (0-9 roll) +2 DEX
+    Guard 21 = 20 + 3 (0-9 roll) -2 Myrmidon
+Gerakis fights wild: d20 = 11, needs 18 or less (CON 22 -4) -> 1 more melee attack a round and +3 damage, -3 to hit and AC 3 worse (10 at worst) for the fight
+Gerakis attacks Kurzak with Bone Gythka (2d4): d20 = 18, only a 20 hits (5%), hits AC 2, target AC -2 -> miss
+    THAC0 17, +6 STR, -1 bone, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting, -4 Piercing Strike = 20
+Gerakis uses Taunting on Kurzak: d20 = 10, needs 15 or less (WIS 15) -> works
+Kurzak saves against paralyzation: d20 = 16, needs 10+ -> saved, no effect
+Gerakis attacks Kurzak with Bone Gythka (2d4): d20 = 7, needs 18+ (15%), hits AC 9, target AC -2 -> miss
+    THAC0 17, +6 STR, -1 bone, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting = 16
+Gerakis attacks Kurzak with Bone Long Sword (1d8): d20 = 19, needs 20+ (5%), hits AC -1, target AC -2 -> miss
+    THAC0 17, +6 STR, -1 bone, -4 two weapons, off hand at DEX 15, +1 specialized, -3 Wild Fighting = 18
+K'ratchek attacks Kurzak with a claw (1d4): d20 = 3, needs 17+ (20%), hits AC 12, target AC -2 -> miss
+    THAC0 18, +3 STR = 15
+Legcrusher is killed
+K'ratchek attacks Kurzak with a claw (1d4): d20 = 2, needs 17+ (20%), hits AC 13, target AC -2 -> miss
+    THAC0 18, +3 STR = 15
+K'ratchek attacks Kurzak with a claw (1d4): d20 = 7, needs 17+ (20%), hits AC 8, target AC -2 -> miss
+    THAC0 18, +3 STR = 15
+XP for Legcrusher (worth 1,000):
+  Gerakis +275 XP (+25 bonus: Gladiator, STR 24)
+  K'ratchek +88 XP (+5 bonus, Fighter and Psionicist: STR 19; CON 19 WIS 19)
+  Cermak +275 XP (+25 bonus: Preserver, INT 18)
+  Cilla +91 XP (+8 bonus: Preserver, INT 18; Druid, WIS 18 CHA 16; Thief, DEX 21)
+K'ratchek attacks Kurzak with a claw (1d4): d20 = 10, needs 17+ (20%), hits AC 5, target AC -2 -> miss
+    THAC0 18, +3 STR = 15
+K'ratchek attacks Kurzak with its bite (1d4+1): d20 = 7, needs 17+ (20%), hits AC 8, target AC -2 -> miss
+    THAC0 18, +3 STR = 15
+Cilla's turn
+Cilla hides in shadows: d100 = 77, needs 50 or less (50, not halved in daylight for the Elven Shadow-walker) -> seen
+Cilla attacks Kurzak with Bone Long Sword (1d8): d20 = 2, needs 18+ (15%), hits AC 14, target AC -2 -> miss
+    THAC0 19, +3 STR, -1 bone, +1 elf = 16
+Guard's turn
+Cermak's turn
+Cermak attacks Kurzak with Leather Sling (1d4): d20 = 1 (natural 1), needs 20+ (5%), hits AC 17, target AC -2 -> miss
+    THAC0 20, +2 DEX = 18
+Kurzak's turn
+Kurzak attacks Cilla with Shadowseeker +1 (1d6+1): d20 = 12, needs 6+ (75%), hits AC -1, target AC 5 -> HIT
+    THAC0 14, +1 STR, +1 weapon, +1 Ravager = 11
+  Kurzak hits Cilla for 5: 1d6 = [2] +1 weapon +1 Ravager +1 STR 17
+Kurzak attacks Cilla with Obsidian Long Sword (1d8): d20 = 15, needs 8+ (65%), hits AC -2, target AC 5 -> HIT
+    THAC0 14, +1 STR, -2 obsidian, -2 two weapons, off hand at DEX 17, +3 mastery, +1 Ravager = 13
+  Kurzak hits Cilla for 12: 1d8 = [8] -1 obsidian +3 mastery +1 Ravager +1 STR 17
+  Cilla now 10/15 HP (-5)
+  Cilla now 0/15 HP (-10)
+K'ratchek's turn
+Round 2: K'ratchek 31, Arena Guard 31, Kurzak 31, Templar 29, Guard 25, Cermak 23, Arena Guard 23, Arena Guard 22, Guard 22, Gerakis 20
+    K'ratchek 31 = 20 + 7 (0-9 roll) +4 DEX, tie broken by 162 (0-199 roll)
+    Arena Guard 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 127 (0-199 roll)
+    Kurzak 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 95 (0-199 roll)
+    Templar 29 = 20 + 7 (0-9 roll) +2 DEX
+    Guard 25 = 20 + 7 (0-9 roll) -2 Myrmidon
+    Cermak 23 = 20 + 1 (0-9 roll) +2 DEX, tie broken by 67 (0-199 roll)
+    Arena Guard 23 = 20 + 1 (0-9 roll) +2 DEX, tie broken by 26 (0-199 roll)
+    Arena Guard 22 = 20 + 0 (0-9 roll) +2 DEX, tie broken by 156 (0-199 roll)
+    Guard 22 = 20 + 4 (0-9 roll) -2 Myrmidon, tie broken by 150 (0-199 roll)
+    Gerakis 20 = 20 + 0 (0-9 roll)
+Cilla bleeds, now at -3
+K'ratchek attacks Kurzak with a claw (1d4): d20 = 11, needs 17+ (20%), hits AC 4, target AC -2 -> miss
+    THAC0 18, +3 STR = 15
+K'ratchek's turn
+Cilla falls Out Cold, bleeding at -2 HP (dies at -10)
+K'ratchek attacks Kurzak with a claw (1d4): d20 = 11, needs 17+ (20%), hits AC 4, target AC -2 -> miss
+    THAC0 18, +3 STR = 15
+K'ratchek attacks Kurzak with a claw (1d4): d20 = 2, needs 17+ (20%), hits AC 13, target AC -2 -> miss
+    THAC0 18, +3 STR = 15
+K'ratchek attacks Kurzak with a claw (1d4): d20 = 20 (natural 20), needs 17+ (20%), hits AC -5, target AC -2 -> HIT
+    THAC0 18, +3 STR = 15
+  K'ratchek hits Kurzak for 8: 1d4 = [1] +7 STR 19
+K'ratchek attacks Kurzak with its bite (1d4+1): d20 = 18, needs 17+ (20%), hits AC -3, target AC -2 -> HIT
+    THAC0 18, +3 STR = 15
+  K'ratchek hits Kurzak for 10: 1d4 = [2] +1 bite +7 STR 19
+  Kurzak now 51/59 HP (-8)
+  Kurzak now 41/59 HP (-10)
+Kurzak's turn
+Kurzak attacks K'ratchek with Shadowseeker +1 (1d6+1): d20 = 8, needs 11+ (50%), hits AC 3, target AC 0 -> miss
+    THAC0 14, +1 STR, +1 weapon, +1 Ravager = 11
+Kurzak attacks K'ratchek with Shadowseeker +1 (1d6+1): d20 = 19, needs 11+ (50%), hits AC -8, target AC 0 -> HIT
+    THAC0 14, +1 STR, +1 weapon, +1 Ravager = 11
+  Kurzak hits K'ratchek for 7: 1d8 = [4] +1 weapon +1 Ravager (1d8 instead of 1d6: a large target) +1 STR 17
+Kurzak attacks K'ratchek with Obsidian Long Sword (1d8): d20 = 8, needs 13+ (40%), hits AC 5, target AC 0 -> miss
+    THAC0 14, +1 STR, -2 obsidian, -2 two weapons, off hand at DEX 17, +3 mastery, +1 Ravager = 13
+  K'ratchek now 12/19 HP (-7)
+Cermak's turn
+Cermak attacks Kurzak with Leather Sling (1d4): d20 = 2, needs 20+ (5%), hits AC 16, target AC -2 -> miss
+    THAC0 20, +2 DEX = 18
+Arena Guard's turn
+Gerakis attacks Kurzak with Bone Gythka (2d4): d20 = 16, only a 20 hits (5%), hits AC 4, target AC -2 -> miss
+    THAC0 17, +6 STR, -1 bone, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting, -4 Piercing Strike = 20
+Gerakis's turn
+Gerakis attacks Kurzak with Bone Gythka (2d4): d20 = 13, needs 18+ (15%), hits AC 3, target AC -2 -> miss
+    THAC0 17, +6 STR, -1 bone, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting = 16
+Gerakis attacks Kurzak with Bone Gythka (2d4): d20 = 8, needs 18+ (15%), hits AC 8, target AC -2 -> miss
+    THAC0 17, +6 STR, -1 bone, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting = 16
+Gerakis attacks Kurzak with Bone Long Sword (1d8): d20 = 2, needs 20+ (5%), hits AC 16, target AC -2 -> miss
+    THAC0 17, +6 STR, -1 bone, -4 two weapons, off hand at DEX 15, +1 specialized, -3 Wild Fighting = 18
+Cermak's turn
+Round 3: Cermak 30, Guard 27, Gerakis 26, Templar 26, Arena Guard 25, Guard 24, K'ratchek 24, Arena Guard 23, Arena Guard 22, Kurzak 22
+    Cermak 30 = 20 + 8 (0-9 roll) +2 DEX
+    Guard 27 = 20 + 9 (0-9 roll) -2 Myrmidon
+    Gerakis 26 = 20 + 6 (0-9 roll), tie broken by 95 (0-199 roll)
+    Templar 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 59 (0-199 roll)
+    Arena Guard 25 = 20 + 3 (0-9 roll) +2 DEX
+    Guard 24 = 20 + 6 (0-9 roll) -2 Myrmidon, tie broken by 154 (0-199 roll)
+    K'ratchek 24 = 20 + 0 (0-9 roll) +4 DEX, tie broken by 19 (0-199 roll)
+    Arena Guard 23 = 20 + 1 (0-9 roll) +2 DEX
+    Arena Guard 22 = 20 + 0 (0-9 roll) +2 DEX, tie broken by 197 (0-199 roll)
+    Kurzak 22 = 20 + 0 (0-9 roll) +2 DEX, tie broken by 14 (0-199 roll)
+Cilla bleeds, now at -4
+Cermak's turn
+Cermak attacks Kurzak with Wooden Quarterstaff (1d6): d20 = 13, needs 19+ (10%), hits AC 4, target AC -2 -> miss
+    THAC0 20, +3 STR = 17
+Guard's turn
+Gerakis's turn
+Gerakis attacks Kurzak with Bone Gythka (2d4): d20 = 20 (natural 20), only a 20 hits (5%), hits AC 0, target AC -2 -> HIT
+    THAC0 17, +6 STR, -1 bone, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting, -4 Piercing Strike = 20
+  Gerakis hits Kurzak for 20: 2d4 = [3 + 1] -1 bone +2 specialized +3 Wild Fighting +12 STR 24
+    Gerakis's gythka makes Kurzak's AC worse: AC -1 until the fight ends (1 hit so far)
+Gerakis attacks Kurzak with Bone Gythka (2d4): d20 = 20 (natural 20), needs 17+ (20%), hits AC -4, target AC -1 -> HIT
+    THAC0 17, +6 STR, -1 bone, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting = 16
+  Gerakis hits Kurzak for 20: 2d4 = [3 + 1] -1 bone +2 specialized +3 Wild Fighting +12 STR 24
+  Kurzak now 21/59 HP (-20)
+Gerakis attacks Kurzak with Bone Long Sword (1d8): d20 = 6, needs 19+ (10%), hits AC 12, target AC -1 -> miss
+    THAC0 17, +6 STR, -1 bone, -4 two weapons, off hand at DEX 15, +1 specialized, -3 Wild Fighting = 18
+  Kurzak now 1/59 HP (-20)
+Templar's turn
+Arena Guard's turn
+Guard's turn
+K'ratchek's turn
+K'ratchek attacks Kurzak with a claw (1d4): d20 = 20 (natural 20), needs 16+ (25%), hits AC -5, target AC -1 -> HIT
+    THAC0 18, +3 STR = 15
+  K'ratchek hits Kurzak for 8: 1d4 = [1] +7 STR 19
+  Kurzak now 0/59 HP (-1)
+Kurzak is killed
+  Cilla now 1/15 HP (+1)
+Gerakis's turn
+XP for Kurzak (worth 650):
+  Gerakis +178 XP (+16 bonus: Gladiator, STR 24)
+  K'ratchek +57 XP (+3 bonus, Fighter and Psionicist: STR 19; CON 19 WIS 19)
+  Cermak +178 XP (+16 bonus: Preserver, INT 18)
+  Cilla +59 XP (+5 bonus: Preserver, INT 18; Druid, WIS 18 CHA 16; Thief, DEX 21)
+  >> [Guard] Sound the alarm! Escaped prisoners!
+Fight over: 4 rounds, 2 kills; the party dealt 88 damage and took 22
+    K'ratchek: 6 of 15 attacks hit, 48 dealt, 2 kills, took 7
+    Gerakis: 2 of 10 attacks hit, 40 dealt
+    Cilla: 0 of 1 attacks hit, took 15
+    Cermak: 0 of 3 attacks hit
+Round 1: Arena Guard 31, Arena Guard 31, Arena Guard 30, K'ratchek 29, Arena Guard 29, Templar 28, Arena Guard 28, Cermak 26, Cilla 24, Gerakis 23, Arena Guard 22, Guard 22, Guard 20, Guard 18
+    Arena Guard 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 191 (0-199 roll)
+    Arena Guard 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 93 (0-199 roll)
+    Arena Guard 30 = 20 + 8 (0-9 roll) +2 DEX
+    K'ratchek 29 = 20 + 5 (0-9 roll) +4 DEX, tie broken by 124 (0-199 roll)
+    Arena Guard 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 74 (0-199 roll)
+    Templar 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 150 (0-199 roll)
+    Arena Guard 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 146 (0-199 roll)
+    Cermak 26 = 20 + 4 (0-9 roll) +2 DEX
+    Cilla 24 = 20 + 0 (0-9 roll) +4 DEX
+    Gerakis 23 = 20 + 3 (0-9 roll)
+    Arena Guard 22 = 20 + 0 (0-9 roll) +2 DEX, tie broken by 174 (0-199 roll)
+    Guard 22 = 20 + 4 (0-9 roll) -2 Myrmidon, tie broken by 164 (0-199 roll)
+    Guard 20 = 20 + 2 (0-9 roll) -2 Myrmidon
+    Guard 18 = 20 + 0 (0-9 roll) -2 Myrmidon
+Gerakis fights wild: d20 = 16, needs 18 or less (CON 22 -4) -> 1 more melee attack a round and +3 damage, -3 to hit and AC 3 worse (10 at worst) for the fight
+Arena Guard's turn
+Arena Guard attacks Cilla with Wooden Bow (1d8): d20 = 10, needs 11+ (50%), hits AC 6, target AC 5 -> miss
+    THAC0 18, +2 DEX = 16
+Arena Guard attacks Cilla with Wooden Bow (1d8): d20 = 13, needs 11+ (50%), hits AC 3, target AC 5 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Cilla for 3: 1d8 = [3]
+  Cilla now 0/15 HP (-1)
+Cilla falls Out Cold, bleeding at -2 HP (dies at -10)
+Arena Guard's turn
+Arena Guard attacks Cermak with Wooden Bow (1d8): d20 = 18, needs 10+ (55%), hits AC -2, target AC 6 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Cermak for 4: 1d8 = [4]
+Arena Guard attacks Cermak with Wooden Bow (1d8): d20 = 10, needs 10+ (55%), hits AC 6, target AC 6 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Cermak for 6: 1d8 = [6]
+  Cermak now 41/45 HP (-4)
+  Cermak now 35/45 HP (-6)
+Arena Guard's turn
+Arena Guard attacks K'ratchek with Wooden Bow (1d8): d20 = 16, needs 16+ (25%), hits AC 0, target AC 0 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits K'ratchek for 4: 1d8 = [4]
+Arena Guard attacks K'ratchek with Wooden Bow (1d8): d20 = 20 (natural 20), needs 16+ (25%), hits AC -4, target AC 0 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits K'ratchek for 8: 1d8 = [8]
+  K'ratchek now 8/19 HP (-4)
+  K'ratchek now 0/19 HP (-8)
+K'ratchek falls Out Cold, bleeding at 0 HP (dies at -10)
+Arena Guard's turn
+Arena Guard attacks Gerakis with Wooden Bow (1d8): d20 = 2, needs 7+ (70%), hits AC 14, target AC 9 -> miss
+    THAC0 18, +2 DEX = 16
+Arena Guard attacks Gerakis with Wooden Bow (1d8): d20 = 11, needs 7+ (70%), hits AC 5, target AC 9 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Gerakis for 4: 1d8 = [4]
+Templar's turn
+  Gerakis now 50/54 HP (-4)
+Arena Guard's turn
+Cermak's turn
+Cermak attacks Arena Guard with Leather Sling (1d4): d20 = 3, needs 14+ (35%), hits AC 15, target AC 4 -> miss
+    THAC0 20, +2 DEX = 18
+Gerakis's turn
+Templar, on Guard, strikes Gerakis as it steps into reach
+Templar attacks Gerakis with Stone Lotulis (1d10): d20 = 15, needs 9+ (60%), hits AC 3, target AC 9 -> HIT
+    THAC0 18, +1 STR, -2 stone, +1 Crusader (a warrior's THAC0) = 18
+  Templar hits Gerakis for 10: 1d12 = [10] -1 stone (1d12 instead of 1d10: a large target) +1 STR 17
+Gerakis attacks Templar with Bone Gythka (2d4): d20 = 10, needs 17+ (20%), hits AC 10, target AC 3 -> miss
+    THAC0 17, +6 STR, -1 bone, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting, -4 Piercing Strike = 20
+Gerakis uses Taunting on Templar: d20 = 13, needs 15 or less (WIS 15) -> works
+Templar saves against paralyzation: d20 = 15, needs 9+ -> saved, no effect
+  Gerakis now 40/54 HP (-10)
+Gerakis attacks Templar with Bone Gythka (2d4): d20 = 2, needs 13+ (40%), hits AC 14, target AC 3 -> miss
+    THAC0 17, +6 STR, -1 bone, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting = 16
+Gerakis attacks Templar with Bone Long Sword (1d8): d20 = 18, needs 15+ (30%), hits AC 0, target AC 3 -> HIT
+    THAC0 17, +6 STR, -1 bone, -4 two weapons, off hand at DEX 15, +1 specialized, -3 Wild Fighting = 18
+  Gerakis hits Templar for 21: 1d8 = [5] -1 bone +2 specialized +3 Wild Fighting +12 STR 24
+  Templar now 5/26 HP (-21)
+Arena Guard's turn
+Arena Guard attacks Gerakis with Wooden Bow (1d8): d20 = 18, needs 7+ (70%), hits AC -2, target AC 9 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Gerakis for 3: 1d8 = [3]
+Arena Guard attacks Gerakis with Wooden Bow (1d8): d20 = 17, needs 7+ (70%), hits AC -1, target AC 9 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Gerakis for 1: 1d8 = [1]
+  Gerakis now 37/54 HP (-3)
+  Gerakis now 36/54 HP (-1)
+Guard's turn
+Guard attacks Gerakis with Wooden Club (1d6): d20 = 7, needs 6+ (75%), hits AC 8, target AC 9 -> HIT
+    THAC0 17, +3 STR, -2 two weapons, main hand at DEX 14, +1 specialized = 15
+  Guard hits Gerakis for 13: 1d3 = [3] +2 specialized (1d3 instead of 1d6: a large target) +8 STR 20
+Guard attacks Gerakis with Wooden Club (1d6): d20 = 1 (natural 1), needs 8+ (65%), hits AC 16, target AC 9 -> miss
+    THAC0 17, +3 STR, -4 two weapons, off hand at DEX 14, +1 specialized = 17
+  Gerakis now 23/54 HP (-13)
+Guard's turn
+Arena Guard's turn
+Round 2: Arena Guard 31, Arena Guard 29, Templar 29, Arena Guard 29, Guard 27, Arena Guard 25, Arena Guard 24, Arena Guard 23, Templar 22, Arena Guard 22, Cermak 22, Gerakis 20, Guard 20, Guard 18
+    Arena Guard 31 = 20 + 9 (0-9 roll) +2 DEX
+    Arena Guard 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 158 (0-199 roll)
+    Templar 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 46 (0-199 roll)
+    Arena Guard 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 38 (0-199 roll)
+    Guard 27 = 20 + 9 (0-9 roll) -2 Myrmidon
+    Arena Guard 25 = 20 + 3 (0-9 roll) +2 DEX
+    Arena Guard 24 = 20 + 2 (0-9 roll) +2 DEX
+    Arena Guard 23 = 20 + 1 (0-9 roll) +2 DEX
+    Templar 22 = 20 + 0 (0-9 roll) +2 DEX, tie broken by 168 (0-199 roll)
+    Arena Guard 22 = 20 + 0 (0-9 roll) +2 DEX, tie broken by 86 (0-199 roll)
+    Cermak 22 = 20 + 0 (0-9 roll) +2 DEX, tie broken by 75 (0-199 roll)
+    Gerakis 20 = 20 + 0 (0-9 roll), tie broken by 139 (0-199 roll)
+    Guard 20 = 20 + 2 (0-9 roll) -2 Myrmidon, tie broken by 87 (0-199 roll)
+    Guard 18 = 20 + 0 (0-9 roll) -2 Myrmidon
+K'ratchek bleeds, now at -1
+Cilla bleeds, now at -3
+Arena Guard's turn
+Arena Guard's turn
+Arena Guard attacks Gerakis with Wooden Bow (1d8): d20 = 12, needs 7+ (70%), hits AC 4, target AC 9 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Gerakis for 2: 1d8 = [2]
+Arena Guard attacks Gerakis with Wooden Bow (1d8): d20 = 20 (natural 20), needs 7+ (70%), hits AC -4, target AC 9 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Gerakis for 2: 1d8 = [2]
+  Gerakis now 21/54 HP (-2)
+  Gerakis now 19/54 HP (-2)
+Templar's turn
+Arena Guard's turn
+Arena Guard's turn
+Arena Guard attacks Cermak with Wooden Bow (1d8): d20 = 5, needs 10+ (55%), hits AC 11, target AC 6 -> miss
+    THAC0 18, +2 DEX = 16
+Arena Guard attacks Cermak with Wooden Bow (1d8): d20 = 1 (natural 1), needs 10+ (55%), hits AC 15, target AC 6 -> miss
+    THAC0 18, +2 DEX = 16
+Arena Guard's turn
+Arena Guard's turn
+Arena Guard attacks Gerakis with Wooden Bow (1d8): d20 = 9, needs 7+ (70%), hits AC 7, target AC 9 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Gerakis for 7: 1d8 = [7]
+Arena Guard attacks Gerakis with Wooden Bow (1d8): d20 = 6, needs 7+ (70%), hits AC 10, target AC 9 -> miss
+    THAC0 18, +2 DEX = 16
+  Gerakis now 12/54 HP (-7)
+Templar's turn
+Cermak's saving throw vs Hold Person from Templar (spell): d20 = 4 +3 WIS 17 = 7, needs 12 (60% to save) -> failed
+Templar gives Paralyzed to Cermak: loses its turns, can't move, fails every saving throw
+Arena Guard's turn
+Arena Guard attacks Gerakis with Wooden Bow (1d8): d20 = 9, needs 7+ (70%), hits AC 7, target AC 9 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Gerakis for 6: 1d8 = [6]
+Arena Guard attacks Gerakis with Wooden Bow (1d8): d20 = 3, needs 7+ (70%), hits AC 13, target AC 9 -> miss
+    THAC0 18, +2 DEX = 16
+  Gerakis now 6/54 HP (-6)
+Gerakis's turn
+Gerakis attacks Templar with Bone Gythka (2d4): d20 = 15, needs 17+ (20%), hits AC 5, target AC 3 -> miss
+    THAC0 17, +6 STR, -1 bone, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting, -4 Piercing Strike = 20
+Gerakis attacks Templar with Bone Gythka (2d4): d20 = 7, needs 13+ (40%), hits AC 9, target AC 3 -> miss
+    THAC0 17, +6 STR, -1 bone, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting = 16
+Gerakis attacks Templar with Bone Gythka (2d4): d20 = 16, needs 13+ (40%), hits AC 0, target AC 3 -> HIT
+    THAC0 17, +6 STR, -1 bone, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting = 16
+  Gerakis hits Templar for 20: 2d4 = [2 + 2] -1 bone +2 specialized +3 Wild Fighting +12 STR 24
+  Templar now 0/26 HP (-5)
+Templar is killed
+XP for Templar (worth 175):
+  Gerakis +47 XP (+4 bonus: Gladiator, STR 24)
+  K'ratchek +14 XP
+  Cermak +47 XP (+4 bonus: Preserver, INT 18)
+  Cilla +15 XP (+1 bonus: Preserver, INT 18; Druid, WIS 18 CHA 16; Thief, DEX 21)
+Gerakis attacks Guard with Bone Long Sword (1d8): d20 = 9, needs 8+ (65%), hits AC 9, target AC 10 -> HIT
+    THAC0 17, +6 STR, -1 bone, -4 two weapons, off hand at DEX 15, +1 specialized, -3 Wild Fighting = 18
+  Gerakis hits Guard for 26: 1d12 = [10] -1 bone +2 specialized +3 Wild Fighting (1d12 instead of 1d8: a large target) +12 STR 24
+  Guard now 24/50 HP (-26)
+Guard's turn
+Guard attacks Gerakis with Wooden Club (1d6): d20 = 3, needs 6+ (75%), hits AC 12, target AC 9 -> miss
+    THAC0 17, +3 STR, -2 two weapons, main hand at DEX 14, +1 specialized = 15
+Guard attacks Gerakis with Wooden Club (1d6): d20 = 2, needs 6+ (75%), hits AC 13, target AC 9 -> miss
+    THAC0 17, +3 STR, -2 two weapons, main hand at DEX 14, +1 specialized = 15
+Guard attacks Gerakis with Wooden Club (1d6): d20 = 7, needs 8+ (65%), hits AC 10, target AC 9 -> miss
+    THAC0 17, +3 STR, -4 two weapons, off hand at DEX 14, +1 specialized = 17
+Guard's turn
+Round 3: Arena Guard 31, Templar 30, Arena Guard 29, Arena Guard 29, Arena Guard 27, Arena Guard 26, Arena Guard 25, Guard 24, Cermak 24, Guard 23, Arena Guard 22, Gerakis 22, Guard 20
+    Arena Guard 31 = 20 + 9 (0-9 roll) +2 DEX
+    Templar 30 = 20 + 8 (0-9 roll) +2 DEX
+    Arena Guard 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 105 (0-199 roll)
+    Arena Guard 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 88 (0-199 roll)
+    Arena Guard 27 = 20 + 5 (0-9 roll) +2 DEX
+    Arena Guard 26 = 20 + 4 (0-9 roll) +2 DEX
+    Arena Guard 25 = 20 + 3 (0-9 roll) +2 DEX
+    Guard 24 = 20 + 6 (0-9 roll) -2 Myrmidon, tie broken by 186 (0-199 roll)
+    Cermak 24 = 20 + 2 (0-9 roll) +2 DEX, tie broken by 3 (0-199 roll)
+    Guard 23 = 20 + 5 (0-9 roll) -2 Myrmidon
+    Arena Guard 22 = 20 + 0 (0-9 roll) +2 DEX, tie broken by 193 (0-199 roll)
+    Gerakis 22 = 20 + 2 (0-9 roll), tie broken by 34 (0-199 roll)
+    Guard 20 = 20 + 2 (0-9 roll) -2 Myrmidon
+K'ratchek bleeds, now at -2
+Cilla bleeds, now at -4
+Arena Guard attacks Gerakis with Wooden Bow (1d8): d20 = 3, needs 7+ (70%), hits AC 13, target AC 9 -> miss
+    THAC0 18, +2 DEX = 16
+Arena Guard's turn
+Arena Guard attacks Gerakis with Wooden Bow (1d8): d20 = 5, needs 7+ (70%), hits AC 11, target AC 9 -> miss
+    THAC0 18, +2 DEX = 16
+Templar's turn
+Arena Guard's turn
+Arena Guard attacks Cermak with Wooden Bow (1d8): d20 = 3, needs 10+ (55%), hits AC 13, target AC 6 -> HIT (Paralyzed)
+    THAC0 18, +2 DEX = 16
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Arena Guard hits Cermak for 7: 1d8 = [7]
+Arena Guard attacks Cermak with Wooden Bow (1d8): d20 = 8, needs 10+ (55%), hits AC 8, target AC 6 -> HIT (Paralyzed)
+    THAC0 18, +2 DEX = 16
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Arena Guard hits Cermak for 5: 1d8 = [5]
+  Cermak now 28/45 HP (-7)
+  Cermak now 23/45 HP (-5)
+Arena Guard's turn
+Arena Guard attacks Gerakis with Wooden Bow (1d8): d20 = 9, needs 7+ (70%), hits AC 7, target AC 9 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Gerakis for 5: 1d8 = [5]
+Arena Guard attacks Gerakis with Wooden Bow (1d8): d20 = 5, needs 7+ (70%), hits AC 11, target AC 9 -> miss
+    THAC0 18, +2 DEX = 16
+  Gerakis now 1/54 HP (-5)
+Arena Guard's turn
+Arena Guard attacks Gerakis with Wooden Bow (1d8): d20 = 13, needs 7+ (70%), hits AC 3, target AC 9 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Gerakis for 8: 1d8 = [8]
+  Gerakis now 0/54 HP (-1)
+Arena Guard attacks Cermak with Wooden Bow (1d8): d20 = 5, needs 10+ (55%), hits AC 11, target AC 6 -> HIT (Paralyzed)
+    THAC0 18, +2 DEX = 16
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Arena Guard hits Cermak for 7: 1d8 = [7]
+Gerakis falls Out Cold, bleeding at -7 HP (dies at -10)
+  Cermak now 16/45 HP (-7)
+Arena Guard's turn
+Arena Guard attacks Cermak with Wooden Bow (1d8): d20 = 19, needs 10+ (55%), hits AC -3, target AC 6 -> HIT
+    THAC0 18, +2 DEX = 16
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Arena Guard hits Cermak for 6: 1d8 = [6]
+Arena Guard attacks Cermak with Wooden Bow (1d8): d20 = 7, needs 10+ (55%), hits AC 9, target AC 6 -> HIT (Paralyzed)
+    THAC0 18, +2 DEX = 16
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Arena Guard hits Cermak for 3: 1d8 = [3]
+  Cermak now 10/45 HP (-6)
+Guard's turn
+  Cermak now 7/45 HP (-3)
+Guard attacks Cermak with Wooden Club (1d6): d20 = 7, needs 9+ (60%), hits AC 8, target AC 6 -> HIT (Paralyzed)
+    THAC0 17, +3 STR, -2 two weapons, main hand at DEX 14, +1 specialized = 15
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Guard hits Cermak for 12: 1d6 = [2] +2 specialized +8 STR 20
+  Cermak now 0/45 HP (-7)
+Cermak falls Out Cold, bleeding at -5 HP (dies at -10)
+Paralyzed ends on Cermak
+Fight lost, with the whole party down: 3 rounds, 1 kill; the party dealt 52 damage and took 112
+    Cilla: took 1
+    Cermak: 0 of 1 attacks hit, took 45
+    K'ratchek: took 12
+    Gerakis: 3 of 7 attacks hit, 52 dealt, 1 kill, took 54
