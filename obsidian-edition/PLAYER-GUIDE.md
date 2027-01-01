@@ -69,7 +69,7 @@ Press **Esc** on the map and choose **Keys** to see the controls in either game.
 | F5 or F9 | [Quick save or choose a quick save to load](PLAYING-WITH-THE-MOD.md#saving-and-loading) if enabled. While the party camps, F9 ends the rest. |
 | F3, Alt+X or Ctrl+C | Quit the game. In Shattered Lands, **SAVE** there saves and quits. To save and play on, press F1. |
 | F4 | Turn music on or off. |
-| F6, or A in a fight | Turn animations on or off. |
+| F6 | Turn animations on or off. |
 | Y or N | Answer yes or no. |
 
 ### How to end a turn

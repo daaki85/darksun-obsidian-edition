@@ -1870,6 +1870,7 @@ PATCHES: Tuple[Patch, ...] = (
     *gamepatch.big_menu(0x6835C, 0x68382, 0x5F0, 0x9D, 0x67F23, 0x448, 0x682E4, 0x68290, 0x682F8, MENU_WORD),
     *gamepatch.menu_key(0x79C93, 0x79D0A, 0x798ED, 0x7A2D2, 0x15A3, 0x1EC9),
     gamepatch.spell_key(0x7A24C, 0x1A8E, 0x1EC9),
+    gamepatch.animation_key(0x7A2E0, 0x1894, 0x1EC9),
     gamepatch.menu_map_button(0x68340, bytes.fromhex("6668010001009a3403"), bytes.fromhex("6668010000009a9107")),
     *gamepatch.menu_map(0x68136, bytes.fromhex("e88403"), 0x6831C, 0x289),
     # RESTART's title menu: the leader is the first member again (SL's title_leader)
@@ -2565,7 +2566,7 @@ PATCHES: Tuple[Patch, ...] = (
         "750433c0eb03b800085b0bd8"), bytes.fromhex(
         "6bc631c41ec91901c3268a4f15ba0100d3e231dbf7c2800f740380cb71f7c2580c740481cb8401f7c26409740481cb080608"
         "c9750481cb800f80f90b740481cb0008eb5e8946fc89c3c1e30201eb8b87fafeb4018946f8c38a5ef8b70039d8c35a8a46f8"
-        "b40050ffe26bc631c41ec91901c3268b4704c383fe3073166bde032e8e06f41c268bb7340c83fe2a73046bde04c358e9d3ed"
+        "b40050ffe26bc631c41ec91901c3268b4704c383fe3073136bde032e8e06f41c268bb7340c6bde0483fe2ac3909090909090"
         "909090909090909090909090")),
     Patch("target_picked", 0x5C51F, bytes.fromhex(
         "8946fcc646f901"), bytes.fromhex(
@@ -2586,7 +2587,7 @@ PATCHES: Tuple[Patch, ...] = (
     # (5B20Eh): that was another creature's, and with no creature behind the power it wrote outside the table
     Patch("plan_of_thing", 0x5B222, bytes.fromhex(
         "8bdec1e302"), bytes.fromhex(
-        "e85e129090")),
+        "e85e12734e")),
     # ... whether a creature breaks free (82C9Fh) went by another's Strength
     Patch("free_strength", 0x82CA3, bytes.fromhex(
         "8b560633f68bc26bc031c41ec91903d826807f19197506be6300e9ce008bc26bc031c41ec91903d826807f19187506be5f00"

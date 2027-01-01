@@ -1,0 +1,33 @@
+# Three faults from Codex's playtest of 3.0.8
+
+All on Dark Sun Recompiled at 1920x1080 in the wide view, with the kit on `pr-assets` (`playtest-3-0-8/wide`).
+
+## The combat log in the Crypt (Wake, issue 2077)
+
+Codex's `Crypt.SAV`, Tab and Enter until the log went: lost in 4 of 5 runs. A write to DS:0000 was the sign, since the Loader
+knows the data segment by its first bytes. `lift.py --spcheck` in a build of its own named the routine: the piece at image 90C13 of
+`target_sides`, called by `plan_of_thing`, dropped its return address (`pop ax`, then `jmp`). The stack was a frame off from there on.
+It runs when a script puts a creature into a running fight. With the piece mended, two fights were played to their end, the log whole.
+
+## Kovar (issue 2078) and Lukyan
+
+- **Kovar**: `before-crypt.SAV`, `JUMPS=1`, `startat.py --rav 0x43 15 70`. Not Draxan, free, and so on to "Where are my thanks for freeing
+  you?". Both angry replies have their words.
+- **Lukyan**: nobody of that name stands in Teaquetzl before he is freed. `gameflags.py 65=1` (the bandits dead), then his talk
+  straight from its script: `startat.py 1 1 1 --run 1400010028` (14h, the place 0001h, the script 0028h). Reply 2, "The bandits were
+  weaklings.", leads to "Who are you?" and "What are you doing?".
+
+## F6 and A (Dark Sun Recompiled's issue 549)
+
+`dsun --game FOLDER` with the unchanged files, a save beside the villager southeast of Teaquetzl's stall. The switch is the word at DS:11ACh.
+
+| | F6 | A | the villager |
+|---|---|---|---|
+| Shattered Lands unchanged, map | nothing | switches | kneads on with either |
+| Shattered Lands unchanged, the arena's first fight | nothing | switches | |
+| with this branch, map | switches | walks | |
+| with this branch, the same fight | switches | nothing | |
+| Wake with this branch (DS:1437h), map and the Crypt's fight | switches | nothing in the fight | |
+
+With the switch off the party stopped breathing (one picture in 7 seconds, 38 with it on). The film strip under Options in the game menu
+is the same switch. A magic weapon's shimmer goes on either way, so compare a part of a figure that has none.

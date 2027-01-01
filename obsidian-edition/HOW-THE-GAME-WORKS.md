@@ -134,7 +134,7 @@ one page.
 | **F1**, **F2**, **F3** | save, load, quit | |
 | **F4** | music on and off | |
 | **F5** | draws the view again (in the manual: sound effects) | quick save |
-| **F6** | animations on and off (a message says which) | on Dark Sun Recompiled, also whether beasts and people [move while they stand](RECOMPILED.md#figures-that-move-while-they-stand) |
+| **F6** | in Wake of the Ravager, animations on and off (a message says which). In Shattered Lands it only draws the view again | animations on and off in both games. On Dark Sun Recompiled, also whether beasts and people [move while they stand](RECOMPILED.md#figures-that-move-while-they-stand) |
 | **F9** | breaks the camp of a rest | with no camp, the quick saves to load |
 | **F10** | in a fight: takes the member's move back ([moving in a fight](#moving-in-a-fight)) | takes back [the whole move](FEATURES.md#f10-takes-a-whole-move-back) |
 | the arrows, **Home**, **End**, **PgUp**, **PgDn** | out of a fight: walk the leader a step, straight or diagonally | **W**, **A**, **S** and **D** walk too |
@@ -143,7 +143,7 @@ one page.
 | **Space** | in a fight: ends computer control | |
 | **Tab** | the game menu | in a fight, [chooses an enemy](PLAYER-GUIDE.md#how-to-end-a-turn) for **Enter** to attack |
 | **Esc** | closes what is open. With nothing open it asks EXIT: SAVE GAME?, or EXIT GAME? in a fight, where the game can't save | with nothing open, the game menu |
-| **A** | in a fight: as **F6** | |
+| **A** | animations on and off | walks on the map, and does nothing in a fight |
 | **C**, **U** | the Cast Spells / Use Psionics screen | **U** alone. **C** opens the calendar |
 | **E** | the Effects screen | |
 | **G** | in a fight: the member on Guard | |

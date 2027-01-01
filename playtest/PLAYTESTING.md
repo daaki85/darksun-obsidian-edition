@@ -562,11 +562,12 @@ DSUN.EXE, and `gamekeys.py dis START` disassembles a key's handler. What matters
 | M | opens and shuts the overhead map | O was the game's key for it |
 | J, C, O, K | the Journal, the calendar, the world map, the Keys page | the Loader must be attached: after 5 seconds without it they are the game's again |
 | I, U, V, E | the inventory, USE, the View Character screen, the Effects screen | I and U close what they opened. E doesn't end a turn, except in the END MOVE menu |
-| W, A, S, D | walk, outside a fight | in a fight W is Wait and A switches the animations on and off |
+| W, A, S, D | walk, outside a fight | in a fight W is Wait and A does nothing |
 | L, R | the combat log; the squares in reach, in a fight | both stay as the last test left them (`settings.json`) |
 | F1, F2 | the SAVE and the LOAD window | |
 | F3 | quits | never press it |
-| F4, F6 | music, animations | |
+| F4 | music | |
+| F6 | animations | since 2027-01-01 in Shattered Lands too, and A no more in a fight: the plain Shattered Lands has them on A alone, F6 only draws the view again |
 | F5, F9 | quick save, quick load | |
 
 - DOSBox's own keys are Ctrl with an F-key. `shot.sh` uses Ctrl+F5, its screenshot.
