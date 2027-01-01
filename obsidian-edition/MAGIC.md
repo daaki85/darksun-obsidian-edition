@@ -108,8 +108,9 @@ A druid gets no more slots after level 15, and a ranger none after 16.
 
 #### A thief's illusions in Wake
 
-In Wake of the Ravager every thief learns illusions from level 21, one at each new level. Spellbooks teach more, if the thief can read them,
-[as with a Shinobi](KITS.md#shinobi). The spells are on the MAGE page. A thief's caster level for them is the thief level minus 14, so a thief of level 21 casts at
+In Wake of the Ravager every thief learns illusions from level 21, one at each new level. A spellbook can teach more: you must
+pass a Read Languages roll and then the [usual roll to learn a spell](#learning-preserver-spells), [as a Shinobi does](KITS.md#shinobi). If either fails, the book is used
+up. A book of any other spell teaches you nothing, and you keep it. The spells are on the MAGE page. A thief's caster level for them is the thief level minus 14, so a thief of level 21 casts at
 level 7. A thief who is also a preserver uses the preserver level instead.
 
 | Thief level | Slots |
@@ -164,13 +165,16 @@ A priest who is charmed, paralysed, feebleminded or kept from casting can't help
 A preserver [picks the first spells](CHARACTERS.md#on-the-creation-screen) when you make the character, and one more at every new level.
 A [Scholar](KITS.md#scholar) picks more.
 
-You can also learn from scrolls in Shattered Lands and from spellbooks in Wake of the Ravager. Right-click one in the inventory and click the spell's
+You can also learn from scrolls in Shattered Lands and from spellbooks in Wake of the Ravager. So can [Shinobi](KITS.md#shinobi) and, in Wake,
+[thieves from level 21](#a-thiefs-illusions-in-wake). Right-click one in the inventory and click the spell's
 icon. In Wake you can't do it in a fight or while a shop is open. A scroll there casts its spell once, and teaches nothing. You can learn a spell of a higher level than you can cast yet. It waits until you reach
 that level. The line below the character's picture shows what came of the try:
 
 - **YOU FAIL TO LEARN THE SPELL:** the scroll is used up for nothing.
 - **TOO MANY SPELLS OF THAT LEVEL:** you know as many spells of this level as your INT allows, and you keep the scroll. At a new level you
   can't pick a spell of a full level either.
+- **YOU CAN NOT READ THE SCROLL**, or **THE BOOK** in Wake: a thief or Shinobi failed the Read Languages roll, and it is used up.
+- **YOU CAN NOT LEARN THAT SPELL**, or **THAT IS NOT A SHINOBI SPELL**: the spell isn't one that this thief or Shinobi can learn. You keep the scroll.
 
 Your intelligence (INT) sets both the chance and the number of spells:
 

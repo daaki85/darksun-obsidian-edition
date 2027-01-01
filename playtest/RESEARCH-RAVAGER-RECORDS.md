@@ -154,7 +154,8 @@ From [this log](logs/2026-11-23-ravager-protection.md) where no other is named.
   there, and the gate wasn't found.
   - **The handler** 995AFh goes on through 9986Fh, 999A9h and 999CDh (`[bp-4]` the spell, power - 1; learning from objects 31000 to 31199 and 31400 to 31499;
     spells 0EBh to 10Ch psionic, 10Dh up "CANNOT LEARN"). 99B44h uses the item up with the message at `[bp-56h]`, 99B67h shows it only. DSCLOG2's TOME_READ
-    (site 48) is the tome's case there.
+    (site 48) is the tome's case there. The same site at 75BE6h, the class test as the box opens, is BOOK_USE: a spellbook's icon takes a
+    thief's click ([log](logs/2027-01-01-ravager-thief-spellbooks.md)).
   - **The known spells** are at `(load + 3D62h):39Ch` + 15 a member.
 - **A shot's items and a skipped cast** ([log](logs/2026-11-24-ravager-spell-arrows.md)): in the sequel's items arrows are type 6 (slot 1) and a bow type 18
   (slot 2); the attack's item SI is the bow, and `308h:[7]` the arrows' power (first). The cast on a hit starts with 5F0h:D4h (5D285h) before its pushes: skip a
@@ -253,7 +254,7 @@ From [this log](logs/2026-11-27-ravager-shinobi-spells.md) where no other is nam
   | Site 210, 957ABh (SHINOBI_LEVEL_UP), the level-up's "is it class 0Bh" | a thief from 6th picks a spell through 688:66h (93160h), as a preserver does |
   | PICK_ANY, PICK_PAGE, PICK_LIST, PICK_TOP | keep the pick to its list and its slot levels |
   | Site 87, creation's CR_PICKS (SH_FIRST_SPELLS) | the first spells, a CHOOSE A SPELL a pick |
-  | SCROLL_LEARN (99A2Fh) and NS_SCROLL (site 148) | THAT IS NOT A SHINOBI SPELL for a scroll not its own, then the READ LANG. roll (YOU CAN NOT READ THE SCROLL), then the INT chance |
+  | SCROLL_LEARN (99A2Fh) and NS_SCROLL (site 148) | THAT IS NOT A SHINOBI SPELL for a scroll not its own, YOU CAN NOT LEARN THAT SPELL for a thief past 20th, then the READ LANG. roll (YOU CAN NOT READ THE BOOK), then the INT chance |
   | NS_SPOOK_SAVE | counts its casting level |
 
   The READ LANG. chance with AD&D's tables is the thief table's skill 7 with race, 95 at most, else 5% a level with race. The header's +2076 to +2087 hold

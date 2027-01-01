@@ -593,7 +593,7 @@ Only Wake of the Ravager has these levels:
 | 28 | 5,200,000 | 11 | ×5 | |
 
 Backstab shows how many times [the weapon's dice](PLAYER-GUIDE.md#from-behind-and-backstabs) count. From thief level 21 you learn one
-[illusion](MAGIC.md#spell-slots), a wizard spell, at each new level. For a Shinobi, and for a thief who is also a preserver, the rules are different.
+[illusion](MAGIC.md#spell-slots), a wizard spell, at each new level, and [spellbooks](MAGIC.md#a-thiefs-illusions-in-wake) can teach you more. For a Shinobi, and for a thief who is also a preserver, the rules are different.
 
 More: [pockets, traps and locks](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets), [backstabs](PLAYER-GUIDE.md#from-behind-and-backstabs),
 [hiding](PLAYER-GUIDE.md#hiding-in-shadows), [seeing in the dark](PLAYER-GUIDE.md#hitting).

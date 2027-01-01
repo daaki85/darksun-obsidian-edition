@@ -2350,6 +2350,9 @@ PATCHES: Tuple[Patch, ...] = (
     # WOTR_TOME_SPELL): DSCLOG2's TOME at "dec word [bp-4]" (999CDh) where a scroll's clicked icon reads
     # the item's power, a point of WIS for the reader and the tome used up
     Patch("tome", 0x999CD, bytes.fromhex("ff4efc"), _site(48, 3)),
+    # the spell's icon in a spellbook's box takes a click for a Shinobi and a thief past 20th too (SL's scroll_use):
+    # DSCLOG2's BOOK_USE at the class test as the box opens (75BE6h: "test es:[bx+0Ch],ax"), the same site
+    Patch("book_use", 0x75BE6, bytes.fromhex("2685470c"), _site(48, 4)),
     # The two sound numbers on a sheet, +3Ch and +3Eh (SL's +42h and +44h), read as words, though the
     # bytes above them are the mod's (the transfer's kit byte +3Dh and second sphere / new spells +3Fh,
     # SL's +43h and +45h: kitpages.KIT_BYTE, kits.SPHERE2 in ravlog's layout): the low byte alone, as
