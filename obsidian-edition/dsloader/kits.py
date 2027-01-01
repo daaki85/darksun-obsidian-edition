@@ -595,17 +595,20 @@ def hit_gain(kid: int, gain: int) -> int:
     return {BATTLE_MAGE: 2, ARCANIST: 1}.get(kid, gain)
 
 
-MIND_PSP = 5  # (a Mind Warrior's PSP a fifth fewer; a tenth up to 2.17)
-
-
 CELL_MORE = 4  # (a Lifebinder's Cell Adjustment a d4 more: DSCLOG's CELL_SITE, as its cures a die more)
 CELL_PLUS = 1  # (a Healer's or Rescuer's 1 more, as their cures 1 more a die)
 
 
-def max_psp(kid: int, psp: int) -> int:
-    """The most PSP a level up gives, PSP the game's (PROBE_MAX_PSP): a Mind Warrior's a fifth
-    fewer (the fifth rounded down)."""
-    return psp - psp // MIND_PSP if kid == MIND_WARRIOR else psp
+def power_picks(level: int, kid: "int | None" = None) -> int:
+    """The powers a psionicist going up to LEVEL picks: 1, and 1 more at 4th and at each odd level; a Mind Warrior
+    (KID, asleep or not) always 1 (the helpers' PROBE_PK_COUNT and PSI_COUNT; Daaki, 2027-01-01)."""
+    return 1 if kid == MIND_WARRIOR else 1 + (level == 4) + level % 2
+
+
+def mind_fewer(level: int) -> int:
+    """How many fewer powers a new Mind Warrior picks at creation, where the game starts it at LEVEL (3rd, 7th in Wake
+    of the Ravager: the helpers' MIND_FEWER): 1 for each level up to it at which other psionicists pick 2."""
+    return sum(power_picks(n) - power_picks(n, MIND_WARRIOR) for n in range(2, level + 1))
 
 
 def shinobi_pick_level(level: int) -> int:
@@ -675,9 +678,9 @@ def backstab_times(kid: int, times: int) -> int:
     return times + 1 if kid == ASSASSIN else times
 
 
-def backstabs(kid: int) -> bool:
-    """Whether a character of kit KID can backstab (KIT_REAR: a Military Scout can't)."""
-    return kid != SCOUT
+def backstabs(kid: int, outdoors: bool) -> bool:
+    """Whether a character of kit KID can backstab (KIT_REAR: a Military Scout only under the open sky, OUTDOORS)."""
+    return kid != SCOUT or outdoors
 
 
 GHETTO_OTHER_TO_HIT = -1  # (a Ghetto Fighter with anything but a dagger, melee or missile: KIT_TO_HIT)

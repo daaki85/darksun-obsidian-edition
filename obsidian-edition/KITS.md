@@ -188,9 +188,9 @@ A thief starts with a bone long sword, a sling, and leather armour for the chest
 
 | Kit | Gives | Costs |
 |---|---|---|
-| [Swashbuckler](#swashbuckler) | You have a [warrior's THAC0](#a-warriors-thac0) with your weapon of choice. +2 fast-talking. | You have bad luck with thief skills, and lose up to 25 points of your chance at each try. |
-| [Assassin](#assassin) | Daylight doesn't halve your chance to hide. You [see in the dark](PLAYER-GUIDE.md#hitting). Your [backstab](PLAYER-GUIDE.md#from-behind-and-backstabs) multiplies the weapon's dice by 3 at first and by 6 from level 13, one more than another thief's. | −15 pick pockets and open locks. You can wear only light armour. |
-| [Shinobi](#shinobi) | You learn a few preserver spells from 6th level. You [see in the dark](PLAYER-GUIDE.md#hitting). | You can use only daggers, short swords, quarterstaffs, chatkchas, slings, bows and darts. You can't use a shield, and you can wear only light armour. |
+| [Swashbuckler](#swashbuckler) | You have a [warrior's THAC0](#a-warriors-thac0) with your weapon of choice. If you chose the dagger, your AC is 1 better against melee attacks while you hold one. +2 fast-talking. | You have bad luck with thief skills, and lose up to 25 points of your chance at each try. |
+| [Assassin](#assassin) | Daylight doesn't halve your chance to hide. You [see in the dark](PLAYER-GUIDE.md#hitting). Your [backstab](PLAYER-GUIDE.md#from-behind-and-backstabs) multiplies the weapon's dice by 3 at first and by 6 from level 13, one more than another thief's. | −15 pick pockets and open locks. You never learn Juggling. You can wear only light armour. |
+| [Shinobi](#shinobi) | You learn a few preserver spells from 6th level. You [see in the dark](PLAYER-GUIDE.md#hitting). Your check for Juggling is 2 easier. | You can use only daggers, short swords, quarterstaffs, chatkchas, slings, bows and darts. You can't use a shield, and you can wear only light armour. Your check for Close-quarter Fighting is 2 harder. |
 
 #### Swashbuckler
 
@@ -199,6 +199,8 @@ and goes: a lock that opens for them one day sticks the next.*
 
 After **DONE** you pick your weapon of choice: the long sword, the dagger or the short sword. **EXIT** picks the long
 sword. You start with a plain one. You have a warrior's THAC0 with it, but no bonus to hit or damage and no extra attacks.
+If you chose the dagger, you also parry with it: your AC is 1 better against melee attacks while you hold one. A dagger in
+each hand still gives you only 1. Close-quarter Fighting works with the dagger and the short sword, but not with the long sword.
 
 ![A new Swashbuckler's weapon window. It shows only the long sword, the dagger and the short sword. The pointer is on the long sword, and the words under the pictures are WEAPON OF CHOICE / LONG SWORD](docs/weapon-of-choice.png)
 
@@ -368,7 +370,7 @@ A psionicist starts with a club, a bow with arrows, and leather armour for the c
 | Kit | Gives | Costs |
 |---|---|---|
 | [Mind Bender](#mind-bender) | Telepathy powers cost 2 PSP less, and Meditative Focus makes their scores 2 better, not 1. | Psychokinesis powers cost 2 PSP more, and Meditative Focus does nothing for them. |
-| [Mind Warrior](#mind-warrior) | You have a [warrior's THAC0](#a-warriors-thac0) and extra attacks with your chosen weapon. Your check for Harness Subconscious is 2 easier. | You have 20% fewer PSP. You never learn Power Manipulation. |
+| [Mind Warrior](#mind-warrior) | You have a [warrior's THAC0](#a-warriors-thac0) and extra attacks with your chosen weapon. Your check for Harness Subconscious is 2 easier. | You pick only 1 power at each new level, never 2. You never learn Power Manipulation. |
 | [Kineticist](#kineticist) | Psychokinesis powers cost 2 PSP less, and Meditative Focus makes their scores 2 better, not 1. | Telepathy powers cost 2 PSP more, and Meditative Focus does nothing for them. |
 
 The USE screen's line under the pointer shows each power's cost with the kit's change, in both games.
@@ -384,13 +386,14 @@ that is free to keep up stays free. The defence modes count as telepathy powers 
 #### Mind Warrior
 
 *Students of the Way who turned their discipline to the body, fighting like trained soldiers with minds as sharp as
-their blades. Their training leaves them with less psionic strength.*
+their blades. Their training leaves them less time to learn new powers.*
 
 After **DONE** you pick the weapon that you have weapon expertise with. It must be a melee weapon that a psionicist can use, or the chatkcha if you
 are a thri-kreen. **EXIT** picks the club, or the chatkcha for a thri-kreen. You start with that weapon. You have a warrior's THAC0 and
 [the extra attacks](WEAPON-SPECS.md#attacks-a-round) only with the weapon you picked. A thri-kreen who picks the chatkcha throws it 3 times a round.
 
-You lose a fifth of your psionic strength points (PSP), so 25 becomes 20. The loss stays even while the kit is asleep.
+You pick 1 power at each new level. Other psionicists [pick 2 at many levels](CHARACTERS.md#psionicist). You also start with fewer picks:
+9 in Shattered Lands, where other psionicists have 10, and 13 in Wake of the Ravager, where they have 17.
 
 #### Kineticist
 
@@ -410,10 +413,10 @@ under one.
 |---|---|---|---|
 | [Battle Dancer](#battle-dancer) | elf cleric/fighter | You dance in every fight. If it works, +1 to hit and damage, and AC 1 better. No penalty for two weapons in light armour. | You can use only long swords and bows, and no shield. If the dance fails, −1 to hit and damage, and AC 1 worse. |
 | [Shadowblade](#shadowblade) | half-elf fighter/thief | +10 hide in shadows. +5 move silently. You can hide right beside an enemy. You [see in the dark](PLAYER-GUIDE.md#hitting). +1 fast-talking. | −10 pick pockets. You can't use a shield. You can wear only light armour. |
-| [Military Scout](#military-scout) | half-elf fighter/thief | Under the open sky, +10 to find/remove traps, move silently, hide in shadows and climb walls, +2 initiative, and +1 to hit with bows and slings. | Under a roof, −5 to those four skills. You can't backstab. |
+| [Military Scout](#military-scout) | half-elf fighter/thief | Under the open sky, +10 to find/remove traps, move silently, hide in shadows and climb walls, +2 initiative, and +1 to hit with bows and slings. | Under a roof, −5 to those four skills, and you can't backstab. You never learn Close-quarter Fighting. |
 | [Wilderness Avenger](#wilderness-avenger) | half-elf druid/fighter | +1 to hit and damage, in beast shape too. Your Cause Wounds spells do 1 more a die. You can hide and move silently. | You can't cast healing spells. Changing shape heals half as much. |
 | [Rescuer](#rescuer) | half-elf cleric/ranger | Your cures heal 1 more for each die. From ranger level 6, you tend the party's wounds after a fight. +2 movement in a fight. | You have only +1 to hit from behind, not +2. You can't use a shield. |
-| [Ghetto Fighter](#ghetto-fighter) | dwarf fighter/thief | +1 to hit and damage with a dagger. With two daggers you have 0 and −2 to hit, not −2 and −4. +5 pick pockets and hide in shadows. | −1 to hit with anything but a dagger. −5 find/remove traps. You can't use a shield. −3 fast-talking with guards, wardens, templars and soldiers. |
+| [Ghetto Fighter](#ghetto-fighter) | dwarf fighter/thief | +1 to hit and damage with a dagger. With two daggers you have 0 and −2 to hit, not −2 and −4. +5 pick pockets and hide in shadows. Your check for Close-quarter Fighting is 2 easier. | −1 to hit with anything but a dagger. Close-quarter Fighting works only with daggers. −5 find/remove traps. You can't use a shield. −3 fast-talking with guards, wardens, templars and soldiers. |
 | [Wayfinder](#wayfinder) | dwarf fighter/thief | +10 hide in shadows and move silently. +3 initiative, and +1 for the rest of the party. | −10 pick pockets. −2 fast-talking with other dwarves. |
 | [Spellarcher](#spellarcher) | half-elf fighter/preserver | You can put touch spells on arrows. A hit casts the spell. | You can specialize only in the bow. You can't use armour, helms or shields. |
 | [Titan Mind](#titan-mind) | half-giant fighter/psionicist | Psychometabolism powers cost 2 PSP less, and Meditative Focus makes their scores 2 better, not 1. | Telepathy powers cost 2 PSP more, and Meditative Focus does nothing for them. |
@@ -451,7 +454,7 @@ stands right beside you.
 *Scouts who range ahead of armies and caravans. They are at home in the open, and less so under a roof.*
 
 The four skills are finding and removing traps, moving silently, hiding and climbing. Under the open sky, daylight doesn't
-halve your hiding. The +1 to hit counts for a bow, a sling and a staff sling. Attacking from behind still gives you +2 to hit.
+halve your hiding. The +1 to hit counts for a bow, a sling and a staff sling. Under a roof, attacking from behind still gives you +2 to hit.
 
 #### Wilderness Avenger
 
@@ -698,7 +701,7 @@ asked for one. Click **KIT: NONE** to go on without. An Elementalist also picks 
 [choose a weapon](WEAPON-SPECS.md#changing-class).
 
 A character has one kit at most, and it stays with the class that took it. When you change class, the kit falls asleep, and **(ASLEEP)** stands after its
-name. Its benefits and its costs stop, except that a Mind Warrior still has fewer PSP. The kit wakes when the new class's level is higher than the old
+name. Its benefits and its costs stop. The kit wakes when the new class's level is higher than the old
 one's. From then on you can also use the weapons that the old class chose, even if the new class forbids them. What the kit doesn't let you hold in the
 off hand, you still can't hold there.
 

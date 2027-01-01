@@ -223,6 +223,7 @@ and, for a cleric, druid or ranger, a sphere. Then up to four windows follow, on
    A human who changes to preserver picks two, or four in Wake. A [Scholar](KITS.md#scholar) picks one more for each preserver level.
 2. **PICK A PSIONIC POWER**, for everyone. Pick four powers of your discipline. You can use all four from the start, and you know Mind Blank as well.
    A psionicist picks from all three disciplines: six powers at level 2, ten at level 3 and seventeen at level 7.
+   A [Mind Warrior](KITS.md#mind-warrior) picks nine at level 3 and thirteen at level 7.
 3. **PICK A SPECIES ENEMY**, for a [ranger](#species-enemies).
 4. **PICK A WEAPON SPECIALTY**, for fighters and gladiators. For most rangers and for some kits the title says **EXPERTISE** or **CHOICE** instead of
    specialty, because they get less from the weapon they pick ([who picks what](WEAPON-SPECS.md#who-picks-what)).
@@ -367,9 +368,16 @@ Thieves and rangers also have [Night Vision](PLAYER-GUIDE.md#hitting) from the s
 Power Manipulation counts for Ballistic Attack, Detonate, Life Draining, Project Force and Psychic Crush. You need the 5 PSP on top of the
 power's cost. Without them, you don't roll.
 
-**Thieves** know **Tumbling** from the start. When somebody attacks you in melee and you haven't acted yet in the round, you roll against your DEX.
-If it succeeds, your AC is 4 better against that attack. You roll for the first such attack in a round only. **WAIT** doesn't count as acting. You need
-light armour or none. **Fighters** and thieves learn **Blind-fighting** at level 12.
+**Thieves**
+
+| Level | Proficiency | Check | What it does |
+|---|---|---|---|
+| 1 | Tumbling | DEX, for the first melee attack on you in a round | Your AC is 4 better against that attack, if you haven't acted yet in the round. **WAIT** doesn't count as acting. |
+| 3 | Juggling | DEX −2, for the first throw or shot in a round that would hit you | You catch a dart, a chatkcha, a sling stone or a thrown dagger, and take no damage. You can't catch arrows and javelins. |
+| 6 | Close-quarter Fighting | DEX | +2 to hit for the fight, only indoors or underground. It counts with your fists, club, dagger, short sword, mace, pick, quarterstaff, gythka or cahulaks. |
+| 12 | Blind-fighting | none | The dark hinders you half as much when Night Vision fails. |
+
+Tumbling and Juggling need light armour or none. **Fighters** learn **Blind-fighting** at level 12 too.
 
 ### Fighter
 
@@ -560,10 +568,10 @@ any weapon but the double spear, trikal and javelin.
 |---|---|---|---|---|
 | 1 | 0 | 20 | ×2 | You have all [the thief skills](#thief-skills-by-level) except reading languages. You know [Tumbling](#proficiencies). |
 | 2 | 1,250 | 20 | ×2 | |
-| 3 | 2,500 | 19 | ×2 | |
+| 3 | 2,500 | 19 | ×2 | You learn [Juggling](#proficiencies). |
 | 4 | 5,000 | 19 | ×2 | You can try to read languages. |
 | 5 | 10,000 | 18 | ×3 | Your saves get better. |
-| 6 | 20,000 | 18 | ×3 | |
+| 6 | 20,000 | 18 | ×3 | You learn [Close-quarter Fighting](#proficiencies). |
 | 7 | 40,000 | 17 | ×3 | |
 | 8 | 70,000 | 17 | ×3 | |
 | 9 | 110,000 | 16 | ×4 | Your saves get better. |
@@ -856,7 +864,7 @@ While the computer controls a druid, the druid never changes shape.
 *d6 · CON, WIS · any race*
 
 **How it plays.** Psionicists master all three disciplines of the mind. They learn two new powers at 4th level and at
-each odd level, and one at the other levels. Using a power costs PSP. They have +2 on saves against charms and other
+each odd level, and one at the other levels. A [Mind Warrior](KITS.md#mind-warrior) learns one at every level. Using a power costs PSP. They have +2 on saves against charms and other
 spells that work on the mind. They can wear light armour or a robe. Their weapons are daggers, darts, bone and obsidian
 short swords, clubs, chatkchas and bows.
 
@@ -934,7 +942,7 @@ classes, each one adds its part of the 10%. If only the extra XP takes you past 
 The [table of each class](#the-classes) shows the XP for every level and what it brings. Besides that, a new level gives everyone:
 
 - **Hit points**, by [a roll of the hit die](#hit-points) up to a certain level and a fixed number after that.
-- **PSP** for [mental powers](MAGIC.md#psionics). A psionicist gets 10 or more at each psionicist level. Everyone else gets 4 each time their highest class goes up. A Mind Warrior has [a fifth less](KITS.md#mind-warrior).
+- **PSP** for [mental powers](MAGIC.md#psionics). A psionicist gets 10 or more at each psionicist level. Everyone else gets 4 each time their highest class goes up.
 - **A better THAC0 and better saves**, at the levels that the class's table shows.
 
 ### XP stops at the cap

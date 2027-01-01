@@ -63,7 +63,7 @@ If an item vanishes in either game, the log warns you: `Obsidian Dagger is gone 
 | `    X's last attack with the lotulis goes to Z, beside Y (weapon spec: the last attack goes to a second enemy)` | The round's last attack goes to a second enemy beside the first. |
 | `    X makes an extra attack with the double spear on Z, beside Y (weapon spec: for 1 less damage)` | One more attack this round, on a second enemy. It does 1 less damage. |
 | `    X twirls the double spear: Y is at -1 to hit and damage this round and the next` | The first attack with a double spear on an intelligent enemy. Its attacks name `the double spear's twirl` while it lasts. |
-| `    THAC0 ... . AC 5, 1 better as Y parries with the lotulis = 4` | Y is specialized in the lotulis, so a melee attack meets a better AC. |
+| `    THAC0 ... . AC 5, 1 better as Y parries with the lotulis = 4` | Y is specialized in the lotulis, so a melee attack meets a better AC. A Swashbuckler who chose the dagger parries with it the same way. |
 | `Y's saving throw vs a stinkpot from X (paralysis/poison/death): d20 = 7, needs 14 (35% to save) -> failed: nauseated` | Whoever is hit by a [stinkpot](PLAYER-GUIDE.md#stinkpots) is nauseated, unless they save. A helpless target gets no save. |
 | `    X's stinkpot bursts on Y: undead, unaffected` | Undead and creatures immune to poison don't feel it. |
 | `    X's stinkpot: Y is nauseated, -2 to hit for 1d3+1 = 2 + 1 = 3 rounds` | Y's attacks are 2 worse for three rounds. |
@@ -155,6 +155,8 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 | `Darok uses Identify Weakness: d20 = 7, needs 12 or less (WIS 14 - 2) -> double damage and -4 to hit in round 1` | A proficiency's check as a fight starts. `x2 Identify Weakness` then stands on the damage lines of the first round. `-> fails` means that it does nothing in this fight. |
 | `Zombie's save against paralysis: d20 = 3, needs 12+ -> failed, enraged this fight: 2 worse to hit, AC 1 worse, +1 damage` | A gladiator taunted Zombie, and it lost its temper. |
 | `Cilla uses Tumbling: d20 = 9, needs 17 or less (DEX 17) -> AC 4 better against Zombie's attack` | A thief who hasn't acted yet dodges the first attack of the round. |
+| `Cilla uses Close-quarter Fighting: d20 = 9, needs 17 or less (DEX 17) -> +2 to hit this fight with fists and piercing or bludgeoning melee weapons` | A thief's check as a fight starts indoors or underground. `+2 Close-quarter Fighting` then stands among the bonuses of Cilla's attacks. |
+| `    Juggling: d20 = 9, needs 15 or less (DEX 17 - 2) -> caught, no damage` | A dart, chatkcha, sling stone or dagger would have hit the thief. The attack's line above it ends in `miss (Juggling)`. |
 | `Jenna uses Tend Wounds: d20 = 3, needs 12 or less (WIS 14 - 2) -> heals 3d3 each: Lex +9, Wulf +2` | A Seeker or a Rescuer treats the party after a fight. |
 | `Sirrus uses Harness Subconscious: d20 = 9, needs 13 or less (WIS 14 - 1) -> wakes with 60 PSP, 10 more than a rest gives` | A psionicist's check after a rest. Meditative Focus is rolled at the same time, and `+ 1 Meditative Focus` then stands in the line of each power's score. |
 | `Sirrus uses Power Manipulation: d20 = 6, needs 12 or less (INT 16 - 4) -> 3 more damage dice for 5 more PSP` | A psionicist's power worked, and this check gave it more damage dice. |

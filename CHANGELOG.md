@@ -59,6 +59,23 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The Mind Warrior picks one power a level and has full PSP** (both games, branch `claude/mind-warrior-one-pick`; Daaki's card, 2027-01-01)
+
+- **Changed**: a Mind Warrior picks 1 power at every new level, where other psionicists pick 2 at 4th level and at each odd level. A new one picks 9 in Shattered Lands, not 10, and 13 in Wake
+  of the Ravager, not 17. It no longer has a fifth fewer PSP. It still never learns Power Manipulation.
+- **Changed: older saves**: a Mind Warrior keeps the powers it knows, and gets the lost PSP back at the party's next XP.
+- **Dev**: `PROBE_CR_PSP` and the sequel's `CR_PSP` are gone with their patches. Recompiled's wide board counts the picks itself (its pull request goes with this one).
+
+**Thieves learn Juggling and Close-quarter Fighting** (both games, branch `claude/thief-juggling-close-quarter`; Daaki, 2027-01-01)
+
+- **New**: Juggling from thief level 3: once a round, a dart, chatkcha, sling stone or thrown dagger that would hit the thief is caught on a DEX -2 check (Player's Handbook p. 82, Skills & Powers p. 145).
+- **New**: Close-quarter Fighting from thief level 6: a DEX check as a fight starts indoors or underground, +2 to hit for the fight with fists and piercing or bludgeoning melee weapons (The Complete
+  Book of Humanoids p. 93).
+- **Changed: kits** (Daaki's cards): an Assassin never learns Juggling. A Shinobi's check for it is 2 easier and the one for Close-quarter Fighting 2 harder. A Ghetto Fighter's check for
+  Close-quarter Fighting is 2 easier, and it works only with daggers. A Military Scout backstabs under the open sky, and never learns Close-quarter Fighting.
+  A Swashbuckler whose weapon of choice is the dagger parries with it: AC 1 better against melee attacks while holding one.
+- **Dev**: DSCLOG's text swap keeps only the room its one message needs, and the held target's code stands in the header's room.
+
 **The lotulis and the double spear are two different weapons** (both games, branch `claude/lotulis-double-spear`; Daaki's cards, 2027-01-01)
 
 - **Changed**: a double spear specialist keeps every attack and has one more on a second enemy beside them, for 1 less damage. Before, the round's last attack went there.

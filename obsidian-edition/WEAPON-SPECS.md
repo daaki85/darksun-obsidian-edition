@@ -10,7 +10,7 @@ They get less from it, so the game gives their choice another name:
 |---|---|---|
 | a **weapon spec** | fighters, gladiators, and the [Justifier](KITS.md#justifier) among the rangers' kits | You are **specialized** in it. You have +1 to hit and +2 damage, and you attack more often. A fighter gets even better at 5th and 9th level. |
 | **weapon expertise** | all other rangers, and the [Battle Mage](KITS.md#battle-mage), [Crusader](KITS.md#crusader) and [Mind Warrior](KITS.md#mind-warrior) | You are an **expert** with it. You attack more often, but you have no bonus to hit or damage. The three kits also have [a warrior's THAC0](KITS.md#a-warriors-thac0) with it. |
-| a **weapon of choice** | the [Swashbuckler](KITS.md#swashbuckler) | You have a warrior's THAC0 with it. You get no bonus to hit or damage, and no extra attacks. |
+| a **weapon of choice** | the [Swashbuckler](KITS.md#swashbuckler) | You have a warrior's THAC0 with it. You get no bonus to hit or damage, and no extra attacks. A dagger also gives you 1 better AC against melee attacks while you hold it. |
 
 This manual says **chosen weapon** where a sentence is about more than one of the three. Every ranger but a [Seeker](KITS.md#seeker) is also
 an expert with the bow, without choosing it.
@@ -60,7 +60,7 @@ kind. You can't choose gloves or nets.
 | [Myrmidon](KITS.md#myrmidon) (fighter) | You pick 1 weapon spec, and the kit gives you a second one, **the polearm**. | You are specialized in both. Mastery and grand mastery come for both. |
 | [Battle Mage](KITS.md#battle-mage) (preserver) | You pick 1 weapon of expertise: the long sword, club, dagger, short sword, mace, axe or pick. You can then use that weapon, even if other preservers can't. | You get the extra attacks by your preserver level, and [a warrior's THAC0](KITS.md#a-warriors-thac0). |
 | [Crusader](KITS.md#crusader) (cleric), [Mind Warrior](KITS.md#mind-warrior) (psionicist) | You pick 1 weapon of expertise, a melee weapon that your class can use. A thri-kreen Mind Warrior can pick the chatkcha too. | You get the extra attacks by your cleric or psionicist level, and a warrior's THAC0. |
-| [Swashbuckler](KITS.md#swashbuckler) (thief) | You pick 1 **weapon of choice**: the long sword, the dagger or the short sword. | You get a warrior's THAC0 with it, and nothing else. |
+| [Swashbuckler](KITS.md#swashbuckler) (thief) | You pick 1 **weapon of choice**: the long sword, the dagger or the short sword. | You get a warrior's THAC0 with it. With the dagger, your AC is also 1 better against melee attacks while you hold it. |
 | [Spellarcher](KITS.md#spellarcher) (fighter/preserver) | You can specialize only in the bow, at any level. | You get what any fighter gets. |
 | [Poisoner](KITS.md#poisoner) (fighter/thief) | You pick the dagger or the short sword as your weapon spec. | You get what any fighter gets. |
 | [Brute](KITS.md#brute) (gladiator) | You pick as many weapon specs as any gladiator, but only two-handed melee weapons. | You are specialized in each of them. |
