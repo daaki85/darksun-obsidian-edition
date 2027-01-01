@@ -491,6 +491,8 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
 - **Clicks in the 1920x1080 window**: `click.py` misses there. Click by screen place, `xdotool mousemove X+5 Y+28` (X, Y on the picture), then mousedown and
   mouseup 0.12 s apart. The display must be bigger than the window (1940x1130): on the kit's own 1024x768 the grab shows a corner of the picture only.
   `xdotool windowsize $W 1930 1113` makes the picture 1920x1080.
+- **Filming the wide view at 4x zoom**: load the save in a 330x273 window, then resize it to 1930x1113. The clicks for LOAD and the `ffmpeg` line are
+  in [the log](logs/2026-12-30-idle-figure-review.md).
 - **Driving the wide view by window pixels** ([log](logs/2026-12-08-wide-pictures-retake.md)): `xdotool mousemove --window W X Y click 1` at the window's size
   works. A click on floor walks there, and keys (1-5, Tab, Return, E, L) go to the focused window (`windowfocus --sync` first).
   - In a 320x240 window `route.py` can stall after one hop, its `viewto.py` drags moving nothing, when the X pointer has gone to the screen's edge.

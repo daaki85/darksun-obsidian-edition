@@ -234,6 +234,11 @@ class DocLinkTests(unittest.TestCase):
         features = anchors(os.path.join(HERE, "FEATURES.md"))  # (a row of its tables each)
         for heading, target in links:
             self.assertIn(slug(heading), features)
+        named = {slug(heading) for heading, _ in links}
+        with open(os.path.join(HERE, "FEATURES.md"), encoding="utf-8") as f:
+            rows = re.findall(r'^\| ((?:<a id="[^"]+"></a>)+)\*\*(.+?)\*\*', f.read(), re.M)
+        unexplained = [name for ids, name in rows if not named & set(re.findall(r'id="([^"]+)"', ids))]
+        self.assertEqual(unexplained, [], "these features need a line in DEVELOPMENT.md's Feature notes")
         with open(os.path.join(HERE, "FEATURES.md"), encoding="utf-8") as f:
             self.assertNotIn("DEVELOPMENT", f.read())
 

@@ -78,6 +78,15 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Dev**: the code is shared by both helpers, with two tables the Loader keeps (`twoheads.py`). Room for it in Shattered Lands' helper: 30 places of the roster's cards instead of 40, 8 of
   the frozen turns, and less for the species enemies' words.
 
+**A magic item's shine is chosen in the map editor** (both games, branch `claude/editor-item-shine-choice`; Daaki's ask, 2027-01-01)
+- **Boxes**: **shine** and **shine moves** on the Items page. The color is fire, green, violet, blue, gold, red or silver, or no shine. It
+  moves as a running glint or as its color does. Left alone, an item shines as before.
+- **Gold, red and silver** are Dark Sun Recompiled's (`shines.MORE`, in the last runs of its file). The games cycle four colors, so DOSBox
+  shows gold and red as fire, and silver as blue.
+- **Mixed shines**: two items with the same picture and a different choice blended on Recompiled, which knows a picture by its
+  numbers. Each choice's picture now differs by a dot or two of the shimmer (`shines.apart`).
+- **Layouts**: `shine` and `moves` in an item, which only a magic one may have.
+
 **Every item made magic in the map editor shines** (Shattered Lands, branch `claude/editor-items-shine`; Daaki's question, 2027-01-01)
 
 - **Fixed**: copies of the Living Cloak, El's Drinker, a wand, a necklace and a few more lay still when given a bonus or a power, since the ground's ripple colours in their
@@ -121,6 +130,14 @@ Releases, newest first (2.20.0 and older in the archive):
   asked where to look for a cure the party carries; Tionaca speaks of a broken golem only when it is broken. The ssurrans say how to reach their young.
 - **Fixed: the Loader**: the Start here panel leaves out F5 and F9 when quick saves are off, and the autosave's option tells of the minute after another autosave. American spelling in its labels.
 - **Dev**: a search's `shut`, another line in place of the closed one while its condition holds ([the area format](obsidian-edition/DEVELOPMENT-AREAS.md)).
+
+**Dev: a note for every feature** (branch `claude/developer-feature-notes`, left over from the review of the manual for 3.0.8)
+
+- "Feature notes" in DEVELOPMENT.md is in the order of the players' list again, in the same eight groups. Twenty features had no link in it and
+  have one now. `test_doclinks` fails when a feature on the list has none.
+- DEVELOPMENT-MODULES.md sends `ravgear`, `ravui`, `ravfigures` and `ravportraits` to DEVELOPMENT-WAKE.md, which says what the code does where it read
+  like orders.
+- The playtest guide links the review of the idle figures, and its water list has two more vessels to try.
 
 ## Pull request #2067 ([merged 2027-01-01](https://github.com/daaki85/darksun-obsidian-edition/pull/2067))
 

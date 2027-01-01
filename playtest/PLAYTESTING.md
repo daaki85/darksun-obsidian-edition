@@ -1058,7 +1058,8 @@ brings him into view. Read his Look box's buttons from a shot, as the box moves 
 - **A new pale figure needs a look at night too** ([log](logs/2026-12-26-draj-white-jaguar.md)): colours 216, 217, 30, 31, 46 and 52
   turn bright blue in the night's light. `nighttint.night_table` gives each colour's night twin without a play.
 - **Filming figures that move while they stand** ([log](logs/2026-12-26-creature-idle-movements.md)): the pointer well inside the window (at its
-  edge the map scrolls), and longer than one round: a script's wait over 99 stands ten times as long.
+  edge the map scrolls), and longer than one round: a script's wait over 99 stands ten times as long. Count the changes of drawing, not the
+  script's steps, since a step can keep the same drawing ([a review in the wide view](logs/2026-12-30-idle-figure-review.md)).
 - **A frame that shows only now and then**: grab the window 100 times or more and count the grabs with few colours
   (a normal map has hundreds). One bad picture among good ones is a fault to count, not a bad grab. Compare with the
   feature off.

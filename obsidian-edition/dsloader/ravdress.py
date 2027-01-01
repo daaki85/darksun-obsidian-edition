@@ -418,7 +418,7 @@ def worn(gd, member: int, types: Dict[int, Tuple[int, int]], objects: gff.Chunks
         kind = types.get(struct.unpack_from("<H", item, game.ITEM_TYPE)[0])
         shell = inventory.get(str(-struct.unpack_from("<h", item)[0]), {}).get("shell")
         return (kind[0], sg.SHELL) if kind and shell else kind
-    gear, armour = sprites.worn_gear(items, read, lambda item: item_glow(objects, item), sequel=True)
+    gear, armour = sprites.worn_gear(items, read, lambda item: item_glow(objects, item), sequel=True, made=inventory)
     return {**gear, **layers}, armour
 
 
