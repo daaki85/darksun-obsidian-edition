@@ -45,3 +45,5 @@ The award `--run 217ffe03e8` after a test edit of the class, level and XP. EXIT,
 - **The species enemy** (Shattered Lands): asked again after a save and a load.
 - **Psionic powers** (a psionicist 3 at 8,000 XP, then 4 at 16,000; both games): none learned, and the next level offers its own two alone. In Shattered
   Lands a load brings none back either.
+  The unchanged Shattered Lands does the same: the arena's fights won with the XP set a little short of 8,800
+  and then 16,500.
