@@ -1072,6 +1072,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2027-01-01](2027-01-01-lotulis-double-spear.md) | The lotulis and the double spear apart: the book's dice, the extra attack, the twirl and the parry, both games |
 | [2027-01-01](2027-01-01-juggling-close-quarter.md) | Juggling, Close-quarter Fighting and a Swashbuckler's parrying dagger, both games; foes armed with slings for a test |
 | [2027-01-01](2027-01-01-mind-warrior-one-pick.md) | A Mind Warrior's 1 power pick a level and full PSP: new characters, level ups and an older save, both games |
+| [2027-01-01](2027-01-01-flesh-armor-psionicists.md) | A psionicist's Flesh Armor by the power check's roll, both games on DOSBox and Recompiled, and the game's AC for each roll |
 
 ## files/
 
