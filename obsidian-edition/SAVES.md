@@ -210,17 +210,19 @@ any file it replaces.
 ## Uninstalling
 
 1. Close the game and the Loader.
-2. Keep the Loader's files that [step 4 of Updating](#updating) lists, and back up your game saves from every folder in [where
+2. **Did you make or test a map?** Your maps are in the Loader's folder, and so are your saves if a test was cut short. Follow [If you made
+   maps](#if-you-made-maps) first, and copy your maps and the folder `area-test-saves` to another place.
+3. Keep the Loader's files that [step 4 of Updating](#updating) lists, and back up your game saves from every folder in [where
    your saves are](#where-your-saves-are).
-3. If you played Wake of the Ravager from the Loader and want to play it without the mod, **convert
+4. If you played Wake of the Ravager from the Loader and want to play it without the mod, **convert
    its saves back now**, while the Loader is there to do it ([your sequel saves are
    converted](RAVAGER.md#your-sequel-saves-are-converted)). This removes your characters' [weapon specs and weapon expertise](WEAPON-SPECS.md).
    The Loader first copies each file as `NAME.48H`. (The `NAME.42H` copies are older: they were made before the files were converted for the mod.)
    Then start the sequel without the mod, and check that the party and the save you want are there.
-4. Keep a copy of the saves somewhere else as well, because a later start from the Loader converts them again, and
+5. Keep a copy of the saves somewhere else as well, because a later start from the Loader converts them again, and
    its `.42H` copies replace the older ones.
-5. Then delete the Loader's folder.
-6. In the sequel's folder, you can delete some copies once your saves load: the files that end in `.42H` or `.48H`, and `CHARSAVE.GFF.BAK`, `.BAK-2` and so on.
+6. Then delete the Loader's folder.
+7. In the sequel's folder, you can delete some copies once your saves load: the files that end in `.42H` or `.48H`, and `CHARSAVE.GFF.BAK`, `.BAK-2` and so on.
    If you don't play the sequel on Dark Sun Recompiled, you can also delete the folder `cd` (90 MB), which Recompiled unpacked there.
 
 Shattered Lands' saves need no converting: see [what the mod writes](#what-the-mod-writes) for which
