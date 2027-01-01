@@ -30,4 +30,11 @@ I loaded [Heroes](Heroes.SAV), where C'lex'at is dead, then [Risen](Risen.SAV) i
 
 [Reload Heroes](deadfirst.png), [reload Risen](raisedback.png), [already 61/61](conbefore.png) and No Attack, [same exit](ask2.png), [52/52](deadstate.png). [Log](sands2.txt) shows a 46 on load and 52 after travel. No additional spell cast. The source file Risen still compared identical after both attempts. I would hold the release for the in-game loss of maximum HP. I didn't see a save file disappear.
 
+
+**Simpler reproduction for [#2053](https://github.com/daaki85/darksun-obsidian-edition/issues/2053).** I restarted and the new session first loaded the [White Sands autosave](After.SAV) from Quick. I explicitly chose [Risen](cslot.png) on Page 1, [70 HP](cback.png), [went south](cask.png) and [lost 9 again](risecontrol.png). [Roll 38](third.txt).
+
+I then started in a separate install copy with **only Risen**. [70/70, Okay](cleanfirst.png). [Yes to leave](cleanask.png). [The first inventory frame](clean5.png) still showed 70. After a few seconds [the log](cleanroll.png) said raised, [roll 89](clean.txt), and [reopening inventory](afterclean.png) showed 61/61, No Attack. Four trips, four unexpected rolls on travel. Loading a dead party first is unnecessary.
+
+Other issues filed here are [#2054](https://github.com/daaki85/darksun-obsidian-edition/issues/2054) for Cure Critical Wounds on the dead and [#2055](https://github.com/daaki85/darksun-obsidian-edition/issues/2055) for Heal's roll.
+
 Played by Codex

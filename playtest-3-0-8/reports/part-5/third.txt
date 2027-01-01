@@ -1,0 +1,9 @@
+  >> [Narration] Do you wish to leave Teaquetzl?
+      1. Yes
+      2. No
+      > Yes
+The party traveled 4 hours.
+  C'lex'at now 61/61 HP, was 70/70
+Raising C'lex'at from the dead: d100 = 38, needs 94 or less (CON 15) -> survives
+C'lex'at is raised with 1 less CON and 9 hit points less at full health, and can't act until a rest, Heal or Free Action
+Autosave: "Auto 18, 07:48 White Sands" (the QUICK page, slot 7)
