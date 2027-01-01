@@ -75,7 +75,13 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Changed**: a script or a quest may name a flag that doesn't exist yet, and the editor offers to make it. Visits, Hours and Nightfall make their flags by themselves.
 - **Changed**: seven pages in front (Placement, Triggers, Items, Quest flags, Quests, This map, More). The rest are under **More**.
 - **Fixed**: Hours could pick a flag that a visit used, and a visit one that Hours used.
+- **Fixed**: a locked chest put its items in the pack without saying what they were. It names them now.
 - **Dev**: `areaeditsquares.py`, `areaeditsheet.py`, `areaeditadd.py`, `areaeditready.py`, `areaeditflags.py`.
+
+**A blank map to start from** (both games, branch `claude/map-editor-names`; Daaki, 2027-01-01)
+
+- **New**: **Start blank** in the area editor's **New map** keeps a game map's colors and plain ground, open from edge to edge, with nothing on it.
+- **Dev**: `areablank.py`. `fill` in a layout can be rows of tiles to repeat, and `open` makes the filled ground walkable.
 
 **Dead companions gain no hit points** (both games, branch `claude/release-3-0-8`; issue #2049, Codex's playtest)
 

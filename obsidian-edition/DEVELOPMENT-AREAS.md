@@ -1471,6 +1471,7 @@ editor named beside them. Each can stand in any layout.
 | --- | --- |
 | `"requires":["cliff.json"]` | The sibling files this map can't do without. Names must match exactly. One missing or rejected file leaves out every map tied to it, with their doorways and questions: see **Started without** after a start. The Grey Isles' twelve are all tied together. |
 | `"fill":1` | Starts the map with that one tile of the source map everywhere, on blocked ground. Tiles, placements and blocking then apply as usual. Remove the template's placements that you don't want. |
+| `"fill":[[7,5],[9,8]], "open":true` | The same with rows of tiles to repeat from the top left, here a block of 2 by 2, and with `open` on ground the party can walk on. **Start blank** in **New map** writes both and removes every placement (`dsloader/areablank.py`). |
 | `"arrivals":[[x, y], ...]` | Where other maps' moves land, so that **Check area** can trace paths on a map reached only by a script. |
 | `"remap tiles":true` | Shattered Lands: a ground tile from a map with another palette has its colours translated into the template's. The Far Sands uses it for the ochre crossing, the tunnel at its mouth. |
 | `"sky":"open"` or `"roofed"` | A new map's sky, in both games. It decides tint and sun. Time passes under a roof too. |

@@ -377,6 +377,7 @@ CHARACTERS, KITS, CONTENT, GRAPHICS, SCREENS and AREAS.
 | `areahooks.py` | a layout's `hooks`, and `questions` that read its flags: additions to stock scripts in either game | [AREAS: linked maps and the clock](DEVELOPMENT-AREAS.md#linked-maps-and-the-clock) |
 | `areaweather.py` | a Shattered Lands layout's `sky` (open or roofed) and its `night flag`, read by the clock pass | [AREAS: linked maps and the clock](DEVELOPMENT-AREAS.md#linked-maps-and-the-clock) |
 | `areamap.py` | the overhead map's picture (M) for a layout in a free Shattered Lands slot | [AREAS: the overhead map](DEVELOPMENT-AREAS.md#the-overhead-map) |
+| `areablank.py` | New map's Start blank: a game map's plain ground from edge to edge, with nothing on it | [AREAS: the editor and its files](DEVELOPMENT-AREAS.md#the-editor-and-its-files) |
 | `areacheck.py` | Check area's advisory checks on a layout | [AREAS: talks and checks](DEVELOPMENT-AREAS.md#talks-and-checks) |
 | `areatry.py` | Try the talk: a conversation run as the compiled script would run it, with the story and the party as ticks and numbers | [AREAS: talks and checks](DEVELOPMENT-AREAS.md#talks-and-checks) |
 | `areaedittry.py` | its window: the words, five replies and MORE, and what the talk asks about | [AREAS: talks and checks](DEVELOPMENT-AREAS.md#talks-and-checks) |

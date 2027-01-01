@@ -28,6 +28,12 @@ wants is in the thief's chest, and the key of the second chest is on one of the 
 | Locked chest, a thief's skill | Thy'rokh (no thief) fails. Ar'Anda opens it: 53 of 74 | Cilla opens it: 11 of 55, after two failed rolls (the lock's memory in settings.json cleared for the test) |
 | Locked chest, a new key and a trap | "You cannot open it." without the key. With it, the trap is disarmed and the chest opens | The trap sprung or disarmed by Cilla, then opened with Cermak's key |
 
+## A blank map
+
+**Start blank**, from Silt Sea north (Shattered Lands, area 62h) and from the forest (Wake of the Ravager, area 5Bh), each with one villager. Plain ground
+everywhere, nobody else there, no trigger of the source map's. The party walked in the middle and into the top left corner of both, and the bottom right in
+Shattered Lands. It stops at the edge, half out of the view, and walks back.
+
 ## Found
 
 - The Journal called the villager "Villager", as if it were a name. It says "the villager" now: a list of the games' one-word trades.

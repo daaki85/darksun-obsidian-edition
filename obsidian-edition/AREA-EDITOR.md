@@ -77,7 +77,9 @@ has every tool, and you can read it as you need it.
    in these files** means the editor found a map or a move there in the
    game's scripts, or could not check the files. Pick another number.
 4. Close the list. Choose **File → New map**, click a map in the list to see
-   its picture, and press **Choose**. Click a free number and press **Create**.
+   its picture, and press **Choose** for a copy of its land. **Start blank**
+   keeps only its colors and plain ground, open from edge to edge with nothing
+   on it. Click a free number and press **Create**.
    A line such as **51 to 98** gives its last number, and you can type any other
    on it. Grey numbers are taken. **Open a game map** instead keeps the original
    number, so your changes appear in the existing area when you play.
@@ -1120,7 +1122,7 @@ The list also shows how full the map is. Point at a line to see what it
 counts. A map can have 255 different ground tiles, and the game can show 240 of them during
 one visit. On a map with more, the Loader makes the ones that look most alike the same.
 
-A map you filled from scratch is also held against the maps the game came
+A map you started blank is also held against the maps the game came
 with. **Check area** warns when yours does what they hardly ever do:
 
 - It has much less scenery than they have.

@@ -51,7 +51,7 @@ def rock_tile(layout, tile):
 def shown(stock, layout):
     """Each square's tile as a layout names it: [area, tile], or an art reference."""
     region, src = stock.region(layout["source"]), layout["source"]
-    base = [layout["fill"]] * (COLS*ROWS) if "fill" in layout else region[stock.ground, src]
+    base = areas.filled(layout) if "fill" in layout else region[stock.ground, src]
     found = [[src, t] for t in base]
     for x, y, *ref in layout.get("tiles", []):
         found[areas.square(x, y)] = ref if len(ref) == 2 else ref[0] if isinstance(ref[0], dict) else [src, ref[0]]
