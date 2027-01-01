@@ -57,6 +57,17 @@ Releases, newest first (2.20.0 and older in the archive):
 [1.1.0](CHANGELOG-archive.md#pull-request-18-merged-2026-10-06) (#18),
 [1.0.0](CHANGELOG-archive.md#pull-request-12-merged-2026-10-02) (#12).
 
+## Unreleased (branch `obsidian-edition`)
+
+**The writing of both games after Codex's review** (both games, branch `claude/codex-writing-review`; issues #2069 to #2075, Daaki's card, 2027-01-01)
+
+- **Changed**: 96 lines: talk and the Journal on the Isles and in Draj, item stories and effects, spell texts, the dice log's words and the Loader's messages.
+- **Fixed: the Journal**: no pay is promised for the crates in Draj once House Tsalaxa is an enemy or Ydris is dead, and the blocked tunnel isn't the next step for a party that has crossed.
+- **Fixed: talk**: only a party that the matriarch sent tells the Druid so; the dyer and the potter give their news before anybody asks about it; Hadra isn't
+  asked where to look for a cure the party carries; Tionaca speaks of a broken golem only when it is broken. The ssurrans say how to reach their young.
+- **Fixed: the Loader**: the Start here panel leaves out F5 and F9 when quick saves are off, and the autosave's option tells of the minute after another autosave. American spelling in its labels.
+- **Dev**: a search's `shut`, another line in place of the closed one while its condition holds ([the area format](obsidian-edition/DEVELOPMENT-AREAS.md)).
+
 ## Pull request #2067 ([merged 2027-01-01](https://github.com/daaki85/darksun-obsidian-edition/pull/2067))
 
 Obsidian Edition 3.0.8 ([release notes](release-notes/v3.0.8.md)).

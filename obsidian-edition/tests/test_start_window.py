@@ -310,6 +310,19 @@ class WindowTests(LoaderWindow):
         v._light()
         self.assertFalse(panel.shown)
 
+    def test_no_quick_save_keys_with_quick_saves_off(self):
+        """F5 and F9 are left out while quick saves are off (the Keys page does the same), and come back with them."""
+        from dsloader import startpanel
+        self.assertIn("F5", startpanel.KEYS[startpanel.QUICK_KEYS])
+        settings = launch.load_settings()
+        self.addCleanup(launch.save_settings, dict(settings))
+        v = self.window()
+        row = v.start_panel.keys[startpanel.QUICK_KEYS]
+        for on in (False, True):
+            launch.save_settings({**settings, "quick_save": on})
+            v.start_panel.refresh(viewer.RECOMPILED_ENGINE)
+            self.assertEqual(bool(row.winfo_manager()), on)
+
     def test_what_is_found_and_what_runs_it(self):
         from dsloader import startpanel
         with mock.patch.object(launch, "sl_files_dir", lambda: "/games/ds1"), \

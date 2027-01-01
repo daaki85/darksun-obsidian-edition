@@ -171,6 +171,29 @@ class Building(unittest.TestCase):
         # The checks read its flags too.
         self.assertIn({"set": "Seen"}, [a for part in areastory.branches({"actions": [], "again": again}) for a in part["actions"]])
 
+    def test_a_shut_line_in_place_of_the_closed_one(self):
+        """While its condition holds, "shut" is said to whoever may not have the find yet, and the closed line to the rest."""
+        chest = 1063
+        flags = {name: {"number": 175, "bit": bit} for bit, name in enumerate(("Taken", "Asked", "Late"))}
+        use = {"flag": "Taken", "if": "Asked", "closed": "Leave it be.", "actions": [{"message": "You take it."}]}
+
+        def compiled(**more):
+            return self.compile([[200, 304, 0, 0, chest]], [{"at": [200, 304, chest], "use": {**use, **more}}],
+                                flags=flags, external=["Asked", "Late"])
+        shut = {"if": "Late", "message": "It won't open."}
+        _, _, scripts, ops = compiled(shut=shut)
+        code = self.script(scripts, ops, 0x6d, 1)
+        words = [str(op.args) for op in code]
+        at = next(i for i, text in enumerate(words) if "It won't open." in text)
+        self.assertEqual(sum("It won't open." in text for text in words), 1)
+        self.assertEqual(sum("Leave it be." in text for text in words), 2)  # (not yet, and after the find)
+        self.assertIn(str(("n", 1 << 2)), " ".join(words[:at]))  # (Late's bit is looked at first)
+        self.assertEqual(list(areastory.branches({"shut": shut})), [shut])  # (the checks read its flag)
+        for wrong in ({"shut": {"if": "Late"}}, {"shut": {"message": "It won't open."}},
+                      {"shut": shut, "pick": "It is locked.", "if": {"has": 1184}}):
+            with self.subTest(wrong), self.assertRaisesRegex(ValueError, "Give a shut line its message and condition"):
+                compiled(**wrong)
+
     def test_what_a_later_search_cannot_do(self):
         chest = 1063
         find = {"flag": "Taken", "actions": [{"message": "Dust."}]}

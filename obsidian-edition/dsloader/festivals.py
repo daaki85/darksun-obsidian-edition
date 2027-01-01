@@ -104,7 +104,7 @@ OPENING = {  # (what the Announcer says first on a festival day, by KINDS' value
 }
 FESTIVAL_CROWD = "It is a festival day, and the crowd throws down twice the usual money. "
 THOUSAND = ("This day is very special. Let's have a round of applause for the one thousandth fight of our "
-            "gladiators. King Tectuktitlay himself will honour these brave souls at the city's next festival!")
+            "gladiators. King Tectuktitlay himself will honor these brave souls at the city's next festival!")
 KING_GIFTS = ("And the king keeps his promise! For their thousandth fight, King Tectuktitlay, Father of Life "
               "and Master of the Two Moons, has sent gifts for these brave souls on this festival day.")
 
@@ -138,11 +138,11 @@ LEATHER_HELM = 1021
 PRIZES = {2: (DUNESONG, HELM_OBJECT), 3: (DOUBLE_SPEAR_1, CLOAK_OF_PROTECTION), 4: (ELVEN_CLOAK, ELVEN_BOOTS),
           5: (MACE_2, ELS_SHIELD), 1: (GREAT_SWORD_2, BRACERS_AC5)}
 PRIZE_WORDS = {  # (the prizes unnamed: the party finds them at its feet; Daaki, 2026-12-18)
-    2: "In honour of Dessalia, House Tsalaxa has sent our gladiators prizes!",
-    3: "In honour of Lowest Sun, the Moon Priests have sent our gladiators prizes!",
-    4: "In honour of Assalia, a band of elves has paid for our gladiators' prizes!",
-    5: "In honour of Zenalia, the noble clans have sent our gladiators prizes!",
-    1: "In honour of Highest Sun, the Master of the Two Moons has sent our gladiators prizes!",
+    2: "In honor of Dessalia, House Tsalaxa has sent our gladiators prizes!",
+    3: "In honor of Lowest Sun, the Moon Priests have sent our gladiators prizes!",
+    4: "In honor of Assalia, a band of elves has paid for our gladiators' prizes!",
+    5: "In honor of Zenalia, the noble clans have sent our gladiators prizes!",
+    1: "In honor of Highest Sun, the Master of the Two Moons has sent our gladiators prizes!",
 }
 
 

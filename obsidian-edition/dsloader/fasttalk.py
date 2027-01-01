@@ -40,10 +40,10 @@ GHETTO_LAW, WAYFINDER_DWARF, POISONER_OTHERS = -3, -2, -2
 LAW = ("guard", "templar", "soldier", "warden")  # (in the name: those who keep the law)
 
 EXCUSES = (  # what the thief says, and what comes of it when it is believed
-    ("A beetle was crawling into your purse!", "{npc} looks for more beetles, and keeps a tight hold on the purse."),
-    ("Your purse strings are loose. Anyone could rob you!", "{npc} knots them twice, and keeps a tight hold on the purse."),
-    ("Sorry! I tripped.", "{npc} lets go, but keeps a tight hold on the purse."),
-    ("You dropped this purse. I was giving it back!", "{npc} takes the purse, and keeps a tight hold on it."),
+    ("A beetle was crawling into your purse!", "{npc} hugs the purse and looks around for beetles."),
+    ("Your purse strings are loose. Anyone could rob you!", "{npc} ties the strings in a double knot."),
+    ("Sorry! I tripped.", "{npc} lets go of you, but not of the purse."),
+    ("You dropped this purse. I was giving it back!", "{npc} takes the purse back and counts the money."),
     ("Sorry! I took you for someone who owes me money.", "{npc} laughs, but keeps a tight hold on the purse."),
 )
 NOT_BELIEVED = "{npc} doesn't believe a word of it!"

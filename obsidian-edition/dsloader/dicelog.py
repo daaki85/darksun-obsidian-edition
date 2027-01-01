@@ -1569,7 +1569,7 @@ class DiceLog:
             key = SLOT_KEY | SLOT_LIST.get(kind, 0) << 4
             name = SLOT_KINDS.get(kind, kind[:3].upper())
             armour = kind == "Wizard" and self.game.no_spells(member)
-            lines.append(chr(key) + ("NO SPELLS IN ARMOUR" if armour else "SPELLS LEFT"))
+            lines.append(chr(key) + ("NO SPELLS IN ARMOR" if armour else "SPELLS LEFT"))
             lines += [chr(key | level) + f"{name} /{most}" for level, _, most in levels]
         return "|".join(lines)
 
@@ -4230,7 +4230,7 @@ class DiceLog:
             if eid == game.EFFECT_FLESH_ARMOR:  # (on its user alone: the level or the power check has set it)
                 creature = self.game.combatant_creature(owners[0])
                 strength = self.game.flesh_armor_strength(creature) if creature is not None else None
-                rule = rule if strength is None else f"AC {10 - strength}, unless the armour is better"
+                rule = rule if strength is None else f"AC {10 - strength}, unless the armor is better"
             rule = f": {rule}" if rule else ""
             if eid == game.AFRAID_EFFECT and all(self._turn_target(o) is not None for o in owners):
                 rule = ": it flees (the computer controls it; can't attack or cast spells)"  # (TURN_SITE's turning, CHILL_UNDEAD's Chill Touch)
@@ -5979,7 +5979,7 @@ class DiceLog:
         steps = rule.steps(level) if missile_steps is None else missile_steps
         more_dice = count - rule.base_dice if game.PSIONIC_FIRST <= spell and not rule.step_dice else 0
         if more_dice > 0:
-            more = f", {more_dice} of the dice {proficiencies.MANIPULATION}'s{more}"
+            more += f" ({more_dice} of the dice are from {proficiencies.MANIPULATION})"
         bonus = rule.step_bonus * steps
         self._last_damage = (spell, sum(faces) + bonus + kit)
         self._recent_damage[-1] = self._last_damage
@@ -6072,7 +6072,7 @@ class DiceLog:
         return scriptchecks.describe(check, result, score, self.game.creature_name(index))
 
     def _request(self, e: Entry, show_all: bool) -> List[str]:
-        """A script's REQUEST (DSCLOG's REQ_SITE), named, with "Show unlabelled rolls": what a script asks the
+        """A script's REQUEST (DSCLOG's REQ_SITE), named, with "Show unlabeled rolls": what a script asks the
         game for is a maker's to read, and a player sees it happen ("Script: a creature transforms (request 9:
         -1309, 30107, -30107)" came as the Elder's bowls could be used, 2026-12-27)."""
         if not show_all:
@@ -6132,7 +6132,7 @@ class DiceLog:
         by = game.ITEM_ATTACKS.get(attack, "acid")
         source = self._name(attacker) if attacker is not None else ""
         by = f"{source}'s {by}" if source else by.capitalize()
-        name = save.name if save else ("armour" if armour else "weapon")
+        name = save.name if save else ("armor" if armour else "weapon")
         head = f"  {by} on {who}'s {name}"
         if not roll:
             return [f"{head}: no magical power, destroyed without a roll (the game's rule) -> CORRODED"]
@@ -6577,7 +6577,7 @@ class DiceLog:
             level = score - adjustment - own - bonus
             steps = [f"{level} {ability}", f"{signed(adjustment)} {name}"]
             if own:
-                steps.append(f"{signed(own)} practised")
+                steps.append(f"{signed(own)} practiced")
             if bonus:  # (Meditative Focus's is the only one there is)
                 steps.append(f"{signed(bonus)} {proficiencies.FOCUS}")
             out.append(f"    power score {score} = " + " ".join(steps).replace(" +", " + ").replace(" -", " - "))
@@ -6608,7 +6608,7 @@ class DiceLog:
                 power, payer = picked & 0xFF, picked >> 8
                 lent = f" from {self._name(payer)}" if payer != who else ""
                 mode = f" ({self.game.spell_name(self.game.psionic_first + power)}{lent}, {cost} PSP)"
-        head = f"  {name}'s psionic defence{mode}: d{defence} = "
+        head = f"  {name}'s psionic defense{mode}: d{defence} = "
         need = f"over {attack} (the attacker's power check d20)"
         key = (e.ss, e.parent_bp)
         if not second:
@@ -7067,7 +7067,7 @@ class DiceLog:
                 self.ac_detail[index] = AcDetail(base, armour - base, dex, ac - armour - dex, ac)
         if show_all:
             d = self.ac_detail.get(index) if index is not None else None
-            parts = (f" (base {d.base}, armour {d.armour:+d}, DEX {d.dex:+d}, other {d.other:+d})"
+            parts = (f" (base {d.base}, armor {d.armour:+d}, DEX {d.dex:+d}, other {d.other:+d})"
                      if d is not None and d.total == ac else "")
             return [f"AC of {self.game.combatant_name(target)} against {self.game.combatant_name(e.arg(8))}: {ac}{parts}"]
         return []

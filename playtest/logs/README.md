@@ -1063,6 +1063,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2027-01-01](2027-01-01-map-editor-tutorial.md) | The map editor tutorial film: a village, its quest and a raiders' camp made in the editor and played on Recompiled |
 | [2027-01-01](2027-01-01-ready-made-people.md) | The area editor's ready-made people, all six kinds played in both games |
 | [2027-01-01](2027-01-01-pictures-for-the-docs-review.md) | The documentation review's pictures: 16 taken again or new, 43 taken out, and the Brute's page on the creation board |
+| [2027-01-01](2027-01-01-writing-review-lines.md) | The lines from Codex's writing review: the Druid, the dyer, the potter and the tally chest |
 
 ## files/
 

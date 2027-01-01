@@ -108,7 +108,7 @@ A bonus from a [kit](KITS.md) has the kit's name, such as `+1 Healer`. An Arcani
 | `The party traveled 4 hours.` | The time a journey took. Resting and waiting have lines like it. |
 | `    Dispel Magic on Slig's Blessed: d100 = 60, needs 85 or less (50 + 5 x caster level 7) -> dispelled` | The spell tries each effect on the target separately. This roll was low enough to end it. |
 | `Cilla can't cast Fireball there: no line of sight` | The game refused the spot, and this is why. Choose one that Cilla can see. |
-| `Script: random monsters come (request 8: 32766, 1, 0)` | The story called for an encounter. The numbers in brackets are only for reports. Such lines show only with **Show unlabelled rolls** on. |
+| `Script: random monsters come (request 8: 32766, 1, 0)` | The story called for an encounter. The numbers in brackets are only for reports. Such lines show only with **Show unlabeled rolls** on. |
 | `Cilla's STR 12 -> 16` | The score before and after. |
 | `    Abjure on Y: d20 = 14, needs 12 or more (11 - caster level 5 + its level 6) -> sent away` | The roll was high enough, so the summoned creature is sent away. Creatures that nobody summoned stay. |
 | `Seneca turns Zombie: d20 = 14, needs 10+ (priest level 3 vs 2 HD, AD&D's table) -> turned: flees 3d4 = 7 rounds (Afraid)` | The roll needed goes by the priest's level and the undead's hit dice (HD, a measure of a creature's strength). Turned undead flee, and weak ones can be destroyed. |
@@ -141,7 +141,7 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 | `Inertial Barrier around Zulak: 1d6 = [4] = 4 off the damage` | The game rolls the attacker's damage dice a second time, and the barrier takes that roll off the damage. |
 | `    K'ratchek spends 16 PSP (52 -> 36)` | Powers cost psionic strength points (PSP). The brackets show the points before and after. |
 | `    Flesh Armor gives AC 6 by the roll (no psionicist levels)` | A roll of 5 gave AC 6. If your armour is better, you keep its AC. |
-| `  Terrannus's psionic defence (Intellect Fortress from Gerakis, 4 PSP): d19 = 13, needs over 17 (the attacker's power check d20) -> not resisted` | The defender's roll must be higher than the attacker's. Here it wasn't. Gerakis lent the defence and paid 4 PSP for it. |
+| `  Terrannus's psionic defense (Intellect Fortress from Gerakis, 4 PSP): d19 = 13, needs over 17 (the attacker's power check d20) -> not resisted` | The defender's roll must be higher than the attacker's. Here it wasn't. Gerakis lent the defence and paid 4 PSP for it. |
 | `Cilla picks Tobrian's pocket: d100 = 23, needs 45 or less -> success` | The [theft](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) succeeded. |
 | `  Cilla lifts Stone Dagger from Tobrian unnoticed.` | What the thief took. Nobody noticed. |
 | `  ceramic pieces: 3d4+3 (2 to 5 for each of 3 thief levels) = 11` | The coins in the purse. A thief of a higher level finds more. |
@@ -150,7 +150,7 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 | `Jenna uses Night Vision: d20 = 9, needs 12 or less (WIS 14 - 2) -> sees in the dark this fight` | A thief's or a ranger's eyes adjusted as a fight started at night. The [dark](PLAYER-GUIDE.md#hitting) doesn't hinder Jenna until the fight ends. |
 | `Darok has learned Identify Weakness.` | A new level brought a [proficiency](CHARACTERS.md#proficiencies). |
 | `Darok uses Identify Weakness: d20 = 7, needs 12 or less (WIS 14 - 2) -> double damage and -4 to hit in round 1` | A proficiency's check as a fight starts. `x2 Identify Weakness` then stands on the damage lines of the first round. `-> fails` means that it does nothing in this fight. |
-| `Zombie saves against paralyzation: d20 = 3, needs 12+ -> failed, enraged this fight: 2 worse to hit, AC 1 worse, +1 damage` | A gladiator taunted Zombie, and it lost its temper. |
+| `Zombie's save against paralysis: d20 = 3, needs 12+ -> failed, enraged this fight: 2 worse to hit, AC 1 worse, +1 damage` | A gladiator taunted Zombie, and it lost its temper. |
 | `Cilla uses Tumbling: d20 = 9, needs 17 or less (DEX 17) -> AC 4 better against Zombie's attack` | A thief who hasn't acted yet dodges the first attack of the round. |
 | `Jenna uses Tend Wounds: d20 = 3, needs 12 or less (WIS 14 - 2) -> heals 3d3 each: Lex +9, Wulf +2` | A Seeker treats the party after a fight. |
 | `Sirrus uses Harness Subconscious: d20 = 9, needs 13 or less (WIS 14 - 1) -> wakes with 60 PSP, 10 more than a rest gives` | A psionicist's check after a rest. Meditative Focus is rolled at the same time, and `+ 1 Meditative Focus` then stands in the line of each power's score. |
@@ -280,7 +280,7 @@ See [falling, dying and raising the dead](PLAYER-GUIDE.md#falling-dying-and-rais
 | `Gerakis specializes in the long sword and the gythka.` | The ready-made party gets the mod's weapon specs, gear and kits. This line tells one of those changes. `Cermak is an Arcanist.` and `Cilla knows Armor.` are two more. |
 | `Gerakis's Leg Armor is now counted as worn (it had been counted as held, and gave no AC)` | An older version of the mod had stored it wrongly. Now it protects Gerakis. |
 | `Tamar, a Healer, knows the spells of the sphere of the cosmos: Abjure, Cloak of Bravery, ...` | The spells that the kit adds to an older character. |
-| `AC of Gerakis against Wild Mul: 8 (base 10, armour -1, DEX -1, other +0)` | How the game worked out this AC. This line and the rolls below it show only with **Show unlabelled rolls** on. |
+| `AC of Gerakis against Wild Mul: 8 (base 10, armor -1, DEX -1, other +0)` | How the game worked out this AC. This line and the rolls below it show only with **Show unlabeled rolls** on. |
 | `Dice: 1d8 = [3] = 3` | Dice that the log couldn't match to anything. |
 | `Script roll: 0-9 = 4 (script position 1234)` | A roll in the story. It starts at 0. |
 | `    X's Bone Club can't break` | Clubs and quarterstaffs never break. |

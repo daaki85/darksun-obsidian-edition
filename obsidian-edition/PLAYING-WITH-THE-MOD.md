@@ -201,7 +201,7 @@ If two are due together, it shows both. A class at its highest level is left out
 
 **USE** shows how many [spells you can still cast](MAGIC.md#spell-slots) from the list and level on show.
 PRI 5/5 means that you can still cast all five of your priest spells of that level, counting the extra ones for Wisdom. WIZ is the wizard's list.
-If your armour stops you from casting, the wizard's list says NO SPELLS IN ARMOUR. Two spells have new icons: a mirrored eye for Gaze Reflection
+If your armour stops you from casting, the wizard's list says NO SPELLS IN ARMOR. Two spells have new icons: a mirrored eye for Gaze Reflection
 and, in Wake, a blue shield for Spell Immunity.
 
 ![Spells left at this level](docs/use-slots.png)

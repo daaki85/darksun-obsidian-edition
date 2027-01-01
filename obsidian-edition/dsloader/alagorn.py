@@ -235,11 +235,10 @@ MAGIC = {
               "Haldren was the last Warden. He held the pass below Draj in this helm, all alone. Dagolar robbed "
               "his tomb for it."),
              ("Warden's Arms",
-              "These arm plates belonged to Haldren, the last Warden. Bandits robbed the caravan that "
-              "carried them. He was buried without them."),
+              "These are Haldren's arm plates. Bandits robbed the caravan that carried them, and the Warden was "
+              "buried without them."),
              ("Warden's Legs",
-              "Haldren was the last Warden, and these were his leg plates. His squire ran off to hide them, and "
-              "died for it."),
+              "The Warden's squire ran off to hide these leg plates, and he died for it."),
              ("Warden's Chest",
               "Haldren, the last Warden, walked out of a burning fort in this. Balkazar hung it up in his school "
               "like a trophy."),

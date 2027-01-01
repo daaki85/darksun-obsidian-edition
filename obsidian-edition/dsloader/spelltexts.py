@@ -32,8 +32,8 @@ TEXTS: Dict[int, str] = {
          "claws and blades do 1 more. A thri-kreen's bite gains nothing.",
     199: "FOGBOLT:  A bolt of fog clings to one creature: -3 to hit and Armor Class 2 worse for "
          "2 to 8 rounds. A saving throw negates it.",
-    200: "REFLECTED IMAGE:  An image of the caster moves with it: an attack may strike the "
-         "image instead, which then vanishes. A Mirror Image spell replaces it.",
+    200: "REFLECTED IMAGE:  An image moves with the caster. An attack may strike the image instead, and then the "
+         "image vanishes. A Mirror Image spell replaces it.",
     201: "SPOOK:  One creature flees in fear for 3 rounds. Its saving throw is 1 worse for each "
          "2 caster levels (up to 6). Undead are not affected.",
     202: "FRIENDS:  The caster's charisma rises by 2d4 (to 25 at most). Lasts 1d4 rounds plus 1 "
@@ -137,10 +137,10 @@ MANUAL_TEXTS: Dict[int, str] = {
     171: "SYNAPTIC STATIC:  Anyone within 90 yards, friends too, must beat the psionicist in a contest to use "
          "psionics. The psionicist can use no other power.",
     # (psionicbook: these powers by the Complete Psionics Handbook)
-    141: "PROJECT FORCE:  This ranged psychokinetic \"punch\" does 1 to 6 pts of damage, plus the AC of the "
-         "targeted creature. A save halves it.",
-    142: "BALLISTIC ATTACK:  Hurls a small object at one creature. It must roll to hit, and does 1 to 6 pts of "
-         "damage.",
+    141: "PROJECT FORCE:  Strikes one creature from a distance. It does 1 to 6 pts of damage plus the target's AC. A "
+         "save halves it.",
+    142: "BALLISTIC ATTACK:  Hurls a small object at one creature. The psionicist must roll to hit. A hit does 1 to "
+         "6 pts of damage.",
     144: "INERTIAL BARRIER:  All within 3 yards take less damage from missiles, fire, acid, gas and some "
          "breath weapons: a second roll of the dice is taken off.",
     146: "ENERGY CONTAINMENT:  For 10 rounds a save stops all damage from fire, cold and electricity, with the "

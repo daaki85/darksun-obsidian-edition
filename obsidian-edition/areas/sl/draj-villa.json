@@ -6741,6 +6741,7 @@
         "unless": "Balint gone",
         "flag": "Tally found",
         "closed": "You can't get at the chest without being seen.",
+        "shut": {"if": "Balint gone", "message": "You can't get the chest open."},
         "empty": "There is nothing left in the chest but dust.",
         "actions": [
           {"set": "Tally"},

@@ -653,7 +653,7 @@ class Proficiencies:
             return [line + f"no effect, {whom} is level {level}"]
         saves = gd.saves_now(foe)
         need, d20 = saves[PARALYZATION].needs if saves else DIE, self._d20()
-        save = f"{whom} saves against paralyzation: d20 = {d20}, needs {need}+ -> "
+        save = f"{whom}'s save against paralysis: d20 = {d20}, needs {need}+ -> "
         if d20 >= need:
             return [line + "works", save + "saved, no effect"]
         self.enraged[member] = target

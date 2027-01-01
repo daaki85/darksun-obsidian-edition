@@ -6796,7 +6796,7 @@
         },
         {"text": "Do not sit so close to my fire, then."},
         {
-          "text": "There is a warding mark on the warehouse door. Our hunters heard the guards say 'salt road' to pass it.",
+          "text": "Our hunters listened to the guards. The way down to our young is inside the big house, behind a warding mark. Say 'salt road' to pass it.",
           "actions": [{"set": "Know the word"}],
           "answers": [
             {"text": "  Why don't your hunters go in?", "next": 26},
@@ -7069,7 +7069,7 @@
       "group": "Villagers",
       "attacked": {
         "unless": "Village roused",
-        "actions": [{"set": "Village roused"}, {"say": "Hunters! The unscaled are killing us!"}, {"fight": "Villagers"}]
+        "actions": [{"set": "Village roused"}, {"say": "The prey has come to us! Kill them!"}, {"fight": "Villagers"}]
       },
       "talk": [
         {
@@ -7148,7 +7148,11 @@
       "group": "Villagers",
       "attacked": {
         "unless": "Village roused",
-        "actions": [{"set": "Village roused"}, {"say": "Hunters! The unscaled are killing us!"}, {"fight": "Villagers"}]
+        "actions": [
+          {"set": "Village roused"},
+          {"say": "To the totem! Drive them into the silt!"},
+          {"fight": "Villagers"}
+        ]
       },
       "caught": {
         "unless": "Village roused",
@@ -7165,7 +7169,11 @@
       "group": "Villagers",
       "attacked": {
         "unless": "Village roused",
-        "actions": [{"set": "Village roused"}, {"say": "Hunters! The unscaled are killing us!"}, {"fight": "Villagers"}]
+        "actions": [
+          {"set": "Village roused"},
+          {"say": "I will scrape your hides next, unscaled!"},
+          {"fight": "Villagers"}
+        ]
       },
       "talk": [
         {
@@ -7226,7 +7234,11 @@
       "group": "Hatchling",
       "attacked": {
         "unless": "Village roused",
-        "actions": [{"set": "Village roused"}, {"say": "Hunters! The unscaled are killing us!"}, {"fight": "Villagers"}]
+        "actions": [
+          {"set": "Village roused"},
+          {"say": "Father! The unscaled ones are hitting us!"},
+          {"fight": "Villagers"}
+        ]
       },
       "talk": [
         {"if": "Village roused", "text": "Go away! Go away!", "answers": [{"text": "Goodbye."}]},
@@ -7270,7 +7282,7 @@
           ]
         },
         {
-          "text": "No! But father says a trader once saw my feet sticking out and ran all the way back to his skimmer.",
+          "text": "No! But father says a trader once saw my feet sticking out. He ran all the way back to his skimmer!",
           "answers": [{"text": "  Where are the other young?", "next": 6}, {"text": "Goodbye."}]
         }
       ],

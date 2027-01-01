@@ -571,7 +571,7 @@ class SlotsForTheGameTests(unittest.TestCase):
         # a multiclass preserver in armour: no wizard spells, its priest spells as ever
         log.game.no_spells = lambda member: True
         lines = log.slots_lines(0).split("|")
-        self.assertEqual((lines[0], lines[3]), (key(1, 0) + "NO SPELLS IN ARMOUR", key(2, 0) + "SPELLS LEFT"))
+        self.assertEqual((lines[0], lines[3]), (key(1, 0) + "NO SPELLS IN ARMOR", key(2, 0) + "SPELLS LEFT"))
         # the longest a member can have (a cleric/preserver: six priest levels, five wizard) fits
         log.game.no_spells = lambda member: False
         log.game.spell_slots = lambda member: [("Wizard", [(n, 9, 9) for n in range(1, 6)]),
@@ -1702,7 +1702,7 @@ class SaveTests(unittest.TestCase):
         e = entry(raw_for(9, 20), dicelog.RANGE_SITE, words(0, 0, 1, 20), words(0, 0, 0, 17, 0),
                   parent_code=dicelog.POWER_CHECK_RETURN, parent_locals=score)
         self.assertEqual(log.describe(e), ["Dag uses Graft Weapon: power check d20 = 9, needs 12 or less -> it works",
-                                           "    power score 12 = 16 CON - 5 Graft Weapon + 1 practised"])
+                                           "    power score 12 = 16 CON - 5 Graft Weapon + 1 practiced"])
         e = entry(raw_for(20, 20), dicelog.RANGE_SITE, words(0, 0, 1, 20), words(0, 0, 0, 17, 0),
                   parent_code=dicelog.POWER_CHECK_RETURN, parent_locals=score)
         self.assertEqual(log.describe(e)[0], "Dag uses Graft Weapon: power check d20 = 20, needs 12 or less "
@@ -1757,11 +1757,11 @@ class SaveTests(unittest.TestCase):
                     self.assertEqual(log.describe(first), [])
                     second = entry(raw_for(6, 6), dicelog.RANGE_SITE, words(0, 0, 1, 6, 4), words(0, 0, 0),
                                    parent_code=second_code, parent_locals=frame)
-                    self.assertEqual(log.describe(second), [f"  Dag's psionic defence{mode}: d6 = 5 and 6, both need "
+                    self.assertEqual(log.describe(second), [f"  Dag's psionic defense{mode}: d6 = 5 and 6, both need "
                                                             "over 4 (the attacker's power check d20) -> resisted"])
                     fail = entry(raw_for(2, 6), dicelog.RANGE_SITE, words(0, 0, 1, 6, 4), words(0, 0, 0),
                                  parent_code=first_code, parent_locals=frame)
-                    self.assertEqual(log.describe(fail), [f"  Dag's psionic defence{mode}: d6 = 2, needs over 4 "
+                    self.assertEqual(log.describe(fail), [f"  Dag's psionic defense{mode}: d6 = 2, needs over 4 "
                                                           "(the attacker's power check d20) -> not resisted"])
 
     def test_static_contest(self):
@@ -2648,7 +2648,7 @@ class OtherTests(unittest.TestCase):
         log.effect_changes(10.0)
         log.game.flesh_armor_strength = lambda creature: 7
         set_effects(log, [(0, 0, game.EFFECT_FLESH_ARMOR)])
-        self.assertEqual(log.effect_changes(20.0), ["Flesh Armor on Dag: AC 3, unless the armour is better"])
+        self.assertEqual(log.effect_changes(20.0), ["Flesh Armor on Dag: AC 3, unless the armor is better"])
 
     def test_a_scripts_effect_has_no_giver(self):
         """A script's own effect (Matthias's tome: no spell, -1, and the number 0 as its caster) isn't put down to

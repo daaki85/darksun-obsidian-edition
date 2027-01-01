@@ -337,7 +337,7 @@ class Viewer:
         row.add(ttk.Checkbutton(row, text="Show details (the sums behind each roll)", variable=self.show_details,
                                 command=lambda: self.dice_text.tag_configure("detail", elide=not self.show_details.get())))
         self.show_all = tk.BooleanVar(value=False)
-        row.add(ttk.Checkbutton(row, text="Show unlabelled rolls", variable=self.show_all), 12)
+        row.add(ttk.Checkbutton(row, text="Show unlabeled rolls", variable=self.show_all), 12)
         # the readable layout (ledger.py): the outcome first, the roll and HP in columns, the working
         # under it; off, the log's own lines as they are written
         self.readable = tk.BooleanVar(value=launch.load_settings().get("dice_layout", "readable") == "readable")
@@ -514,7 +514,7 @@ class Viewer:
         # the game's Look box, on a monster in a fight: what hurts it, then all of it in a window
         self.monster_info = tk.BooleanVar(value=bool(settings.get("monster_info", True)))
         ttk.Checkbutton(in_game, text="What hurts a monster (the Look box): in a fight, Look at a monster to see "
-                                      "its hit points, AC, THAC0 and defences. Close the box, and a window shows "
+                                      "its hit points, AC, THAC0 and defenses. Close the box, and a window shows "
                                       "the rest.",
                         variable=self.monster_info, command=self._options_changed).pack(anchor="w", pady=(4, 0))
         # names floating over figures on the map for a moment (labels.py)
@@ -563,7 +563,7 @@ class Viewer:
         on_map = section("map", "On the map")
         # the map's colours following the hour under the open sky (nighttint.py)
         self.night_tint = tk.BooleanVar(value=settings.get("night_tint", True) is not False)
-        ttk.Checkbutton(on_map, text="Day and night: outdoor colours follow the clock, rooms dim at night, "
+        ttk.Checkbutton(on_map, text="Day and night: outdoor colors follow the clock, rooms dim at night, "
                         "and carried lights and fires light the map",
                         variable=self.night_tint, command=self._options_changed).pack(anchor="w")
         self.steady_pace = tk.BooleanVar(value=settings.get("steady_pace", True) is not False)
@@ -615,7 +615,7 @@ class Viewer:
 
         self.starting_gear = tk.BooleanVar(value=bool(settings.get("starting_gear", True)))
         ttk.Checkbutton(rules, text="Fuller starting gear: new characters, and the ready-made party, also get "
-                                    "the melee weapon, missile weapon and leather armour that they lack, if their "
+                                    "the melee weapon, missile weapon and leather armor that they lack, if their "
                                     "class may use them. Thri-kreen get nothing more.",
                         variable=self.starting_gear, command=self._options_changed).pack(anchor="w", pady=(4, 0))
 
@@ -655,7 +655,7 @@ class Viewer:
                                     "random preserver spell. In Shattered Lands it is on a scroll, and in Wake in "
                                     "a spellbook. It drops where the defiler dies."),
                 (launch.NEW_ITEMS, "New items, magical and mundane: the game's people, shops and chests have new "
-                                   "weapons, armour and other gear. The champions' arena bout after Scar's death "
+                                   "weapons, armor and other gear. The champions' arena bout after Scar's death "
                                    "comes with them.")):
             self.content_vars[key] = tk.BooleanVar(value=settings.get(key, True) is not False)
             ttk.Checkbutton(new, text=text, variable=self.content_vars[key],
@@ -693,7 +693,7 @@ class Viewer:
             on_recompiled.pack(anchor="w", pady=(4, 0))
             wrapped.append(on_recompiled)
         about_x = ttk.Label(motor, text="DOSBox-X gives the mod more memory to work with than GOG's DOSBox. On "
-                                        "Windows it comes with the mod, in the dosbox-x folder, with its licence. "
+                                        "Windows it comes with the mod, in the dosbox-x folder, with its license. "
                                         "On Linux and macOS, install version 2025.01.01 or later yourself and "
                                         "choose its program here. The Loader starts it with a separate configuration "
                                         "and follows the game through DOSBox-X's memory file. So on Linux it needs "
@@ -909,8 +909,9 @@ class Viewer:
                                    "F5 is otherwise the key for sound effects.", variable=self.quick_save,
                         command=self._options_changed).pack(anchor="w")
         self.autosave = tk.BooleanVar(value=settings.get("autosave", True) is not False)
-        ttk.Checkbutton(kept, text="Autosave: the game saves by itself on the QUICK page when you enter another "
-                                   "area and after a fight", variable=self.autosave,
+        ttk.Checkbutton(kept, text="Autosave: the game saves by itself on the QUICK page when you enter another area "
+                                   "and after a fight. A fight that ends within a minute of the last autosave isn't "
+                                   "saved.", variable=self.autosave,
                         command=self._options_changed).pack(anchor="w", pady=(4, 8))
         about = ttk.Label(kept, text="While this window is open, the Loader copies the saves you make on pages 1 "
                                      "to 4 into its \"Named saves\" folder, under the names you gave them (\"Page 2 "
@@ -1781,8 +1782,8 @@ class Viewer:
         built = self._game_dir or launch.STARTED_DIR  # (`launch`'s game: started before this window)
         other = launch.other_game_dir(built) if built else None
         if other is None:
-            self._append_dice(["Dark Sun Recompiled built the game. The other game's folder wasn't found, "
-                               "so it isn't built: choose it on the Options tab, then press its Play button."])
+            self._append_dice(["Dark Sun Recompiled built one game. The other game's folder wasn't found. "
+                               "Press that game's Play button and choose its folder."])
             return
         try:
             self._launch(other, build_only=True)
@@ -2997,7 +2998,7 @@ class Viewer:
     def _ac_rows(self, slots) -> List[Tuple[str, List[str]]]:
         """The AC the game last worked out for each character in a fight, and what it was made
         of, as the dice log sees them; "-" until then."""
-        labels = ("Current AC", "  AC: armour, shield", "  AC: DEX", "  AC: spells, rings, other")
+        labels = ("Current AC", "  AC: armor, shield", "  AC: DEX", "  AC: spells, rings, other")
         if not (self.dice and self.dice.attached and self.ds is not None and "creature" in self.layout.records):
             return [(label, ["-"] * len(slots)) for label in labels]
         table = game.far_pointer(self.guest, self.ds, game.CREATURES_PTR)
@@ -3139,7 +3140,7 @@ class Viewer:
             thief = gd.thief_skills_now(index, game.LEDGER_SKILLS) if known else []
             label = "Thief skills now"
             if known and thief and index < game.PARTY_SIZE and gd.thief_heavy(index):
-                label = "Thief skills now (none in armour that isn't light)"
+                label = "Thief skills now (they need light armor or none)"
             if known and not thief:  # a ranger's, for the stealth rule (always on)
                 thief, label = gd.ranger_skills_now(index), "Ranger skills now"
             # (before the game loads its item tables, at the menu or creating characters, items read

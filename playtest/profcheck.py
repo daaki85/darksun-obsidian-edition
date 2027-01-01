@@ -6,7 +6,7 @@ import re, sys
 from collections import Counter, defaultdict
 NAMES = ('Taunting', 'Armor Skill', 'Arena Acting', 'Identify Weakness', 'Blind-fighting', 'Tactics', 'Exploit Weakness', 'Relentless',
          'Alertness', 'Camouflage', 'Hunting', 'Strong Draw', 'Seasoned Hunter', 'Off-hand Expertise', 'Tend Wounds', 'Tumbling', 'tumbles',
-         'enraged', 'backstab (the dice', 'saves against paralyzation')
+         'enraged', 'backstab (the dice', 'save against paralysis')
 for path in sys.argv[1:]:
     lines = open(path, errors='replace').read().split('\n')
     wrong, hits, attacks, matched = [], defaultdict(list), 0, 0

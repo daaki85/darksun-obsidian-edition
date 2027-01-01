@@ -449,7 +449,7 @@ python -m dsloader processes                     # is DOSBox found?
 | `--window-scale 1` to `4`, `--fullscreen`, `--windowed` | `launch`, `play` | the game's window, as **Game window** on the Options tab sets it |
 | `--recompiled PROGRAM` | `launch`, `play` | runs Dark Sun Recompiled for this start, whatever engine is chosen, and remembers it for later starts with no engine chosen |
 | `--dosbox` | `launch`, `play` | sets Dark Sun Recompiled aside again ([which engine starts](ENGINES.md#which-engine-starts)) |
-| `--all` | `dicelog` | also shows the rolls the log can't label, as **Show unlabelled rolls** does |
+| `--all` | `dicelog` | also shows the rolls the log can't label, as **Show unlabeled rolls** does |
 | `--raw` | `dicelog` | records every `rand()` call, not just rolls |
 | `--pid NUMBER` | `launch`, `view`, `dicelog`, the memory tools | which DOSBox to read, when more than one runs (`processes` lists them, and says which is read through a memory file). A DOSBox-X beside a DOSBox 0.74 is told apart by the Options tab's engine |
 
