@@ -649,8 +649,7 @@ def worn_gear(items, read: Callable, glow: Callable, special: Callable = lambda 
         magic = _magic(item, kind) or kind in sg.SPELL_WEAPONS  # (Shillelagh's no plus, but a spell's)
         magic = magic and chosen.get("shine") != "none"
         story = chosen["moves"] == "color" if "moves" in chosen else shines.has_story(picture, sequel)
-        more = list(shines.MORE).index(chosen["shine"]) if chosen.get("shine") in shines.MORE else None
-        shine = sg.FIRE_GLOW if not magic else glow(item) + len(sg.GLOWS) * story if more is None else 2 * (len(sg.GLOWS) + more) + story
+        shine = sg.shine_of(glow(item), story, shines.color_of(picture, sequel, chosen.get("shine"))) if magic else sg.FIRE_GLOW
         if name in ARMOUR_SLOTS:
             if kind == game.ROBE_TYPE and VEILED_PLUS <= item[game.ITEM_PLUS] < 128:
                 kind |= sg.VEILED_DYE

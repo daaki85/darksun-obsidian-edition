@@ -159,6 +159,7 @@ You click in the same places as in the original, but there is room to say more:
   languages](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets), which the mod adds.
 - **Magic items shine in new ways**, here and on the figures. A glint runs along weapons and armour. In named items
   the colour flickers, ripples, swells or sparks. Rings, gems and potions shine as in DOSBox.
+  Twenty items, such as the Belt of Might and El's Drinker, shine in gold, red or silver.
 - **Talk faces and inventory paintings have richer colours**, many more than the game's 256. The drawings are the same.
 
 ![Cilla in Shattered Lands and Ar'Anda in Wake of the Ravager, in the original 4:3 picture and with the wide view's SKILLS column](docs/wide-inventory-thief.png)
