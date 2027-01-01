@@ -92,8 +92,8 @@ Choose **GUARD** (**G**) to finish and [strike an enemy that steps beside you](#
 - Warriors should fight with [the weapon they chose](WEAPON-SPECS.md#attacks-a-round) when they were made. They usually attack more often with it.
 - [Cast](MAGIC.md#magic) early in the round, before [a hit stops you](#initiative). Fireballs and clouds hurt your friends and yourself too.
 - At night, you hit better if [your target stands in a light](#hitting). A [thief](#hiding-in-shadows) needs some room to hide.
-- In Shattered Lands, search the junk piles and the haystacks. In the whole game you can find six things in junk piles and six in haystacks.
-  After six searches of wardrobes, the rest are empty. A search that finds nothing counts too. Something may bite you or fall on your head.
+- In Shattered Lands, search the junk piles and the haystacks. You can find six things in each of them. You can search each wardrobe six times,
+  and a search that finds nothing counts too. Something may bite you or fall on your head.
 
 ## Common questions
 
