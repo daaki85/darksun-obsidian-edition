@@ -26,7 +26,7 @@ Staged: the party was put on the map with `startat.py`, its hit points filled be
 
 - **The character sheet's tabs could not be read**: white words on Tk's pale gray. They wear the editor's colors now.
 - **Find picture offers pictures too big for an item slot.** Wake's Chains (1017) is a 63x43 piece of scenery, and in the
-  loot window only its corner shows, as noise. Pick one of about 16x16. Nothing in the editor warns of it yet.
+  loot window only its corner shows, as noise. Pick one of about 16x16. It is fixed in the same pull request: the list leaves out any over 24 pixels.
 - **Escape on an item's card in the loot window closes the window too**, so T after it takes nothing.
 - **Driving Tk for a film**: run the editor in the process that films it and step a generator with `after`; move the real
   pointer with xdotool. Two films on one display lose clicks, so a second display is for the fast tries.

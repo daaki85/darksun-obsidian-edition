@@ -922,6 +922,20 @@ class Window(unittest.TestCase):
                 self.press(page.window, "Apply")
                 self.assertEqual(window.layout["items"], {"grey": {"name": "Grey scale", "base": int(base)}})
 
+    def test_find_picture_leaves_out_what_no_slot_takes(self):
+        """Wake's Chains (1017) is 63x43 and showed as noise in the loot window of a map made with it."""
+        import tkinter as tk
+        from dsloader import areaeditpicker
+        window = self.open("sl")
+        page = self.scripts(window)
+        row = tk.Frame(page.body)
+        pictures, every = (areaeditpicker.Items(page, row, True, False, pictures_only=only).values for only in (True, False))
+        chains, leg, staff = {"game": "wotr", "object": 1017}, 1038, 30004
+        self.assertNotIn(chains, pictures)
+        self.assertIn(chains, every)
+        for fits in leg, staff, {"game": "wotr", "object": 615}:
+            self.assertIn(fits, pictures)
+
     def test_another_item_is_not_picked_over_one_not_kept(self):
         import tkinter as tk
         from dsloader import areaeditstory
