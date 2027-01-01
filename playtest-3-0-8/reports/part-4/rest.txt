@@ -1,0 +1,21 @@
+~ At rest: Meggyn casts Cure Light Wounds on Borzak (1st-level slots: 5 left)
+~ Cure Light Wounds: 1d8 = [8] = 8
+~ At rest: Meggyn casts Cure Light Wounds on Borzak (1st-level slots: 4 left)
+~ Cure Light Wounds: 1d8 = [7] = 7
+~   Borzak regains 15 HP from Cure Light Wounds, now 16/112 HP
+~ At rest: Meggyn casts Cure Light Wounds on Borzak (1st-level slots: 3 left)
+~ Cure Light Wounds: 1d8 = [6] = 6
+~   Borzak regains 6 HP from Cure Light Wounds, now 22/112 HP
+~ At rest: Meggyn casts Cure Light Wounds on Borzak (1st-level slots: 2 left)
+~ Cure Light Wounds: 1d8 = [8] = 8
+~ At rest: Meggyn casts Cure Light Wounds on Borzak (1st-level slots: 1 left)
+~ Cure Light Wounds: 1d8 = [1] = 1
+~ At rest: Meggyn casts Cure Light Wounds on Borzak (1st-level slots: 0 left)
+~ Cure Light Wounds: 1d8 = [6] = 6
+~   Borzak regains 15 HP from Cure Light Wounds, now 37/112 HP
+~ Message: THE PARTY RESTS
+~ Borzak rests 8 hours: +3, +6 (CON 21) = +9, now 46/112 HP
+~ Meggyn rests 8 hours: +3, +2 (CON 18) = +5, now 39/48 HP
+~ Zontorra rests 8 hours: +3, +5 (CON 19) = +8, now 53/83 HP
+~ The party rested 8 hours.
+~   Borzak regenerates 9 HP (CON 21), now 55/112 HP

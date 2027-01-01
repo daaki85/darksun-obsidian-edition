@@ -1,0 +1,17 @@
+T[0] This tapestry is disturbing in its use of an ancient symbol of death and pain.
+T[0] This tapestry is disturbing in its use of an ancient symbol of death and pain.
+T[10074] Well, kiddy! Are you going to hand over all your money like a good little boy, or will I have to teach you some manners?!
+    1.   Here, take the money.
+    2.   Leave now, and I'll forget I saw you.
+    3.   I've no patience for you, scum! Now, die!
+T[10074] Maybe you're new in town and don't know who I am, so I won't kill you this time. Now, run along and play.
+T[0] Pethius finds the shelves filled with the same book, 'My Patron: A Templar's Tale.'
+    1.   Take the book.
+    2.   Read the book.
+    3. Nothing.
+T[0] Pethius flips to a page which catches his eye.
+T[0] BOOK My entire life is devoted to our proud and magnificent king, and it is a life well spent. King Kalak is the embodiment of what Athas requires: a strong, direct ruler who brooks no half-measures in his subjects. After 1,000 years of efficient rule, one cannot argue with his success. I count myself privileged to serve him for my short lifetime -- as should everyone from the basest slave to the richest noble.
+ Yet, Kalak's greatness does not end with his strength. His wisdom is boundless, as could be seen in the construction of the ziggurat. If his detractors would look beyond the immediate hardships it causes, they would realize King Kalak is
+T[0] BOOKusing the ziggurat to transform himself into the mightiest king on Athas. Soon, all will kneel before my magnificent patron.
+T[0] On the back page, Pethius notices what at first seems a water stain, but is actually a depiction of the statue of Kalak in front of the pyramid. Above the statue is a medallion with a curious design, and below it is a staircase.
+~ Message: GAME SAVED

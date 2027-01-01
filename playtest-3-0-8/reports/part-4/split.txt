@@ -1,0 +1,357 @@
+~ Blinking on Matthias
+~ Immune to Missiles on Matthias: missile attacks miss it
+~ Message: NO LINE OF SIGHT
+~ Message: NO LINE OF SIGHT
+~ Message: NO LINE OF SIGHT
+~ Message: NO LINE OF SIGHT
+~ Fireball damage: 10d6 = [5 + 4 + 2 + 6 + 1 + 1 + 2 + 2 + 1 + 1] = 25 (1d6 for each caster level: 10 at caster level 10)
+~ Pethius's saving throw vs Fireball from Lanthazla (spell): d20 = 20 (natural 20) -> saved: half damage, 12 of 25
+~ Fireball damage: 10d6 = [5 + 3 + 5 + 4 + 6 + 1 + 1 + 1 + 2 + 5] = 33 (1d6 for each caster level: 10 at caster level 10)
+~ Matthias's saving throw vs Fireball from Lanthazla (spell): d20 = 20 (natural 20) -> saved: half damage, 16 of 33
+~   Pethius takes 12 from Fireball, now 67/117 HP
+Fireball damage: 10d6 = [2 + 3 + 5 + 4 + 2 + 6 + 1 + 4 + 3 + 3] = 33 (1d6 for each caster level: 10 at caster level 10)
+Khamarr's saving throw vs Fireball from Lanthazla (spell): d20 = 12 +2 druid against fire and electricity +4 DEX 19 dodging = 18, needs 11 (80% to save) -> saved: half damage, 16 of 33
+  Matthias takes 16 from Fireball, now 6/22 HP
+Fireball damage: 10d6 = [3 + 1 + 5 + 5 + 2 + 4 + 4 + 6 + 6 + 3] = 39 (1d6 for each caster level: 10 at caster level 10)
+Zontorra's saving throw vs Fireball from Lanthazla (spell): d20 = 3 +4 DEX 20 dodging = 7, needs 11 (70% to save) -> failed: full damage, 39
+  Khamarr takes 16 from Fireball, now 51/73 HP
+Fireball damage: 10d6 = [4 + 5 + 2 + 1 + 5 + 4 + 4 + 6 + 1 + 4] = 36 (1d6 for each caster level: 10 at caster level 10)
+Lanthazla's saving throw vs Fireball (spell): d20 = 18 +5 DEX 21 dodging = 23, needs 10 (80% to save) -> saved: half damage, 18 of 36
+  Zontorra takes 39 from Fireball, now 34/119 HP
+Pethius uses Armor Skill: d20 = 10, needs 17 or less (DEX 19 - 2) -> AC 1 better this fight
+Pethius uses Arena Acting: d20 = 12, needs 8 or less (CHA 9 - 1) -> fails
+Pethius uses Identify Weakness: d20 = 3, needs 13 or less (WIS 15 - 2) -> double damage and -4 to hit in round 1
+Zontorra uses Alertness: d20 = 6, needs 19 or less (WIS 18 + 1) -> +2 initiative in round 1
+Zontorra uses Hunting: d20 = 16, needs 17 or less (WIS 18 - 1) -> +4 damage to species enemies this fight
+  Lanthazla takes 18 from Fireball, now 36/57 HP
+Round 1: Zontorra 32, Matthias 28, Lanthazla 27, Khamarr 25, Draxan 24, Draxan 24, Pethius 23, Draxan 23
+    Zontorra 32 = 20 + 7 (0-9 roll) +3 DEX +2 Alertness
+    Matthias 28 = 20 + 8 (0-9 roll)
+    Lanthazla 27 = 20 + 3 (0-9 roll) +4 DEX
+    Khamarr 25 = 20 + 2 (0-9 roll) +3 DEX
+    Draxan 24 = 20 + 3 (0-9 roll) +1 DEX, tie broken by 171 (0-199 roll)
+    Draxan 24 = 20 + 3 (0-9 roll) +1 DEX, tie broken by 55 (0-199 roll)
+    Pethius 23 = 20 + 0 (0-9 roll) +3 DEX, tie broken by 131 (0-199 roll)
+    Draxan 23 = 20 + 2 (0-9 roll) +1 DEX, tie broken by 129 (0-199 roll)
+Zontorra's turn
+Zontorra can't hide in shadows: Matthias is right beside them
+~ Mirror Images on Lanthazla: a hit, or a foe's spell aimed at this creature alone, has a 75% chance (50% with Reflected Image) to strike an image instead; that image vanishes
+~     Mirror Image has 4 charges (caster level 10: 1 for each 3 caster levels = 3 + 1 from the dice; dice 1d4 = [1])
+~ Message: NO LINE OF SIGHT
+~ Message: NO LINE OF SIGHT
+~ Message: NO LINE OF SIGHT
+T[10047] Simple fools! Give up your pathetic efforts to stop me! They only serve my cause.
+T[10008] You are the fool, Lord Warrior! Your rotting carcass will not escape retribution for the evil you bring to Athas!
+T[10047] Your prophecies are meaningless, old toad!
+T[10047] Now that I have the urn, and you so conveniently diverted my master's attention with that attack on the pyramid, I am free to carry out my plans unhindered.... Guards! Kill this rabble!
+Pethius uses Armor Skill: d20 = 13, needs 17 or less (DEX 19 - 2) -> AC 1 better this fight
+Pethius uses Arena Acting: d20 = 7, needs 8 or less (CHA 9 - 1) -> +3 to hit and damage in round 2
+Pethius uses Identify Weakness: d20 = 9, needs 13 or less (WIS 15 - 2) -> double damage and -4 to hit in round 1
+Zontorra uses Alertness: d20 = 7, needs 19 or less (WIS 18 + 1) -> +2 initiative in round 1
+Zontorra uses Hunting: d20 = 18, needs 17 or less (WIS 18 - 1) -> fails
+Round 1: Draxan 31, Pethius 31, Draxan 30, Lanthazla 30, Draxan 29, Draxan 28, Draxan 27, Zontorra 26, Draxan 24, Khamarr 24, Matthias 24, Draxan 23, Draxan 23
+    Draxan 31 = 20 + 8 (0-9 roll) +3 DEX, tie broken by 147 (0-199 roll)
+    Pethius 31 = 20 + 8 (0-9 roll) +3 DEX, tie broken by 74 (0-199 roll)
+    Draxan 30 = 20 + 9 (0-9 roll) +1 DEX, tie broken by 198 (0-199 roll)
+    Lanthazla 30 = 20 + 6 (0-9 roll) +4 DEX, tie broken by 51 (0-199 roll)
+    Draxan 29 = 20 + 6 (0-9 roll) +3 DEX
+    Draxan 28 = 20 + 7 (0-9 roll) +1 DEX
+    Draxan 27 = 20 + 6 (0-9 roll) +1 DEX
+    Zontorra 26 = 20 + 1 (0-9 roll) +3 DEX +2 Alertness
+    Draxan 24 = 20 + 1 (0-9 roll) +3 DEX, tie broken by 134 (0-199 roll)
+    Khamarr 24 = 20 + 1 (0-9 roll) +3 DEX, tie broken by 74 (0-199 roll)
+    Matthias 24 = 20 + 4 (0-9 roll), tie broken by 49 (0-199 roll)
+    Draxan 23 = 20 + 0 (0-9 roll) +3 DEX, tie broken by 133 (0-199 roll)
+    Draxan 23 = 20 + 0 (0-9 roll) +3 DEX, tie broken by 70 (0-199 roll)
+Draxan's turn
+Draxan attacks Lanthazla with Axe +1 (1d8+1): d20 = 1 (natural 1), needs 4+ (85%), hits AC 8, target AC 5 -> miss
+    THAC0 8, +3 STR, +1 weapon, -1 difficulty, -4 target tumbles = 9
+Lanthazla uses Tumbling: d20 = 18, needs 19 or less (DEX 21) -> AC 4 better against Draxan's attack
+Draxan attacks Lanthazla with Axe +1 (1d8+1): d20 = 1 (natural 1), hits on anything but a 1 (95%), hits AC 4, target AC 5 -> miss
+    THAC0 8, +3 STR, +1 weapon, -1 difficulty = 5
+Pethius's turn
+Draxan's turn
+Flame Strike damage: 6d8 = [5 + 5 + 7 + 4 + 2 + 5] = 28
+Matthias's saving throw vs Flame Strike from Draxan (spell): d20 = 20 (natural 20) -> saved: half damage, 14 of 28
+Flame Strike damage: 6d8 = [2 + 6 + 2 + 6 + 8 + 6] = 30
+Lanthazla's saving throw vs Flame Strike from Draxan (spell): d20 = 12 +5 DEX 21 dodging = 17, needs 10 (80% to save) -> saved: half damage, 15 of 30
+  Matthias takes 14 from Flame Strike, now 8/22 HP
+Flame Strike damage: 6d8 = [5 + 5 + 7 + 7 + 1 + 3] = 28
+Zontorra's saving throw vs Flame Strike from Draxan (spell): d20 = 19 +4 DEX 20 dodging = 23, needs 11 (70% to save) -> saved: half damage, 14 of 28
+  Lanthazla takes 15 from Flame Strike, now 39/57 HP
+  Zontorra takes 14 from Flame Strike, now 59/119 HP
+Lanthazla's turn
+Lanthazla can't hide in shadows: Draxan is right beside them
+Lanthazla walks out of Draxan's reach: an attack of opportunity (4 more this round)
+Draxan attacks Lanthazla with Axe +1 (1d8+1): d20 = 1 (natural 1), hits on anything but a 1 (95%), hits AC 4, target AC 5 -> miss
+    THAC0 8, +3 STR, +1 weapon, -1 difficulty = 5
+Draxan's turn
+Draxan attacks Zontorra with Axe +1 (1d8+1): d20 = 15, needs 3+ (90%), hits AC -10, target AC 2 -> HIT
+    THAC0 8, +3 STR, +1 weapon, -1 difficulty = 5
+  Draxan hits Zontorra for 10: 1d8 = [1] +1 weapon +8 STR 20
+Draxan attacks Zontorra with Axe +1 (1d8+1): d20 = 17, needs 3+ (90%), hits AC -12, target AC 2 -> HIT
+    THAC0 8, +3 STR, +1 weapon, -1 difficulty = 5
+  Draxan hits Zontorra for 15: 1d8 = [6] +1 weapon +8 STR 20
+  Zontorra now 49/119 HP (-10)
+  Zontorra now 34/119 HP (-15)
+Draxan's turn
+Draxan attacks Zontorra with Longsword +1 (1d8+1): d20 = 7, needs 10+ (55%), hits AC 5, target AC 2 -> miss
+    THAC0 12, +1 weapon, -1 difficulty = 12
+Draxan's turn
+Draxan attacks Zontorra with Wooden Bow (1d8): d20 = 7, needs 10+ (55%), hits AC 5, target AC 2 -> miss
+    THAC0 12, +1 DEX, -1 difficulty = 12
+Draxan attacks Zontorra with Wooden Bow (1d8): d20 = 16, needs 10+ (55%), hits AC -4, target AC 2 -> HIT
+    THAC0 12, +1 DEX, -1 difficulty = 12
+  Draxan hits Zontorra for 2: 1d8 = [2]
+  Zontorra now 32/119 HP (-2)
+Zontorra's turn
+Zontorra can't hide in shadows: Draxan is right beside them
+Chosen with Tab: Draxan (40 HP), Metal Dragonsbane +4 needs 3+ (90%); Metal Short Sword +1 needs 7+ (70%) - Enter attacks it
+Zontorra attacks Draxan with Dragonsbane +4 (1d8+4): d20 = 19, needs 3+ (90%), hits AC -15, target AC 1 -> HIT
+    THAC0 11, +3 STR, +4 weapon = 4
+  Zontorra hits Draxan for 16: 1d8 = [4] +4 weapon +8 STR 20
+Zontorra attacks Draxan with Dragonsbane +4 (1d8+4): d20 = 5, needs 3+ (90%), hits AC -1, target AC 1 -> HIT
+    THAC0 11, +3 STR, +4 weapon = 4
+  Zontorra hits Draxan for 20: 1d8 = [8] +4 weapon +8 STR 20
+  Draxan now 24/40 HP (-16)
+Zontorra attacks Draxan with Short Sword +1 (1d6+1): d20 = 16, needs 7+ (70%), hits AC -8, target AC 1 -> HIT
+    THAC0 11, +3 STR, +1 weapon, -1 two weapons, off hand at DEX 20 = 8
+  Zontorra hits Draxan for 11: 1d6 = [2] +1 weapon +8 STR 20
+  Draxan now 4/40 HP (-20)
+Chosen with Tab: Draxan (30 HP), Metal Dragonsbane +4 hits on anything but a 1 (95%); Metal Short Sword +1 needs 6+ (75%) - Enter attacks it
+  Draxan now 0/40 HP (-4)
+Draxan is killed
+XP for Draxan (worth 10,000):
+  Pethius +2,750 XP (+250 bonus: Gladiator, STR 21)
+  Zontorra +2,750 XP (+250 bonus: Ranger, STR 20 DEX 20 WIS 18)
+  Khamarr +2,500 XP
+  Lanthazla +1,375 XP (+125 bonus: Preserver, INT 19; Thief, DEX 21)
+Draxan's turn
+Draxan attacks Zontorra with Axe +1 (1d8+1): d20 = 13, needs 3+ (90%), hits AC -8, target AC 2 -> HIT
+    THAC0 8, +3 STR, +1 weapon, -1 difficulty = 5
+  Draxan hits Zontorra for 11: 1d8 = [2] +1 weapon +8 STR 20
+Draxan attacks Zontorra with Axe +1 (1d8+1): d20 = 5, needs 3+ (90%), hits AC 0, target AC 2 -> HIT
+    THAC0 8, +3 STR, +1 weapon, -1 difficulty = 5
+  Draxan hits Zontorra for 17: 1d8 = [8] +1 weapon +8 STR 20
+  Zontorra now 21/119 HP (-11)
+  Zontorra now 4/119 HP (-17)
+Khamarr's turn
+Chosen with Tab: Draxan (30 HP), Metal Longsword +1 needs 11+ (50%); Leather Sling +1 needs 8+ (65%) - Enter attacks it
+Khamarr attacks Draxan with Longsword +1 (1d8+1): d20 = 5, needs 11+ (50%), hits AC 8, target AC 2 -> miss
+    THAC0 14, +1 weapon = 13
+Draxan attacks Matthias with Wooden Bow (1d8): d20 = 5, hits on anything but a 1 (95%), hits AC 1, target AC 4 -> HIT
+    THAC0 8, +3 DEX, -1 difficulty = 6
+  Draxan hits Matthias for 6: 1d8 = [6]
+Draxan's turn
+Draxan attacks Matthias with Wooden Bow (1d8): d20 = 1 (natural 1), hits on anything but a 1 (95%), hits AC 5, target AC 4 -> miss
+    THAC0 8, +3 DEX, -1 difficulty = 6
+Draxan's turn
+Draxan attacks Pethius with Stone Lotulis (2d4): d20 = 15, needs 13+ (40%), hits AC -3, target AC -1 -> HIT
+    THAC0 13, +3 STR, -2 stone, -1 difficulty, +1 specialized = 12
+  Draxan hits Pethius for 13: 2d4 = [2 + 2] -1 stone +2 specialized +8 STR 20
+  Matthias takes none of the 6 damage: a protection or resistance took it
+Draxan attacks Pethius with Stone Lotulis (2d4): d20 = 11, needs 13+ (40%), hits AC 1, target AC -1 -> miss
+    THAC0 13, +3 STR, -2 stone, -1 difficulty, +1 specialized = 12
+  Pethius now 66/117 HP (-13)
+Round 2: Lanthazla 33, Khamarr 31, Draxan 30, Draxan 29, Pethius 29, Draxan 27, Draxan 26, Draxan 26, Zontorra 26, Draxan 24, Matthias 22, Draxan 21
+    Lanthazla 33 = 20 + 9 (0-9 roll) +4 DEX
+    Khamarr 31 = 20 + 8 (0-9 roll) +3 DEX
+    Draxan 30 = 20 + 7 (0-9 roll) +3 DEX
+    Draxan 29 = 20 + 8 (0-9 roll) +1 DEX, tie broken by 8 (0-199 roll)
+    Pethius 29 = 20 + 6 (0-9 roll) +3 DEX, tie broken by 4 (0-199 roll)
+    Draxan 27 = 20 + 4 (0-9 roll) +3 DEX
+    Draxan 26 = 20 + 5 (0-9 roll) +1 DEX, tie broken by 118 (0-199 roll)
+    Draxan 26 = 20 + 3 (0-9 roll) +3 DEX, tie broken by 76 (0-199 roll)
+    Zontorra 26 = 20 + 3 (0-9 roll) +3 DEX, tie broken by 14 (0-199 roll)
+    Draxan 24 = 20 + 1 (0-9 roll) +3 DEX
+    Matthias 22 = 20 + 2 (0-9 roll)
+    Draxan 21 = 20 + 0 (0-9 roll) +1 DEX
+Chosen with Tab: Draxan (35 HP), Metal Longsword +1 needs 13+ (40%); Leather Sling needs 10+ (55%) - Enter attacks it
+Lanthazla's turn
+Lanthazla hides in shadows: d100 = 53, needs 0 or less (0, out of the sun) -> seen
+Lanthazla attacks Draxan with Longsword +1 (1d8+1): d20 = 15, needs 13+ (40%), hits AC -1, target AC 1 -> HIT
+    THAC0 15, +1 weapon = 14
+  Lanthazla hits Draxan for 6: 1d8 = [5] +1 weapon
+  Draxan now 29/35 HP (-6)
+Khamarr's turn
+Chosen with Tab: Draxan (30 HP), needs 11+ (50%) - Enter attacks it
+Khamarr attacks Draxan with Longsword +1 (1d8+1): d20 = 6, needs 11+ (50%), hits AC 7, target AC 2 -> miss
+    THAC0 14, +1 weapon = 13
+Draxan's turn
+Draxan attacks Zontorra with Wooden Bow (1d8): d20 = 8, needs 4+ (85%), hits AC -2, target AC 2 -> HIT
+    THAC0 8, +3 DEX, -1 difficulty = 6
+  Draxan hits Zontorra for 5: 1d8 = [5]
+  Zontorra now 0/119 HP (-4)
+Draxan attacks Matthias with Wooden Bow (1d8): d20 = 12, hits on anything but a 1 (95%), hits AC -6, target AC 4 -> HIT
+    THAC0 8, +3 DEX, -1 difficulty = 6
+  Draxan hits Matthias for 8: 1d8 = [8]
+Zontorra falls Out Cold, bleeding at -1 HP (dies at -10)
+Draxan's turn
+Firestorm damage: 2d8 = [2 + 5] +10 = 17 (2d8 + 1 for each caster level: 10 at caster level 10)
+Matthias's saving throw vs Firestorm (spell): d20 = 11, needs 6 (75% to save) -> saved: half damage, 8 of 17
+  Matthias takes none of the 8 damage: a protection or resistance took it
+  Matthias takes 8 from Firestorm, now 0/22 HP
+Matthias is killed
+Blinking ends on Matthias
+Immune to Missiles ends on Matthias
+Firestorm damage: 2d8 = [6 + 7] +10 = 23 (2d8 + 1 for each caster level: 10 at caster level 10)
+Zontorra takes 26 more damage, now at -27 HP
+Zontorra has died
+Firestorm damage: 2d8 = [6 + 2] +10 = 18 (2d8 + 1 for each caster level: 10 at caster level 10)
+Khamarr's saving throw vs Firestorm (spell): d20 = 2 +2 druid against fire and electricity +4 DEX 19 dodging = 8, needs 11 (80% to save) -> failed: full damage, 18
+Firestorm damage: 2d8 = [7 + 1] +10 = 18 (2d8 + 1 for each caster level: 10 at caster level 10)
+Draxan's saving throw vs Firestorm (spell): d20 = 15 +4 DEX 20 dodging = 19, needs 8 (85% to save) -> saved: half damage, 9 of 18
+  Khamarr takes 18 from Firestorm, now 49/73 HP
+Firestorm damage: 2d8 = [7 + 2] +10 = 19 (2d8 + 1 for each caster level: 10 at caster level 10)
+Draxan's saving throw vs Firestorm (spell): d20 = 3 +2 DEX 16 dodging = 5, needs 10 (65% to save) -> failed: full damage, 19
+  Draxan takes 9 from Firestorm, now 31/40 HP
+  Draxan takes 19 from Firestorm, now 11/30 HP
+Pethius's turn
+Chosen with Tab: Draxan (29 HP), hits on anything but a 1 (95%) - Enter attacks it
+Pethius attacks Draxan with Longsword +1 (1d8+1): d20 = 15, hits on anything but a 1 (95%), hits AC -13, target AC 1 -> HIT
+    THAC0 11, +4 STR, +1 weapon, +1 specialized, +3 Arena Acting = 2
+Pethius uses Taunting on Draxan: d20 = 9, needs 15 or less (WIS 15) -> no effect, Draxan has WIS 14
+  Pethius hits Draxan for 18: 1d8 = [3] +1 weapon +2 specialized +3 Arena Acting +9 STR 21
+Pethius attacks Draxan with Longsword +1 (1d8+1): d20 = 6, hits on anything but a 1 (95%), hits AC -4, target AC 1 -> HIT
+    THAC0 11, +4 STR, +1 weapon, +1 specialized, +3 Arena Acting = 2
+  Pethius hits Draxan for 18: 1d8 = [3] +1 weapon +2 specialized +3 Arena Acting +9 STR 21
+  Draxan now 11/35 HP (-18)
+  Draxan now 0/35 HP (-11)
+Draxan is killed
+Chosen with Tab: Draxan (31 HP), Metal Longsword +1 hits on anything but a 1 (95%); Wooden Bow needs 3+ (90%) - Enter attacks it
+XP for Draxan (worth 4,000):
+  Pethius +1,466 XP (+133 bonus: Gladiator, STR 21)
+  Khamarr +1,333 XP
+  Lanthazla +732 XP (+66 bonus: Preserver, INT 19; Thief, DEX 21)
+Firestorm damage: 2d8 = [8 + 5] +10 = 23 (2d8 + 1 for each caster level: 10 at caster level 10)
+Pethius's saving throw vs Firestorm (spell): d20 = 6 +4 DEX 19 dodging = 10, needs 11 (70% to save) -> failed: full damage, 23
+  Pethius takes 23 from Firestorm, now 43/117 HP
+Pethius attacks Draxan with Longsword +1 (1d8+1): d20 = 11, hits on anything but a 1 (95%), hits AC -8, target AC 1 -> HIT
+    THAC0 11, +4 STR, +1 weapon, -1 two weapons, off hand at DEX 19, +1 specialized, +3 Arena Acting = 3
+  Pethius hits Draxan for 17: 1d8 = [2] +1 weapon +2 specialized +3 Arena Acting +9 STR 21
+Chosen with Tab: Draxan (11 HP), hits on anything but a 1 (95%) - Enter attacks it
+  Draxan now 14/40 HP (-17)
+Draxan's turn
+Flame Strike damage: 6d8 = [4 + 1 + 6 + 3 + 3 + 3] = 20
+Khamarr's saving throw vs Flame Strike from Draxan (spell): d20 = 8 +2 druid against fire and electricity +4 DEX 19 dodging = 14, needs 11 (80% to save) -> saved: half damage, 10 of 20
+Flame Strike damage: 6d8 = [5 + 7 + 8 + 5 + 3 + 3] = 31
+Draxan's saving throw vs Flame Strike from Draxan (spell): d20 = 17 +2 DEX 16 dodging = 19, needs 10 (65% to save) -> saved: half damage, 15 of 31
+  Khamarr takes 10 from Flame Strike, now 39/73 HP
+  Draxan takes 11 from Flame Strike (all it had: 31 rolled), now 0/30 HP
+Draxan is killed
+Flame Strike damage: 6d8 = [6 + 3 + 3 + 4 + 1 + 6] = 23
+Zontorra's saving throw vs Flame Strike from Draxan (spell): Zontorra is already dead -> unaffected
+XP for Draxan (worth 8,000):
+  Pethius +2,932 XP (+266 bonus: Gladiator, STR 21)
+  Khamarr +2,666 XP
+  Lanthazla +1,466 XP (+133 bonus: Preserver, INT 19; Thief, DEX 21)
+Flame Strike damage: 6d8 = [7 + 8 + 7 + 2 + 2 + 2] = 28
+Pethius's saving throw vs Flame Strike from Draxan (spell): d20 = 14 +4 DEX 19 dodging = 18, needs 11 (70% to save) -> saved: half damage, 14 of 28
+  Pethius takes 14 from Flame Strike, now 29/117 HP
+Firestorm damage: 2d8 = [7 + 3] +10 = 20 (2d8 + 1 for each caster level: 10 at caster level 10)
+Draxan's saving throw vs Firestorm (spell): d20 = 5 +4 DEX 20 dodging = 9, needs 8 (85% to save) -> saved: half damage, 10 of 20
+Draxan's turn
+  Draxan takes 10 from Firestorm, now 30/40 HP
+Draxan attacks Khamarr with Axe +1 (1d8+1): d20 = 20 (natural 20), hits on anything but a 1 (95%), hits AC -15, target AC 6 -> HIT
+    THAC0 8, +3 STR, +1 weapon, -1 difficulty = 5
+  Draxan hits Khamarr for 13: 1d8 = [4] +1 weapon +8 STR 20
+Draxan attacks Khamarr with Axe +1 (1d8+1): d20 = 13, hits on anything but a 1 (95%), hits AC -8, target AC 6 -> HIT
+    THAC0 8, +3 STR, +1 weapon, -1 difficulty = 5
+  Draxan hits Khamarr for 14: 1d8 = [5] +1 weapon +8 STR 20
+  Khamarr now 26/73 HP (-13)
+Draxan attacks Khamarr with Axe +1 (1d8+1): d20 = 3, hits on anything but a 1 (95%), hits AC 2, target AC 6 -> HIT
+    THAC0 8, +3 STR, +1 weapon, -1 difficulty = 5
+  Draxan hits Khamarr for 14: 1d8 = [5] +1 weapon +8 STR 20
+  Khamarr now 12/73 HP (-14)
+Firestorm damage: 2d8 = [4 + 1] +10 = 15 (2d8 + 1 for each caster level: 10 at caster level 10)
+Draxan's saving throw vs Firestorm (spell): d20 = 20 (natural 20) -> saved: half damage, 7 of 15
+  Khamarr now 0/73 HP (-12)
+Khamarr falls Out Cold, bleeding at -2 HP (dies at -10)
+  Draxan takes 7 from Firestorm, now 7/40 HP
+Draxan's turn
+Draxan attacks Pethius with Axe +1 (1d8+1): d20 = 6, needs 6+ (75%), hits AC -1, target AC -1 -> HIT
+    THAC0 8, +3 STR, +1 weapon, -1 difficulty = 5
+  Draxan hits Pethius for 15: 1d8 = [6] +1 weapon +8 STR 20
+Draxan attacks Pethius with Axe +1 (1d8+1): d20 = 16, needs 6+ (75%), hits AC -11, target AC -1 -> HIT
+    THAC0 8, +3 STR, +1 weapon, -1 difficulty = 5
+  Draxan hits Pethius for 14: 1d8 = [5] +1 weapon +8 STR 20
+  Pethius now 14/117 HP (-15)
+  Pethius now 0/117 HP (-14)
+Pethius falls Out Cold, bleeding at 0 HP (dies at -10)
+Draxan attacks Lanthazla with Axe +1 (1d8+1): d20 = 14, hits on anything but a 1 (95%), hits AC -9, target AC 5 -> HIT
+    THAC0 8, +3 STR, +1 weapon, -1 difficulty = 5
+    Mirror Images on Lanthazla: an image vanishes, 3 left
+Round 3: Lanthazla 33, Draxan 28, Draxan 25, Draxan 25, Draxan 24, Draxan 22
+    Lanthazla 33 = 20 + 9 (0-9 roll) +4 DEX
+    Draxan 28 = 20 + 5 (0-9 roll) +3 DEX
+    Draxan 25 = 20 + 2 (0-9 roll) +3 DEX, tie broken by 188 (0-199 roll)
+    Draxan 25 = 20 + 2 (0-9 roll) +3 DEX, tie broken by 58 (0-199 roll)
+    Draxan 24 = 20 + 3 (0-9 roll) +1 DEX
+    Draxan 22 = 20 + 1 (0-9 roll) +1 DEX
+Pethius bleeds, now at -1
+Khamarr bleeds, now at -3
+Lanthazla's turn
+Lanthazla can't hide in shadows: Draxan is right beside them
+Chosen with Tab: Draxan (7 HP), needs 13+ (40%) - Enter attacks it
+Lanthazla attacks Draxan with Longsword +1 (1d8+1): d20 = 5, needs 13+ (40%), hits AC 9, target AC 1 -> miss
+    THAC0 15, +1 weapon = 14
+Draxan's turn
+Firestorm damage: 2d8 = [8 + 7] +10 = 25 (2d8 + 1 for each caster level: 10 at caster level 10)
+Draxan's saving throw vs Firestorm (spell): d20 = 16 +4 DEX 20 dodging = 20, needs 8 (85% to save) -> saved: half damage, 12 of 25
+  Draxan takes 12 from Firestorm, now 28/40 HP
+Draxan attacks Lanthazla with Wooden Bow (1d8): d20 = 8, hits on anything but a 1 (95%), hits AC -2, target AC 5 -> HIT
+    THAC0 8, +3 DEX, -1 difficulty = 6
+    Mirror Images on Lanthazla: an image vanishes, 2 left
+Draxan attacks Lanthazla with Wooden Bow (1d8): d20 = 18, hits on anything but a 1 (95%), hits AC -12, target AC 5 -> HIT
+    THAC0 8, +3 DEX, -1 difficulty = 6
+    Mirror Images on Lanthazla: an image vanishes, 1 left
+Firestorm damage: 2d8 = [5 + 6] +10 = 21 (2d8 + 1 for each caster level: 10 at caster level 10)
+Draxan's saving throw vs Firestorm (spell): d20 = 14 +4 DEX 20 dodging = 18, needs 8 (85% to save) -> saved: half damage, 10 of 21
+  Draxan takes 10 from Firestorm, now 20/40 HP
+Draxan's turn
+Mirror Images ends on Lanthazla
+Draxan attacks Lanthazla with Wooden Bow (1d8): d20 = 4, hits on anything but a 1 (95%), hits AC 2, target AC 5 -> HIT
+    THAC0 8, +3 DEX, -1 difficulty = 6
+    Mirror Images on Lanthazla: an image vanishes, none left: it ends
+Draxan attacks Lanthazla with Wooden Bow (1d8): d20 = 17, hits on anything but a 1 (95%), hits AC -11, target AC 5 -> HIT
+    THAC0 8, +3 DEX, -1 difficulty = 6
+  Draxan hits Lanthazla for 2: 1d8 = [2]
+Draxan attacks Lanthazla with Axe +1 (1d8+1): d20 = 6, hits on anything but a 1 (95%), hits AC -1, target AC 5 -> HIT
+    THAC0 8, +3 STR, +1 weapon, -1 difficulty = 5
+  Draxan hits Lanthazla for 17: 1d8 = [8] +1 weapon +8 STR 20
+  Lanthazla now 37/57 HP (-2)
+Draxan's turn
+Draxan attacks Lanthazla with Axe +1 (1d8+1): d20 = 6, hits on anything but a 1 (95%), hits AC -1, target AC 5 -> HIT
+    THAC0 8, +3 STR, +1 weapon, -1 difficulty = 5
+  Draxan hits Lanthazla for 11: 1d8 = [2] +1 weapon +8 STR 20
+  Lanthazla now 20/57 HP (-17)
+  Lanthazla now 9/57 HP (-11)
+Draxan's turn
+Firestorm damage: 2d8 = [4 + 4] +10 = 18 (2d8 + 1 for each caster level: 10 at caster level 10)
+Draxan's saving throw vs Firestorm (spell): d20 = 11 +2 DEX 16 dodging = 13, needs 10 (65% to save) -> saved: half damage, 9 of 18
+  Draxan takes 9 from Firestorm, now 21/30 HP
+Draxan's turn
+Firestorm damage: 2d8 = [7 + 1] +10 = 18 (2d8 + 1 for each caster level: 10 at caster level 10)
+Draxan's saving throw vs Firestorm (spell): d20 = 12 +2 DEX 16 dodging = 14, needs 10 (65% to save) -> saved: half damage, 9 of 18
+  Draxan takes 9 from Firestorm, now 21/30 HP
+Round 4: Draxan 27, Draxan 27, Draxan 27, Lanthazla 25, Draxan 23, Draxan 22
+    Draxan 27 = 20 + 4 (0-9 roll) +3 DEX, tie broken by 161 (0-199 roll)
+    Draxan 27 = 20 + 4 (0-9 roll) +3 DEX, tie broken by 49 (0-199 roll)
+    Draxan 27 = 20 + 4 (0-9 roll) +3 DEX, tie broken by 44 (0-199 roll)
+    Lanthazla 25 = 20 + 1 (0-9 roll) +4 DEX
+    Draxan 23 = 20 + 2 (0-9 roll) +1 DEX
+    Draxan 22 = 20 + 1 (0-9 roll) +1 DEX
+Pethius bleeds, now at -2
+Khamarr bleeds, now at -4
+Draxan attacks Lanthazla with Axe +1 (1d8+1): d20 = 8, needs 4+ (85%), hits AC 1, target AC 5 -> HIT
+    THAC0 8, +3 STR, +1 weapon, -1 difficulty, -4 target tumbles = 9
+  Draxan hits Lanthazla for 16: 1d8 = [7] +1 weapon +8 STR 20
+Lanthazla uses Tumbling: d20 = 4, needs 19 or less (DEX 21) -> AC 4 better against Draxan's attack
+Draxan's turn
+  Lanthazla now 0/57 HP (-9)
+Lanthazla falls Out Cold, bleeding at -7 HP (dies at -10)
+Fight lost, with the whole party down: 4 rounds, 3 kills; the party dealt 92 damage and took 273
+    Lanthazla: 1 of 2 attacks hit, 6 dealt, took 54
+    Zontorra: 3 of 3 attacks hit, 40 dealt, 1 kill, took 73
+    Khamarr: 0 of 2 attacks hit, took 67
+    Pethius: 3 of 3 attacks hit, 46 dealt, 1 kill, took 79
