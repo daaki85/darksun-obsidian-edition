@@ -240,7 +240,7 @@ stay the same.
 If you choose **START GAME** before you have made a party, you play Shattered Lands' four ready-made adventurers. The mod adds weapon specs, gear and kits to them.
 In Wake of the Ravager you get [four other adventurers](RAVAGER.md#the-sequels-ready-made-party).
 
-- **Gerakis** is a half-giant gladiator. He holds a bone gythka in his right hand and a long sword in his left, and he has weapon specs for both. He also gets leather armour for the chest and legs, a sling, and Wild Fighting, as [a Wild Fury](KITS.md#wild-fury) has it.
+- **Gerakis** is a half-giant gladiator. He holds a double spear in his right hand and a long sword in his left, and he has weapon specs for both. He also gets leather armour for the chest and legs, a sling, and Wild Fighting, as [a Wild Fury](KITS.md#wild-fury) has it.
 - **K'ratchek** is a thri-kreen fighter, druid and psionicist, with a weapon spec for the chatkcha. Her spells and powers work like [a Wasteland Seer's](KITS.md#wasteland-seer).
 - **Cermak** is a human preserver who used to be a gladiator, and he is [an Arcanist](KITS.md#arcanist). His weapon specs for the long sword and the axe come back with his gladiator levels.
 - **Cilla** is an elf preserver, druid and thief. A druid can't wear her leather armour, so she knows the spell Armor. Daylight never halves her chance to hide.
