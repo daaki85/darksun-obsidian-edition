@@ -861,11 +861,11 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-26](2026-12-26-beast-form-study.md) | A study for the druid's Shapeshift: poison by attack, a spell's weapon in the hand, what a fight writes anew on the sheet, both games |
 | [2026-12-26](2026-12-26-draj-play-notes.md) | Notes from Draj's side stories played through, and the item box's words after Codex's check (issues #1809 to #1813), on Dark Sun Recompiled |
 | [2026-12-26](2026-12-26-wake-panel-and-opening.md) | Wake's second log panel, the opening's narration told again after F9, F9 soon after F5, and a false alarm from writing past the creatures' table |
-| [2026-12-27](2026-12-27-f9-while-walking.md) | F9 while the party walks: the map drawn over the LOAD window, both games, the cause, before and after |
 | [2026-12-26](2026-12-26-chests-left-behind.md) | Chests left on the ground kept through a full area, both games: the cause, before and after |
 | [2026-12-26](2026-12-26-import-difficulty.md) | Wake of the Ravager: the difficulty that jumps to Hideous with a character the player made in Shattered Lands, before and after |
 | [2026-12-26](2026-12-26-healing-over-the-maximum.md) | Healing past the maximum: the cause in both games, before and after |
 | [2026-12-26](2026-12-26-followers.md) | Allies who stay behind: the far search made at every turn, the wait between steps, the spiders taken off the map |
+| [2026-12-27](2026-12-27-f9-while-walking.md) | F9 while the party walks: the map drawn over the LOAD window, both games, the cause, before and after |
 | [2026-12-27](2026-12-27-quick-patch.md) | 3.0.1 on Dark Sun Recompiled 0.3.1, both games: loading, walking, F9, a fight, RESTART into a party of one; psionic marks left on the creation screen after RESTART |
 | [2026-12-27](2026-12-27-quick-saves-and-old-map-names.md) | Quick saves with the older ones only in the cloud, with their folder gone, in turns with RecompLauncher and after a second start, and a friend's map under your map's old name: both games beside 3.0.0, two faults found |
 | [2026-12-27](2026-12-27-log-lines-and-shop-key.md) | The log's new lines (Lifebinder, class change, gifts, haystack, safes), S during a merchant's talk and the dead keyboard's cause, creation's free score points, figures under a window: both games |
@@ -893,6 +893,23 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-27](2026-12-27-level-up-windows.md) | A level up's windows on Recompiled's wide view: the pointer and the size, both games |
 | [2026-12-27](2026-12-27-celgor-own-sheet.md) | Celgor and the Tari on character sheets of their own: from saves, and a new game with the show won |
 | [2026-12-27](2026-12-27-red-hits-and-strip.md) | Red hits that faded with the idle movements, and a strip of old map after a scroll |
+| [2026-12-27](2026-12-27-item-prices.md) | What a shop pays for an item in both games: the cahulaks' one ceramic piece in Shattered Lands is the original game's price |
+| [2026-12-27](2026-12-27-pages-own-pointer.md) | How long the Loader's pages take to open on Recompiled, before and after they use the game's pointer, both games |
+| [2026-12-27](2026-12-27-ptar-rock-contest.md) | Ptar's rock contest in Wake, which stood still for ever in the original too, and Firegazer's box |
+| [2026-12-27](2026-12-27-wake-leftover-finds.md) | Wake's leftover finds of the playtests of 3.0.1, before and after the mends |
+| [2026-12-28](2026-12-28-full-pack-puts-back.md) | A full pack at the healer's bones in the Fear Maze: everything goes back, a fruit too |
+| [2026-12-28](2026-12-28-night-vision.md) | Night Vision, in both games |
+| [2026-12-28](2026-12-28-sl-second-half.md) | Shattered Lands' second half on 3.0.2: the last battle, the film and Teaquetzl afterwards, Undermountain and more |
+| [2026-12-28](2026-12-28-weapon-bonus-cast.md) | Sandstrider's hits cast Whirlwind, which killed Runner and left the halflings unfreed (Wake) |
+| [2026-12-29](2026-12-29-arslan-waits.md) | Arslan leaves the party behind on the way from Reyhan's inn, and now waits (Wake) |
+| [2026-12-29](2026-12-29-oberhans-key.md) | Oberhan's key used on his east door, both games |
+| [2026-12-29](2026-12-29-own-window-colors.md) | Shattered Lands' colours in the sequel's windows on Recompiled, screen by screen |
+| [2026-12-29](2026-12-29-richer-map-colors.md) | Lava, water, fire, cliffs, sand and stone in more colours on Recompiled's wide map, both games |
+| [2026-12-29](2026-12-29-sl-evening-play.md) | Shattered Lands' second half on 3.0.2 again, with other choices |
+| [2026-12-29](2026-12-29-soft-shade-and-dust.md) | Soft shadows, dust and see-through figures on Recompiled's wide map, both games |
+| [2026-12-30](2026-12-30-all-paintings.md) | Every talk face and inventory painting in richer colours on Recompiled, both games |
+| [2026-12-30](2026-12-30-moving-shadows.md) | Shadows that follow the sun and the moons on Recompiled's wide map, both games |
+| [2026-12-31](2026-12-31-npc-kits.md) | The people's classes, weapon specs and kits in fights, both games |
 
 ## files/
 

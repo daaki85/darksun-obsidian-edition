@@ -1,12 +1,15 @@
 # Development: spells, items, people and the game's bugs
 
-*Part of the [development notes](DEVELOPMENT.md). How the game's script and spell bugs are mended, and how the new spells, items and people are done. The graphics are on [their own page](DEVELOPMENT-GRAPHICS.md). Most headings name the section of a player's page they explain (the [features page](FEATURES.md), the [README](README.md), [items](ITEMS.md), [kits](KITS.md), [bugs fixed](GAME-BUGS.md), [how the game works](HOW-THE-GAME-WORKS.md), [the dice log](DICE-LOG.md)); the rest, a part of one or a note of their own, say which at their start.*
+*Part of the [development notes](DEVELOPMENT.md). How the games' script and spell bugs are mended, and how the new spells,
+items and people are done. The graphics are on [their own page](DEVELOPMENT-GRAPHICS.md). Most sections link to the part of a
+player's page that they explain.*
 
 ## Contents
 
 - **The game's bugs** (in the order of [GAME-BUGS.md](GAME-BUGS.md)):
   - [Mirror Image](#mirror-image)
   - [The game's spells](#the-games-spells)
+  - [Other bugs in the game's program](#other-bugs-in-the-games-program)
   - [Worn items, the gladiator's armour and Psionic Blast](#worn-items-the-gladiators-armour-and-psionic-blast)
   - [An archer's last arrow and a dry quiver](#an-archers-last-arrow-and-a-dry-quiver)
   - [Three limits in the game's code](#three-limits-in-the-games-code)
@@ -102,32 +105,30 @@ after the `ns_list_` patches):
 - **Charges on the Effects screen**: `EF_CHARGES` (in `NS_ENTRY`, for the line
   under the pointer, 7ED37h, the way back's third byte on "mov bx,ax") points
   the effect's entry at `REFLECT_ENTRY` with its name and the charges left (+8
-  of the record, `NS_CHARGES`): IMPROVED AC (10 CHARGES). Only for a spell
-  lasting a number of uses (its record's time, +7, from -1 down to -9998) or
-  for a timed effect (an entry of kind 7 in the event queue, DS:2FBEh, with its
-  owner and handle, as Armor's). A permanent effect (time `PERMANENT_TIME`,
-  Charmed) and an item's power (Shadowseeker's Detect Invisibility: the game casts it for -9999 while it is readied, with no
-  timer) hold a meaningless 15 at +8, 9999's low byte. Mirror Images from Reflected Image take its name
-  and icon. 580:5Ch keeps the name's address, not the entry's, so Reflected
-  Image, whose entry that is, writes it again before its own use
-  (`ns_reflect_entry`).
-  Enlarge (effect 16) on a party member is named with its damage instead,
-  ENLARGED (+90% DICE): the level is the Loader's (`STATS_ENLARGE`, the 25th
-  byte of the member's STATS, from `GameData.enlarge_level`, the caster's level
-  as Dispel Magic weighs it), printed with a 0 after it. Working it out in
-  DSCLOG would mean calling 598:52h, the game's sum of a creature's Enlarge
-  levels, from the Effects screen's overlay. The game lets only one Enlarge on
-  a creature (verified in play: a second cast uses up the spell, nothing added).
-  Barkskin (57), Flesh Armor (59) and Magical Vestments (60) are named with the
-  armour AC they give, BARKSKIN (AC 3) (`STATS_ARMOUR`, bytes 25-27, -128 for
-  none, from `GameData.armour_spells_ac`), as the effects' part of the AC
-  routine (7C557h) works it out: at most 6 - L/4, at most 10 - L (Flesh Armor's, by the power check's roll with no
-  psionicist level: below), and 5 less
-  (L - 5)/3 above 5th, L the effect's level as 7678Ch sums it, each such effect
-  at its caster's level by 81B16h: a spell's as Dispel Magic weighs it, a psionic
-  power's (138-171) the psionicist level, spell 190's the best of classes 1-4,
-  anything else's the best of the sheet's three (`GameData.effect_level`).
-  Verified in play (no log kept).
+  of the record, `NS_CHARGES`): IMPROVED AC (10 CHARGES).
+  - Only a spell lasting a number of uses has them (its record's time, +7, from -1 down to -9998), or
+    a timed effect (an entry of kind 7 in the event queue, DS:2FBEh, with its
+    owner and handle, as Armor's). A permanent effect (time `PERMANENT_TIME`,
+    Charmed) and an item's power (Shadowseeker's Detect Invisibility: the game casts it for -9999 while
+    it is readied, with no timer) hold a meaningless 15 at +8, 9999's low byte.
+  - Mirror Images from Reflected Image take its name and icon. 580:5Ch keeps the name's address, not
+    the entry's, so Reflected Image, whose entry that is, writes it again before its own use
+    (`ns_reflect_entry`).
+  - Enlarge (effect 16) on a party member is named with its damage instead,
+    ENLARGED (+90% DICE). The level is the Loader's (`STATS_ENLARGE`, the 25th
+    byte of the member's STATS, from `GameData.enlarge_level`, the caster's level
+    as Dispel Magic weighs it), printed with a 0 after it. Working it out in
+    DSCLOG would mean calling 598:52h, the game's sum of a creature's Enlarge
+    levels, from the Effects screen's overlay. The game lets only one Enlarge on
+    a creature: a second cast uses up the spell and adds nothing (seen in play).
+  - Barkskin (57), Flesh Armor (59) and Magical Vestments (60) are named with the
+    armour AC they give, BARKSKIN (AC 3) (`STATS_ARMOUR`, bytes 25-27, -128 for
+    none, from `GameData.armour_spells_ac`), as the AC routine (7C557h) works it out: at most 6 - L/4, at
+    most 10 - L (Flesh Armor's, by the power check's roll with no psionicist level: below), and 5 less
+    (L - 5)/3 above 5th. L is the effect's level as 7678Ch sums it (`GameData.effect_level`), each
+    at its caster's level by 81B16h: a spell's as Dispel Magic weighs it, a psionic
+    power's (138-171) the psionicist level, spell 190's the best of classes 1-4,
+    anything else's the best of the sheet's three.
 - **Flesh Armor without psionicist levels** (Daaki's choice, 2026-12-30). The AC is 10 less the
   psionicist level, so somebody without any paid 8 PSP for AC 10. Now the power check's d20 picks it by the book's
   table (The Complete Psionics Handbook, p. 60). Both helpers share the code (`SHARED_flesh_armor`), at three sites: the check
@@ -217,16 +218,6 @@ after the `ns_list_` patches):
   "not saved" at its first test (79A89h) without it, before the modifiers. `scare_save` sets it
   (A1h, as Charm and Hold Person's). Seen before it: Scare on a 7th-level fighter, no save rolled
   ([log](../playtest/logs/2026-11-08-scare-no-save.md)).
-- **The creation screen's minimums** (67399h, far, `[bp+6]` the class count and `[bp+8]` the
-  ability; its answer goes to `DS:4994h`): the game's own looked each creation class (the sheet's
-  +21h, 1-8) up in the table at `338:180h` (a word, the prime requisite, then a byte) and gave 17
-  for the prime requisite, the byte (9 to 14) for any other score. `least_scores` replaces its 104
-  bytes with `dos/least_scores.asm`: a nibble a score for each class
-  (`dos/least_scores_table.inc`, the manual's minimums, 0 none), the highest of the classes', 3 if
-  none. It keeps the two `mov dx,338h` at +1Eh and +42h where they were: the overlay manager fixes
-  up their segment. The table at `338:180h` is left as it was, as the dual-class check (86E94h)
-  reads its prime requisite. `game.CREATION_MINIMUMS` is the same table for the dice log;
-  tests/test_least_scores.py runs the routine and checks both.
 - **Negative Plane Protection** (effect 42): an undead's negative-energy touch
   (element 100h) on a creature under it (7A7C5h) uses a charge, then the
   target saves (79A71h) as against Vampiric Touch (27h), whose record allows
@@ -237,9 +228,7 @@ after the `ns_list_` patches):
   that call only and put back as it returns, and goes on at 7A7F9h with the
   charge's two arguments taken off and AX the save's. Saved, the game stops the
   touch and gives the undead 2d6. The dice log names a save against 27h made
-  from DSCLOG's code the protection's (`game.NPP_SAVE_RECORD`). (Till
-  2026-11-18 the save used a copy of the record at 212, past the new spells'
-  room: [New spells](#new-spells-wizard-and-6th-level-priest).)
+  from DSCLOG's code the protection's (`game.NPP_SAVE_RECORD`).
 - **Acid** (effect 1, Acid Arrow's): the game spends an effect's charges
   (the entry's +8) through 76803h, which calls the effect's handler (for Acid
   7897Bh: 2d4 acid, the damage named Acid Arrow) and takes the entry out at
@@ -274,6 +263,21 @@ after the `ns_list_` patches):
   DSCLOG's `NS_WALL` puts the points 32 sixteenths either side of the cell,
   across the line from the caster (along an axis, or the diagonal, whichever
   the line is nearest), so a wall four cells long; other spells as before.
+## Other bugs in the game's program
+
+([In the bugs fixed](GAME-BUGS.md).) Bugs of the program that no spell is in, mended whatever the rules, each by a patch of
+`gamepatch.py` (the sequel's in `ravager.py`):
+
+- **The creation screen's minimums** (67399h, far, `[bp+6]` the class count and `[bp+8]` the
+  ability; its answer goes to `DS:4994h`): the game's own looked each creation class (the sheet's
+  +21h, 1-8) up in the table at `338:180h` (a word, the prime requisite, then a byte) and gave 17
+  for the prime requisite, the byte (9 to 14) for any other score. `least_scores` replaces its 104
+  bytes with `dos/least_scores.asm`: a nibble a score for each class
+  (`dos/least_scores_table.inc`, the manual's minimums, 0 none), the highest of the classes', 3 if
+  none. It keeps the two `mov dx,338h` at +1Eh and +42h where they were: the overlay manager fixes
+  up their segment. The table at `338:180h` is left as it was, as the dual-class check (86E94h)
+  reads its prime requisite. `game.CREATION_MINIMUMS` is the same table for the dice log;
+  tests/test_least_scores.py runs the routine and checks both.
 - **A thief skill for the whole party** (who 7FFEh; 801BDh, from REQUEST 3
   and the trap's REQUEST 7 at 80A9Dh): each standing member's chance
   (8023Bh, the same routine the roll uses, so with the Loader's skill rules)
@@ -332,27 +336,26 @@ after the `ns_list_` patches):
   5C0E9h, 20F9Ch, 239DEh and 24266h) ends the wait. A foe the fire kills on a later turn still counts for nothing, as
   with any cloud or wall. [Log](../playtest/logs/2026-12-24-fire-weapon-deaths.md). Test: `tests/test_dead_held.py`.
 - **Nine more of the program's bugs**, found from Shattered Lands Enhanced's list of the bugs it keeps and
-  read again in DSUN.EXE ([the report](../reports/enhanced-kept-bugs-2026-11-29.md) has each one's place,
-  both games' patches and how it was checked; the comments in `gamepatch.PATCHES` and `ravager.PATCHES` say
-  what each changes): a free attack's two questions asked of the combat records' indices, not the handles
-  (`free_attack_striker`, `free_attack_mover`); a creature sent to another measuring to the square (Y, Y)
-  (`order_target_x`); the recent spells' panel dimming a psionic power by the power plus its icon's offset
-  (`recent_psionic`, Shattered Lands alone); a talk menu's paging never set back (`menu_page`; the sequel's
-  `menu_page_up` and `menu_page_down`); a halfling's +1, given for a sling or a staff sling alone, by the
-  item type of the weapon of the attack in the attack set-up's frame (`halfling_range`, `halfling_sling`,
-  `halfling_sling_types`, both games; `game.halfling_shot` for the dice logs and the THAC0 shown); Extra
-  Hit Points' renewal left out (`extra_hp_ends`, Shattered Lands: the record's +9 it counts by is the hit points given, and
-  each renewal goes in front of the owner's records, so the removal took off a neighbour; the sequel's case for it
-  now does Return to the Earth's end, `dust_case` and `dust_ends`);
-  the thri-kreen bite's race read only for a person (`kreen_bite_race`, `kreen_bite_test`, Shattered Lands
-  alone); and two the report had first left, both games: a spell's area, laid out piece by piece, left out
-  each square where a creature stood, its test of the walk map's figure bit asking for 1 where the bit is
-  20h (`area_over_figures`), and a number's label ended a byte early, so View Character's `EXP: ` lost its
-  space (`label_end`). The bugs of the list still left alone, with what a change would have to do to reach
-  each, are [DEVELOPMENT-INTERNALS' list](DEVELOPMENT-INTERNALS.md#the-games-bugs-left-alone). Tests:
-  `tests/test_enhanced_fixes.py`, `tests/test_menu_paging.py`. A patch may move a DS offset
-  but never an overlay's segment word, which is fixed up as the overlay loads (the sequel's first menu patch
-  froze its talk: [the research note](../playtest/RESEARCH-CODE.md)).
+  read again in DSUN.EXE. [The report](../reports/enhanced-kept-bugs-2026-11-29.md) has each one's place,
+  both games' patches and how it was checked. The comments in `gamepatch.PATCHES` and `ravager.PATCHES` say
+  what each changes. Tests: `tests/test_enhanced_fixes.py`, `tests/test_menu_paging.py`.
+
+  | The bug | Patches | Games |
+  |---|---|---|
+  | A free attack's two questions were asked of the combat records' indices, not the handles | `free_attack_striker`, `free_attack_mover` | both |
+  | A creature sent to another measured to the square (Y, Y) | `order_target_x` | both |
+  | The recent spells' panel dimmed a psionic power by the power plus its icon's offset | `recent_psionic` | Shattered Lands |
+  | A talk menu's paging was never set back | `menu_page`; the sequel's `menu_page_up`, `menu_page_down` | both |
+  | A halfling's +1 came for a sling or a staff sling alone. It now goes by the item type of the attack's weapon (`game.halfling_shot` for the dice logs and the THAC0 shown) | `halfling_range`, `halfling_sling`, `halfling_sling_types` | both |
+  | Extra Hit Points' renewal took off a neighbouring record: the record's +9 it counts by is the hit points given, and each renewal goes in front of the owner's records. The renewal is left out. The sequel's case for it now does Return to the Earth's end | `extra_hp_ends`; the sequel's `dust_case`, `dust_ends` | both |
+  | The thri-kreen bite's race was read only for a person | `kreen_bite_race`, `kreen_bite_test` | Shattered Lands |
+  | A spell's area, laid out piece by piece, left out each square where a creature stood: its test of the walk map's figure bit asked for 1 where the bit is 20h | `area_over_figures` | both |
+  | A number's label ended a byte early, so View Character's `EXP: ` lost its space | `label_end` | both |
+
+  The bugs of that list still left alone, with what a change would have to do to reach
+  each, are [DEVELOPMENT-INTERNALS' list](DEVELOPMENT-INTERNALS.md#the-games-bugs-left-alone). **A patch may move a DS offset
+  but never an overlay's segment word**, which is fixed up as the overlay loads: the sequel's first menu patch
+  froze its talk ([the research note](../playtest/RESEARCH-CODE.md)).
 
 ## Worn items, the gladiator's armour and Psionic Blast
 
@@ -399,23 +402,30 @@ all.
 
 ([In the bugs fixed](GAME-BUGS.md#sides-and-blows).)
 
-The weapon attack routine (5883Ah) cuts a shot's attacks ([BP-8]) to the arrows left (5899Ah; "Out
+**What the game does.** The weapon attack routine (5883Ah) cuts a shot's attacks ([BP-8]) to the arrows left (5899Ah; "Out
 of ammo" with none) and, once that many are made, writes 63h to the attacker's +181h (58C45h),
 which ends the turn (5844Eh). A kill with attacks left lets anyone go on (the caller's loop), so an
-archer that killed with its last arrow lost a turn any other kill keeps. `AMMO_CAP` (5899Ah) keeps
-the round's attacks before the cut, and `AMMO_TURN` (58C38h) compares a party member's attacks made
-with them, so the turn goes on after such a kill; monsters as the game has them. The loop counts on from the
-shots already made this round ([BP-0Ah]; the sequel's [BP-0Ch]), but the game's cut was to the arrows left alone:
-with one of two shots made on a foe that fell and an arrow left, the second was never shot. `AMMO_CAP` cuts
-to the shots made and the arrows left together, for everyone (#1686). A party member whose
-volley its quiver cut short also keeps its turn against a target still standing: the `AMMO_OKAY`
-sites (5843Fh, 584A4h, 5850Eh) make the attack command's "target still Okay" tests answer "fallen"
-for it, `NEW_AS_OKAY`'s jbe/ja kept in the same patches. **Not under Computer Control**
-(the creature's flags, bit 20h of +21h; the sequel's +18h): when nobody is in reach the computer
-(57E67h) shoots the first missile weapon it finds (5AE08h, its arrows not looked at), and with the turn
-kept it did so for ever: with the quiver empty ([log](../playtest/logs/2026-12-23-fight-freezes.md)), and with
-an arrow left and as many shots made already (by the game's cut;
-[log](../playtest/logs/2026-12-26-charmed-last-foe.md)). There the game's own way stands, and the turn ends. The computer already draws a melee weapon and walks up when it can reach a foe. The count over the archer: [the quiver's
+archer that killed with its last arrow lost a turn any other kill keeps. And the loop counts on from the
+shots already made this round ([BP-0Ah]; the sequel's [BP-0Ch]), but the cut was to the arrows left alone:
+with one of two shots made on a foe that fell and an arrow left, the second was never shot (#1686).
+
+**The mend:**
+
+- `AMMO_CAP` (5899Ah) cuts to the shots made and the arrows left together, for everyone, and keeps
+  the round's attacks before the cut.
+- `AMMO_TURN` (58C38h) compares a party member's attacks made
+  with them, so the turn goes on after a kill with the last arrow. Monsters are as the game has them.
+- The `AMMO_OKAY` sites (5843Fh, 584A4h, 5850Eh) make the attack command's "target still Okay" tests answer "fallen"
+  for a party member whose volley its quiver cut short, so it keeps its turn against a target still standing.
+  `NEW_AS_OKAY`'s jbe/ja are kept in the same patches.
+
+**Not under Computer Control** (the creature's flags, bit 20h of +21h; the sequel's +18h). When nobody is in reach the computer
+(57E67h) shoots the first missile weapon it finds (5AE08h, its arrows not looked at). With the turn
+kept it did so for ever, with the quiver empty ([log](../playtest/logs/2026-12-23-fight-freezes.md)) and with
+an arrow left and as many shots made already ([log](../playtest/logs/2026-12-26-charmed-last-foe.md)). There the turn ends as in
+the game. The computer already draws a melee weapon and walks up when it can reach a foe.
+
+The count over the archer: [the quiver's
 count](DEVELOPMENT-SCREENS.md#names-over-figures). Verified: [log](../playtest/logs/2026-11-14-quiver-turn.md). Tests: `test_quiver.py`, `test_gamepatch`'s
 `test_new_counts_as_okay`.
 
@@ -541,162 +551,8 @@ The picture store the
 
 ([In the bugs fixed](GAME-BUGS.md#people-and-quests).)
 
-How: `dsloader/scriptfixes.py` changes a few bytes in the Loader's copy of the
-game's scripts (GPLDATA.GFF), each re-pointing one trigger or call: in Darkhold
-the triggers story events re-register to script 200 at 909h (a lone exit) go
-back to their own handlers (scripts 41 and 203: look text; 195: the portcullis
-guard's attack); the Lava Rifts ranger's re-armed sight trigger goes to his own
-handler (script 100 at 445h, not the hermit's at 56h); Linara's talk after the
-extract calls her menu (script 68 at 209h). They are the OpenDS project's
-(darkfix), as yuan-ti lists them (`GplRepairs.cs`), each checked against the GOG
-file: a repair is made only where its script holds the expected bytes. The
-fourth OpenDS repair, starting the final battle's stages without their pause,
-is left out (yuan-ti keeps it off too: with the game's clock running the stage
-gate waits its window out). All are past the slave pens: [unverified](DEVELOPMENT.md#unverified).
-
-One more, from OpenDS's triage ([unverified](DEVELOPMENT.md#unverified)): script 46's first menu (the leader's "Who are you?",
-called from 313h) has Goodbye jump to the arrest at 898h while its other replies return to the caller
-(the templar's accusation at 31Fh, then the second menu); it now jumps to 583h, the routine's own return
-(a same-length edit of the reply's jump word at 57Eh). Three other OpenDS rows were looked into and left as
-the game has them: Alhena (flag 123 is the wagon train's alarm), Keldar (script 48 puts Dagolar where the
-disguised creature stood, not on the party's square) and the Hound Necklaces (script 55's "life force drains
-away" is deliberate). [The OpenDS cross-read](../reports/opends-cross-read-2026-11-16.md#6-the-changelogs-account-2026-11-17) has the evidence, and what else is left undone.
-
-The arena has two bound prisoners, both with portrait 118 and script 5. Object 318, the "Tied-up Prisoner", is Semyon
-(freed: 280, or the "Delirious Man", 319, without water). Object 1202, by the vulture's post, has no name: he dies when
-watered or untied, and his body (1258) has the ring (`ring.py`).
-
-Semyon: before he has had water,
-his mumble (65Eh, one of four lines at random) can be "I... I... who are you?", which offers the party's name
-(the talk's flag 6). That reply (701h) only mumbled again and never took the flag off, as his other one-off
-replies do theirs, so the talk could go round in circles. The repair (`PRISONER_NAME_NOW`) takes flag 6 off
-and gives his plea for water, the game's own line (6D8h). Tests: `test_scriptfixes`. Seen in DOSBox:
-[log](../playtest/logs/2026-12-06-arena-prisoner-name.md).
-
-Checks that read a character's own field (race 20, sex 21, the flags word 17)
-straight from the active member's object (8025h, or the actor's, 8026h), whose
-record, the combat record, holds none of them, so they read 0. The game's own
-scripts read them through field 71 (the combat record's pointer to the
-character's: `8025 02 47 15`, some thirty times), so the repair adds the `.71`:
-script 31 at 3Bh and 254h (the halfling's greeting and insult: yuan-ti's), 42 at
-121Eh and 154Ch (sex: "wo"man, "her" purse), 80 at 8D7h (a thri-kreen hears the
-bell) and 203 at 101Bh (a thri-kreen gets "your help"), these four found by a
-sweep of every script for fields read from a record that lacks them. The
-ranger's tracking (script 210, region 8's bodies, yuan-ti's): 5FDh tests the
-ranger bit (200h) of the flags word read directly; 60Ch, 622h and 638h test
-`class & 200h` for each class where a ranger's class code is 13 to 16 (now
-`> 12 and < 17`); 6CCh succeeded on `score < RAND(20)` (now `RAND(20) < score`).
-The score is WIS, plus 1 above ranger levels 2, 5 and 8, plus 2 for a flag, plus
-the level halved; success gives the party 75 XP a point of it. The slave pens'
-sewer grate (script 137, yuan-ti's): A65h ends the search for a weapon in hand
-on `lflag[3] == 1` where it was just set to 0 (now `== 0`), so "hack the lock
-off" never comes up; 9E0h's hack says his or her as the pick does; A14h's
-successful hack sets flag 505 and prints "The grate opens." as the pick's does.
-Its attack trigger, B49h, registered by MAS 41 on the grate, object 1234,
-"breaks the lock" when the target's field 43 is below 220; no record the grate
-can be has that field (GPLX: the character record's +8, most hit points, and the
-item type's +6), so 0, and always. The repair at B5Ch (yuan-ti's) rolls
-`RAND(30) < STR` instead, the rip's roll (AA6h), so "fails to damage the lock"
-can come. The Rebel Mindhome's leader (script 204, Undermountain, yuan-ti's)
-gave the spiders' 5000 XP (gnum 16 and GPL 74, at 5C9h) at every talk once they
-were dead; the award sets flag 695 (5D6h), which nothing read: the repair runs it
-only while that flag is 0. (Their "Have you killed the spiders yet?" while the
-spiders live is meant: told the spiders are possessed, or offered peace, the
-Mindhome still wants them gone.) Region 9's messenger (yuan-ti's, from OpenDS's
-triage): MAS 9 at 63h registers his sight trigger (1Bh: entry 1 of GPL 133 on
--1297, range 15, while flag 339 is 0) only if flag 245, the elves gone, is set
-as the region loads; GPL 58 sets it at 1Ah, 99h and CCh during a stay, so a party
-that never left and came back never saw him. Each of those sets now registers the
-trigger too; GPL 133 starts by clearing -1297's sight triggers (1Dh), so a second
-one can't run it twice. The Draj serf (GPL 60 at CD8h): region 38's way to region
-10 takes the following serf along within 14; left further behind he stayed,
-without his orders, and talking to him again ran the deal and gave a second
-obelisk gem (-1352). Now within 127.
-
-Pehtucl's ambush at the slave pens' fountain (GPL 145, the Loader's own find): having
-led the party to 60,94 (AFCh), he makes his guards at his square (E7Dh: command 25h,
-4 of object 90, the Arena Guard; E8Bh: 1 of 293, the Guard), then gives hunt orders
-(08h at E99h, E9Dh, EA1h), a no-orders handler (6Fh: GPL 74 at 100) and a sight trigger
-(1Bh: GPL 74 at 89, range 5) to -90, -293 and -37: a negative number is a kind, every
-creature of it in the region, so the pens' eight Arena Guards and two Guards from the
-region file (those still alive) came from across the map too. 25h makes a number by
-calling one routine (4251:0043h) for each in turn, with the same values; the game's
-other scripts give a creature just made its orders as local big number 40 (`89 28`:
-GPL 10 at 10Ch, 52 at F0Bh, 57 at A9Dh), so the repair (E7Dh to EDBh, a detour) makes
-each of the five alone and gives that one the hunt, the handler and the trigger; Pehtucl
-keeps his by his kind (-37: the pens' region file holds one, him). His one other
-kind-wide hunt, at 169h (the party back after escaping, flag 503), is left as it is:
-there the whole pens are meant to be roused; his refusals (898h, D43h) make guards
-and leave the rest to the alarm. The fight's alarm (GPL 137, called at the ambush and
-by every guard's attack trigger in the pens): FB5h lets a yell go unheard ("the roar of
-the fountain masks his voice", flag 511 once) when the one yelling (local 44, located)
-is in the fountain's room, x 54-80 and y over 73; the party, a step behind Pehtucl,
-stands in the passage west of the room's wall (x 53-55, y 92-95), so a guard drawn
-there raised the alarm. The test is now `room or (x 42-80 and y over 90)`, that
-passage up to the wall at x 40-41 (the room west of the fountain's, with the sewer
-grate, is shut off from it at y 89-90 and stays out); its IF, to the alarm at 1081h,
-goes along. Tests: `test_scriptfixes`. In play: [unverified](DEVELOPMENT.md#unverified) (the save
-`fountain-user` loads with the ambush about to fire).
-The same sweep checked every RAND comparison and every bit test of a class or
-level: only the tracking's were wrong. A second went through every check on a
-class or its bits, race, sex, item, weapon, thief skill or ability: script 44 at
-2F9h ("why don't you go bother someone your own size / else") asked
-`race != 2 or race != 6`, always true, where it meant `and` (the operator byte,
-D6h to D5h); script 142 at 14B0h and 14C3h (the haystack: the scrying and
-mind-reading answers' flags, lflags 17 and 18) tested the class bits word
-`== 80h` and `== 100h`, which a multi-class preserver or psionicist fails; now
-`(word & bit) > 0`, the game's own form (script 67 at 1563h). Script 56 at
-125h, Dagolar's slime book's "with magical training", masked the class bits
-with 417 (1A1h: psionicist, preserver, fighter and the air cleric, not the other
-clerics or druids), most likely a slip for 415 (19Fh: every cleric, druid,
-preserver and psionicist), which it now is. The book (object 2021) is in region
-27h with four Jars of Slime and a glyph circle (1366): a jar used on the circle
-is used up and puts a Tyrian Slime in it (56 at 96h, unless one is already within
-20); the book, read (56 at C0h), turns a Tyrian Slime within 20 into a Dagolar
-Slime that hunts the party, when the reader has the training, or drains the
-reader into it (10 damage) when not, and with no slime near, "Nothing happens."
-Left as they are: two object numbers compared that no object
-file holds (script 10 at 352h, -261; script 195 at 35h, -144: the same number
-195 also asks for by name, so likely made in play). The other 67 object numbers
-are real objects (an item's +0 is its object's number negated: the grate's
-Bloodwrath, -1576, always hacks the lock); the thief skill checks (DO_ACTION 3)
-and ability checks (59h) each test the skill or ability their text names, and
-the weapon search for the grate looked in the right hand only (item +11h slot 3;
-the next paragraph but one has the repair).
-
-The grate's weapon search (A79h) now takes the first item in either hand (slot
-3 or 10) that is a melee weapon (the user's ask, 2026-11-11). The scripts can't
-read an item's type: no item field leads to it (fields 0-99 and the kind's
-72,0-99 tried in play; field 72 is the item's +0, its kind, and 85 its slot,
-+11h). So the test leaves out each kind held in a hand whose type has no melee
-bit (+00h & 1): bows, slings, chatkchas, shields and the Storm Ring, the game's
-and the Loader's (`scriptfixes.NOT_MELEE`; a test checks it against the game's
-SEGOBJEX and IT1R). The search runs as the reply menu is made (command 49h,
-DSUN 5DF:140Ah, copies each item in turn into one scratch object, 2Bh, its
-number at 3923:35Fh); on a find the game named it (41h stores into 3923:361h,
-2Ch) and went round again, and that step copied the next item over it: the
-axe in hand was hacked with "his Bow". The repair leaves the loop at once on a
-find, to its RETURN (A96h). No weapon to hack with, no "Hack the lock off.".
-(Hototo's "Where is Dagger, bug / woman?", script 132 at 198h, tests race
-alone, but only after a sex test at B0h: a man is taken for Dagger.)
-
-A failed hack at the grate said the weapon "breaks against the grate" and left
-it; the repair at A31h (its words' print) runs a detour that tests the weapon
-(2Ch) by the game's rule for a weapon breaking in a fight (`Game.item_breaks`):
-a plus or a spell (item fields 15 and 0), its type's 80h or a material above 3
-(field 4 leads to the item's type, whose field 8 is the material byte, signed),
-and it " rings off the grate, unharmed."; else the game's words and TAKE (5Ch) one of that weapon from its
-holder (local big number 37) to 9999, as the game's scripts take items away.
-TAKE goes by the item's number, which items of a kind share, so it may take a
-spare of the same weapon from the pack rather than the one in hand.
-
-The thief skill routine's effect tests (DSUN.EXE 80425h, `-1000` to the
-situation): Slowed (effect 47, the list's byte 5 bit 80h) rules out picking
-pockets alone, as yuan-ti has it; the Loader's own table (`game.THIEF_BLOCKED`,
-for its screens) had it ruling out every other skill. Item 2005 on the legs
-would make moving silently certain and hearing noise impossible (80530h), but
-the routine passes its item and slot lists swapped, so it never applies; and no
-item 2005 exists in the game's data, so nothing is lost.
+`dsloader/scriptfixes.py` changes the Loader's copy of the game's scripts (GPLDATA.GFF). A repair is made only
+where its script holds the expected bytes. Most are a few bytes in place. Tests: `test_scriptfixes`.
 
 A repair longer than the bytes it replaces runs from after the script's end:
 an exit first (a script that ran off its end still stops), then the new bytes
@@ -705,6 +561,148 @@ is 64h, as the Loader's other script changes jump (yuan-ti uses 12h, which the
 game's scripts never do). A lengthened test takes its IF along, so the branch
 follows it as in the game's. Addresses in the new bytes written from their own
 start (`relocate`: the grate's his-or-her) are moved by where they land.
+
+**The repairs from OpenDS** (its darkfix, as yuan-ti lists them in `GplRepairs.cs`, each checked against the GOG
+file). Each re-points one trigger or call:
+
+- Darkhold: the triggers that story events re-register to script 200 at 909h (a lone exit) go back to their
+  handlers (scripts 41 and 203: look text; 195: the portcullis guard's attack).
+- The Lava Rifts: the ranger's re-armed sight trigger goes to his handler (script 100 at 445h, not the hermit's at 56h).
+- Linara's talk after the extract calls her menu (script 68 at 209h).
+- Script 46's first menu (the leader's "Who are you?", called from 313h) had Goodbye jump to the arrest at 898h
+  while its other replies return to the caller (the templar's accusation at 31Fh, then the second menu). It now
+  jumps to 583h, the routine's return (a same-length edit of the reply's jump word at 57Eh).
+
+All are past the slave pens, so [unverified](DEVELOPMENT.md#unverified). Left as the game has them: starting the
+final battle's stages without their pause (yuan-ti keeps that off too: with the game's clock running the stage
+gate waits its window out), Alhena (flag 123 is the wagon train's alarm), Keldar (script 48 puts Dagolar where the
+disguised creature stood, not on the party's square) and the Hound Necklaces (script 55's "life force drains
+away" is deliberate). [The OpenDS cross-read](../reports/opends-cross-read-2026-11-16.md#6-the-changelogs-account-2026-11-17)
+has the evidence, and what else is left undone.
+
+**The arena's bound prisoners** are two, both with portrait 118 and script 5. Object 318, the "Tied-up Prisoner", is Semyon
+(freed: 280, or the "Delirious Man", 319, without water). Object 1202, by the vulture's post, has no name: he dies when
+watered or untied, and his body (1258) has the ring (`ring.py`). Before Semyon has had water,
+his mumble (65Eh, one of four lines at random) can be "I... I... who are you?", which offers the party's name
+(the talk's flag 6). That reply (701h) only mumbled again and never took the flag off, as his other one-off
+replies do theirs, so the talk could go round in circles. The repair (`PRISONER_NAME_NOW`) takes flag 6 off
+and gives his plea for water, the game's line (6D8h). Seen in DOSBox:
+[log](../playtest/logs/2026-12-06-arena-prisoner-name.md).
+
+**Race, sex and class read from the wrong record.** Some checks read a character's field (race 20, sex 21, the flags word 17)
+straight from the active member's object (8025h, or the actor's, 8026h). Its combat record holds none of them, so they read 0. The game's
+scripts elsewhere read them through field 71, the combat record's pointer to the character's (`8025 02 47 15`, some thirty times), so
+the repair adds the `.71`. yuan-ti found script 31's, and a sweep of every script found the other four:
+
+- Script 31 at 3Bh and 254h: the halfling's greeting and insult.
+- Script 42 at 121Eh and 154Ch: sex, for "wo"man and "her" purse.
+- Script 80 at 8D7h: a thri-kreen hears the bell.
+- Script 203 at 101Bh: a thri-kreen gets "your help".
+
+**The ranger's tracking** (script 210, region 8's bodies; yuan-ti's). The score is WIS, plus 1 above ranger levels 2, 5 and 8,
+plus 2 for a flag, plus half the level. Success gives the party 75 XP a point of it.
+
+- 5FDh tested the ranger bit (200h) of the flags word, read directly as above.
+- 60Ch, 622h and 638h tested `class & 200h` for each class, where a ranger's class code is 13 to 16: now `> 12 and < 17`.
+- 6CCh succeeded on `score < RAND(20)`: now `RAND(20) < score`.
+
+**The slave pens' sewer grate** (script 137; yuan-ti's but for the last two).
+
+- A65h ended the search for a weapon in hand on `lflag[3] == 1`, which was just set to 0, so "hack the lock
+  off" never came up: now `== 0`.
+- 9E0h's hack says his or her as the pick does. A14h's
+  successful hack sets flag 505 and prints "The grate opens." as the pick's does.
+- Its attack trigger (B49h, registered by MAS 41 on the grate, object 1234) "breaks the lock" when the target's field
+  43 is below 220. No record the grate can have has that field (the character record's +8, most hit points, and the
+  item type's +6), so it read 0, and always broke. The repair at B5Ch rolls `RAND(30) < STR` instead, the rip's roll (AA6h), so "fails to
+  damage the lock" can come.
+- The weapon search (A79h) looked in the right hand only. It now takes the first item in either hand (slot
+  3 or 10) that is a melee weapon. The scripts can't read an item's type: no item field leads to it (fields 0-99 and
+  the kind's 72,0-99 tried in play; field 72 is the item's kind, +0, and 85 its slot, +11h). So the test leaves out each kind held
+  in a hand whose type has no melee bit (+00h & 1): bows, slings, chatkchas, shields and the Storm Ring, the game's
+  and the Loader's (`scriptfixes.NOT_MELEE`, which a test checks against SEGOBJEX and IT1R). With no weapon to hack with, there is no "Hack the lock off."
+- The search runs as the reply menu is made (command 49h, DSUN 5DF:140Ah, copies each item in turn into one
+  scratch object, 2Bh, its number at 3923:35Fh). On a find the game named it (41h stores into 3923:361h,
+  2Ch) and went round again, and that step copied the next item over it: the
+  axe in hand was hacked with "his Bow". The repair leaves the loop at once on a find, to its RETURN (A96h).
+- A failed hack said the weapon "breaks against the grate" and left
+  it. The repair at A31h tests the weapon (2Ch) by the game's rule for a weapon breaking in a fight (`Game.item_breaks`):
+  a plus or a spell (item fields 15 and 0), its type's 80h or a material above 3
+  (field 4 leads to the item's type, whose field 8 is the material byte, signed),
+  and it " rings off the grate, unharmed." Else come the game's words, and TAKE (5Ch) of one of that weapon from its
+  holder (local big number 37) to 9999, as the game's scripts take items away. TAKE goes by the item's number, which
+  items of a kind share, so it may take a spare from the pack rather than the one in hand.
+
+**Quests that stuck, or paid twice** (yuan-ti's).
+
+- The Rebel Mindhome's leader (script 204, Undermountain) gave the spiders' 5000 XP (gnum 16 and GPL 74, at 5C9h) at every
+  talk once they were dead. The award sets flag 695 (5D6h), which nothing read: the repair runs it
+  only while that flag is 0. Their "Have you killed the spiders yet?" while the spiders live is meant: told the
+  spiders are possessed, or offered peace, the Mindhome still wants them gone.
+- Region 9's messenger: MAS 9 at 63h registers his sight trigger (1Bh: entry 1 of GPL 133 on
+  -1297, range 15, while flag 339 is 0) only if flag 245, the elves gone, is set
+  as the region loads. GPL 58 sets it at 1Ah, 99h and CCh during a stay, so a party
+  that never left and came back never saw him. Each of those sets now registers the
+  trigger too. GPL 133 starts by clearing -1297's sight triggers (1Dh), so a second one can't run it twice.
+- The Draj serf (GPL 60 at CD8h): region 38's way to region 10 takes the following serf along within 14. Left further
+  behind he stayed, without his orders, and talking to him again ran the deal and gave a second
+  obelisk gem (-1352). Now within 127.
+
+**Pehtucl's ambush at the slave pens' fountain** (GPL 145, the Loader's own find).
+
+- Having led the party to 60,94 (AFCh), he makes his guards at his square (E7Dh: command 25h,
+  4 of object 90, the Arena Guard; E8Bh: 1 of 293, the Guard). Then he gives hunt orders
+  (08h at E99h, E9Dh, EA1h), a no-orders handler (6Fh: GPL 74 at 100) and a sight trigger
+  (1Bh: GPL 74 at 89, range 5) to -90, -293 and -37.
+- A negative number is a kind, every creature of it in the region. So the pens' eight Arena Guards and two Guards
+  from the region file, those still alive, came from across the map too.
+- 25h makes a number by calling one routine (4251:0043h) for each in turn, with the same values. The game's
+  other scripts give a creature just made its orders as local big number 40 (`89 28`:
+  GPL 10 at 10Ch, 52 at F0Bh, 57 at A9Dh). So the repair (E7Dh to EDBh, a detour) makes
+  each of the five alone and gives that one the hunt, the handler and the trigger. Pehtucl
+  keeps his by his kind (-37: the pens' region file holds one, him).
+- His one other kind-wide hunt, at 169h (the party back after escaping, flag 503), is left as it is:
+  there the whole pens are meant to be roused. His refusals (898h, D43h) make guards
+  and leave the rest to the alarm.
+- **The alarm** (GPL 137, called at the ambush and by every guard's attack trigger in the pens). FB5h lets a yell go unheard ("the roar of
+  the fountain masks his voice", flag 511 once) when the one yelling (local 44, located)
+  is in the fountain's room, x 54-80 and y over 73. The party, a step behind Pehtucl,
+  stands in the passage west of the room's wall (x 53-55, y 92-95), so a guard drawn
+  there raised the alarm. The test is now `room or (x 42-80 and y over 90)`, that
+  passage up to the wall at x 40-41. The room west of the fountain's, with the sewer
+  grate, is shut off from it at y 89-90 and stays out. Its IF, to the alarm at 1081h, goes along.
+- In play: [unverified](DEVELOPMENT.md#unverified) (the save `fountain-user` loads with the ambush about to fire).
+
+**What the sweeps found.** One went through every RAND comparison and every bit test of a class or
+level, and only the tracking's were wrong. A second went through every check on a
+class or its bits, race, sex, item, weapon, thief skill or ability:
+
+- Script 44 at 2F9h ("why don't you go bother someone your own size / else") asked
+  `race != 2 or race != 6`, always true, where it meant `and` (the operator byte, D6h to D5h).
+- Script 142 at 14B0h and 14C3h (the haystack: the scrying and mind-reading answers' flags, lflags 17 and 18) tested the
+  class bits word `== 80h` and `== 100h`, which a multi-class preserver or psionicist fails. Now
+  `(word & bit) > 0`, the game's form (script 67 at 1563h).
+- Script 56 at 125h, Dagolar's slime book's "with magical training", masked the class bits
+  with 417 (1A1h: psionicist, preserver, fighter and the air cleric, not the other
+  clerics or druids), most likely a slip for 415 (19Fh: every cleric, druid,
+  preserver and psionicist), which it now is. The book (object 2021) is in region
+  27h with four Jars of Slime and a glyph circle (1366). A jar used on the circle
+  is used up and puts a Tyrian Slime in it (56 at 96h, unless one is already within
+  20). The book, read (56 at C0h), turns a Tyrian Slime within 20 into a Dagolar
+  Slime that hunts the party, when the reader has the training, or drains the
+  reader into it (10 damage) when not. With no slime near, "Nothing happens."
+- Left as they are: two object numbers compared that no object file holds (script 10 at 352h, -261; script 195 at 35h,
+  -144, which 195 also asks for by name, so likely made in play), and Hototo's "Where is Dagger, bug / woman?" (script
+  132 at 198h), which tests race alone, but only after a sex test at B0h: a man is taken for Dagger.
+- The other 67 object numbers are real objects (an item's +0 is its object's number negated: the grate's
+  Bloodwrath, -1576, always hacks the lock). The thief skill checks (DO_ACTION 3)
+  and ability checks (59h) each test the skill or ability their text names.
+
+**The thief skill routine's effect tests** (DSUN.EXE 80425h, `-1000` to the situation). Slowed (effect 47, the list's byte 5
+bit 80h) rules out picking pockets alone, as `game.THIEF_BLOCKED` has it. Item 2005 on the legs
+would make moving silently certain and hearing noise impossible (80530h), but
+the routine passes its item and slot lists swapped, so it never applies, and no
+item 2005 exists in the game's data.
 
 **Kurzak and Legcrusher** (`dsloader/kurzak.py`, always): Kurzak's call to the
 arena (script 136 at 130h, "Legcrusher! Get gladiators!") and his talk's cases 2
@@ -753,19 +751,21 @@ end that first does what the speech does, if he is Legcrusher and the call is st
 **Kurzak's weapons** (`dsloader/kurzakweapons.py`, always; the user's design, 2026-12-22): his menu (script 141 at
 A98h, copied after the script's end by `pensasks.with_asks`) has one more reply while flag 535 (he has been bribed)
 is set and the party carries a broken weapon. The sale follows the flask's (1765h): the price, a haggle on a d20 under
-CHA, "Give him the money?". A break (DSUN.EXE 59E96h) makes the record type 6Bh, object 1210 (the game's Broken Weapon) and no value,
-keeping nothing of the weapon, so the party names a kind; the kinds are those `Game.item_breaks` lets break. **The stone
-pick's object**: up to 2.21.7 the Loader's plain pick (a new character's) had 1210 too, a mistake of ours: TAKE (5Ch) and the
-transfer to Wake of the Ravager go by the object alone, so he couldn't take the broken one from a party with a pick, and carried
-together the two crossed as two picks or two broken weapons. It is 2746 now (`icons.STONE_PICK`), with the picture of the Hot
-Springs' picks; those, the game's own (1381, 1382), are what its scripts dig with (MAS 6 and 35), so the Loader's isn't one of
-them. `icons.repaint` gives a saved game's pick the new number as the game runs, and `ravtransfer.own_picks` one in a save sent
-to the sequel, where it is the sequel's stone pick (628). While the game hasn't the Loader's objects open a pick has 1210, so the
-script still looks for one by its value of 8 (the query, 33h, can) and then leaves the broken weapon. Local 13 (the game uses 0 to 12) ends the offer for that talk after a lost haggle. The missing-item watch takes a
-broken weapon's going as ordinary (`itemwatch.ordinary_loss`). **A talk's menu shows ten replies at most**: the
-eleventh on can't be reached, so his kinds are two lists. **A query answers yes or no, not a count**, and its last value
-runs on to the next bracket (`value == 0 > 0`), so close the bracket right after it. The script is 10,369 bytes with every
-change of ours. Verified: [log](../playtest/logs/2026-12-22-kurzak-weapons.md). Tests: `test_kurzakweapons`.
+CHA, "Give him the money?". Verified: [log](../playtest/logs/2026-12-22-kurzak-weapons.md). Tests: `test_kurzakweapons`.
+
+- **The party names a kind.** A break (DSUN.EXE 59E96h) makes the record type 6Bh, object 1210 (the game's Broken Weapon)
+  and no value, keeping nothing of the weapon. The kinds are those `Game.item_breaks` lets break.
+- **The stone pick's object** is 2746 (`icons.STONE_PICK`), with the picture of the Hot Springs' picks. Up to 2.21.7 the Loader's
+  plain pick, a new character's, had 1210 too. TAKE (5Ch) and the transfer to Wake of the Ravager go by the object alone,
+  so the two were mixed up. `icons.repaint` gives a saved game's pick the new number as the game runs, and
+  `ravtransfer.own_picks` one in a save sent to the sequel, where it is the sequel's stone pick (628). While the game
+  hasn't the Loader's objects open a pick has 1210, so the script still looks for one by its value of 8 (the query, 33h, can)
+  and then leaves the broken weapon. The Hot Springs' picks (1381, 1382) are what the game's scripts dig with (MAS 6 and 35), so the Loader's isn't one of them.
+- Local 13 (the game uses 0 to 12) ends the offer for that talk after a lost haggle.
+- The missing-item watch takes a broken weapon's going as ordinary (`itemwatch.ordinary_loss`).
+- **A talk's menu shows ten replies at most**: the eleventh on can't be reached, so his kinds are two lists.
+- **A query answers yes or no, not a count**, and its last value runs on to the next bracket (`value == 0 > 0`), so close the
+  bracket right after it.
 
 **Mirlon after Pehtucl** (`dsloader/mirlon.py`, always; Daaki's report, 2026-12-30). Script 143 is his; everything goes after its end
 with jumps, as above. What to know before a change there:
@@ -794,34 +794,29 @@ Detect Invisibility for good. The script takes the blank and sets bit 11, and th
 Shadowseeker +2 (42,800 ceramic) where it is, under the item gate. The transfer copies an item's plus and price
 (`ravtransfer.ITEM_RUNS`). The Dreaming Eye's lines are the Old Watcher's in `areas/sl/collapsed-tunnel.json` (nodes 23 to 28, `Saw the sledge`). Verified: [log](../playtest/logs/2026-12-23-leftover-items.md). Tests: `test_leftovers`.
 
-**The Trustee** (`pensasks.py`). The Trustee's key (his own pick, in his talk): a thief with no room for it has
-it dropped at his feet (script 146), and his rounds (script 8, from 3767; its
-step in word variable 135,20) test after each step whether the key is stolen
+**The Trustee** (`pensasks.py`): his key, his rounds and a thief he catches.
+
+*The rounds that stalled.* A thief with no room for the Trustee's key has it dropped at his feet (script 146). His rounds
+(script 8, from 3767) test after each step whether the key is stolen
 (flag 55) and lies within 9 of him, and make for it ("There it is!") without
 picking it up, so the rounds stall. After a talk he is busy (flag 51, "I'd love
 to talk more...") until the rounds' first step clears it, so a stall left him
-busy for good. In the Loader's copy of `GPLDATA.GFF` (`pensasks.py`), the test
-asks for flag 55 to be 2, which it never is (`no_key_chase`), and the busy line
+busy for good. In the Loader's copy the test
+asks for flag 55 to be 2, which it never is (`no_key_chase`). The busy line
 jumps to code after the script's end that clears flag 51, says it and jumps
-back (`busy_once`); it also starts his rounds again (a call to 8 at 3767, as
+back (`busy_once`). It also starts his rounds again (a call to 8 at 3767, as
 the game's door script 147 does), so rounds that stopped walk on.
 
-His rounds go by their step (word variable 20). Steps 0, 2, 3 and 4 have a case each (27h); steps 1 and 5 have none and get
+*The rounds' steps* are in word variable 20. Steps 0, 2, 3 and 4 have a case each (27h). Steps 1 and 5 have none and get
 the switch's "else" (29h at 1020h), the corner 111, 87. So he walks 111,42 - 111,87 - 91,87 - 91,42 - 91,87 - 111,87 and round
 again. With flag 52 set (the way to Dinos asked) the steps go on to 6 (111, 87 again), 7 (he stands there until the party is
-within 4 squares: 1Bh to script 147) and 8 (the door opened, 200 XP). The Loader leaves all of them alone. Until 2026-12-31 it
-gave steps 1 and 5 the cases of 6 and 7 (`rounds_pauses`), on two wrong readings: that the two steps kept whatever another
-script had left in the word variables 2 and 3, and that 6 and 7 are never reached. Arkana (Shattered Lands Enhanced) found the
-first, by way of OpenDS. In play that change made him leave a corner out and wander between the others, and open Dinos's door
-with the party at the other end of the pens.
+within 4 squares: 1Bh to script 147) and 8 (the door opened, 200 XP). **Leave steps 1 and 5 without a case.** From 2.5.0 to 3.0.7 the
+Loader gave them those of 6 and 7: he left a corner out and opened Dinos's door with the party at the other end of the pens
+([log](../playtest/logs/2026-12-31-trustee-rounds.md)). Tests: `RoundsStepsTests`.
 
-The change was made for a save said to have him making for x -4943. No cause for such a goal was found: no script of the
-pens writes that number, word variables 2 and 3 read 0 between scripts, and in the kit's saves with him on his rounds his
-goal is always a corner. That save isn't kept, so the number may have been misread. What does leave him standing is a lost
-way: his direction FFh (the walk record's +11h) with the walk order and the walk record's goal still there, which the game
-never plans anew. The save `legcrusher-fountain-user` holds him so. What loses the way isn't known. `stuckwalk.py`
-takes the order back, and his busy line gives him a new one. Verified in play:
-[log](../playtest/logs/2026-12-31-trustee-rounds.md). Tests: `RoundsStepsTests`.
+*A lost way* can still leave him standing: his direction FFh (the walk record's +11h) with the walk order and the walk
+record's goal still there, which the game never plans anew. What loses the way isn't known. The save
+`legcrusher-fountain-user` holds him so. `stuckwalk.py` takes the order back, and his busy line gives him a new one.
 
 The key picked in his talk (script 146: the roll, "You find a key!", flag 55 and the talk's local 14
 set) changes hands only after the talk's menus return (the call at 94h): the window's two lines, then
@@ -910,41 +905,42 @@ the log names one by its record's effect (+19h, `game.POWER_EFFECT_NAMES`), else
 its damage's kind, else its number; a roll before a save against one that puts
 on an effect is its duration (`_power_lasts`).
 
-**Room for 199-211 (`SEG_MOVE`).** The 96 bytes after 195 aren't free: the
+**Room for 199-211 (`SEG_MOVE`).** The 96 bytes after 195 aren't free. The
 game's segment table (load + 4137h, 8 bytes a selector: segment, length) has
-selector 3B8h, a small stack of 60h bytes, there, and selector 3C0h the
-monster kinds table (192h bytes) right after. The overlay loader fixes up its
+selector 3B8h, a small stack of 60h bytes, there, and selector 3C0h, the
+monster kinds table (192h bytes), right after. The overlay loader fixes up its
 code's selectors from that table each time it loads an overlay (3BD7Ch), and
-the table's own entries are the only relocations to the two segments. So at
-the first file open (`INT 21h AH=3Dh`) while DSUNLOG runs, DSCLOG (its PSP
-from `AH=62h`, the load segment 10h past it) checks both entries, copies the
-200h bytes from 3E3Fh to `seg_space` in its tail (`tail_seg`) and points the
-two selectors there (`seg_moved`, the header's +306). The room is then the
-200h bytes from 3E3F0h to 3E5F0h, exactly records 196-211: Restore Youth's
-fills its end, and the game's segment 3E5Fh and its pictures' table (3E60h)
-follow, so another new spell needs room made elsewhere first. The build fails
-if the records outgrow the room, or the spell rows theirs (below), or the stack
-and the kinds table `seg_space`. With the stack moved, nothing writes
-over records 196-198's room but DSCLOG. Spells 199-211 are set up, listed
-and counted (`NS_NEW`, `NS_STATE`'s `NS_MOVED`) only once the move is done;
-`monsters.py` reads the kinds table's segment from the selector. The spell
-rows for 196 on run past the game's table (3FB9h:19Ch, 7 bytes each) into
-segment 4010h from 188h, short of its data at 357h. When the rule switches on,
-DSCLOG (`NS_SETUP`) copies in each one's record from a game spell it works
-like, Strength (23), Enlarge (5) and Charm Person (2), with its own effect
-number and, for Fogbolt, its own duration (2d4 rounds) and save, and each
-one's sounds and Fogbolt's bolt (below); writes their rows in the spell rows
-(level, mask, name, `3FB9:19Ch`, 7 bytes each); and gives the effects' table
-(6 bytes each, from 3F8Dh) their names and icons. It runs before each of
-DSCLOG's answers about a new spell (`NS_CMP`, `NS_KNOWN`, `NS_ENTRY`, a pick's
-`PICK_INT_ANY`) and empties the rows and records again when the rule goes off,
-so the Options tab's box works at once here, ticked or unticked in play: the
+the table's entries are the only relocations to the two segments, so DSCLOG moves them:
+
+- At the first file open (`INT 21h AH=3Dh`) while DSUNLOG runs, DSCLOG (its PSP
+  from `AH=62h`, the load segment 10h past it) checks both entries, copies the
+  200h bytes from 3E3Fh to `seg_space` in its tail (`tail_seg`) and points the
+  two selectors there (`seg_moved`, the header's +306). `monsters.py` reads the kinds table's segment from the selector.
+- The room is then the 200h bytes from 3E3F0h to 3E5F0h, exactly records 196-211. Restore Youth's
+  fills its end, and the game's segment 3E5Fh and its pictures' table (3E60h)
+  follow. **Another new spell needs room made elsewhere first.** The build fails
+  if the records outgrow the room, or the spell rows theirs (below), or the stack
+  and the kinds table `seg_space`.
+- Spells 199-211 are set up, listed and counted (`NS_NEW`, `NS_STATE`'s `NS_MOVED`) only once the move is done.
+- The spell rows for 196 on run past the game's table (3FB9h:19Ch, 7 bytes each) into
+  segment 4010h from 188h, short of its data at 357h.
+
+**Setting them up.** When the rule switches on, DSCLOG (`NS_SETUP`):
+
+- copies in each one's record from a game spell it works like, Strength (23), Enlarge (5) and Charm Person (2), with its
+  effect number and, for Fogbolt, its duration (2d4 rounds) and save, and each one's sounds and Fogbolt's bolt (below);
+- writes their rows in the spell rows (level, mask, name);
+- gives the effects' table (6 bytes each, from 3F8Dh) their names and icons.
+
+It runs before each of DSCLOG's answers about a new spell (`NS_CMP`, `NS_KNOWN`, `NS_ENTRY`, a pick's
+`PICK_INT_ANY`), and empties the rows and records again when the rule goes off. So
+the Options tab's box works at once, ticked or unticked in play: the
 records are made in the game's memory, and the copy of RESOURCE.GFF holds the
-icons and descriptions whatever the box says (played 2026-12-14:
+icons and descriptions whatever the box says (played:
 [log](../playtest/logs/2026-12-14-new-spells-mid-game.md); `tests/test_dsclog.py`'s
 `test_rule_set_in_play`, `tests/test_audit_prepare.py`'s
-`test_the_new_spells_box_changes_no_copy`). The sequel's records are its
-files', and its rule waits for a copy that has them (In Wake of the Ravager,
+`test_the_new_spells_box_changes_no_copy`). The sequel's records are in its
+files, and its rule waits for a copy that has them (In Wake of the Ravager,
 below).
 
 **Known.** The game keeps a party member's known spells in a table of its own
@@ -976,26 +972,25 @@ game's font, the first less the icon, and cuts off the rest:
 new or changed text is checked there first. `spelltexts`' tables are keyed by the
 SPIN chunk, the spell + 1 (its 24 is Strength; spell 24 is Web).
 
-Wake of the Ravager's spell icons (`wotrart.py`, for the 6th-level priest
-spells) are read from the player's own copy of that game, and never kept in the
-repository: the folder chosen on the Options tab (`wotr_dir` in the settings),
-else any folder beside Shattered Lands' (those named Ravager, Wake or Dark Sun
-first: GOG Galaxy's are `Dark Sun` and `Dark Sun 2`; Steam's is two folders over), else GOG's and Steam's usual
-folders on any drive, each or a folder inside it holding a RESOURCE.GFF whose Heal
-description is Wake of the Ravager's (`find_resources`; the chosen folder looked
-at each time, as a drive can come back, #811, and the search's answer kept for the
-run, as the Options tab asks each time it is built, and the drives looked at one at
-a time from C:, as `launch.drives` does for Shattered Lands' own folder:
-`find_game_dir` tries the folder given and the one saved first, and searches the
-drives once a run, an empty floppy drive or a sleeping network drive being slow
-to answer). Its icons are a kind of
-picture Shattered Lands hasn't: the frame header as usual, then `0FFh "PLNR"`,
-the bits a pixel (4 or 5), a colour map of that many bits' worth of palette
-numbers, and codes of those bits, the highest first, where 0 0 is colour 0 and 0
-k the last pixel k + 2 more times (worked out on the 101 spells both games have;
-38 match Shattered Lands' pixel for pixel). Its palette isn't Shattered Lands',
-so each colour becomes the nearest Shattered Lands colour no region changes.
-Verified in play (no log kept).
+**Wake of the Ravager's spell icons** (`wotrart.py`, for the 6th-level priest
+spells) are read from the player's copy of that game, and never kept in the
+repository.
+
+- **Where it is looked for** (`find_resources`): the folder chosen on the Options tab (`wotr_dir` in the settings),
+  else any folder beside Shattered Lands' (those named Ravager, Wake or Dark Sun
+  first: GOG Galaxy's are `Dark Sun` and `Dark Sun 2`; Steam's is two folders over), else GOG's and Steam's usual
+  folders on any drive. Each, or a folder inside it, must hold a RESOURCE.GFF whose Heal
+  description is Wake of the Ravager's.
+- **How often**: the chosen folder is looked at each time, as a drive can come back (#811). The search's answer is kept for the
+  run, as an empty floppy drive or a sleeping network drive is slow to answer. `launch.drives` and
+  `find_game_dir` do the same for Shattered Lands' folder.
+- **The picture's form**: the frame header as usual, then `0FFh "PLNR"`,
+  the bits a pixel (4 or 5), a colour map of that many bits' worth of palette
+  numbers, and codes of those bits, the highest first, where 0 0 is colour 0 and 0
+  k the last pixel k + 2 more times (worked out on the 101 spells both games have;
+  38 match Shattered Lands' pixel for pixel).
+- **The colours**: each becomes the nearest Shattered Lands colour that no region changes.
+
 Restore Youth's icon, a fountain, is drawn in `wotrart.DRAWN` (a letter a
 colour, `DRAWN_COLOURS`, each made the nearest stable colour), with or without
 Wake of the Ravager.
@@ -1003,32 +998,34 @@ Wake of the Ravager.
 **Pictures on the ground.** A spell's record names the picture it leaves on the
 ground by its +17h (FFh none): an entry of a table of 45 just before the flights
 and records (the records' segment less 330h, 18 bytes each: the spell it was
-made for, a byte, the object, then how it behaves), the same table Wake of the
-Ravager has, longer and looked up there by spell. Its entries for the 6th-level
-priest spells name Blade Barrier's circling blades (object 8432) and Wall of
-Thorns' thorns (8425), which Shattered Lands hasn't, Fire Seed's fireball
-(8405), which it has, and for Whirlwind Sand Storm's dust (8403), which the mod
-replaces with a funnel of its own (object 8433, drawn by `whirlart.py`, put in
-its entry by `NS_SETUP`). The two new walls go in the Loader's copy of
-SEGOBJEX.GFF (`wotrart.area_chunks`, from `icons.write_objects`): the fire
-wall's object (8419) naming pictures 2650 and 2651, its anchor (+2, +4) Wake of
-the Ravager's, the frames read from its OBJEX.GFF and each colour made the
-nearest stable one; without it, the fire wall's frames in grey and in dark
-brown. Each new spell has an entry of its own: `SEG_MOVE` moves the table into
-DSCLOG's memory (`AREA_SPACE`, selector 3A8h's segment and length in the segment
-table, as for the records' room) with four entries after the game's 45
-(`AREA_NEW`): copies of the fire walls' (22) for Blade Barrier and Wall of
-Thorns, of Flame Strike's (37) for Fire Seeds and of Stinking Cloud's (8) for
-Whirlwind, keyed to the spell, with its object; the records' +17h name them
-(`NS_PATCH`). `NS_SETUP` puts the blades and the thorns in their entries while
-the objects' copy is open (else the fire wall's). An entry's key is the spell
-whose damage a wall deals each round (7607Dh passes it to the one-target roll,
-76175h, as DI), so each wall rolls its own record's dice and saving throw. The
-overlays find the table through the segment table as they are read in; six
-places in the game's own code (23D32h, 23D65h, 23EBDh, 23EF0h, 28092h, 280C6h)
-load its segment as a constant DOS fixes up, "mov ax,3C81h / mov es,ax / mov
-al,es:[bx+2]": the Loader makes each "cmp ax,3C81h" (the fixed-up word kept) and
-`AREA_SITE`, which returns the moved segment.
+made for, a byte, the object, then how it behaves). Wake of the
+Ravager has the same table, longer and looked up there by spell.
+
+- **The pictures.** Its entries for the 6th-level priest spells name Blade Barrier's circling blades (object 8432) and Wall of
+  Thorns' thorns (8425), which Shattered Lands hasn't, and Fire Seed's fireball
+  (8405), which it has. Whirlwind has Sand Storm's dust (8403), which the mod
+  replaces with a funnel of its own (object 8433, drawn by `whirlart.py`, put in
+  its entry by `NS_SETUP`). The two new walls go in the Loader's copy of
+  SEGOBJEX.GFF (`wotrart.area_chunks`, from `icons.write_objects`): the fire
+  wall's object (8419) naming pictures 2650 and 2651, its anchor (+2, +4) Wake's,
+  the frames read from its OBJEX.GFF and each colour made the
+  nearest stable one. Without Wake they are the fire wall's frames in grey and in dark brown.
+- **The entries.** `SEG_MOVE` moves the table into
+  DSCLOG's memory (`AREA_SPACE`, selector 3A8h's segment and length in the segment
+  table, as for the records' room) with four entries after the game's 45
+  (`AREA_NEW`): copies of the fire walls' (22) for Blade Barrier and Wall of
+  Thorns, of Flame Strike's (37) for Fire Seeds and of Stinking Cloud's (8) for
+  Whirlwind, keyed to the spell, with its object. The records' +17h name them
+  (`NS_PATCH`). `NS_SETUP` puts the blades and the thorns in their entries while
+  the objects' copy is open (else the fire wall's).
+- **An entry's key** is the spell
+  whose damage a wall deals each round (7607Dh passes it to the one-target roll,
+  76175h, as DI), so each wall rolls its record's dice and saving throw.
+- **Who finds the table.** The overlays find it through the segment table as they are read in. Six
+  places in the game's code (23D32h, 23D65h, 23EBDh, 23EF0h, 28092h, 280C6h)
+  load its segment as a constant DOS fixes up, "mov ax,3C81h / mov es,ax / mov
+  al,es:[bx+2]". The Loader makes each "cmp ax,3C81h" (the fixed-up word kept) and
+  `AREA_SITE`, which returns the moved segment.
 
 **Whirlwind drawn once.** An entry whose low 4 bits of +2 are 3 lasts and acts
 each round, and the game draws it as 18 to 46 copies of its picture scattered
@@ -1079,33 +1076,32 @@ the one whose turn it is, its initiative not the -1 the game gives one that has
 acted; its initiative -1 and movement 0, as `PROBE_MOVE` does), else marks it
 for the next round. Verified in play (no log kept).
 
-**Closer to the books.** Wall of Thorns' damage (`THORNS_DAMAGE`, in the
-one-target damage roll, 761A9h, DI its spell) is 8 + the creature's AC, at least
-1 (`THORNS_AC`), with no save (+1Fh A0h). The game keeps no AC: its AC routine
-(58DD3h) works one out from items and effects for each attack, and it is in
-another overlay (41BEh) than the damage roll (428Fh), so calling it there could
-have the overlay manager move the code it returns to. So `PROBE_AC`, at the AC
-routine's end, keeps each party member's last AC (`AC_SEEN`, its `[BP+6]` the
-combatant; 7Fh none yet), and for anyone else (or a member not yet attacked)
-`THORNS_AC` counts as the routine does: the sheet's base (+27h, 10 for an armed
-man: the routine adds the armour), less each worn item's plus and its type's AC
-(+12h, types with +0Fh 80h, a shield too) in the creature's worn item list,
-+8 (the routine doesn't look at the slot byte, and counts nothing in the held
-list, +0Ah, or the backpack's, +0Ch: [the party's three item
-lists](DEVELOPMENT-INTERNALS.md#whats-known-of-the-save-and-records)), a
-fifth of a gladiator's level
-(508:25h's) and the DEX adjustment (DS:7F6h by the record's +23h). The effects'
-part (5B8:F2h: Armor, Barkskin and the rest) is left out. The dice log shows it:
-the entry's extra carries the AC + 80h in its high byte. Blade Barrier's record
-has its own 8d8, edged (+1Ah 210h), and the game's saving throw against spells
-(+1Fh A1h) for none (+11h's 8000h), as Wake of the Ravager's. Sunstroke's record
-takes Slay Living's aim (+00h 4, one creature) in place of Hold Person's (10h,
-several: the caster's turn waits, the spell still armed, for more targets; only
-Hold Person and Hold Monster have it). Heal's record takes one effect away
-(Diseased, as Cure Disease's -13); `HEAL_SIGHT` (from `CAST_SITE`) takes the
-target's Blind entries (8) out of the game's table of active effects (DS -
-760h:0106h, 10 bytes each: the thing, the caster, the spell, the effect; the
-count DS:1E24h), moving the rest down.
+**Closer to the books.**
+
+- **Wall of Thorns' damage** (`THORNS_DAMAGE`, in the one-target damage roll, 761A9h, DI its spell) is 8 + the creature's AC, at least
+  1 (`THORNS_AC`), with no save (+1Fh A0h). The game keeps no AC: its AC routine
+  (58DD3h) works one out from items and effects for each attack. It is in
+  another overlay (41BEh) than the damage roll (428Fh), so calling it there could
+  have the overlay manager move the code it returns to.
+  - So `PROBE_AC`, at the AC routine's end, keeps each party member's last AC (`AC_SEEN`, its `[BP+6]` the
+    combatant; 7Fh none yet).
+  - For anyone else, or a member not yet attacked, `THORNS_AC` counts as the routine does: the sheet's base (+27h, 10 for an armed
+    man), less each worn item's plus and its type's AC
+    (+12h, types with +0Fh 80h, a shield too) in the creature's worn item list,
+    +8, a fifth of a gladiator's level (508:25h's) and the DEX adjustment (DS:7F6h by the record's +23h). The routine doesn't look at
+    the slot byte, and counts nothing in the held list, +0Ah, or the backpack's, +0Ch ([the party's three item
+    lists](DEVELOPMENT-INTERNALS.md#whats-known-of-the-save-and-records)). The effects'
+    part (5B8:F2h: Armor, Barkskin and the rest) is left out.
+  - The dice log shows it: the entry's extra carries the AC + 80h in its high byte.
+- **Blade Barrier's record** has 8d8, edged (+1Ah 210h), and the game's saving throw against spells
+  (+1Fh A1h) for none (+11h's 8000h), as Wake of the Ravager's.
+- **Sunstroke's record** takes Slay Living's aim (+00h 4, one creature) in place of Hold Person's (10h,
+  several: the caster's turn waits, the spell still armed, for more targets; only
+  Hold Person and Hold Monster have it).
+- **Heal's record** takes one effect away (Diseased, as Cure Disease's -13). `HEAL_SIGHT` (from `CAST_SITE`) takes the
+  target's Blind entries (8) out of the game's table of active effects (DS -
+  760h:0106h, 10 bytes each: the thing, the caster, the spell, the effect; the
+  count DS:1E24h), moving the rest down.
 
 **The effects.**
 - Cat's Grace: Strength's code rolls the 1d6 (`INT EDh`), into an effect of
@@ -1229,31 +1225,27 @@ Whirlwind the air's, Restore Youth the druids' and, by `COSMOS_MORE`, a Healer's
 **The sequel's rule waits for a copy with the records.** The records are the copy's, made at the
 game's start and only with the New spells box ticked, and DSCLOG2 lists a new spell for whoever knows
 it whenever its rule is on. The game's record reader answers a null pointer for a record its file
-lacks, so with the box ticked in play, in a game started with it unticked, the USE screen listed slots
-with no icon (five before a 1st-level wizard's own spells, Whirlwind's on an air cleric's 6th-level
-page), a stray character for a name (the bytes at 0000:0020h, the interrupt table's), a scroll saying
-UNKNOWN and an aim that answered OUT OF RANGE, NO TARGET or YOU WERE HIT; nothing was cast and nothing
-crashed in the playtest's DOSBox, but the numbers read depend on where the program is loaded (played
-2026-12-14: [log](../playtest/logs/2026-12-14-new-spells-mid-game.md)). So the sequel's dice log asks the file
-the game runs on before it tells DSCLOG2 the rule (`RavDiceLog.set_rules`: `ravlog.rules_over_copy`,
-`new_spells_in_copy`, `ravspells.in_copy`, which wants DATA 320-337 in the index of the Loader's
-RESOURC2.GFF, or of the game's own file with no copy), and holds the bit back while they are missing: a
-box ticked in play takes effect from the next start, whose copy is made with them, and a copy the
-records could not be made for (a file their maker cannot read) never lists them. Unticked in play, the
-rule goes off at once, as before. The file is asked at each `set_rules` (the attach, each change of the
-Options tab: its index alone, a few milliseconds), not remembered: `RavDiceLog.rules` keeps what was
-asked for, so the attach after a restart asks the new copy, and `rules_held` is the bit held back,
-which the window's own records of the game leave out too (`viewer._game_data`).
-With no file to ask, the rule is as asked. Tests: `tests/test_new_spells_copy.py`.
+lacks. So with the box ticked in a game started with it unticked, the USE screen listed slots
+with no icon, a stray character for a name and scrolls saying UNKNOWN
+([log](../playtest/logs/2026-12-14-new-spells-mid-game.md)).
 
-**Sunstroke goes in whatever the box says.** The sequel's own Sunstroke (spell 213) held its target for
+- The sequel's dice log asks the file the game runs on before it tells DSCLOG2 the rule (`RavDiceLog.set_rules`:
+  `ravlog.rules_over_copy`, `new_spells_in_copy`, `ravspells.in_copy`, which wants DATA 320-337 in the index of the Loader's
+  RESOURC2.GFF, or of the game's file with no copy), and holds the bit back while they are missing.
+- So a box ticked in play takes effect from the next start, whose copy is made with them. Unticked in play, the
+  rule goes off at once. A copy the records could not be made for never lists them.
+- The file is asked at each `set_rules` (the attach, each change of the
+  Options tab: its index alone, a few milliseconds), not remembered. `RavDiceLog.rules` keeps what was
+  asked for, and `rules_held` is the bit held back, which the window's records of the game leave out too
+  (`viewer._game_data`). With no file to ask, the rule is as asked. Tests: `tests/test_new_spells_copy.py`.
+
+**Sunstroke goes in whatever the box says.** The sequel's Sunstroke (spell 213) held its target for
 good (a bug of the game's: [GAME-BUGS](GAME-BUGS.md#the-sequels-own-bugs)). Its fix is a record of 2 rounds a
 level with its text (`ravspells.sunstroke`, the `SUNSTROKE_SKIP` part of the RESOURCE.GFF copy) and two
 program patches that hold the target for the record's time (`sunstroke_saved` at 65B69h, `sunstroke_held` at
-82321h, `ravspells.SUNSTROKE_PATCHES`). Until #815 the record and text went out with the New spells box
-unticked while the patches stayed, holding the target for the game's own -9999; now the three go in
-together, ticked or not, and a copy that can't take the record (a RESOURCE.GFF not as GOG's) leaves the
-patches out too (`ravager.prepare`), the game's own spell whole. Tests: `tests/test_ravager.py`.
+82321h, `ravspells.SUNSTROKE_PATCHES`). The three go in together or not at all: the patches alone hold the target for the
+game's -9999. So a copy that can't take the record (a RESOURCE.GFF not as GOG's) leaves the
+patches out too (`ravager.prepare`). Tests: `tests/test_ravager.py`.
 
 **The nine 8th and 9th-level wizard spells** (`dsloader/ravhigh.py`, DSCLOG2's HIGH SPELLS: the sequel
 alone, Shattered Lands' wizards stopping below 8th) are 328-336, NEW SPELLS' tables grown to 18 with Mislead
@@ -1448,153 +1440,161 @@ for damage done, and a save only halves the 20), so none came to the stone: `pri
 
 ([In the features page](FEATURES.md#new-items).)
 
-How: the new items (the slave pens' and the world's, the bone scale set,
-Kreenfang, the Chitinward) are in the game's data (`dsloader/dataitems.py`, `worldgear.py`,
-`npcitems.py`, `arms.py`): in the Loader's copy of `SEGOBJEX.GFF`, each person's
-or chest's object (its RDFF: the object's record, then its items, each a child
-or the next of the one before, with its type and name as attributes) has the new
-items after its own, so the game makes them where it makes the object. Kreenfang
-(`arms.magic`: a gythka made +1 and renamed, its name attribute with it) is the
-champions' Tohr-kreen's ([the champions' bout](#the-champions-bout)); without
-the champions' objects it is the arena's dead body's (object 1204) own gythka.
-The Chitinward's chest ([below](#the-chitinward)) is the champions' Tohr-kreen's too.
-One Castle Guard, one Undermountain miner and one Magera
-(Drakejaw's) have an object of their own (2560, 2561, 2562: copies of their
-kind's, their record renumbered), their entity in the Loader's copies of
-`RGN1C.GFF`, `RGN1E.GFF` and `RGN08.GFF` pointing to it; so does one skeleton of
-the warrens (Gutterward's: 2585, entity 85 in the copy of `RGN28.GFF`; its
-kind's object, 2266, is the skeletons' of five regions), and one thri-kreen of
-the Gemfields (Skycutter's: 2598, entity 22 in the copy of `RGN06.GFF`; its
-kind's object, 215, is the whole pack's). So does the slave pens' weapon rack
-(2563: the Lower Castle's rack is the same object 1647; a thing's record has its
-number first, a person's at +6), with its own two bone polearms (Thornwall
-comes onto it later: [Semyon](#semyon)), in the pens' defiler's copy of `RGN29.GFF` (one copy of the pens: with his switch
-off, the rack's alone). The Elven Leader's Gythka +2 is his own Gythka +1 (in
-his pack, object 124, and the item object 2534 his script gives) made +2.
-A person given an object of their own is no longer one of their kind to the game's scripts,
-which name people by object (scripts 3 and 137 move "object 229", every one of Scar's henchmen,
-to the arena for his bout), and the game matches the map thing's number and the creature's (its
-+6, negated, which a move to another region looks for and a save keeps): so the dice log, each
+The slave pens' and the world's new items, the bone scale set, Kreenfang and the Chitinward are in the Loader's copies of the
+game's data. The modules are `dataitems.py`, `worldgear.py`, `npcitems.py` and `arms.py`.
+
+### Who has them, and how
+
+In the Loader's copy of `SEGOBJEX.GFF` each person's or chest's object (its RDFF: the object's record, then its items, each a child
+or the next of the one before, with its type and name as attributes) has the new items after the game's, so the game makes them
+where it makes the object. People of a kind share an object, so every Tari, Renegade and Wild Mul carries theirs.
+
+- **Kreenfang** (`arms.magic`: a gythka made +1 and renamed, its name attribute with it) is the
+  champions' Tohr-kreen's ([the champions' bout](#the-champions-bout)). Without the champions' objects it is the gythka of
+  the arena's dead body (object 1204). [The Chitinward's chest](#the-chitinward) is the champions' Tohr-kreen's too.
+- **The Elven Leader's Gythka +2** is his Gythka +1 (in his pack, object 124, and the item object 2534 his script gives) made +2.
+- **The caravan's buried chest** is an object that the dig's script makes, and has the Boots of Elvenkind in it.
+- **The Lava Rift's Hermit** (object 81) has Nightsliver in place of his stone dagger.
+- **The magic cahulaks** are of DSCLOG's metal and obsidian cahulaks types, 146 and 147 (names 0x171 and 0x172, icons
+  2676-2679), on objects of one entity each. Emberlash (an obsidian cahulaks +1) is on Uzoma (196, entity 433 of `RGNFF.GFF`: the
+  Drajian patrol near the Hot Springs, made once its templar is gone), in his pack with his metal axe. The
+  Loader's people readying puts the cahulaks, the better weapon, in his hands (`people.py`). Ironwhirl (a metal cahulaks +2) is on
+  the Subterranean Temple's weapon rack (2252, entity 62 of `RGN2D.GFF`), with the game's Mace +2 and metal axe.
+- **The Searing Blade** (an obsidian short sword +2, name 0x156, its picture object 2550) is in the Hot Springs' Templar's pack
+  (object 34). Up to 2.18.0 it was the Flame Blade, an obsidian long sword +1 (type 45) of the same name entry and picture. A
+  saved game's keeps its new name and icon, and the dice log makes it the Searing Blade wherever it lies in the region it
+  is in (its type, plus and price: `worldgear.mend_items`, each pass, as the pens' defiler's scrolls are mended).
+
+**An object of one person alone.** Where only one of a kind carries the gift, the Loader makes a copy of the kind's object, its
+record renumbered, and the person's entity in the copy of the region's file points to it:
+
+| Object | Copy of | Who | What | Entity, file |
+|---|---|---|---|---|
+| 2560 | 55 | a Castle Guard | nothing now; kept for saved games | 121, `RGN1C.GFF` |
+| 2561 | 51 | an Undermountain miner | Deepbiter | 169, `RGN1E.GFF` |
+| 2562 | 71 | a Magera | Drakejaw | 122, `RGN08.GFF` |
+| 2585 | 2266 | a skeleton of the warrens | Gutterward | 85, `RGN28.GFF` |
+| 2598 | 215 | a thri-kreen of the Gem Fields | Skycutter, the Chitinward's legs | 22, `RGN06.GFF` |
+| 2599 | 1647 | the slave pens' weapon rack (the Lower Castle's is 1647 too) | a javelin; Thornwall later ([Semyon](#semyon)) | 131, `RGN29.GFF` |
+| 2610 | 181 | a gladiator of the pens | a trikal | 175, `RGN29.GFF` |
+| 2622 | 59 | a guard | Double Spear +1 | 84, `RGN26.GFF` |
+| 2623 | 123 | a slaver guard | Trikal +1 | 283, `RGN14.GFF` |
+| 2624 | 98 | a guard | Lotulis +1 | 168, `RGN23.GFF` |
+| 2625 | 84 | a ssurran | Javelin +1 | 431, `RGN05.GFF` |
+| 2626 | 108 | a guard | Lotulis +2 | 17, `RGN1D.GFF` |
+| 2627 | 71 | a Magera | Trikal +2 | 49, `RGN0F.GFF` |
+| 2628 | 82 | Arant's guard | Double Spear +2 | 349, `RGN04.GFF` |
+| 2629 | 1063 | a treasure chest | Great Sword +3 | 337, `RGN0D.GFF` |
+
+**Never give an object the number 2563** (`worldgear.NOT_AN_OBJECT`): with one of that number in SEGOBJEX the game won't let an
+item be put down on another in anybody's pack.
+
+(A thing's record has its number first, a person's at +6.) Such a person is no longer one of their kind to the game's scripts, which name people by object: scripts 3 and 137
+move "object 229", every one of Scar's henchmen, to the arena for his bout. And the game matches the map thing's number and the
+creature's (its +6, negated, which a move to another region looks for and a save keeps). So the dice log, each
 pass, gives each such person their kind's number back in both (`worldgear.mend_kin`, its table `KIN`:
-every clone of a person; not the rack, the skeleton or the chest), its items, made from its own
-object, staying with it. Scar's third henchman has the same gear as the others, so no object of
-his own (a clone left out of his kind would be missing from Scar's bout); object 2611, his once,
-is kept for a saved game's, which `mend_kin` makes 229.
-A clone whose number the game's SEGOBJEX already holds (an `OJFF` or `RDFF` of that number, in a
-changed copy of the game) is left out with a warning, and the object there is kept
-(`worldgear.object_chunks`; Codex's #859, `tests/test_worldgear.py`).
-The Castle Guard's object holds no gift since the metal polearm went to Zeefram: it is kept for saved games.
-(People of a kind share an object, so every Tari, Renegade and Wild Mul carries
-theirs; the caravan's buried chest is an object the dig's script makes, and has
-the Boots of Elvenkind in it.) The Elven Leader's script (46, in the scripts'
-copy: `elvenleader.py`) gives the Cloak of Elvenkind (object 2546, an item
-object of its own) after the Gythka, as the game's scripts give items (command
-39h, a new item of the object; 25h on the ground when it can't be carried);
-Father Garyn's (174: `garyn.py`) gives the Tome of Understanding the same way,
-the first time the pith is delivered (flag 625), and Merzol's haystack (script
-137: `haystash.py`) leaves Hayneedle (object 2590, an item object of its own)
-beside his sack of ceramic pieces (25h at the searcher's place, as the sack's),
-the first search only (flag 502). The Lava Rift's Hermit (object 81) has
-Nightsliver in place of his stone dagger. The magic cahulaks (of DSCLOG's
-metal and obsidian cahulaks types, 146 and 147; names 0x171 and 0x172, icons
-2676-2679) are on objects of one entity each: Emberlash (an obsidian cahulaks
-+1) on Uzoma (196, entity 433 of `RGNFF.GFF`: the Drajian patrol near the Hot
-Springs, made once its templar is gone), in his pack with his metal axe (the
-Loader's people readying puts the cahulaks, the better weapon, in his hands:
-`people.py`); Ironwhirl (a metal cahulaks +2) on the Subterranean Temple's
-weapon rack (2252, entity 62 of `RGN2D.GFF`), with the game's Mace +2 and metal
-axe. The Searing Blade (an obsidian short sword +2, name 0x156, its picture
-object 2550) is in the Hot Springs' Templar's pack (object 34); up to 2.18.0 it
-was the Flame Blade, an obsidian long sword +1 (type 45) of the same name entry
-and picture, so a saved game's keeps its new name and icon and the dice log
-makes it the Searing Blade wherever it lies in the region it is in (its type,
-plus and price: `worldgear.mend_items`, each pass, as the pens' defiler's scrolls
-are mended). An object can only have so many
-records: the routine that reads them (DSUN.EXE 68000h) keeps a 6-byte entry for
-each in a table on its stack, 80 of them, and gives up on an object with 80 or
-more; the code that makes a region's people (244D3h) then frees the person's
-map entry, and the person is never made. The game's largest has 74 (Jark's); an
-item adds 3 (the item, its type and its name), so the Weapon Merchant's 11 new
-weapons made 89, and Jark's 7 made 95 (with the cahulaks, 12 and 8: 92 and 98). `records_*` in `dsloader/gamepatch.py`
-make the table room for 120 (the routine's stack frame 0F0h bytes larger: the
-game's stack has some 20 KB it never reaches), and `test_records_fit` keeps the
-Loader's gifts under it. The tome (`dsloader/tome.py`) is a
-scroll of the game's kind: object 1446, among the game's scrolls' numbers
-(1400-1499: its object record the first scroll's, as only a scroll's kind of
-object has its box's icon clicked; the picture that number had, the icon of two
-objects, moved to 2552), its spell byte one past 176. Clicked, the icon has the
-game's routine (DSUN.EXE 8B690h) teach a scroll of those numbers its spell, or a
-psionic power from 138 to 171; from 172 to 195 it would show "CANNOT LEARN FROM
-THIS ITEM" and keep the scroll (from 196 on, the icon can't be clicked). There
+every clone of a person, not the rack, the skeleton or the chest). Their items, made from the clone's object, stay with them.
+
+- Scar's third henchman has the same gear as the others, so no object for him alone: a clone left out of his kind would be missing
+  from Scar's bout. Object 2611, his once, is kept for a saved game's, which `mend_kin` makes 229.
+- A clone whose number the game's SEGOBJEX already holds (an `OJFF` or `RDFF` of that number, in a changed copy of the game) is
+  left out with a warning, and the object there is kept (`worldgear.object_chunks`; `tests/test_worldgear.py`).
+
+**Given by scripts**, with the command the game's scripts give items by (39h, a new item of the object; 25h on the
+ground when it can't be carried):
+
+- The Elven Leader's (46: `elvenleader.py`) gives the Cloak of Elvenkind (object 2546) after the Gythka.
+- Father Garyn's (174: `garyn.py`) gives the Tome of Understanding the first time the pith is delivered (flag 625).
+- Merzol's haystack (script 137: `haystash.py`) leaves Hayneedle (object 2590) beside his sack of ceramic pieces (25h at
+  the searcher's place, as the sack's), the first search only (flag 502).
+
+**How many things an object can have.** The routine that reads an object's records (DSUN.EXE 68000h) keeps a 6-byte entry for
+each in a table on its stack, 80 of them, and gives up on an object with 80 or more. The code that makes a region's people (244D3h) then
+frees the person's map entry, and the person is never made. The game's largest has 74 (Jark's), and an
+item adds 3 (the item, its type and its name). The Weapon Merchant with the Loader's weapons has 92 and Jark 98. So `records_*` in
+`dsloader/gamepatch.py` make the table room for 120 (the routine's stack frame 0F0h bytes larger: the
+game's stack has some 20 KB it never reaches), and `test_records_fit` keeps the Loader's gifts under it.
+
+### The Tome of Understanding
+
+`dsloader/tome.py`. It is a scroll of the game's kind: object 1446, among the game's scrolls' numbers
+(1400-1499), its object record the first scroll's, as only a scroll's kind of
+object has its box's icon clicked. The picture that number had, the icon of two objects, moved to 2552. Its spell byte is one past 176.
+
+Clicked, the icon has the game's routine (DSUN.EXE 8B690h) teach a scroll of those numbers its spell, or a
+psionic power from 138 to 171. From 172 to 195 it would show "CANNOT LEARN FROM
+THIS ITEM" and keep the scroll, and from 196 on the icon can't be clicked. There
 DSCLOG (`INT B9h`) raises the reader's WIS, in the sheet and the creature
 record, writes its message in the game's buffer, and goes on as for a power
-taught: the game uses the tome up and shows it. The short sword, the cloak whose
-plus counts, the bone helm and the rest (50 in all, `len(npcitems.TYPES)`: [the
-limits](DEVELOPMENT-INTERNALS.md#the-limits); among them Galefang's, a metal dagger whose
-class list has the air cleric's bit, which none of the game's daggers had when
-it was made (now every dagger type has it: below); then the bone and obsidian
-great axes, the metal one's of those materials, a bone dagger, the only dagger a
-water cleric may use, the robes', a metal shield, Ironbulwark's: the game's
-leather shield's type in metal, for the classes of its wooden one, and the
-girdles' and the amulet's) are item types DSCLOG adds after the game's 115
-each time the game reads its table in (`TYPES_EXTRA`; its weapon types by item
-type, `kind_of_type`, cover them too). As it copies them in (`PROBE_TYPES_FILL`)
-it also sets the air cleric's class bit (+10h, 1) on the game's dagger types
-(17, 33, 84, 94), makes the Great Axe +3's type (2) metal (+8, from the 40h of no material, a
-ring's: the icon's head is the metal axe's grey and teal, the weight 70 the metal great axe's) and lets an earth cleric wield it, and the game's own daggers
-have the air cleric's bit, so an air cleric of one class may use any dagger, as its sphere allows; the Loader's item names
-(`dsloader/names.py`) are entries it adds after the game's 322 (the game puts
-the item type's material before the name when it shows one); and the icons are
-objects in the Loader's copy of `SEGOBJEX.GFF` (`dsloader/icons.py`), which DSCLOG has the game open instead of its own (its `INT 21h` hook). The copy also
-has, for the item box alone, a copy of each carried item's picture taller than 16 drawn
+taught: the game uses the tome up and shows it.
+
+### Item types, names and icons
+
+**Types.** DSCLOG adds the mod's item types (50, `len(npcitems.TYPES)`: [the
+limits](DEVELOPMENT-INTERNALS.md#the-limits)) after the game's 115 each time the game reads its table in (`TYPES_EXTRA`; its
+weapon types by item type, `kind_of_type`, cover them too). Among them are the short sword, the cloak whose
+plus counts, the bone helm, the bone and obsidian great axes, a bone dagger (the only dagger a
+water cleric may use), Galefang's metal dagger, Ironbulwark's (the game's leather shield's type in metal, for the classes of its
+wooden one), the robes', the girdles' and the amulet's. As it copies them in (`PROBE_TYPES_FILL`) it also changes two things of the game's:
+
+- It sets the air cleric's class bit (+10h, 1) on the game's dagger types (17, 33, 84, 94), so an air cleric of one class may
+  use any dagger, as its sphere allows.
+- It makes the Great Axe +3's type (2) metal (+8, from the 40h of no material, a ring's) and lets an earth cleric wield it. The
+  icon's head is the metal axe's grey and teal, and the weight 70 the metal great axe's.
+
+**Names** (`dsloader/names.py`) are entries added after the game's 322. The game puts
+the item type's material before the name when it shows one.
+
+**Icons** are objects in the Loader's copy of `SEGOBJEX.GFF` (`dsloader/icons.py`), which DSCLOG has the game open instead
+of its own (its `INT 21h` hook). An item on the ground is drawn with its object's icon (the thing's map record,
++0Fh), so the Loader's items lie there as their icons too, dropped or left by the dead.
+
+- The items' pictures are only given while the game has the copy open (`icons.ready`, DSCLOG's `objects_on`; the dice log's
+  `icons.COPY_OPEN`, reset on attach): `icons.repaint` sets them each 3-second pass.
+- An item the Loader makes (`npcitems.add_to`, `pickpocket._link`: the arena's Ring +1, a new character's Short Sword) gets
+  its picture at once (`icons.fit`). An inventory opened before the pass would draw the plain
+  picture, cache it in the item's `+0Ch`, and keep it until the item was clicked.
+
+**Without the dice log** the rings are plain rings without a name, and the game doesn't have the sword, cloak and helm types: don't
+load a save that has them in the original game. Where the game adds up AC and saving throws, DSCLOG
+counts the rings and the cloak (`INT F8h` and the save probes). Shadowseeker's sight is the game's way with a magic item's
+spell: readied, it puts Detect Invisibility on its wielder.
+
+### Tall pictures in the item box
+
+The box draws a picture of 16 or less in a frame with its text from 28 down, and a bigger one
+bare with its text from its height + 12 down (8BBE4h). So at the Polearm's 36
+its lines ran out of the box, and at the gythka's 22 its last row (`Hit -1`, a
+wand's charges) sat at the edge. The copy of `SEGOBJEX.GFF` has, for the box alone, a copy of each carried item's picture taller than 16, drawn
 16 at most (`icons.BOX_TALL`, `BOX_SMALL` on, 2900-2962; `icons.fit_box`; every carried
-thing's: a type not in `icons.SCENERY_TYPES`): the box
-draws a picture of 16 or less in a frame with its text from 28 down, a bigger one
-bare with its text from its height + 12 down (8BBE4h), so at the Polearm's own 36
-its lines ran out of the box and at the gythka's 22 its last row (`Hit -1`, a
-wand's charges) sat at the edge. DSCLOG's `BOX_PICS` (gamepatch `box_picture_item`,
+thing's: a type not in `icons.SCENERY_TYPES`). DSCLOG's `BOX_PICS` (gamepatch `box_picture_item`,
 `box_picture_object`, always applied) has the box's picture routine (8C2F1h, the
-box's alone) load the copy (8C344h: an item's own picture number, +0Ch; 8C384h: its
-object's icon, which it then keeps in the item as it is). Wake of the Ravager's box is
-the same (99F3Ah), and its gythkas (23), two-handed weapons and the like put a weapon's
-damage line on the row its INFO button shares, where the line ran into it (2026-11-29):
-DSCLOG2's `BOX_PICS` (site 255, both places: 9A6A4h and 9A6E6h) loads the copies the
+box's alone) load the copy (8C344h: an item's picture number, +0Ch; 8C384h: its
+object's icon, which it then keeps in the item as it is).
+
+Wake of the Ravager's box is the same (99F3Ah), and its gythkas (23), two-handed weapons and the like put a weapon's
+damage line on the row its INFO button shares. DSCLOG2's `BOX_PICS` (site 255, both places: 9A6A4h and 9A6E6h) loads the copies the
 Loader adds to its OBJEX.GFF (`ravager.BOX_TALL`, every carried item's picture taller than 16,
-a type whose flags have no 20h; `BOX_SMALL` on, 4100-4200:
-`ravager.box_copies`, from the sequel's PLNR pictures too). The inventory and the
-ground draw the game's own (a dropped item lies there with its icon; the weapon
-specs' picker draws the Polearm 22 pixels, `weaponpages.POLEARM_FIT`). Its icons of the game's
-own magic items that stood still (`icons.SHINE`: the Parting Staff, the
-Chameleon Gloves, the Hornblade... 20 of them) have every other pixel of their
-metal, gems or leather in the colours the game cycles in the inventory (water
-11-15, fire 240-248; the Silk Armor's and the Living Cloak's greens in a leaf's
-shades and the cycled green, 1-5), as its other magic items' icons do. The
-cycler's four runs (1-5 green, 6-10 violet, 11-15 water, 240-248 fire) all turn
-in the inventory, so the Loader's own items glow in the one their stories call
-for (`icons.GREEN`, `MIND`, `WATER`, `SKY`: the water's with white; fire for any
-other magic weapon), and a wielder's figure glints in the same
-(`spritegear.glow_for`). Tanelyv's chest piece is object 2004 (its item names
-picture −2004; the Wyrm Temple's script 161 makes it with the arm and leg
-pieces, 1362 and 1363), its icon 2248 its own, so it shines in place as they do. Three share their picture with a
-plain item (Cahulaks +1 with the cahulaks, Light of Dawn and El's Ring with the
-plain ring), so theirs is a new picture (BMP 2653-2655, their OJFF's +0Ch
-pointed to it), and the plain ones keep the still one. An
-item on the ground is drawn with its object's icon (the thing's map record,
-+0Fh), so the Loader's items, dropped from the inventory or left by the dead,
-lie on the ground as their own icons (verified in play: the Short Sword, the Ashen Robe,
-the spell arrows). The items' own pictures are only given while the game has
-the copy open (`icons.ready`, DSCLOG's `objects_on`; the dice log's
-`icons.COPY_OPEN`, reset on attach): `icons.repaint` sets them each 3-second
-pass, and an item the Loader makes (`npcitems.add_to`, `pickpocket._link`: the
-arena's Ring +1, a new character's Short Sword) gets its own at once
-(`icons.fit`), since the inventory, opened before the pass, drew the plain
-picture, cached it in the item's `+0Ch`, and kept it until the item was
-clicked. Where the game adds up AC and saving throws, DSCLOG
-counts the rings and the cloak (`INT F8h` and the save probes). Shadowseeker's
-sight is the game's own way with a magic item's spell: readied, it puts Detect
-Invisibility on its wielder. In the original game the rings are plain rings
-without a name, and the sword, cloak and helm types it doesn't have: don't load
-a save that has them without the dice log.
+a type whose flags have no 20h; `BOX_SMALL` on, 4100-4200: `ravager.box_copies`, from the sequel's PLNR pictures too).
+The inventory and the ground draw the game's pictures, and the weapon specs' picker draws the Polearm 22 pixels (`weaponpages.POLEARM_FIT`).
+
+### Icons that shine
+
+The game cycles four runs of colours in the inventory: 1-5 green, 6-10 violet, 11-15 water and 240-248 fire. Its magic items'
+icons have pixels in them.
+
+- **The game's magic items** (`icons.SHINE`, 33 rows). Twenty stood still (the Parting Staff, the
+  Chameleon Gloves, the Hornblade and others): every other pixel of their
+  metal, gems or leather is now in a run. The Silk Armor's and the Living Cloak's greens are in a leaf's
+  shades and the cycled green. Twelve more had a glint too small to see, and are brighter. The Gythka +2, which had the +1's picture, is drawn.
+- **The Loader's items** glow in the run their stories call for (`icons.GREEN`, `MIND`, `WATER`, `SKY`: the water's with white; fire for any
+  other magic weapon), and a wielder's figure glints in the same (`spritegear.glow_for`).
+- **Pictures shared with a plain item.** Cahulaks +1 share the cahulaks', and Light of Dawn and El's Ring the
+  plain ring's. Theirs is a new picture (BMP 2653-2655, their OJFF's +0Ch pointed to it), and the plain ones keep the still one.
+- **Tanelyv's chest piece** is object 2004 (its item names picture −2004; the Wyrm Temple's script 161 makes it with the arm and leg
+  pieces, 1362 and 1363), with an icon to itself, 2248, so it shines in place as they do.
+
+### Alagorn knows them
 
 Alagorn's new menu lines are in the Loader's copy of his scripts
 (`dsloader/alagorn.py`); he knows an item by its picture.
@@ -1604,10 +1604,9 @@ Alagorn's new menu lines are in the Loader's copy of his scripts
   items by another (221), and 213's weapons by a copy of 213 (222). His talk
   (script 211) calls each part by its offset in its script, so only the
   called script's number changes.
-- Each story's lines stand in the script that shows its menu. The game clears a script's 16 locals when it
-  returns from another script (0D0BEh), and the locals say which items the party carries. Until 2026-12-23 the
-  weapons' lines were in a script of their own, and after one story his menu lost the party's other weapons the
-  game's script lists (seen in play: Kreenfang told, Gutterknot and Deepbiter gone).
+- Each story's lines must stand in the script that shows its menu. The game clears a script's 16 locals when it
+  returns from another script (0D0BEh), and the locals say which items the party carries: told from a script of
+  its own, a story takes the party's other weapons off his menu.
 - The arena's weapons and the missiles are whole parts of a script of the Loader's (224, `alagorn.OWN_SCRIPT`,
   `own_parts`), each with its own test, loop, menu and stories; `with_own` puts their two replies into his menu of
   weapons and armour (211). With every switch on: 222 is 10,974 bytes, 220 11,052, 221 10,042, 224 3,398, all under the
@@ -1624,56 +1623,51 @@ Alagorn's new menu lines are in the Loader's copy of his scripts
   on (set afresh as the part starts, as the locals are). The new stories'
   "none left" test is one subroutine they all call.
 
-Wake of the Ravager's weapons, and the great axes, take the sequel's own
-inventory icons when the player has it (`dsloader/sequelicons.py`, found as for
-its spell icons, `wotrart.find_resources`, and never kept in the repository; the
-user's choice, 2026-11-25): its Twohand Sword's, Lotulis', Double Spear's,
-Trikal's, fast Darts' and Great Axe's pictures (OBJEX.GFF's BMP 3531, 2390, 3898,
-3899, 2165 and 2321; its plain darts, objects 703 and 732, have none), and its
-magic Great Axe's (2239, a gem in its head) for the game's own Great Axe +3
-(object 1018), as a picture of its own (2727, the object pointed at it: the
-game's 2084 is Soulcrusher's too, a hand axe). Most are `0FFh "PLNR"`; some are `0FFh "PLAN"`: the same header and
-colour map, the pixels plain codes of that many bits, code 0 none. The trikal's (3899) is neither: it is the
-game's ordinary run-length frame (`art.decode_frame`). Each colour of
-the sequel's palette (RESOURCE.GFF's PAL 1000) is sorted by kind
-(`sequelicons.kind_of`): wood goes to the Quarterstaff's red-browns, steel to the
-item's own material (the obsidian, metal, stone or bone blade's greys of the
-game's icons), a gem to the cycled green, and the rest (a dart's gold point, an
-outline's black) to the nearest stable colour, each kind in its brightness order.
-A magic one shines in no more than `icons.glint` keeps of every other pixel of its steel and gold (of all of them for the
-stronger of a kind) and in every pixel the sequel's own picture has cycling (the darts' four flight pixels, in its
-fire run there; a plain one's lie still), in the colour the sequel's own of that item has (`icons.RAVAGER_SHINE`,
-its cycled runs 1-5 blue, 6-10 violet, 11-15 green, 16-23 fire: its Lotulis +1 green, Lotulis +2
-blue, Double Spear +1 green and +3 fire, Trikal +2 blue, Twohand Sword +3 blue, magic Darts
-green, Javelin +2 green; ones it hasn't as their kind's), the fallback drawings too; the
-clerics' Obsidian Lotulis +1 and Bone Great Sword +1 in their sphere's fire and water. The great sword is three steps
-longer than the sequel's (which draws it its long sword's size), so it stands
-bigger than the long sword. Not the javelin: the sequel's is black steel end to
-end, a black stick in the game's colours. Without the sequel the Loader's own
-drawings stay (`icons.double_spear_icon`, `trikal_icon` and `darts_icon`, the Loader's
-fallback sizes: 36 by 36, 33 by 33 and 17 by 16; the sequel's own pictures are 38 by 39, 31 by 29 and 15 by 11). The tall ones (the double spear,
-trikal, great axes, darts and the Great Axe +3's 2727) have their item-box
-copies in `BOX_TALL`, and DSCLOG's `box_tall` lists the same.
+### The sequel's weapon icons
 
-The icons in the item tables of `ITEMS.md` (`docs/items/*.png`) are drawn from
-the game's data by `python -m dsloader.docicons GAME_FOLDER`, from the Loader's
-copy of `SEGOBJEX.GFF` in `dos/` (start the game from the Loader once first) and
-the game's palette: each picture twice its size, the rest transparent.
-`docicons.ICONS` names each image's object; a new item needs its line there, and
-`tests/test_docicons.py` checks that every icon the guide shows is there. Wake of the Ravager's (ITEMS-RAVAGER.md,
-`wotr-*.png`) come from an `OBJEX.GFF` and the sequel's palette (RESOURCE.GFF's
-PAL 1000) with `--ravager WOTR_FOLDER`, by `docicons.RAV_ICONS`. WOTR_FOLDER must hold the **Loader's copy**
-of the objects under the name `OBJEX.GFF` (`dos/OBJEX2.GFF`, made at a start of the sequel with Shattered
-Lands' folder set; a link will do) beside the sequel's `RESOURCE.GFF`: the page shows the pictures the mod
-shows, and from the sequel's own file the 65 swapped and 12 redrawn pictures come out as the sequel's and
-the five it has no picture of (the four above and the crystal rod) not at all, nor the three greater
-Chitinward pieces (`wotr-chitinward-arms-plus1`, `-chest-plus1`, `-legs-plus1`), `wotr-dusk-robe` and
-`wotr-ring-of-protection-plus3`, objects only the mod adds: ten names missing, 109 of the 119 pictures, is the sign of the sequel's own file given. The pictures are PLNR
-(`wotrart.decode_plnr`) or PLAN, the same header and colour map with every pixel's code unpacked
-(`docicons.decode_plan`), or, for one taken from Shattered Lands, its own form (`icons.decode`). No test
-compares the committed pictures with a fresh run: after a change to an icon the mod draws (`icons.py`,
-`namedicons.py`, `ravicons.py`), run both commands again (on 2026-11-29 the sequel's three bracers still
-showed the Bracers of Defense as they were before `namedicons` redrew them).
+Wake of the Ravager's weapons, and the great axes, take the sequel's inventory icons when the player has it
+(`dsloader/sequelicons.py`, found as for its spell icons, `wotrart.find_resources`, and never kept in the repository; the
+user's choice, 2026-11-25). Without the sequel the Loader's drawings stay (`icons.double_spear_icon`, `trikal_icon` and
+`darts_icon`: 36 by 36, 33 by 33 and 17 by 16; the sequel's are 38 by 39, 31 by 29 and 15 by 11).
+
+- **Which.** Its Twohand Sword's, Lotulis', Double Spear's, Trikal's, fast Darts' and Great Axe's pictures (OBJEX.GFF's BMP 3531,
+  2390, 3898, 3899, 2165 and 2321; its plain darts, objects 703 and 732, have none). Its magic Great Axe's (2239, a gem in
+  its head) is for the game's Great Axe +3 (object 1018), as a picture to itself (2727, the object pointed at it: the
+  game's 2084 is Soulcrusher's too, a hand axe). Not the javelin's: the sequel's is a black stick in the game's colours.
+- **Their form.** Most are `0FFh "PLNR"`. Some are `0FFh "PLAN"`: the same header and
+  colour map, the pixels plain codes of that many bits, code 0 none. The trikal's (3899) is the
+  game's ordinary run-length frame (`art.decode_frame`).
+- **Their colours.** Each colour of the sequel's palette (RESOURCE.GFF's PAL 1000) is sorted by kind
+  (`sequelicons.kind_of`), each kind in its brightness order: wood goes to the Quarterstaff's red-browns, steel to the
+  item's material (the obsidian, metal, stone or bone blade's greys of the
+  game's icons), a gem to the cycled green, and the rest (a dart's gold point, an
+  outline's black) to the nearest stable colour.
+- **Their shine.** A magic one shines in no more than `icons.glint` keeps of every other pixel of its steel and gold (of all of them for the
+  stronger of a kind), and in every pixel the sequel's picture has cycling (the darts' four flight pixels; a plain one's
+  lie still). The colour is the one the sequel's item has (`icons.RAVAGER_SHINE`: Lotulis +1 green, Lotulis +2
+  blue, Double Spear +1 green and +3 fire, Trikal +2 blue, Twohand Sword +3 blue, magic Darts
+  green, Javelin +2 green), and for one it hasn't, its kind's. The sequel's cycled runs are 1-5 blue, 6-10 violet, 11-15 green and 16-23
+  fire. The clerics' Obsidian Lotulis +1 and Bone Great Sword +1 are in their sphere's fire and water. The fallback drawings shine the same way.
+- **Their size.** The great sword is three steps longer than the sequel's, which draws it its long sword's size. The tall ones (the double spear,
+  trikal, great axes, darts and the Great Axe +3's 2727) have their item-box
+  copies in `BOX_TALL`, and DSCLOG's `box_tall` lists the same.
+
+### The item tables' pictures
+
+The icons in the item tables of `ITEMS.md` and `ITEMS-RAVAGER.md` (`docs/items/*.png`) are drawn by
+`python -m dsloader.docicons`: each picture twice its size, the rest transparent. No test
+compares the committed pictures with a fresh run, so after a change to an icon the mod draws (`icons.py`,
+`namedicons.py`, `ravicons.py`) run both commands again.
+
+- **Shattered Lands'**: `python -m dsloader.docicons GAME_FOLDER`, from the Loader's copy of `SEGOBJEX.GFF` in `dos/` (start the
+  game from the Loader once first) and the game's palette. `docicons.ICONS` names each image's object. A new item needs its
+  line there, and `tests/test_docicons.py` checks that every icon the guide shows is there.
+- **The sequel's** (`wotr-*.png`, `docicons.RAV_ICONS`): the same with `--ravager WOTR_FOLDER`, from an `OBJEX.GFF` and the sequel's palette (RESOURCE.GFF's
+  PAL 1000). WOTR_FOLDER must hold the **Loader's copy** of the objects under the name `OBJEX.GFF` (`dos/OBJEX2.GFF`, made at
+  a start of the sequel with Shattered Lands' folder set; a link will do) beside the sequel's `RESOURCE.GFF`. Given the sequel's own file
+  by mistake, the swapped and redrawn pictures come out as the sequel's, and ten names are missing (109 of 119 pictures made).
+- The sequel's pictures are PLNR (`wotrart.decode_plnr`), PLAN (`docicons.decode_plan`) or, for one taken from Shattered
+  Lands, its form (`icons.decode`).
 
 **Dunesong at the Bowyer's target.** Shooting at the target in Teaquetzl runs script 178, which
 counts the bows in hand (objects 1017, 1039 and 30007: the bow, the Bow +2 and Phrain's Bow) into
@@ -1924,26 +1918,27 @@ too, so all eight had his classes and, after a win, his strength. His record has
 The pens use eight of the twelve. The Tari's word (-7) is the Low Warrens' thugs' too: -1060 now (`monsters.Manual.own`).
 
 **The pens.** The pens' entity table puts the defiler (object 1000, named Kalzith in the record) in his pen
-in every game the Loader made. With 138 at 5 the dice log
-names that creature Celgor in the pens (`rename`, its object 1000) and gives him the arena's
-strength (his own sheet made the stronger one, 45 hit points once, STR 18, DEX 25, THAC0 14,
-base AC 10: AC 1 with the robe and Bracers of Defense AC 8 he wears there, and none of the show's
-spells), his talk (script 218) tells
-Celgor's story and has "How did you beat a rampager?" (a trained gladiator and an Arcanist;
-Daaki's words), and Dinos's and the Trustee's questions name him
-(`pensasks.CELGOR_*`, each question with a flag of its own, 766, 768 and 773, the ones Kalzith's had: gone once
-answered in that talk, #950). With 138 at 2 the
-pens' master script (MAS 41) takes him off their map as the party first comes and sets 138 to 6: no
-defiler, no scroll shop; the dice log doesn't stock him then. A game from before (138 at 0, its show the
-game's own) loses him the same way, 138 then 7 (`celgor.OLD_GONE`; Daaki's, 2026-12-15: no Kalzith anywhere).
-A load runs no master script, so a game saved in the pens with 138 at 0 or 2 had him in his pen until the party
-next came in; the dice log now names his thing to DSCLOG (`THING_GONE`, the header's +196), which takes it off
-the map from the main loop by the game's own routine (`THING_OFF`: the one 5Eh to region 255 calls, DSUN.EXE
-1DF3h:0909h), and once he is gone sets 138 as the script would (`celgor.Show.gone_on_load`; Daaki's, 2026-12-20);
-the dice log stocks him only with 138 at 5 (`kalzith.stock`).
-The code finds him by either name (`kalzith.NAMES`).
+in every game the Loader made. What he is there goes by number 138:
 
-**His own figure and face** (Codex's pictures, `art/celgor/`, in `celgorart.py`): pictures 3150
+| 138 | What it means in the pens |
+|---|---|
+| 5 | he won, and is there as Celgor, stocked with his scrolls (`kalzith.stock`) |
+| 2, then 6 | he died: no defiler, no scroll shop |
+| 0, then 7 | a game from before, its show the game's: he goes the same way (`celgor.OLD_GONE`; Daaki's, 2026-12-15: no Kalzith anywhere) |
+
+- At 2 and 0 the pens' master script (MAS 41) takes him off their map as the party first comes and sets the second number.
+- At 5 the dice log names the creature Celgor (`rename`) and gives him the arena's strength: his sheet made the stronger one,
+  45 hit points once, STR 18, DEX 25, THAC0 14, base AC 10 (AC 1 with the robe and Bracers of Defense AC 8 he wears there), and
+  none of the show's spells. His talk (script 218) tells Celgor's story and has "How did you beat a rampager?" (a trained gladiator and an
+  Arcanist; Daaki's words). Dinos's and the Trustee's questions name him
+  (`pensasks.CELGOR_*`, each question with a flag, 766, 768 and 773: gone once answered in that talk, #950).
+- A load runs no master script, so a game saved in the pens with 138 at 0 or 2 had him in his pen until the party
+  next came in. The dice log names his thing to DSCLOG (`THING_GONE`, the header's +196), which takes it off
+  the map from the main loop by the game's routine (`THING_OFF`: the one 5Eh to region 255 calls, DSUN.EXE
+  1DF3h:0909h). Once he is gone it sets 138 as the script would (`celgor.Show.gone_on_load`; Daaki's, 2026-12-20).
+- The code finds him by either name (`kalzith.NAMES`).
+
+**His figure and face** (Codex's pictures, `art/celgor/`, in `celgorart.py`): pictures 3150
 (walking, 15 frames in the order of the arena Defiler's 2123) and 3151 (fighting, 12 frames as 2124),
 put in the Loader's SEGOBJEX copy (`celgor.figure_chunks`, none where a copy of the game has either
 number), and portrait 121 in its GPLDATA (`celgor.face_chunk`; `speakers.py` names it). Object 296 is
@@ -1962,56 +1957,58 @@ gate and the pens' talk (`kalzith.conversation`: 121 with 138 at 5, the old face
 
 ([In the features page](FEATURES.md#semyon).)
 
-How: in the Loader's copy of `GPLDATA.GFF`, the command that takes him off the
-map when he walks out after the fight (script 5 at 2400, run only from there)
-first sets the Loader's flag 770; the game's other exits don't reach it. The
-Loader sets flag 771 if it ever sees him dead (his record's hit points or
-status). The pens' script ends with, "if flag 770 is set, 771 isn't, and he
-isn't in his pen yet, make him there", the command the arena's script uses
-when he is untied (25h, his object 280), and the command that runs his
-conversation (script 219) when he's talked to, with its entry in the game's
-table of entry points. Flags 764 and 765 (his own: placed, met) keep the rest,
-so a save keeps him.
+If he walks out of the arena alive, he is in a pen of the slave pens with a talk of his own, and when the slaves break out
+he fights at the party's side.
 
-How: the arena's script 3 moves Scar and his henchman to the pens (5Eh to region
+**Into the pens.** In the Loader's copy of `GPLDATA.GFF`, the command that takes him off the
+map when he walks out after the fight (script 5 at 2400, run only from there)
+first sets the Loader's flag 770. The game's other exits don't reach it. The
+Loader sets flag 771 if it ever sees him dead (his record's hit points or
+status). The pens' script ends with two commands after everything of the game's, which keeps its place:
+
+- If flag 770 is set, 771 isn't, and he isn't in his pen yet, make him there. It is the command the arena's script uses
+  when he is untied (25h, his object 280).
+- Run his conversation (script 219) when he's talked to. It has an entry in the game's table of entry points.
+
+Flags 764 and 765 (placed, met) keep the rest, so a save keeps him.
+
+**The breakout.** The arena's script 3 moves Scar and his henchman to the pens (5Eh to region
 41) when the party reaches the west exit after Scar's plan is agreed. In the
 Loader's copy, the henchman's move (at 1828) becomes a jump past the script's
-end, where that move is made, then Semyon's, to a square beside them (74, 68),
-if he is recruited (the game's flag 6), not seen dead (771), in the arena and
-not against the party (his field 74, the side, not 2); then the Loader's flag
+end, where that move is made, then Semyon's, to a square beside them (74, 68).
+He goes if he is recruited (the game's flag 6), not seen dead (771), in the arena and
+not against the party (his field 74, the side, not 2). Then the Loader's flag
 782 is set and the script goes on where it was. With 782 set, the pens' script
 leaves him on the party's side, and his conversation has the breakout's line
 instead of his menu, until the escape (the game's flag 503).
 
-His object is the arena's, made for a man who fights beside the party: on the
+**His side.** His object is the arena's, made for a man who fights beside the party: on the
 party's side, and with 0 in a byte where every slave of the pens has 12. In his
-pen the pens' script makes him as they are, with the command the game's scripts
+pen the pens' script makes him as they are, once (flag 779), with the command the game's scripts
 use to change someone (40h: his fields 74, the side, to 4, theirs, and 70 to
-12), once (flag 779). Attacked, he is then like any of them: he turns on the
-party, and only guards near him join the fight; in a fight in the pens he isn't
-on the party's side. Like the pens' defiler's, his commands come after everything of the
-game's, which keeps its place.
+12). Attacked, he then turns on the party like any of them, and only guards near him join the fight. In a fight in the pens he isn't
+on the party's side.
 
-His gem: "Where was that gem again?" is in his menu until the game's flag 32, set by script 8 as a grain pot gives the gem up. The arena's
-script 5 hides his own talk of it by the same flag.
+**His gem.** "Where was that gem again?" is in his menu until the game's flag 32, set by script 8 as a grain pot gives the gem up. The arena's
+script 5 hides his talk of it there by the same flag.
 
-The weapon shipment: his answer to "Seen anything useful?"
-sets flag 756 (the game's flags run to 755; the Loader's 756-759 are Semyon's shipment and the champions'). Each pass in
-the pens with it set and flag 757 not, `semyon.ship` puts Thornwall on the
-pens' weapon rack: the rack found by its object (2599) among the map objects
-(the game makes a region's objects as the party comes near them, so nothing
-happens until it has made the rack; its item type, 6Ch, is a coffin's too), an
-item record from the game's free list, first in the rack's contents
-list (the object its +8 names), then flag 757. A Thornwall somewhere already
-(the rack's data had it from 1.2.0 to 2.13.4, so a save from then that has been
-to the pens) sets 757 with none made. Once on the rack it is the game's own,
-kept and saved as any item. Once a party member carries it (any of its three
-item lists, or a bag in one), `semyon.found` sets flag 758: "Seen anything useful?" goes from his menu for good, and it has "We found what was
-in that crate." (shown with 756 and 758 set, and the reward not paid). It pays each member 250 XP
-(`FOUND_XP`, as much as the game gives for letting him into the Alliance), in the narration's own box (2Ah: the stone sun for
-a portrait, as the game's reward routine and the Tari chief's talk have it, `pensasks.reward`), with the reward's sound (53) just before
-it, once: bit 12 of word 239 (`semyon.PAID`, beside the [leftover items](#the-games-script-bugs)' bits, since all
-808 flags are taken) is set first, and the reply is gone after. A save where he had his word before still pays once.
+**The weapon shipment** is a small quest (the Loader's flags 756 to 758; the game's run to 755):
+
+1. His answer to "Seen anything useful?" sets flag 756.
+2. Each pass in the pens with it set and flag 757 not, `semyon.ship` puts Thornwall on the
+   pens' weapon rack, then sets 757. The rack is found by its object (2599) among the map objects. The game makes a region's objects
+   as the party comes near them, so nothing happens until it has made the rack. Its item type, 6Ch, is a coffin's too. The sword is an
+   item record from the game's free list, first in the rack's contents
+   list (the object its +8 names), and from then on kept and saved as any item. A Thornwall somewhere already
+   (the rack's data had it from 1.2.0 to 2.13.4, so a save from then that has been
+   to the pens) sets 757 with none made.
+3. Once a party member carries it (any of its three item lists, or a bag in one), `semyon.found` sets flag 758. "Seen anything
+   useful?" goes from his menu for good, and it has "We found what was in that crate."
+4. That reply pays each member 250 XP (`FOUND_XP`, as much as the game gives for letting him into the Alliance), in the
+   narration's box (2Ah: the stone sun for a portrait, `pensasks.reward`), with the reward's sound (53) just before
+   it. Bit 12 of word 239 (`semyon.PAID`, beside the [leftover items](#the-games-script-bugs)' bits, since all
+   808 flags are taken) is set first, so it pays once, and the reply is gone after.
+
 The journal's quest is open until he is told, and over once he is dead or the party has left the pens, with the weapon or without it.
 Verified: [log](../playtest/logs/2026-12-30-semyon-thornwall-reward.md), and [the question gone after it](../playtest/logs/2026-12-31-semyon-shipment-talk.md). Tests: `test_semyon`, `test_quests`.
 
@@ -2079,61 +2076,59 @@ picture already stored on a saved map. Party equipment still uses the game's
 own drawing routine.
 
 The [studies](https://github.com/daaki85/darksun-obsidian-edition/pull/1117)
-supply 78 Shattered Lands and 95 Wake variants. More were drawn later: the Tari guards' bone axe and club
-(`sl-1712-axe-club`, the axe in the hand the game's own club is in), Zeefram's polearm (`sl-1118-polearm`: standing and walking
-he holds it upright, as Seref's `sl-150-polearm` now does; the two figures share their poses), Mirlon's short sword and the Trustee's club (`sl-424-short-sword`, `sl-424-club`), Dinos'
-bone dagger (`sl-1669-bone-dagger`), the wild muls' bone cahulaks (`sl-2329-bone-cahulaks`, 2329's in bone), Arant's (`sl-258-bone-cahulaks`), Legcrusher's polearm (`sl-1781-polearm`), and in Wake
-the garden defilers' dagger and the thief guard's short sword (`wake-2425-dagger`, `wake-3967-short-sword`).
-The Troop Leader's staff (`sl-980-quarterstaff`) is one width along its length, since the game's own thick-ended staff reads as a club, and so are
-the druid's, Balkazar's image's and Maris' (`sl-1448-quarterstaff`, `sl-724-quarterstaff`, `sl-559-quarterstaff`);
-the captive gladiators' axe is the game's in bone (`sl-239-bone-axe`), and Jasmine's sword is cut to a dagger (`sl-2155-dagger`), a preserver's.
-A two-handed weapon is held the way the games' own staff carriers (picture 1179) hold theirs: in one hand, upright while
-standing, behind the whole arm from shoulder to fingers, the other arm as the figure has it. Take no arm away to draw a grip of two hands:
-at this size the figure seems to lose it. In the low swing what lies behind the hand goes behind the legs
-(`test_two_handed_weapons_leave_the_arms`).
-People with a one-handed weapon have the party's own drawings (`partyweapons`), fitted to their bodies, so
-they [carry them alike in every step](DEVELOPMENT-GRAPHICS.md#what-the-party-wears). The weapon is at the picture's right from the front and from
-behind, as the games' own people have it (pictures 246, 563, 980, 1179 and Wake's 1754). A wooden or leather shield is brighter than the party's plain brown one: a round face with
-a rim, studs and a boss from the front, its boards from behind (at the picture's left), and from the side a narrow one held out before the
-chest till a good half of it shows, as Wake's skeleton (1753), the only shield bearer among the games' own pictures, holds its own
-(`test_shields_have_a_face_and_an_inside`). A picture that came with a weapon of its own has it taken
-out of every frame first: dots of it were left beside the new one. In Wake of the Ravager a shield's browns are the nearest colours that no area changes.
-A swing leaves the fist the arm throws: in the front swing's second and third frames that is the arm on the
-screen's right, as the Tari's own club shows. `npcgear.zip` holds the changed
-pixels in frame order. Its index identifies each source by picture, script
-and SHA-256 digests. A different source or an occupied destination leaves
-that figure alone. Numbers start at 7400 in each game. Shattered Lands uses
+supply 78 Shattered Lands and 95 Wake variants, and more were drawn later. `npcgear.zip` holds the changed
+pixels in frame order, and its index identifies each source by picture, script and SHA-256 digests. A different source or an
+occupied destination leaves that figure alone. Numbers start at 7400 in each game. Shattered Lands uses
 the next BMP for combat where needed, Wake the CBMP of the same number.
 The studies' few numbers that an area's palette changes are moved to fixed
 colours (`SL_STEADY`, `WAKE_STEADY`). A private SCMD keeps the original steps and times. Only the drawing offsets
 change to allow for a weapon reaching outside the old frame. See the
 [DOSBox checks](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/playtest/logs/2026-12-19-npc-gear.md).
 
+Rules for drawing another:
+
+- **A two-handed weapon** is held the way the games' staff carriers (picture 1179) hold theirs: in one hand, upright while
+  standing, behind the whole arm from shoulder to fingers, the other arm as the figure has it. Take no arm away to draw a grip of two hands:
+  at this size the figure seems to lose it. In the low swing what lies behind the hand goes behind the legs
+  (`test_two_handed_weapons_leave_the_arms`).
+- **A one-handed weapon** is the party's drawing (`partyweapons`), fitted to the body, so
+  people [carry them alike in every step](DEVELOPMENT-GRAPHICS.md#what-the-party-wears). It is at the picture's right from the front and from
+  behind, as the games' people have it (pictures 246, 563, 980, 1179 and Wake's 1754).
+- **A staff** is one width along its length, since the game's thick-ended staff reads as a club.
+- **A wooden or leather shield** is brighter than the party's plain brown one: a round face with
+  a rim, studs and a boss from the front, its boards from behind (at the picture's left). From the side it is a narrow one held out before the
+  chest till a good half of it shows, as Wake's skeleton (1753), the only shield bearer among the games' pictures, holds its
+  (`test_shields_have_a_face_and_an_inside`). In Wake a shield's browns are the nearest colours that no area changes.
+- **A weapon already in the picture** is taken out of every frame first, or dots of it stay beside the new one.
+- **A swing** leaves the fist the arm throws: in the front swing's second and third frames that is the arm on the
+  screen's right, as the Tari's club shows.
+
 **Empty hands.** `npcunarmed.zip`, in the same form, takes the blade out of three Shattered Lands bodies: 980 (the templar, Pehtucl's),
 1484 (the guard, Kurzak's) and 1563 (the robed man). `areastory.py` gives the copy to a new area's person with `"gear": {}` and nothing to fight with in
 the `loot`, so a prisoner or a dyer isn't drawn with a sword he doesn't have. Any other armed body stays as it is drawn, so look
 at the figure before giving somebody an empty `gear`. A figure of our own needs a second folder (`art/grey-isles/sl/kalkin-unarmed`).
 
-`People.watch` (from the dice log's item watches, each pass) puts each person's gear on as it comes
-on the map, once each (by creature, name and object; forgotten with a new area or a game loaded),
-the champions left to `champions.Gear`, the party to the player: `plan` sorts the backpack by its
+**Putting it on.** `People.watch` (from the dice log's item watches, each pass) puts each person's gear on as it comes
+on the map, once each (by creature, name and object; forgotten with a new area or a game loaded). The
+champions are left to `champions.Gear`, the party to the player. `plan` sorts the backpack by its
 type's kind (+00h: melee, missile, shield, thrown) and where it is worn (+09h: 1 chest, 2 waist, 3
 arm, 4 feet, 5 a hand, 6 head, 7 neck, 8 cloak, 9 a finger, 10 legs, 11 ammunition, 12 a missile
-weapon: the game's item types, read in the running game), the best melee weapon (its plus) to the
-right hand (not one that takes both hands when the left holds something already), a shield to the
-left or else a second melee weapon (neither beside a two-hander, but a half-giant takes a shield there: Legcrusher), rings to the two fingers in turn,
-into slots nothing fills yet. The game itself wasn't seen to put on rings, cloaks, belts, boots or
-amulets; worn here, they count as the party's do (Pehtucl's Templar: his Ring of Protection +1 worn,
-AC 4 to the other Templar's 5 and +1 on saves, though with the Isles on Dirssa has the ring; his Cloak of Protection +1 is in his chest now, as it
-gave nothing under AD&D's rule with his leather shield). Keys, food and scrolls stay packed. Each
-move is `pickpocket.place` (the list for its slot found or made first, a new one from the game's
-allocator; with none to be had, or fewer than the 20 the Loader leaves the game (`ring.RESERVE`),
+weapon: the game's item types, read in the running game), into slots nothing fills yet:
+
+- The best melee weapon (its plus) goes to the right hand, but not one that takes both hands when the left holds something already.
+- A shield goes to the left hand, or else a second melee weapon. Neither goes beside a two-hander, but a half-giant takes a shield there (Legcrusher).
+- Rings go to the two fingers in turn. Keys, food and scrolls stay packed.
+
+The game itself wasn't seen to put on rings, cloaks, belts, boots or amulets. Worn here, they count as the party's do:
+Pehtucl's Templar wears his Ring of Protection +1, for AC 4 to the other Templar's 5 and +1 on saves (with the Isles on, Dirssa has the
+ring). His Cloak of Protection +1 is in his chest, as it gives nothing under AD&D's rule with his leather shield.
+
+Each move is `pickpocket.place`, after `itemgate.hold`. It finds the list for the slot, or makes one from the game's
+allocator. With none to be had, or fewer than the 20 the Loader leaves the game (`ring.RESERVE`),
 nothing moves, and the person is tried again on the next passes, up to `TRIES` (3), then left as the
-game has it), after `itemgate.hold`. Test: `test_people.py`. What it costs of the game's 200 things
-from its free list (`playtest/thingsfree.py`, 2026-11-07): each person with gear holds two or three
-lists, not one, about 21 more in the pens (143 free after loading, 131 in the alarm fight); the game
-frees an area's lists as the party leaves it (191 free on arriving in the arena), so nothing builds
-up.
+game has it. Each person with gear holds two or three lists of the game's 200 things (`playtest/thingsfree.py`, 2026-11-07): about 21 more
+in the pens (143 free after loading, 131 in the alarm fight). The game frees an area's lists as the party leaves it, so nothing builds
+up. Test: `test_people.py`.
 
 ## Pehtucl's chest
 
@@ -2155,33 +2150,41 @@ for a click. Flags 795 and 796; script 223 has its entry in GPLI (saves keep com
 
 ([In the features page](FEATURES.md#the-champions-bout).)
 
-How (`champions.py`, `bodyart.py`): seven objects of the Loader's own, 2660-2665 and
-2659, copies of the arena's kinds (the Tohr-kreen 292, the Guard 293, a half-giant;
-the Wild Mul 290; the Renegade 289, a halfling; an elven caravan guard 103; the
-Defiler 296) and of Krikor (16, the game's dwarf, his figure his own: the dwarf, 2659,
-added 2026-12-01 at the user's ask), their records renumbered, named "Champion", their own items left
-out and their gear in (as the new items, after the person), their sheets their
-kinds' (the armour counting on top of their AC) but for DEX (`champions.DEX`:
-the halfling and the elf 22, the half-giant 15, the Tohr-kreen (the user's, 2026-12-08), the defiler and the dwarf 18; the mul has 18 already; and the dwarf's STR 19, `champions.STR`, Krikor's being 12). The dwarf, Krikor a 4th-level fighter of 20 HP, is made a 7th-level one as the elf is (`champions.LIKE`: the elf's kind's HP, THAC0, hit dice, XP value, level, attacks and saves copied into his records; the game adds a dwarf's CON bonus to his saves as it rolls them). The game's DEX
-tables (DS 7DCh missiles and initiative, 7F6h AC, a byte for each score 0-25; the Loader's and
-DSCLOG's reads go to 25 too) give 22 +4 and -5, AD&D's. Their pictures
-are their kinds'. The elf's bow is the Spellarcher's Fine Bow (`champions.fine_bow`: a plain bow
-with the name entry `game.FINE_BOW_NAME`, as `spellarrows.starting_gear` makes it); DSCLOG's
-`FINE_HIT` goes by the item's name alone, so its +1 to hit is the champion's too, and the bow is on
-the elf's body afterwards. Its arrows are 24 Chill Arrows (`champions.chill_arrows`,
-`spellarrows.arrows_item`): DSCLOG's `PROBE_ARROW` marks a shot one whose spell arrows cast
-(`AMMO_ARCHER`) for anyone not in the party (combatant's creature above 3) and, in the party, for a
-Spellarcher, and `ARROW_HIT` casts the arrows' spell then, so the elf's cast Chill Touch on a hit
-(the spell's save; a failed one takes 1 STR, Weakened), at its highest level, which also gives the
-arrows their plus (`ARCHER_LEVEL`, `spellarrows.archer_level`: +1 from 5th, +2 from 9th). The halfling's missile
-weapon is the game's staff sling (type 0, `game.STAFF_SLING_TYPE`): in the missile slot, which the
-game never weighs against the hands, so its bone short sword and shield stay; the game's slings
-shoot with nothing in the ammunition slot. The Tohr-kreen's chatkcha (`champions.CHATKCHA_TYPE`, the game's
-first plain one) sits in the missile slot the same way, Kreenfang held: thrown, two a round by
-DSCLOG's `OWN_THROWS` (any thri-kreen's, foes too). The defiler wears
-Bracers of Defense AC 6 on its arms (`worldgear.bracers(6)`; a save that has been to Mikquetzl's
-region keeps his pair, as the game made him there with it); it wears no
-armour or helm, so they count (`PROBE_RING_AC`, `INT F8h`, asks of any creature's worn items).
+`champions.py`, `bodyart.py`. The seven champions are objects 2660-2665 and 2659, copies of the game's people with their records
+renumbered, named "Champion". Their items are left out and their gear put in (as [the new items](#new-items), after the person).
+Their pictures are their kinds', and so are their sheets, the armour counting on top of their AC, but for some scores
+(`champions.DEX`, `champions.STR`):
+
+| Champion | Copy of | Changed |
+|---|---|---|
+| Tohr-kreen | the Tohr-kreen, 292 | DEX 18 |
+| half-giant | the Guard, 293 | DEX 15 |
+| mul | the Wild Mul, 290 | none: it has DEX 18 |
+| halfling | the Renegade, 289 | DEX 22 |
+| elf | an elven caravan guard, 103 | DEX 22 |
+| defiler | the Defiler, 296 | DEX 18 |
+| dwarf (2659) | Krikor, 16, the game's dwarf, in his picture | DEX 18, STR 19 (his is 12), and a 7th-level fighter as the elf is, not a 4th-level one of 20 HP (`champions.LIKE`: the elf's kind's HP, THAC0, hit dice, XP value, level, attacks and saves) |
+
+The game's DEX tables (DS 7DCh missiles and initiative, 7F6h AC, a byte for each score 0-25; the Loader's and
+DSCLOG's reads go to 25 too) give 22 +4 and -5, AD&D's. The game adds a dwarf's CON bonus to his saves as it rolls them.
+
+- **The elf's bow** is the Spellarcher's Fine Bow (`champions.fine_bow`: a plain bow
+  with the name entry `game.FINE_BOW_NAME`, as `spellarrows.starting_gear` makes it). DSCLOG's
+  `FINE_HIT` goes by the item's name alone, so its +1 to hit is the champion's too, and the bow is on
+  the elf's body afterwards.
+- **Its arrows** are 24 Chill Arrows (`champions.chill_arrows`, `spellarrows.arrows_item`). DSCLOG's `PROBE_ARROW` marks a
+  shot one whose spell arrows cast (`AMMO_ARCHER`) for anyone not in the party (combatant's creature above 3) and, in the party, for a
+  Spellarcher. `ARROW_HIT` casts the arrows' spell then, so the elf's cast Chill Touch on a hit
+  (the spell's save; a failed one takes 1 STR, Weakened), at its highest level, which also gives the
+  arrows their plus (`ARCHER_LEVEL`, `spellarrows.archer_level`: +1 from 5th, +2 from 9th).
+- **The halfling's missile weapon** is the game's staff sling (type 0, `game.STAFF_SLING_TYPE`), in the missile slot, which the
+  game never weighs against the hands, so its bone short sword and shield stay. The game's slings
+  shoot with nothing in the ammunition slot.
+- **The Tohr-kreen's chatkcha** (`champions.CHATKCHA_TYPE`, the game's first plain one) sits in the missile slot the same way,
+  Kreenfang held: thrown, two a round by DSCLOG's `OWN_THROWS` (any thri-kreen's, foes too).
+- **The defiler** wears Bracers of Defense AC 6 (`worldgear.bracers(6)`; a save that has been to Mikquetzl's
+  region keeps his pair, as the game made him there with it). It wears no
+  armour or helm, so they count (`PROBE_RING_AC`, `INT F8h`, asks of any creature's worn items).
 
 The scripts: the arena's deaths (script 3) say "This makes ... king of the
 pens!" and set flag 19 only when a party member kills Scar (flag 19 is set at
