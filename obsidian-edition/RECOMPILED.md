@@ -29,8 +29,8 @@ saves](SAVES.md#back-up-first) first. If it doesn't start, see [Troubleshooting]
 
 **To start with it**
 
-1. Follow [Start here](https://github.com/daaki85/darksun-obsidian-edition#start-here). One download brings the program, the mod and
-   everything they need, so you don't install Python.
+1. Download the program and unzip it: [the steps for Windows](https://github.com/daaki85/darksun-obsidian-edition#start-here), or [for
+   Linux](https://github.com/daaki85/darksun-recompiled/blob/main/docs/PLAYING.md#installing-on-linux). The mod and everything it needs are in the download.
 2. Open `dsun` and click a game marked **OBSIDIAN EDITION**. The mod needs [both games](README.md#requirements). If a button says that
    one isn't found yet, click it. Choose **Pick folder** and show the program the game's folder, or choose **Pick installer** if you have only GOG's
    installer. Then click the game again. The games under **Without the mod** need only themselves.
@@ -55,13 +55,13 @@ From then on **Play** starts Dark Sun Recompiled, until you [choose another engi
 `darksun-recompiled...` folder beside the mod's folder works too. If you keep the program anywhere else, [show the Loader where it
 is](#if-the-program-is-somewhere-else).
 
-**Updating.** Keep your old folder until you have checked the new one. If the program finds an older copy of the mod, choose **New
-version**. It first copies your options, named saves, Journal and the maps you made from there. If it doesn't ask, [copy them
-yourself](SAVES.md#updating) (step 3). [Dark Sun Recompiled's
+**Updating.** Keep your old folder until you have checked the new one. Copy `dsun.ini`, which holds the program's settings, from the old folder to
+the new one before you start it. If the program finds an older copy of the mod, choose **New version**. It first copies your options, named
+saves, Journal and the maps you made from there. If it doesn't ask, go through [the steps of Updating](SAVES.md#updating). [Dark Sun Recompiled's
 guide](https://github.com/daaki85/darksun-recompiled/blob/HEAD/docs/PLAYING.md#the-obsidian-edition-that-comes-with-it) has every case.
 
-Update the program and the mod together. The mod needs Dark Sun Recompiled 0.3.0 or later and warns you about an older one. Choose
-**No** then, and the download page opens.
+Update the program and the mod together. The mod needs Dark Sun Recompiled 0.3.0 or later. If it warns you that yours is older, choose
+**No** in that warning to open the download page.
 
 ### If the program is somewhere else
 
@@ -200,7 +200,8 @@ Without the mod you see the original screen in the middle of the window.
 
 ## Figures that move while they stand
 
-In the original games somebody who isn't walking or fighting is a still picture. With the mod they move here, in both games:
+In the original games somebody who isn't walking or fighting is a still picture. With the mod and Dark Sun Recompiled, people and creatures move even
+while they stand, in both games:
 
 - **Most people breathe**, your party too. Now and then they look about, bow their heads or shift their weight, but not all at the same moment.
 - **Beasts and monsters** move as their kind does. A wyvern beats its wings, a mastyrial works its pincers, a jaguar swings its tail and a
@@ -208,8 +209,7 @@ In the original games somebody who isn't walking or fighting is a still picture.
 - **Skeletons, zombies, golems and earth elementals** don't breathe, so they stand still.
 - **A druid changed into a beast** ([Shapeshift](CHARACTERS.md#shapeshift)) moves as the beast does.
 
-**F6** stops all this and starts it again. In a fight **A** does the same. In DOSBox the figures stand still, except the arena's crowd and its Announcer. The same save plays in both.
-([Developer notes](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand).)
+**F6** stops these movements and starts them again. In a fight **A** does the same. In DOSBox only the arena's crowd and its Announcer move while they stand.
 
 ![A moving picture: a wyvern beats its wings, a mastyrial works its pincers, a jaguar swings its tail and a screamer beetle clicks its jaws, while the party breathes](docs/moving-figures-beasts.gif)
 
@@ -217,8 +217,8 @@ In the original games somebody who isn't walking or fighting is a still picture.
 
 ## Its options
 
-<a id="its-switches-on-the-options-tab"></a>They are on the Loader's Options tab, in the section **Dark Sun Recompiled**, and count for both games the next time you start one. DOSBox doesn't use
-them. All are on at first, except where it says so.
+<a id="its-switches-on-the-options-tab"></a>On the Loader's **Options** tab, open the section **Dark Sun Recompiled**. What you change there counts for both games the next time you start
+one. DOSBox doesn't use these options. All of them are on at first, except where the list says otherwise.
 
 - **Wide view**: the map fills a 16:9 window. Without it you see the original 4:3 picture, and **Game window** offers its sizes.
 - **Smooth scrolling**: the map glides. Without it, it moves in small jumps.
@@ -248,7 +248,7 @@ them. All are on at first, except where it says so.
 - **GUS patches** (none): Shattered Lands also came with music for the Gravis UltraSound card, which needs that card's patch files (`.pat`).
   **Choose a folder...** is for the `ULTRASND\MIDI` folder of the original Gravis software. **Choose a .cfg file...** is for a set made for TiMidity, such as
   freepats or eawpats. **No patches** forgets them.
-- **Full log** (off): writes every line to `dsun.log`, for a bug report. The file grows large.
+- **Full log** (off): writes every line to [`dsun.log`](SAVES.md#dsun-log), for a bug report. The file grows large.
 
 You have to bring the ROMs and patches yourself. Shattered Lands plays the MT-32's music if it can, then the UltraSound's, and otherwise
 the FM music of old sound cards. Wake of the Ravager's music comes from its CD either way.

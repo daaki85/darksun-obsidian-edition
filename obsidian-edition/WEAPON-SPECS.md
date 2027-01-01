@@ -15,8 +15,6 @@ They get less from it, so the game gives their choice another name:
 This manual says **chosen weapon** where a sentence is about more than one of the three. Every ranger but a [Seeker](KITS.md#seeker) is also
 an expert with the bow, without choosing it.
 
-How it works: [DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#weapon-specialization).
-
 ## Contents
 
 - [The twenty-two weapon specs](#the-twenty-two-weapon-specs)
@@ -174,8 +172,8 @@ Rest the pointer on a picture to read its name, and click it to choose. The word
 weapons you can still pick.
 
 The window shows only the weapons that your character can use. A gladiator can choose all twenty-two, and a fighter or a ranger every one but the double
-spear and the trikal. A ranger isn't offered the bow, because every ranger already has expertise with it. A Seeker can choose only what the sphere
-allows, and that can include the bow. If your fighter or ranger is a psionicist or a cleric too, there are fewer to pick from:
+spear and the trikal. Every ranger except a Seeker has expertise with the bow already, so they aren't offered it. A Seeker can choose only
+what the sphere allows, and that can include the bow. If your fighter or ranger is a psionicist or a cleric too, there are fewer to pick from:
 
 | The other class | Weapons you can choose | First weapon |
 |---|---|---|

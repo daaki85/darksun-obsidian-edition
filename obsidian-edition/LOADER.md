@@ -50,16 +50,14 @@ The sheet also shows your [kit](KITS.md), [chosen weapons](WEAPON-SPECS.md), exp
 
 The journal follows your saves. Load an earlier save and it goes back to that point of the story. If you play on from there, the later save still keeps the journal it had. A new game starts with an empty journal, and so does an older save that has none.
 
-- **Show** chooses what you see: everything, talk, rewards, rewards and messages, or **Quests**.
-- **Only entries with** shows only the entries that have your word or name in them. **Find** marks a word in what is left.
+- With **Show** you choose what to see: everything, talk, rewards, rewards and messages, or **Quests**.
+- Type a word or a name in **Only entries with** to hide the entries that don't have it. Use **Find** to mark a word in the entries you still see.
 - **Save...** writes what you see to a text file. **Open the folder** shows the file that holds the journals of all your games.
 - **Keep a journal** turns recording on and off. While it is off, the old entries stay, and you see only this session's conversations.
 
 **Quests.** The unfinished ones come first. A quest shows only once your party has it, so the list gives nothing away. Good deeds that nobody asked for appear when they are done. The list has more than 70 quests and deeds in Shattered Lands and 46 in Wake, but not every small errand. With no game running, you see the quests as the Loader last read them.
 
 **Speakers.** The games show a face but no name. The Loader adds the name where it can tell. Two people who share a face may show as both names, or as a role such as Guard. Text without a face is Narration. To name a speaker yourself, right-click the name, or click **Name speaker...** for the last one who spoke. Leave the name empty to undo it.
-
-[Journal developer notes](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-journal-tab).
 
 ### The dice log
 
@@ -94,7 +92,7 @@ A line under the title tells you when a newer version is out. Click **Open its p
 **Alt+O** opens the **Options** tab. Click a heading to open or close its section: ▸ is closed and ▾ is open. To turn a feature off, clear the box beside
 it. For example, open **Saves** and clear **Quick save and quick load**. You can leave **Autosave** on.
 
-![The Options tab with the section Rules and characters open: each option has a box to tick, and starts with Now or Next start](docs/loader-options.png)
+![The Options tab with the section Saves open. The box of Quick save and quick load is clear. Autosave is still on](docs/loader-options.png)
 
 - **[Now]** before an option means that it changes the game you are playing.
 - **[Next start]** means that you have to start the game again first.
@@ -158,7 +156,7 @@ can be used](PLAYING-WITH-THE-MOD.md#showing-what-can-be-used-alt) while you hol
 | Hit dice: the better of two. Every character rolls each hit die twice and keeps the better one, at creation and at every level that brings one. | on | at once | [Hit points](CHARACTERS.md#hit-points) |
 | Half-giants' two-handed weapons: a half-giant can hold one in one hand, and a shield or a light weapon in the other. Cahulaks still take both hands. | on | at once | [Races](CHARACTERS.md#races) |
 | Helms make AC 1 better (in the original game they do nothing) | on | at once | [Armour](PLAYER-GUIDE.md#armour) |
-| Kits: each class has three, and some multiclass characters have kits too. A character can have one. Each kit gives something and costs something. Choose it on the KIT page when you create a character. A human without a kit can choose one after DUAL. | on | new characters, and a human's DUAL | [Kits](KITS.md) |
+| Kits: each class has three, and some multiclass characters have kits too. A character can have one. Each kit gives something and costs something. Choose it on the KIT page when you create a character. A human without a kit can choose one after DUAL. | on | at once for the kits in play. You choose one for a new character, or after a human's DUAL | [Kits](KITS.md) |
 | Travel time: going from one region to another takes hours of the game's day. It is two to six hours across the desert, and ten days with the caravan to the Jann. | on | at once | [Travel and waiting](PLAYING-WITH-THE-MOD.md#travel-and-waiting) |
 | Fuller starting gear: new characters, and the ready-made party, also get the melee weapon, missile weapon and leather armour that they lack, if their class may use them. Thri-kreen get nothing more. | on | new characters (the ready-made party: in a new game) | [Starting gear](CHARACTERS.md#starting-gear) |
 | Enemies cast their strongest spells. The original games never let them. In Shattered Lands, druids cast Flame Strike. In Wake of the Ravager, strong wizards cast Chain Lightning, high templars cast Blade Barrier and Firestorm, and the Lord Warrior casts spells up to Meteor Swarm. | on | at once. In Wake of the Ravager, it starts with the next spell an enemy picks. In Shattered Lands, an enemy that has already had a turn changes in its next fight | [Strongest spells](FEATURES.md#the-enemies-strongest-spells) |
@@ -175,7 +173,7 @@ can be used](PLAYING-WITH-THE-MOD.md#showing-what-can-be-used-alt) while you hol
 | Semyon moves to the slave pens after he leaves the arena, and he can join you when you break out with Scar | on | first visit (the slave pens) | [Semyon](PEOPLE.md#semyon) (spoilers) |
 | The cooked vulture: Dinos cooks it for the party, which gives XP and a full rest | on | next start | [The cooked vulture](PEOPLE.md#the-cooked-vulture) (spoilers) |
 | Defilers' scrolls: each defiler in a fight has a 1 in 20 chance to carry a random preserver spell. In Shattered Lands it is on a scroll, and in Wake in a spellbook. It drops where the defiler dies. | on | at once | [The mod's new items](ITEMS.md#defilers-scrolls) (spoilers) |
-| New items, magical and mundane: the game's people, shops and chests have new weapons, armour and other gear. The champions' arena bout after Scar's death comes with them. | on | first visit (each item's area) | [The mod's new items](ITEMS.md#the-mods-new-items) (spoilers) and [Wake's starting weapons](WEAPON-SPECS.md#in-wake-of-the-ravager) |
+| New items, magical and mundane: the game's people, shops and chests have new weapons, armour and other gear. The champions' arena bout after Scar's death comes with them. | on | first visit (each item's area). Wake's shops also get theirs in an older save | [The mod's new items](ITEMS.md#the-mods-new-items) (spoilers) and [the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel) |
 
 #### DOSBox: speed, picture and music
 
@@ -206,9 +204,8 @@ Dark Sun Recompiled uses none of these. They are greyed out if you opened the Lo
 | GUS patches | none (then the `guspatches=` line of the program's `dsun.ini` decides). This is for Shattered Lands only, because Wake of the Ravager's music is on its CD | next start | **Choose a folder...**, **Choose a .cfg file...**, **No patches**: [Recompiled](RECOMPILED.md#its-options) |
 | Full log: writes every line to dsun.log, for a bug report. The file grows large. | off | next start | [Recompiled](RECOMPILED.md#its-options) |
 
-[The Recompiled page](RECOMPILED.md#its-options) tells what each option does and which music plays. On Windows `dsun.log` is beside `dsun.exe`, or in the
-`TEMP` folder if the program can't write there. The log of the run before is kept as `dsun-previous.log`. On Linux the lines appear in the terminal
-you started the Loader from.
+[The Recompiled page](RECOMPILED.md#its-options) tells what each option does and which music plays. The troubleshooting page tells [where `dsun.log`
+is](SAVES.md#dsun-log).
 
 #### Wake of the Ravager
 

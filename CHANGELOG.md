@@ -59,6 +59,18 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The manual after Codex's review: facts and a new player's stumbles** (both games, branch `claude/manual-review-facts`; Codex's issue #2058, 2027-01-01)
+
+- **Docs**: the backup steps name the data folder of RecompLauncher and `--data`. RECOMPILED's update points to the steps for copying by hand, which name the maps you made too, and 3.0.8's notes link to the
+  checklist's new page. SAVES tells once where `dsun.log` is, and names Wake's `wotr-area-numbers.json`. FEATURES: Kits off takes the kits from the people you meet and from the
+  ready-made party, F9 opens the quick saves, and Recompiled brings the mod, not the other way round. LOADER: the Kits switch works at once. WEAPON-SPECS: a Seeker has no
+  expertise with the bow. The quick start guide tells how to bind wounds and how the pointer changes, and the warning about Wake's saves comes before the button.
+- **Docs, the second part**: every update's directions tell you to copy Recompiled's `dsun.ini` too, which **New version** doesn't copy. FEATURES tells how to hide the combat log, that only the shadows' movement can be turned off, that Scar must die in the arena for the champions to come, and
+- **Docs, the third part**: RAVAGER tells which folder to convert back when you play with a data folder, and that the transfer's window can open **Named saves**. FEATURES has Wake's eight spells of level 6 in its column of the original games. The map editor's first map says which save to use and how to open the editor on Linux, with a marked picture. SAVES says that Wake's shops get their new goods in an older save too, and what to check before you go back to the original Shattered Lands. The quick start guide presses **H** at the gate already. New pictures: the Options tab with **Saves** open, and numbers on the healing screen. The item tables name the kind of weapon where the name doesn't. In the browser a click on a picture opens it in full, and the start page has one list of contents. **Dev**: `manual.inline` (`.enlarge`), `test_manual_wide_tables` in Node alone, `test_doclinks` (the developer index carries the links to the Loader's sections).
+  that one of the four keepsakes needs **New items**. Clearer: the sleeping kit, the Journal tab, the keys to two tables, four lines of the dice log and the figures that move.
+- **Changed: the Loader**: its page Start here says that F9 lets you choose a save, and that the Keys page shows the main keys (`startpanel.KEYS`; both pictures of the Loader retaken).
+- **Docs: the manual on a phone**: a line over a wide table tells that more columns are to the right (`manualsearch.js`, `test_manual_wide_tables.py`).
+
 **Names in place of numbers in the area editor** (both games, pull request #2050, in 3.0.8; Daaki's ask, 2027-01-01)
 
 - **Changed**: the character sheet picks race, sex, class, kit, alignment and side by name, and class flags by ticks. The flags follow the classes until other ones are ticked.

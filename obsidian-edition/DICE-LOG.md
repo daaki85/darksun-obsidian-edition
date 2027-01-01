@@ -134,7 +134,7 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 | `X DEX check: d20 = 9, needs 16 or less (DEX 16) -> success` | The roll must be no higher than the score. A 20 always fails. |
 | `Daaki CHA check: 0-19 = 15, needs 16 or less (CHA 20 - 4) -> success` | A check in the story. This one takes 4 off Charisma, and its roll starts at 0. |
 | `Daaki shoots at the archery target (15 squares from the target, 8 from the Bowyer): 0-20 = 2, needs under 14 (DEX 21 - 15 / 2), or 4 or less for the centre -> the centre: the Bowyer's reward, 6 Arrows +2` | A shot into the centre earns the Bowyer's reward, once a game. Stand more than 13 squares from the target and within 25 of the Bowyer. |
-| `Cilla tries to open locks: d100 = 35, needs 42 or less -> success` | A roll of 42 or less opens the lock, so the chance is 42%. The details show what it's made of. |
+| `Cilla tries to open locks: d100 = 35, needs 42 or less -> success` | A roll of 42 or less opens the lock, so the chance is 42%. **Show details** explains where the 42 comes from. |
 | `Cilla tries to climb walls: d100 = 40 -> failure (an effect stops it)` | An effect on Cilla rules the skill out, whatever the roll. |
 | `Zulak uses Graft Weapon: power check d20 = 14, needs 11 or less -> it fails` | The power works on an 11 or less. A failure still costs half the points. The details show where the number comes from. |
 | `Zulak uses Graft Weapon within Terrannus's Synaptic Static: d20 = 4, needs 11 or less; Terrannus's d20 = 9, needs 4 or more, but no more than 12 -> disrupted by the static` | Synaptic Static disturbs other people's powers. Both sides roll, and here the static won. |
@@ -158,15 +158,15 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 | `Taru becomes a wyvern, healed 12 HP: d6 = 4, 40% of the 30 lost (2 left today)` | The druid changes shape and gets back 40% of the lost HP. Two changes are left today. |
 | `  Daaki moves silently to get away: d100 = 12, needs 55 or less -> success` | The theft failed, but nobody noticed. Daaki may try again. |
 | `Cilla fast-talks Tobrian: d20 = 9, needs 10 or less (CHA 13, Tobrian's WIS 17 -3) -> talks their way out of it` | A caught thief tries to talk their way out of trouble. The roll must be no higher than Charisma, less what a wise listener takes off it. |
-| `Cilla tries to open locks: d100 = 40 -> failure (Cilla already failed this lock, and can try again after gaining a thief level)` | Cilla has failed this lock before. Let another thief try, or come back after Cilla's next thief level. |
+| `Cilla tries to open locks: d100 = 40 -> failure (Cilla already failed this lock, and can try again after gaining a thief level)` | Let another thief try, or come back after Cilla's next thief level. |
 | `Tezral hides in shadows: d100 = 21, needs 27 or less (54, halved in daylight) -> hidden` | Daylight halved the chance before the roll. |
-| `Cilla sneaks past Merzol to his hay, hiding in shadows: d100 = 42, needs 50 or less (50, not halved in daylight for the Elven Shadow-walker) -> hidden` | Daylight doesn't halve the chance of Cilla, the thief in [the ready-made party](CHARACTERS.md#the-ready-made-party). |
+| `Cilla sneaks past Merzol to his hay, hiding in shadows: d100 = 42, needs 50 or less (50, not halved in daylight for the Elven Shadow-walker) -> hidden` | Cilla, the thief of [the ready-made party](CHARACTERS.md#the-ready-made-party), keeps her full chance to hide in daylight. |
 | `    X's special effect on Y: d10 = 1, works on a 1 -> it works` | An extra effect of the hit, such as a disease. It works one time in ten. A second roll or a saving throw can still stop some effects. |
 | `    X's Bone Long Sword nearly broke: rolled 0 on 0-7, then 12 on 0-19 (two 0s break it)` | The second roll spared the weapon. |
 | `    X's Bone Long Sword BREAKS: rolled 0 on 0-7, then 0 on 0-19 (1 in 160 after each hit)` | Both rolls came up zero. Replace the weapon. |
 | `  Rampager's acid on Gerakis's Leather Chest Armor: d20 = 12, needs 10 (AD&D's rule: 10 for leather; the game's rule: destroyed without a roll) -> safe` (or `-> CORRODED`) | A 10 or more saves the armour. Without the mod's rule the game would destroy it with no roll. |
 | `  Detonate's blast on Cilla's Bone Helm: d20 = 7, breaks it under 15 (15) -> DESTROYED` | A roll under 15 destroys the item. |
-| `Dag searches the haystack: 0-10 = 10, a small gem (the party's 2nd find of 6 in this haystack)` | What Dag found, and how many finds the party has had in this haystack. It lies on the ground until somebody takes it. |
+| `Dag searches the haystack: 0-10 = 10, a small gem (the party's 2nd find of 6 in this haystack)` | The party's second find, of six in this haystack. The gem lies on the ground until you pick it up. |
 | `Dag bashes the safe: d100 = 15, needs 15 or less -> opens` | Strength helps to break open the safe in Gedron. In Wake the safe always holds, so nothing is rolled. |
 
 ## Inventory and shops

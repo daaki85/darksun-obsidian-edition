@@ -40,9 +40,9 @@ Some item boxes say **UNKNOWN**. Such an item gives back psionic strength, or it
 | ![](docs/items/wotr-wooden-longsword-plus1.png) | Wooden | ***Agafari Sage***, called Longsword +1 in the original game | +1; INT +3 while you hold it | carried by **Solurnis**, the yuan-ti's senior mage, in El's temple. |
 | ![](docs/items/wotr-metal-longsword-plus2.png) | Metal | Longsword +2 | +2 | sold by **Notaku** from the party's second visit to Tyr *(story)* |
 | ![](docs/items/wotr-obsidian-longsword-plus2.png) | Obsidian | Longsword +2 | +2 | carried by **Surrakina** in El's temple, **Romila** at the Veiled Alliance's headquarters, **Firegazer** in Humbleton forest, **Donno** in the yuan-ti tunnels, **Draxans** in the volcano and the **Skeleton Warriors**; on a body by the fire ring in Kalak's pyramid; Promere's forge's reward in the Underdark *(story)* |
-| ![](docs/items/wotr-els-drinker.png) | Metal | El's Drinker | +2; casts Vampiric Touch on what it hits | carried by **El** in El's temple |
-| ![](docs/items/wotr-life-stealer.png) | Metal | Life Stealer | +2; casts Disintegrate on what it hits. | carried by **Raenika** in Kalak's pyramid (with the Bracers of Defense AC 2) |
-| ![](docs/items/wotr-jasmine.png) | Metal | Jasmine | +3, Cloak of Bravery | Promere's forge in the Underdark, once El's Drinker is destroyed on it *(story)* |
+| ![](docs/items/wotr-els-drinker.png) | Metal | El's Drinker (long sword) | +2; casts Vampiric Touch on what it hits | carried by **El** in El's temple |
+| ![](docs/items/wotr-life-stealer.png) | Metal | Life Stealer (long sword) | +2; casts Disintegrate on what it hits. | carried by **Raenika** in Kalak's pyramid (with the Bracers of Defense AC 2) |
+| ![](docs/items/wotr-jasmine.png) | Metal | Jasmine (mace) | +3, Cloak of Bravery | Promere's forge in the Underdark, once El's Drinker is destroyed on it *(story)* |
 | ![](docs/items/wotr-mace-plus1.png) | Bone | Mace +1 | +1 | carried by **Templars** in Tyr and Kalak's pyramid; sold by a **Salesperson** |
 | ![](docs/items/wotr-mace-plus2.png) | Bone | Mace +2 | +2 | carried by a **Draxan** in the volcano's third level (with the Sling +2) |
 | ![](docs/items/wotr-axe-plus1.png) | Metal | Axe +1 | +1 | carried by the **Draxans** of the volcano's third level and by **Keign**, the wolf-headed giants' leader on the Silt Sea Islands; in the air drakes' nest in the Clouds, with the Lyre of the Winds *(story)* |
@@ -60,10 +60,10 @@ Some item boxes say **UNKNOWN**. Such an item gives back psionic strength, or it
 | ![](docs/items/wotr-polearm-plus3.png) | Bone | Polearm +3 | +3 | on the dead team from Urik in the Crypt |
 | ![](docs/items/wotr-toothed-club.png) | Wooden | Toothed Club | +2, Shocking Grasp | carried by **Kalaobuta** in Tyr |
 | ![](docs/items/wotr-beast-club.png) | Wooden | Beast Club | +2; casts Charm Mammal on what it hits. | carried by **Ptar** in Humbleton forest |
-| ![](docs/items/wotr-crystal-sword.png) | Obsidian | Crystal Sword | +3, Cause Blindness; shines blue-white in the hand, as far as a torch ([carried lights](ITEMS.md#carried-lights)) | the volcano's temple *(story)* |
-| ![](docs/items/wotr-promere-hammer.png) | Metal | Promere Hammer | +3, Strength of One | the Underdark *(story)* |
-| ![](docs/items/shadowseeker.png) | Metal | ***Shadowseeker*** | +1; gives you Detect Invisibility while you hold it | **Ar'Anda** has it from the start instead of her Longsword +1, if you play with [the sequel's ready-made party](RAVAGER.md#the-sequels-ready-made-party). A party that brings it from Shattered Lands keeps it, and it is +2 there if [Elliam](PEOPLE.md#uses-for-leftover-items) worked on it |
-| ![](docs/items/wotr-bloodletter.png) | Metal | Bloodletter | +4, but cursed: your AC is 4 worse while you hold it, though never worse than 10. The curse is in the clue book, but only the mod gives it to the sword | the coffer at the north of Under Tyr, opened with the yellow key *(story)* |
+| ![](docs/items/wotr-crystal-sword.png) | Obsidian | Crystal Sword (two-handed sword) | +3, Cause Blindness; shines blue-white in the hand, as far as a torch ([carried lights](ITEMS.md#carried-lights)) | the volcano's temple *(story)* |
+| ![](docs/items/wotr-promere-hammer.png) | Metal | Promere Hammer (mace) | +3, Strength of One | the Underdark *(story)* |
+| ![](docs/items/shadowseeker.png) | Metal | ***Shadowseeker*** (short sword) | +1; gives you Detect Invisibility while you hold it | **Ar'Anda** has it from the start instead of her Longsword +1, if you play with [the sequel's ready-made party](RAVAGER.md#the-sequels-ready-made-party). A party that brings it from Shattered Lands keeps it, and it is +2 there if [Elliam](PEOPLE.md#uses-for-leftover-items) worked on it |
+| ![](docs/items/wotr-bloodletter.png) | Metal | Bloodletter (long sword) | +4, but cursed: your AC is 4 worse while you hold it, though never worse than 10. The curse is in the clue book, but only the mod gives it to the sword | the coffer at the north of Under Tyr, opened with the yellow key *(story)* |
 
 The mod adds these. Great Axe +3, Cahulaks +3 and Polearm +3 are the original game's:
 
@@ -101,7 +101,7 @@ For the Staff Sling +2 look for Sureshot in Humbleton forest.
 
 ### By weapon spec in the sequel
 
-The kinds stand in the same order as in the [weapon window](WEAPON-SPECS.md#in-wake-of-the-ravager). Each weapon below counts as the kind in whose row it stands, whatever its name is.
+Find your weapon, and its row tells you which weapon spec counts for it, whatever the weapon is called. The rows follow the order of the [weapon window](WEAPON-SPECS.md#in-wake-of-the-ravager).
 
 | Kind of weapon | Magic weapons |
 |---|---|

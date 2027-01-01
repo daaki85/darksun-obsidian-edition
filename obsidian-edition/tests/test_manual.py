@@ -301,7 +301,8 @@ class MarkdownTests(unittest.TestCase):
 
     def test_lists(self):
         listed, _ = manual._list(["1. one", "   more", "", "   ![p](q.png)", "", "2. two", "  - sub"], 0)
-        self.assertEqual(listed, '<ol><li><p>one more</p><p><img src="q.png" alt="p"></p></li>'
+        self.assertEqual(listed, '<ol><li><p>one more</p><p><a class="enlarge" href="q.png" '
+                                 'aria-label="Enlarge the picture: p"><img src="q.png" alt="p"></a></p></li>'
                                  '<li>two<ul><li>sub</li></ul></li></ol>')
         listed, _ = manual._list(["- a:", "", "  | x | y |", "  |---|---|", "  | 1 | 2 |", "",
                                   "  after", "- b", "lazy"], 0)

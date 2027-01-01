@@ -250,3 +250,20 @@
     }
   }
 })();
+
+// A table wider than its page scrolls sideways. A line over it tells so while columns are out of sight to the right.
+(function () {
+  function look(wrap) { wrap.previousSibling.hidden = wrap.scrollLeft + wrap.clientWidth > wrap.scrollWidth - 4; }
+  var wraps = document.querySelectorAll(".tablewrap");
+  wraps.forEach(function (wrap) {
+    var cue = document.createElement("p");
+    cue.className = "more-columns";
+    cue.textContent = "Swipe for more columns \u2192";
+    wrap.parentNode.insertBefore(cue, wrap);
+    wrap.addEventListener("scroll", function () { look(wrap); }, { passive: true });
+  });
+  function all() { wraps.forEach(look); }
+  all();
+  window.addEventListener("resize", all);
+  window.addEventListener("load", all);
+})();

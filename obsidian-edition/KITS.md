@@ -692,10 +692,10 @@ A human of level 3 or higher can change class, with [high enough scores](CHARACT
 asked for one. Click **KIT: NONE** to go on without. An Elementalist also picks **SPHERE 2**. Warriors and some kits then
 [choose a weapon](WEAPON-SPECS.md#changing-class).
 
-A character has one kit at most, and it stays with the class that took it. After you change class, that kit sleeps, and its name has **(ASLEEP)** after
-it. It gives you nothing and costs you nothing, but a Mind Warrior still has fewer PSP. The kit wakes when the new class's level is higher than the
-old one's. From then on you can also use the weapons that the old class chose, even if the new class forbids them. Only what a kit forbids in the off
-hand stays forbidden.
+A character has one kit at most, and it stays with the class that took it. When you change class, the kit falls asleep, and **(ASLEEP)** stands after its
+name. Its benefits and its costs stop, except that a Mind Warrior still has fewer PSP. The kit wakes when the new class's level is higher than the old
+one's. From then on you can also use the weapons that the old class chose, even if the new class forbids them. What the kit doesn't let you hold in the
+off hand, you still can't hold there.
 
 ![The KIT menu after DUAL for a human with no kit yet: a preserver turned thief, offered Swashbuckler and Assassin (not the Shinobi)](docs/dual-kit-menu.png)
 
