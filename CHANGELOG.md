@@ -126,6 +126,8 @@ Releases, newest first (2.20.0 and older in the archive):
   power says how long it lasts only for dice that are its record's.
 - **Fixed: the mod** (`deathrules.Raising`, read by Codex, never seen in play): a raising whose cast or d100 is seen just before a map is read is kept till the raised one
   is seen, and who has paid for a raising in the sequel doesn't pay again, however long the old records last.
+- **Fixed: the mod** (Shattered Lands; #2066, never released): Celgor, an Arcanist, had a Ravager's +1 to hit and damage in the opening show. `celgor.stronger_sheet` puts
+  a fighter's class behind his defiler's, and his kit's bits stayed in the fighter's place. They move with the class now.
 
 **Dead companions gain no hit points** (both games, branch `claude/release-3-0-8`; issue #2049, Codex's playtest)
 
