@@ -9,7 +9,8 @@ how (runtime/shines.c); neither the game nor DOSBox sees any of this. Three ways
 - in an item with a story of its own (STORY) its color moves its own way: fire flickers toward the tip, blue ripples, violet
   swells and fades, green wakes in sparks.
 
-The color is always the one the item shines in already. An item in a figure's hand, or worn, shines as its icon does.
+The color is the one the item shines in already, or for a few gold, red or silver (COLORED). An item in a figure's hand, or worn,
+shines as its icon does.
 
 A FILE: MAGIC, eight runs (a count and eight palette numbers), then for each frame (owncolors' head: the CRC-32 of its size and
 numbers) its shining dots: HEAD, then a DOT each. A figure dressed anew while the game runs is added at the end (Added)."""
@@ -33,7 +34,7 @@ OWN_WAYS = (FIRE, SPARKS, VIOLET, WATER, WATER, SPARKS, VIOLET, WATER)  # (each 
 RUNS = {False: (tuple(range(240, 249)), tuple(range(1, 6)), tuple(range(6, 11)), tuple(range(11, 16))),
         True: (tuple(range(16, 24)), tuple(range(11, 16)), tuple(range(6, 11)), tuple(range(24, 32)), tuple(range(1, 6)))}
 
-# More colors for an item a map's maker made (areaitems' "shine"), on Recompiled alone: each the run of the games' nearest to it, which
+# More colors, for COLORED and for an item a map's maker made (areaitems' "shine"), on Recompiled alone: each the run of the games' nearest to it, which
 # its picture has and DOSBox shows, and its numbers in each game's palette from dark to light, the same in every area
 # (paints._steady). In the file's three last runs.
 MORE = {"gold": (0, ((64, 65, 167, 66, 67, 68), (205, 100, 96))),
@@ -68,6 +69,19 @@ NAMED = frozenset((
     "Galefang", "Mindshard", "Stillwater", "Linebreaker", "Thornwall", "Ashen Robe", "Veiled Robe", "Gutterward", "Ironbulwark",
     "Hayneedle", "Nightsliver", "Dunesong", "Skycutter", "Emberlash", "Ironwhirl", "Chitinward", "Chitinward Arms",
     "Chitinward Legs"))
+# The items that shine in one of MORE on Recompiled (Daaki's pick, 2027-01-01), by their objects in Shattered Lands; their pictures keep
+# the games' color, which DOSBox shows. The two necklaces have one picture, so one color.
+COLORED = {
+    2516: "gold", 2608: "gold", 30017: "gold", 30004: "gold",  # Sunking Crown, Golden Girdle of Urnst, Belt of Might, Balk's Staff
+    1576: "red", 30001: "red", 2558: "red",  # Bloodwrath, El's Drinker, Headsman
+    4692: "silver", 4693: "silver", 4694: "silver", 4695: "silver", 2514: "silver",  # Moonlight, the Moonscale armor, Arrowbane
+    30018: "silver", 4697: "silver", 30021: "silver",  # Silver Necklace, Kalkin's Necklace, Quicksilver Glove
+    2588: "silver", 2678: "silver", 2538: "silver", 2540: "silver", 2542: "silver", 2544: "silver"}  # Ironbulwark, Ironwhirl, Warden's Plate
+# ... and in Wake of the Ravager, beside those
+SEQUEL_COLORED = {
+    836: "gold", 30003: "gold", 30010: "gold",  # Belt of Might, Lyre of the Winds, Scarab of Protection
+    30037: "red", 681: "red", 6982: "red",  # Bloodletter, El's Drinker, Heartseeker
+    31211: "silver", 31209: "silver"}  # Quicksilver Glove, Silver Necklace
 # Small things and papers, by their item types; the sequel's rods share the scrolls' type
 SMALL = {False: frozenset((36, 52, 60, 74, 75, 76, 77, 78, 86, 96, 99, 102, 144, 9999)),
          True: frozenset((9, 45, 46, 53, 54, 70, 77, 78))}
@@ -113,14 +127,28 @@ class Lit(owncolors.Own):
 
 def story(sequel: bool) -> Dict[int, str]:
     """The objects of the items with a story, and their names."""
-    from . import icons, ravitems
+    from . import icons
     ours = {**STORY, **{obj: name for name, _, obj, _, _ in icons.ICONS if name in NAMED}}
-    if not sequel:
-        return ours
+    return {**_in_sequel(ours), **SEQUEL_STORY} if sequel else ours
+
+
+def _in_sequel(ours: Dict[int, str]) -> Dict[int, str]:
+    """OURS by their objects in Wake of the Ravager."""
+    from . import ravitems
     moved = {ravitems.own_object(obj): name for obj, name in ours.items()}
     moved.update((obj, name) for obj, name in ours.items() if 4600 <= obj < 4900)  # (the areas' have one number in both)
     moved.pop(None, None)
-    return {**moved, **SEQUEL_STORY}
+    return moved
+
+
+_colored: Dict[bool, Dict[int, str]] = {}
+
+
+def color_of(obj: int, sequel: bool, chosen: Optional[str] = None) -> Optional[str]:
+    """The color OBJ shines in on Recompiled: what the map's maker CHOSE for it, else COLORED's; None: its picture's."""
+    if sequel not in _colored:
+        _colored[sequel] = {**_in_sequel(COLORED), **SEQUEL_COLORED} if sequel else COLORED
+    return chosen or _colored[sequel].get(obj)
 
 
 _stories: Dict[bool, Dict[int, str]] = {}
@@ -340,6 +368,7 @@ def surface(rows, palette, run: Sequence[int]) -> List[Tuple[int, int]]:
 def icon(rows, obj: int, kind: int, palette, sequel: bool, moves: Optional[str] = None, shine: Optional[str] = None) -> bytes:
     """The record of the icon ROWS of an item (object OBJ, type KIND), b"" if it keeps the game's shine or has none. MOVES and
     SHINE: what the map's maker chose for it."""
+    shine = color_of(obj, sequel, shine)
     runs = RUNS[sequel]
     counts = [sum(p in run for row in rows for p in row if p is not None) for run in runs]
     run = max(range(len(runs)), key=counts.__getitem__)
@@ -395,8 +424,9 @@ def write(folder: str, copy: str, game_dir: str, sequel: bool) -> int:
         with files.opened(copy) as f:
             chunks = gff.read_gff(f.read())
         made = areaitems.active(copy, "wotr" if sequel else "sl")
-        for obj, kind in magic_items(chunks, sequel).items():
-            number = ravshine.icon_of(chunks, obj)
+        items = magic_items(chunks, sequel)
+        for obj in sorted(items, key=lambda obj: color_of(obj, sequel) is None):  # (COLORED first: a copy of one has its picture)
+            kind, number = items[obj], ravshine.icon_of(chunks, obj)
             if number is None or number in out:
                 continue
             try:

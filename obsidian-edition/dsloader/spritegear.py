@@ -51,9 +51,9 @@ GLINT = tuple(range(240, 249))
 FIRE_GLOW, GREEN_GLOW, VIOLET_GLOW, BLUE_GLOW = range(4)
 GLOWS = tuple(shines.Glow(run, i) for i, run in enumerate((GLINT, (1, 2, 3, 4, 5), (6, 7, 8, 9, 10), (11, 12, 13, 14, 15))))
 STORIES = tuple(shines.Glow(glow, glow.run, story=True) for glow in GLOWS)  # (the same, len(GLOWS) on, for an item with a story)
-# ... and on for the colors a map's maker may choose (shines.MORE), each without a story and with one: the nearest's numbers, which DOSBox shows
-SHINES = (*GLOWS, *STORIES, *(shines.Glow(GLOWS[base], shines.MORE_FIRST + i, story)
-                              for i, (base, _) in enumerate(shines.MORE.values()) for story in (False, True)))
+# ... and on for Recompiled's other colors (shines.MORE): each of these eight again, with its numbers, which DOSBox shows (shine_of)
+SHINES = (*GLOWS, *STORIES, *(shines.Glow(glow, shines.MORE_FIRST + i, glow.story)
+                              for i in range(len(shines.MORE)) for glow in (*GLOWS, *STORIES)))
 MAGIC_ARMOUR = 0x10000  # (with an armour's item type in armed's ARMOUR: it is magic, and glints)
 VEILED_DYE = 1 << 20  # visual variant; the underlying chest item retains its game type
 BONE = frozenset(range(146, 157))  # (the game's bone blades' shades, near enough orange to pass for a flame)
@@ -62,6 +62,12 @@ MORE_SHIFT = 21
 # The other weapons spells make: drawn whole in the colours the game cycles, as the Flame Blade in
 # the fire's, in those their icons glow in: Shillelagh (28) the fire's, Spiritual Hammer (30) the blue
 SPELL_WEAPONS = {28: FIRE_GLOW, 30: BLUE_GLOW}
+
+
+def shine_of(glow: int, story: bool, color: Optional[str] = None) -> int:
+    """Which of SHINES: GLOWS[GLOW], with a STORY or without, in COLOR if it is one of shines.MORE."""
+    more = list(shines.MORE).index(color) + 1 if color in shines.MORE else 0
+    return glow + len(GLOWS) * story + len((*GLOWS, *STORIES)) * more
 
 
 def shining_armour(shine: int) -> int:

@@ -59,6 +59,15 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Twenty magic items shine in gold, red or silver** (both games, branch `claude/gold-red-silver-items`; Daaki's card, 2027-01-01)
+
+- **Gold**: Sunking Crown, Golden Girdle of Urnst, Belt of Might, Balk's Staff, Lyre of the Winds, Scarab of Protection.
+- **Red**: Bloodwrath, Bloodletter, El's Drinker, Headsman, Heartseeker.
+- **Silver**: Moonlight, the Moonscale armor, Silver Necklace, Kalkin's Necklace, Quicksilver Glove, Ironbulwark, Ironwhirl, Arrowbane, the Warden's Plate.
+- **On Dark Sun Recompiled only**, in the inventory, in hand and worn. An item in both games has one color in both. DOSBox shows them as before. A map's maker who
+  chose a color for an item keeps it.
+- **Dev**: `shines.COLORED`, `SEQUEL_COLORED` and `color_of`; `spritegear.shine_of` numbers the figures' shines, each new color over the games' own numbers.
+
 **The lotulis and the double spear are two different weapons** (both games, branch `claude/lotulis-double-spear`; Daaki's cards, 2027-01-01)
 
 - **Changed**: a double spear specialist keeps every attack and has one more on a second enemy beside them, for 1 less damage. Before, the round's last attack went there.

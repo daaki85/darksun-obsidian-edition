@@ -77,6 +77,24 @@ class WayTests(unittest.TestCase):
             data = shines.icon(rows, 4800, 75, palette, False, moves, "gold")  # (a ring too)
             assert (data[10], data[11]) == (way, shines.MORE_FIRST)
 
+    def test_the_items_in_the_other_colors(self):
+        """Daaki's pick (2027-01-01): the same color in both games, and in a hand the games' own numbers for DOSBox."""
+        from dsloader import ravitems
+        for obj, color in shines.COLORED.items():
+            assert shines.color_of(obj, False) == color == shines.color_of(ravitems.own_object(obj), True)
+        for sl, sequel in (30017, 836), (30001, 681), (30021, 31211), (30018, 31209):
+            assert shines.color_of(sl, False) == shines.color_of(sequel, True)
+        assert shines.color_of(1018, False) is None and shines.color_of(2558, False, "fire") == "fire"
+        palette = [(120, 120, 130)] * 256
+        assert shines.icon(blade(), 2558, 2, palette, False)[11] == shines.MORE_FIRST + 1
+        assert shines.icon(blade(), 2558, 2, palette, False, None, "fire")[11] == 0
+        for glow in range(len(sg.GLOWS)):
+            for story in (False, True):
+                assert sg.SHINES[sg.shine_of(glow, story)] is (sg.STORIES if story else sg.GLOWS)[glow]
+                for i, color in enumerate(shines.MORE):
+                    shine = sg.SHINES[sg.shine_of(glow, story, color)]
+                    assert shine == sg.GLOWS[glow] and (shine.run, shine.story) == (shines.MORE_FIRST + i, story)
+
     def test_every_shine_on_a_figure_goes_in_the_file(self):
         """A weapon in a new color wasn't drawn in its hand: its record's moment was past 255 (Wake, 2027-01-01)."""
         for glow in sg.SHINES:
