@@ -1,0 +1,91 @@
+Look: Father Garyn: HP 28/28, AC 8, THAC0 16, 1 attack a round.
+  >> [Father Garyn] I am Father Garyn, cleric of this village. How can I help you?
+      1. I'm Jaardoon.
+      2.   What is that contraption by the wall?
+      3.   Tell me about yourself.
+      4. Goodbye.
+      > I'm Jaardoon.
+  >> [Father Garyn] It is an honor to meet you, Jaardoon. The visionary has spoken a great deal about you.
+      1.   What is that contraption by the wall?
+      2.   Tell me about yourself.
+      3. Goodbye.
+      > What is that contraption by the wall?
+  >> [Father Garyn] It produces an extract of great restorative value. However, I do not have the ranike tree pith that I use to make the extract. Will you go to my supplier and retrieve the order I placed with him?
+      1.   Yes, I would be glad to help you.
+      2.   No, I have more important things to do.
+      > Yes, I would be glad to help you.
+  >> [Father Garyn] You are most kind! Notaku, my supplier, is usually found southeast of Teaquetzl where the sands turn red. He will give you the ranike tree pith that I need.
+      1.   Tell me about yourself.
+      2. Goodbye.
+      > Tell me about yourself.
+  >> [Father Garyn] There is little to tell. I am simply a humble cleric trying to keep this village healthy.
+      1.   What elemental sphere do you worship?
+      2.   Are you so busy? The village seems small.
+      3. Goodbye.
+      > What elemental sphere do you worship?
+  >> [Father Garyn] The elemental Sphere of Water is the focus of my devotion. Its life-giving properties are a great boon, enabling me to serve Teaquetzl to the fullest.
+      1.   Do you keep the well water flowing?
+      2.   Are you so busy? The village seems small.
+      3. Goodbye.
+      > Do you keep the well water flowing?
+  >> [Father Garyn] Dominy, the well master, is the one to thank for that. He has a great affinity for water and would make a powerful cleric if he weren't so enamored by his mechanical devices.
+      1.   Are you so busy? The village seems small.
+      2. Goodbye.
+      > Are you so busy? The village seems small.
+  >> [Father Garyn] My work is never done. A sandstorm swept through recently, leaving dozens of people sandblasted. Others were attacked  by dune reapers -- the list is endless.
+      1.   How long have you lived in Teaquetzl?
+      2. Goodbye.
+      > How long have you lived in Teaquetzl?
+  >> [Father Garyn] Since Chahl founded it many years ago. It was I, in fact, who healed the wounds he suffered while escaping slavery, though he bears the scars still.
+  >> [Father Garyn] Health and long life to you, friend.
+
+Goodbye.
+Message: NO LINE OF SIGHT
+  >> [Narration] Jaardoon slakes his thirst with a draft of cool water.
+Cure Critical Wounds: 3d8 = [1 + 5 + 1] +3 = 10
+  C'lex'at regains 10 HP from Cure Critical Wounds, now 10/79 HP
+Cure Critical Wounds: 3d8 = [6 + 1 + 1] +3 = 11
+  SeanBoy regains 11 HP from Cure Critical Wounds, now 12/83 HP
+Cure Critical Wounds: 3d8 = [8 + 3 + 1] +3 = 15
+  C'lex'at regains 15 HP from Cure Critical Wounds, now 15/79 HP
+  C'lex'at now 1/70 HP, was 15/79
+    C'lex'at's CON 15 -> 14
+Raising C'lex'at from the dead: d100 = 29, needs 94 or less (CON 15) -> survives
+C'lex'at is raised with 1 less CON and 9 hit points less at full health, and can't act until a rest, Heal or Free Action
+C'lex'at can act again
+Heal: 3d8 = [2 + 3 + 6] +3 = 14
+  C'lex'at regains 69 HP from Heal, now 70/70 HP
+Diseased ends on C'lex'at
+Diseased ends on Swat
+Cure Serious Wounds: 2d8 = [6 + 3] +1 = 10
+  SeanBoy regains 10 HP from Cure Serious Wounds, now 11/83 HP
+Cure Serious Wounds: 2d8 = [6 + 7] +1 = 14
+  Jaardoon regains 14 HP from Cure Serious Wounds, now 16/38 HP
+Cure Serious Wounds: 2d8 = [6 + 8] +1 = 15
+  SeanBoy regains 15 HP from Cure Serious Wounds, now 26/83 HP
+Message: GAME SAVED
+Cure Critical Wounds: 3d8 = [3 + 5 + 5] +3 = 16
+  C'lex'at regains 16 HP from Cure Critical Wounds, now 16/79 HP
+Heal: 3d8 = [6 + 3 + 5] +3 = 17
+  SeanBoy regains 82 HP from Heal, now 83/83 HP
+Heal: 3d8 = [8 + 8 + 4] +3 = 23
+  SeanBoy regains 82 HP from Heal, now 83/83 HP
+  >> [Narration] Do you wish to leave Teaquetzl?
+      1. Yes
+      2. No
+      > Yes
+The party traveled 4 hours.
+  C'lex'at now 61/61 HP, was 70/70
+Raising C'lex'at from the dead: d100 = 56, needs 94 or less (CON 15) -> survives
+C'lex'at is raised with 1 less CON and 9 hit points less at full health, and can't act until a rest, Heal or Free Action
+Autosave: "Auto 18, 07:48 White Sands" (the QUICK page, slot 6)
+Raising C'lex'at from the dead: d100 = 46, needs 94 or less (CON 15) -> survives
+C'lex'at is raised with 1 less CON and 9 hit points less at full health, and can't act until a rest, Heal or Free Action
+  >> [Narration] Do you wish to leave Teaquetzl?
+      1. Yes
+      2. No
+      > Yes
+The party traveled 4 hours.
+  C'lex'at now 52/52 HP, was 61/61
+Raising C'lex'at from the dead: d100 = 52, needs 94 or less (CON 15) -> survives
+C'lex'at is raised with 1 less CON and 9 hit points less at full health, and can't act until a rest, Heal or Free Action
