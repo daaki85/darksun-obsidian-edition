@@ -16,7 +16,7 @@ O showed [the Draj route](victory.png). I clicked [Tablelands](table.png) and O 
 
 SeanBoy's [level five priest spells](priest5.png). Right-click [Cure Critical Wounds](prinfo2.jpg). I cast it on C'lex'at, who was Dead at 0/79. [10/79, still Dead](hptea.png). On a fresh reload of Heroes I tried again without leaving the gate. [Two casts left](ccw0.jpg), [spell](ccw1.jpg), [one left and Dead at 15/79](ccwhit1.jpg). [Same after closing and reopening Use](ccwafter.png). The log recorded the gains both times. This is a manual cast, distinct from the rest fixed after #2049.
 
-[Raise Dead](resurrect1.jpg) worked after the second cast of Cure Critical Wounds. A roll of 29 against 94. CON 15 to 14. Max HP 79 to 70. Current HP 1, No Attack. I chose [Heal](pr61.jpg), which [restored 70/70 and cleared the restrictions](trueheal0.jpg). [Cure Disease](swatcured0.jpg) removed Swat's disease. [Three Cure Serious Wounds](cures0.jpg) gave SeanBoy 10 and 15 and Jaardoon 14. [Rolls](spells.txt). I [saved](risesave1.jpg) as [Risen](Risen.SAV) with four active at 26/16/50/70.
+[Raise Dead](resurrect1.jpg) worked after the second test of Cure Critical Wounds. A roll of 29 against 94. CON 15 to 14. Max HP 79 to 70. Current HP 1, No Attack. I chose [Heal](pr61.jpg), which [restored 70/70 and cleared the restrictions](trueheal0.jpg). [Cure Disease](swatcured0.jpg) removed Swat's disease. [Three Cure Serious Wounds](cures0.jpg) gave SeanBoy 10 and 15 and Jaardoon 14. [Rolls](spells.txt). I [saved](risesave1.jpg) as [Risen](Risen.SAV) with four active at 26/16/50/70.
 
 ## Rechecks
 
@@ -48,7 +48,7 @@ I headed south past [the rock face](pass5a.png) and [cacti](pass5.png). Two inte
 
 Walking east from him brought [five guards and two defilers](defnear.png). The first defiler's Fireball and the second's Ice Storm each killed one of their own guards. The specialized club hit C'lex'at for 13, consisting of a 3 on the large-target d3, +2 specialized and +8 Strength. [Defeat in round one](defpass.png) with 64 dealt and 80 taken. [Log](guards.txt). Only two companions could attack. I'd avoid this patrol until fully recovered. It doesn't establish unfairness for a healthy party. The map could already have been visited on the old playthrough.
 
-I went back to [White](whslot.png) and [reloaded](whreload.png). [Egrus warned about the coming army again](egrepeat.png) when I asked who he was. [Journal](alliancej.png) says the army of Draj was broken. [Home](homej.png) also refers to the rescued serf. [Second talk](talkagain.txt). This reads like an old warning, though it's possible he doesn't know what happened.
+I went back to [White](whslot.png) and [reloaded](whreload.png). [Egrus warned about the coming army again](egrepeat.png) when I asked who he was. [Journal](alliancej.png) says the army of Draj was broken. [Home](homej.png) also refers to the rescued serf. [Second talk](talkagain.txt). Filed as [#2056](https://github.com/daaki85/darksun-obsidian-edition/issues/2056). This reads like an old warning, though it's possible he doesn't know what happened.
 
 I selected [Fields, 2 hours](allj.png) on the world map and clicked Travel. [Arrival](fields5.png) at the northern gap. [The Green Test](farmlist.png) said after dark. [Calendar](farmtime.png) showed 09:57, 18 Macro.
 
