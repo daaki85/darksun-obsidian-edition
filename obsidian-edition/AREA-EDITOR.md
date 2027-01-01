@@ -1100,7 +1100,7 @@ free. The line turns amber when less than a tenth is left. One number holds
 maps together have:
 
 - **Shattered Lands:** 17 numbers, room for 272 flags or 17 counters.
-- **Wake of the Ravager:** 31 numbers, room for 496 flags or 30 counters. The
+- **Wake of the Ravager:** 29 numbers, room for 464 flags or 28 counters. The
   last counter takes two.
 
 The hour of the night (**Set at night** on **This map**) takes none.

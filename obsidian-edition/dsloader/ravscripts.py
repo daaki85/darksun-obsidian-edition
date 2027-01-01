@@ -327,7 +327,7 @@ SCRIPT_FIXES["portal_rune"] = (20, 0x261, _XP + _LINE, _LINE + _XP.replace(bytes
 #   a rest's GPL 218 while number 112, the potion, is set) shared their clock with the earth temple's own count
 #   (GPL 200, which sets 113 to 100 as its area starts and counts it down, back to 100 at 0) and GPL 325 to 328's
 #   states (1 to 3): a potion ordered could come at once, a hundred hours late or, while the temple's count ran,
-#   never. The potions' clock is number 160 (the scripts use 0-150; the Loader 160-164, 166 and 198-199).
+#   never. The potions' clock is number 160 (the scripts use 0-150; the Loader 160-164, 166, 167 and 186-199).
 POTION_CLOCK = ((229, (0xF9E, "188771d78f01"), (0xFC8, "5000738771"), (0x1454, "168201d38f188771"),
                  (0x1526, "18e28771d78f00e1"), (0x15E7, "168f008771"), (0x1687, "188771d78f01"),
                  (0x16A6, "5000738771")),
