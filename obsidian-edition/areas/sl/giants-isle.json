@@ -6604,7 +6604,7 @@
         "unless": "Camp roused",
         "actions": [
           {"set": "Camp roused"},
-          {"say": "The little people want to fight! They want to fight ME!"},
+          {"say": "You want to fight a giant? Ha! I'll sit on you!"},
           {"fight": "Camp"}
         ]
       },
@@ -6612,7 +6612,7 @@
         "unless": "Camp roused",
         "actions": [
           {"set": "Camp roused"},
-          {"say": "Hey! There's a little hand in my bag! Squash the thief!"},
+          {"say": "That's my supper in there! Put it back, or I'll eat you!"},
           {"fight": "Camp"}
         ]
       }
@@ -6640,19 +6640,11 @@
       "group": "Camp",
       "attacked": {
         "unless": "Camp roused",
-        "actions": [
-          {"set": "Camp roused"},
-          {"say": "The little people want to fight! They want to fight ME!"},
-          {"fight": "Camp"}
-        ]
+        "actions": [{"set": "Camp roused"}, {"say": "Get away from my erdlus! I'll step on you!"}, {"fight": "Camp"}]
       },
       "caught": {
         "unless": "Camp roused",
-        "actions": [
-          {"set": "Camp roused"},
-          {"say": "Hey! There's a little hand in my bag! Squash the thief!"},
-          {"fight": "Camp"}
-        ]
+        "actions": [{"set": "Camp roused"}, {"say": "Thief! I was saving that for my erdlus!"}, {"fight": "Camp"}]
       }
     },
     {

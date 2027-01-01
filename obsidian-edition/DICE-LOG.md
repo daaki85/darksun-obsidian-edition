@@ -108,7 +108,7 @@ A bonus from a [kit](KITS.md) has the kit's name, such as `+1 Healer`. An Arcani
 | `The party traveled 4 hours.` | The time a journey took. Resting and waiting have lines like it. |
 | `    Dispel Magic on Slig's Blessed: d100 = 60, needs 85 or less (50 + 5 x caster level 7) -> dispelled` | The spell tries each effect on the target separately. This roll was low enough to end it. |
 | `Cilla can't cast Fireball there: no line of sight` | The game refused the spot, and this is why. Choose one that Cilla can see. |
-| `Script: random monsters come (request 8: 32766, 1, 0)` | The story called for an encounter. The numbers in brackets are only for reports. Such lines show only with **Show unlabelled rolls** on. |
+| `Script: random monsters come (request 8: 32766, 1, 0)` | The story called for an encounter. The numbers in brackets are only for reports. Such lines show only with **Show unlabeled rolls** on. |
 | `Cilla's STR 12 -> 16` | The score before and after. |
 | `    Abjure on Y: d20 = 14, needs 12 or more (11 - caster level 5 + its level 6) -> sent away` | The roll was high enough, so the summoned creature is sent away. Creatures that nobody summoned stay. |
 | `Seneca turns Zombie: d20 = 14, needs 10+ (priest level 3 vs 2 HD, AD&D's table) -> turned: flees 3d4 = 7 rounds (Afraid)` | The roll needed goes by the priest's level and the undead's hit dice (HD, a measure of a creature's strength). Turned undead flee, and weak ones can be destroyed. |
@@ -134,14 +134,14 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 | `X DEX check: d20 = 9, needs 16 or less (DEX 16) -> success` | The roll must be no higher than the score. A 20 always fails. |
 | `Daaki CHA check: 0-19 = 15, needs 16 or less (CHA 20 - 4) -> success` | A check in the story. This one takes 4 off Charisma, and its roll starts at 0. |
 | `Daaki shoots at the archery target (15 squares from the target, 8 from the Bowyer): 0-20 = 2, needs under 14 (DEX 21 - 15 / 2), or 4 or less for the centre -> the centre: the Bowyer's reward, 6 Arrows +2` | A shot into the centre earns the Bowyer's reward, once a game. Stand more than 13 squares from the target and within 25 of the Bowyer. |
-| `Cilla tries to open locks: d100 = 35, needs 42 or less -> success` | A roll of 42 or less opens the lock, so the chance is 42%. The details show what it's made of. |
+| `Cilla tries to open locks: d100 = 35, needs 42 or less -> success` | A roll of 42 or less opens the lock, so the chance is 42%. **Show details** explains where the 42 comes from. |
 | `Cilla tries to climb walls: d100 = 40 -> failure (an effect stops it)` | An effect on Cilla rules the skill out, whatever the roll. |
 | `Zulak uses Graft Weapon: power check d20 = 14, needs 11 or less -> it fails` | The power works on an 11 or less. A failure still costs half the points. The details show where the number comes from. |
 | `Zulak uses Graft Weapon within Terrannus's Synaptic Static: d20 = 4, needs 11 or less; Terrannus's d20 = 9, needs 4 or more, but no more than 12 -> disrupted by the static` | Synaptic Static disturbs other people's powers. Both sides roll, and here the static won. |
 | `Inertial Barrier around Zulak: 1d6 = [4] = 4 off the damage` | The game rolls the attacker's damage dice a second time, and the barrier takes that roll off the damage. |
 | `    K'ratchek spends 16 PSP (52 -> 36)` | Powers cost psionic strength points (PSP). The brackets show the points before and after. |
 | `    Flesh Armor gives AC 6 by the roll (no psionicist levels)` | A roll of 5 gave AC 6. If your armour is better, you keep its AC. |
-| `  Terrannus's psionic defence (Intellect Fortress from Gerakis, 4 PSP): d19 = 13, needs over 17 (the attacker's power check d20) -> not resisted` | The defender's roll must be higher than the attacker's. Here it wasn't. Gerakis lent the defence and paid 4 PSP for it. |
+| `  Terrannus's psionic defense (Intellect Fortress from Gerakis, 4 PSP): d19 = 13, needs over 17 (the attacker's power check d20) -> not resisted` | The defender's roll must be higher than the attacker's. Here it wasn't. Gerakis lent the defence and paid 4 PSP for it. |
 | `Cilla picks Tobrian's pocket: d100 = 23, needs 45 or less -> success` | The [theft](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) succeeded. |
 | `  Cilla lifts Stone Dagger from Tobrian unnoticed.` | What the thief took. Nobody noticed. |
 | `  ceramic pieces: 3d4+3 (2 to 5 for each of 3 thief levels) = 11` | The coins in the purse. A thief of a higher level finds more. |
@@ -150,23 +150,23 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 | `Jenna uses Night Vision: d20 = 9, needs 12 or less (WIS 14 - 2) -> sees in the dark this fight` | A thief's or a ranger's eyes adjusted as a fight started at night. The [dark](PLAYER-GUIDE.md#hitting) doesn't hinder Jenna until the fight ends. |
 | `Darok has learned Identify Weakness.` | A new level brought a [proficiency](CHARACTERS.md#proficiencies). |
 | `Darok uses Identify Weakness: d20 = 7, needs 12 or less (WIS 14 - 2) -> double damage and -4 to hit in round 1` | A proficiency's check as a fight starts. `x2 Identify Weakness` then stands on the damage lines of the first round. `-> fails` means that it does nothing in this fight. |
-| `Zombie saves against paralyzation: d20 = 3, needs 12+ -> failed, enraged this fight: 2 worse to hit, AC 1 worse, +1 damage` | A gladiator taunted Zombie, and it lost its temper. |
+| `Zombie's save against paralysis: d20 = 3, needs 12+ -> failed, enraged this fight: 2 worse to hit, AC 1 worse, +1 damage` | A gladiator taunted Zombie, and it lost its temper. |
 | `Cilla uses Tumbling: d20 = 9, needs 17 or less (DEX 17) -> AC 4 better against Zombie's attack` | A thief who hasn't acted yet dodges the first attack of the round. |
-| `Jenna uses Tend Wounds: d20 = 3, needs 12 or less (WIS 14 - 2) -> heals 3d3 each: Lex +9, Wulf +2` | A Seeker treats the party after a fight. |
+| `Jenna uses Tend Wounds: d20 = 3, needs 12 or less (WIS 14 - 2) -> heals 3d3 each: Lex +9, Wulf +2` | A Seeker or a Rescuer treats the party after a fight. |
 | `Sirrus uses Harness Subconscious: d20 = 9, needs 13 or less (WIS 14 - 1) -> wakes with 60 PSP, 10 more than a rest gives` | A psionicist's check after a rest. Meditative Focus is rolled at the same time, and `+ 1 Meditative Focus` then stands in the line of each power's score. |
 | `Sirrus uses Power Manipulation: d20 = 6, needs 12 or less (INT 16 - 4) -> 3 more damage dice for 5 more PSP` | A psionicist's power worked, and this check gave it more damage dice. |
 | `Taru becomes a wyvern, healed 12 HP: d6 = 4, 40% of the 30 lost (2 left today)` | The druid changes shape and gets back 40% of the lost HP. Two changes are left today. |
 | `  Daaki moves silently to get away: d100 = 12, needs 55 or less -> success` | The theft failed, but nobody noticed. Daaki may try again. |
 | `Cilla fast-talks Tobrian: d20 = 9, needs 10 or less (CHA 13, Tobrian's WIS 17 -3) -> talks their way out of it` | A caught thief tries to talk their way out of trouble. The roll must be no higher than Charisma, less what a wise listener takes off it. |
-| `Cilla tries to open locks: d100 = 40 -> failure (Cilla already failed this lock, and can try again after gaining a thief level)` | Cilla has failed this lock before. Let another thief try, or come back after Cilla's next thief level. |
+| `Cilla tries to open locks: d100 = 40 -> failure (Cilla already failed this lock, and can try again after gaining a thief level)` | Let another thief try, or come back after Cilla's next thief level. |
 | `Tezral hides in shadows: d100 = 21, needs 27 or less (54, halved in daylight) -> hidden` | Daylight halved the chance before the roll. |
-| `Cilla sneaks past Merzol to his hay, hiding in shadows: d100 = 42, needs 50 or less (50, not halved in daylight for the Elven Shadow-walker) -> hidden` | Daylight doesn't halve the chance of Cilla, the thief in [the ready-made party](CHARACTERS.md#the-ready-made-party). |
+| `Cilla sneaks past Merzol to his hay, hiding in shadows: d100 = 42, needs 50 or less (50, not halved in daylight for the Elven Shadow-walker) -> hidden` | Cilla, the thief of [the ready-made party](CHARACTERS.md#the-ready-made-party), keeps her full chance to hide in daylight. |
 | `    X's special effect on Y: d10 = 1, works on a 1 -> it works` | An extra effect of the hit, such as a disease. It works one time in ten. A second roll or a saving throw can still stop some effects. |
 | `    X's Bone Long Sword nearly broke: rolled 0 on 0-7, then 12 on 0-19 (two 0s break it)` | The second roll spared the weapon. |
 | `    X's Bone Long Sword BREAKS: rolled 0 on 0-7, then 0 on 0-19 (1 in 160 after each hit)` | Both rolls came up zero. Replace the weapon. |
 | `  Rampager's acid on Gerakis's Leather Chest Armor: d20 = 12, needs 10 (AD&D's rule: 10 for leather; the game's rule: destroyed without a roll) -> safe` (or `-> CORRODED`) | A 10 or more saves the armour. Without the mod's rule the game would destroy it with no roll. |
 | `  Detonate's blast on Cilla's Bone Helm: d20 = 7, breaks it under 15 (15) -> DESTROYED` | A roll under 15 destroys the item. |
-| `Dag searches the haystack: 0-10 = 10, a small gem (the party's 2nd find of 6 in this haystack)` | What Dag found, and how many finds the party has had in this haystack. It lies on the ground until somebody takes it. |
+| `Dag searches the haystack: 0-10 = 10, a small gem (the party's 2nd find of 6 in this haystack)` | The party's second find, of six in this haystack. The gem lies on the ground until you pick it up. |
 | `Dag bashes the safe: d100 = 15, needs 15 or less -> opens` | Strength helps to break open the safe in Gedron. In Wake the safe always holds, so nothing is rolled. |
 
 ## Inventory and shops
@@ -272,6 +272,7 @@ See [falling, dying and raising the dead](PLAYER-GUIDE.md#falling-dying-and-rais
 | `Message: Long Sword is broken !` | A message that the game shows. |
 | `Dreamwalker reads the scroll of Magic Missile: d100 = 37, needs 60 or less (INT 14) -> learnt` | A roll of 60 or less learns the spell. When a spell can't be learned at all, the line gives the reason. |
 | `Xan can't learn Armor from the scroll: not one of a Shinobi's spells (the scroll is kept)` | The spell isn't one for Xan's kit. The scroll stays. |
+| `Zed can't learn Shield from the scroll: not one of a thief's spells (the scroll is kept)` | In Wake, a thief from level 21 without the Shinobi kit can learn only [illusions](MAGIC.md#a-thiefs-illusions-in-wake). The spellbook stays. |
 | `Xan reads the scroll of Shield: read languages d100 = 70, needs 35 or less -> can't read it (the scroll is used up)` | Xan failed to read it, and the scroll is gone. |
 | `The shocking arrows go back to Lex from Jenna: only a Spellarcher carries them (7 arrows)` | Only a Spellarcher can carry these arrows, so they go back to Lex. The number is how many arrows went back. |
 | `Gerakis's chill arrows are put away in the backpack: only a Spellarcher readies them (24 arrows)` | Only a Spellarcher can use these arrows, so they are in the pack now. |
@@ -280,7 +281,7 @@ See [falling, dying and raising the dead](PLAYER-GUIDE.md#falling-dying-and-rais
 | `Gerakis specializes in the long sword and the gythka.` | The ready-made party gets the mod's weapon specs, gear and kits. This line tells one of those changes. `Cermak is an Arcanist.` and `Cilla knows Armor.` are two more. |
 | `Gerakis's Leg Armor is now counted as worn (it had been counted as held, and gave no AC)` | An older version of the mod had stored it wrongly. Now it protects Gerakis. |
 | `Tamar, a Healer, knows the spells of the sphere of the cosmos: Abjure, Cloak of Bravery, ...` | The spells that the kit adds to an older character. |
-| `AC of Gerakis against Wild Mul: 8 (base 10, armour -1, DEX -1, other +0)` | How the game worked out this AC. This line and the rolls below it show only with **Show unlabelled rolls** on. |
+| `AC of Gerakis against Wild Mul: 8 (base 10, armor -1, DEX -1, other +0)` | How the game worked out this AC. This line and the rolls below it show only with **Show unlabeled rolls** on. |
 | `Dice: 1d8 = [3] = 3` | Dice that the log couldn't match to anything. |
 | `Script roll: 0-9 = 4 (script position 1234)` | A roll in the story. It starts at 0. |
 | `    X's Bone Club can't break` | Clubs and quarterstaffs never break. |

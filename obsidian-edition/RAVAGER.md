@@ -1,6 +1,6 @@
 # Wake of the Ravager
 
-Wake of the Ravager (Wake) is the second game, and a harder one from its first fight on. New characters start it at level 7, or at level 6 or 7 in each of several classes. So finish Shattered Lands first if you can. Play it with [the four ready-made characters](#the-sequels-ready-made-party), with a party you make, or with [your party from Shattered Lands](#taking-the-party-to-wake-of-the-ravager). The [quick start guide](FIRST-EVENING.md#if-you-start-with-wake-of-the-ravager) shows how to win that first fight.
+Wake of the Ravager (Wake) is the second game. It is harder from its first fight on, so finish Shattered Lands first if you can. You can play Wake with [your party from Shattered Lands](#taking-the-party-to-wake-of-the-ravager), with [the four ready-made characters](#the-sequels-ready-made-party) or with characters you make. New characters start at level 7, or at level 6 or 7 in each class if they have several. The [quick start guide](FIRST-EVENING.md#if-you-start-with-wake-of-the-ravager) shows how to win that first fight.
 
 **Back up Wake's folder before the first start.** The mod changes Wake's save files, and after that the game can't read them without the Loader. You can [change them back](#your-sequel-saves-are-converted).
 
@@ -16,17 +16,21 @@ Wake's files have no place to note a character's [chosen weapons](WEAPON-SPECS.m
 
 The Loader copies each file before it changes it. The copy has `.42H` at the end of its name, and the next one replaces it, so make a backup yourself too.
 
-**To play Wake without the Loader again**, put your backup back or have the Loader change the files back. Do that before you delete the Loader. When the files change back, your characters lose their weapon specs and weapon expertise. Open a command prompt in the Loader's folder and type this, with the path of Wake's folder in place of FOLDER:
+**To play Wake without the Loader again**, put your backup back or have the Loader change the files back. Do that before you delete the Loader. When the files change back, your characters lose their weapon specs and weapon expertise.
+
+Close the game and the Loader, and back up [the folder with your Wake saves](SAVES.md#where-your-saves-are). Then open a command prompt in the Loader's folder and type this. In place of FOLDER put the path of the folder that holds the saves, which is usually Wake's game folder:
 
 - Windows: `py -3-64 -m dsloader.ravager narrow "FOLDER"`
 - Linux: `python3 -m dsloader.ravager narrow "FOLDER"`
 
 This copies each file first as well, with `.48H` at the end. The next start from the Loader changes them again.
 
+*Do you play through RecompLauncher or with `--data`?* Then the mod keeps your Wake saves in the data folder, in `saves/wakeofravager-obsidian`, and the game without the mod reads `saves/wakeofravager`. Put any files that are already in `saves/wakeofravager` somewhere safe. Then copy the list of characters (`CHARSAVE.GFF`) and the page 1 saves you want (`SAVE01.SAV` to `SAVE10.SAV`) there from the other folder, and use `saves/wakeofravager` as FOLDER.
+
 ## Taking the party to Wake of the Ravager
 
 1. In the Loader, open **Options**, then **Wake of the Ravager**, and press **Take the party to Wake of the Ravager...**.
-2. Choose the Shattered Lands save with your party in it. You see files here, not the names you gave. The number is the line in the save window: `SAVQ` files are the QUICK page, `SAVE` files are page 1, and `SAVB`, `SAVC` and `SAVD` files are pages 2 to 4. If you aren't sure, take the newest. The save itself isn't changed.
+2. Choose the Shattered Lands save with your party in it. The window opens the folder with your newest save. In [**Named saves**](LOADER.md#named-saves), look for the name you gave it. In [the game's saves folder](SAVES.md#where-your-saves-are) you see files instead. The number is the line in the save window: `SAVQ` files are the QUICK page, `SAVE` files are page 1, and `SAVB`, `SAVC` and `SAVD` files are pages 2 to 4. The save itself isn't changed.
 3. The Loader asks before it goes on. If Wake already has characters with the same names, the question lists them: **Yes** replaces them with this party, **No** keeps them and adds the party beside them, and **Cancel** stops.
 4. Wait up to half a minute. Then a window lists what came across.
 5. Start Wake from the Loader and choose **CREATE CHARACTERS**. Right-click an empty place, choose **ADD**, click a name and press the **ADD** button. Do this for everyone in the party. Then close the window with the arch at its lower right, and press **START GAME**.

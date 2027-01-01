@@ -214,8 +214,8 @@ class DocLinkTests(unittest.TestCase):
         """The development pages on how each part works (DEVELOPMENT-INTERNALS, -SCREENS, -RULES,
         -CHARACTERS, -KITS, -CONTENT and -GRAPHICS)
         name sections of the README, the Loader's page, the features page and the pages split from it (items,
-        kits, the game's bugs, how the game works) by their headings; the page links to the explanation of each
-        such section, in the section or at the page's foot, and for Features the developer index does."""
+        kits, the game's bugs, how the game works) by their headings; the developer index links to the explanation of
+        each such section (the players' pages keep no such links, Codex's review, issue #2058), or the page does."""
         explained = {}
         for page in ("DEVELOPMENT-INTERNALS.md", "DEVELOPMENT-SCREENS.md", "DEVELOPMENT-RULES.md",
                      "DEVELOPMENT-CHARACTERS.md", "DEVELOPMENT-KITS.md", "DEVELOPMENT-CONTENT.md",
@@ -245,7 +245,7 @@ class DocLinkTests(unittest.TestCase):
                                         "PEOPLE.md", "GAME-BUGS.md", "HOW-THE-GAME-WORKS.md")
                    for heading, body in sections(os.path.join(HERE, page))
                    if heading in explained and explained[heading] not in body
-                   and f"{explained[heading]})" not in foot(page)]
+                   and f"{explained[heading]})" not in foot(page) and f"{explained[heading]})" not in notes]
         missing += [heading for heading in explained
                     if slug(heading) in features and (heading, explained[heading]) not in links]
         self.assertEqual(missing, [])

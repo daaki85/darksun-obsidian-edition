@@ -85,9 +85,9 @@ With any other version of `DSUN.EXE` than GOG's, the Loader starts the original 
 
 [Dark Sun Recompiled](RECOMPILED.md#the-program-and-the-mod) runs both games in widescreen, without DOSBox. It's still an alpha, so keep your backups.
 
-Its download has the mod in it. Follow [Start here](https://github.com/daaki85/darksun-obsidian-edition#start-here), then
-open `dsun` and choose a game marked **OBSIDIAN EDITION**. If it hasn't found a game, show it the game's folder with **Pick folder** or GOG's installer with **Pick installer**.
-The first time, it takes a few minutes to build the game.
+Its download has the mod in it. [Start here](https://github.com/daaki85/darksun-obsidian-edition#start-here) takes you through the setup on Windows, up to the
+game's title menu. On Linux, follow [these steps](https://github.com/daaki85/darksun-recompiled/blob/main/docs/PLAYING.md#installing-on-linux). You need [both
+games](#requirements). **The mod converts your saves of Wake when it starts that game**, so [read about that](RAVAGER.md#your-sequel-saves-are-converted) first.
 
 If you already have the Loader, you can keep using it. Unpack `darksun-recompiled-windows-x64.zip`, or the `.tar.gz` on Linux, beside
 `Start Obsidian Edition.bat`. The Loader then starts the games with Recompiled, unless you choose otherwise.
@@ -117,7 +117,8 @@ If you already have the Loader, you can keep using it. Unpack `darksun-recompile
 1. Open **Start Obsidian Edition.bat**. The **Start here** panel shows whether the Loader found both games.
 2. Keep the options as they are, or [change them](LOADER.md#the-options-tab-at-a-glance). The first section, **What runs the game**, lets you choose [DOSBox-X, GOG's DOSBox or Dark Sun
    Recompiled](ENGINES.md).
-3. Click **Play Shattered Lands** or **Play Wake of the Ravager**. **Wake converts your saves at launch.** [Read this first](RAVAGER.md#your-sequel-saves-are-converted).
+3. Click **Play Shattered Lands**. Before you click **Play Wake of the Ravager** for the first time, [read what happens to its
+   saves](RAVAGER.md#your-sequel-saves-are-converted): the Loader converts them, and the original game can't read them after that.
 4. If the Loader can't find a game, it asks. Answer **Yes** and choose the folder with that game's `DSUN.EXE`, and it will remember the place.
 5. Start a new game to see everything the mod adds, or [load an older save](SAVES.md#compatibility-with-older-saves). The Loader shows your party under **Characters** and the rolls under **Dice log**.
 
@@ -172,7 +173,7 @@ These steps are for playing in DOSBox-X. [Dark Sun Recompiled](#dark-sun-recompi
 5. In the mod's folder, start the Loader: `python3 -m dsloader view`.
 6. **Before the first Play**, open the Options tab's **What runs the game** section, press **Choose the
    DOSBox-X program...** and pick yours. The line under the engine must name it.
-7. Click **Play Shattered Lands** or **Play Wake of the Ravager**. [Wake converts your saves at launch](RAVAGER.md#your-sequel-saves-are-converted).
+7. Click **Play Shattered Lands**. Before you click **Play Wake of the Ravager**, [read what happens to its saves](RAVAGER.md#your-sequel-saves-are-converted).
    When the Loader asks for a game, choose the folder that contains that game's `DSUN.EXE`.
    It may find the other game beside it.
 

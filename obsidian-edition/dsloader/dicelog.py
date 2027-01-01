@@ -28,7 +28,7 @@ from collections import Counter, OrderedDict, deque
 from dataclasses import dataclass
 from typing import Callable, Deque, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple, Union
 
-from . import clicknear, foeways, formation, nightvision, proficiencies, aging, covered, deathrules, areacasts, areapalette, camp, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, prismatic, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, travel, weaponchoice, worldgear, pensasks, shapeshift, unreached, speciesenemy, ravpriest, wards
+from . import bookmoves, clicknear, foeways, formation, nightvision, proficiencies, aging, covered, deathrules, areacasts, areapalette, camp, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, prismatic, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, travel, weaponchoice, worldgear, pensasks, shapeshift, unreached, speciesenemy, ravpriest, wards
 from .game import (CONVENTIONAL_AND_UPPER, EFFECT_NAMES,
                    MATERIAL_DAMAGE, MATERIAL_TO_HIT, MATERIALS, SAVE_NAMES, GameData)
 from . import resistance as resistance_rules
@@ -249,6 +249,8 @@ RANDOM_NAME_RETURNS = (bytes.fromhex("83c40448eb11"), bytes.fromhex("83c40405630
 # 1d4 + 8Ch (the attacker's cry as an attack begins)
 SOUND_PICK_RETURNS = (bytes.fromhex("83c4048bd88a971129"), bytes.fromhex("83c4048bd88a970929"),
                       bytes.fromhex("83c4040499eb"), bytes.fromhex("83c404048c8ad0"))
+
+CURES_ALL = 0x7FFF  # (Heal's, in Shattered Lands)
 
 KIND_ROLL, KIND_SAVE, KIND_AC = 0, 1, 2
 KIND_ITEM = 4  # DSCLOG's item save against acid (PROBE_ITEM_*): raw = d20 | needed << 8
@@ -1567,7 +1569,7 @@ class DiceLog:
             key = SLOT_KEY | SLOT_LIST.get(kind, 0) << 4
             name = SLOT_KINDS.get(kind, kind[:3].upper())
             armour = kind == "Wizard" and self.game.no_spells(member)
-            lines.append(chr(key) + ("NO SPELLS IN ARMOUR" if armour else "SPELLS LEFT"))
+            lines.append(chr(key) + ("NO SPELLS IN ARMOR" if armour else "SPELLS LEFT"))
             lines += [chr(key | level) + f"{name} /{most}" for level, _, most in levels]
         return "|".join(lines)
 
@@ -2820,7 +2822,7 @@ class DiceLog:
         """The death rules' lines of what changed since they last looked."""
         if self._raise_dead is None:
             self._raise_dead = deathrules.raise_dead(self.game)
-        return self.deaths.tick(self.game, self.tsr_hdr, loading, self._raise_dead)
+        return self.deaths.tick(self.game, self.tsr_hdr, loading, self._raise_dead, self._map_loads())
 
     def _fell_first(self, lines: List[str]) -> List[str]:
         """The tracker's LINES, each "Dag has died" after how Dag fell: that line waits a pass (_deaths_pass), and one
@@ -3253,6 +3255,13 @@ class DiceLog:
         once (REGEN_SITE: one for each (26 - CON) x 600 seconds): a rest's "Ulf now 40/76 HP (+8)" said no reason."""
         seconds, at = self._jump
         return seconds // ((26 - min(con, 25)) * 600) + 1 if con >= REGENERATES and now - at <= JUMP_TOLD else 0
+
+    def _lies_dead(self, combatant: Optional[int]) -> bool:
+        member = self.game.combatant_creature(combatant) if combatant is not None else None
+        if member is None or member >= game.PARTY_SIZE:
+            return False
+        who = deathrules.look(self.game, member)
+        return who is not None and who.status == kalzith.DEAD_STATUS[1]
 
     def _cured(self, gained: int, short: Optional[int], now: float) -> bool:
         """Whether a gain of GAINED HP by someone who was SHORT of the most (None: not known) is the cure just cast: its
@@ -3970,6 +3979,14 @@ class DiceLog:
         self._saves_mended_at = self._party_changed_at
         return self._told_once(savemend.mend(gd))
 
+    def _book_moves(self) -> List[str]:
+        """The party's movement as the books have it for their races (bookmoves.py): a new character's, an old save's,
+        one who joins. In a fight too (the sequel's new game opens with one), but for a druid in a beast's shape."""
+        gd = self.game
+        if gd is None or aging._creating(gd):
+            return []
+        return self._told_once(bookmoves.mend(gd, self._shape.live))
+
     def _told_once(self, lines: List[str]) -> List[str]:
         """LINES without those told before: CREATE CHARACTERS' ADD list reads its characters into the
         party each time it opens, and one never aged (the game's own Borzak) is aged and mended there
@@ -4221,7 +4238,7 @@ class DiceLog:
             if eid == game.EFFECT_FLESH_ARMOR:  # (on its user alone: the level or the power check has set it)
                 creature = self.game.combatant_creature(owners[0])
                 strength = self.game.flesh_armor_strength(creature) if creature is not None else None
-                rule = rule if strength is None else f"AC {10 - strength}, unless the armour is better"
+                rule = rule if strength is None else f"AC {10 - strength}, unless the armor is better"
             rule = f": {rule}" if rule else ""
             if eid == game.AFRAID_EFFECT and all(self._turn_target(o) is not None for o in owners):
                 rule = ": it flees (the computer controls it; can't attack or cast spells)"  # (TURN_SITE's turning, CHILL_UNDEAD's Chill Touch)
@@ -5564,6 +5581,8 @@ class DiceLog:
                 return self.flush(now, force=True) + ([] if self.deaths.on else [f"    Raise Dead: d100 = {faces[0]}"])
             told = self._sequel_spell_roll(e.parent_code, count, sides, faces)
             if told is not None:
+                if e.parent_code.startswith(HEAL_ROLL_RETURN) and self._lies_dead(e.parent_arg(6)):
+                    told = f"Heal: {self._name(e.parent_arg(6))} is dead -> unaffected"
                 return self.flush(now, force=True) + [told]
             if count == 1 and sides == 20 and e.parent_code.startswith(SAVE2_ROLL_RETURN):
                 return self.flush(now, force=True) + [self._other_save(e.parent_arg(6), e.parent_arg(8), faces[0])]
@@ -5600,6 +5619,12 @@ class DiceLog:
             if handler is not None and e.parent_arg(0x0E) is not None:
                 spell = e.parent_arg(0x0E)
                 self._spell_cast(spell, now)
+                target = e.parent_arg(6)
+                if (handler or spell in kits.CURE_DICE) and self._lies_dead(target):  # (a cure: neither game gives the dead any)
+                    return self.flush(now, force=True) + [f"{self.game.spell_name(spell)}: {self._name(target)} is dead -> unaffected"]
+                if spell == game.HEAL_SPELL and not self.game.sequel:  # (it runs Cure Critical Wounds' dice, and heals everything)
+                    self._cure_due = CURES_ALL, now
+                    return self.flush(now, force=True) + [f"{self.game.spell_name(spell)}: all hit points restored"]
                 line = f"{self.game.spell_name(spell)}: {count}d{sides} = {faces_text}"
                 if handler:
                     line += f" {signed(handler)}"
@@ -5962,7 +5987,7 @@ class DiceLog:
         steps = rule.steps(level) if missile_steps is None else missile_steps
         more_dice = count - rule.base_dice if game.PSIONIC_FIRST <= spell and not rule.step_dice else 0
         if more_dice > 0:
-            more = f", {more_dice} of the dice {proficiencies.MANIPULATION}'s{more}"
+            more += f" ({more_dice} of the dice are from {proficiencies.MANIPULATION})"
         bonus = rule.step_bonus * steps
         self._last_damage = (spell, sum(faces) + bonus + kit)
         self._recent_damage[-1] = self._last_damage
@@ -6055,7 +6080,7 @@ class DiceLog:
         return scriptchecks.describe(check, result, score, self.game.creature_name(index))
 
     def _request(self, e: Entry, show_all: bool) -> List[str]:
-        """A script's REQUEST (DSCLOG's REQ_SITE), named, with "Show unlabelled rolls": what a script asks the
+        """A script's REQUEST (DSCLOG's REQ_SITE), named, with "Show unlabeled rolls": what a script asks the
         game for is a maker's to read, and a player sees it happen ("Script: a creature transforms (request 9:
         -1309, 30107, -30107)" came as the Elder's bowls could be used, 2026-12-27)."""
         if not show_all:
@@ -6115,7 +6140,7 @@ class DiceLog:
         by = game.ITEM_ATTACKS.get(attack, "acid")
         source = self._name(attacker) if attacker is not None else ""
         by = f"{source}'s {by}" if source else by.capitalize()
-        name = save.name if save else ("armour" if armour else "weapon")
+        name = save.name if save else ("armor" if armour else "weapon")
         head = f"  {by} on {who}'s {name}"
         if not roll:
             return [f"{head}: no magical power, destroyed without a roll (the game's rule) -> CORRODED"]
@@ -6560,7 +6585,7 @@ class DiceLog:
             level = score - adjustment - own - bonus
             steps = [f"{level} {ability}", f"{signed(adjustment)} {name}"]
             if own:
-                steps.append(f"{signed(own)} practised")
+                steps.append(f"{signed(own)} practiced")
             if bonus:  # (Meditative Focus's is the only one there is)
                 steps.append(f"{signed(bonus)} {proficiencies.FOCUS}")
             out.append(f"    power score {score} = " + " ".join(steps).replace(" +", " + ").replace(" -", " - "))
@@ -6591,7 +6616,7 @@ class DiceLog:
                 power, payer = picked & 0xFF, picked >> 8
                 lent = f" from {self._name(payer)}" if payer != who else ""
                 mode = f" ({self.game.spell_name(self.game.psionic_first + power)}{lent}, {cost} PSP)"
-        head = f"  {name}'s psionic defence{mode}: d{defence} = "
+        head = f"  {name}'s psionic defense{mode}: d{defence} = "
         need = f"over {attack} (the attacker's power check d20)"
         key = (e.ss, e.parent_bp)
         if not second:
@@ -6903,18 +6928,27 @@ class DiceLog:
         for p in self._pending:
             if p.resistance:
                 out += self._magic_resistance(*p.resistance)
-            elif not p.damage and self._power_lasts(spell, p.text):
-                out.append(f"{name}: {self._power_lasts(spell, p.text)} unless saved against ({p.text})")
+            elif not p.damage and self._times_power(spell):
+                if self._power_lasts(spell, p.text):  # (else some other roll of the blow's, no time of the power's: issue 2065)
+                    out.append(f"{name}: {self._power_lasts(spell, p.text)} unless saved against ({p.text})")
             else:
                 out.append(f"{name}{' damage' if p.damage else ''}: {p.text}")
         self._pending.clear()
         return out
 
+    def _times_power(self, spell: Optional[int]) -> bool:
+        """Whether SPELL is a monster's power that puts an effect on and does no damage by dice."""
+        return spell is not None and not game.cast_spell(spell) and self.game.power_effect(spell) > 0 \
+            and not getattr(self.game.spell_damage(spell), "sides", 0)
+
     def _power_lasts(self, spell: int, dice: str) -> str:
         """"lasts 7 rounds" when DICE (a pending roll's text) are how long a monster's power's
         effect would last (the game rolls its record's dice for that before the saving throw),
         else ""."""
-        if spell is None or game.cast_spell(spell) or self.game.power_effect(spell) <= 0:
+        if not self._times_power(spell):
+            return ""
+        rec = self.game.spell_record(spell)
+        if len(rec) < 5 or not dice.startswith(f"{rec[4] & 0x0F}d{rec[4] >> 4} "):
             return ""
         try:
             found = self.game.spell_duration(spell, 0, int(dice.rsplit("=", 1)[1]))
@@ -7041,7 +7075,7 @@ class DiceLog:
                 self.ac_detail[index] = AcDetail(base, armour - base, dex, ac - armour - dex, ac)
         if show_all:
             d = self.ac_detail.get(index) if index is not None else None
-            parts = (f" (base {d.base}, armour {d.armour:+d}, DEX {d.dex:+d}, other {d.other:+d})"
+            parts = (f" (base {d.base}, armor {d.armour:+d}, DEX {d.dex:+d}, other {d.other:+d})"
                      if d is not None and d.total == ac else "")
             return [f"AC of {self.game.combatant_name(target)} against {self.game.combatant_name(e.arg(8))}: {ac}{parts}"]
         return []
@@ -7099,6 +7133,7 @@ DiceLog.PASS = (
     PassStep("tracker", lambda log, now, loading: log._fell_first(log.tracker.check(now)), LOADED),
     PassStep("item_watches", lambda log, now, loading: log._item_watches(), LOADED),
     PassStep("mend_saves", lambda log, now, loading: log._mend_saves(), LOADED),  # (a loaded party's saves: savemend)
+    PassStep("book_moves", lambda log, now, loading: log._book_moves(), LOADED),  # (the party's movement: bookmoves)
     PassStep("festival", lambda log, now, loading: log._festival_pass(), LOADED),  # (a festival's day: tyrcalendar)
     PassStep("species_enemy", lambda log, now, loading: log._species_pass(now), LOADED),  # (a ranger's: speciesenemy.Asking)
     PassStep("empty_lists", lambda log, now, loading: log._empty_lists(), LOADED, says=False),  # (empty item lists: ring)

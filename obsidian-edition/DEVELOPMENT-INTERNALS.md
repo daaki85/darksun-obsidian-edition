@@ -88,7 +88,7 @@ restarts a fight, or stops the game with "Stack overflow!".
 Loader reads. So DSCLOG keeps each ability's last four 4d4 itself (`RL_TRIES`, the header's +282, counted at +280), and the
 dice log takes the one the screen shows.
 
-**Rolls left out.** DSCLOG records only calls from code the Loader can label, unless **Show unlabelled rolls** is ticked.
+**Rolls left out.** DSCLOG records only calls from code the Loader can label, unless **Show unlabeled rolls** is ticked.
 Otherwise bursts of unimportant random numbers would push out the rolls that matter.
 
 **When a step of a pass fails.** Each pass is a list of [named steps](#the-dice-logs-pass-named-steps), and one that fails doesn't
@@ -116,7 +116,7 @@ closes the process handle.
 - Only the GOG release (`DSUN.EXE` of 611,408 bytes) is supported. With another version the Loader starts the game without
   the dice log and says why.
 - Outside fights it labels the thief skill, trap and ability checks, the character creation rolls, and searching junk, hay and
-  wardrobes. Other rolls there, such as treasure and random encounters, show only with **Show unlabelled rolls**, as
+  wardrobes. Other rolls there, such as treasure and random encounters, show only with **Show unlabeled rolls**, as
   plain numbers.
 - After a load from the main menu, the spells already active in the save aren't reported as new. After a load in the
   middle of play of the same party, they may be, if the save's clock is later than the game's was.
@@ -498,8 +498,8 @@ names. So the gap holds code, `SPEC_OF_SHEET`, `FIG_OF` and `GHOST_DRAW` (1,424 
 there takes their place: move one of them out first.
 
 **Now** (the committed build's figures: `test_dsclog2_room` fails when this page gives another's):
-`IMAGE_END` 63,440, so 2,096 bytes of the segment free, 48 past `MARGIN`; `UMB_NEED` 8,096 paragraphs of the 8,182 (`UMB_PLAIN`) and `UMB_KEPT` 8,379 of the 9,718 (`UMB_ROOM`);
-the tail 64,704 bytes of its own 65,536, so 832 free. The segment and the tail's own 64 KB are the nearest limits, then `UMB_NEED`: 86 paragraphs, 1,376 bytes, for both together. A port that needs more of the segment
+`IMAGE_END` 63,408, so 2,128 bytes of the segment free, 80 past `MARGIN`; `UMB_NEED` 8,106 paragraphs of the 8,182 (`UMB_PLAIN`) and `UMB_KEPT` 8,389 of the 9,718 (`UMB_ROOM`);
+the tail 64,896 bytes of its own 65,536, so 640 free. The segment and the tail's own 64 KB are the nearest limits, then `UMB_NEED`: 76 paragraphs, 1,216 bytes, for both together. A port that needs more of the segment
 moves a table or a routine to the tail first.
 
 **To make room for a port**: put a table or buffer that only a few routines read in the tail (a
@@ -960,7 +960,7 @@ variable set by hand, else by its `dsun.ini`, else by its built-in default.
 | Lifelike light off | `DS_WIDE_RELIEF=0` | |
 | Map zoom at the start | `DS_WIDE_ZOOM` (2-5) | `zoom=` (the last zoom) |
 | Wake of the Ravager's map edge | `DS_RAV_RIM_HZ` (20 or 15) | |
-| Show FPS | `DS_FPS=1 since T`, or `0 since T` when clicked off again. T is when the box was last clicked (`launch.FPS_SINCE`); F12 in the game goes over it until the next click | `fps=1` |
+| Show FPS | `DS_FPS=1 since T`, or `0 since T` when clicked off again. T is when the box was last clicked (`launch.FPS_SINCE`); F12 in the game goes over it until the next click. Clicked off, it leaves a `DS_FPS` set by hand as it is | `fps=1` |
 | MT-32 ROMs | `DS_MT32_ROMS` (a folder that is there) | `mt32roms=` |
 | GUS patches | `DS_GUS_PATCHES` (a folder or a TiMidity `.cfg` file that is there) | `guspatches=` |
 | Full log | `DS_LOG=full` | `log=full` |
@@ -1552,7 +1552,7 @@ parties, plus the in-game View Character screens.
 | creature | `+0x02` | s16 | Current PSP | `game.CREATURE_PSP` | ≤ max PSP everywhere |
 | creature | `+0x06` | u16 | Entity ID (`0x80nn` for the party) |  | same value in the sheet at `+0x10` |
 | creature | `+0x1a` | s8 | Base AC, before armour and DEX |  | 10 for humanoids, 5 for the thri-kreen; the AC the game shows is worked out from this |
-| creature | `+0x1b` | u8 | Movement |  | 12, 15 for the thri-kreen; each round of a fight gives Move × 10 movement points |
+| creature | `+0x1b` | u8 | Movement |  | 12, 15 for the thri-kreen (the mod: [by the books](DEVELOPMENT-RULES.md#movement-by-the-books)); each round of a fight gives Move × 10 movement points |
 | creature | `+0x1f` | u8 | THAC0 | `game.CREATURE_THAC0` | matches the AD&D warrior table at levels 3, 4, 7 and 8 |
 | creature | `+0x22` | u8 ×6 | STR DEX CON INT WIS CHA | `game.CREATURE_ABILITIES` | same as the sheet |
 | creature | `+0x28` | str 18 | Name | `game.CREATURE_NAME` | |

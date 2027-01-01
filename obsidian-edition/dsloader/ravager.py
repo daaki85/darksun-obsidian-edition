@@ -2298,6 +2298,19 @@ PATCHES: Tuple[Patch, ...] = (
     # / jmp" (8548Fh) made "or al,1 / cmp al,11h / jne" to the loop's own way on (8547Dh, "jmp 856A5h"): 10h or
     # 11h counts. The AC and the other two callers keep 10h (a shield's AC is counted as worn gear already).
     Patch("held_scores", 0x8548F, bytes.fromhex("3d10007403e90e02"), bytes.fromhex("0c013c1175e89090")),
+    # What each worn thing adds to movement (8527Bh, powers 147h), and the sum never under 1: with the books' movement of 6
+    # (bookmoves.py) a dwarf or halfling in all of Promere's Armor, 7 less, had -1, which a turn's start reads as 255.
+    # The code for the armour's three objects stood three times over; written once it leaves the room
+    # (dos/rav_number_mixups.asm, PART 12)
+    Patch("item_moves", 0x855F3, bytes.fromhex(
+          "3d240375158b46fa6bc031c41ec91903d8268a471304fee988008bdf6bdb0a8d86d4fc03d88b076bc017c41ec11903d8"
+          "268b079933c22bc23d23037502ebc68bdf6bdb0a8d86d4fc03d88b076bc017c41ec11903d8268b079933c22bc23d2203"
+          "75148b46fa6bc031c41ec91903d8268a471304fdeb2c8bdf6bdb0a8d86d4fc03d88b076bc017c41ec11903d88b46fa6b"
+          "c03106c436c91903f0268a4413072602470e8b56fa6bd231c41ec91903da26884713473b7efe7d03"), bytes.fromhex(
+          "268a570e3d2203740e3d230374053d24037506b2feeb02b2fde87b0026005713e98f0090909090909090909090909090"
+          "909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090"
+          "90909090909090909090909090909090909090909090909090909090909090909090909090e80f0026807f13007d0526"
+          "c6471301e924008b46fa6bc031c41ec91901c3c39090909090909090909090909090473b7efe7dcd")),
     # The intellect devourers as the Monstrous Manual has them (user, 2026-11-28): the game's took no harm from
     # any weapon (class 11) or one under +3 (12); now only a weapon of +3 or better harms one, 1 point a hit, a
     # spell does 1 point a die (energy containment always on), Death Spell slays one a time in four, Power Word
@@ -2350,6 +2363,9 @@ PATCHES: Tuple[Patch, ...] = (
     # WOTR_TOME_SPELL): DSCLOG2's TOME at "dec word [bp-4]" (999CDh) where a scroll's clicked icon reads
     # the item's power, a point of WIS for the reader and the tome used up
     Patch("tome", 0x999CD, bytes.fromhex("ff4efc"), _site(48, 3)),
+    # the spell's icon in a spellbook's box takes a click for a Shinobi and a thief past 20th too (SL's scroll_use):
+    # DSCLOG2's BOOK_USE at the class test as the box opens (75BE6h: "test es:[bx+0Ch],ax"), the same site
+    Patch("book_use", 0x75BE6, bytes.fromhex("2685470c"), _site(48, 4)),
     # The two sound numbers on a sheet, +3Ch and +3Eh (SL's +42h and +44h), read as words, though the
     # bytes above them are the mod's (the transfer's kit byte +3Dh and second sphere / new spells +3Fh,
     # SL's +43h and +45h: kitpages.KIT_BYTE, kits.SPHERE2 in ravlog's layout): the low byte alone, as

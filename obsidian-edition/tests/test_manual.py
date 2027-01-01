@@ -62,7 +62,7 @@ class ManualPagesTests(unittest.TestCase):
         self.assertEqual(extra, set(), "files in manual/ the manual doesn't make")
 
     def test_wake_lost_items_include_the_psionic_bracelets(self):
-        """The old count covers the original nineteen, before the seven bracelets were placed."""
+        """The features page counts ravgear.OWN: its items in a word, and the seven bracelets beside them."""
         from dsloader import ravgear
 
         bracelets = [key.removeprefix("bracelet of ") for items in ravgear.WHERE.values()
@@ -75,9 +75,8 @@ class ManualPagesTests(unittest.TestCase):
 
         lines = re.findall(r"<tr>(.*?)</tr>", self.pages["features.html"], re.S)
         gear = next(line.casefold() for line in lines if 'href="items-ravager.html#wake-of-the-ravagers-items"' in line)
-        # A combined total or a summary without a count can stand on its own.
-        if re.search(r"\b(nineteen|19)\b", gear):
-            self.assertIn("bracelets", gear, "The nineteen exclude Wake's seven restored bracelets")
+        self.assertEqual(len(ravgear.OWN), 20 + 7)  # (the words below go with these numbers)
+        self.assertIn("twenty items and seven psionic bracelets", gear)
 
     def test_every_players_page_is_in_it(self):
         """Only the developer references and map editor guide sit outside the manual."""
@@ -302,7 +301,8 @@ class MarkdownTests(unittest.TestCase):
 
     def test_lists(self):
         listed, _ = manual._list(["1. one", "   more", "", "   ![p](q.png)", "", "2. two", "  - sub"], 0)
-        self.assertEqual(listed, '<ol><li><p>one more</p><p><img src="q.png" alt="p"></p></li>'
+        self.assertEqual(listed, '<ol><li><p>one more</p><p><a class="enlarge" href="q.png" '
+                                 'aria-label="Enlarge the picture: p"><img src="q.png" alt="p"></a></p></li>'
                                  '<li>two<ul><li>sub</li></ul></li></ol>')
         listed, _ = manual._list(["- a:", "", "  | x | y |", "  |---|---|", "  | 1 | 2 |", "",
                                   "  after", "- b", "lazy"], 0)

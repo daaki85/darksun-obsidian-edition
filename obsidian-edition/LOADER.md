@@ -50,8 +50,8 @@ The sheet also shows your [kit](KITS.md), [chosen weapons](WEAPON-SPECS.md), exp
 
 The journal follows your saves. Load an earlier save and it goes back to that point of the story. If you play on from there, the later save still keeps the journal it had. A new game starts with an empty journal, and so does an older save that has none.
 
-- **Show** chooses what you see: everything, talk, rewards, rewards and messages, or **Quests**.
-- **Only entries with** shows only the entries that have your word or name in them. **Find** marks a word in what is left.
+- With **Show** you choose what to see: everything, talk, rewards, rewards and messages, or **Quests**.
+- Type a word or a name in **Only entries with** to hide the entries that don't have it. Use **Find** to mark a word in the entries you still see.
 - **Save...** writes what you see to a text file. **Open the folder** shows the file that holds the journals of all your games.
 - **Keep a journal** turns recording on and off. While it is off, the old entries stay, and you see only this session's conversations.
 
@@ -59,15 +59,13 @@ The journal follows your saves. Load an earlier save and it goes back to that po
 
 **Speakers.** The games show a face but no name. The Loader adds the name where it can tell. Two people who share a face may show as both names, or as a role such as Guard. Text without a face is Narration. To name a speaker yourself, right-click the name, or click **Name speaker...** for the last one who spoke. Leave the name empty to undo it.
 
-[Journal developer notes](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-journal-tab).
-
 ### The dice log
 
 **Alt+L** opens the dice log. It shows the game's rolls with what came of each, and a summary after each fight. [The dice log, line by line](DICE-LOG.md) explains how to read it. Three boxes change what you see:
 
 - **Readable layout** puts the result first and the working below it.
 - **Show details** adds the sums behind each roll.
-- **Show unlabelled rolls** adds the raw numbers of everything else the game rolls.
+- **Show unlabeled rolls** adds the raw numbers of everything else the game rolls.
 
 To find a word here or in the Journal, press **Ctrl+F**, type it and press Enter. Enter or **Next** goes to the next match, Shift+Enter or **Previous** to the one before. Escape clears the search.
 
@@ -94,7 +92,7 @@ A line under the title tells you when a newer version is out. Click **Open its p
 **Alt+O** opens the **Options** tab. Click a heading to open or close its section: ▸ is closed and ▾ is open. To turn a feature off, clear the box beside
 it. For example, open **Saves** and clear **Quick save and quick load**. You can leave **Autosave** on.
 
-![The Options tab with the section Rules and characters open: each option has a box to tick, and starts with Now or Next start](docs/loader-options.png)
+![The Options tab with the section Saves open. The box of Quick save and quick load is clear. Autosave is still on](docs/loader-options.png)
 
 - **[Now]** before an option means that it changes the game you are playing.
 - **[Next start]** means that you have to start the game again first.
@@ -131,7 +129,7 @@ from Dark Sun Recompiled, this section is greyed out, because that program runs 
 | Loader label | Default | Takes effect | More |
 |---|---|---|---|
 | The combat log in the game (L on the map shows and hides it): ... results only: what came of each attack and spell / ... in short: each roll, what it needed and the damage / ... in detail, as in the dice log | in short | at once | [Combat log](PLAYING-WITH-THE-MOD.md#the-combat-log-on-the-map) |
-| What hurts a monster (the Look box): in a fight, Look at a monster to see its hit points, AC, THAC0 and defences. Close the box, and a window shows the rest. | on | at once | [Look box](PLAYING-WITH-THE-MOD.md#looking-at-a-monster) |
+| What hurts a monster (the Look box): in a fight, Look at a monster to see its hit points, AC, THAC0 and defenses. Close the box, and a window shows the rest. | on | at once | [Look box](PLAYING-WITH-THE-MOD.md#looking-at-a-monster) |
 | Names and numbers over figures: ... none / ... in short: a spell's name, "Miss", and the charges and arrows left. On Dark Sun Recompiled, damage too / ... all: also saving throws ("Slow: saved"), magic resistance, healing, and effects such as "Paralyzed" | all | at once | [Names](PLAYING-WITH-THE-MOD.md#names-over-figures) |
 | A red ring on the ground under the enemy chosen with Tab | on | at once | [Choosing an enemy](PLAYING-WITH-THE-MOD.md#choosing-an-enemy-tab-and-enter) |
 | The chance to hit: choose an enemy with Tab, and you see what the d20 must show to hit it and your chance. It is in the dice log and at the top of the combat log. | on | at once | [Chance to hit](PLAYER-GUIDE.md#the-chance-shown-before-the-attack) |
@@ -146,7 +144,7 @@ can be used](PLAYING-WITH-THE-MOD.md#showing-what-can-be-used-alt) while you hol
 
 | Loader label | Default | Takes effect | More |
 |---|---|---|---|
-| Day and night: outdoor colours follow the clock, rooms dim at night, and carried lights and fires light the map | on | at once (which wandering foes come at which hour: next start) | [Day and night](PLAYING-WITH-THE-MOD.md#day-and-night) |
+| Day and night: outdoor colors follow the clock, rooms dim at night, and carried lights and fires light the map | on | at once (which wandering foes come at which hour: next start) | [Day and night](PLAYING-WITH-THE-MOD.md#day-and-night) |
 | Steady pace: the party walks at full speed on a busy map, because the game leaves out some pictures instead of slowing down | on | next start | [Steady pace](PLAYING-WITH-THE-MOD.md#steady-pace) |
 
 #### Rules and characters
@@ -158,9 +156,9 @@ can be used](PLAYING-WITH-THE-MOD.md#showing-what-can-be-used-alt) while you hol
 | Hit dice: the better of two. Every character rolls each hit die twice and keeps the better one, at creation and at every level that brings one. | on | at once | [Hit points](CHARACTERS.md#hit-points) |
 | Half-giants' two-handed weapons: a half-giant can hold one in one hand, and a shield or a light weapon in the other. Cahulaks still take both hands. | on | at once | [Races](CHARACTERS.md#races) |
 | Helms make AC 1 better (in the original game they do nothing) | on | at once | [Armour](PLAYER-GUIDE.md#armour) |
-| Kits: each class has three, and some multiclass characters have kits too. A character can have one. Each kit gives something and costs something. Choose it on the KIT page when you create a character. A human without a kit can choose one after DUAL. | on | new characters, and a human's DUAL | [Kits](KITS.md) |
+| Kits: each class has three, and some multiclass characters have kits too. A character can have one. Each kit gives something and costs something. Choose it on the KIT page when you create a character. A human without a kit can choose one after DUAL. | on | at once for the kits in play. You choose one for a new character, or after a human's DUAL | [Kits](KITS.md) |
 | Travel time: going from one region to another takes hours of the game's day. It is two to six hours across the desert, and ten days with the caravan to the Jann. | on | at once | [Travel and waiting](PLAYING-WITH-THE-MOD.md#travel-and-waiting) |
-| Fuller starting gear: new characters, and the ready-made party, also get the melee weapon, missile weapon and leather armour that they lack, if their class may use them. Thri-kreen get nothing more. | on | new characters (the ready-made party: in a new game) | [Starting gear](CHARACTERS.md#starting-gear) |
+| Fuller starting gear: new characters, and the ready-made party, also get the melee weapon, missile weapon and leather armor that they lack, if their class may use them. Thri-kreen get nothing more. | on | new characters (the ready-made party: in a new game) | [Starting gear](CHARACTERS.md#starting-gear) |
 | Enemies cast their strongest spells. The original games never let them. In Shattered Lands, druids cast Flame Strike. In Wake of the Ravager, strong wizards cast Chain Lightning, high templars cast Blade Barrier and Firestorm, and the Lord Warrior casts spells up to Meteor Swarm. | on | at once. In Wake of the Ravager, it starts with the next spell an enemy picks. In Shattered Lands, an enemy that has already had a turn changes in its next fight | [Strongest spells](FEATURES.md#the-enemies-strongest-spells) |
 | Falling, dying and Raise Dead by the book: a party member at 0 hit points or below bleeds, and loses one more each round. At -10 they die, unless they are healed or a companion tends them first. Raise Dead can fail, and the chance depends on CON. | on | at once | [Falling and dying](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead) |
 | Species enemies: each ranger picks one kind of foe for life and has +4 to hit it. If the choice opens after you load a game, click EXIT twice to put it off until the next load. | on | at once | [Species enemies](CHARACTERS.md#species-enemies) |
@@ -175,7 +173,7 @@ can be used](PLAYING-WITH-THE-MOD.md#showing-what-can-be-used-alt) while you hol
 | Semyon moves to the slave pens after he leaves the arena, and he can join you when you break out with Scar | on | first visit (the slave pens) | [Semyon](PEOPLE.md#semyon) (spoilers) |
 | The cooked vulture: Dinos cooks it for the party, which gives XP and a full rest | on | next start | [The cooked vulture](PEOPLE.md#the-cooked-vulture) (spoilers) |
 | Defilers' scrolls: each defiler in a fight has a 1 in 20 chance to carry a random preserver spell. In Shattered Lands it is on a scroll, and in Wake in a spellbook. It drops where the defiler dies. | on | at once | [The mod's new items](ITEMS.md#defilers-scrolls) (spoilers) |
-| New items, magical and mundane: the game's people, shops and chests have new weapons, armour and other gear. The champions' arena bout after Scar's death comes with them. | on | first visit (each item's area) | [The mod's new items](ITEMS.md#the-mods-new-items) (spoilers) and [Wake's starting weapons](WEAPON-SPECS.md#in-wake-of-the-ravager) |
+| New items, magical and mundane: the game's people, shops and chests have new weapons, armor and other gear. The champions' arena bout after Scar's death comes with them. | on | first visit (each item's area). Wake's shops also get theirs in an older save | [The mod's new items](ITEMS.md#the-mods-new-items) (spoilers) and [the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel) |
 
 #### DOSBox: speed, picture and music
 
@@ -206,9 +204,8 @@ Dark Sun Recompiled uses none of these. They are greyed out if you opened the Lo
 | GUS patches | none (then the `guspatches=` line of the program's `dsun.ini` decides). This is for Shattered Lands only, because Wake of the Ravager's music is on its CD | next start | **Choose a folder...**, **Choose a .cfg file...**, **No patches**: [Recompiled](RECOMPILED.md#its-options) |
 | Full log: writes every line to dsun.log, for a bug report. The file grows large. | off | next start | [Recompiled](RECOMPILED.md#its-options) |
 
-[The Recompiled page](RECOMPILED.md#its-options) tells what each option does and which music plays. On Windows `dsun.log` is beside `dsun.exe`, or in the
-`TEMP` folder if the program can't write there. The log of the run before is kept as `dsun-previous.log`. On Linux the lines appear in the terminal
-you started the Loader from.
+[The Recompiled page](RECOMPILED.md#its-options) tells what each option does and which music plays. The troubleshooting page tells [where `dsun.log`
+is](SAVES.md#dsun-log).
 
 #### Wake of the Ravager
 
@@ -223,7 +220,7 @@ you started the Loader from.
 | Loader label | Default | Takes effect | More |
 |---|---|---|---|
 | Quick save and quick load: on the map, F5 saves at once and F9 opens the load window. Both use the QUICK page. They work in Wake of the Ravager too, where F5 is otherwise the key for sound effects. | on | at once | [Saving and loading](PLAYING-WITH-THE-MOD.md#saving-and-loading) |
-| Autosave: the game saves by itself on the QUICK page when you enter another area and after a fight | on | at once | [Saving and loading](PLAYING-WITH-THE-MOD.md#saving-and-loading) |
+| Autosave: the game saves by itself on the QUICK page when you enter another area and after a fight. A fight that ends within a minute of the last autosave isn't saved. | on | at once | [Saving and loading](PLAYING-WITH-THE-MOD.md#saving-and-loading) |
 | Open Shattered Lands' saves | (a button) |  | the Named saves folder: [Named saves](#named-saves) |
 | Open Wake of the Ravager's saves | (a button) |  | the Named saves (Wake of the Ravager) folder: [Saves in the sequel](RAVAGER.md#saves-in-the-sequel) |
 | Put a save in a slot... | (a button) |  | [Named saves](#named-saves) |
@@ -247,7 +244,7 @@ you started the Loader from.
 
 **Restore defaults** does forget which engine you chose. The next start then takes [the first that it finds](ENGINES.md#which-engine-starts).
 
-The Loader doesn't remember the text size and the two boxes **Show details** and **Show unlabelled rolls**. They start as they were at first each time
+The Loader doesn't remember the text size and the two boxes **Show details** and **Show unlabeled rolls**. They start as they were at first each time
 you open it.
 
 ## Accessibility

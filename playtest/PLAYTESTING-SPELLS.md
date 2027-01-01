@@ -9,6 +9,7 @@ game's pixels (320x200). Wake of the Ravager: [its spells](RESEARCH-RAVAGER.md#i
   teaches the spells, fills every slot and sets each of the member's casting classes to level 9. Lex, #0, is the preserver there, and Ester, #2,
   the priest. It prints the pages the LEVEL button will offer (`0 Wizard: LEVEL pages [1, 3]`), and names the spells outside the caster's spheres
   ("cast at level 0"). `hp.py 150` keeps the foes up. Give it the spell's number, not the SPIN chunk (the spell + 1).
+- **Cat's Grace out of a fight**, in either game: [the steps](logs/2027-01-01-prime-bonus-and-cats-grace.md).
 - **In a fight**: U, or the USE button (24,17), opens the USE screen for the one whose turn it is. Page to the spell (LEVEL at 196,171) and click its
   icon. The screen closes and gives an aiming pointer, with the spell's range drawn as a ring of beads. A click on a figure inside casts.
 - **Out of a fight**: U, the caster's portrait (Cermak 66,108), the icon (177,59 the first), then the target's portrait on the same screen (Gerakis

@@ -4289,6 +4289,7 @@
       "mood": "peaceful",
       "group": "Court",
       "sheet": {
+        "move": 15,
         "name": "House Giant",
         "class 1": 9,
         "level 1": 7,
@@ -4319,6 +4320,7 @@
       "mood": "peaceful",
       "group": "Court",
       "sheet": {
+        "move": 15,
         "name": "House Giant",
         "class 1": 9,
         "level 1": 7,
@@ -5401,6 +5403,7 @@
       "mood": "peaceful",
       "group": "Study",
       "sheet": {
+        "move": 15,
         "name": "House Giant",
         "class 1": 9,
         "level 1": 7,
@@ -5431,6 +5434,7 @@
       "mood": "peaceful",
       "group": "Study",
       "sheet": {
+        "move": 15,
         "name": "House Giant",
         "class 1": 9,
         "level 1": 7,
@@ -6741,6 +6745,7 @@
         "unless": "Balint gone",
         "flag": "Tally found",
         "closed": "You can't get at the chest without being seen.",
+        "shut": {"if": "Balint gone", "message": "You can't get the chest open."},
         "empty": "There is nothing left in the chest but dust.",
         "actions": [
           {"set": "Tally"},

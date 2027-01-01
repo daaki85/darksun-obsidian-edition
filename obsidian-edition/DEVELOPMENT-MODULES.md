@@ -158,6 +158,7 @@ CHARACTERS, KITS, CONTENT, GRAPHICS, SCREENS and AREAS.
 | `worldgear.py` | new weapons and bracers in merchants' stock and people's packs | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `npcgear.py`, `npcloadouts.py` | weapon and shield pictures by creature and pack in both games (`npcgear.zip`), and empty hands for a new area's people (`npcunarmed.zip`) | [CONTENT: the game's people's gear](DEVELOPMENT-CONTENT.md#the-games-peoples-gear) |
 | `kraxis.py` | Kraxis' new pack paired with the ending that leaves his sword on the body (flag 396) | [CONTENT: the game's people's gear](DEVELOPMENT-CONTENT.md#the-games-peoples-gear) |
+| `bookmoves.py` | how far people and creatures walk in a round, by the 2e books: both games' objects and the party | [RULES: movement by the books](DEVELOPMENT-RULES.md#movement-by-the-books) |
 | `npckits.py` | classes, weapon specs, kits, scores and hit points of the people of both games, by object | [KITS: the people's kits](DEVELOPMENT-KITS.md#the-peoples-kits) |
 | `npcitems.py` | the Loader's items on people in the slave pens | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `arms.py` | two plain weapons made magic | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |

@@ -4899,7 +4899,8 @@ FLESH_TABLE equ 7                       ; (the table's best: plate mail, AC 3)
 ; (Shattered Lands 22339h, the sequel 25EE2h), whether or not there is a way to it: with that one shut in, the walk came to nothing
 ; (NO PATH FROM HERE) though another square was open (#1946). The Loader lists the shut-in ones (foeways.py), and here they are as
 ; good as out of reach. The list is in CLICK_NEAR (%3, in ES), which holds nothing else in a fight, past its count (0 then): whose
-; turn it is, then a foe, a column and a row each, four bytes, to a foe of FFFFh. In: AX how far the square (%1 its column, %2 its
+; turn it is, then a foe, a column and a row each, four bytes, to a foe of FFFFh; zeros till the Loader writes it, member 0's turn
+; and no foe (a fight froze on them for good with no Loader, or a late one). In: AX how far the square (%1 its column, %2 its
 ; row) is from the walker, [bp+6] the foe, [bp+0Ch] the walker, as map things. Out: AX the same, or FOE_WAY_NONE. All else kept.
 FOE_WAY_NONE  equ 0x7FFF
 foe_way_t:
@@ -4914,8 +4915,8 @@ foe_way_t:
         mov dh, cl
         mov cx, [bp + 6]
         mov bx, %3 + 4
-%%each: cmp word [es:bx], 0xFFFF
-        je %%done
+%%each: cmp word [es:bx], 0             ; (FFFFh, or 0: no foe has member 0's number)
+        jle %%done
         cmp [es:bx], cx
         jne %%next
         cmp [es:bx + 2], dx

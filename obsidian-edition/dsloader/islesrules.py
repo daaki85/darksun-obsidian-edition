@@ -92,7 +92,7 @@ GIANT = Profile(14, average(14), 4, 7, 15, "H", 6000, ((1, 2, 8, 8),), alignment
 # in place of the soldier kank's poison (class O: it takes hold after 2d12 rounds, Terrors of the Desert, PDF p. 56, and lasts
 # 2d6 hours, DMG p. 73). Only the Far Sands' soldiers have the level (the layout's); the pack kank here and the arena's don't bite so. sizes.py keeps them large.
 KANK = Profile(2, 10, 5, 19, 15, "L", 35, ((1, 1, 6, 0),), race=8)
-ERDLU = Profile(3, average(3), 7, 17, 18, "M", 65, ((1, 1, 6, 0), (1, 1, 4, 0)))
+ERDLU = Profile(3, average(3), 7, 17, 12, "M", 65, ((1, 1, 6, 0), (1, 1, 4, 0)))
 
 # City by the Silt Sea, monster book pp. 30–31. Two claws and a bite. The stinger, which the page has it use before
 # anything else, goes with the first claw: a set of its own, so it can paralyse once a round (bookpowers.WALL_WALKER).

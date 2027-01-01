@@ -725,6 +725,9 @@ so it is no weapon spec in either game. Both traits use the cahulaks' sites:
   first at `AMMO_TURN`'s site (58C38h, which every attack that ends the round passes), puts them
   back. `SF_LESS`, first at `STAB_ROLL`, takes 1 off the double spear's damage ([BP-4], at least 1)
   while `SF_TARGET` is set.
+- **Wake of the Ravager's double spear** (its type 39) had a range of 2, and the Loader's copy makes it 1 (`ravager.RAV_RANGES`,
+  `RAV_SKIP` name `melee_range`). The game takes a swing from 2 squares as a shot: the type's shots a round, DEX to hit and no STR on the
+  damage. Test: `tests/test_ravtraits.py`.
 
 The window that picks a weapon spec has 22 slots in four rows (`PICK_FIRST` 8C0h on, past the kit
 pages' rows at 870h); the game's title lines are left empty (its `push` of the title's line is a
@@ -862,7 +865,10 @@ fallen as ever, and `tick` forgets them. A game loaded with somebody Out Cold in
 Psionic Blast took are imagined: a member it alone put down doesn't bleed.
 
 **Raise Dead.** A raising is known by its signs: a member Dead at the last pass, now able to act, with a point of CON less, the
-same name and the same race (Reincarnation changes the race). So the scripts' raisings are covered as well. In Shattered Lands
+same name and the same race (Reincarnation changes the race). In Shattered Lands it also needs a Raise Dead cast on that member (`Raising.cast`,
+from the log's cast, a few passes late at most). While a map is read (`quicksave.SCREEN_IS` is `MAP_LOADS`) the records there hold the
+party as it came into the area, up to 7 seconds long, so `Rules.tick` forgets what it saw and looks again a second after (`AFTER_READ`, #2053).
+In Shattered Lands
 the d100 is the Loader's; Wake rolls its own at 667C1h, whose chance, (CON - 9) x 5 + 70, is higher than the book's from CON 14
 to 17, so a roll the book fails is made a failure here. The d100 and the raising can come through a few passes apart, and wait
 for each other (`ROLL_PASSES`). A failure is status 8, Gone, in both games. The lost CON's hit points come off the sheet's most
@@ -1254,6 +1260,11 @@ The message then stays till the pointer is on something else, as any there. Don'
 - DSCLOG2's `SCROLL_LEARN` (`INT EDh` for the "or ax,ax" at 99A2Fh), `LEARN_SAID` (`INT EEh`, 99A7Fh) and `LEARN_REFUSED` (`INT EFh`, 99A86h) do
   what SL's do, for a wizard (class 11 or the sequel's 18) with `RULE_HI_INT`. The d100 comes from the game's seed, and the try is told at +272 as
   DSCLOG's.
+- A Shinobi and a thief past 20th go through `SH_ROLLS`: read languages, then INT. A spell that isn't theirs is refused first, `LEARN_NOT_ITS`
+  for a Shinobi and `LEARN_NO_ROGUE` (YOU CAN NOT LEARN THAT SPELL) for a thief with no such kit.
+- **The spell's icon**: a spellbook's type (77) allows classes 0880h, without the thief's 0400h, so a thief's click did nothing. `BOOK_USE` is
+  Shattered Lands' `SCROLL_USE` here, at 75BE6h (`test es:[bx+0Ch],ax`). It shares site 48 with the tome, which knows it by the NOP after the
+  site's number. It passes the objects that teach (31000-31199, 31400-31499), never a one-use scroll.
 
 At a level up the sequel's preserver (class 11 alone) gets its picks from 688h:66h (93160h, called at 957ABh, only for a level
 never reached before, the sheet's +39h). It asks its list routine (94C7Ch: the unknown spells of one level,
@@ -1829,6 +1840,23 @@ running game's). A creature's kind is its record's +16h; 0 is people, with no hi
 Not changed: the shadows' "light damage" (the shadow's own 1d4+1), the greater shadow's numbers (the
 manual's already), the Djinn's magic resistance (the manual promises none). Tests:
 tests/test_group4.py.
+
+### Movement by the books
+
+Daaki's pick, 2027-01-01, after a comparison of every creature. `bookmoves.py` has the numbers, each with its book and page.
+
+- **Where the number is.** Shattered Lands: the creature's +1Bh gives a turn its points (57555h), and nothing in play reads the sheet's +28h. Wake: the
+  creature's +13h does (858FBh), and 8527Bh copies the sheet's +22h over it each time an item is readied or an effect ends. So `bookmoves.changed` writes the creature
+  alone in the first game, where sheets are few, and both numbers in the second.
+- **When.** `npckits.object_chunks` calls it last, before `_apart` gives a word to those whose sheet no longer matches the others'. The mod's maps get the same numbers
+  (`npckits.without`); a layout's own sheet can name another (`"move"`), as the House Giants' do.
+- **The party.** The games' creation screens put 15 for a thri-kreen and 12 for the rest (66C01h and 66CA3h, Wake 6E816h and 6E8B8h). `bookmoves.mend` (the pass's
+  `book_moves`) changes the number on a member's sheet that is still the game's, and the creature's by the same amount, so what is worn stays counted. That covers a new
+  character, an old save, the party transfer and whoever joins. It leaves a druid in a beast's shape alone.
+- **`item_moves`** (Wake, 855F3h): Promere's Armor takes 7 in all, and a dwarf's 6 became 255. The sum is never under 1 now.
+- In a saved game, creatures on maps the party has been to keep their old movement.
+
+Tests: `test_bookmoves.py`. Played: [log](../playtest/logs/2027-01-01-book-movement.md).
 
 ### The braxat's acid breath
 

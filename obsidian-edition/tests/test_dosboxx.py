@@ -474,7 +474,7 @@ class LaunchTests(unittest.TestCase):
         self.assertIn("DOSBOX folder", launch.game_dir_wanted())
         self.settings()
         self.assertTrue(launch.is_game_dir(self.game))
-        self.assertIn("isn't needed", launch.game_dir_wanted())
+        self.assertNotIn("DOSBOX folder", launch.game_dir_wanted())
         self.assertFalse(launch.is_game_dir(self.dir.name))  # (no DSUN.EXE)
 
     def test_write_conf_writes_dosbox_xs_whole_configuration(self):

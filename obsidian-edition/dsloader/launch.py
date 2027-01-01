@@ -104,14 +104,15 @@ def why_not_sl(folder: str) -> str:
     from . import ravager
     if ravager.is_wotr_dir(folder):
         return f"{folder} holds Wake of the Ravager. Pick the folder of Shattered Lands"
-    return f"{folder} has no {game_dir_wanted()}"
+    return f"{folder} {game_dir_wanted()}"
 
 
 def game_dir_wanted() -> str:
-    """What a folder must hold to be the game's, for the message when it doesn't."""
-    if dosboxx.engine(load_settings()) == dosboxx.DOSBOX_X:
-        return "DSUN.EXE: pick the game's folder (with DOSBox-X as the engine, GOG's DOSBOX folder isn't needed)"
-    return "DSUN.EXE and DOSBOX folder; pick the GOG install folder of Shattered Lands"
+    """What is wrong with a folder that isn't the game's, and what to pick, after the folder's name."""
+    settings = load_settings()
+    if recompiled_program(settings) is not None or dosboxx.engine(settings) == dosboxx.DOSBOX_X:  # (no DOSBOX folder needed: is_game_dir)
+        return "has no DSUN.EXE. Pick the folder of Shattered Lands"
+    return "must hold both DSUN.EXE and the DOSBOX folder. Pick GOG's folder of Shattered Lands"
 
 
 # Dark Sun Recompiled (github.com/daaki85/darksun-recompiled): the game translated into a program
@@ -1062,9 +1063,8 @@ def left_out_line() -> Optional[str]:
     if len(maps) > 2:
         parts = [part for part in LEFT_OUT if not part.startswith("the area in ")]
         parts.append(f"{len(maps)} of the new maps ({maps[0][0]}: {maps[0][1]}; also {', '.join(name for name, _ in maps[1:])})")
-    return ("Started without " + "; ".join(parts) + ". For those, the game uses its original files, and a save you "
-                                                    "make now may not load later. Fix the cause, then start the "
-                                                    "game again.")
+    return ("A save you make now may not load later. The game started without " + "; ".join(parts) +
+            ", and it uses its original files for those. Fix the cause, then start the game again.")
 
 
 def prepare_patched_game(game_dir: str, settings: Optional[dict] = None,

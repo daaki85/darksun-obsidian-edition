@@ -24,7 +24,7 @@ may name the part it is about (**Fixed: the game**, **Fixed: DSCLOG**) or say
 where the changes came from, in brackets.
 
 Releases, newest first (2.20.0 and older in the archive):
-[3.0.7](#pull-request-2026-merged-2026-12-31) (#2026), [3.0.6](#pull-request-2016-merged-2026-12-30) (#2016), [3.0.5](#pull-request-2005-merged-2026-12-30) (#2005), [3.0.4](#pull-request-1907-merged-2026-12-29) (#1907), [3.0.3](#pull-request-1884-merged-2026-12-29) (#1884), [3.0.2](#pull-request-1880-merged-2026-12-28) (#1880), [3.0.1](#pull-request-1855-merged-2026-12-27) (#1855), [3.0.0](#pull-request-1206-merged-2026-12-26) (#1206), [2.21.7](#pull-request-1155-merged-2026-12-19) (#1155), [2.21.6](#pull-request-919-merged-2026-12-18) (#919), [2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
+[3.0.8](#pull-request-2067-merged-2027-01-01) (#2067), [3.0.7](#pull-request-2026-merged-2026-12-31) (#2026), [3.0.6](#pull-request-2016-merged-2026-12-30) (#2016), [3.0.5](#pull-request-2005-merged-2026-12-30) (#2005), [3.0.4](#pull-request-1907-merged-2026-12-29) (#1907), [3.0.3](#pull-request-1884-merged-2026-12-29) (#1884), [3.0.2](#pull-request-1880-merged-2026-12-28) (#1880), [3.0.1](#pull-request-1855-merged-2026-12-27) (#1855), [3.0.0](#pull-request-1206-merged-2026-12-26) (#1206), [2.21.7](#pull-request-1155-merged-2026-12-19) (#1155), [2.21.6](#pull-request-919-merged-2026-12-18) (#919), [2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
 (#94), [2.17.0](CHANGELOG-archive.md#pull-request-93-merged-2026-11-11) (#93),
 [2.16.1](CHANGELOG-archive.md#pull-request-91-merged-2026-11-11) (#91), [2.16.0](CHANGELOG-archive.md#pull-request-90-merged-2026-11-11)
 (#90), [2.15.0](CHANGELOG-archive.md#pull-request-89-merged-2026-11-10) (#89),
@@ -59,6 +59,60 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**A Rescuer learns Tend Wounds** (both games, branch `claude/rescuer-tend-wounds`; Daaki, 2027-01-01)
+
+- **Changed**: a Rescuer knows Tend Wounds from ranger level 6, by the Seeker's rule: a check against WIS -2 after a fight, then 1d3 hit points for every three ranger levels to each wounded
+  member. Its cleric levels and its cures' 1 more a die don't count for it. In a party with a Seeker too, each makes a check, and the second heals what is left.
+
+**Movement by the books** (both games, branch `claude/book-movement-rates`; Daaki's card, 2027-01-01)
+
+- **Changed**: creatures and people move as far in a round as the 2e books say. Shattered Lands: dark spiders and their kin 15, Tari 9, Sligs 12, the Black Mastyrial 12, the
+  halfling Renegades and Visionary 6, Wild Muls 12, the pens' half-giant Guards 15, the Shadow Prince 18, four of the arena's champions, the House Giants 15, erdlus 12. Wake of the
+  Ravager: earth and water elementals 6, fire ones 12, yellow musk zombies 6, all Air Drakes 30, and the humans who had 15 have 12.
+- **Changed: the party**, in old saves too: dwarves and halflings 6, half-giants 15, thri-kreen 18. The notes on the creation screen give it.
+- **Fixed: the game** (Wake): nineteen creatures had two numbers, so an effect's end changed their speed in the middle of a fight. All of Promere's Armor
+  leaves a dwarf or halfling a movement of 1, not 255.
+- **Dev**: `bookmoves.py`, `test_bookmoves.py`; `item_moves` ([how it works](obsidian-edition/DEVELOPMENT-RULES.md#movement-by-the-books)).
+
+**The Seeker's bow is a cost in the manual** (branch `claude/seeker-bow-manual`; Daaki, 2027-01-01)
+
+- **Docs**: the ranger kits' table listed "any bow from 9th level" among what a Seeker gains. Other rangers can always use one, so it now stands under Costs: the sphere limits
+  a Seeker's bows too before 9th level. The creation screen's panel reads the same table. The game is unchanged.
+- **Docs**: Tend Wounds' examples go on past level 9, since its healing keeps growing with the ranger's level.
+
+**Thieves learn from spellbooks in Wake** (Wake of the Ravager, branch `claude/thief-spellbooks`; Daaki's question, 2027-01-01)
+
+- **Fixed**: a thief from level 21 and a Shinobi can learn from a spellbook. A click on its spell's icon did nothing for them.
+- **Fixed**: a thief without the kit is no longer told that a spell isn't a Shinobi's, on screen or in the dice log. A failed reading speaks of the book, not a scroll.
+- **Changed**: a spellbook's description in the wide view names thieves as well as wizards.
+- **Docs**: the manual names both kinds of thief, and tells where your chance to read stands in 4:3 and in the wide view.
+- **Dev**: `BOOK_USE` (site 48 at 75BE6h), `LEARN_NO_ROGUE`.
+
+**The writing of both games after Codex's review** (both games, branch `claude/codex-writing-review`; issues #2069 to #2075, Daaki's card, 2027-01-01)
+
+- **Changed**: 96 lines: talk and the Journal on the Isles and in Draj, item stories and effects, spell texts, the dice log's words and the Loader's messages.
+- **Fixed: the Journal**: no pay is promised for the crates in Draj once House Tsalaxa is an enemy or Ydris is dead, and the blocked tunnel isn't the next step for a party that has crossed.
+- **Fixed: talk**: only a party that the matriarch sent tells the Druid so; the dyer and the potter give their news before anybody asks about it; Hadra isn't
+  asked where to look for a cure the party carries; Tionaca speaks of a broken golem only when it is broken. The ssurrans say how to reach their young.
+- **Fixed: the Loader**: the Start here panel leaves out F5 and F9 when quick saves are off, and the autosave's option tells of the minute after another autosave. American spelling in its labels.
+- **Dev**: a search's `shut`, another line in place of the closed one while its condition holds ([the area format](obsidian-edition/DEVELOPMENT-AREAS.md)).
+
+## Pull request #2067 ([merged 2027-01-01](https://github.com/daaki85/darksun-obsidian-edition/pull/2067))
+
+Obsidian Edition 3.0.8 ([release notes](release-notes/v3.0.8.md)).
+
+**The manual after Codex's review: facts and a new player's stumbles** (both games, branch `claude/manual-review-facts`; Codex's issue #2058, 2027-01-01)
+
+- **Docs**: the backup steps name the data folder of RecompLauncher and `--data`. RECOMPILED's update points to the steps for copying by hand, which name the maps you made too, and 3.0.8's notes link to the
+  checklist's new page. SAVES tells once where `dsun.log` is, and names Wake's `wotr-area-numbers.json`. FEATURES: Kits off takes the kits from the people you meet and from the
+  ready-made party, F9 opens the quick saves, and Recompiled brings the mod, not the other way round. LOADER: the Kits switch works at once. WEAPON-SPECS: a Seeker has no
+  expertise with the bow. The quick start guide tells how to bind wounds and how the pointer changes, and the warning about Wake's saves comes before the button.
+- **Docs, the second part**: every update's directions tell you to copy Recompiled's `dsun.ini` too, which **New version** doesn't copy. FEATURES tells how to hide the combat log, that only the shadows' movement can be turned off, that Scar must die in the arena for the champions to come, and
+- **Docs, the third part**: RAVAGER tells which folder to convert back when you play with a data folder, and that the transfer's window can open **Named saves**. FEATURES has Wake's eight spells of level 6 in its column of the original games. The map editor's first map says which save to use and how to open the editor on Linux, with a marked picture. SAVES says that Wake's shops get their new goods in an older save too, and what to check before you go back to the original Shattered Lands. The quick start guide presses **H** at the gate already. New pictures: the Options tab with **Saves** open, and numbers on the healing screen. The item tables name the kind of weapon where the name doesn't. In the browser a click on a picture opens it in full, and the start page has one list of contents. **Dev**: `manual.inline` (`.enlarge`), `test_manual_wide_tables` in Node alone, `test_doclinks` (the developer index carries the links to the Loader's sections).
+  that one of the four keepsakes needs **New items**. Clearer: the sleeping kit, the Journal tab, the keys to two tables, four lines of the dice log and the figures that move.
+- **Changed: the Loader**: its page Start here says that F9 lets you choose a save, and that the Keys page shows the main keys (`startpanel.KEYS`; both pictures of the Loader retaken).
+- **Docs: the manual on a phone**: a line over a wide table tells that more columns are to the right (`manualsearch.js`, `test_manual_wide_tables.py`).
+
 **Names in place of numbers in the area editor** (both games, pull request #2050, in 3.0.8; Daaki's ask, 2027-01-01)
 
 - **Changed**: the character sheet picks race, sex, class, kit, alignment and side by name, and class flags by ticks. The flags follow the classes until other ones are ticked.
@@ -84,11 +138,38 @@ Releases, newest first (2.20.0 and older in the archive):
 - **New**: **Start blank** in the area editor's **New map** keeps a game map's colors and plain ground, open from edge to edge, with nothing on it.
 - **Dev**: `areablank.py`. `fill` in a layout can be rows of tiles to repeat, and `open` makes the filled ground walkable.
 
+**Docs: twenty lost items, not nineteen** (Wake of the Ravager, branch `claude/twenty-lost-items`, in 3.0.8; found by Codex in #2057)
+
+- The features page and the patch notes say twenty. The Ioun Stone of WIS +1 came after the first count. `test_manual` now checks the words
+  against `ravgear.OWN`.
+- Seven points mended in the developers' notes: House Gazit's detours, a missile's least rate and the sequel's Darts, the double spear's range
+  there, Shooting Stars, Mountainous Barrier and Elemental Swarm, Kurzak's alarm and his lost haggle, Show FPS, and the held walk key.
+
 **No flash of daylight at night** (both games, branch `claude/release-3-0-8`; Codex's playtest)
 
 - **Fixed**: the Loader turned the night's colors off for an instant to put in new ones, as at the start of a fight, and whatever the game drew
   just then showed in daylight for a moment. The same for a lamp's or fire's light as those round it changed.
 - **Dev**: `nighttint.update` writes tables and profiles with `NIGHT_ON` and `WORLD_ON` left on; off only when the light goes. No helper changes.
+
+**Raise Dead is rolled once, and a fight without the Loader doesn't freeze** (branch `claude/release-3-0-8`; issues #2053 to #2056, Codex's playtest, and
+#2050's)
+
+- **Fixed: the mod** (Shattered Lands, since 3.0.2; #2053): while the game reads a map, the party's records hold the party as it came into the area. A companion raised
+  there read Dead, then raised, so the Loader rolled again on the way out: less at full health, the four limits back, or gone for good. `deathrules.py` looks
+  away while a map is read, and a raising in Shattered Lands needs its cast. The hit points come back with the next level.
+- **Fixed: the mod** (both games, since 3.0.5): with the Loader closed or late, the first member striking a foe further off froze the game: `FOE_WAYS` was still zeros,
+  and `SHARED_foe_ways` looked for its end for good. It stops at a zero too. New helpers of the same size.
+- **Fixed: the game** (Shattered Lands; #2054): a cure on a dead companion gave them hit points and left them Dead. The healing routine gives the dead nothing (`heal_dead`),
+  and the log says that the spell didn't affect them. Wake of the Ravager has that test.
+- **Fixed: the combat log** (Shattered Lands; #2055): Heal told of dice that it doesn't use. It says "Heal: all hit points restored".
+- **Fixed: the game** (Shattered Lands; #2056): Egrus warned of Draj's army after the party had beaten it. He has one new line then.
+- **Fixed: the combat log** (#2063, #2064, #2065, Codex's second round): Cure Light Wounds on a dead companion told of its die alone, and the sequel's Heal said that it had
+  healed them. Both say "is dead -> unaffected" now (any cure is known by its number, not by its bonus). One paralysis in the sequel got two durations: a monster's
+  power says how long it lasts only for dice that are its record's.
+- **Fixed: the mod** (`deathrules.Raising`, read by Codex, never seen in play): a raising whose cast or d100 is seen just before a map is read is kept till the raised one
+  is seen, and who has paid for a raising in the sequel doesn't pay again, however long the old records last.
+- **Fixed: the mod** (Shattered Lands; #2066, never released): Celgor, an Arcanist, had a Ravager's +1 to hit and damage in the opening show. `celgor.stronger_sheet` puts
+  a fighter's class behind his defiler's, and his kit's bits stayed in the fighter's place. They move with the class now.
 
 **Dead companions gain no hit points** (both games, branch `claude/release-3-0-8`; issue #2049, Codex's playtest)
 

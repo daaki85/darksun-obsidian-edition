@@ -20,8 +20,8 @@ hold.
 
 **Carries** is what each has in a new game with the mod's standard options. A merchant's list is the starting stock. The items
 pages have later stock and rewards. Where
-several people share a name, such as the Guards, the list starts with what all of them carry. After **some** comes
-what only one or a few of them have. A number after × is how many, and arrows are counted one by one. The list leaves
+several people share a name, such as the Guards, the list starts with what all of them carry. Only one or a few of
+them have the things marked **some**. A number after × is how many, and arrows are counted one by one. The list leaves
 out [a scroll that a defiler may have](FEATURES.md#defilers-scrolls) in a fight, and the
 [torches and lanterns](ITEMS.md#carried-lights) that some people carry at night. The magic items are explained in
 [Shattered Lands' items](ITEMS.md) and [Wake of the Ravager's items](ITEMS-RAVAGER.md).

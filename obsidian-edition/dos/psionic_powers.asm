@@ -182,6 +182,10 @@ barrier:                        ; AX what is left of damage SI on thing DI
 drained_most:
         mov dx, 3600
         ret
+heal_dead:                      ; ZF: who ES:BX is is dead, and no cure is for them; DX the cwd of what is missing, turned
+        not dx
+        cmp byte [es:bx + 0x1C], 5
+        ret
         to 0x7A2C3
 find:                           ; ZF, ES:BX: the first effect DL on thing DI, but Inertial Barrier's
         mov ax, 0x390
@@ -249,18 +253,18 @@ heal:   push bp
         pop bx
         pop es
         sub ax, [es:bx]
-        to 0x7BC55
-        db 0xBA, 0x60, 3
         push ax
+        cwd
+        db 0xB9, 0x60, 3
+        call heal_dead
+        je short .told
         cmp ax, si
         jle short .room
         mov ax, si
-.room:  or ax, ax
-        jg short .add
-        xor ax, ax
-.add:   add [es:bx], ax
+.room:  and ax, dx
+        add [es:bx], ax
         sub si, ax
-        push word [bp + 6]
+.told:  push word [bp + 6]
         push cs
         call G(0x7C1CD)
         pop cx

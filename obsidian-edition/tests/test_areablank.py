@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from dsloader import areaart, areablank, areacheck, areacoast, areapiece, areas, areastory  # noqa: E402
+from dsloader import areaart, areablank, areacheck, areacoast, areapiece, arearecast, areas, areastory, art  # noqa: E402
 from tests.test_areaeditor import COPY, GAMES  # noqa: E402
 
 
@@ -56,6 +56,22 @@ class Blank(unittest.TestCase):
                 self.assertTrue(areapiece.designs(stock, layout))
                 self.assertEqual(len(areacoast.shown(stock, layout)), areas.COLS * areas.ROWS)
                 self.assertTrue(any("bare map" in str(row) for row in areacheck.check(stock, layout, region)))
+
+    def test_cliffs_stand_on_its_ground(self):
+        """The Silt Sea's cliffs have silt painted at their feet: on a blank map its plain ground shows there."""
+        stock, low = self.stocks["sl"], set(arearecast.kit(areacoast.KIT)["low"])
+        layout = areablank.layout(stock, 5, COPY["sl"][1])
+        hill = [(x, y) for y in range(30, 50) for x in range(30, 60)]
+        drawn = areacoast.draw(stock, layout, "ground", hill).layout
+        region, _ = stock.build(drawn)
+        for tile in set(region[stock.ground, drawn["area"]]):
+            self.assertFalse(low & {c for row in art.decode_frame(region["TILE", tile])[2] for c in row}, tile)
+        # Silt painted there counts as high ground until it is picked as the low.
+        layout["tiles"] = [[x, y, 5, 1] for y in range(20, 60) for x in range(20, 70)]
+        with self.assertRaisesRegex(ValueError, "pick the low ground"):
+            areacoast.draw(stock, layout, "ground", hill)
+        use = areacoast.grounds(stock, layout)._replace(low=[[5, 1]] * 4)
+        self.assertTrue(areacoast.draw(stock, layout, "ground", hill, use).squares)
 
     def test_walls_can_be_drawn_on_it(self):
         from dsloader import areawalls

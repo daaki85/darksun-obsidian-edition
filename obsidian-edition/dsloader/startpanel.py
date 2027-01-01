@@ -16,10 +16,11 @@ WHILE_YOU_PLAY = (
     "Dice log: every roll in a fight, and the sums behind it.",
     "Journal: your quests, and what people told you.",
     "Options: the fights, the rules, the new content, the picture and the music.")
-KEYS = ("Esc: the game's menu. Its Keys page lists every key.",
-        "F5: a quick save. F9: load the newest quick save or autosave.",
+KEYS = ("Esc: the game's menu. Its Keys page shows the main keys.",
+        "F5: a quick save. F9: choose a quick save or autosave to load.",
         "Tab: choose an enemy in a fight. Enter: attack.",
         "L: show or hide the combat log.")
+QUICK_KEYS = 1  # (the row of KEYS on quick saves)
 
 
 def ready_lines(engine: str) -> Sequence[str]:
@@ -42,7 +43,8 @@ class StartPanel(theme.ScrollArea):
         self.ready = self._part("Your games", 3, "Status.TLabel")
         for label, text in zip(self._part("While you play", len(WHILE_YOU_PLAY)), WHILE_YOU_PLAY):
             label.configure(text=text)
-        for label, text in zip(self._part("Keys to know", len(KEYS)), KEYS):
+        self.keys = self._part("Keys to know", len(KEYS))
+        for label, text in zip(self.keys, KEYS):
             label.configure(text=text)
         self.inner.bind("<Configure>", lambda e: [label.configure(wraplength=max(120, e.width - 50))
                                                   for label in self._labels], add="+")
@@ -63,6 +65,12 @@ class StartPanel(theme.ScrollArea):
         self.first[1].configure(text=SLOW_FIRST if name else BUILDS_FIRST)
         for label, text in zip(self.ready, ready_lines(name or "Dark Sun Recompiled")):
             label.configure(text=text)
+        # (F5 and F9 are the game's own keys with quick saves off: the Keys page leaves the row out too)
+        quick = self.keys[QUICK_KEYS]
+        if launch.load_settings().get("quick_save", True) is False:
+            quick.pack_forget()
+        elif not quick.winfo_manager():
+            quick.pack(anchor="w", pady=1, after=self.keys[QUICK_KEYS - 1])
 
     def show(self, wanted: bool) -> None:
         if wanted == self.shown:

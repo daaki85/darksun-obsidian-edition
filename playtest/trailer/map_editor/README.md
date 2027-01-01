@@ -15,3 +15,6 @@ editor, then played. The scripts work in `/tmp/film` and use a scratch copy of `
 | `pace.py NAME ...` | How long each caption stays and how many letters a second that asks for. Keep it under 14. |
 | `blank.sh load\|start\|walk` | The map begun with Start blank, walked on Recompiled. |
 | `dry-well.json` | The map itself: put it in `areas/sl/` to play it. Never leave it there for a commit. |
+
+To move the map's chest (object 1564), change its place in both lists of the map's file, `objects` and `actors`. Changed in one only,
+the map is left out of the game without a word from `start_recomp.sh`, and the jump to it ends the game: print `areas.LEFT_OUT` (2027-01-01).

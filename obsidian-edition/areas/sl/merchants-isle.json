@@ -6551,7 +6551,7 @@
         {
           "text": "Move along. There's nothing to see on the pier.",
           "answers": [
-            {"text": "  Didn't we just see you at the gate?", "if": "Gate guard spoke", "next": 2},
+            {"text": "  Didn't we see you at the gate?", "if": "Gate guard spoke", "next": 2},
             {"text": "Goodbye."}
           ]
         },
@@ -6854,7 +6854,7 @@
           ]
         },
         {
-          "text": "No. He still owes me forty ceramic, so I hope he's rich.",
+          "text": "No. He still owes me a new sail, so I hope he's rich.",
           "answers": [
             {"text": "  Tell us about the isles.", "next": 16},
             {"text": "  We're ready to sail.", "next": 15},

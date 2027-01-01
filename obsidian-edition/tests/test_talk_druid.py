@@ -12,8 +12,9 @@ from tests.test_isles_quest_order import World, layout, person
 HEART = "Is he alive?"
 ALIVE, SCALES = "He's alive, but he's very sick.", "Yes, but scales are growing on his arm."
 DEAD, WORD = {"He's dead. Scales grew on his arm.", "He's dead. They couldn't cure him."}, "Your son is dead."
+LADY = "Do you know the lady of House Tsalaxa?"
 HEARD = {"Heard he is sick", "Plea heard", "Asked for the Druid", "Matriarch dead", "Heir dead"}  # any of them: the party knows of the boy
-NOTHING = {"She sent us about something else.", "We haven't asked her yet."}
+NOTHING = {"We don't know. We've never asked.", "We haven't asked her yet."}
 ACCEPT, HOME, THANKS = "We'll wait to be asked.", "He came here to stay.", "Thank you. We'll take it."
 PARTS = {"plain-helm", "earth", "water", "air", "fire"}
 
@@ -126,7 +127,7 @@ class Druid(unittest.TestCase):
         self.each(lambda w, line, replies: "Daughter dead" in w.flags and {SCALES, "He's dead. Scales grew on his arm."} & set(replies))
         # Nobody asks about a thing before he has named it.
         self.each(lambda w, line, replies: "Told about the boy" not in w.flags and any("shapechanger" in r or "the bite" in r or "cure" in r
-                                                                                       and "His mother" not in r and "They c" not in r for r in replies))
+                                                                                       and "He's alive, but he needs" not in r and "They c" not in r for r in replies))
         self.each(lambda w, line, replies: "Flower wanted" not in w.flags and any("giants" in r.lower() for r in replies)
                   and not any(word in line["text"] for word in ("the giants' isle", "maze dies", "erdlus", "My thanks", "my sandals", "I can't send", "shout at her")))
         self.each(lambda w, line, replies: ("Warned" in w.flags and "We waited to be asked in." in replies)
@@ -139,15 +140,24 @@ class Druid(unittest.TestCase):
         self.each(lambda w, line, replies: "Welcomed" in w.flags and {"How do we get to the giants?", "What if the giants don't call us?"} & set(replies))
         self.each(lambda w, line, replies: {"Toma cured", "Third measure"} <= w.flags and any("should have" in r for r in replies))
 
+    def test_only_a_party_she_sent_says_so(self):
+        """Nobody claims an errand he was never given; who was sent names her at once."""
+        self.each(lambda w, line, replies: not w.flags & {"Plea heard", "Asked for the Druid"}
+                  and {"The matriarch sent us.", "Are you sure he's yours?"} & set(replies))
+        for sent in ("Plea heard", "Asked for the Druid"):
+            replies = World({sent}).replies(self.talk, World({sent}).greeting(self.talk))
+            self.assertIn("The matriarch sent us.", replies)
+            self.assertNotIn(LADY, replies)
+
     def test_who_knows_nothing_of_the_boy_is_sent_back_to_ask(self):
         """The patriarch's ring opens the way here too, before the lady has said a word about her son (issue 1525)."""
-        for first in ((), ("Goodbye.",), ("Are you sure he's yours?",), ("She had no right to take him.",)):
+        for first in ((), ("Goodbye.",), ("She had no right to take him.",)):
             world = World()
             if first == ("Goodbye.",):
-                self.assertIsNone(self.ask(world, "The matriarch sent us.", *first))
-                line = self.ask(world, "She sent us about something else.")
+                self.assertIsNone(self.ask(world, LADY, *first))
+                line = self.ask(world, "We don't know. We've never asked.")
             else:
-                line = self.ask(world, "The matriarch sent us.", *first, "She sent us about something else.")
+                line = self.ask(world, LADY, *first, "We don't know. We've never asked.")
             self.assertIn("go and ask her how he is", self.talk[line]["text"])
             self.assertIn("Did you ask my son's mother?", self.said(world))
             self.assertIn("go and ask her how he is", self.talk[self.ask(world, "We haven't asked her yet.")]["text"])

@@ -18,7 +18,8 @@ through on it, so it may stop with an error.
 You need 64-bit Windows 10 or 11 and both games. The one you play must be GOG's. The other can be GOG's, Steam's or the original
 disc. GOG sells the two together.
 
-1. **Back up both games.** Copy each game's whole folder, the one with `DSUN.EXE` and your saves in it, somewhere safe.
+1. **Back up both games.** Copy each game's whole folder, the one with `DSUN.EXE` and your saves in it, somewhere safe. The mod [converts your saves of
+   Wake](obsidian-edition/RAVAGER.md#your-sequel-saves-are-converted) when it starts that game, and the original game can't read them after that.
 2. **Download**
    [`darksun-recompiled-windows-x64.zip`](https://github.com/daaki85/darksun-recompiled/releases/latest/download/darksun-recompiled-windows-x64.zip).
 3. **Unzip it.** Right-click it, choose **Extract All...**, type `C:\Games` and click **Extract**.
@@ -46,12 +47,13 @@ wrong](https://github.com/daaki85/darksun-recompiled/blob/main/docs/PLAYING.md#w
 [Installing and running](obsidian-edition/README.md#running-it-windows) has every step.
 
 **Updating?** Unzip the new version into a folder of its own, not over the old one: `C:\Games\Recompiled-0.3.8`, say,
-with your old folder still in `C:\Games`. When you click a game marked OBSIDIAN EDITION, Dark Sun Recompiled asks
+with your old folder still in `C:\Games`. Copy `dsun.ini`, which holds the program's settings, from the old folder to the new one. When you click a game marked OBSIDIAN EDITION, Dark Sun Recompiled asks
 about the old folder. Choose **New version**, and it first copies your options, Journal, named saves and the maps you made. If it doesn't
 ask, or you play in DOSBox, [copy them yourself](obsidian-edition/SAVES.md#updating).
 
 **Do you change between DOSBox and Dark Sun Recompiled?** They may read [different copies of the same
-save](obsidian-edition/SAVES.md#where-your-saves-are). Back up both games before you change.
+save](obsidian-edition/SAVES.md#where-your-saves-are). [Back up](obsidian-edition/SAVES.md#back-up-first) both games before you
+change, and the data folder too if you have one.
 
 ## Documentation
 
@@ -91,8 +93,8 @@ page](https://github.com/daaki85/darksun-obsidian-edition/releases).
 
 Obsidian Edition is a fan project, not affiliated with or endorsed by the
 owners of Dark Sun or Dungeons & Dragons, whose names and trademarks are
-theirs. It includes none of the games' files: you need your own copies, from
-GOG. Screenshots and item pictures in these pages are taken from the
+theirs. It includes none of the games' files: you need your own copies.
+Screenshots and item pictures in these pages are taken from the
 games to show what the mod does.
 
 The [GNU General Public License v3.0](LICENSE) covers Obsidian Edition's own

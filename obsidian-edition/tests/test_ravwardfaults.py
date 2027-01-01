@@ -245,7 +245,7 @@ class WakeTests(unittest.TestCase):
         have = {p.name: p.replacement for p in ravager.PATCHES}
         have["spikes_slow"] = ravager.SPIKES_SLOW
         names = ("target_sides", "target_picked", "target_entranced", "target_sanctuary", "target_level", "target_saves",
-                 "plan_of_thing", "free_strength", "tarr_locals", "tarr_facing", "spikes_slow")
+                 "plan_of_thing", "free_strength", "tarr_locals", "tarr_facing", "spikes_slow", "item_moves")
         dos = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dos")
         with tempfile.TemporaryDirectory() as tmp:
             for part, name in enumerate(names, 1):

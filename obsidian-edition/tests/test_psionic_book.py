@@ -290,6 +290,17 @@ class PowerTests(unittest.TestCase):
             self.assertEqual(*out, (hp, most, gain, state))
 
     @each_game
+    def test_no_cure_for_the_dead(self, which):
+        """Issue #2054: Shattered Lands gave the dead hit points and left them dead; the sequel never did."""
+        dead = 5 if which is Sl else 7
+        for state, after, then in ((dead, 0, dead), (1, 6, 1), (3, 6, 1)):
+            m = Machine(which, which.heal)
+            m.hp[ME], m.most[ME], m.states[ME] = 0, 20, state
+            m.call(which.heal, ME, 6)
+            at = 0x100 + which.combat_size * ME
+            self.assertEqual((m.read(0x6000, at), m.read(0x6000, at + which.state, "B")), (after, then))
+
+    @each_game
     def test_life_draining(self, which):
         """Wounds first, the rest extra hit points for an hour, never more than 10 over the healthy total. After the spell's case the
         game gives what all the target's Extra Hit Points are worth (the most + their amounts, or as many more for one below

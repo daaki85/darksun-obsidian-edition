@@ -449,7 +449,7 @@ python -m dsloader processes                     # is DOSBox found?
 | `--window-scale 1` to `4`, `--fullscreen`, `--windowed` | `launch`, `play` | the game's window, as **Game window** on the Options tab sets it |
 | `--recompiled PROGRAM` | `launch`, `play` | runs Dark Sun Recompiled for this start, whatever engine is chosen, and remembers it for later starts with no engine chosen |
 | `--dosbox` | `launch`, `play` | sets Dark Sun Recompiled aside again ([which engine starts](ENGINES.md#which-engine-starts)) |
-| `--all` | `dicelog` | also shows the rolls the log can't label, as **Show unlabelled rolls** does |
+| `--all` | `dicelog` | also shows the rolls the log can't label, as **Show unlabeled rolls** does |
 | `--raw` | `dicelog` | records every `rand()` call, not just rolls |
 | `--pid NUMBER` | `launch`, `view`, `dicelog`, the memory tools | which DOSBox to read, when more than one runs (`processes` lists them, and says which is read through a memory file). A DOSBox-X beside a DOSBox 0.74 is told apart by the Options tab's engine |
 
@@ -519,8 +519,8 @@ sides must change together, take the signature up (`sig` in `dsclog.asm` and `HD
 - **A feature** is a row in one of the tables of `FEATURES.md`: an anchor of its name (`<a id="cahulaks"></a>**Cahulaks**`), what you get with
   a link to the page that tells more, what the original games did, the game, and whether it can be turned off. Keep each cell to a line or two.
 - **A section a player's page explains** has its explanation under a `##` heading of the same name
-  on a DEVELOPMENT page, and the player's section links to it. For Features, put the link in [Feature
-  notes](#feature-notes) (`test_doclinks` checks).
+  on a DEVELOPMENT page, and [Feature notes](#feature-notes) links to it (`test_doclinks` checks). A player's
+  page has such links at its foot at most.
 
 ### Documentation rules
 
@@ -574,7 +574,7 @@ the pages link the log where one was kept ("Verified: log").
 
 ### Feature notes
 
-These notes follow the [player list](FEATURES.md) in order.
+These notes follow the [player list](FEATURES.md) in order. Of the Loader's page, [the Journal tab](DEVELOPMENT-SCREENS.md#the-journal-tab) has one too.
 
 - [The combat log in the game](DEVELOPMENT-SCREENS.md#the-combat-log-in-the-game)
 - [What hurts a monster (the Look box)](DEVELOPMENT-SCREENS.md#what-hurts-a-monster-the-look-box)

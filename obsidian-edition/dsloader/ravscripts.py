@@ -497,9 +497,9 @@ _SHELF_NOW = scriptfixes.flow(
     gpl.encode_op((scriptfixes.TEST, [("expr", [("var", 135, SHELF_READ), "==", ("n", 0)])])), (scriptfixes.IF, "end"),
     scriptfixes.read_languages_test(), (scriptfixes.IF, "end2"),
     gpl.encode_op((0x16, [("n", 1), ("var", 7, SHELF_READ)])),
-    scriptfixes.say(_ACTOR_NAME, " can read some of the old tongues. The scrolls on the shelf tell of great quakes "
-                    "that shook these lands long before Galinix. Before each quake came tremors like the "
-                    "ones of late. A spell scroll of Stone Skin is tucked among them. ",
+    scriptfixes.say(_ACTOR_NAME, " can read some of the old tongues. The scrolls on the shelf tell of great quakes, "
+                    "long before Galinix. Tremors like the ones of late came before every quake. "
+                    "A spell scroll of Stone Skin lies among the others. ",
                     ("var", 134, 2), "Congratulations! ", _ACTOR_NAME, " earns 500 Exp!", ("var", 134, 2),
                     ("var", 134, 3)),
     gpl.encode_op((0x21, [scriptfixes.ACTOR, ("n", 500)])),

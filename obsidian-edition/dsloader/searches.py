@@ -69,8 +69,8 @@ def describe(result: int, most: int, position: int, counts: Tuple[Optional[int],
         roll = f"0-{most} = {result}"
         count = counts[search.count] if search.count < len(counts) else None
         if search.counts_finds and count is not None and count >= FINDS_MOST:
-            return [f"{search.name}: {roll}, nothing: the party has already found {FINDS_MOST} things in this "
-                    f"{search.place} (after that, every search of it finds nothing)"]
+            return [f"{search.name}: {roll}, nothing: the party has already found all {FINDS_MOST} things in "
+                    f"this {search.place}"]
         if result < search.nothing_below:
             return [f"{search.name}: {roll}, nothing (0-{search.nothing_below - 1} finds nothing)"]
         found = search.outcomes.get(result, "something")
@@ -79,7 +79,7 @@ def describe(result: int, most: int, position: int, counts: Tuple[Optional[int],
         elif search.counts_finds:
             note = f" (the party's {_ordinal(count + 1)} find of {FINDS_MOST} in this {search.place})"
         else:
-            note = f" (the {_ordinal(count)} search of {FINDS_MOST} of this {search.place}; after that it is empty)"
+            note = f" (search {count} of {FINDS_MOST}; this {search.place} is empty after {FINDS_MOST})"
         name = f"{searcher} searches the haystack" if search is HAY and searcher else search.name
         return [f"{name}: {roll}, {found}{note}"]
     damage = DAMAGE.get(position)

@@ -357,7 +357,7 @@ def _game_dir(args) -> str:
     _engine_args(args)  # (the recompiled program first: with it the game folder needs no DOSBox)
     given = getattr(args, "game_dir", None)
     if given and not launch.is_game_dir(given):  # (never a remembered copy, with its own saves, in its place: #712)
-        raise CliError(f"{given} has no {launch.game_dir_wanted()}.")
+        raise CliError(f"{given} {launch.game_dir_wanted()}.")
     if given and not launch.is_sl_dir(given):
         raise CliError(f"{launch.why_not_sl(given)}, or start the sequel with --ravager.")
     game_dir = launch.find_game_dir(given)

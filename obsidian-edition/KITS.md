@@ -141,7 +141,7 @@ The kits change some of the ranger's [proficiencies](CHARACTERS.md#proficiencies
 |---|---|---|
 | [Stalker](#stalker) | +2 movement in a fight. +15 hide in shadows and move silently. A roof doesn't halve your chance to hide. You [see in the dark](PLAYER-GUIDE.md#hitting). You backstab from 7th level. | You can wear only light armour (leather, hide or silk). Your check for Hunting is 2 harder. |
 | [Justifier](#justifier) | You are specialized in the weapon you choose. You have no penalty for two weapons in any armour. Alertness helps you in rounds 1 and 2, not only in round 1. | You get fewer priest spells, and none before 10th level. You don't learn Camouflage. |
-| [Seeker](#seeker) | You get more priest spells, from 6th level. You tend the party's wounds after a fight. You can use any bow from 9th level. | You can use only your sphere's weapons. You have weapon expertise with the bow only if you choose the bow. Hunting gives you +2 damage, not +4, and Seasoned Hunter gives you +1, not +2. |
+| [Seeker](#seeker) | You get more priest spells, from 6th level. You tend the party's wounds after a fight. | You can use only your sphere's weapons. Before 9th level, that goes for bows too. You have weapon expertise with the bow only if you choose the bow. Hunting gives you +2 damage, not +4, and Seasoned Hunter gives you +1, not +2. |
 
 #### Stalker
 
@@ -179,7 +179,8 @@ with the bow as well, without choosing it. You have it only if you choose the bo
 until ranger level 9.
 
 From ranger level 6 you know **Tend Wounds**. After a fight you make a check against your WIS −2. If it succeeds, each wounded party member
-who is alive gets back 1d3 hit points for every three ranger levels, so 2d3 at level 6 and 3d3 at level 9.
+who is alive gets back 1d3 hit points for every three ranger levels. That is 2d3 at level 6, 3d3 at level 9 and 4d3 at level 12, and it keeps
+growing to 8d3 at level 24.
 
 ## Thief kits
 
@@ -223,7 +224,7 @@ From thief level 6 you learn one spell from [the Shinobi's list](#kits-spell-slo
 more than a level 11 preserver, until you reach thief level 21 in Wake of the Ravager.
 
 A scroll of one of these spells, or a spellbook in Wake, can teach it to you sooner. You must first pass a Read Languages roll, and then the usual
-roll to learn a spell. If either fails, it is used up. The [Effects screen](#the-kits-in-play) shows your chance to read a scroll. You can't learn any other spell. You still need a slot of the spell's level to cast it.
+roll to learn a spell. If either fails, it is used up. [READ LANG.](#the-kits-in-play) is your chance to read it. You can't learn any other spell. You still need a slot of the spell's level to cast it.
 
 You can use only the dagger, short sword, quarterstaff, chatkcha, sling, staff sling, bow and darts. You start with a bone
 short sword in place of the long sword, and with a cloak if fuller starting gear is on. If you were a warrior or a cleric
@@ -411,7 +412,7 @@ under one.
 | [Shadowblade](#shadowblade) | half-elf fighter/thief | +10 hide in shadows. +5 move silently. You can hide right beside an enemy. You [see in the dark](PLAYER-GUIDE.md#hitting). +1 fast-talking. | −10 pick pockets. You can't use a shield. You can wear only light armour. |
 | [Military Scout](#military-scout) | half-elf fighter/thief | Under the open sky, +10 to find/remove traps, move silently, hide in shadows and climb walls, +2 initiative, and +1 to hit with bows and slings. | Under a roof, −5 to those four skills. You can't backstab. |
 | [Wilderness Avenger](#wilderness-avenger) | half-elf druid/fighter | +1 to hit and damage, in beast shape too. Your Cause Wounds spells do 1 more a die. You can hide and move silently. | You can't cast healing spells. Changing shape heals half as much. |
-| [Rescuer](#rescuer) | half-elf cleric/ranger | Your cures heal 1 more for each die. +2 movement in a fight. | You have only +1 to hit from behind, not +2. You can't use a shield. |
+| [Rescuer](#rescuer) | half-elf cleric/ranger | Your cures heal 1 more for each die. From ranger level 6, you tend the party's wounds after a fight. +2 movement in a fight. | You have only +1 to hit from behind, not +2. You can't use a shield. |
 | [Ghetto Fighter](#ghetto-fighter) | dwarf fighter/thief | +1 to hit and damage with a dagger. With two daggers you have 0 and −2 to hit, not −2 and −4. +5 pick pockets and hide in shadows. | −1 to hit with anything but a dagger. −5 find/remove traps. You can't use a shield. −3 fast-talking with guards, wardens, templars and soldiers. |
 | [Wayfinder](#wayfinder) | dwarf fighter/thief | +10 hide in shadows and move silently. +3 initiative, and +1 for the rest of the party. | −10 pick pockets. −2 fast-talking with other dwarves. |
 | [Spellarcher](#spellarcher) | half-elf fighter/preserver | You can put touch spells on arrows. A hit casts the spell. | You can specialize only in the bow. You can't use armour, helms or shields. |
@@ -475,6 +476,9 @@ slow them.*
 
 You start without a shield. Cure Light Wounds heals 1 more, Cure Serious Wounds 2 more, Cure Critical Wounds 3 more and Cell
 Adjustment 1 more.
+
+From ranger level 6 you know **Tend Wounds**, as a [Seeker](#seeker) does. Only your ranger level counts for it. The 1 more
+for each die is for your cures alone.
 
 #### Ghetto Fighter
 
@@ -570,8 +574,9 @@ dice log shows each change. [Starting weapons](WEAPON-SPECS.md#starting-weapons)
 ## The kits in play
 
 The **Effects** screen and the Loader's **Characters** tab name your kit, and long names are cut short. When the Effects screen
-has more lines than fit, click **MORE: CLICK HERE** for the next page. **READ LANG.** there is a thief's chance to read a
-scroll. In Dark Sun Recompiled's wide view it is in the inventory, under **Skills → READ**. The [dice log](DICE-LOG.md) shows
+has more lines than fit, click **MORE: CLICK HERE** for the next page. **READ LANG.** there is a thief's chance to read [old
+writing](FEATURES.md#reading-old-writing), and a Shinobi's to read a scroll or spellbook. In Wake it is also [any thief's from level
+21](MAGIC.md#a-thiefs-illusions-in-wake) to read a spellbook. In Dark Sun Recompiled's wide view it is in the inventory, under **Skills → READ**. The [dice log](DICE-LOG.md) shows
 what a kit adds to each roll.
 
 ![The Effects screen, a page at a time: a Twin-blade gladiator with four weapon specs, KIT: TWIN-BLADE, SPECIALIZED IN, the long sword and club, MORE: CLICK HERE; then SPECIALIZED IN again, the dagger and short sword](docs/effects-pages.png)
@@ -692,10 +697,10 @@ A human of level 3 or higher can change class, with [high enough scores](CHARACT
 asked for one. Click **KIT: NONE** to go on without. An Elementalist also picks **SPHERE 2**. Warriors and some kits then
 [choose a weapon](WEAPON-SPECS.md#changing-class).
 
-A character has one kit at most, and it stays with the class that took it. After you change class, that kit sleeps, and its name has **(ASLEEP)** after
-it. It gives you nothing and costs you nothing, but a Mind Warrior still has fewer PSP. The kit wakes when the new class's level is higher than the
-old one's. From then on you can also use the weapons that the old class chose, even if the new class forbids them. Only what a kit forbids in the off
-hand stays forbidden.
+A character has one kit at most, and it stays with the class that took it. When you change class, the kit falls asleep, and **(ASLEEP)** stands after its
+name. Its benefits and its costs stop, except that a Mind Warrior still has fewer PSP. The kit wakes when the new class's level is higher than the old
+one's. From then on you can also use the weapons that the old class chose, even if the new class forbids them. What the kit doesn't let you hold in the
+off hand, you still can't hold there.
 
 ![The KIT menu after DUAL for a human with no kit yet: a preserver turned thief, offered Swashbuckler and Assassin (not the Shinobi)](docs/dual-kit-menu.png)
 

@@ -30,8 +30,9 @@ To play characters that you make yourself, see [making your own four](#making-yo
 3. A mage fights a monster first. It's a show, so just watch.
 4. "Step forward, into the arena!" is for you. **Click the ground** and your party walks there.
 5. The way out is the gate at the bottom of the bone fence. If the combat log lies over it, press **L**. That puts the
-   log away, and brings it back.
-6. A few steps past the gate the Announcer speaks, and your first fight begins.
+   log away, and brings it back. Click the gate.
+6. When your party stands there, press **H**, which brings them to the middle of the screen. Then click the sand below them.
+   After a few steps the Announcer speaks, and your first fight begins.
 
 ## 3. Win your first fight
 
@@ -43,23 +44,26 @@ A fight goes in rounds, and everyone has one turn in each.
 2. **The enemy under your pointer**, with your chance to hit. "14+ (35%)" means a roll of 14 or more on a twenty-sided die.
 3. **The combat log**, with everything rolled so far.
 
+**A right-click changes the pointer.** It is an arrow, a weapon or an eye, and a left-click uses the one you see.
+
 | To do this | Press or click |
 |---|---|
-| Hit an enemy | Click them. Your fighter walks up and strikes. |
-| Throw or shoot | Right-click until the pointer turns into a weapon, then click the enemy. |
+| Walk up to an enemy and hit them | Click them with the arrow. |
+| Throw or shoot | Click the enemy with the weapon. |
 | Attack without the mouse | **Tab** picks the nearest enemy, **Enter** attacks. |
 | Cast a spell | **U**, click the spell, click whoever it is for. |
 | See how far you can walk | **R** shows the squares, and hides them again. |
 | End a turn early | **Q**, then **END TURN**. |
 | Close a window | **Esc** |
 
-An attack ends the turn by itself. It also helps to know this:
+An attack ends the turn by itself.
 
 - **Don't walk away from an enemy who stands beside you.** They get a free attack on you.
 - **At 0 hit points a companion is Out Cold and [bleeding](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead).**
-  Heal them or bind their wounds before they reach -10. Survivors wake when the fight ends.
-- **Losing?** Press **F9**, then **Enter**, and you are back before the fight. Once all four are down it's too late for
-  that. Then choose **LOAD SAVED GAME** on the title menu, **QUICK**, the line that begins with "Auto", and **LOAD**.
+  Heal them before they reach -10, or bind their wounds: somebody ends a turn beside them without attacking, casting or
+  using a power. Survivors wake when the fight ends.
+- **Losing?** Press **F9**. The newest save is chosen already, and **Enter** takes you back to it. Once all four are down it's
+  too late for that. Then choose **LOAD SAVED GAME** on the title menu, **QUICK**, the line that begins with "Auto", and **LOAD**.
 - **Still too hard?** Press **Esc**, choose **Options** and move **GAME DIFFICULTY** to Easy before you walk out to the
   fight.
 - **Won in two rounds?** That was too easy for the Announcer, and a second group comes at once.
@@ -73,21 +77,21 @@ Read this before you close the last box. **You then have about half a minute to 
 1. "Yell something back at the Announcer?" Answer **No** this time. **Yes** brings more monsters.
 2. Right-click until the pointer is an eye. **Time stands still while it is one.** If the crowd liked your fight, it has thrown
    heaps of coins. Click each of them. After a slow fight the crowd only yawns.
-3. Right-click until the pointer is an arrow again. Click the gap in the bone fence. When your party stands there, press **H**, which
-   brings them to the middle of the screen. Then click the dark doorway in the wall above them.
+3. Right-click until the pointer is an arrow again. Click the gate in the bone fence. When your party stands there, press **H**
+   again. Then click the dark doorway in the wall above them.
 4. "Do you wish to continue?" Answer **Yes**.
 
-If the game says **NO PATH FROM HERE**, click a little nearer to your party. If you are too late and they come, **F9** and **Enter** give you
-another try.
+If the game says **NO PATH FROM HERE**, click a little nearer to your party. If you are too late and they come, press **F9** and
+choose a save to try again from.
 
 ## 5. Heal, rest and save
 
 1. Kurzak, a guard, meets you downstairs. Click an answer, or press its number. **Goodbye** ends the talk. If you can't see it, click
    the arrow below **MORE**.
-2. Is somebody badly hurt? Press **U** and click Cilla, who can heal. Press the button that says MAGE until it says CLERIC. Click
-   **Cure Light Wounds**, then the face of whoever is hurt.
+2. Is somebody badly hurt? Press **U** and click Cilla, who can heal. **1** Press the button that says MAGE until it says CLERIC.
+   **2** Choose **Cure Light Wounds**. **3** Click the injured face.
 
-   ![The USE window: the four faces on the left, Cilla's healing spells on the right](docs/first-evening-heal.png)
+   ![The USE window: 1, the button that now says CLERIC. 2, the spell Cure Light Wounds. 3, the face of Gerakis, who is hurt](docs/first-evening-heal.png)
 3. Walk west with Kurzak. At the gate he tells you of "a place to rest down the east hall".
 4. Go through the gate and east along the hall, then south. The door you want is on the east side. Click it with the eye to open it.
 5. Walk in. There is a ring of stones on the floor. Click it with the eye and choose **Rest for eight hours**. Your healers use the spells
@@ -121,7 +125,7 @@ On the title menu choose **CREATE CHARACTERS**. The party has four empty places.
 
 ![A druid in the making: the painting, the die, the classes with the elements below them, and on the right what a druid is](docs/first-evening-create.png)
 
-In Dark Sun Recompiled, the parchment on the right explains your last choice. Any four will do, but these make a good first party:
+In Dark Sun Recompiled, the parchment on the right explains your last choice. This is a good first party:
 
 | Who | Why |
 |---|---|
@@ -130,9 +134,9 @@ In Dark Sun Recompiled, the parchment on the right explains your last choice. An
 | a **human druid** of Water | heals now, and later cures poison and raises the dead |
 | a **half-elf preserver and thief** (a preserver is a wizard) | casts at a distance, picks locks and finds traps, but dies easily, so keep them behind the others |
 
-For the wizard's first spells take **Magic Missile**, which never misses. For the druid take the discipline **P-METAB** (psychometabolism,
-mind over body) and its power **Cell Adjustment**, which heals too. A **kit** is a special version of a class, and you can do without one for now. The
-[characters page](CHARACTERS.md#making-a-party) tells more of all this.
+For the preserver, pick **Magic Missile** first, because it never misses. If you then click **EXIT** twice, the game picks the other spells for you.
+For the druid take the discipline **P-METAB** (psychometabolism, mind over body) and its power **Cell Adjustment**, which heals too. A **kit** is a
+special version of a class, and you can do without one for now. The [characters page](CHARACTERS.md#making-a-party) tells more of all this.
 
 When all four stand there, close the window with the arch at its lower right, and press **START GAME**.
 

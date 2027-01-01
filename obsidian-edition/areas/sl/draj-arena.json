@@ -422,7 +422,7 @@
           "text": "I filled the gallery for you, and you let the braxat walk! Now I shout, and nobody comes.",
           "if": "Braxat gone",
           "answers": [
-            {"text": "  Where did they go?", "next": "where"},
+            {"text": "  Where did the braxat go?", "next": "where"},
             {"text": "  What will you do now?", "next": "now-gone"},
             {"text": "  Where's the old Announcer?", "next": "old-after"},
             {"text": "Goodbye."}
@@ -885,7 +885,7 @@
           "id": "now-gone",
           "text": "Keep calling fights! I've got two rats down there who hate each other.",
           "answers": [
-            {"text": "  Where did they go?", "next": "where", "unless": "Road beaten"},
+            {"text": "  Where did the braxat go?", "next": "where", "unless": "Road beaten"},
             {"text": "  Where's the old Announcer?", "next": "old-after"},
             {"text": "Goodbye."}
           ]

@@ -88,7 +88,7 @@ class Told(unittest.TestCase):
 
     def test_the_news_and_who_sent_it(self):
         self.check({"Ylakez": one("Ylakez"), "Serf": MAPS["draj-teaquetzl.json"]["actors"][0]}, {
-            "Did you find Ylakez?": ["Serf news"], "Your man found us.": ["Serf news"],
+            "Is Ylakez all right?": ["Serf news"], "Your man found us.": ["Serf news"],
             "She's fine. She's hiding with the weavers.": ["Serf news"]})
         serf = MAPS["draj-teaquetzl.json"]["actors"][0]
         news = next(line for line in serf["talk"] if line.get("id") == "news")

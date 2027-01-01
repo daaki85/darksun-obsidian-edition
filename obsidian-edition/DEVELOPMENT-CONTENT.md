@@ -741,7 +741,7 @@ gateway (99, 33) in one play. The case for 4 becomes a jump to code after the sc
 number over 3. Verified: [log](../playtest/logs/2026-12-29-legcrusher-in-gate.md). Tests: `WayHomeTests`.
 
 **Kurzak's time after Legcrusher** (`kurzak.with_patience`, `with_blow`; the user's choice, 2026-12-30): his speech sets the call to 4
-and notes the clock (saved long number 4). At 4, script 136 at 17Dh sounds the alarm (GPL 137 at FA5h) once 60 game seconds have
+and notes the clock (saved long number 4). At 4, script 136 at 17Dh sounds the alarm (GPL 137 at FA5h) once more than 60 game seconds have
 passed, 120 with the Loader, whether he lives or not. It asks only while flag 497 is clear: the tiles west of Dinos's doorway set it, those
 east of it clear it, so time that ran out by the fountain brings the alarm at the doorway. A full round of a fight takes 60 seconds. The pens'
 script for somebody attacked (137 at 14A7h) sets the one attacked on the party at 14C4h: that command becomes a jump to code after the script's
@@ -751,7 +751,8 @@ end that first does what the speech does, if he is Legcrusher and the call is st
 **Kurzak's weapons** (`dsloader/kurzakweapons.py`, always; the user's design, 2026-12-22): his menu (script 141 at
 A98h, copied after the script's end by `pensasks.with_asks`) has one more reply while flag 535 (he has been bribed)
 is set and the party carries a broken weapon. The sale follows the flask's (1765h): the price, a haggle on a d20 under
-CHA, "Give him the money?". Verified: [log](../playtest/logs/2026-12-22-kurzak-weapons.md). Tests: `test_kurzakweapons`.
+CHA, "Give him the money?". A lost haggle sets a local of the talk (`REFUSED`, 13), so he doesn't offer again until the
+party speaks to him anew. Verified: [log](../playtest/logs/2026-12-22-kurzak-weapons.md). Tests: `test_kurzakweapons`.
 
 - **The party names a kind.** A break (DSUN.EXE 59E96h) makes the record type 6Bh, object 1210 (the game's Broken Weapon)
   and no value, keeping nothing of the weapon. The kinds are those `Game.item_breaks` lets break.
@@ -1282,17 +1283,19 @@ spell of its elements, so there is no known bit: `NP_TABLE` gives each its spher
 
 - **Shooting Stars** (fire 9th, Tome of Magic p. 119). Flame Strike's record with 6d10 and Meteor Swarm's area, 5 squares every
   way (what a round area strikes is its record's +9, in map pixels: `ravpriest.REACH`; the area's own size only shapes the picture). The save's −4 is `NS_SPOOK_SAVE`'s. A star is Prismatic Spray's engine (`PR_NEXT`, `STAR_NEXT`): the creature is struck a second
-  time with row 9 of `PR_ROWS`, 48 points and no save. The game rolls the record's dice again for it, unused.
+  time with row 9 of `PR_ROWS`, 48 points and no save. The rain falls on everybody in the area, but only the first four of the caster's
+  foes in it (`STARS_MOST`, `np_foe`) are struck by a star. The game rolls the record's dice again for it, unused.
 - **Storm of Vengeance** (water 9th, p. 121). Stinking Cloud's record and area, 3 squares every way, 10 rounds. The cast itself does nothing.
   `STORM_PASS`, after Whirlwind's pass at a round's start, puts the stage's row (`ST_ROWS`, `ravpriest.STAGES`) in the record as the game reads
   it and goes through who stands in the area. Lightning takes the caster's foes only (`NP_FOE`), six of them. The winds give Can't Cast for **two**
   rounds, since the game's clock takes one off right after the pass; `HELD_HIT_STORM` makes a missile's d20 a 1. Two storms at once share one
   round count. The book's deafness and the caster's concentration are left out.
 - **Mountainous Barrier** (earth 9th, Dragon Kings p. 130). Wall of Stone's record; its area's copy has the acting bit too, and `NP_RISING` lets
-  it act only as it rises, once a creature (`WW_GATE`). It lasts as Wall of Stone does.
+  it act only as it rises, once a creature (`WW_GATE`): 10d6, or nothing with a save against paralysis. It stands for a day
+  (`NP_BARRIER_TIME`), where Wall of Stone stands for good.
 - **Elemental Swarm** (every element 10th, p. 113). The game's summoning with its own greater elementals (objects 426-429, `SWARM_OBJECT` by the
-  caster's cleric class). `SWARM_BODY` rolls 20d8, each die at least 5, and sets level 20 and THAC0 5, then `HS_BLADE` goes past the game's own
-  level and THAC0 for the Sword: its table has none for an elemental's class and gave 20.
+  caster's cleric class). `SWARM_BODY` rolls 20d8, each die at least 5, and sets level 20 and THAC0 5. The elemental
+  stays six turns. `HS_BLADE` goes past the game's own level and THAC0 for the Sword: its table has none for an elemental's class and gave 20.
 
 Their icons and pictures are Codex's drawings (`dsloader/priest-graphics.zip`, built by `dsloader/priestart.py`; Daaki's icon picks). An area's
 picture is drawn as many copies scattered over it, so `WW_DRAW` picks each copy's frame by its place:

@@ -18,10 +18,9 @@
   it in full.
 - **Before every push or merge that touches the Loader** (`dsloader/`, the patches, DSCLOG/DSCLOG2), run the
   start-up tests on the real game files: `DSUN_SL=/tmp/playtest/inst DSUN_WOTR=/tmp/playtest/rav python3 -m
-  pytest obsidian-edition/tests/test_start_files.py` (both games' copies made with no problem: 2026-11-26, a Ravager change stopped every SL
-  start). The tests workflow's `game-files` job runs them too, with the whole suite and both games' files (its
-  `INSTALL_FILES_TOKEN` secret is set since 2026-11-29; a pull request from a fork gets no secret, and the job then
-  skips, passing): run them here first all the same.
+  pytest obsidian-edition/tests/test_start_files.py`. They make both games' copies and expect no problem (a Ravager
+  change once stopped every Shattered Lands start, 2026-11-26). The tests workflow's `game-files` job runs them too,
+  but it skips a fork's pull request and still passes: run them here first all the same.
 - **Game text**: every new or changed line a player reads in either game (talk, replies, narration,
   item notes, messages), Grey Isles or not, follows
   [the writing style guide](obsidian-edition/grey-isles/WRITING-STYLE.md) and its checklist (the
@@ -47,8 +46,7 @@ they differ. In the order of [the guide's checklist](playtest/PLAYTESTING.md#2-t
    PLAYTEST_WORK=/tmp/playtest` (the guide's `$WORK`; the default, which the shared DOSBox lock
    assumes). The game is `$PLAYTEST_WORK/inst`, from `setup_game.sh`. **DOSBox dies when the
    session sits idle**, and a worker restart takes Xvfb too: after any pause, check `pgrep -x
-   dosbox` and `pgrep -x Xvfb`, restart what is gone (a lost Xvfb by hand: `setsid nohup Xvfb :55
-   -screen 0 1024x768x24 &`) and reload.
+   dosbox`, and if it is gone load the save again (step 3). `start.sh` starts a lost Xvfb by itself.
 2. **`sh start.sh`** starts Xvfb, DOSBox with the Loader's patched game and the dice log
    (`$PLAYTEST_WORK/dice.txt`); it does not assemble the helpers: run nasm after an `.asm` change.
 3. **`sh loadsave.sh NAME`** (it runs start.sh itself) loads a save from `playtest/saves/`
@@ -75,7 +73,13 @@ And always:
   Loader started); the tools find it by `$PLAYTEST_WORK/dsun.pid` and read its memory file.
   Give each game its own work folder and display. Startup records its emulator and logger there.
 - **A second DOSBox must run under another name** (a copy of the program, as `picpattern.sh`'s
-  `dbpat`): some older tools still pick the newest process named dosbox.
+  `dbpat`): `helpervars.py --sl`, `onfeet.py`, `restvars.py` and `thingkinds.py` read the newest process
+  named dosbox, and `picstart.sh` ends every one.
+- **The Loader's keys work while it is attached** (the dice log is running). On the map J opens the Journal, C the
+  calendar, O the world map and K the Keys page, and the same key closes it; I and U do so for the inventory and USE.
+  M is the overhead map. W, A, S and D walk; in a fight W is Wait and A switches the animations.
+- **Escape, Space and Enter also choose a talk's last reply**: when only one is left they close the talk, so a script
+  looks at the screen before it presses one.
 - **Escape with nothing open opens the game menu** (F3 and its Exit bring EXIT: SAVE GAME?), and
   **never save after a memory edit** made for a test: the game autosaves after a fight and an area
   change, so set `"autosave": false` and `"quick_save": false` first, or fight with `PT_NO_EDIT=1`.
@@ -102,21 +106,17 @@ deletes `obsidian-edition` when its pull request into `main` merges: then make i
 `origin/main` and put any unmerged commits on top.
 
 **Branch names.** A cloud session is handed a random branch name (`claude/eloquent-bohr-g8rr37`,
-`ccr-7f9f358f-nn0os3`). Don't use it: this rule is the user's standing permission to push to a
-branch named after the task instead. Before the first commit or push, make `claude/<task>` (never
-push the random name: a session can make branches but not delete them, so it would be left behind
-for the user to delete by hand), where `<task>` is two to five lowercase words joined by hyphens
-saying what the work is (`claude/class-outfits`, `claude/opends-report`, `claude/gear-mark-roster`);
-check `git ls-remote origin` that it is free, else add `-2`. Commit and push there, and say the name in the first reply. If the user names a
-branch, or the work continues an existing branch, use that one.
-The **Branch cleanup** workflow (`.github/workflows/branch-cleanup.yml`, daily and after every push to
-`obsidian-edition`/`main`) deletes a branch once its pull request is merged, two days after one is
-closed unmerged, or three days after its tip is already in a base; it never touches a branch with an
-open pull request or one in its `KEEP_BRANCHES`. A branch with no pull request and commits of its
-own stays. Open a pull request for task work and keep review logs on its branch. For review
-pictures, use the shared `pr-assets` branch under [Pull request images](AGENTS.md#pull-request-images).
-This branch is exempt from the task branch naming and pull request rules. Don't push to a branch
-after its pull request is merged: start a new one.
+`ccr-7f9f358f-nn0os3`). Never push it: a session can make branches but not delete them, so it would be
+left for the user to delete by hand. This rule is the user's standing permission to push to a branch
+named after the task instead: `claude/<task>`, where `<task>` is two to five lowercase words joined by
+hyphens (`claude/class-outfits`, `claude/gear-mark-roster`). Make it before the first commit, check with
+`git ls-remote origin` that the name is free (else add `-2`), and say it in the first reply. If the user
+names a branch, or the work continues an existing branch, use that one.
+
+Open a pull request for task work, and keep review logs on its branch. Don't push to a branch after its
+pull request is merged: start a new one. Review pictures go on the shared `pr-assets` branch
+([Pull request images](AGENTS.md#pull-request-images)), which needs no task name and no pull request.
+When a branch is deleted, and which ones stay: [AGENTS.md](AGENTS.md#branches).
 
 **Shell.** Never `pkill -f` or `pgrep -f | kill` a pattern your own command line contains: it
 kills your shell. Kill by pid, in a command of its own. Long runs go in the background with a

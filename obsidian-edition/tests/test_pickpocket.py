@@ -324,7 +324,7 @@ class PickTests(unittest.TestCase):
         self.d20 = 10
         result = self.attempt(41)
         self.assertFalse(result.caught)
-        self.assertEqual(result.text, "Guard catches Dag's hand! 'Sorry! I tripped.' Guard lets go, but keeps a tight hold on the purse.")
+        self.assertEqual(result.text, "Guard catches Dag's hand! 'Sorry! I tripped.' Guard lets go of you, but not of the purse.")
         self.assertEqual(result.log[2], "  Dag fast-talks Guard: d20 = 10, needs 10 or less (CHA 13, Guard's WIS 17 -3) -> talks their way out of it")
         self.assertIn("Guard starts no fight", result.log[-1])
         self.tried.add(result.key)

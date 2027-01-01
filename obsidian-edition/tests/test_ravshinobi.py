@@ -16,7 +16,7 @@ import unittest.mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import game, kitpages, kits, ravager, ravlog, ravspells  # noqa: E402
+from dsloader import game, intlearn, kitpages, kits, ravager, ravlog, ravspells  # noqa: E402
 from test_ravkits import ASM, wotr_sheet  # noqa: E402
 
 try:
@@ -640,6 +640,55 @@ class ShinobiTests(unittest.TestCase):
                     self.assertEqual(bool(self.mu.reg_read(r.UC_X86_REG_EFLAGS) & 1), spell in mine)
                     if spell in mine:
                         self.assertEqual(self.reg("ecx") & 0xFF, mine[spell])
+
+    def test_high_refused(self):
+        """A spell not its own from a spellbook: LEARN_NO_ROGUE for a thief past 20th (Charm Person, a Shinobi's),
+        LEARN_NOT_ITS for a Shinobi (Magic Missile); the book kept."""
+        self.rules(RULE_NEW_SPELLS, RULE_HI_KITS | RULE_HI_TABLES | RULE_HI_INT)
+        for byte, spell, result in ((0, 2, intlearn.NO_ROGUE), (1, 8, intlearn.NO_ROGUE), (SHINOBI_BYTE, 8, intlearn.NOT_ITS)):
+            self.member(0, wotr_sheet((THIEF,), (21,), 1, byte))
+            with self.subTest(byte=byte):
+                self.assertEqual(self.scroll(0, spell), (1, result, result))
+            self.mu.mem_write(TSR * 16 + self.sym["learn_msg"], b"\0")
+
+    def book_use(self, sheet: bytes, obj: int, kind: int = 77, bits: int = 0x400) -> bool:
+        """BOOK_USE (75BE6h) for member 1 with SHEET and the item 5, object OBJ of type KIND (its classes 0880h):
+        whether the box's spell icon takes a click. Every register kept."""
+        types, items = 0x9000, 0x9400
+        self.mu.mem_write(GDS * 16 + 0x19CD, struct.pack("<HH", 0x20, types))
+        self.mu.mem_write(GDS * 16 + 0x19C1, struct.pack("<HH", 0x10, items))
+        self.mu.mem_write(types * 16 + 0x20 + 15 * kind + 0x0C, struct.pack("<H", 0x880))
+        self.mu.mem_write(items * 16 + 0x10 + 5 * 0x17, struct.pack("<h", -obj))
+        self.mu.mem_write(SS * 16 + 0x900 - 6, struct.pack("<H", 5))
+        self.member(1, sheet)
+        self.reader(1)
+        self.mu.mem_write(GAME_CS * 16 + GAME_IP, bytes((0xCD, 0xF5, 48, 0x90, 0xF4)))
+        self.mu.mem_write(SS * 16 + 0x7F0 - 6, struct.pack("<HHH", GAME_IP + 2, GAME_CS, 0x2))
+        self.regs(esp=0x7F0 - 6, es=types, ebx=0x20 + 15 * kind, eax=bits, esi=0x1111, edi=0x2222)
+        self.mu.emu_start(TSR * 16 + self.sym["site_int"], GAME_CS * 16 + GAME_IP + 3, count=200000)
+        self.assertEqual(self.reg("ip"), GAME_IP + 3)
+        self.assertEqual([self.reg(n) for n in ("eax", "ebx", "esi", "edi", "es", "esp", "ebp")],
+                         [bits, 0x20 + 15 * kind, 0x1111, 0x2222, types, 0x7F0, 0x900])
+        return not self.mu.reg_read(r.UC_X86_REG_EFLAGS) & 0x40
+
+    def test_book_use(self):
+        """A spellbook's icon: for the classes the game allows, a Shinobi and a thief past 20th; not for another
+        thief, a one-use scroll (object 313xx) or another type."""
+        self.rules(RULE_NEW_SPELLS, RULE_HI_KITS | RULE_HI_TABLES)
+        shinobi = wotr_sheet((THIEF,), (6,), 1, SHINOBI_BYTE)
+        rogue, multi = wotr_sheet((THIEF,), (21,), 1, 0), wotr_sheet((12, THIEF), (20, 21), 1, 0)
+        for sheet in (shinobi, rogue, multi):
+            for obj in (31000, 31033, 31199, 31400, 31499):
+                self.assertTrue(self.book_use(sheet, obj), obj)
+            for obj in (30999, 31200, 31303, 31399, 31500, 700):
+                self.assertFalse(self.book_use(sheet, obj), obj)
+            self.assertFalse(self.book_use(sheet, 31033, 76))
+        for sheet in (wotr_sheet((THIEF,), (20,), 1, 0), wotr_sheet((9,), (21,), 1, 0)):
+            self.assertFalse(self.book_use(sheet, 31033))
+            self.assertTrue(self.book_use(sheet, 31033, bits=0x480))  # (the game's own yes)
+            self.assertTrue(self.book_use(sheet, 31303, bits=0x80))
+        patch = {p.name: p for p in ravager.PATCHES}["book_use"]
+        self.assertEqual((patch.original, patch.replacement), (bytes.fromhex("2685470c"), bytes((0xCD, 0xF5, 48, 0x90))))
 
 
 class ShinobiListTests(unittest.TestCase):

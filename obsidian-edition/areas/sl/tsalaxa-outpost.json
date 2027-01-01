@@ -3140,7 +3140,7 @@
           ]
         },
         {
-          "text": "It was six hundred and fifty, until you asked for eight.",
+          "text": "It was six hundred and fifty, until you asked for eight hundred.",
           "answers": [
             {"text": "  We fought in Draj's arena, and lived.", "next": 35},
             {
@@ -6211,7 +6211,7 @@
           ]
         },
         {
-          "text": "He forgot my name twice, and I thought he was getting old. I got used to answering to 'Captain'.",
+          "text": "He forgot my name twice. I got used to answering to 'Captain'.",
           "answers": [
             {"text": "  Who gives you orders now?", "next": 16, "unless": "Matriarch dead"},
             {"text": "Goodbye."}

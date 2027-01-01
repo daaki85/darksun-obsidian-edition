@@ -191,7 +191,7 @@ In a save made at the caravan with an older version of the mod, leave the area a
 
 ## The Grey Isles road
 
-From the Elven Slavers' camp, go east through the Far Sands and the Cliff to the Collapsed Tunnel. Silt runners hunt there by day and floaters by night. The Journal follows the road as far as the fall of rock in the tunnel. Walking up to it gives **3,000 XP**.
+From the Elven Slavers' camp, go east through the Far Sands and the Cliff to the Collapsed Tunnel. Silt runners hunt there by day and floaters by night. The Journal follows the road as far as the rockslide in the tunnel. Walking up to it gives **3,000 XP**.
 
 ### Hadra, Garr and Toma
 
@@ -247,7 +247,7 @@ His body holds **Last Word**, which is his staff, and the Judge's Collar, worth 
 
 **These steps tell the whole story in order**, for a party that is stuck. The XP comes on top of what the fights give.
 
-1. **The lamps.** Once the earth elemental is beaten, ask the Old Watcher for a way to the isles, and then for another way across. Make him the promise. Touch the five lamps in the order the road passes them. In the northern hall, take the west one and then the east one. Go on to the lamp before the elemental's bend, then the one southwest of the Watcher, and last the one northeast of him. A wrong one puts them all out, and you start again. When all five burn, a crawlway opens beside the fall of rock. If you killed the Watcher before the promise, the lamps still work.
+1. **The lamps.** Once the earth elemental is beaten, ask the Old Watcher for a way to the isles, and then for another way across. Make him the promise. Touch the five lamps in the order the road passes them. In the northern hall, take the west one and then the east one. Go on to the lamp before the elemental's bend, then the one southwest of the Watcher, and last the one northeast of him. A wrong one puts them all out, and you start again. When all five burn, a crawlway opens beside the rockslide. If you killed the Watcher before the promise, the lamps still work.
 2. **The raid.** Go through the outpost's gate by day and take the patriarch's work. Wait for night at the tunnel's fire, then walk onto the pier. He pays you by day: 500 ceramic, or 650 if you tell him what a lost skimmer costs him. Ask for more than that and he goes back to 500.
 3. **The cages.** They are under the warehouse. The warehouse doors are barred, so go through the house: east along the family's gallery, then south. By day a guard takes 100 ceramic, tells you the password and unlocks the door. You can also get the password from the shaman. Then have a thief pick the lock, or kill the guard for the key.
 4. **The caged young.** The matriarch asks for your help whatever you choose:

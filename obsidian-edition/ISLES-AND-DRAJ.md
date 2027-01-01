@@ -43,7 +43,7 @@ The city opens once you have won the final battle. It suits characters of levels
   Search the jars and chests as well.
 - **Other places**: An alley on the market's east side leads to House Tsalaxa's villa, and the pyramid stands to the north.
   At night there are fewer guards, and you can walk through the temple's gate.
-  The obelisk by the west wall has lost its gem. Once you put it back, Llod's Rod can bring you there.
+  There's an obelisk by the market's west wall.
 - **Resting**: In the sewers there is a place north of the Warren Chief, behind a gate that a wheel or the Tari guard opens.
   In the pyramid you can rest with the jaguar keeper or behind the kitchen.
   The market and the villa have no fire, but a friend in the villa can offer you a bed.

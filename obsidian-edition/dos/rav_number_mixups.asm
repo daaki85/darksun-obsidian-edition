@@ -169,4 +169,35 @@ plan:   cmp si, 0x30            ; (270Fh, no creature: it has no plan)
         pop cx
         push dx
         ret
+%elif PART == 12                ; item_moves: what each worn thing adds to movement (Promere's Armor by its object), shorter,
+        START 0x855F3, 0x83400  ; and the sum never under 1: with the books' 6 a dwarf in all of it had -1, which a turn read as 255
+        mov dl, [es:bx+0xE]     ; (AX the thing's object, ES:BX its record)
+        cmp ax, 0x322
+        je .three
+        cmp ax, 0x323
+        je .two
+        cmp ax, 0x324
+        jne .add
+.two:   mov dl, -2
+        jmp short .add
+.three: mov dl, -3
+.add:   call .creature
+        add [es:bx+0x13], dl
+        jmp FILE(0x856A5)
+        AT 0x85678
+.done:  call .creature
+        cmp byte [es:bx+0x13], 0
+        jge .whole
+        mov byte [es:bx+0x13], 1
+.whole: jmp FILE(0x856AE)
+.creature:
+        mov ax, [bp-6]
+        imul ax, ax, 0x31
+        les bx, [RECORDS]
+        add bx, ax
+        ret
+        AT 0x856A5
+        inc di                  ; (the loop's end, as it was but for where it goes)
+        cmp di, [bp-2]
+        jnl .done
 %endif

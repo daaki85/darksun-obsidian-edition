@@ -157,6 +157,7 @@ have a link of their own.
 | Bug | The game | With the Loader | In Wake of the Ravager |
 |---|---|---|---|
 | **Resting while poisoned** with a druid of 7th level or more | The druid's free Neutralize Poison at the rest was cast after the rest had already looked at who was poisoned, so the poisoned member died anyway (and a disease cured at a rest gave STR back only at the next) | The free cures come first: a 7th-level druid's cure saves the poisoned member, and STR comes back the rest a disease is cured ([resting](HOW-THE-GAME-WORKS.md#resting)) | Fixed |
+| A **cure cast on a dead companion** | Gave them hit points and left them Dead, and used the spell up | Gives them nothing. The spell is used up, and the combat log says that it didn't affect them | Shattered Lands' alone |
 | A **dead companion with CON 20 or more** | Got hit points back from a rest or hours of waiting like the living, and stayed Dead | Stays at 0 until raised. Points that one got in an older save go the next time the living would get theirs | Fixed |
 
 ## Characters and items
@@ -354,6 +355,7 @@ Also gifts that never came, rewards that were lost, and people who forgot what h
 | **Kel** in the Elven Caravan, once he has sold out | After "I have items you may wish to buy." and the shop, he said nothing, so his talk's box stood empty over the replies | He asks for more to buy | Shattered Lands' alone; two talks of the sequel's did [the same](#the-sequels-own-bugs) |
 | The gifts of **Mehtar** and the **Warren Chief** | With every pack full, the gift was laid on the floor and the giver kept another | There is one | Shattered Lands' alone. **Abelard** in the sequel took [a fruit that stayed](#the-sequels-own-bugs) |
 | **"Do you plant the seed?"** in the Sand Oasis | Answering No stopped the game: the question stayed, and no key or click answered it any more | No keeps the seed and closes the talk | Shattered Lands' alone |
+| **Egrus**, once the party has beaten Draj's army | Warned that the army was coming, and that Teaquetzl would fall | Has seen the soldiers run, and doesn't know how to go home | Shattered Lands' alone |
 | **Kalinin**, once the party has struck both groups of his travellers and all are dead | He asked what happened, with no reply to click, and the game had to be closed | The two replies written for it come up | Shattered Lands' alone |
 | The **Rebel Mindhome** in Undermountain | Once the party had killed the four spiders, every talk to the Mindhome's leader gave the thanks and its 5000 XP again | The 5000 XP comes once | Shattered Lands' alone |
 | **Balkazar's summoning** in the Wyrm's temple | As he dismissed his four vrocks, a party member who stepped aside at that moment was taken off the map with everything they carried, and never came back | Only the vrocks are dismissed | Shattered Lands' alone |

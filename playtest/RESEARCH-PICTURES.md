@@ -1028,7 +1028,11 @@ All wide, on Dark Sun Recompiled with the window at 1930x1113 and the picture at
 - `moving-figures-monsters.gif`: `pens-after-scar`, [the creatures](logs/2026-12-26-feature-shorts.md#the-fourth-short-figures-that-move-2026-12-27) of area 7, the log hidden; 4 s
   of `x11grab` at 30 a second, 15 kept.
 - `loader-start.png`, `loader-options.png`: the Loader at 1320x780, both games in `/opt/GOG Games`, `recompiled` in `settings.json` naming any Linux program that has a
-  `builder/tools/build_game.py` beside it. **Stop telling me** takes the line about a new version away. `options_open` is `["rules"]`, and the wheel goes four steps down.
+  `builder/tools/build_game.py` beside it. `"new_release": false` (or **Stop telling me**) takes the line about a new version away. Taken from a copy of the folder, so its `settings.json` isn't yours. Retaken later that
+  day: `loader-start.png` for the words about F9 and the Keys page, and `loader-options.png` cropped to the Options tab (`crop((628, 98, 1298, 730))`) with the example of
+  its page: `"options_open": ["saves"]`, `"quick_save": false`. Put the pointer up at the title first, or the option under it is lit.
+- The numbered marks on `first-evening-turn.png`, `first-evening-heal.png` and `area-editor/first-map-place.png`: [a script](logs/files/2027-01-01-numbered-marks.py) draws them on
+  a grab. The last one is the editor on a new map from Silt Sea north, the Wind Druid at (379, 386), the map pane cropped to (640, 400, 960, 640) of a 1440x900 screen, twice as large.
 - `calendar-in-game-sl.png`, `world-map-ravager.png`, `game-keys.png`: the program's pages drawn by the Loader's own code at 1920x1080, no game started.
 - `half-elves.png`: [a script](logs/files/2027-01-01-half-elves.py), from the figures the class outfits change.
 - **43 pictures left the manual** the same day, since no page for players showed them or because they were pictures of text. Their recipes stand under their dates here.

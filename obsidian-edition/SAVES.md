@@ -19,8 +19,8 @@ Look here to find or back up your saves, to go to a newer version, or to get hel
 
 ## Back up first
 
-**Back up before you switch engines, update or uninstall.** Copy both games' whole folders, or at least the saves and the list of your
-characters (`CHARSAVE.GFF`) in them and in their `cloud_saves` folders.
+**Back up before you switch engines, update or uninstall.** Copy both games' whole folders, with the folder `cloud_saves` if there is one. If you
+play through RecompLauncher or with `--data`, your saves are in [a data folder](#where-your-saves-are). Copy that too.
 
 **Once you have started Wake of the Ravager from the Loader**, keep playing it that way, on any engine. The Loader converts Wake's saves, and the original
 game can't read them until you [convert them back](RAVAGER.md#your-sequel-saves-are-converted).
@@ -34,8 +34,11 @@ game can't read them until you [convert them back](RAVAGER.md#your-sequel-saves-
 - **"The build stopped".** The program must be in a folder you can write to, not in `Program Files`. The `builder` folder must be beside `dsun.exe`. If it
   isn't, unzip the download again, whole.
 - **The window opens and closes at once.** Unzip the download again, whole.
-- **The game stops with an error.** Start it again. If you can make it happen again, [report it](#reporting-a-problem) with `dsun.log`, which is beside
-  `dsun.exe`. Copy the log first, because the next start writes a new one.
+- **The game stops with an error.** Copy the log, [`dsun.log`](#dsun-log), and start again. If you can make it happen again, [report
+  it](#reporting-a-problem) and attach the log.
+- <a id="dsun-log"></a>**Where is `dsun.log`?** On Windows it is beside `dsun.exe`, or in the `TEMP` folder if the program can't write there. With
+  RecompLauncher or `--data` it is in the data folder. Each start writes a new log and keeps the last one as `dsun-previous.log`. On Linux without a data
+  folder there is no file, and the lines appear in the terminal you started from.
 - **Anything else:** the program's guide has [a longer
   list](https://github.com/daaki85/darksun-recompiled/blob/main/docs/PLAYING.md#when-something-goes-wrong).
 
@@ -71,9 +74,9 @@ game can't read them until you [convert them back](RAVAGER.md#your-sequel-saves-
   press **Freeze report** in the Loader before you close the game.
 - **The game can run out of memory in a long session.** The dice log warns you when little is left. Then save and start the
   game again.
-- **DOSBox-X is untried on macOS** ([what has been tried](ENGINES.md#what-has-been-tried)). If the game won't
-  start or misbehaves under DOSBox-X, choose **DOSBox 0.74, which comes with the game** in the Options tab's
-  **What runs the game** section and tell us what happened.
+- **DOSBox-X is untried on macOS** ([what has been tried](ENGINES.md#what-has-been-tried)). If the game won't start or goes wrong in
+  DOSBox-X, open the Loader's **Options** tab. Under **What runs the game**, choose **DOSBox 0.74, which comes with the game**. Then tell us
+  what happened.
 
 ## Reporting a problem
 
@@ -112,7 +115,8 @@ Recompiled also saves a freeze report if its window stops responding for eight s
 
 1. Close the game and the Loader, and [back up both games](#back-up-first). Did you make maps? Then read [the steps for your
    maps](#if-you-made-maps) first.
-2. Unzip the new version into a new, empty folder. Keep the old folder for now.
+2. Unzip the new version into a new, empty folder. Keep the old folder for now. With Dark Sun Recompiled, copy `dsun.ini` from beside the old program to
+   beside the new one before you start it. It holds the games' folders and your music and window settings. If it is in a data folder, leave it there.
 3. **With Dark Sun Recompiled**, start the new one and click a game marked **OBSIDIAN EDITION**. If it finds your old folder, it asks. Choose **New
    version**, and it copies your options, Journal, named saves and the maps you made. It looks inside the new program's folder, beside it and one folder
    further up.
@@ -122,7 +126,7 @@ Recompiled also saves a freeze report if its window stops responding for eight s
    - the **Journal** folder
    - `RAVITEMS.GFF`, `sl-area-items.json` and `wotr-area-items.json` from the `dos` folder. Without them you can lose items, or they can turn into others.
      Leave the rest of `dos` alone.
-   - for Dark Sun Recompiled, `dsun.ini`. It holds the games' folders and your music and window settings.
+   - the maps you made and the folder `area-test-saves`, as [the steps for your maps](#if-you-made-maps) tell
 5. Start the new version. Dark Sun Recompiled first builds the games again. The Loader's title bar shows which version you are playing.
 6. Load a save you know. Look at its Journal, your named saves and any gear you took to Wake. If all is there, you can delete the old folder.
 
@@ -151,8 +155,8 @@ made, or on one with a door to it, walk to another map and come back.
 
 An older save loads, and gets all the current rules and fixes. The fixes work from then on, and don't undo what a bug has already
 done in that save. For kits, the
-full starting gear and all the new content, start a new game. In an older save, new gear appears only in areas that the party
-hasn't visited yet. Don't open a newer save with an older version of the mod.
+full starting gear and all the new content, start a new game. In an older save, look for new gear in the areas that the party
+hasn't visited yet. In Wake, a shop that you know gets its new goods too, once. Don't open a newer save with an older version of the mod.
 
 **Shattered Lands story spoilers.** The road to the Grey Isles starts on the Elven Slavers' map, and the City of Draj opens
 after the final battle. If you saved on the Elven Slavers' map, in Teaquetzl, in the fields, in the sewers or in the slave
@@ -160,7 +164,7 @@ pens, leave that map and come back first.
 
 ## Where your saves are
 
-Your saves are in the game's folder, the one with `DSUN.EXE`. In DOSBox, Shattered Lands keeps them in the folder `cloud_saves` inside it.
+It depends on how you start the game. **The game's folder** is the one with `DSUN.EXE`.
 
 | How you play | Where the saves are |
 |---|---|
@@ -185,7 +189,7 @@ any file it replaces.
 - The folder a save came from is never changed. If you remove only the save file from the data folder, the Loader
   can copy it again. A matching file that ends in `.deleted` tells the Loader to leave that save out.
 
-**Which program can load them?**
+<a id="which-program-can-load-them"></a>**Which program can load them?**
 
 - **Shattered Lands' saves** load with the mod on any program. The original game loads only page 1 of the save window (`SAVE*`), and only
   saves without any of the new items.
@@ -200,24 +204,26 @@ any file it replaces.
   `crash-logs`.
 - **In the games' folders:** the list of your characters (`CHARSAVE.GFF`), your saves and the order of the quick saves (`quick-saves.json`). The
   extra pages of the save window are the files `SAVB*`, `SAVC*`, `SAVD*` and, for QUICK, `SAVQ*`. Only the mod reads those.
-- **If you make maps**, two more matter. `sl-area-numbers.json`, in the game's folder, lets your saves find the people and things on your maps.
-  `area-test-saves`, in the Loader's folder, holds your saves while you try a map from the area editor. Don't delete it until they are back.
+- **If you make maps**, keep the file `sl-area-numbers.json` beside your saves of Shattered Lands, and `wotr-area-numbers.json` beside those of Wake. With
+  them your saves find the people and things on your maps. The folder `area-test-saves`, in the Loader's folder, holds your saves while you try a map from
+  the area editor. Don't delete it until they are back.
 
 ## Uninstalling
 
 1. Close the game and the Loader.
-2. Keep the Loader's files that [step 4 of Updating](#updating) lists, and back up your game saves from every folder in [where
+2. **Did you make or test a map?** Your maps are in the Loader's folder, and so are your saves if a test was cut short. Follow [If you made
+   maps](#if-you-made-maps) first, and copy your maps and the folder `area-test-saves` to another place.
+3. Keep the Loader's files that [step 4 of Updating](#updating) lists, and back up your game saves from every folder in [where
    your saves are](#where-your-saves-are).
-3. If you played Wake of the Ravager from the Loader and want to play it without the mod, **convert
+4. If you played Wake of the Ravager from the Loader and want to play it without the mod, **convert
    its saves back now**, while the Loader is there to do it ([your sequel saves are
    converted](RAVAGER.md#your-sequel-saves-are-converted)). This removes your characters' [weapon specs and weapon expertise](WEAPON-SPECS.md).
    The Loader first copies each file as `NAME.48H`. (The `NAME.42H` copies are older: they were made before the files were converted for the mod.)
    Then start the sequel without the mod, and check that the party and the save you want are there.
-4. Keep a copy of the saves somewhere else as well, because a later start from the Loader converts them again, and
+5. If you want to go on with the original Shattered Lands, read [which program can load your saves](#which-program-can-load-them).
+   Its saves need no converting, but a save that holds any of the mod's items won't load.
+6. Keep a copy of the saves somewhere else as well, because a later start from the Loader converts Wake's again, and
    its `.42H` copies replace the older ones.
-5. Then delete the Loader's folder.
-6. In the sequel's folder, you can delete some copies once your saves load: the files that end in `.42H` or `.48H`, and `CHARSAVE.GFF.BAK`, `.BAK-2` and so on.
+7. Then delete the Loader's folder.
+8. In the sequel's folder, you can delete some copies once your saves load: the files that end in `.42H` or `.48H`, and `CHARSAVE.GFF.BAK`, `.BAK-2` and so on.
    If you don't play the sequel on Dark Sun Recompiled, you can also delete the folder `cd` (90 MB), which Recompiled unpacked there.
-
-Shattered Lands' saves need no converting: see [what the mod writes](#what-the-mod-writes) for which
-of them the original game reads.
