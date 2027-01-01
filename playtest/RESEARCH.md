@@ -1,12 +1,10 @@
 # Research recipes: memory, sounds, pictures, timing, scripts and other targets
 
-Part of the playtest guide ([PLAYTESTING.md](PLAYTESTING.md): read its startup procedure before any
-in-game test). These recipes are for writing the game's memory for a test and for finding out how
-the game works rather than for checking a change. They are split by subject; this page lists them.
-Tools: [TOOLS.md](TOOLS.md). The guide's two longest recipes have pages of their own too: [fights for a
-test](PLAYTESTING-FIGHTS.md) and [casting spells and resting for a test](PLAYTESTING-SPELLS.md).
+Part of the [playtest guide](PLAYTESTING.md), whose startup procedure you read before any in-game
+test. The guide says how to check a change in play. These recipes say how to write the game's memory for
+a test, and how to find out what the game does. Tools: [TOOLS.md](TOOLS.md).
 
-| Page | What it covers. |
+| Page | What it covers |
 |---|---|
 | [RESEARCH-MEMORY.md](RESEARCH-MEMORY.md) | The game's records (the party, items, fights and foes, walking square by square and F10, spells and powers, creation and levels) and how to read and write them in memory for a test. |
 | [RESEARCH-PICTURES.md](RESEARCH-PICTURES.md) | The game's sounds, the see-through figures, the picture store, frame rate and cycles, the picture and the music device, zooming the view (VGA tests), the figure prototypes in the game, each docs picture's set-up, and research with pictures not for the docs (outfit and portrait checks, dust, the map at night and the lights, an icon's shimmer, the Loader's window, video for a trailer). |
@@ -16,7 +14,7 @@ test](PLAYTESTING-FIGHTS.md) and [casting spells and resting for a test](PLAYTES
 | [RESEARCH-RAVAGER-RECORDS.md](RESEARCH-RAVAGER-RECORDS.md) | The sequel's transfer program and the Loader's transfer, its 48h sheet, the TOC the Loader writes, its AC and save modifiers, the kits, STORE and RECALL, saves, looting and keys, weapon specs, the starting gear, picking pockets, spell arrows and item weights, its inventory, items and shops by clicks and for a test. |
 | [RESEARCH-RAVAGER-AUDIT.md](RESEARCH-RAVAGER-AUDIT.md) | The port audit's dated notes (its rest, a control run, its leftovers, the final items, the Effects screen's other lines), the sequel's spells in a fight and its save modifiers and THAC0 line in the dice log. |
 
-Each section of the old single page, where it is now: [memory edits for a test](RESEARCH-MEMORY.md#memory-edits-for-a-test), [sounds](RESEARCH-PICTURES.md#sounds),
+Straight to a section: [memory edits for a test](RESEARCH-MEMORY.md#memory-edits-for-a-test), [sounds](RESEARCH-PICTURES.md#sounds),
 [see-through figures](RESEARCH-PICTURES.md#see-through-figures), [pictures, the picture store and
 memory](RESEARCH-PICTURES.md#pictures-the-picture-store-and-memory), [frame rate and
 cycles](RESEARCH-PICTURES.md#frame-rate-and-cycles-frameratepy), [the picture and the music
