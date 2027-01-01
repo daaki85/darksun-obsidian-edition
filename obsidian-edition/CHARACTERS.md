@@ -346,12 +346,10 @@ to cast. A thri-kreen gets nothing more. [A kit can change the gear](KITS.md#sta
 
 ### Proficiencies
 
-Gladiators, rangers, psionicists, thieves and fighters learn **proficiencies**, special skills, by themselves as they gain levels. You choose nothing. A party
-from an older save has those of its levels at once.
+Gladiators, rangers, psionicists, thieves and fighters gain **proficiencies** as they level up.
 
-Most of them begin with a **check** in every fight, and in every wave of the arena. The psionicist's come at other times. The game rolls a d20 for you. The check succeeds if the roll is no
-higher than the ability score with the change in the table, so WIS −2 with Wisdom 15 means 13 or less. A 20 always fails. The [dice log](DICE-LOG.md#checks-thief-skills-and-searches) shows every
-roll. With two or three classes, the level of the class that teaches a proficiency counts. Some [kits](KITS.md) change a proficiency or its check.
+Most need a **check** at the start of each fight or arena wave: a d20 roll no higher than the ability score in the table. WIS −2 with Wisdom 15 means 13 or less, and a 20 always fails. The
+level that counts is the one in the class that teaches the proficiency. Some [kits](KITS.md) change a proficiency or its check.
 
 **Gladiators**
 

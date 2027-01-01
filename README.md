@@ -73,7 +73,7 @@ Your download has these pages too: press the Loader's **Help** button.
 
 ## What's new
 
-**Obsidian Edition 3.0.8** is out. In both games your characters learn new skills as they gain levels, and many of the
+**Obsidian Edition 3.0.8** is out. In both games five classes gain proficiencies as they level up, and many of the
 people you fight have kits and weapon specs too. The Grey Isles are harder
 ([release notes](release-notes/v3.0.8.md)).
 

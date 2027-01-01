@@ -72,7 +72,7 @@ Releases, newest first (2.20.0 and older in the archive):
 
 **Proficiencies** (both games, #2035 and #2037; Daaki's plan and cards, 2026-12-31)
 
-- **New**: gladiators, rangers, psionicists, thieves and fighters learn skills by themselves as they gain levels, and the game rolls for them
+- **New**: gladiators, rangers, psionicists, thieves and fighters gain proficiencies as they level up
   ([the lists](obsidian-edition/CHARACTERS.md#proficiencies)). Some kits change them. **Proficiencies** on the Options tab switches them off.
 - **Changed**: a psionicist's PSP above the most, from Harness Subconscious, stay until they are spent. The games cut them back each hour.
 - **Dev**: `proficiencies.py`, `mindskills.py`; `profset.py`, `profcheck.py`, `proffight.sh` and `ravproffight.sh` in the playtest kit. Dark Sun Recompiled needs its lists
