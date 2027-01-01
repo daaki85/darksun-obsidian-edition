@@ -425,14 +425,15 @@ class ShipmentTests(unittest.TestCase):
         self.assertTrue(semyon.found(self.gd))
 
     def test_found_needs_the_tip(self):
-        thorn = bytes(self.wg.weapon(*self.wg.BONE_POLEARM_1))
+        thorn = bytes(self.wg.weapon(*self.wg.THORNWALL_1))
         self.gd._worn = lambda member, lists=None: [(60, thorn, b"")]
         self.assertFalse(semyon.found(self.gd))
         self.assertFalse(self.gd.flag(semyon.FOUND))
 
     def test_not_twice(self):
         """A Thornwall somewhere already (a save from when the rack's data had it): none more."""
-        thorn = bytearray(self.wg.weapon(*self.wg.BONE_POLEARM_1))
+        thorn = bytearray(self.wg.weapon(*self.wg.THORNWALL_1))
+        struct.pack_into("<H", thorn, self.game_.ITEM_TYPE, self.wg.BONE_POLEARM)  # (a polearm, as it was then)
         self.m[self.items + 11 * self.game_.ITEM_SIZE:self.items + 12 * self.game_.ITEM_SIZE] = thorn
         self.gd.set_flag(semyon.TOLD)
         self.assertFalse(semyon.ship(self.gd))

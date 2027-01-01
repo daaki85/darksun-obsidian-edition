@@ -65,7 +65,7 @@ SEQUEL_STORY = {
 NAMED = frozenset((
     "Shadowseeker", "Kreenfang", "Gutterknot", "Deepbiter", "Windlash", "Greenbright", "Arrowbane", "Sunking Crown", "Inixhide",
     "Warden's Chest", "Warden's Arms", "Warden's Legs", "Warden's Helm", "Searing Blade", "Drakejaw", "Glasshewer", "Headsman",
-    "Galefang", "Mindshard", "Stillwater", "Linebreaker", "Thornwall", "Ashen Robe", "Veiled Robe", "Gutterward", "Ironbulwark",
+    "Galefang", "Mindshard", "Stillwater", "Linebreaker", "Thornwall", "Thornwall Polearm", "Ashen Robe", "Veiled Robe", "Gutterward", "Ironbulwark",
     "Hayneedle", "Nightsliver", "Dunesong", "Skycutter", "Emberlash", "Ironwhirl", "Chitinward", "Chitinward Arms",
     "Chitinward Legs"))
 # Small things and papers, by their item types; the sequel's rods share the scrolls' type

@@ -685,13 +685,14 @@ Wide pictures come from Dark Sun Recompiled. What follows holds for every entry 
     `spellsetup.py 3=5 200` (200 isn't taught: slots and levels only) and LEVEL to page 2; Erdlu Claw and Fogbolt are
     page 1's second row (176,77 and 194,77). 148x90 crops at (85,52), 200%, 2-pixel bars.
   - `new-spells-effects.png` and `effects-charges.png` from the same load (Armor, Cat's Grace and Erdlu Claw cast on
-    Cilla's own portrait from U); `effects-weapons.png` after `sheetbyte.py 0 0x21 9` and `0 0x24 9`.
+    Cilla's own portrait from U); `effects-weapons.png` after `sheetbyte.py 0 0x21 9`, `0 0x24 9` and
+    `specset.py 0 long_sword double_spear` (the save has the gythka's).
   - `wand-charges.png`: the Wand of Missiles is SEGOBJEX's RDFF 31007: `setitem.py 16 obj=31007` (Cilla's sling,
     her missile slot), I, her portrait (22,160), a right-click on (66,48); 140x70 at (55,19), 200%.
   - `default-party-gerakis.png`: the pointer on the painting (120,110). Take it from a **new game**, not `pens-after-arena`
-    (a game from before the 2026-11-29 gythka swap, with the Long Sword in the right hand): start.sh, then topartyfight.sh's
+    (a game from before the 2026-11-29 swap of his hands, with the Long Sword in the right hand): start.sh, then topartyfight.sh's
     steps by hand up to "Step forward" and its boxes, I. Out of a fight: Wild Fighting changes THAC0 and AC as one starts.
-    The DAM lines are the weapon hand's first: Gythka 1.5x2D4+13, then Long Sword 1D8+13 (2026-12-21, AGE 32).
+    The DAM lines are the weapon hand's first: Double Spear 1.5x1D8+14, then Long Sword 1D8+13 (2027-01-01, AGE 32).
   - `creation-weapons.png`: with a psionic discipline chosen, PICK A PSIONIC POWER comes before the weapon window;
     take a shot after each power's click: the click after the last one lands on the weapon window (a pick taken).
   - `picture-modes.png`: `picstart.sh MODE 3`, crops 294x270 at (380,222) of the 960x720 grabs (its `pkill -x

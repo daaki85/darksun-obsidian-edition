@@ -2002,7 +2002,9 @@ script 5 hides his talk of it there by the same flag.
    pens' weapon rack, then sets 757. The rack is found by its object (2599) among the map objects. The game makes a region's objects
    as the party comes near them, so nothing happens until it has made the rack. Its item type, 6Ch, is a coffin's too. The sword is an
    item record from the game's free list, first in the rack's contents
-   list (the object its +8 names), and from then on kept and saved as any item. A Thornwall somewhere already
+   list (the object its +8 names), and from then on kept and saved as any item. It is a double spear +1 (`worldgear.THORNWALL_1`, object 2762). Up to 3.0.8 it was a bone polearm +1
+   (object 2572), and both have the same name (`worldgear.THORNWALL`), which is what the Loader looks for. So a polearm in a saved game stays as it
+   is, no second Thornwall is made, and Semyon's talk and Alagorn's story count either. A Thornwall somewhere already
    (the rack's data had it from 1.2.0 to 2.13.4, so a save from then that has been
    to the pens) sets 757 with none made.
 3. Once a party member carries it (any of its three item lists, or a bag in one), `semyon.found` sets flag 758. "Seen anything

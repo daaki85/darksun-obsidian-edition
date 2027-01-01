@@ -147,7 +147,7 @@ class AlagornTests(unittest.TestCase):
                                 (4, alagorn._picture("Deepbiter")), (5, alagorn._picture("Drakejaw")),
                                 (6, alagorn._picture("Glasshewer")), (7, alagorn._picture("Headsman")),
                                 (8, alagorn._picture("Galefang")), (9, alagorn._picture("Linebreaker")),
-                                (10, alagorn._picture("Thornwall")), (11, alagorn._picture("Hayneedle")),
+                                (11, alagorn._picture("Hayneedle")),  # (10 Thornwall: either of two pictures)
                                 (12, alagorn._picture("Nightsliver")), (13, alagorn._picture("Emberlash")),
                                 (14, alagorn._picture("Ironwhirl")), None])  # (the Gythka's in a flag: past the locals)
         lines = " ".join(gpl.strings(added))
@@ -293,7 +293,7 @@ class AlagornTests(unittest.TestCase):
                                 "Boots of Elvenkind", "Tome of Understanding", "Manual of Quickness in Action", "Ring of Protection +1",
                                 "Pehtucl's Ring of Protection +1", "Cloak of Protection +1", "Inixhide",
                                 "Drakejaw", "Glasshewer", "Headsman", "Galefang", "Mindshard", "Stillwater",
-                                "Linebreaker", "Thornwall", "Ashen Robe", "Veiled Robe", "Gutterward", "Ironbulwark",
+                                "Linebreaker", "Thornwall", "Thornwall Polearm", "Ashen Robe", "Veiled Robe", "Gutterward", "Ironbulwark",
                                 "Hayneedle", "Nightsliver", "Dunesong", "Skycutter", "Emberlash", "Ironwhirl",
                                 "Bone Great Sword +1", "Great Sword +2", "Great Sword +3", "Gythka +2", "Cahulaks +1",
                                 "Cahulaks +2", "Lotulis +1", "Lotulis +2", "Obsidian Lotulis +1", "Double Spear +1",
