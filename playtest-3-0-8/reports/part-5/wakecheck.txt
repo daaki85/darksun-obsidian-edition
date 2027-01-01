@@ -1,0 +1,15 @@
+~     Borzak regains 58 PSP (0 -> 58)
+~     Clk'whrr regains 121 PSP (0 -> 121)
+~     Meggyn regains 61 PSP (0 -> 61)
+~     Zontorra regains 57 PSP (0 -> 57)
+~ Cure Light Wounds: 1d8 = [6] = 6
+~ Message: THE PARTY RESTS
+~ Ar'Anda rests 8 hours: already at full health, now 49/49 HP
+~     Ar'Anda spends 21 PSP (130 -> 109)
+~ Terrannus rests 8 hours: already at full health, now 64/64 HP
+~ Thy'rokh rests 8 hours: already at full health, now 75/75 HP
+~ Gerakis rests 8 hours: already at full health, now 165/165 HP
+~ Ar'Anda uses Meditative Focus: d20 = 11, needs 19 or less (WIS 18 + 1) -> power scores 1 better until the next rest
+~ Ar'Anda uses Harness Subconscious: d20 = 12, needs 17 or less (WIS 18 - 1) -> wakes with 130 PSP, 21 more than a rest gives
+~     Ar'Anda regains 21 PSP (109 -> 130)
+~ The party rested 8 hours.

@@ -1,0 +1,494 @@
+  >> [Narration] Do you wish to leave Teaquetzl?
+      1. Yes
+      2. No
+      > Yes
+The party traveled 4 hours.
+  Guard now 50/50 HP, was 30/30
+  C'lex'at now 61/61 HP, was 70/70
+Raising C'lex'at from the dead: d100 = 89, needs 94 or less (CON 15) -> survives
+C'lex'at is raised with 1 less CON and 9 hit points less at full health, and can't act until a rest, Heal or Free Action
+Autosave: "Auto 18, 07:48 White Sands" (the QUICK page, slot 6)
+C'lex'at uses Alertness: d20 = 1, needs 17 or less (WIS 16 + 1) -> +2 initiative in round 1
+C'lex'at uses Camouflage: d20 = 5, needs 16 or less (WIS 16) -> +10 to the chance to hide this fight
+C'lex'at uses Hunting: d20 = 13, needs 15 or less (WIS 16 - 1) -> +4 damage to species enemies this fight
+Round 1: C'lex'at 29, SeanBoy 27, Swat 27, Mastyrial 24, Jaardoon 23, Mastyrial 22, Mastyrial 20
+    C'lex'at 29 = 20 + 4 (0-9 roll) +3 DEX +2 Alertness
+    SeanBoy 27 = 20 + 7 (0-9 roll), tie broken by 182 (0-199 roll)
+    Swat 27 = 20 + 7 (0-9 roll), tie broken by 26 (0-199 roll)
+    Mastyrial 24 = 20 + 4 (0-9 roll)
+    Jaardoon 23 = 20 + 0 (0-9 roll) +3 DEX
+    Mastyrial 22 = 20 + 2 (0-9 roll)
+    Mastyrial 20 = 20 + 0 (0-9 roll)
+C'lex'at's turn
+C'lex'at hides in shadows: d100 = 52, needs 83 or less (73, a ranger under the open sky; +10 Camouflage) -> hidden
+  C'lex'at moves silently: d100 = 13, needs 90 or less -> unheard: their next attack this turn is from behind
+SeanBoy's turn
+Swat's turn
+Swat attacks Mastyrial with Obsidian Blackmace +1 (1d6+2): d20 = 6, needs 11+ (50%), hits AC 5, target AC 0 -> miss
+    THAC0 16, +4 STR, +1 weapon = 11
+Mastyrial's turn
+Jaardoon's turn
+Jaardoon hides in shadows: d100 = 69, needs 47 or less (95 +10 cloak = 95, halved in daylight) -> seen
+Jaardoon attacks Mastyrial with Wooden Quarterstaff +2 (1d6+2): d20 = 13, needs 11+ (50%), hits AC -2, target AC 0 -> HIT
+    THAC0 15, +2 STR, +2 weapon = 11
+  Jaardoon hits Mastyrial for 11: 1d6 = [5] +2 weapon +4 STR 18
+Mastyrial's turn
+Mastyrial attacks Jaardoon: d20 = 7, needs 11+ (50%), hits AC 2, target AC -2 -> miss
+    THAC0 9 = 9
+  Mastyrial takes none of the 11 damage: crushing weapons can't hurt it
+Mastyrial attacks Jaardoon: d20 = 18, needs 11+ (50%), hits AC -9, target AC -2 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Jaardoon for 1: 1d10 = [1]
+Mastyrial attacks Jaardoon: d20 = 14, needs 11+ (50%), hits AC -5, target AC -2 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Jaardoon for 11: 2d6 = [6 + 5]
+  Jaardoon now 15/38 HP (-1)
+Mastyrial attacks Jaardoon: d20 = 18, needs 11+ (50%), hits AC -9, target AC -2 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Jaardoon for 6: 1d6 = [6]
+  Jaardoon now 4/38 HP (-11)
+  Jaardoon now 0/38 HP (-4)
+Jaardoon falls Out Cold, bleeding at -2 HP (dies at -10)
+Jaardoon takes 30 more damage, now at -32 HP
+Jaardoon has died
+Mastyrial's turn
+Mastyrial's turn
+Round 2: Mastyrial 29, Swat 26, C'lex'at 26, SeanBoy 24, Mastyrial 23, Mastyrial 22
+    Mastyrial 29 = 20 + 9 (0-9 roll)
+    Swat 26 = 20 + 6 (0-9 roll), tie broken by 123 (0-199 roll)
+    C'lex'at 26 = 20 + 3 (0-9 roll) +3 DEX, tie broken by 72 (0-199 roll)
+    SeanBoy 24 = 20 + 4 (0-9 roll)
+    Mastyrial 23 = 20 + 3 (0-9 roll)
+    Mastyrial 22 = 20 + 2 (0-9 roll)
+Mastyrial attacks Swat: d20 = 16, needs 8+ (65%), hits AC -7, target AC 1 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Swat for 9: 1d10 = [9]
+Mastyrial's turn
+Mastyrial attacks Swat: d20 = 5, needs 8+ (65%), hits AC 4, target AC 1 -> miss
+    THAC0 9 = 9
+  Swat now 41/99 HP (-9)
+Mastyrial attacks Swat: d20 = 7, needs 8+ (65%), hits AC 2, target AC 1 -> miss
+    THAC0 9 = 9
+Mastyrial attacks Swat: d20 = 5, needs 8+ (65%), hits AC 4, target AC 1 -> miss
+    THAC0 9 = 9
+Swat's turn
+Swat attacks Mastyrial with Obsidian Blackmace +1 (1d6+2): d20 = 13, needs 11+ (50%), hits AC -2, target AC 0 -> HIT
+    THAC0 16, +4 STR, +1 weapon = 11
+  Swat hits Mastyrial for 13: 1d6 = [3] +1 weapon +9 STR 21
+Shocking Grasp damage: 1d8 = [3] +6 = 9 (1d8 + 1 for each caster level: 6 at caster level 6)
+  Mastyrial now 51/60 HP (-9: 9 of the 13 rolled, crushing weapons can't hurt it)
+C'lex'at's turn
+C'lex'at hides in shadows: d100 = 8, needs 83 or less (73, a ranger under the open sky; +10 Camouflage) -> hidden
+  C'lex'at moves silently: d100 = 64, needs 90 or less -> unheard: their next attack this turn is from behind
+SeanBoy's turn
+SeanBoy attacks Mastyrial with Bone Swiftbite +2 (1d8+2): d20 = 3, needs 5+ (80%), hits AC 2, target AC 0 -> miss
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+SeanBoy attacks Mastyrial with Bone Swiftbite +2 (1d8+2): d20 = 8, needs 5+ (80%), hits AC -3, target AC 0 -> HIT
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+  SeanBoy hits Mastyrial for 14: 1d12 = [1] +2 weapon +3 mastery (1d12 instead of 1d8: a large target) +8 STR 20
+  Mastyrial now 37/60 HP (-14)
+Mastyrial's turn
+Mastyrial's turn
+Round 3: C'lex'at 29, SeanBoy 26, Mastyrial 25, Swat 25, Mastyrial 25, Mastyrial 20
+    C'lex'at 29 = 20 + 6 (0-9 roll) +3 DEX
+    SeanBoy 26 = 20 + 6 (0-9 roll)
+    Mastyrial 25 = 20 + 5 (0-9 roll), tie broken by 111 (0-199 roll)
+    Swat 25 = 20 + 5 (0-9 roll), tie broken by 50 (0-199 roll)
+    Mastyrial 25 = 20 + 5 (0-9 roll), tie broken by 45 (0-199 roll)
+    Mastyrial 20 = 20 + 0 (0-9 roll)
+C'lex'at's turn
+C'lex'at hides in shadows: d100 = 12, needs 83 or less (73, a ranger under the open sky; +10 Camouflage) -> hidden
+  C'lex'at moves silently: d100 = 17, needs 90 or less -> unheard: their next attack this turn is from behind
+SeanBoy's turn
+SeanBoy attacks Mastyrial with Bone Swiftbite +2 (1d8+2): d20 = 5, needs 5+ (80%), hits AC 0, target AC 0 -> HIT
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+  SeanBoy hits Mastyrial for 22: 1d12 = [9] +2 weapon +3 mastery (1d12 instead of 1d8: a large target) +8 STR 20
+SeanBoy attacks Mastyrial with Bone Swiftbite +2 (1d8+2): d20 = 11, needs 5+ (80%), hits AC -6, target AC 0 -> HIT
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+  SeanBoy hits Mastyrial for 23: 1d12 = [10] +2 weapon +3 mastery (1d12 instead of 1d8: a large target) +8 STR 20
+  Mastyrial now 15/60 HP (-22)
+  Mastyrial now 0/60 HP (-15)
+Mastyrial is killed
+XP for Mastyrial (worth 10,000):
+  SeanBoy +1,749 XP (+83 bonus, Fighter: STR 20)
+  Swat +1,666 XP
+  C'lex'at +3,333 XP
+Swat's turn
+Swat attacks Mastyrial with Obsidian Blackmace +1 (1d6+2): d20 = 20 (natural 20), needs 11+ (50%), hits AC -9, target AC 0 -> HIT
+    THAC0 16, +4 STR, +1 weapon = 11
+  Swat hits Mastyrial for 11: 1d6 = [1] +1 weapon +9 STR 21
+Shocking Grasp damage: 1d8 = [4] +6 = 10 (1d8 + 1 for each caster level: 6 at caster level 6)
+  Mastyrial now 50/60 HP (-10: 10 of the 11 rolled, crushing weapons can't hurt it)
+Mastyrial's turn
+Mastyrial attacks SeanBoy: d20 = 5, needs 12+ (45%), hits AC 4, target AC -3 -> miss
+    THAC0 9 = 9
+Mastyrial attacks SeanBoy: d20 = 20 (natural 20), needs 12+ (45%), hits AC -11, target AC -3 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits SeanBoy for 7: 1d10 = [7]
+Mastyrial attacks SeanBoy: d20 = 11, needs 12+ (45%), hits AC -2, target AC -3 -> miss
+    THAC0 9 = 9
+  SeanBoy now 19/83 HP (-7)
+Mastyrial attacks SeanBoy: d20 = 18, needs 12+ (45%), hits AC -9, target AC -3 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits SeanBoy for 3: 1d6 = [3]
+SeanBoy's saving throw vs Poison (30 damage) from Mastyrial (paralysis/poison/death): d20 = 17 +1 Ring of Protection = 18, needs 6 (80% to save) -> saved
+  SeanBoy now 16/83 HP (-3)
+Mastyrial's turn
+Mastyrial attacks Swat: d20 = 8, needs 8+ (65%), hits AC 1, target AC 1 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Swat for 4: 1d10 = [4]
+Mastyrial attacks Swat: d20 = 4, needs 8+ (65%), hits AC 5, target AC 1 -> miss
+    THAC0 9 = 9
+  Swat now 37/99 HP (-4)
+Mastyrial attacks Swat: d20 = 14, needs 8+ (65%), hits AC -5, target AC 1 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Swat for 3: 2d6 = [1 + 2]
+Mastyrial attacks Swat: d20 = 20 (natural 20), needs 8+ (65%), hits AC -11, target AC 1 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Swat for 3: 1d6 = [3]
+  Swat now 34/99 HP (-3)
+Swat's saving throw vs Poison (30 damage) from Mastyrial (paralysis/poison/death): d20 = 13, needs 7 (70% to save) -> saved
+  Swat now 31/99 HP (-3)
+  Mastyrial regenerates 3 HP, now 53/60 HP
+  Mastyrial regenerates 3 HP, now 56/60 HP
+Round 4: SeanBoy 29, C'lex'at 29, Mastyrial 27, Mastyrial 26, Swat 25
+    SeanBoy 29 = 20 + 9 (0-9 roll), tie broken by 131 (0-199 roll)
+    C'lex'at 29 = 20 + 6 (0-9 roll) +3 DEX, tie broken by 130 (0-199 roll)
+    Mastyrial 27 = 20 + 7 (0-9 roll)
+    Mastyrial 26 = 20 + 6 (0-9 roll)
+    Swat 25 = 20 + 5 (0-9 roll)
+SeanBoy's turn
+SeanBoy attacks Mastyrial with Bone Swiftbite +2 (1d8+2): d20 = 9, needs 5+ (80%), hits AC -4, target AC 0 -> HIT
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+  SeanBoy hits Mastyrial for 23: 1d12 = [10] +2 weapon +3 mastery (1d12 instead of 1d8: a large target) +8 STR 20
+SeanBoy attacks Mastyrial with Bone Swiftbite +2 (1d8+2): d20 = 10, needs 5+ (80%), hits AC -5, target AC 0 -> HIT
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+  SeanBoy hits Mastyrial for 23: 1d12 = [10] +2 weapon +3 mastery (1d12 instead of 1d8: a large target) +8 STR 20
+  Mastyrial now 37/60 HP (-23)
+  Mastyrial now 14/60 HP (-23)
+C'lex'at's turn
+C'lex'at hides in shadows: d100 = 59, needs 83 or less (73, a ranger under the open sky; +10 Camouflage) -> hidden
+  C'lex'at moves silently: d100 = 36, needs 90 or less -> unheard: their next attack this turn is from behind
+Mastyrial's turn
+Mastyrial attacks Swat: d20 = 18, needs 8+ (65%), hits AC -9, target AC 1 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Swat for 4: 1d10 = [4]
+Mastyrial attacks Swat: d20 = 3, needs 8+ (65%), hits AC 6, target AC 1 -> miss
+    THAC0 9 = 9
+  Swat now 27/99 HP (-4)
+Mastyrial attacks Swat: d20 = 5, needs 8+ (65%), hits AC 4, target AC 1 -> miss
+    THAC0 9 = 9
+Mastyrial attacks Swat: d20 = 16, needs 8+ (65%), hits AC -7, target AC 1 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Swat for 6: 1d6 = [6]
+Swat's saving throw vs Poison (30 damage) from Mastyrial (paralysis/poison/death): d20 = 14, needs 7 (70% to save) -> saved
+  Swat now 21/99 HP (-6)
+  Mastyrial regenerates 3 HP, now 59/60 HP
+Mastyrial's turn
+  Mastyrial regenerates 1 HP, now 60/60 HP
+Mastyrial attacks SeanBoy: d20 = 9, needs 12+ (45%), hits AC 0, target AC -3 -> miss
+    THAC0 9 = 9
+Mastyrial attacks SeanBoy: d20 = 15, needs 12+ (45%), hits AC -6, target AC -3 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits SeanBoy for 3: 1d10 = [3]
+Mastyrial attacks SeanBoy: d20 = 4, needs 12+ (45%), hits AC 5, target AC -3 -> miss
+    THAC0 9 = 9
+  SeanBoy now 13/83 HP (-3)
+Mastyrial attacks SeanBoy: d20 = 4, needs 12+ (45%), hits AC 5, target AC -3 -> miss
+    THAC0 9 = 9
+  Mastyrial regenerates 3 HP, now 17/60 HP
+Swat's turn
+Swat attacks Mastyrial with Obsidian Blackmace +1 (1d6+2): d20 = 2, needs 11+ (50%), hits AC 9, target AC 0 -> miss
+    THAC0 16, +4 STR, +1 weapon = 11
+  Mastyrial regenerates 3 HP, now 20/60 HP
+Round 5: Mastyrial 28, C'lex'at 25, SeanBoy 23, Swat 23, Mastyrial 22
+    Mastyrial 28 = 20 + 8 (0-9 roll)
+    C'lex'at 25 = 20 + 2 (0-9 roll) +3 DEX
+    SeanBoy 23 = 20 + 3 (0-9 roll), tie broken by 111 (0-199 roll)
+    Swat 23 = 20 + 3 (0-9 roll), tie broken by 86 (0-199 roll)
+    Mastyrial 22 = 20 + 2 (0-9 roll)
+Mastyrial attacks Swat: d20 = 2, needs 8+ (65%), hits AC 7, target AC 1 -> miss
+    THAC0 9 = 9
+Mastyrial's turn
+Mastyrial attacks Swat: d20 = 13, needs 8+ (65%), hits AC -4, target AC 1 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Swat for 1: 1d10 = [1]
+Mastyrial attacks Swat: d20 = 13, needs 8+ (65%), hits AC -4, target AC 1 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Swat for 9: 2d6 = [3 + 6]
+  Swat now 20/99 HP (-1)
+Mastyrial attacks Swat: d20 = 5, needs 8+ (65%), hits AC 4, target AC 1 -> miss
+    THAC0 9 = 9
+  Swat now 11/99 HP (-9)
+C'lex'at's turn
+C'lex'at hides in shadows: d100 = 89, needs 83 or less (73, a ranger under the open sky; +10 Camouflage) -> seen
+SeanBoy's turn
+SeanBoy attacks Mastyrial with Bone Swiftbite +2 (1d8+2): d20 = 20 (natural 20), needs 5+ (80%), hits AC -15, target AC 0 -> HIT
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+  SeanBoy hits Mastyrial for 25: 1d12 = [12] +2 weapon +3 mastery (1d12 instead of 1d8: a large target) +8 STR 20
+  Mastyrial now 0/60 HP (-20)
+Mastyrial is killed
+XP for Mastyrial (worth 10,000):
+  SeanBoy +1,749 XP (+83 bonus, Fighter: STR 20)
+  Swat +1,666 XP
+  C'lex'at +3,333 XP
+SeanBoy attacks Mastyrial with Bone Swiftbite +2 (1d8+2): d20 = 6, needs 5+ (80%), hits AC -1, target AC 0 -> HIT
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+  SeanBoy hits Mastyrial for 22: 1d12 = [9] +2 weapon +3 mastery (1d12 instead of 1d8: a large target) +8 STR 20
+  Mastyrial now 38/60 HP (-22)
+Swat's turn
+Swat attacks Mastyrial with Obsidian Blackmace +1 (1d6+2): d20 = 8, needs 11+ (50%), hits AC 3, target AC 0 -> miss
+    THAC0 16, +4 STR, +1 weapon = 11
+Mastyrial's turn
+Round 6: Mastyrial 27, SeanBoy 24, C'lex'at 23, Swat 21
+    Mastyrial 27 = 20 + 7 (0-9 roll)
+    SeanBoy 24 = 20 + 4 (0-9 roll)
+    C'lex'at 23 = 20 + 0 (0-9 roll) +3 DEX
+    Swat 21 = 20 + 1 (0-9 roll)
+Mastyrial attacks Swat: d20 = 16, needs 8+ (65%), hits AC -7, target AC 1 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Swat for 9: 1d10 = [9]
+Mastyrial's turn
+Mastyrial attacks Swat: d20 = 5, needs 8+ (65%), hits AC 4, target AC 1 -> miss
+    THAC0 9 = 9
+  Swat now 2/99 HP (-9)
+Mastyrial attacks Swat: d20 = 16, needs 8+ (65%), hits AC -7, target AC 1 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits Swat for 2: 2d6 = [1 + 1]
+  Swat now 0/99 HP (-2)
+Mastyrial attacks SeanBoy: d20 = 5, needs 12+ (45%), hits AC 4, target AC -3 -> miss
+    THAC0 9 = 9
+Swat falls Out Cold, bleeding at 0 HP (dies at -10)
+  Mastyrial regenerates 3 HP, now 41/60 HP
+SeanBoy's turn
+  Mastyrial regenerates 3 HP, now 44/60 HP
+SeanBoy attacks Mastyrial with Bone Swiftbite +2 (1d8+2): d20 = 20 (natural 20), needs 5+ (80%), hits AC -15, target AC 0 -> HIT
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+  SeanBoy hits Mastyrial for 19: 1d12 = [6] +2 weapon +3 mastery (1d12 instead of 1d8: a large target) +8 STR 20
+SeanBoy attacks Mastyrial with Bone Swiftbite +2 (1d8+2): d20 = 16, needs 5+ (80%), hits AC -11, target AC 0 -> HIT
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+  SeanBoy hits Mastyrial for 16: 1d12 = [3] +2 weapon +3 mastery (1d12 instead of 1d8: a large target) +8 STR 20
+  Mastyrial now 25/60 HP (-19)
+  Mastyrial now 9/60 HP (-16)
+C'lex'at's turn
+C'lex'at hides in shadows: d100 = 62, needs 83 or less (73, a ranger under the open sky; +10 Camouflage) -> hidden
+  C'lex'at moves silently: d100 = 33, needs 90 or less -> unheard: their next attack this turn is from behind
+Mastyrial's turn
+Round 7: Mastyrial 25, C'lex'at 25, SeanBoy 20
+    Mastyrial 25 = 20 + 5 (0-9 roll), tie broken by 176 (0-199 roll)
+    C'lex'at 25 = 20 + 2 (0-9 roll) +3 DEX, tie broken by 51 (0-199 roll)
+    SeanBoy 20 = 20 + 0 (0-9 roll)
+Swat bleeds, now at -1
+Mastyrial attacks SeanBoy: d20 = 11, needs 12+ (45%), hits AC -2, target AC -3 -> miss
+    THAC0 9 = 9
+Mastyrial's turn
+Mastyrial attacks SeanBoy: d20 = 15, needs 12+ (45%), hits AC -6, target AC -3 -> HIT
+    THAC0 9 = 9
+  Mastyrial hits SeanBoy for 2: 1d10 = [2]
+Mastyrial attacks SeanBoy: d20 = 9, needs 12+ (45%), hits AC 0, target AC -3 -> miss
+    THAC0 9 = 9
+  SeanBoy now 11/83 HP (-2)
+Mastyrial attacks SeanBoy: d20 = 3, needs 12+ (45%), hits AC 6, target AC -3 -> miss
+    THAC0 9 = 9
+  Mastyrial regenerates 3 HP, now 12/60 HP
+C'lex'at's turn
+C'lex'at hides in shadows: d100 = 2, needs 83 or less (73, a ranger under the open sky; +10 Camouflage) -> hidden
+  C'lex'at moves silently: d100 = 86, needs 90 or less -> unheard: their next attack this turn is from behind
+  Mastyrial regenerates 3 HP, now 15/60 HP
+SeanBoy attacks Mastyrial with Bone Swiftbite +2 (1d8+2): d20 = 11, needs 5+ (80%), hits AC -6, target AC 0 -> HIT
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+  SeanBoy hits Mastyrial for 25: 1d12 = [12] +2 weapon +3 mastery (1d12 instead of 1d8: a large target) +8 STR 20
+SeanBoy's turn
+  Mastyrial now 0/60 HP (-15)
+Mastyrial is killed
+XP for Mastyrial (worth 10,000):
+  SeanBoy +1,749 XP (+83 bonus, Fighter: STR 20)
+  Swat +1,666 XP
+  C'lex'at +3,333 XP
+  Swat now 1/99 HP (+1)
+Fight over: 7 rounds, 3 kills; the party dealt 208 damage and took 81
+    Swat: 2 of 5 attacks hit, 19 dealt, took 50
+    Jaardoon: 1 of 1 attacks hit, took 16
+    SeanBoy: 10 of 11 attacks hit, 189 dealt, 3 kills, took 15
+Autosave: "Auto 18 Macro, 07:54 fight" (the QUICK page, slot 7)
+    Blood Flow lasts 3 rounds (caster level 8: 3 from the dice; dice 1d4 = [3])
+Swat's saving throw vs Blood Flow (spell): d20 = 2, needs 12 (45% to save) -> failed
+Blood Flow: 2d6 = [2 + 2] = 4
+  Swat regains 4 HP from Blood Flow, now 5/99 HP
+    Blood Flow lasts 3 rounds (caster level 8: 3 from the dice; dice 1d4 = [3])
+SeanBoy's saving throw vs Blood Flow from Swat (spell): d20 = 15 +1 Ring of Protection = 16, needs 11 (55% to save) -> saved
+Blood Flow: 2d6 = [1 + 2] = 3
+  SeanBoy regains 3 HP from Blood Flow, now 14/83 HP
+Message: GAME SAVED
+Look: Egrus: HP 18/18, AC 10, THAC0 18, 1 attack a round.
+  >> [Egrus] Hey you! If you're smart you'll ignore what that scroll says and get on with your lives -- at least what time you have left in them.
+      1.   Who are you?
+      2.   What scroll are you talking about?
+      3. I have to go now. Goodbye. 
+      > What scroll are you talking about?
+  >> [Egrus] Didn't you see the body over there? It's got a scroll on it for one of the slave villages. Looks like it's not going to make it, though.
+      1.   Who are you?
+      2.   Can you tell me about the scroll?
+      3.   Where are these villages?
+      4. I have to go now. Goodbye. 
+      > Who are you?
+  >> [Egrus] I'm Egrus. You look like slaves -- escaped, did you? No matter. When the army comes through, it won't matter if you've escaped or not.
+      1.   What scroll are you talking about?
+      2.   Can you tell me about the scroll?
+      3.   Why are you out here?
+      4.   Where are these villages?
+      5. I have to go now. Goodbye. 
+      > What scroll are you talking about?
+  >> [Egrus] Didn't you see the body over there? It's got a scroll on it for one of the slave villages. Looks like it's not going to make it, though.
+      1.   Can you tell me about the scroll?
+      2.   Why are you out here?
+      3.   Where are these villages?
+      4. I have to go now. Goodbye. 
+      > Can you tell me about the scroll?
+  >> [Egrus] Read it yourself! Just look on the body and you'll find it.
+      1.   Why are you out here?
+      2.   Where are these villages?
+      3. I have to go now. Goodbye. 
+      > Why are you out here?
+  >> [Egrus] I'm here because it's too risky to stay in the slave villages. I wanted to get out before they were overrun. As luck would have it, I find this slave and his scroll -- now there's nowhere to run.
+      1.   Where are these villages?
+      2. I have to go now. Goodbye. 
+      > Where are these villages?
+  >> [Egrus] They're scattered around the wastes. The one that slave was bound for was Teaquetzl -- I was originally from there, but I left. If you head north, you'll find it.
+      1.   Do you know about Teaquetzl?
+      2. I have to go now. Goodbye. 
+      > Do you know about Teaquetzl?
+  >> [Egrus] Of course I know about Teaquetzl, that was my home before I came here. It's nice enough, but it won't last -- none of them will. The armies will sweep across the wastes and destroy everything in their path.
+      1. I have to go now. Goodbye. 
+      > I have to go now. Goodbye.
+  >> [Egrus] Better prepare for your deaths while you have time.
+C'lex'at uses Alertness: d20 = 7, needs 17 or less (WIS 16 + 1) -> +2 initiative in round 1
+C'lex'at uses Camouflage: d20 = 15, needs 16 or less (WIS 16) -> +10 to the chance to hide this fight
+C'lex'at uses Hunting: d20 = 11, needs 15 or less (WIS 16 - 1) -> +4 damage to species enemies this fight
+Round 1: Guard 27, Guard 27, SeanBoy 25, Guard 25, C'lex'at 25, Swat 24, Defiler 23, Defiler 23, Guard 18, Guard 18
+    Guard 27 = 20 + 9 (0-9 roll) -2 Myrmidon, tie broken by 178 (0-199 roll)
+    Guard 27 = 20 + 9 (0-9 roll) -2 Myrmidon, tie broken by 153 (0-199 roll)
+    SeanBoy 25 = 20 + 5 (0-9 roll), tie broken by 152 (0-199 roll)
+    Guard 25 = 20 + 7 (0-9 roll) -2 Myrmidon, tie broken by 56 (0-199 roll)
+    C'lex'at 25 = 20 + 0 (0-9 roll) +3 DEX +2 Alertness, tie broken by 52 (0-199 roll)
+    Swat 24 = 20 + 4 (0-9 roll)
+    Defiler 23 = 20 + 2 (0-9 roll) +1 DEX, tie broken by 90 (0-199 roll)
+    Defiler 23 = 20 + 2 (0-9 roll) +1 DEX, tie broken by 6 (0-199 roll)
+    Guard 18 = 20 + 0 (0-9 roll) -2 Myrmidon, tie broken by 157 (0-199 roll)
+    Guard 18 = 20 + 0 (0-9 roll) -2 Myrmidon, tie broken by 127 (0-199 roll)
+Guard's turn
+Guard attacks SeanBoy with Wooden Club (1d6): d20 = 7, needs 18+ (15%), hits AC 8, target AC -3 -> miss
+    THAC0 17, +3 STR, -2 two weapons, main hand at DEX 14, +1 specialized = 15
+Guard attacks SeanBoy with Wooden Club (1d6): d20 = 11, needs 18+ (15%), hits AC 4, target AC -3 -> miss
+    THAC0 17, +3 STR, -2 two weapons, main hand at DEX 14, +1 specialized = 15
+Guard attacks SeanBoy with Wooden Club (1d6): d20 = 7, needs 20+ (5%), hits AC 10, target AC -3 -> miss
+    THAC0 17, +3 STR, -4 two weapons, off hand at DEX 14, +1 specialized = 17
+Guard's turn
+Guard attacks SeanBoy with Wooden Club (1d6): d20 = 6, needs 18+ (15%), hits AC 9, target AC -3 -> miss
+    THAC0 17, +3 STR, -2 two weapons, main hand at DEX 14, +1 specialized = 15
+Guard attacks SeanBoy with Wooden Club (1d6): d20 = 4, needs 18+ (15%), hits AC 11, target AC -3 -> miss
+    THAC0 17, +3 STR, -2 two weapons, main hand at DEX 14, +1 specialized = 15
+Guard attacks SeanBoy with Wooden Club (1d6): d20 = 9, needs 20+ (5%), hits AC 8, target AC -3 -> miss
+    THAC0 17, +3 STR, -4 two weapons, off hand at DEX 14, +1 specialized = 17
+SeanBoy's turn
+SeanBoy walks out of Guard's reach: an attack of opportunity (2 more this round)
+Guard attacks SeanBoy with Wooden Club (1d6): d20 = 16, needs 18+ (15%), hits AC -1, target AC -3 -> miss
+    THAC0 17, +3 STR, -2 two weapons, main hand at DEX 14, +1 specialized = 15
+SeanBoy walks out of Guard's reach: an attack of opportunity (2 more this round)
+Guard attacks SeanBoy with Wooden Club (1d6): d20 = 12, needs 18+ (15%), hits AC 3, target AC -3 -> miss
+    THAC0 17, +3 STR, -2 two weapons, main hand at DEX 14, +1 specialized = 15
+SeanBoy attacks Guard with Bone Swiftbite +2 (1d8+2): d20 = 8, hits on anything but a 1 (95%), hits AC -3, target AC 10 -> HIT
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+  SeanBoy hits Guard for 20: 1d12 = [7] +2 weapon +3 mastery (1d12 instead of 1d8: a large target) +8 STR 20
+SeanBoy attacks Guard with Bone Swiftbite +2 (1d8+2): d20 = 15, hits on anything but a 1 (95%), hits AC -10, target AC 10 -> HIT
+    THAC0 13, +3 STR, +2 weapon, +3 mastery = 5
+  SeanBoy hits Guard for 22: 1d12 = [9] +2 weapon +3 mastery (1d12 instead of 1d8: a large target) +8 STR 20
+  Guard now 30/50 HP (-20)
+  Guard now 8/50 HP (-22)
+Guard's turn
+Guard attacks SeanBoy with Wooden Club (1d6): d20 = 12, needs 18+ (15%), hits AC 3, target AC -3 -> miss
+    THAC0 17, +3 STR, -2 two weapons, main hand at DEX 14, +1 specialized = 15
+Guard attacks SeanBoy with Wooden Club (1d6): d20 = 16, needs 18+ (15%), hits AC -1, target AC -3 -> miss
+    THAC0 17, +3 STR, -2 two weapons, main hand at DEX 14, +1 specialized = 15
+Guard attacks SeanBoy with Wooden Club (1d6): d20 = 1 (natural 1), needs 20+ (5%), hits AC 16, target AC -3 -> miss
+    THAC0 17, +3 STR, -4 two weapons, off hand at DEX 14, +1 specialized = 17
+C'lex'at's turn
+C'lex'at hides in shadows: d100 = 36, needs 83 or less (73, a ranger under the open sky; +10 Camouflage) -> hidden
+  C'lex'at moves silently: d100 = 10, needs 90 or less -> unheard: their next attack this turn is from behind
+Swat's turn
+Swat attacks Guard with Obsidian Blackmace +1 (1d6+2): d20 = 14, hits on anything but a 1 (95%), hits AC -3, target AC 10 -> HIT
+    THAC0 16, +4 STR, +1 weapon = 11
+  Swat hits Guard for 13: 1d6 = [3] +1 weapon +9 STR 21
+Shocking Grasp damage: 1d8 = [3] +6 = 9 (1d8 + 1 for each caster level: 6 at caster level 6)
+  Guard now 37/50 HP (-13)
+  Guard takes 9 from Shocking Grasp, now 28/50 HP
+Defiler's turn
+Fireball damage: 10d6 = [2 + 5 + 6 + 3 + 2 + 2 + 4 + 4 + 6 + 1] = 35 (1d6 for each caster level: 10 at caster level 10)
+C'lex'at's saving throw vs Fireball from Defiler (spell): d20 = 11 +4 DEX 20 dodging = 15, needs 11 (70% to save) -> saved: half damage, 17 of 35
+Fireball damage: 10d6 = [3 + 5 + 2 + 6 + 5 + 4 + 5 + 2 + 3 + 1] = 36 (1d6 for each caster level: 10 at caster level 10)
+Swat's saving throw vs Fireball from Defiler (spell): d20 = 2, needs 12 (45% to save) -> failed: full damage, 36
+  C'lex'at takes 17 from Fireball, now 44/61 HP
+Fireball damage: 10d6 = [6 + 5 + 5 + 3 + 2 + 4 + 3 + 2 + 1 + 1] = 32 (1d6 for each caster level: 10 at caster level 10)
+Guard's saving throw vs Fireball from Defiler (spell): d20 = 17, needs 16 (25% to save) -> saved: half damage, 16 of 32
+  Swat takes 5 from Fireball (all it had: 32 rolled), now 0/99 HP
+Swat has died
+Fireball damage: 10d6 = [1 + 1 + 3 + 2 + 4 + 6 + 2 + 4 + 2 + 5] = 30 (1d6 for each caster level: 10 at caster level 10)
+Guard's saving throw vs Fireball from Defiler (spell): d20 = 17, needs 16 (25% to save) -> saved: half damage, 15 of 30
+  Guard takes 16 from Fireball, now 12/50 HP
+Fireball damage: 10d6 = [4 + 5 + 4 + 1 + 2 + 6 + 3 + 4 + 1 + 3] = 33 (1d6 for each caster level: 10 at caster level 10)
+SeanBoy's saving throw vs Fireball from Defiler (spell): d20 = 15 +1 Ring of Protection +2 druid against fire and electricity = 18, needs 11 (65% to save) -> saved: half damage, 16 of 33
+  Guard takes 8 from Fireball (all it had: 33 rolled), now 0/50 HP
+Guard is killed
+XP for Guard (worth 1,000):
+  SeanBoy +262 XP (+12 bonus, Fighter: STR 20)
+  C'lex'at +500 XP
+  SeanBoy takes 14 from Fireball (all it had: 30 rolled), now 0/83 HP
+SeanBoy falls Out Cold, bleeding at -2 HP (dies at -10)
+Defiler's turn
+Ice Storm damage: 3d10 = [8 + 4 + 1] = 13
+Ice Storm damage: 3d10 = [1 + 4 + 8] = 13
+  C'lex'at takes 13 from Ice Storm, now 31/61 HP
+Ice Storm damage: 3d10 = [10 + 6 + 7] = 23
+Ice Storm damage: 3d10 = [3 + 9 + 8] = 20
+  Guard takes 12 from Ice Storm (all it had: 20 rolled), now 0/50 HP
+Guard is killed
+XP for Guard (worth 1,000):
+  SeanBoy +262 XP (+12 bonus, Fighter: STR 20)
+  C'lex'at +500 XP
+SeanBoy takes 30 more damage, now at -32 HP
+SeanBoy has died
+Guard's turn
+Guard attacks C'lex'at with Wooden Club (1d6): d20 = 14, needs 14+ (35%), hits AC 1, target AC 1 -> HIT
+    THAC0 17, +3 STR, -2 two weapons, main hand at DEX 14, +1 specialized = 15
+  Guard hits C'lex'at for 13: 1d3 = [3] +2 specialized (1d3 instead of 1d6: a large target) +8 STR 20
+Guard attacks C'lex'at with Wooden Club (1d6): d20 = 6, needs 14+ (35%), hits AC 9, target AC 1 -> miss
+    THAC0 17, +3 STR, -2 two weapons, main hand at DEX 14, +1 specialized = 15
+  C'lex'at now 18/61 HP (-13)
+Guard attacks C'lex'at with Wooden Club (1d6): d20 = 18, needs 16+ (25%), hits AC -1, target AC 1 -> HIT
+    THAC0 17, +3 STR, -4 two weapons, off hand at DEX 14, +1 specialized = 17
+  Guard hits C'lex'at for 11: 1d3 = [1] +2 specialized (1d3 instead of 1d6: a large target) +8 STR 20
+  C'lex'at now 7/61 HP (-11)
+Guard's turn
+Guard attacks C'lex'at with Wooden Club (1d6): d20 = 6, needs 14+ (35%), hits AC 9, target AC 1 -> miss
+    THAC0 17, +3 STR, -2 two weapons, main hand at DEX 14, +1 specialized = 15
+Guard attacks C'lex'at with Wooden Club (1d6): d20 = 14, needs 14+ (35%), hits AC 1, target AC 1 -> HIT
+    THAC0 17, +3 STR, -2 two weapons, main hand at DEX 14, +1 specialized = 15
+  Guard hits C'lex'at for 12: 1d3 = [2] +2 specialized (1d3 instead of 1d6: a large target) +8 STR 20
+  C'lex'at now 0/61 HP (-7)
+C'lex'at falls Out Cold, bleeding at -5 HP (dies at -10)
+Fight lost, with the whole party down: 1 round, 2 kills; the party dealt 64 damage and took 80
+    SeanBoy: 2 of 2 attacks hit, 42 dealt, took 14
+    Swat: 1 of 1 attacks hit, 22 dealt, took 5
+    C'lex'at: took 61
+Look: Egrus: HP 18/18, AC 10, THAC0 18, 1 attack a round.
+  >> [Egrus] Hey you! If you're smart you'll ignore what that scroll says and get on with your lives -- at least what time you have left in them.
+      1.   Who are you?
+      2.   What scroll are you talking about?
+      3. I have to go now. Goodbye. 
+      > Who are you?
+  >> [Egrus] I'm Egrus. You look like slaves -- escaped, did you? No matter. When the army comes through, it won't matter if you've escaped or not.
+      1.   What scroll are you talking about?
+      2.   Why are you out here?
+      3. I have to go now. Goodbye. 
+      > I have to go now. Goodbye.
+  >> [Egrus] Better prepare for your deaths while you have time.

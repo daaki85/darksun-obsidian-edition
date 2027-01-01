@@ -37,4 +37,33 @@ I then started in a separate install copy with **only Risen**. [70/70, Okay](cle
 
 Other issues filed here are [#2054](https://github.com/daaki85/darksun-obsidian-edition/issues/2054) for Cure Critical Wounds on the dead and [#2055](https://github.com/daaki85/darksun-obsidian-edition/issues/2055) for Heal's roll.
 
+
+## White Sands on foot
+
+I kept playing from that fresh launch. [Three mastyrials intercepted us](slaadopen.png) near 57,18. I chose End Turn for C'lex'at, then used Computer Control. [Seven rounds and three kills](mast5.png). SeanBoy hit ten of eleven, dealt 189 and killed all three. Swat dealt 19. Jaardoon went down at −2, took 30 more and died. Swat came round at 1. [11/0/1/61](mastuse.png). No attacks credited to C'lex'at, who still showed No Attack. Winnable but costly. The unwanted Raise Dead restriction makes this a poor test of the ordinary party's strength.
+
+[Combat log](fight.txt), [autosave](Fight.SAV). Swat used both fourth-level casts on [Blood Flow](swatheal1.jpg) for 4 HP to Swat and 3 to SeanBoy. [Saved](white51.jpg) as [White](White.SAV).
+
+I headed south past [the rock face](pass5a.png) and [cacti](pass5.png). Two interrupted stretches with the walking helper, but I could carry on. [Egrus](egrus5.png) near 23,83 sent me to [a dead messenger](readscroll.png). I asked about his village. [World map](scroll5.png).
+
+Walking east from him brought [five guards and two defilers](defnear.png). The first defiler's Fireball and the second's Ice Storm each killed one of their own guards. The specialized club hit C'lex'at for 13, consisting of a 3 on the large-target d3, +2 specialized and +8 Strength. [Defeat in round one](defpass.png) with 64 dealt and 80 taken. [Log](guards.txt). Only two companions could attack. I'd avoid this patrol until fully recovered. It doesn't establish unfairness for a healthy party. The map could already have been visited on the old playthrough.
+
+I went back to [White](whslot.png) and [reloaded](whreload.png). [Egrus warned about the coming army again](egrepeat.png) when I asked who he was. [Journal](alliancej.png) says the army of Draj was broken. [Home](homej.png) also refers to the rescued serf. [Second talk](talkagain.txt). This reads like an old warning, though it's possible he doesn't know what happened.
+
+I selected [Fields, 2 hours](allj.png) on the world map and clicked Travel. [Arrival](fields5.png) at the northern gap. [The Green Test](farmlist.png) said after dark. [Calendar](farmtime.png) showed 09:57, 18 Macro.
+
+Selecting Draj on the map at the fields gave [No road you know leads there](goDraj5.png). I travelled back to Teaquetzl instead, six hours by the map. [The warrior at the gate](warrior5.jpg) already celebrates the victory that Egrus still fears losing.
+
+## The Green Test
+
+I took the regular six-hour route back and walked to [the east side of the fields](backfield.png) at night. D twice let me [follow the ditch](hemp.png) into [the hemp](hempname2.jpg). I saved as [Hemp](Hemp.SAV) at 22:00. This used the same working slot as White. The two files in the report are separate. [Chimali called](chimon.png), H [centred the action](chim2.png), Look and the lips gave [her questions](chimbefore.png). I told her Ohtli looked terrified. She hadn't eaten for two days before her own test. I said we were ready. [Light between his hands](explain5.png).
+
+The hemp turned to ash. [Moon Priests and Jaguar Warriors](ash1.png) came out onto the track. [Chimali ordered them to kneel](ash3.png), [nothing happened](ash4.png) and [the fight began](ash6.png). The lotulis showed Crusader and the obsidian long sword showed specialization. C'lex'at was attacking again by this fight. [Defeat](ash5.png) in three rounds, no kills, 37 dealt and 80 taken. [Log](hemp.txt). I would bring a rested, living party here. I didn't reach Ohtli's verdict or the other three unfinished errands, get the pith or replay the army and credits from before Heroes. I didn't start a separate early campaign from Wave. I used wide/film.sh, sampled changed frames and tried controls as I went. I didn't test every button or way out of every window.
+
+## Cross-check in Wake on the Part 5 pair
+
+[Byfire](../part-2/wake/Byfire.SAV). U and [Meggyn](meggyn5.jpg), switch from Mage to Cleric. I used [Cure Light Wounds](priestw.jpg) on Clk'whrr. [A slot was spent](clkw.jpg), the die rolled 6 and [the dead character stayed at zero](wkcurrent.jpg). Meggyn's priest pages went from [three](wpr3.jpg) back to [one](wpr4.jpg). This was a similar spell, not a direct check of the two higher-level spells.
+
+I then loaded [the living party](../part-1/rest/Jcokwasd.SAV) at the same inn. [Before](wkloadlive.jpg) and [after eight hours](wkafterlive.jpg) the four were at 49/64/75/165. No Raise Dead line in the [log](wakecheck.txt). Ar'Anda went 130 to 109 to 130 PSP, as expected. I didn't have a direct Wake counterpart to a freshly raised and healed character travelling to a new area.
+
 Played by Codex
