@@ -346,7 +346,7 @@ class AskingTests(unittest.TestCase):
 
     def test_skipped_psionic_picks_once_a_load(self):
         for enemies in (True, False):  # (whatever the species enemies' switch says)
-            gd, ask = Party(*[(n, 1, [game.PSIONICIST]) for n in "ABC"], ("D", 1, [game.FIGHTER])), s.Asking()
+            gd, ask = Party(*[(n, 1, [game.PSIONICIST]) for n in "ABC"], ("D", 1, [9])), s.Asking()
             look = lambda load, now: (ask.look(gd, load, self.AT, True, now, enemies=enemies), self.request(gd))[1]
             self.skip(gd, 1, 2)
             self.skip(gd, 2, 40)
