@@ -789,8 +789,8 @@ class KitTests(unittest.TestCase):
         self.assertEqual(seen, {kits.MIND_BENDER, kits.KINETICIST, kits.TITAN_MIND, kits.WASTE_SEER})
 
     def test_max_psp(self):
-        """KIT_MAX_PSP's SI (the level up's most PSP) is kits.max_psp: a Mind Warrior's a fifth fewer, asleep
-        too (a human turned fighter); ES:BX the sheet ([BP-8]) as the game's LES; none with the rule off."""
+        """KIT_MAX_PSP's SI (the level up's most PSP) is the game's for every kit, a Mind Warrior's too (a fifth fewer up
+        to 3.0.8); ES:BX the sheet ([BP-8]) as the game's LES."""
         cases = [((12,), (6,), 2), ((12,), (6,), 1), ((9, 12), (3, 7), 0x02), ((9, 12), (8, 7), 0x02), ((12,), (6,), 0)]
         for rules in (game.RULE_KITS >> 16, 0):
             self.rules(rules)
@@ -798,13 +798,11 @@ class KitTests(unittest.TestCase):
                 sheet = wotr_sheet(classes, levels, 1, byte)
                 self.mu.mem_write(SS * 16 + 0x5F8, struct.pack("<HH", 0x500, SS))
                 self.mu.mem_write(SS * 16 + 0x500, sheet)
-                kid = kits.MIND_WARRIOR if rules and kits.MIND_WARRIOR in [k for k, _, _ in kitpages.kits_of(sheet)] else None
                 for psp in (0, 4, 5, 23, 61, 120):
                     got = self.run_int("kit_max_psp", esi=psp, es=0, ebx=0)
                     with self.subTest(classes=classes, levels=levels, byte=byte, psp=psp, rules=rules):
-                        self.assertEqual(got["esi"] & 0xFFFF, kits.max_psp(kid, psp))
+                        self.assertEqual(got["esi"] & 0xFFFF, psp)
                         self.assertEqual((got["ebx"] & 0xFFFF, self.mu.reg_read(r.UC_X86_REG_ES)), (0x500, SS))
-        self.assertEqual(kits.max_psp(kits.MIND_WARRIOR, 61), 49)
 
     def test_hit_dice(self):
         """KIT_HIT_DIE's AL (the class's group's die, ES:BX's +0) is kits.hit_die and KIT_HIT_GAIN's (+2, the
@@ -947,30 +945,6 @@ class KitTests(unittest.TestCase):
                         party = SS * 16 + self.SHEETS + 2 * ravager.SHEET_SIZE + 0x3D
                         self.assertEqual(self.mu.mem_read(party, 1)[0], 0 if stale and byte != kits.KIT_OPEN else byte)
 
-    def test_cr_psp(self):
-        """CR_PSP (the creation PSP routine's end): the WIS bonus AX added to the sheet being made's +0Ch,
-        then a Mind Warrior's a fifth fewer (kits.max_psp); then the routine's own "pop bp / retf", the
-        INT's frame dropped and its flags (IF) put back; ES:BX the sheet as the game's."""
-        for rules in (game.RULE_KITS >> 16, 0):
-            self.rules(rules)
-            for cls, byte, kid in self.CR:
-                for psp, bonus in ((0, 0), (25, 0), (61, 3), (104, 0), (4, 1)):
-                    self.made((cls,), byte, None)
-                    self.mu.mem_write(SS * 16 + self.MADE + 0x0C, struct.pack("<H", psp))
-                    self.mu.mem_write(SS * 16 + 0x7F8, struct.pack("<HHHHHH", 0x4444, 0x5555, 0x202, 0x1234, 0xFFF0, TSR))
-                    for reg, value in dict(cs=TSR, ds=GDS, ss=SS, esp=0x7F8, ebp=0x600, eflags=0x2, eax=bonus).items():
-                        self.mu.reg_write(getattr(r, "UC_X86_REG_" + reg.upper()), value)
-                    self.mu.emu_start(TSR * 16 + self.sym["cr_psp"], TSR * 16 + 0xFFF0)
-                    got = struct.unpack("<H", self.mu.mem_read(SS * 16 + self.MADE + 0x0C, 2))[0]
-                    want = kits.max_psp(kid if rules and kid == kits.MIND_WARRIOR else None, psp + bonus)
-                    with self.subTest(cls=cls, byte=byte, psp=psp, bonus=bonus, rules=rules):
-                        self.assertEqual(got, want)
-                        self.assertEqual([self.mu.reg_read(getattr(r, "UC_X86_REG_" + n)) & 0xFFFF
-                                          for n in ("BP", "SP", "AX", "BX", "ES")],
-                                         [0x1234, 0x804, bonus, self.MADE, SS])
-                        self.assertTrue(self.mu.reg_read(r.UC_X86_REG_EFLAGS) & 0x200)
-        self.assertEqual(kits.max_psp(kits.MIND_WARRIOR, 129), 104)
-
     def test_cr_kit_thac0(self):
         """CR_KIT_THAC0 (the creation screen's THAC0 line): CL a new character's THAC0 1 worse with the Scholar
         kit chosen (kits.thac0; KIT_MADE: none left over from other classes, none with the rule off); an
@@ -1041,14 +1015,14 @@ class KitTests(unittest.TestCase):
         self.assertEqual(struct.unpack("<h", self.mu.mem_read(SS * 16 + bp - 0x0E, 2))[0], 4)
 
     def test_kit_rolls_due(self):
-        """KIT_ROLLS_DUE: KIT_REROLL due for the sheet being made's Battle Mage, Arcanist or Mind Warrior
+        """KIT_ROLLS_DUE: KIT_REROLL due for the sheet being made's Battle Mage or Arcanist
         (KIT_ROW calls it with the kit before and after the click), not for another kit or none."""
         for cls, byte, kid in self.CR:
             self.made((cls,), byte, None)
             self.mu.mem_write(TSR * 16 + self.sym["kit_reroll_due"], b"\0")
             self.run_routine("kit_rolls_due", bytes(8), eax=0x1357)
             with self.subTest(cls=cls, byte=byte):
-                self.assertEqual(self.mu.mem_read(TSR * 16 + self.sym["kit_reroll_due"], 1)[0], 1 if kid else 0)
+                self.assertEqual(self.mu.mem_read(TSR * 16 + self.sym["kit_reroll_due"], 1)[0], int(kid in (kits.BATTLE_MAGE, kits.ARCANIST)))
                 self.assertEqual(self.mu.reg_read(r.UC_X86_REG_AX), 0x1357)
 
 

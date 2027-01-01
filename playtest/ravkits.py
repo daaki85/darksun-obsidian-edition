@@ -23,7 +23,7 @@
                                                (DS:1134h, 1138h: their ids), the pages shown and rows taken;
                                                its hit points (+8: the least and most, DS:42D8h, 42D6h) and PSP
                                                (+0Ch), the creature's (DS:142Dh), and the creation's kit counters
-                                               (kit_rerolls, cr_stales, cr_psps, kit_hds)
+                                               (kit_rerolls, cr_stales, kit_hds)
   python3 ravkits.py power MEMBER POWER [BYTE]  a test edit: the member's own byte for psionic power POWER (0-33, the
                                                sequel's spells EBh on: 31 Psionic Blast) at selector 370h (the load +
                                                3E71h):9CDh + member x 22h (SL's 2F0h:77h), BYTE (default 0Ah: bit 1 and
@@ -125,7 +125,7 @@ elif cmd == 'page':
         + struct.unpack_from('<H', s, 0x0C) + struct.unpack('<hh', g.read(cs * 16 + co, 4))))
     base, sym = rav_helper(g)
     print(' '.join('%s=%d' % (n, struct.unpack('<H', g.read(base + sym[n], 2))[0])
-                   for n in ('kit_rerolls', 'cr_stales', 'cr_psps', 'kit_hds') if n in sym))
+                   for n in ('kit_rerolls', 'cr_stales', 'kit_hds') if n in sym))
     print('rules_hi %#06x' % struct.unpack('<H', g.read(base + sym['hdr'] + 270, 2)),
           ' '.join('%s=%d' % (n, struct.unpack('<H', g.read(base + sym[n], 2))[0]) for n in ('kit_pages_shown', 'kit_rows_taken', 'dual_asks', 'dual_kits')),
           'seen %08x keep %d first %d' % (struct.unpack('<I', g.read(base + sym['wp_classes_seen'], 4))[0],

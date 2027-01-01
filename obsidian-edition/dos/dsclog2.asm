@@ -7212,10 +7212,10 @@ site_table:
         dw psp_keep_dx                      ; 195 SITE_PSP_KEEP_DX (616A8h: ... checked, the combatant in DX)
         dw kit_hit_die                      ; 196 SITE_HIT_DIE (95014h: a level's hit die: a Battle Mage's d6, an Arcanist's d3)
         dw kit_hit_gain                     ; 197 SITE_HIT_GAIN (95000h: a level's gain past the dice: a Battle Mage's 2, an Arcanist's 1)
-        dw kit_max_psp                      ; 198 SITE_MAX_PSP (95172h: the level up's most PSP: a Mind Warrior's a fifth fewer)
+        dw kit_max_psp                      ; 198 SITE_MAX_PSP (95172h: the level up's most PSP: PSP_SCORES)
         dw hit_round                        ; 199 SITE_HIT_ROUND (5CD76h: a hit's mark against casting: a Battle Mage none)
         dw cr_die                           ; 200 SITE_CR_DIE (6D28Fh: the creation hit points' most, a level's die: a Battle Mage's d6, an Arcanist's d3)
-        dw cr_psp                           ; 201 SITE_CR_PSP (6D85Eh: the creation PSP's end: a Mind Warrior's a fifth fewer)
+        dw site_none                        ; 201 (the creation PSP's end, a Mind Warrior's a fifth fewer, up to 3.0.8)
         dw sf_site                          ; 202 SITE_SF_BACK (5D308h: the swing loop's "cmp ax,[bp-0Ah]": a second foe's swing over, the first target back)
         dw dead_leave                       ; 203 SITE_DEAD_LEAVE (5CDE7h: the dead taken off the map: not between a weapon's spell and the attack's end)
         dw attack_over                      ; 204 SITE_ATTACK_OVER (5C0E9h and 3 more: that attack over)
@@ -19364,8 +19364,8 @@ path_up:
 ;   past it (the preserver's 1 from 11th): a Battle Mage's 2, an Arcanist's 1 (kits.hit_gain; the owner's
 ;   choice, 2026-11-26), for the kit's own class likewise.
 ; - KIT_MAX_PSP (site 198, "max_psp"): "les bx,[bp-8]" (95172h; 3 bytes, an INT and a NOP) where the most PSP
-;   the level gives is in SI, put in the sheet ([BP-8], far: +0Ch) when more than it was: a Mind Warrior's
-;   SI a fifth less (kits.max_psp), its kit asleep or not (its psionicist levels are its PSP). First the
+;   the level gives is in SI, put in the sheet ([BP-8], far: +0Ch) when more than it was (so a Mind Warrior
+;   of an older save gets back the fifth its kit cost up to 3.0.8, once): the
 ;   game's CON, INT and WIS bonuses are put right (PSP_SCORES, DSCLOG's): the sequel keeps SL's slip of
 ;   WIS read from the creation screen's record (95110h: DS:142Dh, SL's 11A0h) and its 8-long tables.
 ; A hit's mark (the creature's byte at 308h:0B2h + it, SL's 2E0h:0AFh), which keeps it from casting until
@@ -19374,7 +19374,7 @@ path_up:
 ;   a hit's damage off (5CBE4h: SI the creature) marks it: a Battle Mage isn't marked (KITS.md).
 ; At creation (the creation overlay's rolls, 5C0h's: SL's CR_STUB's; DS's numbers, SL's in brackets) the
 ; game rolls the hit points and works out the PSP when a class is clicked, before a kit can be chosen: a
-; kit's own are DSCLOG's PROBE_CR_DIE, PROBE_CR_PSP and KIT_REROLL:
+; kit's own are DSCLOG's PROBE_CR_DIE and KIT_REROLL:
 ; - CR_DIE (site 200, "cr_die"): "mov al,es:[bx+11Dh]" (6D28Fh; 5 bytes; SL's 65677h) where the creation hit
 ;   points' routine (6D1EDh, 5C0h:66h: SL's 655D6h) takes the class's die (360h:11Dh, by the creation class
 ;   BX) for the most hit points it can give, a level at a time: a Battle Mage's 6, an Arcanist's 3
@@ -19382,15 +19382,8 @@ path_up:
 ;   away only after the click) is taken away, from the party's sheet too (the routine copied the sheet
 ;   there, 6E6D8h, and rolls each level there: KIT_HIT_DIE), so the rolls go by the class's own die
 ;   (CR_KIT_STALE). The rolls themselves are KIT_HIT_DIE's (the level up's routine, 690h:20h).
-; - CR_PSP (site 201, "cr_psp"): the end of the creation PSP routine (6D75Dh, 5C0h:6Bh: SL's 65B39h), which
-;   has put the sheet being made's most PSP in its +0Ch: "les bx,[1429h] / add es:[bx+0Ch],ax / pop bp /
-;   retf" (6D85Eh, 10 bytes: its WIS bonus, then the end) made the site, then "xor ax,ax / jmp short" back
-;   to it (6D861h, which the WIS test's "jna" at 6D842h is made to go to: the bonus none, the site always
-;   run for a psionicist) and the end kept at 6D866h (the routine's other way out, for no psionicist):
-;   the WIS bonus added, a Mind Warrior's PSP a fifth fewer (kits.max_psp), then the routine's own end,
-;   the INT's frame dropped, its flags put back first (the INT cleared IF: SL's note).
 ; - KIT_REROLL (no site of its own: KIT_ROW's, on the kit page, site 65): picking or taking back a Battle
-;   Mage, an Arcanist or a Mind Warrior has the hit points rolled again and the PSP worked out again by the
+;   Mage or an Arcanist has the hit points rolled again and the PSP worked out again by the
 ;   game's routines, as a click on a class has them (6BBCCh: the hit points with the flag 1, kept within
 ;   the least and most the routine gave, put on the creature and shown again; the PSP, 6B749h), through the
 ;   far addresses of those calls in the panel's overlay (WP_CALLS).
@@ -19403,7 +19396,6 @@ KIT_SEER_ROOF    equ 0xFE           ; (PSI_KIT's: a Wasteland Seer under a roof)
 PSP_PK_LAST      equ 5
 PSP_TP_FIRST     equ 20
 PSP_NO_UPKEEP    equ 0x63
-MIND_PSP         equ 5              ; (a Mind Warrior's PSP a fifth fewer: kits.MIND_PSP)
 BM_HIT_DIE       equ 6              ; (kits.hit_die)
 ARC_HIT_DIE      equ 3
 BM_HIT_GAIN      equ 2              ; (kits.hit_gain)
@@ -19852,21 +19844,6 @@ hit_kit:
 kit_max_psp:
         call psp_scores
         les bx, [bp - 8]
-        push ax
-        mov al, KIT_MIND_WARRIOR
-        call kit_has            ; (asleep too: its psionicist levels are the PSP's)
-        jne .out
-        push cx
-        push dx
-        mov ax, si
-        xor dx, dx
-        mov cx, MIND_PSP
-        div cx
-        sub si, ax
-        inc word [cs:kit_psps]
-        pop dx
-        pop cx
-.out:   pop ax
         iret
 
 ; PSP_SCORES (DSCLOG's, for KIT_MAX_PSP, its interrupt frame above the call's return): SI with the
@@ -19969,32 +19946,6 @@ cr_die:
 .out:   mov al, cl
         pop cx
         iret
-cr_psp:
-        push bp
-        mov bp, sp
-        push word [bp + 6]      ; (the flags at the INT)
-        popf
-        pop bp
-        add sp, 6
-        les bx, [WP_CREATION]
-        add [es:bx + 0x0C], ax  ; (the WIS bonus: none from the "jna")
-        push ax
-        call kit_made
-        cmp al, KIT_MIND_WARRIOR
-        jne .out
-        push cx
-        push dx
-        mov ax, [es:bx + 0x0C]
-        xor dx, dx
-        mov cx, MIND_PSP
-        div cx
-        sub [es:bx + 0x0C], ax
-        inc word [cs:cr_psps]
-        pop dx
-        pop cx
-.out:   pop ax
-        pop bp
-        retf
 ; KIT_MADE: AL the kit (KIT_IS's numbers: the creation class x 4 + the kit) of the sheet being made, ZF
 ; clear; 0 and ZF set if none (the rule off, a multiclass group's or no class's, none chosen, or its
 ; classes changed since KP_CLASS last saw them: but before the screen's first look, an EDIT's own). DS
@@ -20059,15 +20010,13 @@ cr_kit_stale:
         pop ax
 .ret:   ret
 ; KIT_ROLLS_DUE: (KIT_ROW) KIT_REROLL due if the sheet being made's kit now (KIT_MADE) is one with its own
-; hit die or PSP: a Battle Mage, an Arcanist, a Mind Warrior. All registers kept.
+; hit die: a Battle Mage, an Arcanist. All registers kept.
 kit_rolls_due:
         push ax
         call kit_made
         cmp al, KIT_BATTLE_MAGE
         je .due
         cmp al, KIT_ARCANIST
-        je .due
-        cmp al, KIT_MIND_WARRIOR
         jne .out
 .due:   mov byte [cs:kit_reroll_due], 1
 .out:   pop ax
@@ -20156,9 +20105,8 @@ cr_show:
 kit_reroll_due db 0
 kr_kit      db 0
 kit_rerolls dw 0                ; (for a look in play: the rolls again on the kit page, the stale kits
-cr_stales   dw 0                ;  taken away, the Mind Warriors' PSP cut at creation)
-cr_psps     dw 0
-kit_psps dw 0                   ; (PSP costs and most PSP a kit changed, for a look in play)
+cr_stales   dw 0                ;  taken away)
+kit_psps dw 0                   ; (PSP costs a kit changed, for a look in play)
 kit_hds  dw 0                   ; (hit dice and gains a kit changed)
 bm_hits  dw 0                   ; (a Battle Mage hit and not marked)
 hr_seg   dw 0                   ; (the marks' segment, the last hit's: for a look in play)
@@ -23655,8 +23603,8 @@ wp_page_button:
 
 ; KIT_ROW: kit row AX of the kit page clicked (KIT_NONE: NO KIT), as the game's spheres: with none chosen
 ; (KIT_OPEN), the row's kit chosen; the one chosen, taken back (the rows all in use, the sheet KIT_OPEN);
-; another, nothing. A Healer only with the water sphere marked (kits.HEALER_SPHERE). A Battle Mage, an
-; Arcanist or a Mind Warrior chosen or taken back: its hit points and PSP rolled again (KIT_REROLL). Then the
+; another, nothing. A Healer only with the water sphere marked (kits.HEALER_SPHERE). A Battle Mage or an
+; Arcanist chosen or taken back: its hit points and PSP rolled again (KIT_REROLL). Then the
 ; THAC0 with the kit, and the age, drawn again beside them (DSCLOG's KIT_REDRAW). DS the game's.
 kit_row:
         les bx, [WP_CREATION]
@@ -23689,7 +23637,7 @@ kit_row:
         cmp dl, dh              ; another, while one is chosen: out of use (nothing)
         jne kit_marks
         mov dl, KIT_OPEN        ; the one chosen: taken back, the rest in use again
-.put:   call kit_rolls_due      ; (a Battle Mage, an Arcanist or a Mind Warrior before or after: KIT_REROLL)
+.put:   call kit_rolls_due      ; (a Battle Mage or an Arcanist before or after: KIT_REROLL)
         mov [es:bx + KIT_BYTE], dl
         inc word [cs:kit_rows_taken]
         call kit_rolls_due
@@ -31323,9 +31271,28 @@ bit_place:                      ; (BX the byte, AL the bit's mask; CX changed)
 ; pop-up (the discipline shown its own for one not a psionicist, the first for a psionicist), the rest on
 ; EXIT from PSI_DEFS (PSI_FILL). Registers changed.
 psi_ask:
-        push word psi_ask_t
+        cmp byte [cs:psi_keep], 0
+        jne .go
+        cmp byte [cs:psi_isp], 0
+        je .go
+        cmp byte [cs:psi_due], 0
+        je .go
+        call mind_warrior               ; (a Mind Warrior fewer: PSI_DEFS' last ones left out)
+        jne .go
+        sub byte [cs:psi_due], MIND_FEWER
+        sub word [cs:psi_n], MIND_FEWER
+.go:    push word psi_ask_t
         call tail_call
         ret
+; MIND_WARRIOR: ZF set if party member SI has the Mind Warrior kit, asleep or not. DS the game's; all
+; registers kept. It picks 1 power a level where other psionicists have 2 (4th and each odd level), and
+; MIND_FEWER (kits.mind_fewer) fewer at creation: 4 such levels up to 7th, where the game starts it.
+MIND_FEWER equ 4
+%macro MEMBER_SHEET 0
+        mov ax, si
+        call kit_sheet_ax
+%endmacro
+        SHARED_mind_warrior
 section tail
 psi_ask_t:                              ; (PSI_ASK, the tail's: TAIL_CALL, GS the segment)
         push gs
@@ -31548,7 +31515,11 @@ psi_count:
         jne .shown
         mov al, 1                       ; (the board's: one pick)
         cmp byte [cs:board_psi], 0
-        je .pop
+        jne .shown
+        or dx, dx
+        jz .pop                         ; (no psionicist: not opened)
+        call mind_warrior               ; (a Mind Warrior's: one pick at any level)
+        jne .pop
 .shown: mov [PICK_SHOWN], al
         pop ax
         iret

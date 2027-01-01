@@ -3524,6 +3524,20 @@ psi_on:
 .ret:   ret
 %endmacro
 
+%macro SHARED_mind_warrior 0
+mind_warrior:
+        push ax
+        push bx
+        push es
+        MEMBER_SHEET
+        mov al, KIT_MIND_WARRIOR
+        call kit_has
+        pop es
+        pop bx
+        pop ax
+        ret
+%endmacro
+
 %macro SHARED_race_bonus 0
 race_bonus:
         mov ah, 0

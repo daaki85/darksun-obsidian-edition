@@ -817,7 +817,7 @@ shops: [RESEARCH-RAVAGER-RECORDS.md](RESEARCH-RAVAGER-RECORDS.md#its-inventory-i
   - **`ravkits.py page`** reads the sheet being made (race, classes, kit byte, hit points with their least and most, PSP) and which window is up: 3022, 3023,
     3026 and on are the kit page's, 19504 and 19505 the game's own, which has no KITS button. The game's own shows at NEW when the dice log was attached after
     NEW: click the class off and on again ([log](logs/2026-11-28-ravager-hand-checks.md)).
-  - **A Battle Mage's, an Arcanist's or a Mind Warrior's** hit points or PSP are rolled again as the kit is chosen
+  - **A Battle Mage's or an Arcanist's** hit points are rolled again as the kit is chosen
     ([log](logs/2026-11-26-ravager-kit-psp-hd.md), step 3).
   - **A new character is 7th level**: a preserver with CON 18 has 21 to 42 hit points.
   - **A member's menu** (a right click on the roster portrait) has EDIT at (110,57) for slot 1 and DROP 10 below it: a click a little low drops the member.

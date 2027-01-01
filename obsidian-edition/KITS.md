@@ -370,7 +370,7 @@ A psionicist starts with a club, a bow with arrows, and leather armour for the c
 | Kit | Gives | Costs |
 |---|---|---|
 | [Mind Bender](#mind-bender) | Telepathy powers cost 2 PSP less, and Meditative Focus makes their scores 2 better, not 1. | Psychokinesis powers cost 2 PSP more, and Meditative Focus does nothing for them. |
-| [Mind Warrior](#mind-warrior) | You have a [warrior's THAC0](#a-warriors-thac0) and extra attacks with your chosen weapon. Your check for Harness Subconscious is 2 easier. | You have 20% fewer PSP. You never learn Power Manipulation. |
+| [Mind Warrior](#mind-warrior) | You have a [warrior's THAC0](#a-warriors-thac0) and extra attacks with your chosen weapon. Your check for Harness Subconscious is 2 easier. | You pick only 1 power at each new level, never 2. You never learn Power Manipulation. |
 | [Kineticist](#kineticist) | Psychokinesis powers cost 2 PSP less, and Meditative Focus makes their scores 2 better, not 1. | Telepathy powers cost 2 PSP more, and Meditative Focus does nothing for them. |
 
 The USE screen's line under the pointer shows each power's cost with the kit's change, in both games.
@@ -386,13 +386,14 @@ that is free to keep up stays free. The defence modes count as telepathy powers 
 #### Mind Warrior
 
 *Students of the Way who turned their discipline to the body, fighting like trained soldiers with minds as sharp as
-their blades. Their training leaves them with less psionic strength.*
+their blades. Their training leaves them less time to learn new powers.*
 
 After **DONE** you pick the weapon that you have weapon expertise with. It must be a melee weapon that a psionicist can use, or the chatkcha if you
 are a thri-kreen. **EXIT** picks the club, or the chatkcha for a thri-kreen. You start with that weapon. You have a warrior's THAC0 and
 [the extra attacks](WEAPON-SPECS.md#attacks-a-round) only with the weapon you picked. A thri-kreen who picks the chatkcha throws it 3 times a round.
 
-You lose a fifth of your psionic strength points (PSP), so 25 becomes 20. The loss stays even while the kit is asleep.
+You pick 1 power at each new level. Other psionicists [pick 2 at many levels](CHARACTERS.md#psionicist). You also start with fewer picks:
+9 in Shattered Lands, where other psionicists have 10, and 13 in Wake of the Ravager, where they have 17.
 
 #### Kineticist
 
@@ -700,7 +701,7 @@ asked for one. Click **KIT: NONE** to go on without. An Elementalist also picks 
 [choose a weapon](WEAPON-SPECS.md#changing-class).
 
 A character has one kit at most, and it stays with the class that took it. When you change class, the kit falls asleep, and **(ASLEEP)** stands after its
-name. Its benefits and its costs stop, except that a Mind Warrior still has fewer PSP. The kit wakes when the new class's level is higher than the old
+name. Its benefits and its costs stop. The kit wakes when the new class's level is higher than the old
 one's. From then on you can also use the weapons that the old class chose, even if the new class forbids them. What the kit doesn't let you hold in the
 off hand, you still can't hold there.
 
