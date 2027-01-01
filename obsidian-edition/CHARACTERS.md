@@ -864,7 +864,7 @@ While the computer controls a druid, the druid never changes shape.
 *d6 · CON, WIS · any race*
 
 **How it plays.** Psionicists master all three disciplines of the mind. They learn two new powers at 4th level and at
-each odd level, and one at the other levels. A [Mind Warrior](KITS.md#mind-warrior) learns one at every level. Using a power costs PSP. They have +2 on saves against charms and other
+each odd level, and one at the other levels. Using a power costs PSP. They have +2 on saves against charms and other
 spells that work on the mind. They can wear light armour or a robe. Their weapons are daggers, darts, bone and obsidian
 short swords, clubs, chatkchas and bows.
 
