@@ -5486,8 +5486,8 @@ prof_swing_t:
         jc .out
         call prof_bow
         jne .out
-        movzx bx, byte [cs:prof_rows + PR_DRAW_HIT + si]
-        movzx dx, byte [cs:prof_rows + PR_DRAW_DAM + si]
+        movzx bx, byte [cs:prof_next + PR_DRAW_HIT + si]    ; (it needs no fight's first round: a shot that begins one too)
+        movzx dx, byte [cs:prof_next + PR_DRAW_DAM + si]
         xor ax, ax
         xchg al, [cs:prof_drawn]
         or al, al

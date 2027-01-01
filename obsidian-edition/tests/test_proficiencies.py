@@ -364,10 +364,15 @@ class RowTests(unittest.TestCase):
             helped.sync(gd)
         self.assertIsNone(helped.arrow(gd, 0, True))
         self.assertIsNone(helped.arrow(gd, 1, True))
+        gd.fight = False
+        helped.go(gd, 1)
+        helped.go(gd, 5)
+        gd.guest.bytes[AT + p.ARROWS] = 5  # (the shot that begins a fight)
+        self.assertEqual((helped.now, helped.arrow(gd, 0, True).score), (None, 18))
         gd.scores = (15, 16, 15, 12, 14, 12)
         gd.str_damage = lambda n: 0
         helped.go(gd)
-        gd.guest.bytes[AT + p.ARROWS] = 5
+        gd.guest.bytes[AT + p.ARROWS] = 6
         self.assertIsNone(helped.arrow(gd, 0, True))  # (nothing STR adds)
 
     def test_a_tumbler(self):
@@ -652,7 +657,7 @@ class HelperTests(unittest.TestCase):
     def test_strong_draw(self):
         for a in self.both():
             bow = a.cpu.mem_read(a.label("kind_of_type"), 150).index(kits.BOW + 1)
-            a.rows(p.Effects(), p.Effects(draw_hit=2, draw_damage=5))
+            a.rows(p.Effects(), p.Effects(draw_hit=2, draw_damage=5), name="prof_next")
             a.cpu.mem_write(a.label("prof_draws"), bytes([0xFF, 0b1011, 0xFF, 0xFF]))
             a.frame(0x14, bow)
 

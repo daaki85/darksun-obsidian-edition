@@ -279,7 +279,8 @@ save but Meditative Focus: `learned` works out what a character knows from class
   puts it back at the call's next; the later swings of the same call don't tumble.
 - **Strong Draw** is checked for every arrow (Daaki, 2027-01-01; before it DEX −1 once a fight). The Loader keeps eight rolls ready for each member
   and writes which are made to `PROF_DRAWS`, a bit each. `prof_swing_t` runs before each arrow's d20: it takes the next bit by its count
-  `PROF_ARROWS`, which goes on from fight to fight, and changes that arrow's THAC0 and damage. The Loader sees the count move, keeps those rolls for
+  `PROF_ARROWS`, which goes on from fight to fight, and changes that arrow's THAC0 and damage. The bonuses are read
+  from `PROF_NEXT`, so they count for the shot that begins a fight in Wake of the Ravager too. The Loader sees the count move, keeps those rolls for
   the log's lines (`arrow`) and rolls new ones. What the log and the pointer say of the next shot leaves the bonus out and names it beside.
 - **The helpers' part** is `SHARED_prof_table`, `SHARED_prof_far` and `SHARED_prof_rear`, all in the tail. The hooks are where the kits' are: to hit after the dark's,
   damage, `HELD_DAMAGE` (the doubling, of the whole blow after its bonuses), attacks, AC, initiative, the rear's bonus.

@@ -146,7 +146,7 @@ def predict(gd, attacker: int, target: int, hidden: bool = False, ac_gap: int = 
     learned = getattr(gd, "proficient", None)
     if learned is not None:  # (Blind-fighting, a foe enraged by Taunting, a Stalker's backstab: proficiencies.py)
         unseen, raged = learned.blind(me, unseen), learned.to_hit(None, attacker, target, None)
-        stalks, draw = bool(learned.of(me).stab), learned.of(me).draw_hit
+        stalks, draw = bool(learned.of(me).stab), learned.drawn(me)[0]
     blind = -hated - sum(n for _, n in (*unseen, *raged))
     out = []
     for n, h in enumerate(swings):

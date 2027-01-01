@@ -5203,7 +5203,7 @@ class DiceLog:
                                             number)
         shot = self.proficient.arrow(g, attacker, self._bow_shot(item, item_type, mode))  # (PROF_SWING_T's too)
         if shot is not None and shot.made:
-            kit_parts.append((proficiencies.DRAW, self.proficient.of(attacker).draw_hit))
+            kit_parts.append((proficiencies.DRAW, self.proficient.drawn(attacker)[0]))
         if mode is not None and mode <= 1:
             kit_parts += self.proficient.tumbled(g, target_combatant, attacker_combatant, number)
         hated = self._enemy_hit(attacker, target_combatant)

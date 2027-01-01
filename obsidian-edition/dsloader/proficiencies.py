@@ -508,11 +508,16 @@ class Proficiencies:
                 self._look_at = 0.0
         self._arrows = arrows
 
+    def drawn(self, member: Optional[int]) -> Tuple[int, int]:
+        """What a Strong Draw check made adds to MEMBER's arrow, to hit and to damage: in a fight and for the shot that
+        begins one."""
+        e = self.next.effects.get(member, Effects()) if self.on and member is not None else Effects()
+        return e.draw_hit, e.draw_damage
+
     def arrow(self, gd, member: Optional[int], bow: bool) -> Optional[Check]:
         """The Strong Draw check of the arrow whose line the log is about to write, a shot with a bow if BOW; None for any
         other attack."""
-        e = self.of(member)
-        if not bow or member is None or self._at is None or not (e.draw_hit or e.draw_damage):
+        if not bow or member is None or self._at is None or not any(self.drawn(member)):
             return None
         self._drawn.discard(member)
         if not self._shot[member]:  # (shot since the pass began)
@@ -526,8 +531,7 @@ class Proficiencies:
 
     def arrow_text(self, member: Optional[int], shot: Check) -> str:
         """SHOT, an arrow's check, for its line in the log."""
-        e = self.of(member)
-        what = " and ".join(f"+{n} {to}" for n, to in ((e.draw_hit, "to hit"), (e.draw_damage, "damage")) if n)
+        what = " and ".join(f"+{n} {to}" for n, to in zip(self.drawn(member), ("to hit", "damage")) if n)
         return f"{DRAW}: {shot.text()} -> {what if shot.made else 'fails'}"
 
     def _begins(self, gd, at: int, allow) -> List[str]:
@@ -682,7 +686,7 @@ class Proficiencies:
         """... and to damage, as PROF_DAMAGE_T; HATED: the target is of the member's species enemy's kind."""
         e = self.of(member)
         out = [(ACTING, ACT_BONUS if e.in_round(e.act, number) else 0), (TACTICS, e.bonus),
-               (HUNTING, e.hunt) if hated else (SEASONED, e.others), (DRAW, e.draw_damage if bow and member in self._drawn else 0)]
+               (HUNTING, e.hunt) if hated else (SEASONED, e.others), (DRAW, self.drawn(member)[1] if bow and member in self._drawn else 0)]
         return [(why, n) for why, n in out + self._rage(attacker, None, 1, 0) if n]
 
     def _rage(self, attacker: Optional[int], target: Optional[int], mine: int, theirs: int) -> List[Tuple[str, int]]:
