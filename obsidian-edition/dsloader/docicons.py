@@ -28,7 +28,7 @@ LEDGER = {name: number for name, _, number, _, _ in icons.ICONS}
 RENAMED = {"Short Sword": "metal-short-sword"}
 
 # Icons the Loader has that no page shows (test_docicons: the generator writes the published set alone)
-UNPUBLISHED = {"Bracers of Defense AC 9", "Burning Arrows", "Great Axe"}
+UNPUBLISHED = {"Bracers of Defense AC 9", "Burning Arrows", "Great Axe", "Thornwall Polearm"}
 ICONS: Dict[str, int] = {
     # the Loader's (icons.py)
     **{RENAMED.get(name, name.lower().replace("'", "").replace(" ", "-").replace("+", "plus")): number

@@ -57,7 +57,7 @@ If you press **START GAME** before you have made any characters, you play these 
 
 | Character | Chosen weapons | With kits |
 |---|---|---|
-| **Gerakis**, half-giant gladiator | He has a weapon spec in the long sword, the gythka and the trikal. | He has **Wild Fighting**, as in Shattered Lands. |
+| **Gerakis**, half-giant gladiator | He has a weapon spec in the long sword, the double spear and the trikal. | He has **Wild Fighting**, as in Shattered Lands. |
 | **Thy'rokh**, thri-kreen fighter and fire druid | He has a weapon spec in the gythka. It is already mastery, because he is a 6th-level fighter. | He has a **Grove Warden's AC**, which is 1 better for every 3 druid levels. |
 | **Terrannus**, human earth cleric | He has weapon expertise with the long sword, from his kit. | He is a **Crusader**, so he has a warrior's THAC0 and extra attacks with the long sword. Like any Crusader, he has one spell slot fewer at each spell level. |
 | **Ar'Anda**, elf preserver, psionicist and thief | She has none. | She hides like an **Elven Shadow-walker**, so daylight never halves her chance. She can also **cast in light armour** (leather, hide or silk). Other preservers with several classes can't. |

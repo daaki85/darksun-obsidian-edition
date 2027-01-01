@@ -401,7 +401,7 @@ OWN_BLURBS = {
                  "every night it took.",
     "Stillwater": "A bone blade cut from one great rib. It's as smooth as still water, and cool to hold at noon.",
     "Drakejaw": "An axe with a piece of a drake's jaw for a head. The drake's own teeth are the edge.",
-    "Thornwall": "A long shaft with a great bone hook. A scrap of some rider's cloak is caught on the point.",
+    "Thornwall": "A long shaft set with bone thorns. A scrap of some rider's cloak is caught on one of them.",
     "Kreenfang": "A gythka blessed by a thri-kreen elder.",
     "Galefang": "A metal dagger from a mountain shrine. The clerics of the air hung it in the wind for a "
                 "year.",

@@ -56,7 +56,7 @@ SETTLED = 779
 # The weapon shipment: asked "Seen anything useful?", he tells of a crate the guards fussed
 # over, its weapon racked (his script sets TOLD); then, in the pens, the Loader puts Thornwall
 # on the pens' weapon rack, once (SHIPPED), unless a Thornwall is somewhere already (a save from
-# when the rack's data had it). Once a party member carries it (FOUND, set by found()), he has a
+# when the rack's data had it, a polearm then: known by its name). Once a party member carries it (FOUND, set by found()), he has a
 # word about it, and the tip is no longer asked for. (Three of the flags between the game's 755 and the Loader's 760.) Told of it, he pays
 # the party FOUND_XP, once (PAID, a free bit of the messengers' saved number, as leftovers.py's are: all
 # 808 flags are taken), and the reply is gone. A save where he has had his word before still pays once.
@@ -360,7 +360,7 @@ def ship(gd) -> bool:
         kind, first = it.thing(contents)
         if kind != game.THING_ITEM:
             return False
-        new = bytearray(worldgear.weapon(*worldgear.BONE_POLEARM_1))
+        new = bytearray(worldgear.weapon(*worldgear.THORNWALL_1))
         gd.guest.write(gd.ds * 16 + ring.FREE_ITEMS, it.item(item)[game.ITEM_NEXT:game.ITEM_NEXT + 2])
         struct.pack_into("<h", new, game.ITEM_NEXT, first)
         new[game.ITEM_SLOT] = 0xFF

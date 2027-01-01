@@ -251,7 +251,7 @@ character can use those weapons even if the new class or its kit forbids them. T
 
 A ranger's expertise with the bow stands last in both lists.
 
-![The Effects screen: Gerakis made a 9th-level fighter for the picture, WILD FIGHTING, GRAND MASTER OF LONG SWORD and SPECIALIZED IN GYTHKA](docs/effects-weapons.png)
+![The Effects screen: Gerakis made a 9th-level fighter for the picture, WILD FIGHTING, GRAND MASTER OF LONG SWORD and SPECIALIZED IN DOUBLE SPEAR](docs/effects-weapons.png)
 
 *Gerakis was made a 9th-level fighter for this picture. In your game a fighter picks a second weapon spec at 13th level.*
 
@@ -307,8 +307,8 @@ You can't choose the Net or the Rock. The plain Net does no damage. A hit with t
 **The double spear is a melee weapon in Wake too.** The original game treats it as a missile weapon, with one attack a round and
 no bonus for Strength. With the mod you attack with it as with any melee weapon.
 
-[The sequel's ready-made party](RAVAGER.md#the-sequels-ready-made-party) has chosen weapons too. Gerakis has weapon specs for the long sword, the gythka and the
-trikal, and Thy'rokh for the gythka. Terrannus has weapon expertise with the long sword.
+[The sequel's ready-made party](RAVAGER.md#the-sequels-ready-made-party) has chosen weapons too. Gerakis has weapon specs for the long sword, the double spear and
+the trikal, and Thy'rokh for the gythka. Terrannus has weapon expertise with the long sword.
 
 ### Past 13th level
 
