@@ -136,8 +136,8 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 | `Daaki hides in shadows: d100 = 12, needs 55 or less (55, in the dark of night) -> hidden` | In the dark a thief has the full chance to hide. |
 | `Jenna's species enemy: Lizards and serpents. +4 to hit them from now on.` | The ranger picked a [species enemy](CHARACTERS.md#species-enemies). `+4 species enemy` then stands among the bonuses of Jenna's attacks on them. |
 | `Cilla uses Night Vision: d20 = 9, needs 12 or less (WIS 14 - 2) -> sees in the dark this fight` | A thief's or a ranger's eyes adjusted as a fight started at night. The [dark](PLAYER-GUIDE.md#hitting) doesn't hinder Cilla until the fight ends. |
-| `Darok has learned Weakness Identification.` | A new level brought a [proficiency](CHARACTERS.md#proficiencies). |
-| `Darok uses Weakness Identification: d20 = 7, needs 12 or less (WIS 14 - 2) -> double damage and -4 to hit in round 1` | A proficiency's check as a fight starts. `x2 Weakness Identification` then stands on the damage lines of the first round. `-> fails` means that it does nothing in this fight. |
+| `Darok has learned Identify Weakness.` | A new level brought a [proficiency](CHARACTERS.md#proficiencies). |
+| `Darok uses Identify Weakness: d20 = 7, needs 12 or less (WIS 14 - 2) -> double damage and -4 to hit in round 1` | A proficiency's check as a fight starts. `x2 Identify Weakness` then stands on the damage lines of the first round. `-> fails` means that it does nothing in this fight. |
 | `Zombie saves against paralyzation: d20 = 3, needs 12+ -> failed, enraged this fight: 2 worse to hit, AC 1 worse, +1 damage` | A gladiator taunted Zombie, and it lost its temper. |
 | `Cilla uses Tumbling: d20 = 9, needs 17 or less (DEX 17) -> AC 4 better against Zombie's attack` | A thief who hasn't acted yet dodges the first attack of the round. |
 | `Jenna uses Tend Wounds: d20 = 3, needs 12 or less (WIS 14 - 2) -> heals 3d3 each: Lex +9, Wulf +2` | A Seeker treats the party after a fight. |

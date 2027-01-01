@@ -283,7 +283,7 @@ save but Meditative Focus: `learned` works out what a character knows from class
   fight and clears the helper's rows; somebody who joins or leaves doesn't. A Loader that attaches in a fight takes the rows over (`_adopt`).
 - **The THAC0 of both swings of an attack** is worked out before the first, so the taunt it brings counts from the next one; `_rage_counted` keeps the log to the game's number.
 - **Relentless Attack** comes before the off hand's limit of one attack a round and before Haste, as every other extra attack does.
-- **Weakness Identification's −4** counts only in the rounds of double damage, so a failed check costs nothing.
+- **Identify Weakness's −4** counts only in the rounds of double damage, so a failed check costs nothing.
 - **Blind-fighting** halves toward 0: −1 to 0, −3 to −1, magical darkness's −4 to −2.
 - **The Stalker's backstab** uses the thief's code. **A Seeker's bow** is allowed by `PROF_BOWS` (the switch) and the level, in `kit_forbids_one` and `kits.forbids`.
 - The log and `hitchance.predict` add the same numbers from `Proficiencies.to_hit` and `damage`; `test_proficiencies.py` runs the helpers' against them.

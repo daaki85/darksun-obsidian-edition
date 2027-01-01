@@ -149,7 +149,7 @@ class RowTests(unittest.TestCase):
         self.assertEqual(said, [
             "Darok uses Armor Skill: d20 = 3, needs 14 or less (DEX 16 - 2) -> AC 1 better this fight",
             "Darok uses Arena Acting: d20 = 3, needs 11 or less (CHA 12 - 1) -> +3 to hit and damage in round 2",
-            "Darok uses Weakness Identification: d20 = 3, needs 12 or less (WIS 14 - 2) -> double damage and -4 to hit in round 1"])
+            "Darok uses Identify Weakness: d20 = 3, needs 12 or less (WIS 14 - 2) -> double damage and -4 to hit in round 1"])
         e, _ = self.effects(four("Darok", 1, [GLADIATOR], level=21))
         self.assertEqual((e.double, e.bonus, e.flags), (0b11, 1, p.PF_MORE | p.PF_BLIND))
         self.assertEqual(self.effects(four("Darok", 1, [GLADIATOR], kit=[kits.CHAMPION]))[0].ac, 2)
@@ -397,7 +397,7 @@ class RowTests(unittest.TestCase):
         gd, helped = four("Darok", 1, [GLADIATOR], level=8), Helped()
         self.assertEqual(helped.go(gd), [])
         gd.levels[0] = 9
-        self.assertEqual(helped.go(gd), ["Darok has learned Weakness Identification."])
+        self.assertEqual(helped.go(gd), ["Darok has learned Identify Weakness."])
         self.assertEqual(helped.go(gd), [])
         gd.levels[0] = 12
         self.assertEqual(helped.update(gd, 0, "another load", 99.0), [])

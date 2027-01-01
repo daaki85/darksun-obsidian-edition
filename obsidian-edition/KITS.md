@@ -96,9 +96,9 @@ Most of them take a roll of a d20, and a low roll succeeds.
 
 | Kit | Gives | Costs |
 |---|---|---|
-| [Arena Champion](#arena-champion) | With a shield, +1 to hit and damage in melee and AC 1 better. Armor Skill makes your AC 2 better, not 1. | −1 to hit in melee without a shield. You must roll 2 lower to succeed at Weakness Identification and Exploit Weakness. |
+| [Arena Champion](#arena-champion) | With a shield, +1 to hit and damage in melee and AC 1 better. Armor Skill makes your AC 2 better, not 1. | −1 to hit in melee without a shield. You must roll 2 lower to succeed at Identify Weakness and Exploit Weakness. |
 | [Twin-blade](#twin-blade) | You have no penalty for two weapons in light armour. Arena Acting helps you in rounds 2 and 3, not only in round 2. | You can use only one-handed weapons and cahulaks, and no shield. You must roll 2 lower to succeed at Armor Skill. |
-| [Brute](#brute) | +2 to hit and damage with two-handed melee weapons. A half-giant can hold two great axes or great swords. You can roll 2 higher and still succeed at Weakness Identification and Exploit Weakness. | You can use only two-handed weapons in melee, and no cahulaks. You can't specialize in missile weapons. You must roll 2 lower to succeed at Taunting. |
+| [Brute](#brute) | +2 to hit and damage with two-handed melee weapons. A half-giant can hold two great axes or great swords. You can roll 2 higher and still succeed at Identify Weakness and Exploit Weakness. | You can use only two-handed weapons in melee, and no cahulaks. You can't specialize in missile weapons. You must roll 2 lower to succeed at Taunting. |
 
 #### Arena Champion
 

@@ -358,7 +358,7 @@ level that counts is the one in the class that teaches the proficiency. Some [ki
 | 3 | Taunting | WIS | The first foe you attack must save against paralysis, or it is enraged for the fight. It has −2 to hit, AC 1 worse and +1 damage. Foes with WIS 14 or more, or 5 levels above you, are immune. |
 | 5 | Armor Skill | DEX −2 | AC 1 better for the fight, if you wear armour or hold a shield. |
 | 7 | Arena Acting | CHA −1 | +3 to hit and damage in round 2. |
-| 9 | Weakness Identification | WIS −2 | Double damage in round 1, but −4 to hit in it. |
+| 9 | Identify Weakness | WIS −2 | Double damage in round 1, but −4 to hit in it. |
 | 12 | Blind-fighting | none | [The dark](PLAYER-GUIDE.md#hitting) hinders you half as much. |
 | 15 | Tactics | INT −1 | +1 to hit and damage for the fight. |
 | 18 | Exploit Weakness | WIS −2 | Double damage in rounds 1 and 2, but −4 to hit in both. |
@@ -470,7 +470,7 @@ any armour protects them better. A gladiator is **always a single class**, but a
 | 6 | 36,000 | 15 | 3/2 | 1 | You choose a third weapon spec. |
 | 7 | 75,000 | 14 | 2 | 3/2 | Your saves get better. You learn [Arena Acting](#proficiencies). |
 | 8 | 150,000 | 13 | 2 | 3/2 | |
-| 9 | 300,000 | 12 | 2 | 3/2 | You choose a fourth weapon spec. Your saves get better. You learn [Weakness Identification](#proficiencies). |
+| 9 | 300,000 | 12 | 2 | 3/2 | You choose a fourth weapon spec. Your saves get better. You learn [Identify Weakness](#proficiencies). |
 | 10 | 600,000 | 11 | 2 | 3/2 | While you wear armour, your AC is 2 better, instead of 1. |
 
 Only Wake of the Ravager has these levels:
@@ -484,7 +484,7 @@ Only Wake of the Ravager has these levels:
 | 15 | 2,100,000 | 6 | 5/2 | 2 | While you wear armour, your AC is 3 better, instead of 2. Your saves get better. You learn [Tactics](#proficiencies). |
 | 16 | 2,400,000 | 5 | 5/2 | 2 | |
 | 17 | 2,700,000 | 4 | 5/2 | 2 | You choose a sixth weapon spec. Your saves get better. |
-| 18 | 3,000,000 | 3 | 5/2 | 2 | You learn [Exploit Weakness](#proficiencies), which replaces Weakness Identification. |
+| 18 | 3,000,000 | 3 | 5/2 | 2 | You learn [Exploit Weakness](#proficiencies), which replaces Identify Weakness. |
 | 19 | 3,300,000 | 2 | 5/2 | 2 | |
 | 20 | 3,600,000 | 1 | 5/2 | 2 | While you wear armour, your AC is 4 better, instead of 3. |
 | 21 | 3,900,000 | 1 | 5/2 | 2 | You choose a seventh weapon spec. You learn [Relentless Attack](#proficiencies). |

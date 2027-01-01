@@ -4,7 +4,7 @@
 # proficiency, one of each kind, with how often it came.
 import re, sys
 from collections import Counter, defaultdict
-NAMES = ('Taunting', 'Armor Skill', 'Arena Acting', 'Weakness Identification', 'Blind-fighting', 'Tactics', 'Exploit Weakness', 'Relentless',
+NAMES = ('Taunting', 'Armor Skill', 'Arena Acting', 'Identify Weakness', 'Blind-fighting', 'Tactics', 'Exploit Weakness', 'Relentless',
          'Alertness', 'Camouflage', 'Hunting', 'Strong Draw', 'Seasoned Hunter', 'Off-hand Expertise', 'Tend Wounds', 'Tumbling', 'tumbles',
          'enraged', 'backstab (the dice', 'saves against paralyzation')
 for path in sys.argv[1:]:

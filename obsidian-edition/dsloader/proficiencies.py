@@ -11,11 +11,11 @@ next ones. Taunting and the save against it are rolled as the first foe is attac
 The rows are described in dos/shared_routines.inc (PROFICIENCIES THAT CLASSES LEARN), and what each one does to an attack
 is its PROF_*_T routines'; the dice log's parts of it are Fight's, here.
 
-Books (AD&D 2nd edition; ours where a rule had to fit a fight of a few rounds): Taunting, Weakness Identification and
+Books (AD&D 2nd edition; ours where a rule had to fit a fight of a few rounds): Taunting, Identify Weakness and
 Tactics from The Complete Gladiator's Handbook p. 30, Arena Acting its p. 29; Armor Skill from the Dark Sun rules p. 44
 (Armor Optimization there); Alertness and Camouflage from The Complete Ranger's Handbook p. 82, Seasoned Hunter its p. 14
 (Tracking); from the Player's Handbook Blind-fighting and Tumbling p. 79, Strong Draw p. 80 (Bowyer/Fletcher), Tend Wounds
-p. 81 (Healing) and Hunting p. 82. Exploit Weakness is Weakness Identification for two rounds. Relentless Attack, Off-hand
+p. 81 (Healing) and Hunting p. 82. Exploit Weakness is Identify Weakness for two rounds. Relentless Attack, Off-hand
 Expertise, the levels and what the kits change are ours.
 """
 
@@ -35,7 +35,7 @@ ABILITIES = ("STR", "DEX", "CON", "INT", "WIS", "CHA")
 DIE = 20
 
 TAUNTING, ARMOR, ACTING, WEAKNESS, BLIND, TACTICS, EXPLOIT, RELENTLESS = (
-    "Taunting", "Armor Skill", "Arena Acting", "Weakness Identification", "Blind-fighting", "Tactics", "Exploit Weakness",
+    "Taunting", "Armor Skill", "Arena Acting", "Identify Weakness", "Blind-fighting", "Tactics", "Exploit Weakness",
     "Relentless Attack")
 ALERTNESS, CAMOUFLAGE, HUNTING, DRAW, SEASONED, OFF_HAND, WOUNDS = (
     "Alertness", "Camouflage", "Hunting", "Strong Draw", "Seasoned Hunter", "Off-hand Expertise", "Tend Wounds")
