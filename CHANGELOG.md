@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**"Pehtucl is dead." has to be worked out** (Shattered Lands, branch `claude/mirlon-directions-check`; Daaki's idea and card, 2027-01-01)
+
+- **Changed**: Mirlon can be told of Pehtucl's death only once the party has heard his directions and seen that they lead to Pehtucl's room. Whoever is talking makes one Intelligence
+  check for it, kept in the save, and the dice log shows it. A party that Kurzak has let in on Mirlon's word needs none. After a failed check Mirlon can still lead them there.
+- **New**: the Journal has a quest for it, Mirlon's escape.
+
 **Three faults from Codex's playtest of 3.0.8** (both games, branch `claude/codex-round-three-faults`; issues #2077, #2078 and Dark Sun Recompiled's #549)
 
 - **Fixed: the combat log vanished in a fight** (Wake of the Ravager on Dark Sun Recompiled): Tab stopped and the Loader lost the game once a script put a
@@ -90,7 +96,6 @@ Releases, newest first (2.20.0 and older in the archive):
   Close-quarter Fighting is 2 easier, and it works only with daggers. A Military Scout backstabs under the open sky, and never learns Close-quarter Fighting.
   A Swashbuckler whose weapon of choice is the dagger parries with it: AC 1 better against melee attacks while holding one.
 - **Dev**: DSCLOG's text swap keeps only the room its one message needs, and the held target's code stands in the header's room.
-
 
 **Flesh Armor by the book's roll for psionicists too** (both games, branch `claude/flesh-armor-psionicists`; Daaki's card, 2027-01-01)
 
