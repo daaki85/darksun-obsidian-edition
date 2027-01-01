@@ -1,0 +1,564 @@
+number	line	heading	statement	who	from level	up to	game	view	gain or cost	proof (file:line)	verdict	finding
+CHARACTERS-1	3		This page is about the people you play: how to make them, what each class can do, and how they grow. It covers Shattered Lands and Wake of the Ravager, and says where the two differ.									
+CHARACTERS-2	31	Making a party	For a quick start, choose START GAME with no characters. You'll get four ready-made adventurers.									
+CHARACTERS-3	33	Making a party	To make your own, choose CREATE CHARACTERS. Right-click an empty slot and choose NEW. You have room for one to four people. Each has a class, such as fighter or thief. A party needs somebody to fight up close, to heal, to cast spells and to open locks. Here's one way to cover all of that with four people:									
+CHARACTERS-4	37	Making a party	- A mul gladiator and a dwarf fighter in front, to fight up close.									
+CHARACTERS-5	38	Making a party	- A human druid, to heal wounds and later cure poison. A druid must be true neutral, and every new character already is.									
+CHARACTERS-6	39	Making a party	- A half-elf who is both a preserver (a wizard) and a thief, to cast spells and open locks. Leave their armour off, even the helm, or they can't cast.									
+CHARACTERS-7	42	Making a party	You can leave everyone on NO KIT while you learn. If you'd like a kit, try one of these two.									
+CHARACTERS-8	44	Making a party	For each new character									
+CHARACTERS-9	46	Making a party	1. Pick a race. Left-click the large painting for the next race and right-click it for the one before. The race sets which classes you can choose.									
+CHARACTERS-10	47	Making a party	2. Click a class, or more than one. To change your mind, click it again first. Pick an alignment too, which describes the character's values.									
+CHARACTERS-11	48	Making a party	3. The list under the classes has several pages, and its last line turns to the next. Pick a discipline there, a group of mental powers. Clerics, druids and rangers also pick an element, called a sphere. If you want a kit, turn to the page called KITS.									
+CHARACTERS-12	50	Making a party	4. Click the die until you like the scores.									
+CHARACTERS-13	51	Making a party	5. Click DONE and make the choices that follow.									
+CHARACTERS-14	53	Making a party	In Shattered Lands you start at level 3, or at level 2 in each of two or three classes. A thief who is also a preserver starts at thief level 3. In Wake of the Ravager you start at level 7, or at 6 or 7 in each class. You can also bring your party across.									
+CHARACTERS-15	58	Making a party > Ability scores	- STR (strength) helps you hit harder and more often up close.									
+CHARACTERS-16	59	Making a party > Ability scores	- DEX (dexterity) helps you shoot, act early, dodge, use two weapons and use thief skills. Your armour class (AC) gets better from 15 on, and by 4 at 18.									
+CHARACTERS-17	60	Making a party > Ability scores	- CON (constitution) affects hit points and resistance to paralysis, poison and death.									
+CHARACTERS-18	61	Making a party > Ability scores	- INT (intelligence) helps preservers learn spells.									
+CHARACTERS-19	62	Making a party > Ability scores	- WIS (wisdom) helps resist mind magic and gives priests extra spells.									
+CHARACTERS-20	63	Making a party > Ability scores	- CHA (charisma, CHR on screen) affects reactions and prices.									
+CHARACTERS-21	65	Making a party > Ability scores	Click the die to roll everything again. For each score the game rolls four dice with four sides each and adds 4. It keeps the best of four tries, adds what the race changes, and raises a score that is too low for the class. Prime requisites are the scores that matter most to a class. High ones earn extra experience, and a human needs them to change class.									
+CHARACTERS-22	71	Making a party > Ability scores	Class: Fighter; Prime requisites: STR; Least at creation: STR 9									
+CHARACTERS-23	72	Making a party > Ability scores	Class: Gladiator; Prime requisites: STR; Least at creation: STR 13, DEX 12, CON 15									
+CHARACTERS-24	73	Making a party > Ability scores	Class: Ranger; Prime requisites: STR, DEX, WIS; Least at creation: STR 13, DEX 13, CON 14, WIS 14									
+CHARACTERS-25	74	Making a party > Ability scores	Class: Thief; Prime requisites: DEX; Least at creation: DEX 9									
+CHARACTERS-26	75	Making a party > Ability scores	Class: Preserver; Prime requisites: INT; Least at creation: INT 9									
+CHARACTERS-27	76	Making a party > Ability scores	Class: Cleric; Prime requisites: WIS; Least at creation: WIS 9									
+CHARACTERS-28	77	Making a party > Ability scores	Class: Druid; Prime requisites: WIS, CHA; Least at creation: WIS 12, CHA 15									
+CHARACTERS-29	78	Making a party > Ability scores	Class: Psionicist; Prime requisites: CON, WIS; Least at creation: CON 11, INT 12, WIS 15									
+CHARACTERS-30	80	Making a party > Ability scores	You can move points from one score to another. Right-click a score to free points, and left-click another to spend them. SUM:99/101 means that two points are left. STORE keeps a good roll, with its age, hit points and psionic points (PSP). Then roll again, and press RECALL if you liked the stored one better. Changing the race, sex, class or kit forgets it.									
+CHARACTERS-31	86	Making a party > Ability scores	Shops ask less if your leader has a CHA of 18 or more.									
+CHARACTERS-32	90	Making a party > Races	*Human.* The most common people of Athas, of every build and colour, many subtly marked by centuries of magic. They get on with other races and often make peace between them.									
+CHARACTERS-33	93	Making a party > Races	*Dwarf.* Short, broad folk who give their lives to one great task at a time, which they call their focus. They are hardy and stubborn, and never become wizards.									
+CHARACTERS-34	96	Making a party > Races	*Elf.* Tall, long-limbed desert nomads who run across the wastes and look down on anyone who rides. Anyone outside the tribe is a stranger, and trust comes slowly.									
+CHARACTERS-35	99	Making a party > Races	*Half-elf.* Children of elves and humans. Neither people accepts them, so they learn to rely on themselves. They may follow any calling.									
+CHARACTERS-36	102	Making a party > Races	*Half-giant.* Ten to twelve feet tall, made long ago by magic from giants and humans. Slow of wit but eager to please, they take on the ways of others.									
+CHARACTERS-37	105	Making a party > Races	*Halfling.* Small, quick folk of the jungles beyond the Ringing Mountains, with the faces of wise children. They keep to their kind, and outsiders puzzle them.									
+CHARACTERS-38	108	Making a party > Races	*Mul.* The tough, sterile children of a human and a dwarf, bred in the slave pits as gladiators and labourers. A mul can work for days without rest.									
+CHARACTERS-39	111	Making a party > Races	*Thri-kreen.* Mantis warriors of the wastes who hunt in packs and never sleep. Their hard shell is their armour.									
+CHARACTERS-40	116	Making a party > Races	Race: Human; Notes: You can change your class later.									
+CHARACTERS-41	117	Making a party > Races	Race: Dwarf; STR: +1; DEX: −1; CON: +2; CHA: −2; Notes: You move 6. A high CON helps your saves against poison and wizard spells. You have infravision.									
+CHARACTERS-42	118	Making a party > Races	Race: Elf; DEX: +2; CON: −2; INT: +1; WIS: −1; Notes: You have +1 to hit with a bow, long sword or short sword. You have infravision.									
+CHARACTERS-43	119	Making a party > Races	Race: Half-elf; DEX: +1; CON: −1; Notes: You have infravision.									
+CHARACTERS-44	120	Making a party > Races	Race: Half-giant; STR: +4; DEX: −5; CON: +2; INT: −5; WIS: −3; CHA: −3; Notes: You move 15. Your hit dice count double. You can hold any two-handed melee weapon but cahulaks in one hand. You are a large target (below).									
+CHARACTERS-45	121	Making a party > Races	Race: Halfling; STR: −2; DEX: +2; CON: −1; WIS: +2; CHA: −1; Notes: You move 6. A high CON helps your saves against poison and wizard spells. You have +1 to hit with all slings.									
+CHARACTERS-46	122	Making a party > Races	Race: Mul; STR: +2; CON: +1; INT: −1; CHA: −2									
+CHARACTERS-47	123	Making a party > Races	Race: Thri-kreen; DEX: +2; INT: −1; WIS: +1; CHA: −2; Notes: Your base AC is 5 and you move 18. You have four claws and a bite that can paralyse from 5th level (below). You dodge missiles from 7th level. You are a large target (below).									
+CHARACTERS-48	125	Making a party > Races	AC means armour class. Lower makes you harder to hit. What you move is how many squares you can walk in a round of a fight: 12 for the races whose notes don't say. Infravision helps you see in the dark. A save is a roll to resist harm.									
+CHARACTERS-49	128	Making a party > Races	- A half-giant is a large target. Many weapons do more damage to one, but Hold Person, Charm Person and cahulaks don't work.									
+CHARACTERS-50	129	Making a party > Races	- An elf can't be brought back by Raise Dead. In Wake of the Ravager, Bloodletter counts as a long sword for an elf's bonus.									
+CHARACTERS-51	130	Making a party > Races	- A thri-kreen has four claws of 1d4 and a bite of 1d4+1 each round. The claws and the bite all cut, as a blade does. A weapon in hand takes the claws' place. From level 5 the bite paralyses for 2d8 rounds unless the victim saves. From level 7 a thri-kreen dodges 60% of the missiles that would hit. It is a large target too, so many weapons do more damage to it. Hold Person, Charm Person and cahulaks don't work on it. With a chatkcha it attacks once more a round. It can't wear cloaks, belts, boots, rings or any armour except the Chitinward.									
+CHARACTERS-52	135	Making a party > Races	A tick shows a class that the race can take.									
+CHARACTERS-53	139	Making a party > Races	Race: Human; Cleric: ✓; Druid: ✓; Fighter: ✓; Gladiator: ✓; Preserver: ✓; Psionicist: ✓; Ranger: ✓; Thief: ✓									
+CHARACTERS-54	140	Making a party > Races	Race: Dwarf; Cleric: ✓; Fighter: ✓; Gladiator: ✓; Psionicist: ✓; Thief: ✓									
+CHARACTERS-55	141	Making a party > Races	Race: Elf; Cleric: ✓; Fighter: ✓; Gladiator: ✓; Preserver: ✓; Psionicist: ✓; Ranger: ✓; Thief: ✓									
+CHARACTERS-56	142	Making a party > Races	Race: Half-elf; Cleric: ✓; Druid: ✓; Fighter: ✓; Gladiator: ✓; Preserver: ✓; Psionicist: ✓; Ranger: ✓; Thief: ✓									
+CHARACTERS-57	143	Making a party > Races	Race: Half-giant; Cleric: ✓; Fighter: ✓; Gladiator: ✓; Psionicist: ✓; Ranger: ✓									
+CHARACTERS-58	144	Making a party > Races	Race: Halfling; Cleric: ✓; Druid: ✓; Fighter: ✓; Gladiator: ✓; Psionicist: ✓; Ranger: ✓; Thief: ✓									
+CHARACTERS-59	145	Making a party > Races	Race: Mul; Cleric: ✓; Druid: ✓; Fighter: ✓; Gladiator: ✓; Psionicist: ✓; Thief: ✓									
+CHARACTERS-60	146	Making a party > Races	Race: Thri-kreen; Cleric: ✓; Druid: ✓; Fighter: ✓; Gladiator: ✓; Psionicist: ✓; Ranger: ✓									
+CHARACTERS-61	148	Making a party > Races	Alignment describes a character's values. Lawful characters follow rules, and chaotic ones prize freedom. A character can be good or neutral, but not evil. A ranger must be good and a druid true neutral. A thief can't be lawful good.									
+CHARACTERS-62	153	Making a party > More than one class	A character who isn't human can take two or three classes at once, but never the gladiator. You have the abilities of each: a cleric/thief casts a cleric's spells, and has a thief's skills and backstab. The classes share the experience and the hit points, and they limit what you may use:									
+CHARACTERS-63	159	Making a party > More than one class	Classes: cleric/fighter; What it may use: Any armour and shield; its sphere's weapons.; Races: dwarf, elf, half-elf, half-giant, halfling, mul, thri-kreen									
+CHARACTERS-64	160	Making a party > More than one class	Classes: cleric/preserver; What it may use: Any armour and shield; its sphere's weapons. No preserver spells in armour.; Races: elf, half-elf									
+CHARACTERS-65	161	Making a party > More than one class	Classes: cleric/psionicist; What it may use: Light armour only; a leather shield; the psionicist's weapons that its sphere allows.; Races: dwarf, elf, half-elf, half-giant, halfling, mul, thri-kreen									
+CHARACTERS-66	162	Making a party > More than one class	Classes: cleric/ranger; What it may use: Any armour and shield; its sphere's weapons (and a bow).; Races: elf, half-elf, half-giant, halfling, thri-kreen									
+CHARACTERS-67	163	Making a party > More than one class	Classes: cleric/thief; What it may use: Any armour; leather shields only; its sphere's weapons. No thief skills or backstab in armour heavier than light.; Races: elf, half-elf, halfling, mul									
+CHARACTERS-68	164	Making a party > More than one class	Classes: druid/fighter; What it may use: No shield, and no armour except magic robes; any weapon but the double spear and trikal.; Races: half-elf, halfling, mul, thri-kreen									
+CHARACTERS-69	165	Making a party > More than one class	Classes: druid/preserver; What it may use: No shield, and no armour except magic robes; a druid's weapons.; Races: half-elf									
+CHARACTERS-70	166	Making a party > More than one class	Classes: druid/psionicist; What it may use: No shield, and no armour except magic robes; a psionicist's weapons.; Races: half-elf, halfling, mul, thri-kreen									
+CHARACTERS-71	167	Making a party > More than one class	Classes: druid/thief; What it may use: No shield, and no armour except magic robes; any weapon but the double spear and trikal.; Races: half-elf, halfling, mul									
+CHARACTERS-72	168	Making a party > More than one class	Classes: fighter/preserver; What it may use: Any armour and shield; any weapon but the double spear and trikal. No preserver spells in armour.; Races: elf, half-elf									
+CHARACTERS-73	169	Making a party > More than one class	Classes: fighter/psionicist; What it may use: Light armour only; a leather shield; a psionicist's weapons.; Races: dwarf, elf, half-elf, half-giant, halfling, mul, thri-kreen									
+CHARACTERS-74	170	Making a party > More than one class	Classes: fighter/thief; What it may use: Any armour; leather shields only; any weapon but the double spear and trikal. No thief skills or backstab in armour heavier than light.; Races: dwarf, elf, half-elf, halfling, mul									
+CHARACTERS-75	171	Making a party > More than one class	Classes: preserver/psionicist; What it may use: Light armour only; no shield; a psionicist's weapons. No preserver spells in armour.; Races: elf, half-elf									
+CHARACTERS-76	172	Making a party > More than one class	Classes: preserver/ranger; What it may use: Any armour and shield; any weapon but the double spear and trikal. No preserver spells in armour.; Races: elf, half-elf									
+CHARACTERS-77	173	Making a party > More than one class	Classes: preserver/thief; What it may use: Light armour only; no shield; any weapon but the double spear, trikal and javelin. No preserver spells in armour.; Races: elf, half-elf									
+CHARACTERS-78	174	Making a party > More than one class	Classes: psionicist/ranger; What it may use: Light armour only; a leather shield; a psionicist's weapons.; Races: elf, half-elf, half-giant, halfling, thri-kreen									
+CHARACTERS-79	175	Making a party > More than one class	Classes: psionicist/thief; What it may use: Light armour only; no shield; a psionicist's weapons.; Races: dwarf, elf, half-elf, halfling, mul									
+CHARACTERS-80	176	Making a party > More than one class	Classes: ranger/thief; What it may use: Any armour; leather shields only; any weapon but the double spear and trikal. No thief skills or backstab in armour heavier than light.; Races: elf, half-elf, halfling									
+CHARACTERS-81	177	Making a party > More than one class	Classes: cleric/fighter/preserver; What it may use: Any armour and shield; its sphere's weapons. No preserver spells in armour.; Races: elf, half-elf									
+CHARACTERS-82	178	Making a party > More than one class	Classes: cleric/fighter/psionicist; What it may use: Light armour only; a leather shield; the psionicist's weapons that its sphere allows.; Races: dwarf, elf, half-elf, thri-kreen									
+CHARACTERS-83	179	Making a party > More than one class	Classes: cleric/fighter/thief; What it may use: Any armour; leather shields only; its sphere's weapons. No thief skills or backstab in armour heavier than light.; Races: elf, half-elf, mul									
+CHARACTERS-84	180	Making a party > More than one class	Classes: cleric/preserver/psionicist; What it may use: Light armour only; a leather shield; the psionicist's weapons that its sphere allows. No preserver spells in armour.; Races: elf, half-elf									
+CHARACTERS-85	181	Making a party > More than one class	Classes: cleric/preserver/ranger; What it may use: Any armour and shield; its sphere's weapons (and a bow). No preserver spells in armour.; Races: elf, half-elf									
+CHARACTERS-86	182	Making a party > More than one class	Classes: cleric/preserver/thief; What it may use: Any armour; leather shields only; its sphere's weapons. No preserver spells in armour; no thief skills or backstab in armour heavier than light.; Races: elf, half-elf									
+CHARACTERS-87	183	Making a party > More than one class	Classes: cleric/psionicist/ranger; What it may use: Light armour only; a leather shield; the psionicist's weapons that its sphere allows.; Races: elf, half-elf, thri-kreen									
+CHARACTERS-88	184	Making a party > More than one class	Classes: cleric/psionicist/thief; What it may use: Light armour only; a leather shield; the psionicist's weapons that its sphere allows.; Races: elf, half-elf									
+CHARACTERS-89	185	Making a party > More than one class	Classes: cleric/ranger/thief; What it may use: Any armour; leather shields only; its sphere's weapons (and a bow). No thief skills or backstab in armour heavier than light.; Races: elf, half-elf									
+CHARACTERS-90	186	Making a party > More than one class	Classes: druid/fighter/preserver; What it may use: No shield, and no armour except magic robes; any weapon but the double spear and trikal.; Races: half-elf									
+CHARACTERS-91	187	Making a party > More than one class	Classes: druid/fighter/psionicist; What it may use: No shield, and no armour except magic robes; a psionicist's weapons.; Races: half-elf, thri-kreen									
+CHARACTERS-92	188	Making a party > More than one class	Classes: druid/fighter/thief; What it may use: No shield, and no armour except magic robes; any weapon but the double spear and trikal.; Races: half-elf, mul									
+CHARACTERS-93	189	Making a party > More than one class	Classes: druid/preserver/psionicist; What it may use: No shield, and no armour except magic robes; a psionicist's weapons.; Races: half-elf									
+CHARACTERS-94	190	Making a party > More than one class	Classes: druid/preserver/thief; What it may use: No shield, and no armour except magic robes; any weapon but the double spear and trikal.; Races: half-elf									
+CHARACTERS-95	191	Making a party > More than one class	Classes: druid/psionicist/thief; What it may use: No shield, and no armour except magic robes; a psionicist's weapons.; Races: half-elf									
+CHARACTERS-96	192	Making a party > More than one class	Classes: fighter/preserver/psionicist; What it may use: Light armour only; a leather shield; a psionicist's weapons. No preserver spells in armour.; Races: elf, half-elf									
+CHARACTERS-97	193	Making a party > More than one class	Classes: fighter/preserver/thief; What it may use: Any armour; leather shields only; any weapon but the double spear and trikal. No preserver spells in armour; no thief skills or backstab in armour heavier than light.; Races: elf, half-elf									
+CHARACTERS-98	194	Making a party > More than one class	Classes: fighter/psionicist/thief; What it may use: Light armour only; a leather shield; a psionicist's weapons.; Races: dwarf, elf, half-elf, halfling, mul									
+CHARACTERS-99	195	Making a party > More than one class	Classes: preserver/psionicist/ranger; What it may use: Light armour only; a leather shield; a psionicist's weapons. No preserver spells in armour.; Races: elf, half-elf									
+CHARACTERS-100	196	Making a party > More than one class	Classes: preserver/psionicist/thief; What it may use: Light armour only; no shield; a psionicist's weapons. No preserver spells in armour.; Races: elf, half-elf									
+CHARACTERS-101	197	Making a party > More than one class	Classes: preserver/ranger/thief; What it may use: Any armour; leather shields only; any weapon but the double spear and trikal. No preserver spells in armour; no thief skills or backstab in armour heavier than light.; Races: elf, half-elf									
+CHARACTERS-102	198	Making a party > More than one class	Classes: psionicist/ranger/thief; What it may use: Light armour only; a leather shield; a psionicist's weapons.; Races: elf, half-elf, halfling									
+CHARACTERS-103	200	Making a party > More than one class	Humans have one class at a time, but they can change it twice. From level 3, right-click the portrait and choose DUAL. Every prime requisite must be 15 or more for the class you have, and 17 or more for the new one. Your alignment must suit the new class. The new class must also be from a group that you haven't had yet:									
+CHARACTERS-104	204	Making a party > More than one class	- Warrior (fighter, gladiator, ranger)									
+CHARACTERS-105	205	Making a party > More than one class	- Priest (cleric, druid)									
+CHARACTERS-106	206	Making a party > More than one class	- Preserver									
+CHARACTERS-107	207	Making a party > More than one class	- Psionicist									
+CHARACTERS-108	208	Making a party > More than one class	- Thief									
+CHARACTERS-109	210	Making a party > More than one class	The new class starts at level 1 with no experience. You keep your hit points, but the old class rests. Its skills, saves, THAC0, chosen weapons, kit and other abilities come back when the new class's level is higher than the old one's. The old class never rises again. A resting psionicist can still use the powers they know, but only as a level 1 psionicist. Change as soon as you reach the level you want, because experience past it is wasted. You keep your kit, or choose one if you have none. Some kits rule out some classes.									
+CHARACTERS-110	218	Making a party > On the creation screen	Nothing is chosen for you at first, and changing the race clears your choices. DONE works once you have a class, a discipline and, for a cleric, druid or ranger, a sphere. Then up to four windows follow, one after another:									
+CHARACTERS-111	221	Making a party > On the creation screen	1. CHOOSE A SPELL, for a preserver. Pick four spells of level 1 and two of level 2. A preserver with other classes picks only the four. In Wake of the Ravager you pick four of level 1, three of level 2 and two of level 3, and with no other class one of level 4 too. A human who changes to preserver picks two, or four in Wake. A Scholar picks one more for each preserver level.									
+CHARACTERS-112	224	Making a party > On the creation screen	2. PICK A PSIONIC POWER, for everyone. Pick four powers of your discipline. You can use all four from the start, and you know Mind Blank as well. A psionicist picks from all three disciplines: six powers at level 2, ten at level 3 and seventeen at level 7. A Mind Warrior picks nine at level 3 and thirteen at level 7.									
+CHARACTERS-113	227	Making a party > On the creation screen	3. PICK A SPECIES ENEMY, for a ranger.									
+CHARACTERS-114	228	Making a party > On the creation screen	4. PICK A WEAPON SPECIALTY, for fighters and gladiators. For most rangers and for some kits the title says EXPERTISE or CHOICE instead of specialty, because they get less from the weapon they pick (who picks what).									
+CHARACTERS-115	231	Making a party > On the creation screen	If you click EXIT twice in the first two windows, the game picks the rest for you. In Dark Sun Recompiled's wide view, the buttons SPELLS, PSIONICS and WEAPONS let you make those picks before DONE. A ranger's species enemy always comes after it. A diamond on a button means that its choices are made, and another click starts them over. EDIT on a finished character keeps the powers if race, classes, kit and discipline stay the same.									
+CHARACTERS-116	241	Making a party > The ready-made party	If you choose START GAME before you have made a party, you play Shattered Lands' four ready-made adventurers. The mod adds weapon specs, gear and kits to them. In Wake of the Ravager you get four other adventurers.									
+CHARACTERS-117	244	Making a party > The ready-made party	- Gerakis is a half-giant gladiator. He holds a double spear in his right hand and a long sword in his left, and he has weapon specs for both. He also gets leather armour for the chest and legs, a sling, and Wild Fighting, as a Wild Fury has it.									
+CHARACTERS-118	245	Making a party > The ready-made party	- K'ratchek is a thri-kreen fighter, druid and psionicist, with a weapon spec for the chatkcha. Her spells and powers work like a Wasteland Seer's.									
+CHARACTERS-119	246	Making a party > The ready-made party	- Cermak is a human preserver who used to be a gladiator, and he is an Arcanist. His weapon specs for the long sword and the axe come back with his gladiator levels.									
+CHARACTERS-120	247	Making a party > The ready-made party	- Cilla is an elf preserver, druid and thief. A druid can't wear her leather armour, so she knows the spell Armor. Daylight never halves her chance to hide.									
+CHARACTERS-121	253	Making a party > Adding characters	Right-click an empty place on View Character and choose ADD. Click a name to see that character's portrait, race, sex, levels and scores. The list goes on when you scroll. It holds the characters that you made or dropped from the party: up to 29 in Shattered Lands (19 without the Loader) and 39 in Wake.									
+CHARACTERS-122	261	The classes	Under each class's name stand its hit die, its prime requisites and the races that can take it.									
+CHARACTERS-123	263	The classes	Each class has a table of its levels. XP is the total you need to reach the level, and THAC0 is before STR, DEX, weapons and magic. Attacks are those in one round, and 3/2 means three attacks in two rounds. A chosen weapon is one that you have a weapon spec or weapon expertise for. When your saves get better, you resist some or all dangers more often. The highest levels are for a character with one class. With two or three classes they are lower, and each class has the abilities of the level that it has reached.									
+CHARACTERS-124	271	The classes > What each class may use	You can use an item only if the game allows it to at least one of your classes. The limits below come on top of that. If you have several classes, you must keep to the limits of all of them, except where the table of combinations says otherwise.									
+CHARACTERS-125	276	The classes > What each class may use	Class: Fighter; Armour and helms: any; Shields: any; Weapons: every one but double spears and trikals, which only gladiators can use									
+CHARACTERS-126	277	The classes > What each class may use	Class: Gladiator; Armour and helms: any; Shields: any; Weapons: every one									
+CHARACTERS-127	278	The classes > What each class may use	Class: Ranger; Armour and helms: any, but only light armour or none lets a ranger fight with two weapons without a penalty; Shields: any; Weapons: every one but double spears and trikals									
+CHARACTERS-128	279	The classes > What each class may use	Class: Psionicist, whatever its other classes; Armour and helms: light only (leather, hide, silk); Shields: none. With a fighter, ranger or cleric class too, leather ones; Weapons: daggers, darts, clubs, chatkchas, bows, bone and obsidian short swords; with another class, also maces, metal short swords and slings if that class can use them									
+CHARACTERS-129	280	The classes > What each class may use	Class: Thief; Armour and helms: light only. A thief who is also a warrior or a cleric can wear what that class allows, but has no thief skills in heavier armour; Shields: leather ones only. A thief with another class can use them only if that class is fighter, ranger or cleric; Weapons: every one but javelins, double spears and trikals; with another class, see the table of combinations									
+CHARACTERS-130	281	The classes > What each class may use	Class: Preserver, one class; Armour and helms: none; Shields: none; Weapons: daggers, darts, quarterstaffs, slings, staff slings									
+CHARACTERS-131	282	The classes > What each class may use	Class: Druid; Armour and helms: none but the mod's magic robes; Shields: none; Weapons: every one but great axes, two-handed swords, double spears and trikals; with another class, see the table of combinations									
+CHARACTERS-132	283	The classes > What each class may use	Class: Cleric; Armour and helms: any; Shields: any; Weapons: those that its sphere allows (weapons by sphere)									
+CHARACTERS-133	285	The classes > What each class may use	- A ranger can always use a bow, except a Seeker below 9th level whose sphere forbids it.									
+CHARACTERS-134	286	The classes > What each class may use	- A preserver with another class can wear the armour that class allows, but can't cast preserver spells in it. A helm counts as armour, but shields, robes and Bracers of Defense don't. Armour never stops priest spells, so a preserver who is also a cleric or a ranger still casts those. A human who changed class to or from preserver follows the same rules.									
+CHARACTERS-135	289	The classes > What each class may use	- A thief in armour heavier than leather, hide or silk has no thief skills and no backstab. An Assassin or a Shinobi can't wear such armour at all.									
+CHARACTERS-136	290	The classes > What each class may use	- A human who changed class goes by the new class's limits. Once the old class is back, they can use its chosen weapons again. A thief or preserver who was a warrior, and a thief who was a cleric, can then also wear heavy armour and use any shield. In that armour the thief has no thief skills, and the preserver can't cast preserver spells.									
+CHARACTERS-137	294	The classes > What each class may use	Weaker materials. Metal is rare on Athas, and a weapon of anything else is worse. Wood has −3 to hit and −2 damage, bone −1 and −1, and stone and obsidian −2 and −1. Clubs, staves and weapons with a plus don't suffer from this. Right-click a weapon to see its numbers.									
+CHARACTERS-138	297	The classes > What each class may use	Which magic weapons each class can use is on the items' pages, for Shattered Lands and Wake of the Ravager.									
+CHARACTERS-139	302	The classes > Starting gear	Your starting gear depends on your class. If you have several classes, the first of them in this table counts. You don't get what you can't use.									
+CHARACTERS-140	306	The classes > Starting gear	Class: Fighter; Starting gear in Shattered Lands: the chosen weapon, a shield, and leather armour for the chest, arms and legs									
+CHARACTERS-141	307	The classes > Starting gear	Class: Gladiator; Starting gear in Shattered Lands: the first chosen weapon, a club, and leather armour for the arms									
+CHARACTERS-142	308	The classes > Starting gear	Class: Ranger; Starting gear in Shattered Lands: the chosen weapon, a bow with arrows, and leather armour for the chest and arms									
+CHARACTERS-143	309	The classes > Starting gear	Class: Cleric; Starting gear in Shattered Lands: a shield, and leather armour for the chest and arms. A cleric of earth or water also gets a club									
+CHARACTERS-144	310	The classes > Starting gear	Class: Thief; Starting gear in Shattered Lands: a bone long sword, a sling, and leather armour for the chest									
+CHARACTERS-145	311	The classes > Starting gear	Class: Psionicist; Starting gear in Shattered Lands: a club, a bow with arrows, and leather armour for the chest									
+CHARACTERS-146	312	The classes > Starting gear	Class: Preserver; Starting gear in Shattered Lands: a quarterstaff and a sling									
+CHARACTERS-147	313	The classes > Starting gear	Class: Druid; Starting gear in Shattered Lands: a club and a sling									
+CHARACTERS-148	315	The classes > Starting gear	The option Fuller starting gear is on by default. It adds what is missing: a weapon in the hand, a sling, and leather armour if you can wear it. There are exceptions:									
+CHARACTERS-149	318	The classes > Starting gear	- Clerics. An air cleric's weapon is an obsidian dagger, and a fire cleric's an obsidian mace. A cleric of fire or earth can't use a sling and gets a chatkcha to throw. A cleric of water can use neither, and gets no missile weapon.									
+CHARACTERS-150	320	The classes > Starting gear	- A Stalker, an Assassin and a Shinobi get a cloak too.									
+CHARACTERS-151	321	The classes > Starting gear	- A preserver with other classes gets no armour, so that they can cast.									
+CHARACTERS-152	322	The classes > Starting gear	- A thri-kreen gets nothing more.									
+CHARACTERS-153	324	The classes > Starting gear	A kit can change the gear, and Wake of the Ravager gives some other items.									
+CHARACTERS-154	328	The classes > Proficiencies	Gladiators, rangers, psionicists, thieves and fighters gain proficiencies as they level up. You can turn them off in the Loader's Options.									
+CHARACTERS-155	330	The classes > Proficiencies	Most need a check at the start of each fight or arena wave: a d20 roll no higher than the ability score in the table. WIS −2 with Wisdom 15 means 13 or less, and a 20 always fails. The level that counts is the one in the class that teaches the proficiency. Some kits change a proficiency or its check. Thieves and rangers also have Night Vision from the start.									
+CHARACTERS-156	334	The classes > Proficiencies	Gladiators									
+CHARACTERS-157	338	The classes > Proficiencies	Level: 3; Proficiency: Taunting; Check: WIS; What it does: The first foe you attack must save against paralysis, or it is enraged for the fight. It has −2 to hit, AC 1 worse and +1 damage. Foes with WIS 14 or more, or 5 or more levels above you, are immune.									
+CHARACTERS-158	339	The classes > Proficiencies	Level: 5; Proficiency: Armor Skill; Check: DEX −2; What it does: AC 1 better for the fight, if you wear armour or hold a shield.									
+CHARACTERS-159	340	The classes > Proficiencies	Level: 7; Proficiency: Arena Acting; Check: CHA −1; What it does: +3 to hit and damage in round 2.									
+CHARACTERS-160	341	The classes > Proficiencies	Level: 9; Proficiency: Identify Weakness; Check: WIS −2; What it does: Double damage in round 1, but −4 to hit in it.									
+CHARACTERS-161	342	The classes > Proficiencies	Level: 12; Proficiency: Blind-fighting; Check: none; What it does: The dark hinders you half as much.									
+CHARACTERS-162	343	The classes > Proficiencies	Level: 15; Proficiency: Tactics; Check: INT −1; What it does: +1 to hit and damage for the fight.									
+CHARACTERS-163	344	The classes > Proficiencies	Level: 18; Proficiency: Exploit Weakness; Check: WIS −2; What it does: Double damage in rounds 1 and 2, but −4 to hit in both. It takes the place of Identify Weakness.									
+CHARACTERS-164	345	The classes > Proficiencies	Level: 21; Proficiency: Relentless Attack; Check: CON −8; What it does: One more attack in every round of the fight, with a weapon that you have a weapon spec for.									
+CHARACTERS-165	347	The classes > Proficiencies	Rangers									
+CHARACTERS-166	351	The classes > Proficiencies	Level: 3; Proficiency: Alertness; Check: WIS +1; What it does: +2 initiative in round 1.									
+CHARACTERS-167	352	The classes > Proficiencies	Level: 5; Proficiency: Camouflage; Check: WIS; What it does: +10 to your chance to hide for the fight, outdoors only.									
+CHARACTERS-168	353	The classes > Proficiencies	Level: 7; Proficiency: Hunting; Check: WIS −1; What it does: +4 damage with every hit on your species enemy for the fight, by hand or bow.									
+CHARACTERS-169	354	The classes > Proficiencies	Level: 9; Proficiency: Strong Draw; Check: STR −8, for every arrow; What it does: If the check succeeds, the to-hit and damage bonuses of your STR count for that arrow.									
+CHARACTERS-170	355	The classes > Proficiencies	Level: 12; Proficiency: Blind-fighting; Check: none; What it does: The dark hinders you half as much when Night Vision fails.									
+CHARACTERS-171	356	The classes > Proficiencies	Level: 15; Proficiency: Seasoned Hunter; Check: Hunting's; What it does: When Hunting succeeds, you also have +2 damage against all other foes.									
+CHARACTERS-172	357	The classes > Proficiencies	Level: 18; Proficiency: Off-hand Expertise; Check: DEX −2; What it does: Your left hand attacks 3 times in 2 rounds for the fight, not 2, if it holds your chosen weapon.									
+CHARACTERS-173	359	The classes > Proficiencies	Psionicists									
+CHARACTERS-174	363	The classes > Proficiencies	Level: 3; Proficiency: Meditative Focus; Check: WIS +1, after each rest; What it does: The scores of all your powers are 1 better until the next rest.									
+CHARACTERS-175	364	The classes > Proficiencies	Level: 5; Proficiency: Rejuvenation; Check: WIS −1, after a fight; What it does: You get PSP back, twice your psionicist level, unless you are stunned or unconscious.									
+CHARACTERS-176	365	The classes > Proficiencies	Level: 7; Proficiency: Harness Subconscious; Check: WIS −1, after each rest; What it does: You wake with 20% more PSP. Once you have spent them, they don't come back before the next rest.									
+CHARACTERS-177	366	The classes > Proficiencies	Level: 9; Proficiency: Power Manipulation; Check: INT −4, when a power works; What it does: The power does one more damage die for every 3 psionicist levels, and costs 5 PSP more.									
+CHARACTERS-178	368	The classes > Proficiencies	Power Manipulation counts for Ballistic Attack, Detonate, Life Draining, Project Force and Psychic Crush. You need the 5 PSP on top of the power's cost. Without them, you don't roll.									
+CHARACTERS-179	371	The classes > Proficiencies	Thieves									
+CHARACTERS-180	375	The classes > Proficiencies	Level: 1; Proficiency: Tumbling; Check: DEX, for the first melee attack on you in a round; What it does: Your AC is 4 better against that attack, if you haven't acted yet in the round. WAIT doesn't count as acting.									
+CHARACTERS-181	376	The classes > Proficiencies	Level: 3; Proficiency: Juggling; Check: DEX −2, for the first throw or shot in a round that would hit you; What it does: You catch a dart, a chatkcha, a sling stone or a thrown dagger, and take no damage. You can't catch arrows and javelins.									
+CHARACTERS-182	377	The classes > Proficiencies	Level: 6; Proficiency: Close-quarter Fighting; Check: DEX; What it does: +2 to hit for the fight, only indoors or underground. It counts with your fists, club, dagger, short sword, mace, pick, quarterstaff, gythka or cahulaks.									
+CHARACTERS-183	378	The classes > Proficiencies	Level: 12; Proficiency: Blind-fighting; Check: none; What it does: The dark hinders you half as much when Night Vision fails.									
+CHARACTERS-184	380	The classes > Proficiencies	Tumbling and Juggling need light armour or none. Fighters learn Blind-fighting at level 12 too.									
+CHARACTERS-185	384	The classes > Fighter	*d10 · STR · any race*									
+CHARACTERS-186	386	The classes > Fighter	How it plays. The steadiest front-line warrior, with any armour, any shield and the best THAC0. A fighter specializes in one kind of weapon and gets better with it at 5th and 9th level, so choose it with care. Fighters can use any weapon but the double spear and trikal.									
+CHARACTERS-187	390	The classes > Fighter	As you gain levels. With one class, a fighter can reach level 10 in Shattered Lands and level 30 in Wake of the Ravager.									
+CHARACTERS-188	394	The classes > Fighter	Level: 1; XP: 0; THAC0: 20; Attacks, chosen weapon: 3/2; Attacks, other weapons: 1; What is new: You choose one weapon spec and are specialized in it: +1 to hit and +2 damage with that weapon.									
+CHARACTERS-189	395	The classes > Fighter	Level: 2; XP: 2,000; THAC0: 19; Attacks, chosen weapon: 3/2; Attacks, other weapons: 1									
+CHARACTERS-190	396	The classes > Fighter	Level: 3; XP: 4,000; THAC0: 18; Attacks, chosen weapon: 3/2; Attacks, other weapons: 1; What is new: Your saves get better.									
+CHARACTERS-191	397	The classes > Fighter	Level: 4; XP: 8,000; THAC0: 17; Attacks, chosen weapon: 3/2; Attacks, other weapons: 1									
+CHARACTERS-192	398	The classes > Fighter	Level: 5; XP: 16,000; THAC0: 16; Attacks, chosen weapon: 3/2; Attacks, other weapons: 1; What is new: You reach mastery with your chosen weapon: +3 to hit and +3 damage, instead of +1 and +2. Your saves get better.									
+CHARACTERS-193	399	The classes > Fighter	Level: 6; XP: 32,000; THAC0: 15; Attacks, chosen weapon: 3/2; Attacks, other weapons: 1									
+CHARACTERS-194	400	The classes > Fighter	Level: 7; XP: 64,000; THAC0: 14; Attacks, chosen weapon: 2; Attacks, other weapons: 3/2; What is new: Your saves get better.									
+CHARACTERS-195	401	The classes > Fighter	Level: 8; XP: 125,000; THAC0: 13; Attacks, chosen weapon: 2; Attacks, other weapons: 3/2									
+CHARACTERS-196	402	The classes > Fighter	Level: 9; XP: 250,000; THAC0: 12; Attacks, chosen weapon: 3; Attacks, other weapons: 3/2; What is new: You reach grand mastery with your chosen weapon: it has larger damage dice, and you attack with it once more a round. Your saves get better.									
+CHARACTERS-197	403	The classes > Fighter	Level: 10; XP: 500,000; THAC0: 11; Attacks, chosen weapon: 3; Attacks, other weapons: 3/2									
+CHARACTERS-198	405	The classes > Fighter	Only Wake of the Ravager has these levels:									
+CHARACTERS-199	409	The classes > Fighter	Level: 11; XP: 750,000; THAC0: 10; Attacks, chosen weapon: 3; Attacks, other weapons: 3/2; What is new: Your saves get better.									
+CHARACTERS-200	410	The classes > Fighter	Level: 12; XP: 1,000,000; THAC0: 9; Attacks, chosen weapon: 3; Attacks, other weapons: 3/2; What is new: You learn Blind-fighting.									
+CHARACTERS-201	411	The classes > Fighter	Level: 13; XP: 1,250,000; THAC0: 8; Attacks, chosen weapon: 7/2; Attacks, other weapons: 2; What is new: You choose a second weapon spec and are specialized in it: +1 to hit and +2 damage with that weapon. Your saves get better.									
+CHARACTERS-202	412	The classes > Fighter	Level: 14; XP: 1,500,000; THAC0: 7; Attacks, chosen weapon: 7/2; Attacks, other weapons: 2									
+CHARACTERS-203	413	The classes > Fighter	Level: 15; XP: 1,750,000; THAC0: 6; Attacks, chosen weapon: 7/2; Attacks, other weapons: 2; What is new: Your saves get better.									
+CHARACTERS-204	414	The classes > Fighter	Level: 16; XP: 2,000,000; THAC0: 5; Attacks, chosen weapon: 7/2; Attacks, other weapons: 2									
+CHARACTERS-205	415	The classes > Fighter	Level: 17; XP: 2,250,000; THAC0: 4; Attacks, chosen weapon: 7/2; Attacks, other weapons: 2; What is new: You reach mastery with your second weapon: +3 to hit and +3 damage, instead of +1 and +2. Your saves get better.									
+CHARACTERS-206	416	The classes > Fighter	Level: 18; XP: 2,500,000; THAC0: 3; Attacks, chosen weapon: 7/2; Attacks, other weapons: 2									
+CHARACTERS-207	417	The classes > Fighter	Level: 19; XP: 2,750,000; THAC0: 2; Attacks, chosen weapon: 7/2; Attacks, other weapons: 2									
+CHARACTERS-208	418	The classes > Fighter	Level: 20; XP: 3,000,000; THAC0: 1; Attacks, chosen weapon: 7/2; Attacks, other weapons: 2									
+CHARACTERS-209	419	The classes > Fighter	Level: 21; XP: 3,250,000; THAC0: 1; Attacks, chosen weapon: 7/2; Attacks, other weapons: 2; What is new: You reach grand mastery with your second weapon: it has larger damage dice, and you attack with it once more a round.									
+CHARACTERS-210	420	The classes > Fighter	Level: 22–30; XP: 250,000 more for each; THAC0: 1; Attacks, chosen weapon: 7/2; Attacks, other weapons: 2									
+CHARACTERS-211	422	The classes > Fighter	A fighter in Shattered Lands never gets a second weapon spec, because levels stop there before 13. Only a Myrmidon has two, from the start. From level 13, the chosen weapon in the table is your first one. With the second one you attack 5/2 times a round in melee from level 13, and 7/2 times from level 21. The attacks in the table are those in melee. Bows and other missile weapons have different rates.									
+CHARACTERS-212	427	The classes > Fighter	More: weapon specs, attacks a round, fighting with two weapons.									
+CHARACTERS-213	430	The classes > Fighter	Fighter kits. Myrmidon, Sentinel and Ravager.									
+CHARACTERS-214	434	The classes > Gladiator	*d10 · STR · any race*									
+CHARACTERS-215	436	The classes > Gladiator	How it plays. The arena's finest, specialized in two weapons at first and in more as they gain levels. From 5th level, any armour protects them better. A gladiator is always a single class, but a human may change class later.									
+CHARACTERS-216	439	The classes > Gladiator	As you gain levels. With one class, a gladiator can reach level 10 in Shattered Lands and level 26 in Wake of the Ravager.									
+CHARACTERS-217	443	The classes > Gladiator	Level: 1; XP: 0; THAC0: 20; Attacks, chosen weapon: 3/2; Attacks, other weapons: 1; What is new: You choose two weapon specs and are specialized in both: +1 to hit and +2 damage with those weapons.									
+CHARACTERS-218	444	The classes > Gladiator	Level: 2; XP: 2,250; THAC0: 19; Attacks, chosen weapon: 3/2; Attacks, other weapons: 1									
+CHARACTERS-219	445	The classes > Gladiator	Level: 3; XP: 4,500; THAC0: 18; Attacks, chosen weapon: 3/2; Attacks, other weapons: 1; What is new: Your saves get better. You learn Taunting.									
+CHARACTERS-220	446	The classes > Gladiator	Level: 4; XP: 9,000; THAC0: 17; Attacks, chosen weapon: 3/2; Attacks, other weapons: 1									
+CHARACTERS-221	447	The classes > Gladiator	Level: 5; XP: 18,000; THAC0: 16; Attacks, chosen weapon: 3/2; Attacks, other weapons: 1; What is new: While you wear armour, your AC is 1 better. Your saves get better. You learn Armor Skill.									
+CHARACTERS-222	448	The classes > Gladiator	Level: 6; XP: 36,000; THAC0: 15; Attacks, chosen weapon: 3/2; Attacks, other weapons: 1; What is new: You choose a third weapon spec.									
+CHARACTERS-223	449	The classes > Gladiator	Level: 7; XP: 75,000; THAC0: 14; Attacks, chosen weapon: 2; Attacks, other weapons: 3/2; What is new: Your saves get better. You learn Arena Acting.									
+CHARACTERS-224	450	The classes > Gladiator	Level: 8; XP: 150,000; THAC0: 13; Attacks, chosen weapon: 2; Attacks, other weapons: 3/2									
+CHARACTERS-225	451	The classes > Gladiator	Level: 9; XP: 300,000; THAC0: 12; Attacks, chosen weapon: 2; Attacks, other weapons: 3/2; What is new: You choose a fourth weapon spec. Your saves get better. You learn Identify Weakness.									
+CHARACTERS-226	452	The classes > Gladiator	Level: 10; XP: 600,000; THAC0: 11; Attacks, chosen weapon: 2; Attacks, other weapons: 3/2; What is new: While you wear armour, your AC is 2 better, instead of 1.									
+CHARACTERS-227	454	The classes > Gladiator	Only Wake of the Ravager has these levels:									
+CHARACTERS-228	458	The classes > Gladiator	Level: 11; XP: 900,000; THAC0: 10; Attacks, chosen weapon: 2; Attacks, other weapons: 3/2; What is new: Your saves get better.									
+CHARACTERS-229	459	The classes > Gladiator	Level: 12; XP: 1,200,000; THAC0: 9; Attacks, chosen weapon: 2; Attacks, other weapons: 3/2; What is new: You learn Blind-fighting.									
+CHARACTERS-230	460	The classes > Gladiator	Level: 13; XP: 1,500,000; THAC0: 8; Attacks, chosen weapon: 5/2; Attacks, other weapons: 2; What is new: You choose a fifth weapon spec. Your saves get better.									
+CHARACTERS-231	461	The classes > Gladiator	Level: 14; XP: 1,800,000; THAC0: 7; Attacks, chosen weapon: 5/2; Attacks, other weapons: 2									
+CHARACTERS-232	462	The classes > Gladiator	Level: 15; XP: 2,100,000; THAC0: 6; Attacks, chosen weapon: 5/2; Attacks, other weapons: 2; What is new: While you wear armour, your AC is 3 better, instead of 2. Your saves get better. You learn Tactics.									
+CHARACTERS-233	463	The classes > Gladiator	Level: 16; XP: 2,400,000; THAC0: 5; Attacks, chosen weapon: 5/2; Attacks, other weapons: 2									
+CHARACTERS-234	464	The classes > Gladiator	Level: 17; XP: 2,700,000; THAC0: 4; Attacks, chosen weapon: 5/2; Attacks, other weapons: 2; What is new: You choose a sixth weapon spec. Your saves get better.									
+CHARACTERS-235	465	The classes > Gladiator	Level: 18; XP: 3,000,000; THAC0: 3; Attacks, chosen weapon: 5/2; Attacks, other weapons: 2; What is new: You learn Exploit Weakness, which replaces Identify Weakness.									
+CHARACTERS-236	466	The classes > Gladiator	Level: 19; XP: 3,300,000; THAC0: 2; Attacks, chosen weapon: 5/2; Attacks, other weapons: 2									
+CHARACTERS-237	467	The classes > Gladiator	Level: 20; XP: 3,600,000; THAC0: 1; Attacks, chosen weapon: 5/2; Attacks, other weapons: 2; What is new: While you wear armour, your AC is 4 better, instead of 3.									
+CHARACTERS-238	468	The classes > Gladiator	Level: 21; XP: 3,900,000; THAC0: 1; Attacks, chosen weapon: 5/2; Attacks, other weapons: 2; What is new: You choose a seventh weapon spec. You learn Relentless Attack.									
+CHARACTERS-239	469	The classes > Gladiator	Level: 22–24; XP: 300,000 more for each; THAC0: 1; Attacks, chosen weapon: 5/2; Attacks, other weapons: 2									
+CHARACTERS-240	470	The classes > Gladiator	Level: 25; XP: 5,100,000; THAC0: 1; Attacks, chosen weapon: 5/2; Attacks, other weapons: 2; What is new: You choose an eighth weapon spec. While you wear armour, your AC is 5 better, instead of 4.									
+CHARACTERS-241	471	The classes > Gladiator	Level: 26; XP: 5,400,000; THAC0: 1; Attacks, chosen weapon: 5/2; Attacks, other weapons: 2									
+CHARACTERS-242	473	The classes > Gladiator	The AC bonus counts while you wear armour on your chest, arms, legs or head. A shield, bracers or a robe alone doesn't bring it. It is always there, and Armor Skill adds to it for the fights in which its check succeeds. Gladiators never reach mastery, which only fighters have. The attacks in the table are those in melee. Bows and other missile weapons have different rates.									
+CHARACTERS-243	477	The classes > Gladiator	More: weapon specs, attacks a round, lotulis, double spear and trikal.									
+CHARACTERS-244	480	The classes > Gladiator	Gladiator kits. Arena Champion, Twin-blade and Brute.									
+CHARACTERS-245	484	The classes > Ranger	*d10 · STR, DEX, WIS · not dwarf or mul · good alignment*									
+CHARACTERS-246	486	The classes > Ranger	How it plays. A warrior of the wastes, expert with the bow and with one other weapon you choose. Rangers can fight with two weapons at no penalty in light armour. They hide, move silently and strike from behind, but indoors they hide only half as well. They learn priest spells from 8th level and have +4 to hit one kind of foe. They can use any armour, and any weapon but the double spear and trikal.									
+CHARACTERS-247	491	The classes > Ranger	As you gain levels. With one class, a ranger can reach level 10 in Shattered Lands and level 26 in Wake of the Ravager. You hide and move silently as well as a thief of the same level.									
+CHARACTERS-248	496	The classes > Ranger	Level: 1; XP: 0; THAC0: 20; Attacks, chosen weapon: 3/2; Attacks, other weapons: 1; What is new: You choose one weapon to have weapon expertise with. You attack more often with it, but you have no bonus to hit or damage. You also have weapon expertise with the bow, which lets you shoot faster from level 7. You have +4 to hit your species enemy. You can hide and move silently.									
+CHARACTERS-249	497	The classes > Ranger	Level: 2; XP: 2,250; THAC0: 19; Attacks, chosen weapon: 3/2; Attacks, other weapons: 1									
+CHARACTERS-250	498	The classes > Ranger	Level: 3; XP: 4,500; THAC0: 18; Attacks, chosen weapon: 3/2; Attacks, other weapons: 1; What is new: Your saves get better. You learn Alertness.									
+CHARACTERS-251	499	The classes > Ranger	Level: 4; XP: 9,000; THAC0: 17; Attacks, chosen weapon: 3/2; Attacks, other weapons: 1									
+CHARACTERS-252	500	The classes > Ranger	Level: 5; XP: 18,000; THAC0: 16; Attacks, chosen weapon: 3/2; Attacks, other weapons: 1; What is new: Your saves get better. You learn Camouflage.									
+CHARACTERS-253	501	The classes > Ranger	Level: 6; XP: 36,000; THAC0: 15; Attacks, chosen weapon: 3/2; Attacks, other weapons: 1									
+CHARACTERS-254	502	The classes > Ranger	Level: 7; XP: 75,000; THAC0: 14; Attacks, chosen weapon: 2; Attacks, other weapons: 3/2; What is new: You shoot a bow 3 times a round, instead of 2. Your saves get better. You learn Hunting.									
+CHARACTERS-255	503	The classes > Ranger	Level: 8; XP: 150,000; THAC0: 13; Attacks, chosen weapon: 2; Attacks, other weapons: 3/2; What is new: You can cast priest spells of level 1.									
+CHARACTERS-256	504	The classes > Ranger	Level: 9; XP: 300,000; THAC0: 12; Attacks, chosen weapon: 2; Attacks, other weapons: 3/2; What is new: Your saves get better. You learn Strong Draw.									
+CHARACTERS-257	505	The classes > Ranger	Level: 10; XP: 600,000; THAC0: 11; Attacks, chosen weapon: 2; Attacks, other weapons: 3/2; What is new: You can cast priest spells of level 2.									
+CHARACTERS-258	507	The classes > Ranger	Only Wake of the Ravager has these levels:									
+CHARACTERS-259	511	The classes > Ranger	Level: 11; XP: 900,000; THAC0: 10; Attacks, chosen weapon: 2; Attacks, other weapons: 3/2; What is new: Your saves get better.									
+CHARACTERS-260	512	The classes > Ranger	Level: 12; XP: 1,200,000; THAC0: 9; Attacks, chosen weapon: 2; Attacks, other weapons: 3/2; What is new: You can cast priest spells of level 3. You learn Blind-fighting.									
+CHARACTERS-261	513	The classes > Ranger	Level: 13; XP: 1,500,000; THAC0: 8; Attacks, chosen weapon: 5/2; Attacks, other weapons: 2; What is new: You shoot a bow 4 times a round, instead of 3. Your saves get better.									
+CHARACTERS-262	514	The classes > Ranger	Level: 14; XP: 1,800,000; THAC0: 7; Attacks, chosen weapon: 5/2; Attacks, other weapons: 2									
+CHARACTERS-263	515	The classes > Ranger	Level: 15; XP: 2,100,000; THAC0: 6; Attacks, chosen weapon: 5/2; Attacks, other weapons: 2; What is new: Your saves get better. You learn Seasoned Hunter.									
+CHARACTERS-264	516	The classes > Ranger	Level: 16; XP: 2,400,000; THAC0: 5; Attacks, chosen weapon: 5/2; Attacks, other weapons: 2; What is new: You get new spell slots for the last time.									
+CHARACTERS-265	517	The classes > Ranger	Level: 17; XP: 2,700,000; THAC0: 4; Attacks, chosen weapon: 5/2; Attacks, other weapons: 2; What is new: Your saves get better.									
+CHARACTERS-266	518	The classes > Ranger	Level: 18; XP: 3,000,000; THAC0: 3; Attacks, chosen weapon: 5/2; Attacks, other weapons: 2; What is new: You learn Off-hand Expertise.									
+CHARACTERS-267	519	The classes > Ranger	Level: 19; XP: 3,300,000; THAC0: 2; Attacks, chosen weapon: 5/2; Attacks, other weapons: 2									
+CHARACTERS-268	520	The classes > Ranger	Level: 20; XP: 3,600,000; THAC0: 1; Attacks, chosen weapon: 5/2; Attacks, other weapons: 2									
+CHARACTERS-269	521	The classes > Ranger	Level: 21; XP: 3,900,000; THAC0: 1; Attacks, chosen weapon: 5/2; Attacks, other weapons: 2									
+CHARACTERS-270	522	The classes > Ranger	Level: 22–26; XP: 300,000 more for each; THAC0: 1; Attacks, chosen weapon: 5/2; Attacks, other weapons: 2									
+CHARACTERS-271	524	The classes > Ranger	The attacks in the table are those in melee. A Seeker has weapon expertise with the bow only after choosing the bow. A Justifier chooses a weapon spec, which is better than weapon expertise. A ranger casts as a priest 7 levels lower, and never above level 9. A Seeker and a Justifier have other limits.									
+CHARACTERS-272	528	The classes > Ranger	More: species enemies, weapon specs, hiding indoors and outside, seeing in the dark, spell slots, priest spells.									
+CHARACTERS-273	531	The classes > Ranger	Ranger kits. Stalker, Justifier and Seeker.									
+CHARACTERS-274	535	The classes > Ranger > Species enemies	A ranger picks one kind of foe and has +4 to hit it from then on, with any weapon or none. The choice can't be changed.									
+CHARACTERS-275	539	The classes > Ranger > Species enemies	Kind: The undead; Among them: skeletons, zombies, meorties									
+CHARACTERS-276	540	The classes > Ranger > Species enemies	Kind: Beings of other planes; Among them: elementals, genies, fiends, slaadi									
+CHARACTERS-277	541	The classes > Ranger > Species enemies	Kind: Vermin; Among them: spiders, mastyrials, great beetles, umber hulks									
+CHARACTERS-278	542	The classes > Ranger > Species enemies	Kind: Mind-eaters; Among them: psurlons, mind flayers, devourers, feyrs									
+CHARACTERS-279	543	The classes > Ranger > Species enemies	Kind: Lizards and serpents; Among them: ssurrans, silt runners, yuan-ti, giant snakes									
+CHARACTERS-280	544	The classes > Ranger > Species enemies	Kind: Slavers and brigands; Among them: slavers, thieves, thugs, mercenaries									
+CHARACTERS-281	545	The classes > Ranger > Species enemies	Kind: Templars and defilers; Among them: templars, defilers, moon priests									
+CHARACTERS-282	546	The classes > Ranger > Species enemies	Kind: Giants; Among them: giants and half-giants									
+CHARACTERS-283	547	The classes > Ranger > Species enemies	Kind: Wyverns and drakes; Among them: wyverns; air, earth and fire drakes									
+CHARACTERS-284	549	The classes > Ranger > Species enemies	A Seeker picks only the undead, mind-eaters, slavers and brigands, or templars and defilers.									
+CHARACTERS-285	553	The classes > Ranger > Species enemies	A new ranger picks after DONE. Point at a picture to read its name and examples, and click it to choose. A human who changes class to ranger picks at ranger level 2. If you haven't picked, the window opens on the map after you load a game. Click EXIT twice to put it off until the next time you load.									
+CHARACTERS-286	558	The classes > Thief	*d6 · DEX · not half-giant or thri-kreen*									
+CHARACTERS-287	560	The classes > Thief	How it plays. Thieves pick locks, disarm traps and pick pockets. In a fight they stay out of sight and backstab their enemies. They wear only light armour (leather, hide or silk), with a leather shield. They can use any weapon but the double spear, trikal and javelin.									
+CHARACTERS-288	564	The classes > Thief	As you gain levels. With one class, a thief can reach level 13 in Shattered Lands and level 28 in Wake of the Ravager. Your thief skills get better as you gain levels. The last ones improve at level 17.									
+CHARACTERS-289	569	The classes > Thief	Level: 1; XP: 0; THAC0: 20; Backstab: ×2; What is new: You have all the thief skills except reading languages. You know Tumbling.									
+CHARACTERS-290	570	The classes > Thief	Level: 2; XP: 1,250; THAC0: 20; Backstab: ×2									
+CHARACTERS-291	571	The classes > Thief	Level: 3; XP: 2,500; THAC0: 19; Backstab: ×2; What is new: You learn Juggling.									
+CHARACTERS-292	572	The classes > Thief	Level: 4; XP: 5,000; THAC0: 19; Backstab: ×2; What is new: You can try to read languages.									
+CHARACTERS-293	573	The classes > Thief	Level: 5; XP: 10,000; THAC0: 18; Backstab: ×3; What is new: Your saves get better.									
+CHARACTERS-294	574	The classes > Thief	Level: 6; XP: 20,000; THAC0: 18; Backstab: ×3; What is new: You learn Close-quarter Fighting.									
+CHARACTERS-295	575	The classes > Thief	Level: 7; XP: 40,000; THAC0: 17; Backstab: ×3									
+CHARACTERS-296	576	The classes > Thief	Level: 8; XP: 70,000; THAC0: 17; Backstab: ×3									
+CHARACTERS-297	577	The classes > Thief	Level: 9; XP: 110,000; THAC0: 16; Backstab: ×4; What is new: Your saves get better.									
+CHARACTERS-298	578	The classes > Thief	Level: 10; XP: 160,000; THAC0: 16; Backstab: ×4									
+CHARACTERS-299	579	The classes > Thief	Level: 11; XP: 220,000; THAC0: 15; Backstab: ×4									
+CHARACTERS-300	580	The classes > Thief	Level: 12; XP: 440,000; THAC0: 15; Backstab: ×4; What is new: You learn Blind-fighting.									
+CHARACTERS-301	581	The classes > Thief	Level: 13; XP: 660,000; THAC0: 14; Backstab: ×5; What is new: Your saves get better.									
+CHARACTERS-302	583	The classes > Thief	Only Wake of the Ravager has these levels:									
+CHARACTERS-303	587	The classes > Thief	Level: 14; XP: 880,000; THAC0: 14; Backstab: ×5									
+CHARACTERS-304	588	The classes > Thief	Level: 15; XP: 1,100,000; THAC0: 13; Backstab: ×5									
+CHARACTERS-305	589	The classes > Thief	Level: 16; XP: 1,320,000; THAC0: 13; Backstab: ×5									
+CHARACTERS-306	590	The classes > Thief	Level: 17; XP: 1,540,000; THAC0: 12; Backstab: ×5; What is new: Your thief skills get better for the last time. Your saves get better.									
+CHARACTERS-307	591	The classes > Thief	Level: 18; XP: 1,760,000; THAC0: 12; Backstab: ×5									
+CHARACTERS-308	592	The classes > Thief	Level: 19; XP: 1,980,000; THAC0: 11; Backstab: ×5									
+CHARACTERS-309	593	The classes > Thief	Level: 20; XP: 2,200,000; THAC0: 11; Backstab: ×5									
+CHARACTERS-310	594	The classes > Thief	Level: 21; XP: 2,500,000; THAC0: 11; Backstab: ×5; What is new: You can cast illusions of levels 1 and 2. Your saves get better.									
+CHARACTERS-311	595	The classes > Thief	Level: 22; XP: 2,800,000; THAC0: 11; Backstab: ×5; What is new: You can cast illusions of level 3.									
+CHARACTERS-312	596	The classes > Thief	Level: 23; XP: 3,150,000; THAC0: 11; Backstab: ×5; What is new: You can cast illusions of level 4.									
+CHARACTERS-313	597	The classes > Thief	Level: 24; XP: 3,500,000; THAC0: 11; Backstab: ×5									
+CHARACTERS-314	598	The classes > Thief	Level: 25; XP: 3,900,000; THAC0: 11; Backstab: ×5; What is new: You can cast illusions of level 5.									
+CHARACTERS-315	599	The classes > Thief	Level: 26; XP: 4,300,000; THAC0: 11; Backstab: ×5									
+CHARACTERS-316	600	The classes > Thief	Level: 27; XP: 4,750,000; THAC0: 11; Backstab: ×5; What is new: You can cast illusions of level 6.									
+CHARACTERS-317	601	The classes > Thief	Level: 28; XP: 5,200,000; THAC0: 11; Backstab: ×5									
+CHARACTERS-318	603	The classes > Thief	Backstab shows how many times the weapon's dice count. From thief level 21 you learn one illusion, a wizard spell, at each new level, and spellbooks can teach you more. For a Shinobi, and for a thief who is also a preserver, the rules are different.									
+CHARACTERS-319	606	The classes > Thief	More: pockets, traps and locks, backstabs, hiding, seeing in the dark.									
+CHARACTERS-320	609	The classes > Thief	Thief kits. Swashbuckler, Assassin and Shinobi.									
+CHARACTERS-321	613	The classes > Thief > Thief skills by level	Each number is the percentage for that skill. Add the changes for race and for DEX to it. Reading languages uses INT instead of DEX. For a score outside a table, take the nearest one. The result is never more than 95%, even where a table has 99. The player's guide tells how to use the skills.									
+CHARACTERS-322	619	The classes > Thief > Thief skills by level	Thief level: Pick pockets; 1: 30; 2: 35; 3: 40; 4: 45; 5: 50; 6: 55; 7: 60; 8: 65; 9: 70; 10: 80; 11: 90; 12: 95; 13: 99									
+CHARACTERS-323	620	The classes > Thief > Thief skills by level	Thief level: Open locks; 1: 25; 2: 29; 3: 33; 4: 37; 5: 42; 6: 47; 7: 52; 8: 57; 9: 62; 10: 67; 11: 72; 12: 77; 13: 82									
+CHARACTERS-324	621	The classes > Thief > Thief skills by level	Thief level: Find/remove traps; 1: 20; 2: 25; 3: 30; 4: 35; 5: 40; 6: 45; 7: 50; 8: 55; 9: 60; 10: 65; 11: 70; 12: 75; 13: 80									
+CHARACTERS-325	622	The classes > Thief > Thief skills by level	Thief level: Move silently; 1: 15; 2: 21; 3: 27; 4: 33; 5: 40; 6: 47; 7: 55; 8: 62; 9: 70; 10: 78; 11: 86; 12: 94; 13: 99									
+CHARACTERS-326	623	The classes > Thief > Thief skills by level	Thief level: Hide in shadows; 1: 10; 2: 15; 3: 20; 4: 25; 5: 31; 6: 37; 7: 43; 8: 49; 9: 56; 10: 63; 11: 70; 12: 77; 13: 85									
+CHARACTERS-327	624	The classes > Thief > Thief skills by level	Thief level: Hear noise; 1: 10; 2: 10; 3: 15; 4: 15; 5: 20; 6: 20; 7: 25; 8: 25; 9: 30; 10: 30; 11: 35; 12: 35; 13: 40									
+CHARACTERS-328	625	The classes > Thief > Thief skills by level	Thief level: Climb walls; 1: 85; 2: 86; 3: 87; 4: 88; 5: 90; 6: 92; 7: 94; 8: 96; 9: 98; 10: 99; 11: 99; 12: 99; 13: 99									
+CHARACTERS-329	626	The classes > Thief > Thief skills by level	Thief level: Read languages; 1: 0; 2: 0; 3: 0; 4: 20; 5: 25; 6: 30; 7: 35; 8: 40; 9: 45; 10: 50; 11: 55; 12: 60; 13: 65									
+CHARACTERS-330	628	The classes > Thief > Thief skills by level	In Wake the table goes on to level 17 and stays there.									
+CHARACTERS-331	632	The classes > Thief > Thief skills by level	Thief level: Pick pockets; 14: 99; 15: 99; 16: 99; 17: 99									
+CHARACTERS-332	633	The classes > Thief > Thief skills by level	Thief level: Open locks; 14: 87; 15: 92; 16: 97; 17: 99									
+CHARACTERS-333	634	The classes > Thief > Thief skills by level	Thief level: Find/remove traps; 14: 85; 15: 90; 16: 95; 17: 99									
+CHARACTERS-334	635	The classes > Thief > Thief skills by level	Thief level: Move silently; 14: 99; 15: 99; 16: 99; 17: 99									
+CHARACTERS-335	636	The classes > Thief > Thief skills by level	Thief level: Hide in shadows; 14: 93; 15: 99; 16: 99; 17: 99									
+CHARACTERS-336	637	The classes > Thief > Thief skills by level	Thief level: Hear noise; 14: 40; 15: 50; 16: 50; 17: 55									
+CHARACTERS-337	638	The classes > Thief > Thief skills by level	Thief level: Climb walls; 14: 99; 15: 99; 16: 99; 17: 99									
+CHARACTERS-338	639	The classes > Thief > Thief skills by level	Thief level: Read languages; 14: 70; 15: 75; 16: 80; 17: 80									
+CHARACTERS-339	643	The classes > Thief > Thief skills by level	Race: Dwarf; Pick pockets: 0; Open locks: +10; Find/remove traps: +15; Move silently: 0; Hide in shadows: 0; Hear noise: 0; Climb walls: −10; Read languages: −5									
+CHARACTERS-340	644	The classes > Thief > Thief skills by level	Race: Elf; Pick pockets: +5; Open locks: −5; Find/remove traps: 0; Move silently: +5; Hide in shadows: +10; Hear noise: +5; Climb walls: 0; Read languages: 0									
+CHARACTERS-341	645	The classes > Thief > Thief skills by level	Race: Half-elf; Pick pockets: +10; Open locks: 0; Find/remove traps: 0; Move silently: 0; Hide in shadows: +5; Hear noise: 0; Climb walls: 0; Read languages: 0									
+CHARACTERS-342	646	The classes > Thief > Thief skills by level	Race: Halfling; Pick pockets: +5; Open locks: +5; Find/remove traps: +5; Move silently: +10; Hide in shadows: +15; Hear noise: +5; Climb walls: −15; Read languages: −5									
+CHARACTERS-343	647	The classes > Thief > Thief skills by level	Race: Mul; Pick pockets: 0; Open locks: −5; Find/remove traps: 0; Move silently: +5; Hide in shadows: 0; Hear noise: 0; Climb walls: +5; Read languages: −5									
+CHARACTERS-344	649	The classes > Thief > Thief skills by level	Humans, half-giants and thri-kreen have no changes.									
+CHARACTERS-345	653	The classes > Thief > Thief skills by level	DEX: 9; Pick pockets: −15; Open locks: −10; Find/remove traps: −10; Move silently: −20; Hide in shadows: −10									
+CHARACTERS-346	654	The classes > Thief > Thief skills by level	DEX: 10; Pick pockets: −10; Open locks: −5; Find/remove traps: −10; Move silently: −15; Hide in shadows: −5									
+CHARACTERS-347	655	The classes > Thief > Thief skills by level	DEX: 11; Pick pockets: −5; Open locks: 0; Find/remove traps: −5; Move silently: −10; Hide in shadows: 0									
+CHARACTERS-348	656	The classes > Thief > Thief skills by level	DEX: 12; Pick pockets: 0; Open locks: 0; Find/remove traps: 0; Move silently: −5; Hide in shadows: 0									
+CHARACTERS-349	657	The classes > Thief > Thief skills by level	DEX: 13-15; Pick pockets: 0; Open locks: 0; Find/remove traps: 0; Move silently: 0; Hide in shadows: 0									
+CHARACTERS-350	658	The classes > Thief > Thief skills by level	DEX: 16; Pick pockets: 0; Open locks: +5; Find/remove traps: 0; Move silently: 0; Hide in shadows: 0									
+CHARACTERS-351	659	The classes > Thief > Thief skills by level	DEX: 17; Pick pockets: +5; Open locks: +10; Find/remove traps: 0; Move silently: +5; Hide in shadows: +5									
+CHARACTERS-352	660	The classes > Thief > Thief skills by level	DEX: 18; Pick pockets: +10; Open locks: +15; Find/remove traps: +5; Move silently: +10; Hide in shadows: +10									
+CHARACTERS-353	661	The classes > Thief > Thief skills by level	DEX: 19; Pick pockets: +15; Open locks: +20; Find/remove traps: +10; Move silently: +15; Hide in shadows: +15									
+CHARACTERS-354	662	The classes > Thief > Thief skills by level	DEX: 20; Pick pockets: +20; Open locks: +25; Find/remove traps: +12; Move silently: +20; Hide in shadows: +17									
+CHARACTERS-355	663	The classes > Thief > Thief skills by level	DEX: 21; Pick pockets: +25; Open locks: +27; Find/remove traps: +15; Move silently: +25; Hide in shadows: +20									
+CHARACTERS-356	664	The classes > Thief > Thief skills by level	DEX: 22; Pick pockets: +27; Open locks: +30; Find/remove traps: +17; Move silently: +30; Hide in shadows: +22									
+CHARACTERS-357	668	The classes > Thief > Thief skills by level	INT: Read languages; 8 or less: −15; 9: −10; 10: −5; 11-17: 0; 18: +5; 19: +10; 20: +12; 21: +15; 22: +17									
+CHARACTERS-358	672	The classes > Preserver	*d4 · INT · elf, half-elf, human*									
+CHARACTERS-359	674	The classes > Preserver	How it plays. Preservers have the strongest magic and the weakest body. You choose spells when you make a preserver and again at every level up. Preservers also learn spells from scrolls found around Athas. A preserver who is hit can't cast for the rest of the round. They can't wear armour or use a shield. Their only weapons are daggers, darts, quarterstaffs, slings and staff slings.									
+CHARACTERS-360	679	The classes > Preserver	As you gain levels. With one class, a preserver can reach level 11 in Shattered Lands and level 25 in Wake of the Ravager. At every new level you learn one more spell of your choice and cast more often.									
+CHARACTERS-361	684	The classes > Preserver	Level: 1; XP: 0; THAC0: 20; What is new: You can cast spells of level 1.									
+CHARACTERS-362	685	The classes > Preserver	Level: 2; XP: 2,500; THAC0: 20									
+CHARACTERS-363	686	The classes > Preserver	Level: 3; XP: 5,000; THAC0: 20; What is new: You can cast spells of level 2.									
+CHARACTERS-364	687	The classes > Preserver	Level: 4; XP: 10,000; THAC0: 19									
+CHARACTERS-365	688	The classes > Preserver	Level: 5; XP: 20,000; THAC0: 19; What is new: You can cast spells of level 3.									
+CHARACTERS-366	689	The classes > Preserver	Level: 6; XP: 40,000; THAC0: 19; What is new: Your saves get better.									
+CHARACTERS-367	690	The classes > Preserver	Level: 7; XP: 60,000; THAC0: 18; What is new: You can cast spells of level 4.									
+CHARACTERS-368	691	The classes > Preserver	Level: 8; XP: 90,000; THAC0: 18									
+CHARACTERS-369	692	The classes > Preserver	Level: 9; XP: 135,000; THAC0: 18; What is new: You can cast spells of level 5.									
+CHARACTERS-370	693	The classes > Preserver	Level: 10; XP: 250,000; THAC0: 17									
+CHARACTERS-371	694	The classes > Preserver	Level: 11; XP: 375,000; THAC0: 17; What is new: Your saves get better.									
+CHARACTERS-372	696	The classes > Preserver	Only Wake of the Ravager has these levels:									
+CHARACTERS-373	700	The classes > Preserver	Level: 12; XP: 750,000; THAC0: 17; What is new: You can cast spells of level 6.									
+CHARACTERS-374	701	The classes > Preserver	Level: 13; XP: 1,125,000; THAC0: 16									
+CHARACTERS-375	702	The classes > Preserver	Level: 14; XP: 1,500,000; THAC0: 16; What is new: You can cast spells of level 7.									
+CHARACTERS-376	703	The classes > Preserver	Level: 15; XP: 1,875,000; THAC0: 16									
+CHARACTERS-377	704	The classes > Preserver	Level: 16; XP: 2,250,000; THAC0: 15; What is new: You can cast spells of level 8. Your saves get better.									
+CHARACTERS-378	705	The classes > Preserver	Level: 17; XP: 2,625,000; THAC0: 15									
+CHARACTERS-379	706	The classes > Preserver	Level: 18; XP: 3,000,000; THAC0: 15; What is new: You can cast spells of level 9.									
+CHARACTERS-380	707	The classes > Preserver	Level: 19; XP: 3,375,000; THAC0: 14									
+CHARACTERS-381	708	The classes > Preserver	Level: 20; XP: 3,750,000; THAC0: 14; What is new: You can cast spells of level 10.									
+CHARACTERS-382	709	The classes > Preserver	Level: 21; XP: 4,125,000; THAC0: 14; What is new: Your saves get better.									
+CHARACTERS-383	710	The classes > Preserver	Level: 22–25; XP: 375,000 more for each; THAC0: 14									
+CHARACTERS-384	712	The classes > Preserver	More: learning spells, spell slots, the spells of each level, how spells work.									
+CHARACTERS-385	715	The classes > Preserver	Preserver kits. Scholar, Battle Mage and Arcanist.									
+CHARACTERS-386	719	The classes > Cleric	*d8 · WIS · any race*									
+CHARACTERS-387	721	The classes > Cleric	How it plays. A priest of one element: air, earth, fire or water. Clerics cast that element's spells and the common priest spells. A high WIS gives them more spell slots. They can wear any armour, but their element limits the weapons they can use.									
+CHARACTERS-388	725	The classes > Cleric	Every cleric has the common priest spells, called the Cosmos. The sphere you pick adds the spells of one element:									
+CHARACTERS-389	727	The classes > Cleric	*Air.* The wind and the open sky: storms of dust and of insects, missiles turned aside, blades of wind, and the air's elementals.									
+CHARACTERS-390	730	The classes > Cleric	*Earth.* The ground and the stone beneath it: magical stones, quicksand and walls of thorns, skin as hard as iron, and the earth's elementals.									
+CHARACTERS-391	733	The classes > Cleric	*Fire.* The sun and the flame: blades, walls and seeds of fire, strikes of flame from the sky, the sun's stroke, and fire's elementals. A cleric, druid or ranger of fire draws on the sun: by day under the open sky, its spells are cast a level higher.									
+CHARACTERS-392	737	The classes > Cleric	*Water.* The rarest thing on Athas: water drawn out of a foe's body or given back as life, and water's elementals.									
+CHARACTERS-393	742	The classes > Cleric	Sphere: Air; May wield: missile and thrown weapons, daggers, cahulaks; Plain weapons: daggers (any material), cahulaks, chatkcha, bow, sling, staff sling; obsidian and metal javelins; darts									
+CHARACTERS-394	743	The classes > Cleric	Sphere: Earth; May wield: stone, obsidian, metal, wood; Plain weapons: obsidian and metal long swords, daggers and short swords; stone dagger; metal and obsidian maces, axes and great axes; club; stone and metal picks; quarterstaff; metal polearm; metal and obsidian cahulaks; chatkcha; bow; obsidian and metal two-handed swords; stone, obsidian and metal lotulises; obsidian and metal javelins; darts									
+CHARACTERS-395	744	The classes > Cleric	Sphere: Fire; May wield: obsidian; Plain weapons: obsidian long sword, dagger, short sword, mace, axe, great axe and cahulaks; chatkcha; obsidian two-handed sword, lotulis and javelin									
+CHARACTERS-396	745	The classes > Cleric	Sphere: Water; May wield: bone, wood; Plain weapons: bone long sword, dagger, short sword, mace, axe, great axe, polearm, gythka and cahulaks; club; quarterstaff; bow; bone two-handed sword; darts									
+CHARACTERS-397	747	The classes > Cleric	As you gain levels. With one class, a cleric can reach level 11 in Shattered Lands and level 30 in Wake of the Ravager. At nearly every new level you can cast more often, and you turn the undead more easily up to level 14.									
+CHARACTERS-398	752	The classes > Cleric	Level: 1; XP: 0; THAC0: 20; What is new: You can cast spells of level 1 and turn the undead.									
+CHARACTERS-399	753	The classes > Cleric	Level: 2; XP: 1,500; THAC0: 20									
+CHARACTERS-400	754	The classes > Cleric	Level: 3; XP: 3,000; THAC0: 20; What is new: You can cast spells of level 2.									
+CHARACTERS-401	755	The classes > Cleric	Level: 4; XP: 6,000; THAC0: 18; What is new: Your saves get better.									
+CHARACTERS-402	756	The classes > Cleric	Level: 5; XP: 13,000; THAC0: 18; What is new: You can cast spells of level 3. When the party rests, its diseases, curses and paralysis are cured without a spell. In Shattered Lands, a cleric of fire takes no damage from fire.									
+CHARACTERS-403	757	The classes > Cleric	Level: 6; XP: 27,500; THAC0: 18									
+CHARACTERS-404	758	The classes > Cleric	Level: 7; XP: 55,000; THAC0: 16; What is new: You can cast spells of level 4. Your saves get better.									
+CHARACTERS-405	759	The classes > Cleric	Level: 8; XP: 110,000; THAC0: 16									
+CHARACTERS-406	760	The classes > Cleric	Level: 9; XP: 225,000; THAC0: 16; What is new: You can cast spells of level 5.									
+CHARACTERS-407	761	The classes > Cleric	Level: 10; XP: 450,000; THAC0: 14; What is new: Your saves get better.									
+CHARACTERS-408	762	The classes > Cleric	Level: 11; XP: 675,000; THAC0: 14; What is new: You can cast spells of level 6.									
+CHARACTERS-409	764	The classes > Cleric	Only Wake of the Ravager has these levels:									
+CHARACTERS-410	768	The classes > Cleric	Level: 12; XP: 900,000; THAC0: 14									
+CHARACTERS-411	769	The classes > Cleric	Level: 13; XP: 1,125,000; THAC0: 12; What is new: Your saves get better.									
+CHARACTERS-412	770	The classes > Cleric	Level: 14; XP: 1,350,000; THAC0: 12; What is new: You can cast spells of level 7. Turn Undead gets better for the last time.									
+CHARACTERS-413	771	The classes > Cleric	Level: 15; XP: 1,575,000; THAC0: 12									
+CHARACTERS-414	772	The classes > Cleric	Level: 16; XP: 1,800,000; THAC0: 10; What is new: Your saves get better.									
+CHARACTERS-415	773	The classes > Cleric	Level: 17; XP: 2,025,000; THAC0: 10									
+CHARACTERS-416	774	The classes > Cleric	Level: 18; XP: 2,250,000; THAC0: 10									
+CHARACTERS-417	775	The classes > Cleric	Level: 19; XP: 2,475,000; THAC0: 8; What is new: Your saves get better.									
+CHARACTERS-418	776	The classes > Cleric	Level: 20; XP: 2,700,000; THAC0: 8; What is new: You can cast spells of level 8.									
+CHARACTERS-419	777	The classes > Cleric	Level: 21; XP: 2,925,000; THAC0: 8									
+CHARACTERS-420	778	The classes > Cleric	Level: 22; XP: 3,150,000; THAC0: 8									
+CHARACTERS-421	779	The classes > Cleric	Level: 23; XP: 3,375,000; THAC0: 8; What is new: You can cast spells of level 9.									
+CHARACTERS-422	780	The classes > Cleric	Level: 24–25; XP: 225,000 more for each; THAC0: 8									
+CHARACTERS-423	781	The classes > Cleric	Level: 26; XP: 4,050,000; THAC0: 8; What is new: You can cast spells of level 10.									
+CHARACTERS-424	782	The classes > Cleric	Level: 27–30; XP: 225,000 more for each; THAC0: 8									
+CHARACTERS-425	784	The classes > Cleric	More: spell slots, spells by sphere, turning the undead.									
+CHARACTERS-426	786	The classes > Cleric	Cleric kits. Elementalist, Healer and Crusader.									
+CHARACTERS-427	790	The classes > Druid	*d8 · WIS, CHA · not dwarf, elf or half-giant · true neutral*									
+CHARACTERS-428	792	The classes > Druid	How it plays. A priest of the land and one element, with more of the common priest spells than a cleric has. Druids reach 7th level before any other class. From then on they can change into a beast in a fight, three times a day. They have +2 on saves against fire and electricity. They can't use shields, armour other than magic robes, or the double spear, trikal, great axe and two-handed sword.									
+CHARACTERS-429	797	The classes > Druid	As you gain levels. With one class, a druid can reach level 12 in Shattered Lands and level 20 in Wake of the Ravager. At nearly every new level up to 15 you can cast more often.									
+CHARACTERS-430	802	The classes > Druid	Level: 1; XP: 0; THAC0: 20; What is new: You can cast spells of level 1.									
+CHARACTERS-431	803	The classes > Druid	Level: 2; XP: 2,000; THAC0: 20									
+CHARACTERS-432	804	The classes > Druid	Level: 3; XP: 4,000; THAC0: 20; What is new: You can cast spells of level 2.									
+CHARACTERS-433	805	The classes > Druid	Level: 4; XP: 7,500; THAC0: 18; What is new: Your saves get better.									
+CHARACTERS-434	806	The classes > Druid	Level: 5; XP: 12,500; THAC0: 18; What is new: You can cast spells of level 3. When the party rests, its diseases, curses and paralysis are cured without a spell.									
+CHARACTERS-435	807	The classes > Druid	Level: 6; XP: 20,000; THAC0: 18									
+CHARACTERS-436	808	The classes > Druid	Level: 7; XP: 35,000; THAC0: 16; What is new: You can cast spells of level 4. You can shapeshift into a wyvern. When the party rests, poison is cured without a spell too. Your saves get better.									
+CHARACTERS-437	809	The classes > Druid	Level: 8; XP: 60,000; THAC0: 16									
+CHARACTERS-438	810	The classes > Druid	Level: 9; XP: 90,000; THAC0: 16; What is new: You can cast spells of level 5.									
+CHARACTERS-439	811	The classes > Druid	Level: 10; XP: 125,000; THAC0: 14; What is new: Your saves get better.									
+CHARACTERS-440	812	The classes > Druid	Level: 11; XP: 200,000; THAC0: 14; What is new: You can cast spells of level 6.									
+CHARACTERS-441	813	The classes > Druid	Level: 12; XP: 300,000; THAC0: 14; What is new: You can shapeshift into a mastyrial.									
+CHARACTERS-442	815	The classes > Druid	Only Wake of the Ravager has these levels:									
+CHARACTERS-443	819	The classes > Druid	Level: 13; XP: 750,000; THAC0: 12; What is new: Your saves get better.									
+CHARACTERS-444	820	The classes > Druid	Level: 14; XP: 1,500,000; THAC0: 12; What is new: You can cast spells of level 7.									
+CHARACTERS-445	821	The classes > Druid	Level: 15; XP: 3,000,000; THAC0: 12; What is new: You get new spell slots for the last time.									
+CHARACTERS-446	822	The classes > Druid	Level: 16; XP: 3,500,000; THAC0: 10; What is new: Your saves get better.									
+CHARACTERS-447	823	The classes > Druid	Level: 17; XP: 4,000,000; THAC0: 10; What is new: You can shapeshift into a fire drake.									
+CHARACTERS-448	824	The classes > Druid	Level: 18; XP: 4,500,000; THAC0: 10									
+CHARACTERS-449	825	The classes > Druid	Level: 19; XP: 5,000,000; THAC0: 8; What is new: Your saves get better.									
+CHARACTERS-450	826	The classes > Druid	Level: 20; XP: 5,500,000; THAC0: 8									
+CHARACTERS-451	828	The classes > Druid	More: shapeshift, spell slots, priest spells.									
+CHARACTERS-452	830	The classes > Druid	Druid kits. Grove Warden, Lifebinder and Shapeshifter.									
+CHARACTERS-453	834	The classes > Druid > Shapeshift	From level 7 a druid can fight in the shape of a beast. On the druid's turn in a fight, press U and click the green paw. To change back, click the standing person that takes the paw's place. Your level decides which beast you become.									
+CHARACTERS-454	837	The classes > Druid > Shapeshift	These are the rules for a druid without a kit. Each druid kit changes some of them, such as the number of changes or the healing.									
+CHARACTERS-455	843	The classes > Druid > Shapeshift	Druid level: 2nd, a Shapeshifter only; Beast: jaguar; AC: 6; Movement: 15; Attacks a round: two claws 1d3, a bite 1d8									
+CHARACTERS-456	844	The classes > Druid > Shapeshift	Druid level: 7th; Beast: wyvern; AC: 3; Movement: 24, on the ground; Attacks a round: a bite 2d8, a sting 1d6; Its poison: the sting kills its target, unless the target saves against poison									
+CHARACTERS-457	845	The classes > Druid > Shapeshift	Druid level: 12th; Beast: mastyrial; AC: 0; Movement: 15; Attacks a round: two pincers 1d10, a bite 2d6, a sting 1d6; Its poison: the sting does 30 damage more, unless the target saves against poison									
+CHARACTERS-458	846	The classes > Druid > Shapeshift	Druid level: 17th, in Wake of the Ravager; Beast: fire drake; AC: −3; Movement: 12; Attacks a round: two claws 1d10+10, a bite 3d8, a tail 4d8									
+CHARACTERS-459	848	The classes > Druid > Shapeshift	- How often: you can become a beast three times a day, or four with a Wyrm Silk Robe. The paw's name shows how many changes are left. Changing back doesn't count.									
+CHARACTERS-460	850	The classes > Druid > Shapeshift	- Time: each change takes your whole turn, and so does changing back.									
+CHARACTERS-461	851	The classes > Druid > Shapeshift	- Healing: each change gives you back 10 to 60% (1d6 × 10%) of the hit points you have lost. Changing back does too.									
+CHARACTERS-462	852	The classes > Druid > Shapeshift	- How long: you stay a beast until you change back, the fight ends or you fall to 0 HP. Dispel Magic can't end it.									
+CHARACTERS-463	853	The classes > Druid > Shapeshift	- What stays the same: your hit points, THAC0 and saves.									
+CHARACTERS-464	854	The classes > Druid > Shapeshift	- What a beast can't do: cast spells, use powers or use items.									
+CHARACTERS-465	855	The classes > Druid > Shapeshift	- Your gear does nothing until you change back, but nothing can destroy it either. A weapon that a spell put in your hand is gone.									
+CHARACTERS-466	856	The classes > Druid > Shapeshift	- Spells on you, such as Bless and Haste, still work. Armor and Barkskin count if they give a better AC than the beast's. Graft Weapon's bonuses count for the beast's attacks. Erdlu Claw, Animal Affinity and Body Weaponry help only the jaguar's claws.									
+CHARACTERS-467	858	The classes > Druid > Shapeshift	- As a mastyrial you also heal 3 HP every round, and crushing weapons don't hurt you.									
+CHARACTERS-468	860	The classes > Druid > Shapeshift	While the computer controls a druid, the druid never changes shape.									
+CHARACTERS-469	864	The classes > Psionicist	*d6 · CON, WIS · any race*									
+CHARACTERS-470	866	The classes > Psionicist	How it plays. Psionicists master all three disciplines of the mind. They learn two new powers at 4th level and at each odd level, and one at the other levels. Using a power costs PSP. They have +2 on saves against charms and other spells that work on the mind. They can wear light armour or a robe. Their weapons are daggers, darts, bone and obsidian short swords, clubs, chatkchas and bows.									
+CHARACTERS-471	871	The classes > Psionicist	At a new level you can make a power you know stronger in place of learning another. Once you know all 34, every pick does that. All other classes have one discipline.									
+CHARACTERS-472	874	The classes > Psionicist	As you gain levels. With one class, a psionicist can reach level 11 in Shattered Lands and level 27 in Wake of the Ravager. The table shows how many powers you pick at each level.									
+CHARACTERS-473	879	The classes > Psionicist	Level: 1; XP: 0; THAC0: 20; New powers: 4									
+CHARACTERS-474	880	The classes > Psionicist	Level: 2; XP: 2,200; THAC0: 20; New powers: 1									
+CHARACTERS-475	881	The classes > Psionicist	Level: 3; XP: 4,400; THAC0: 19; New powers: 2; What is new: You learn Meditative Focus.									
+CHARACTERS-476	882	The classes > Psionicist	Level: 4; XP: 8,800; THAC0: 19; New powers: 2									
+CHARACTERS-477	883	The classes > Psionicist	Level: 5; XP: 16,500; THAC0: 18; New powers: 2; What is new: Your saves get better. You learn Rejuvenation.									
+CHARACTERS-478	884	The classes > Psionicist	Level: 6; XP: 30,000; THAC0: 18; New powers: 1									
+CHARACTERS-479	885	The classes > Psionicist	Level: 7; XP: 55,000; THAC0: 17; New powers: 2; What is new: You learn Harness Subconscious.									
+CHARACTERS-480	886	The classes > Psionicist	Level: 8; XP: 100,000; THAC0: 17; New powers: 1									
+CHARACTERS-481	887	The classes > Psionicist	Level: 9; XP: 200,000; THAC0: 16; New powers: 2; What is new: Your saves get better. You learn Power Manipulation.									
+CHARACTERS-482	888	The classes > Psionicist	Level: 10; XP: 400,000; THAC0: 16; New powers: 1									
+CHARACTERS-483	889	The classes > Psionicist	Level: 11; XP: 600,000; THAC0: 15; New powers: 2									
+CHARACTERS-484	891	The classes > Psionicist	Only Wake of the Ravager has these levels:									
+CHARACTERS-485	895	The classes > Psionicist	Level: 12; XP: 800,000; THAC0: 15; New powers: 1									
+CHARACTERS-486	896	The classes > Psionicist	Level: 13; XP: 1,000,000; THAC0: 14; New powers: 2; What is new: Your saves get better.									
+CHARACTERS-487	897	The classes > Psionicist	Level: 14; XP: 1,200,000; THAC0: 14; New powers: 1									
+CHARACTERS-488	898	The classes > Psionicist	Level: 15; XP: 1,500,000; THAC0: 13; New powers: 2									
+CHARACTERS-489	899	The classes > Psionicist	Level: 16; XP: 1,800,000; THAC0: 13; New powers: 1									
+CHARACTERS-490	900	The classes > Psionicist	Level: 17; XP: 2,100,000; THAC0: 12; New powers: 2; What is new: Your saves get better.									
+CHARACTERS-491	901	The classes > Psionicist	Level: 18; XP: 2,400,000; THAC0: 12; New powers: 1									
+CHARACTERS-492	902	The classes > Psionicist	Level: 19; XP: 2,700,000; THAC0: 11; New powers: 2									
+CHARACTERS-493	903	The classes > Psionicist	Level: 20; XP: 3,000,000; THAC0: 11; New powers: 1									
+CHARACTERS-494	904	The classes > Psionicist	Level: 21; XP: 3,300,000; THAC0: 11; New powers: 2; What is new: Your saves get better.									
+CHARACTERS-495	905	The classes > Psionicist	Level: 22; XP: 3,600,000; THAC0: 11; New powers: 1									
+CHARACTERS-496	906	The classes > Psionicist	Level: 23; XP: 4,000,000; THAC0: 11; New powers: 2									
+CHARACTERS-497	907	The classes > Psionicist	Level: 24; XP: 4,400,000; THAC0: 11; New powers: 1									
+CHARACTERS-498	908	The classes > Psionicist	Level: 25; XP: 4,800,000; THAC0: 11; New powers: 2									
+CHARACTERS-499	909	The classes > Psionicist	Level: 26; XP: 5,200,000; THAC0: 11; New powers: 1									
+CHARACTERS-500	910	The classes > Psionicist	Level: 27; XP: 5,600,000; THAC0: 11; New powers: 2									
+CHARACTERS-501	912	The classes > Psionicist	The first four are what you know at level 1. A psionicist who starts at a higher level picks a few more. At every new level you also get 10 PSP, and 1 more for each point of WIS above 15.									
+CHARACTERS-502	915	The classes > Psionicist	More: what each power does.									
+CHARACTERS-503	917	The classes > Psionicist	Psionicist kits. Mind Bender, Mind Warrior and Kineticist.									
+CHARACTERS-504	921	Kits	A kit is a special version of a class. It gives some things and takes others away. A character has one kit or none. Each class above names its kits, and there are thirteen for characters with several classes.									
+CHARACTERS-505	926	Weapon specialization and attacks	Fighters and gladiators choose the weapons that they are specialized in. They hit better, do more damage and attack more often with them. This manual calls such a choice a weapon spec, short for weapon specialization, and the game's window calls it a weapon specialty. Rangers and some kits also choose a weapon, but they get less from it. The weapon specs page tells who picks what, how to pick, how many attacks a round you get and what comes later in Wake of the Ravager.									
+CHARACTERS-506	934	Experience and levels	You earn experience points (XP) for deeds and for kills, and it doesn't matter who strikes the last blow. Every living member gets an equal share of a kill, even one who is Out Cold, confused or charmed. The Dead and the Petrified get nothing, and their shares go to the others. Experience from a story scene goes only to those on their feet. New levels come by themselves, and View Character shows how much the next one needs.									
+CHARACTERS-507	939	Experience and levels	A class whose prime requisites are all 16 or more earns 10% more XP. Gear and spells don't count for it. With several classes, each one adds its part of the 10%. If only the extra XP takes you past a new level, that level comes with your next award.									
+CHARACTERS-508	942	Experience and levels	The table of each class shows the XP for every level and what it brings. Besides that, a new level gives everyone:									
+CHARACTERS-509	944	Experience and levels	- Hit points, by a roll of the hit die up to a certain level and a fixed number after that.									
+CHARACTERS-510	945	Experience and levels	- PSP for mental powers. A psionicist gets 10 or more at each psionicist level. Everyone else gets 4 each time their highest class goes up.									
+CHARACTERS-511	946	Experience and levels	- A better THAC0 and better saves, at the levels that the class's table shows.									
+CHARACTERS-512	950	Experience and levels > XP stops at the cap	In Shattered Lands a character can earn 749,999 XP. Two or three classes share that evenly, and anything above it is lost. A human who changes class has less for the new one: the XP that the old class's level needed are taken off. These are the highest levels:									
+CHARACTERS-513	955	Experience and levels > XP stops at the cap	Class: Fighter; One class: 10; Two classes: 9; Three classes: 8									
+CHARACTERS-514	956	Experience and levels > XP stops at the cap	Class: Gladiator; One class: 10; Two classes: –; Three classes: –									
+CHARACTERS-515	957	Experience and levels > XP stops at the cap	Class: Ranger; One class: 10; Two classes: 9; Three classes: 8									
+CHARACTERS-516	958	Experience and levels > XP stops at the cap	Class: Thief; One class: 13; Two classes: 11; Three classes: 11									
+CHARACTERS-517	959	Experience and levels > XP stops at the cap	Class: Preserver; One class: 11; Two classes: 10; Three classes: 9									
+CHARACTERS-518	960	Experience and levels > XP stops at the cap	Class: Cleric; One class: 11; Two classes: 9; Three classes: 9									
+CHARACTERS-519	961	Experience and levels > XP stops at the cap	Class: Druid; One class: 12; Two classes: 12; Three classes: 11									
+CHARACTERS-520	962	Experience and levels > XP stops at the cap	Class: Psionicist; One class: 11; Two classes: 9; Three classes: 9									
+CHARACTERS-521	966	Experience and levels > In Wake of the Ravager	The cap is 5,625,000 XP here, shared in the same way. One award can raise a class by four levels at most. For a character with several classes, View Character names the one that rises next. What carries over from Shattered Lands is on another page.									
+CHARACTERS-522	972	Experience and levels > In Wake of the Ravager	Class: Fighter; One class: 30; Two classes: 19; Three classes: 15									
+CHARACTERS-523	973	Experience and levels > In Wake of the Ravager	Class: Gladiator; One class: 26; Two classes: –; Three classes: –									
+CHARACTERS-524	974	Experience and levels > In Wake of the Ravager	Class: Ranger; One class: 26; Two classes: 17; Three classes: 14									
+CHARACTERS-525	975	Experience and levels > In Wake of the Ravager	Class: Thief; One class: 28; Two classes: 22; Three classes: 18									
+CHARACTERS-526	976	Experience and levels > In Wake of the Ravager	Class: Preserver; One class: 25; Two classes: 17; Three classes: 15									
+CHARACTERS-527	977	Experience and levels > In Wake of the Ravager	Class: Cleric; One class: 30; Two classes: 20; Three classes: 16									
+CHARACTERS-528	978	Experience and levels > In Wake of the Ravager	Class: Druid; One class: 20; Two classes: 14; Three classes: 14									
+CHARACTERS-529	979	Experience and levels > In Wake of the Ravager	Class: Psionicist; One class: 27; Two classes: 19; Three classes: 16									
+CHARACTERS-530	983	Experience and levels > Hit points	Hit points (HP) are how much damage you can take before you fall. For every level, the ones you start with too, the game rolls your class's hit die and adds the roll to your hit points. A d10 is a die that rolls 1 to 10. By default the game rolls it twice and keeps the better roll. From 10th or 11th level you get a fixed number instead, as the table shows.									
+CHARACTERS-531	987	Experience and levels > Hit points	On the creation screen you can't change the hit points by hand, but changing CON changes them.									
+CHARACTERS-532	991	Experience and levels > Hit points	Class: Fighter, gladiator, ranger; Hit die: d10; At 10th level: +3; Past 10th: +3									
+CHARACTERS-533	992	Experience and levels > Hit points	Class: Cleric, druid; Hit die: d8; At 10th level: +2; Past 10th: +2									
+CHARACTERS-534	993	Experience and levels > Hit points	Class: Psionicist; Hit die: d6; At 10th level: +2; Past 10th: +2									
+CHARACTERS-535	994	Experience and levels > Hit points	Class: Thief; Hit die: d6; At 10th level: d6; Past 10th: +2									
+CHARACTERS-536	995	Experience and levels > Hit points	Class: Preserver; Hit die: d4; At 10th level: d4; Past 10th: +1									
+CHARACTERS-537	997	Experience and levels > Hit points	- Kits and races. A Battle Mage rolls a d6 and an Arcanist a d3. What a half-giant rolls counts double.									
+CHARACTERS-538	998	Experience and levels > Hit points	- CON adds to each die that you roll, or takes from it:									
+CHARACTERS-539	1002	Experience and levels > Hit points	CON: HP for each die; 1: −3; 2–3: −2; 4–6: −1; 7–14: 0; 15: +1; 16: +2; 17: +3; 18: +4; 19–20: +5; 21–23: +6; 24–25: +7									
+CHARACTERS-540	1004	Experience and levels > Hit points	Only a fighter, gladiator or ranger gets more than +2 for each die. A die also counts as at least 2 with CON 20, 3 with 21 or 22, and 4 with 23 or more.									
+CHARACTERS-541	1005	Experience and levels > Hit points	- Several classes. All their dice are added up, with CON's bonus on each, and the total is divided by the number of classes.									
+CHARACTERS-542	1006	Experience and levels > Hit points	- Healing by itself. With CON 20 you get back 1 HP an hour. Each point above that makes it ten minutes faster.									
+CHARACTERS-543	1010	Experience and levels > THAC0 by level	THAC0 is the roll you need to hit armour class 0, so lower is better. With several classes, the best one counts. The creation screen shows it twice: M for melee, with your STR in it, and R for missiles, with your DEX. The inventory adds the weapon too.									
+CHARACTERS-544	1013	Experience and levels > THAC0 by level	Every class starts at 20. The class tables show it for each level.									
+CHARACTERS-545	1017	Experience and levels > THAC0 by level	Class: Fighter, gladiator, ranger; How it gets better: It gets 1 better at every level.; Best THAC0: 1, at level 20									
+CHARACTERS-546	1018	Experience and levels > THAC0 by level	Class: Cleric, druid; How it gets better: It gets 2 better at every third level, from level 4.; Best THAC0: 8, at level 19									
+CHARACTERS-547	1019	Experience and levels > THAC0 by level	Class: Thief, psionicist; How it gets better: It gets 1 better at every second level, from level 3.; Best THAC0: 11, at level 19									
+CHARACTERS-548	1020	Experience and levels > THAC0 by level	Class: Preserver; How it gets better: It gets 1 better at every third level, from level 4.; Best THAC0: 14, at level 19									
+CHARACTERS-549	1024	Ages	Every character has an age. The game rolls it with the scores, and DONE keeps it. A character from before the mod had ages gets one from the Loader. In the table, 2d4 means two dice with four sides. The last column is rolled in secret: it is the age at which the character dies.									
+CHARACTERS-550	1030	Ages	Race: Human; Starting age: 15 + 1d8; Middle age: 40; Old age: 53; Venerable: 80; Most it lives: 80 + 2d20									
+CHARACTERS-551	1031	Ages	Race: Dwarf; Starting age: 25 + 4d6; Middle age: 100; Old age: 133; Venerable: 200; Most it lives: 200 + 3d20									
+CHARACTERS-552	1032	Ages	Race: Elf; Starting age: 15 + 3d4; Middle age: 50; Old age: 67; Venerable: 100; Most it lives: 100 + 2d20									
+CHARACTERS-553	1033	Ages	Race: Half-elf; Starting age: 15 + 2d4; Middle age: 45; Old age: 60; Venerable: 90; Most it lives: 90 + 2d20									
+CHARACTERS-554	1034	Ages	Race: Half-giant; Starting age: 20 + 5d4; Middle age: 60; Old age: 80; Venerable: 120; Most it lives: 120 + 1d100									
+CHARACTERS-555	1035	Ages	Race: Halfling; Starting age: 25 + 3d6; Middle age: 45; Old age: 60; Venerable: 90; Most it lives: 90 + 4d12									
+CHARACTERS-556	1036	Ages	Race: Mul; Starting age: 15 + 1d6; Middle age: 40; Old age: 53; Venerable: 80; Most it lives: 80 + 1d10									
+CHARACTERS-557	1037	Ages	Race: Thri-kreen; Starting age: 6; Middle age: –; Old age: –; Venerable: 25; Most it lives: 25 + 1d10									
+CHARACTERS-558	1039	Ages	A new age changes the scores for good, and the changes add up:									
+CHARACTERS-559	1041	Ages	- Middle age brings grey streaks, −1 STR and CON, and +1 INT and WIS.									
+CHARACTERS-560	1042	Ages	- Old age brings grey hair, −2 STR and DEX, −1 CON, and +1 WIS.									
+CHARACTERS-561	1043	Ages	- Venerable characters have white hair, −1 STR, DEX and CON, and +1 INT and WIS. A thri-kreen has only this age, and loses 1 STR and 1 DEX. Dwarves, muls and thri-kreen have no hair to turn grey.									
+CHARACTERS-562	1046	Ages	The inventory and the Loader's Characters tab show a character's age. The tab, and the inventory in Dark Sun Recompiled's wide view, also show the birthday, on which the character turns a year older.									
+CHARACTERS-563	1049	Ages	Haste makes a character a year older, and the spell Restore Youth takes such years back.									
