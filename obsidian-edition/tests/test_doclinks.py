@@ -214,8 +214,8 @@ class DocLinkTests(unittest.TestCase):
         """The development pages on how each part works (DEVELOPMENT-INTERNALS, -SCREENS, -RULES,
         -CHARACTERS, -KITS, -CONTENT and -GRAPHICS)
         name sections of the README, the Loader's page, the features page and the pages split from it (items,
-        kits, the game's bugs, how the game works) by their headings; each such section links to its
-        explanation directly or, for Features, through the developer index."""
+        kits, the game's bugs, how the game works) by their headings; the page links to the explanation of each
+        such section, in the section or at the page's foot, and for Features the developer index does."""
         explained = {}
         for page in ("DEVELOPMENT-INTERNALS.md", "DEVELOPMENT-SCREENS.md", "DEVELOPMENT-RULES.md",
                      "DEVELOPMENT-CHARACTERS.md", "DEVELOPMENT-KITS.md", "DEVELOPMENT-CONTENT.md",
@@ -236,10 +236,16 @@ class DocLinkTests(unittest.TestCase):
             self.assertIn(slug(heading), features)
         with open(os.path.join(HERE, "FEATURES.md"), encoding="utf-8") as f:
             self.assertNotIn("DEVELOPMENT", f.read())
+
+        def foot(page):  # (its last line: "How the mod does it, for developers: ...")
+            with open(os.path.join(HERE, page), encoding="utf-8") as f:
+                return f.read().rstrip().split("\n")[-1]
+
         missing = [heading for page in ("README.md", "FIRST-EVENING.md", "ENGINES.md", "RECOMPILED.md", "LOADER.md", "SAVES.md", "ITEMS.md", "ITEMS-RAVAGER.md", "KITS.md", "RAVAGER.md",
                                         "PEOPLE.md", "GAME-BUGS.md", "HOW-THE-GAME-WORKS.md")
                    for heading, body in sections(os.path.join(HERE, page))
-                   if heading in explained and explained[heading] not in body]
+                   if heading in explained and explained[heading] not in body
+                   and f"{explained[heading]})" not in foot(page)]
         missing += [heading for heading in explained
                     if slug(heading) in features and (heading, explained[heading]) not in links]
         self.assertEqual(missing, [])

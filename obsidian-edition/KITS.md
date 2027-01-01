@@ -7,8 +7,6 @@ The rules are the same in both games. What a kit does depends on your level in t
 fight better with, and [Weapon specs](WEAPON-SPECS.md) tells how much better. The starting gear on this page is Shattered Lands'. New characters in
 Wake of the Ravager [get other gear](#in-wake-of-the-ravager).
 
-[Developer notes on kits](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-KITS.md).
-
 ## Contents
 
 - [Choosing a first kit](#choosing-a-first-kit)
@@ -425,7 +423,6 @@ under one.
 
 You start with your classes' usual gear unless your kit's description tells you otherwise. A kit never brings a thief's skill
 below 0. A character with several classes can't change class.
-([Developer notes](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-KITS.md#multiclass-kits).)
 
 #### Battle Dancer
 
@@ -745,3 +742,5 @@ neutral and a ranger good.
 
 A Brute can still become a cleric of earth, fire or water. A character in an older save can have several kits, and the Effects
 screen lists the oldest first.
+
+How the mod does it, for developers: [kits](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-KITS.md), [multiclass kits](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-KITS.md#multiclass-kits).

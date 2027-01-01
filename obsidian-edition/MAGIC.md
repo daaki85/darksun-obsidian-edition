@@ -851,7 +851,7 @@ Everyone has Mind Blank, which costs nothing.
 [pick theirs](#learning-preserver-spells), at creation or at a new level. You can also learn the six of levels 1 and 2 from a scroll in Shattered
 Lands, or a spellbook in Wake (shop spoilers):
 
-- **In Shattered Lands**, [defilers' bodies](ITEMS.md#the-mods-new-items) may hold one, and [Celgor](PEOPLE.md#celgor-in-the-slave-pens) sells Cat's Grace.
+- **In Shattered Lands**, [defilers' bodies](ITEMS.md#defilers-scrolls) may hold one, and [Celgor](PEOPLE.md#celgor-in-the-slave-pens) sells Cat's Grace.
 - **In Wake of the Ravager**, [Notaku in Tyr](ITEMS-RAVAGER.md#scrolls-spellbooks-bracelets-potions-and-fruit-in-the-sequel) sells a spellbook of each.
 
 The new spells come with the **New spells** box on [the Loader's Options tab](LOADER.md#the-options-tab-at-a-glance), which is ticked at first.

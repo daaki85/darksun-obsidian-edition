@@ -73,7 +73,7 @@ manual](https://daaki85.github.io/darksun-obsidian-edition/) describes the newes
 ## Requirements
 
 - **Both games**, whichever one you play, because the mod uses pictures from each. The one you play must be GOG's. The other can be GOG's, Steam's
-  or the original disc.
+  or the original disc. The Loader needs them installed. Dark Sun Recompiled can also take them from GOG's installers.
 - **Folders you can write to**, both for the games and for the mod.
 - **Windows:** the release brings DOSBox-X, and it can install Python for you.
 - **Linux:** you install both of these [yourself](#linux). The Loader needs 64-bit Python 3.8 or later with Tk, and nothing else.
@@ -86,7 +86,8 @@ With any other version of `DSUN.EXE` than GOG's, the Loader starts the original 
 [Dark Sun Recompiled](RECOMPILED.md#the-program-and-the-mod) runs both games in widescreen, without DOSBox. It's still an alpha, so keep your backups.
 
 Its download has the mod in it. Follow [Start here](https://github.com/daaki85/darksun-obsidian-edition#start-here), then
-open `dsun` and choose a game marked **OBSIDIAN EDITION**. The first time, it takes a few minutes to build the game.
+open `dsun` and choose a game marked **OBSIDIAN EDITION**. If it hasn't found a game, show it the game's folder with **Pick folder** or GOG's installer with **Pick installer**.
+The first time, it takes a few minutes to build the game.
 
 If you already have the Loader, you can keep using it. Unpack `darksun-recompiled-windows-x64.zip`, or the `.tar.gz` on Linux, beside
 `Start Obsidian Edition.bat`. The Loader then starts the games with Recompiled, unless you choose otherwise.

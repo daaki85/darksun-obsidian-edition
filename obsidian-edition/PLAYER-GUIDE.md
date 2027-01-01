@@ -613,10 +613,10 @@ The Loader's Characters tab explains AC on the last attack.
 
 ### Acid
 
-Acid can destroy what you wear, but each hit destroys one piece of armour at most. [Here](ITEMS.md#items-against-acid) is what does it in each game.
+Acid can destroy what you wear, but each hit destroys one piece of armour at most. [Items against acid](ITEMS.md#items-against-acid) tells what does it in each game (spoilers).
 The game rolls a d20 for the piece, which survives if the roll is at least the number for its material in the table.
 Magic lowers that number: by 1 for each plus, and by 1 more if the piece has a power. A leather chest piece needs a 10, for example, and leather +1 only a 9.
-If the original game had a lower number for the item, that one counts.
+If the original game had a lower number for the item, that one counts. So armour with a magic power never breaks, and a weapon needs an 8 at most.
 
 | Wood | Bone | Stone or obsidian | Metal | Leather | Cloth |
 |---|---|---|---|---|---|

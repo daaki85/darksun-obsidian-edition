@@ -1,6 +1,6 @@
 # People
 
-**Spoilers throughout.** This page tells who the mod's new people are, where to find them and how their quests go. They are all in **Shattered Lands**. For the second game, see [Wake of the Ravager](RAVAGER.md).
+**Spoilers throughout.** This page tells who the mod's new people are, where to find them and how their quests go. They are all in **Shattered Lands**, its new lands included. For the second game, see [Wake of the Ravager](RAVAGER.md).
 
 To talk to someone, [use the eye](PLAYER-GUIDE.md#playing). Some answers depend on who is talking. If a talk leads nowhere, put another member in the lead and try again.
 
@@ -31,7 +31,7 @@ Celgor, Semyon and the cooked vulture can each be turned off under **Options →
   - [The judge in the tomb](#the-judge-in-the-tomb)
   - [The way through the Isles](#the-way-through-the-isles)
 - [The City of Draj](#the-city-of-draj)
-  - [Maxtlixoco and what he fights with](#maxtlixoco-and-what-he-fights-with)
+  - [Maxtlixoco, the high templar](#maxtlixoco-the-high-templar)
   - [The two braxat in the arena](#the-two-braxat-in-the-arena)
   - [The way through Draj](#the-way-through-draj)
 
@@ -58,7 +58,7 @@ His pen is in the middle column. Ask him how he beat the rampager, and tell him 
 | Blur, Cat's Grace (with New spells) | 6,000 |
 | Lightning Bolt, Haste | 9,000 |
 
-He has one of each scroll. A [preserver](FEATURES.md#preservers-int) learns from them as from any other. He also sells what he wears and carries: the Ashen Robe, a cloak, a quarterstaff and Bracers of Defense AC 8 (6,000). He never restocks. If the shop is empty, your game has no room for all of it yet. Come back later.
+He has one of each scroll. A preserver [learns from them](MAGIC.md#learning-preserver-spells) as from any other scroll. He also sells what he wears and carries: the Ashen Robe, a cloak, a quarterstaff and Bracers of Defense AC 8 (6,000). He never restocks. If the shop is empty, your game has no room for all of it yet. Come back later.
 
 If you insult him, take it back and he is friendly again. If you threaten to tell the templars, he won't talk to you until you make amends. Pay him 50 ceramic, or win him over with a Charisma check. During the escape he has only a few words for you.
 
@@ -74,8 +74,6 @@ If he lives through that fight, he goes off to find more members. On your next v
 
 In the pens he tells you who carries keys, which grain pots hide his gem and what the Alliance is planning. If you attack him, he fights back. With **New items** on, he also tells you about a shipment of weapons. Ask him **“Seen anything useful?”** From then on the pens' weapon rack holds **Thornwall**, a bone polearm +1. Once you have it, and before you leave the pens for good, tell him **“We found what was in that crate.”** Each member gets **250 XP**, once.
 
-[Developer notes](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#semyon).
-
 ### Breaking out with Scar
 
 Recruit Semyon just before the fight with Scar, then take Scar's offer to break out together. Head for the west exit. If Semyon is alive and on your side when the alarm sounds, he comes along and fights the guards beside Scar's men. Once you are through the grate he is gone.
@@ -88,13 +86,11 @@ Both can tell you about Celgor and Semyon. Ask Dinos **“Who else is in here?�
 
 The questions come up once the man is in his pen. The answers change if he is dead. You can ask about Celgor even if he fell in the opening fight. After the escape both men are gone.
 
-[Developer notes](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#what-dinos-and-the-trustee-say-about-them).
-
 ## Arena trips
 
 Kurzak calls you to the arena a little over eight hours after your last trip. Time stands still while the eye is out, so change back to the walk arrow while you wait. The count goes up by one when you walk out of the arena, however many waves you fought.
 
-After four trips Scar may challenge you. From the 1,000th on, your next trip on a festival day brings the [king's gifts](ITEMS.md#every-magic-item). On the 5,000th the Announcer declares that you have won. Go to the final battlefield to see the ending.
+After four trips Scar may challenge you. From the 1,000th on, your next trip on a festival day brings [the king's gifts](#festival-prizes). On the 5,000th the Announcer declares that you have won. Go to the final battlefield to see the ending.
 
 ## The champions' bout
 
@@ -113,8 +109,6 @@ Kill Scar **in the arena**, and champions from a distant arena come to test the 
 The halfling and the elf have Dexterity 22. It makes their AC 5 better, and gives them +4 to initiative and to hit with missiles. The half-giant has Dexterity 15. The others have 18, which makes their AC 4 better and gives them +2 to initiative and to hit with missiles. The halfling's staff sling needs no ammunition and leaves both hands free for sword and shield. The Tohr-kreen throws its chatkcha twice a round.
 
 **Loot the bodies before you leave the arena**, because they don't wait for you. The leftover Chill Arrows are only for a [Spellarcher](KITS.md#spellarcher), and the Tohr-kreen's chest piece only for a thri-kreen.
-
-[Developer notes](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-champions-bout).
 
 ## The arena's new creatures
 
@@ -139,15 +133,13 @@ The Soldier Kanks here are weaker than the level 6 ones in the Far Sands, whose 
 
 Hit the arena's vulture and its feathers come off. Cook it at the campfire in the pens. Then take it to Dinos and tell him **“We cooked the vulture from the arena.”** He sits you all down to eat. Everyone gets **100 XP** and is as well as after a full rest, and the unconscious wake up. No time passes. Eating it without him does nothing.
 
-[Developer notes](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-cooked-vulture).
-
 ## Legcrusher at the fountain
 
 If you are slow to answer Kurzak's call, he sends Legcrusher to fetch you. Wait for him in the fountain's room or in the passage before it. He yells for the guards, but the water drowns him out, and he attacks you alone. Anywhere else he only warns you.
 
 Either way, Kurzak is still waiting. From the moment Legcrusher speaks, or you strike him first by the fountain, you have two minutes of game time to get to Kurzak before he sounds the alarm. Killing Legcrusher doesn't stop the clock, and each round of the fight takes one minute.
 
-With **New items** on he fights with a bone polearm. Once he is dead, Kurzak misses him, and Dinos can tell you who comes down instead.
+With **New items** on he fights with a bone polearm and a shield. Once he is dead, Kurzak misses him, and Dinos can tell you who comes down instead.
 
 ## Kurzak sells weapons
 
@@ -199,7 +191,7 @@ In a save made at the caravan with an older version of the mod, leave the area a
 
 ## The Grey Isles road
 
-From the Elven Slavers' camp, go east through the Far Sands and the Cliff to the Collapsed Tunnel. Silt runners hunt there by day and floaters by night. The Journal follows the road as far as the fall of rock in the tunnel.
+From the Elven Slavers' camp, go east through the Far Sands and the Cliff to the Collapsed Tunnel. Silt runners hunt there by day and floaters by night. The Journal follows the road as far as the fall of rock in the tunnel. Walking up to it gives **3,000 XP**.
 
 ### Hadra, Garr and Toma
 
@@ -295,8 +287,9 @@ Win the game's last battle, and the Journal opens **The city of Draj**. Most of 
 - **In the arena.** Papan has the Announcer's box now, and she wants a good show.
 - **In the pyramid.** Xicotencatl feeds the sorcerer-king's jaguars and waits by the gate at night. The Veiled Alliance hides under the jaguars' cages, behind the kitchen: Chimali, Cocoton and Nauhyotl. Queen Tionaca lives off the long passage on the east side, and she wants the sorcerer-king weak. Maxtlixoco, the high templar, never leaves the Crystal Garden. Tectuktitlay himself is only heard, and the bars on his stair don't open.
 
-### Maxtlixoco and what he fights with
+### Maxtlixoco, the high templar
 
+<a id="maxtlixoco-and-what-he-fights-with"></a>
 This is the chapter's hardest fight. Maxtlixoco is a level 15 templar with 100 hit points (**9,000 XP**). His weapon is Moonlight, which hits harder at night. He wears Moonscale and the Jaguar Helm, whose Blur makes him hard to hit. He casts Hold Person, Flame Strike, Insect Plague, Ironskin, Harm, and Cure and Cause Critical Wounds.
 
 An Elite Guard, a Jaguar Warrior and two Moon Priests stand by the basin with him, and the priests cast too. Any warriors still alive on the stair and at the garden's east door join them.
@@ -331,7 +324,7 @@ Two **braxat** were bought for the victory games, which were never held. Take th
 10. **The Veiled Alliance.** By the cages, ask Xicotencatl about the people under them. The trapdoor is under the straw of the broken cage, and two jaguars are loose there. Talk to Chimali, and the shelf in the kitchen opens too. Don't tell her about Nauhyotl's gold coin. If you do, two more warriors wait on the stair.
 11. **The queen.** Agree to help her and ask her to send the guards away. Then only the two priests stay with Maxtlixoco. Ask her how the basin turns as well. If you betray her to the warriors or to Maxtlixoco, all the guards stay.
 12. **The captives in the west wing.** Fight the two priests next door. If the queen trusts you, you can say instead that she has sent for the captives. Send them to Chimali behind the kitchen, or through the hall once it's clear. Do this before the basin, and you can run from the golem.
-13. **The basin.** Turn the bowl on [Maxtlixoco](#maxtlixoco-and-what-he-fights-with), or fight him at full strength. If you didn't turn it, break it afterwards or carry it down to Chimali. Both need Strength, and carrying it needs more. Clear the garden and deal with the bowl for **10,000 XP**.
+13. **The basin.** Turn the bowl on [Maxtlixoco](#maxtlixoco-the-high-templar), or fight him at full strength. If you didn't turn it, break it afterwards or carry it down to Chimali. Both need Strength, and carrying it needs more. Clear the garden and deal with the bowl for **10,000 XP**.
 14. **The golem.** It comes next, and it falls into a heap of black stone. Search the heap for the Golem's Heart before you leave the pyramid. By day the Obsidian Smith makes it into Stoneheart, a mace +4, for nothing.
 15. **The way out.** Leave by the grate in the market's alley. The first time, somebody may be waiting. If you robbed or fought House Tsalaxa and Ydris lives, it's three half-giants and three house guards. If the people got the grain and the house isn't your enemy, they keep the guards busy and nobody fights you. Otherwise it's an Elite Guard, four Jaguar Warriors, two guards and a Moon Priest. The tunnel goes around them all.
 16. **Teaquetzl.** Tell the serf that everybody is awake, for **10,000 XP** and the ending. The captives you freed live here from now on.
@@ -403,3 +396,5 @@ lends you the room next door. It has the only bed in Draj that the party can sle
 - *The Obsidian Smith*: nobody can work the Golem's Heart.
 - *Citlali*: nobody pays XP for her silk. If the killers got her, her robe is in the strongbox in her store.
 - *One of the captives*: the others in the same pen want nothing more from the party, and nobody will hand them over. In the pyramid they still run.
+
+How the mod does it, for developers: [Semyon](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#semyon), [Dinos and the Trustee](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#what-dinos-and-the-trustee-say-about-them), [the champions](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-champions-bout), [the cooked vulture](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-cooked-vulture).

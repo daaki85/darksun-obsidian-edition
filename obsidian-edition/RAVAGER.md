@@ -12,7 +12,7 @@ On Windows you can also double-click `Play Wake of the Ravager (no Loader window
 
 ### Your sequel saves are converted
 
-A saved character in Wake has no room for the weapons that the mod lets you [choose](WEAPON-SPECS.md). So the Loader makes that room at every start. It changes the list of characters (`CHARSAVE.GFF`), `DARKRUN.GFF`, `DARKSAVE.GFF` and every save, quick saves too. **From then on play Wake only from the Loader.** Started any other way, the game shows the mod's items as money bags and can stop in the middle of a fight.
+Wake's files have no place to note a character's [chosen weapons](WEAPON-SPECS.md), so the Loader adds one. It does this at every start, to every save, quick saves too, and to the list of characters (`CHARSAVE.GFF`), `DARKRUN.GFF` and `DARKSAVE.GFF`. **From then on play Wake only from the Loader.** Started any other way, the game shows the mod's items as money bags and can stop in the middle of a fight.
 
 The Loader copies each file before it changes it. The copy has `.42H` at the end of its name, and the next one replaces it, so make a backup yourself too.
 
@@ -83,13 +83,13 @@ Most of the mod works the same way in both games, [the keys](PLAYER-GUIDE.md#the
 
 ### Every feature in the sequel
 
-Everything in [Features and changes](FEATURES.md) works in both games, unless an entry names only one. These are different in Wake. **Spoilers:** they name some places and finds.
+[Mod features](FEATURES.md) tells for each feature which game has it. Most work in both, but these are different in Wake. **Spoilers:** they name some places and finds.
 
 - **Hiding.** Tyr's streets, the forest, the Jann's desert, the Silt Sea Islands, the Clouds and Limbo count as the open sky. [Ranger Boots](ITEMS-RAVAGER.md#other-worn-items-in-the-sequel) help you to move silently and the [Drakeclaw Glove](ITEMS-RAVAGER.md#shields-and-gloves-in-the-sequel) to climb.
 - **Picking pockets.** A cleric who is also a thief can't do it in Wake: the USE screen has room only for Turn Undead.
 - **Two books.** Read the Tome of Understanding and the Manual of Quickness in Action **during a fight**, on their reader's turn. Right-click the book in the pack, then click its icon.
 - **Spells.** Lower Resistance lasts ten rounds and one more for each level. Heat Exhaustion lasts ten rounds for each level. An item that casts Focus Heat deals 2d6+6 damage.
-- **Scrolls that teach** are spellbooks here. [Any defiler can drop one](FEATURES.md#defilers-scrolls).
+- **Scrolls that teach** are spellbooks here. [Some defilers](#other-deadlines-and-encounters) may drop one.
 
 ## Places and deadlines
 
