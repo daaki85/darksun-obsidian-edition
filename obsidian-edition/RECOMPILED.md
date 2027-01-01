@@ -237,6 +237,9 @@ one. DOSBox doesn't use these options. All of them are on at first, except where
   soft shadows away from it. Uneven ground catches the light, wet ground glints, and lava glows. At night, whoever stands behind a wall is
   in the dark, which matters [when you attack](PLAYER-GUIDE.md#hitting). Without it, light goes through walls again.
   It needs **Full color light** and **Richer map colors**.
+- **HD-2D view** (off), by ElWardoLoco of the [Preserver Engine project](../CREDITS.md): walls, trees and tents stand up in 3D, and you see the map from an angle. **F7** goes from one angle to the
+  next, and one of them is the normal view. The game plays the same in all of them. The first start with it takes up to two minutes longer,
+  because the program makes the 3D maps from your game files. It needs a graphics card with OpenGL 3.3.
 - **Map zoom at the start** (the last one used): 2x, 3x, 4x or 5x. The wheel still zooms while you play.
 - **Wake of the Ravager's map edge** (every frame): how often the outer part of the sequel's map is drawn. If the map runs slowly on your
   computer, choose 20 or 15 times a second.

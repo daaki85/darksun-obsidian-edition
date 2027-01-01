@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The HD-2D view, an option** (both games on Dark Sun Recompiled, branch `claude/hd2d-view`; Daaki's choice, 2027-01-01)
+
+- **New**: **HD-2D view** on the Options tab, off at first: walls, trees and tents stand up in 3D, and **F7** changes the angle. By ElWardoLoco, Preserver Engine
+  project (MIT licence). It needs the Dark Sun Recompiled release that has the view (its branch `claude/hd2d-view`).
+- **Dev**: the setting `recompiled_hd2d`, passed on as `DS_HD2D=2`.
+
 **Three faults from Codex's playtest of 3.0.8** (both games, branch `claude/codex-round-three-faults`; issues #2077, #2078 and Dark Sun Recompiled's #549)
 
 - **Fixed: the combat log vanished in a fight** (Wake of the Ravager on Dark Sun Recompiled): Tab stopped and the Loader lost the game once a script put a

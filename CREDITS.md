@@ -48,6 +48,8 @@
     maker, ElWardoLoco, has since found many more faults in both games, [named where they are
     listed](obsidian-edition/GAME-BUGS.md): conversations and rewards that the party never got, spell effects that never
     ended, and talks that broke. The idea of one map of the whole land is ElWardoLoco's too.
+    Dark Sun Recompiled's HD-2D view is by ElWardoLoco, Preserver Engine project (MIT licence): the code that draws it and
+    the tool that cuts the games' areas for it.
 - **Rules:** AD&D 2nd Edition's *Player's Handbook*, *Dungeon Master's Guide*
   and *Monstrous Manual*, *Demihuman Deities*, *Player's Option: Combat &
   Tactics* and *Skills & Powers*, and the *Complete* handbooks (*Ranger's*,
