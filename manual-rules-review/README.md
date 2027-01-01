@@ -30,3 +30,9 @@ Copy the list to `answers/` under the same name and fill in the empty columns:
   verdict of the others.
 - One line can hold two rules. Answer for both, and give the verdict of the worse one.
 - Commit after each page, so that the work isn't lost.
+
+## Known since the prompt was written
+
+These are being changed too, so leave them out of the findings. The prompt's own list still holds.
+
+- **Flesh Armor for psionicists**: the rule "AC 10 minus psionicist level" goes, and the book's roll takes its place, on every page that tells of it.
