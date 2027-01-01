@@ -19,8 +19,8 @@ Look here to find or back up your saves, to go to a newer version, or to get hel
 
 ## Back up first
 
-**Back up before you switch engines, update or uninstall.** Copy both games' whole folders, or at least the saves and the list of your
-characters (`CHARSAVE.GFF`) in them and in their `cloud_saves` folders.
+**Back up before you switch engines, update or uninstall.** Copy both games' whole folders, with the folder `cloud_saves` if there is one. If you
+play through RecompLauncher or with `--data`, your saves are in [a data folder](#where-your-saves-are). Copy that too.
 
 **Once you have started Wake of the Ravager from the Loader**, keep playing it that way, on any engine. The Loader converts Wake's saves, and the original
 game can't read them until you [convert them back](RAVAGER.md#your-sequel-saves-are-converted).
@@ -34,8 +34,11 @@ game can't read them until you [convert them back](RAVAGER.md#your-sequel-saves-
 - **"The build stopped".** The program must be in a folder you can write to, not in `Program Files`. The `builder` folder must be beside `dsun.exe`. If it
   isn't, unzip the download again, whole.
 - **The window opens and closes at once.** Unzip the download again, whole.
-- **The game stops with an error.** Start it again. If you can make it happen again, [report it](#reporting-a-problem) with `dsun.log`, which is beside
-  `dsun.exe`. Copy the log first, because the next start writes a new one.
+- **The game stops with an error.** Copy the log, [`dsun.log`](#dsun-log), and start again. If you can make it happen again, [report
+  it](#reporting-a-problem) and attach the log.
+- <a id="dsun-log"></a>**Where is `dsun.log`?** On Windows it is beside `dsun.exe`, or in the `TEMP` folder if the program can't write there. With
+  RecompLauncher or `--data` it is in the data folder. Each start writes a new log and keeps the last one as `dsun-previous.log`. On Linux without a data
+  folder there is no file, and the lines appear in the terminal you started from.
 - **Anything else:** the program's guide has [a longer
   list](https://github.com/daaki85/darksun-recompiled/blob/main/docs/PLAYING.md#when-something-goes-wrong).
 
@@ -160,7 +163,7 @@ pens, leave that map and come back first.
 
 ## Where your saves are
 
-Your saves are in the game's folder, the one with `DSUN.EXE`. In DOSBox, Shattered Lands keeps them in the folder `cloud_saves` inside it.
+It depends on how you start the game. **The game's folder** is the one with `DSUN.EXE`.
 
 | How you play | Where the saves are |
 |---|---|
@@ -200,8 +203,9 @@ any file it replaces.
   `crash-logs`.
 - **In the games' folders:** the list of your characters (`CHARSAVE.GFF`), your saves and the order of the quick saves (`quick-saves.json`). The
   extra pages of the save window are the files `SAVB*`, `SAVC*`, `SAVD*` and, for QUICK, `SAVQ*`. Only the mod reads those.
-- **If you make maps**, two more matter. `sl-area-numbers.json`, in the game's folder, lets your saves find the people and things on your maps.
-  `area-test-saves`, in the Loader's folder, holds your saves while you try a map from the area editor. Don't delete it until they are back.
+- **If you make maps**, keep the file `sl-area-numbers.json` beside your saves of Shattered Lands, and `wotr-area-numbers.json` beside those of Wake. With
+  them your saves find the people and things on your maps. The folder `area-test-saves`, in the Loader's folder, holds your saves while you try a map from
+  the area editor. Don't delete it until they are back.
 
 ## Uninstalling
 

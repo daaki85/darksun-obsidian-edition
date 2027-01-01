@@ -59,8 +59,8 @@ This is the list of what the mod adds or changes, in eight tables. Each line lin
 
 | Feature | What you get | In the original games | Game | Turn off? |
 |---|---|---|---|---|
-| <a id="weapon-specialization"></a>**Weapon specialization** | [Fighters and gladiators choose a weapon spec](WEAPON-SPECS.md), which gives them more hits, damage and attacks. Rangers and a few kits choose a weapon for the extra attacks alone | Three attacks every two rounds with any weapon, for warriors | both | no |
-| <a id="the-peoples-kits"></a>**The people's kits** | [Guards, templars, defilers and many others](KITS.md#the-people-you-meet) fight with kits and weapon specs, by the same rules as you | – | both | no |
+| <a id="weapon-specialization"></a>**Weapon specialization** | [Fighters and gladiators choose a weapon spec](WEAPON-SPECS.md), which gives them more hits, damage and attacks. Rangers and a few kits choose a weapon too, and [most of them get less from it](WEAPON-SPECS.md#who-picks-what) | Three attacks every two rounds with any weapon, for warriors | both | no |
+| <a id="the-peoples-kits"></a>**The people's kits** | [Guards, templars, defilers and many others](KITS.md#the-people-you-meet) fight with kits and weapon specs, by the same rules as you | – | both | the kits |
 | <a id="two-weapons"></a>**Two weapons** | [Both hands hit less often](PLAYER-GUIDE.md#two-weapons), and the other hand attacks once a round | No penalty, and every attack with each hand | both | no |
 | <a id="attacks-of-opportunity"></a>**Attacks of opportunity** | Whoever walks out of an enemy's reach gives that enemy [a free attack](PLAYER-GUIDE.md#moving-in-a-fight) | Only from somebody on **Guard** | both | no |
 | <a id="hiding-in-shadows-to-backstab"></a>**Hiding in shadows to backstab** | [A thief can hide in a fight](PLAYER-GUIDE.md#hiding-in-shadows) and then strike as if from behind. Only the first attack in a round is a backstab, and it multiplies the weapon's dice | Only from behind. Two attacks a round, and the whole damage multiplied | both | no |
@@ -101,7 +101,7 @@ This is the list of what the mod adds or changes, in eight tables. Each line lin
 | <a id="preservers-first-spells"></a>**Preservers' first spells** | [You choose them](CHARACTERS.md#on-the-creation-screen) when you make the character | The game chose them | both | no |
 | <a id="psionic-powers-at-creation"></a>**Psionic powers at creation** | [You choose everyone's powers](CHARACTERS.md#on-the-creation-screen) before the game begins | The game chose them | both | no |
 | <a id="fuller-starting-gear"></a>**Fuller starting gear** | New characters start with [weapons and armour](CHARACTERS.md#starting-gear) that suit their class and kit | Less gear | both | yes |
-| <a id="the-ready-made-party"></a>**The ready-made party** | The four adventurers you get if you don't make a party [have weapon specs and kits](CHARACTERS.md#the-ready-made-party) | – | both | no |
+| <a id="the-ready-made-party"></a>**The ready-made party** | The four adventurers you get if you don't make a party [have weapon specs, and a kit or some of its skills](CHARACTERS.md#the-ready-made-party) | – | both | the kits |
 | <a id="dual-classing-as-the-manual-has-it"></a>**Dual-classing as the manual has it** | [A human can change class](CHARACTERS.md#more-than-one-class) from level 3, if the scores are high enough | From level 2, and one high score was enough | both | no |
 | <a id="ages-and-magical-aging"></a>**Ages and magical aging** | [Characters grow older](CHARACTERS.md#ages). Birthdays, and magic that ages them, can change their scores | – | both | no |
 | <a id="half-giants-two-handed-weapons"></a>**Half-giants' two-handed weapons** | [A half-giant can hold one in one hand](CHARACTERS.md#races), with a shield or a light weapon in the other | Both hands | both | yes |
@@ -168,14 +168,14 @@ Every item is on [Items](ITEMS.md) and [Wake of the Ravager's items](ITEMS-RAVAG
 
 ## Saves, graphics and sound
 
-<a id="saves"></a><a id="graphics"></a><a id="the-loader"></a><a id="dark-sun-recompiled"></a>Two programs come with the mod. [The Loader](LOADER.md) starts the games, and has your party's sheets, the [dice log](DICE-LOG.md), the journal and the options. [Dark Sun Recompiled](RECOMPILED.md) runs both games in widescreen without DOSBox, with far more colours and with a controller if you like.
+<a id="saves"></a><a id="graphics"></a><a id="the-loader"></a><a id="dark-sun-recompiled"></a>[The Loader](LOADER.md) comes with the mod. It starts the games, and has your party's sheets, the [dice log](DICE-LOG.md), the journal and the options. [Dark Sun Recompiled](RECOMPILED.md) is a program of its own that brings the mod and the Loader with it. It runs both games in widescreen without DOSBox, with far more colours and with a controller if you like.
 
 Your saves of Wake of the Ravager are [converted in place, after a backup](RAVAGER.md#your-sequel-saves-are-converted).
 
 | Feature | What you get | In the original games | Game | Turn off? |
 |---|---|---|---|---|
 | <a id="more-saves"></a><a id="saves-under-their-names"></a>**More saves** | [40 saves on four pages](PLAYING-WITH-THE-MOD.md#saving-and-loading), and the Loader [keeps a copy of each under its name](LOADER.md#named-saves) | 10 saves | both | no |
-| <a id="quick-save-quick-load-and-autosave"></a>**Quick save, quick load and autosave** | [**F5** saves at once](PLAYING-WITH-THE-MOD.md#saving-and-loading), **F9** loads, and the game also saves by itself | – | both | yes |
+| <a id="quick-save-quick-load-and-autosave"></a>**Quick save, quick load and autosave** | [**F5** saves at once](PLAYING-WITH-THE-MOD.md#saving-and-loading), and **F9** opens the quick saves for you to choose one. The game also saves by itself | – | both | yes |
 | <a id="a-full-disk-or-a-damaged-save"></a>**A full disk or a damaged save** | The game tells you, and [your older save stays](PLAYING-WITH-THE-MOD.md#saving-and-loading) | The save was cut short | both | no |
 | <a id="the-engine-gogs-dosbox-or-dosbox-x"></a><a id="picture-and-music"></a>**The engine: GOG's DOSBox or DOSBox-X** | [You choose the program that runs the games](ENGINES.md), the window's size, a filter for the picture and the device that plays the music | GOG's DOSBox as it is | both | yes |
 | <a id="game-speed"></a>**Game speed** | [Three speeds](PLAYING-WITH-THE-MOD.md#game-speed), and **Steady pace** keeps the party walking smoothly on a busy map | Slow on a busy map | both | yes |

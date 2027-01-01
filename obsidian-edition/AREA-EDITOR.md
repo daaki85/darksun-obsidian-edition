@@ -29,8 +29,9 @@ square under the pointer. In step 6 start at 35, 22 and load a Wake save.
    **Choose**, then **Create**. Your copy gets the last free number: 98, or a
    lower one if you have maps of your own already.
 3. Click **Objects** above the pictures. Click the **Wind Druid**, then click
-   open sand between the tents. The druid stays chosen, and the talk goes to
-   whoever is chosen.
+   open sand between the tents. The bottom bar must say **Wind Druid**, because the
+   talk goes to whoever is chosen. If it says **Scenery**, you clicked something that
+   stood there: choose the druid again and click bare sand.
 4. Press **Scripts**. On its first page, **Placement**, press **Talk**. Replace the sample with this:
 
    ```

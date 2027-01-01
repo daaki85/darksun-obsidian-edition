@@ -29,8 +29,8 @@ saves](SAVES.md#back-up-first) first. If it doesn't start, see [Troubleshooting]
 
 **To start with it**
 
-1. Follow [Start here](https://github.com/daaki85/darksun-obsidian-edition#start-here). One download brings the program, the mod and
-   everything they need, so you don't install Python.
+1. Download the program and unzip it: [the steps for Windows](https://github.com/daaki85/darksun-obsidian-edition#start-here), or [for
+   Linux](https://github.com/daaki85/darksun-recompiled/blob/main/docs/PLAYING.md#installing-on-linux). The mod and everything it needs are in the download.
 2. Open `dsun` and click a game marked **OBSIDIAN EDITION**. The mod needs [both games](README.md#requirements). If a button says that
    one isn't found yet, click it. Choose **Pick folder** and show the program the game's folder, or choose **Pick installer** if you have only GOG's
    installer. Then click the game again. The games under **Without the mod** need only themselves.
@@ -56,8 +56,8 @@ From then on **Play** starts Dark Sun Recompiled, until you [choose another engi
 is](#if-the-program-is-somewhere-else).
 
 **Updating.** Keep your old folder until you have checked the new one. If the program finds an older copy of the mod, choose **New
-version**. It first copies your options, named saves, Journal and the maps you made from there. If it doesn't ask, [copy them
-yourself](SAVES.md#updating) (step 3). [Dark Sun Recompiled's
+version**. It first copies your options, named saves, Journal and the maps you made from there. If it doesn't ask, follow
+[step 4 of Updating](SAVES.md#updating). [Dark Sun Recompiled's
 guide](https://github.com/daaki85/darksun-recompiled/blob/HEAD/docs/PLAYING.md#the-obsidian-edition-that-comes-with-it) has every case.
 
 Update the program and the mod together. The mod needs Dark Sun Recompiled 0.3.0 or later and warns you about an older one. Choose
@@ -248,7 +248,7 @@ them. All are on at first, except where it says so.
 - **GUS patches** (none): Shattered Lands also came with music for the Gravis UltraSound card, which needs that card's patch files (`.pat`).
   **Choose a folder...** is for the `ULTRASND\MIDI` folder of the original Gravis software. **Choose a .cfg file...** is for a set made for TiMidity, such as
   freepats or eawpats. **No patches** forgets them.
-- **Full log** (off): writes every line to `dsun.log`, for a bug report. The file grows large.
+- **Full log** (off): writes every line to [`dsun.log`](SAVES.md#dsun-log), for a bug report. The file grows large.
 
 You have to bring the ROMs and patches yourself. Shattered Lands plays the MT-32's music if it can, then the UltraSound's, and otherwise
 the FM music of old sound cards. Wake of the Ravager's music comes from its CD either way.

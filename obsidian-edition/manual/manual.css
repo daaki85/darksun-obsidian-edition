@@ -182,6 +182,7 @@ form.search input:focus { outline: 2px solid var(--sun); outline-offset: 1px; bo
 .search-results mark, main mark.found { background: color-mix(in srgb, var(--sun) 35%, transparent); color: inherit; border-radius: 2px; }
 .search-more { margin: 8px 10px; font: 500 14px var(--font-body); color: var(--sun); background: none;
                border: 1px solid var(--sun); border-radius: 3px; padding: 4px 12px; cursor: pointer; }
+.more-columns { margin: 12px 0 -6px; font-size: 13px; color: var(--muted); text-align: right; }
 @media (max-width: 900px) { nav.index { max-height: none; } nav.index ol ol { display: none; } }
 /* On a narrow screen the bar has the menus by their short names, in one row (two on a phone), and a button that puts the search box in their place. */
 @media (max-width: 980px) {

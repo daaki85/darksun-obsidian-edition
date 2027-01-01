@@ -43,23 +43,26 @@ A fight goes in rounds, and everyone has one turn in each.
 2. **The enemy under your pointer**, with your chance to hit. "14+ (35%)" means a roll of 14 or more on a twenty-sided die.
 3. **The combat log**, with everything rolled so far.
 
+**A right-click changes the pointer.** It is an arrow, a weapon or an eye, and a left-click uses the one you see.
+
 | To do this | Press or click |
 |---|---|
-| Hit an enemy | Click them. Your fighter walks up and strikes. |
-| Throw or shoot | Right-click until the pointer turns into a weapon, then click the enemy. |
+| Walk up to an enemy and hit them | Click them with the arrow. |
+| Throw or shoot | Click the enemy with the weapon. |
 | Attack without the mouse | **Tab** picks the nearest enemy, **Enter** attacks. |
 | Cast a spell | **U**, click the spell, click whoever it is for. |
 | See how far you can walk | **R** shows the squares, and hides them again. |
 | End a turn early | **Q**, then **END TURN**. |
 | Close a window | **Esc** |
 
-An attack ends the turn by itself. It also helps to know this:
+An attack ends the turn by itself.
 
 - **Don't walk away from an enemy who stands beside you.** They get a free attack on you.
 - **At 0 hit points a companion is Out Cold and [bleeding](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead).**
-  Heal them or bind their wounds before they reach -10. Survivors wake when the fight ends.
-- **Losing?** Press **F9**, then **Enter**, and you are back before the fight. Once all four are down it's too late for
-  that. Then choose **LOAD SAVED GAME** on the title menu, **QUICK**, the line that begins with "Auto", and **LOAD**.
+  Heal them before they reach -10, or bind their wounds: somebody ends a turn beside them without attacking, casting or
+  using a power. Survivors wake when the fight ends.
+- **Losing?** Press **F9**. The newest save is chosen already, and **Enter** takes you back to it. Once all four are down it's
+  too late for that. Then choose **LOAD SAVED GAME** on the title menu, **QUICK**, the line that begins with "Auto", and **LOAD**.
 - **Still too hard?** Press **Esc**, choose **Options** and move **GAME DIFFICULTY** to Easy before you walk out to the
   fight.
 - **Won in two rounds?** That was too easy for the Announcer, and a second group comes at once.
@@ -77,8 +80,8 @@ Read this before you close the last box. **You then have about half a minute to 
    brings them to the middle of the screen. Then click the dark doorway in the wall above them.
 4. "Do you wish to continue?" Answer **Yes**.
 
-If the game says **NO PATH FROM HERE**, click a little nearer to your party. If you are too late and they come, **F9** and **Enter** give you
-another try.
+If the game says **NO PATH FROM HERE**, click a little nearer to your party. If you are too late and they come, press **F9** and
+choose a save to try again from.
 
 ## 5. Heal, rest and save
 
@@ -121,7 +124,7 @@ On the title menu choose **CREATE CHARACTERS**. The party has four empty places.
 
 ![A druid in the making: the painting, the die, the classes with the elements below them, and on the right what a druid is](docs/first-evening-create.png)
 
-In Dark Sun Recompiled, the parchment on the right explains your last choice. Any four will do, but these make a good first party:
+In Dark Sun Recompiled, the parchment on the right explains your last choice. This is a good first party:
 
 | Who | Why |
 |---|---|
@@ -130,9 +133,9 @@ In Dark Sun Recompiled, the parchment on the right explains your last choice. An
 | a **human druid** of Water | heals now, and later cures poison and raises the dead |
 | a **half-elf preserver and thief** (a preserver is a wizard) | casts at a distance, picks locks and finds traps, but dies easily, so keep them behind the others |
 
-For the wizard's first spells take **Magic Missile**, which never misses. For the druid take the discipline **P-METAB** (psychometabolism,
-mind over body) and its power **Cell Adjustment**, which heals too. A **kit** is a special version of a class, and you can do without one for now. The
-[characters page](CHARACTERS.md#making-a-party) tells more of all this.
+For the preserver, pick **Magic Missile** first, because it never misses. If you then click **EXIT** twice, the game picks the other spells for you.
+For the druid take the discipline **P-METAB** (psychometabolism, mind over body) and its power **Cell Adjustment**, which heals too. A **kit** is a
+special version of a class, and you can do without one for now. The [characters page](CHARACTERS.md#making-a-party) tells more of all this.
 
 When all four stand there, close the window with the arch at its lower right, and press **START GAME**.
 

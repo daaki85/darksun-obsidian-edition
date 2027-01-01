@@ -174,8 +174,8 @@ Rest the pointer on a picture to read its name, and click it to choose. The word
 weapons you can still pick.
 
 The window shows only the weapons that your character can use. A gladiator can choose all twenty-two, and a fighter or a ranger every one but the double
-spear and the trikal. A ranger isn't offered the bow, because every ranger already has expertise with it. A Seeker can choose only what the sphere
-allows, and that can include the bow. If your fighter or ranger is a psionicist or a cleric too, there are fewer to pick from:
+spear and the trikal. Every ranger except a Seeker has expertise with the bow already, so they aren't offered it. A Seeker can choose only
+what the sphere allows, and that can include the bow. If your fighter or ranger is a psionicist or a cleric too, there are fewer to pick from:
 
 | The other class | Weapons you can choose | First weapon |
 |---|---|---|

@@ -18,7 +18,8 @@ through on it, so it may stop with an error.
 You need 64-bit Windows 10 or 11 and both games. The one you play must be GOG's. The other can be GOG's, Steam's or the original
 disc. GOG sells the two together.
 
-1. **Back up both games.** Copy each game's whole folder, the one with `DSUN.EXE` and your saves in it, somewhere safe.
+1. **Back up both games.** Copy each game's whole folder, the one with `DSUN.EXE` and your saves in it, somewhere safe. The mod [converts your saves of
+   Wake](obsidian-edition/RAVAGER.md#your-sequel-saves-are-converted) when it starts that game, and the original game can't read them after that.
 2. **Download**
    [`darksun-recompiled-windows-x64.zip`](https://github.com/daaki85/darksun-recompiled/releases/latest/download/darksun-recompiled-windows-x64.zip).
 3. **Unzip it.** Right-click it, choose **Extract All...**, type `C:\Games` and click **Extract**.

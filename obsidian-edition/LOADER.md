@@ -158,7 +158,7 @@ can be used](PLAYING-WITH-THE-MOD.md#showing-what-can-be-used-alt) while you hol
 | Hit dice: the better of two. Every character rolls each hit die twice and keeps the better one, at creation and at every level that brings one. | on | at once | [Hit points](CHARACTERS.md#hit-points) |
 | Half-giants' two-handed weapons: a half-giant can hold one in one hand, and a shield or a light weapon in the other. Cahulaks still take both hands. | on | at once | [Races](CHARACTERS.md#races) |
 | Helms make AC 1 better (in the original game they do nothing) | on | at once | [Armour](PLAYER-GUIDE.md#armour) |
-| Kits: each class has three, and some multiclass characters have kits too. A character can have one. Each kit gives something and costs something. Choose it on the KIT page when you create a character. A human without a kit can choose one after DUAL. | on | new characters, and a human's DUAL | [Kits](KITS.md) |
+| Kits: each class has three, and some multiclass characters have kits too. A character can have one. Each kit gives something and costs something. Choose it on the KIT page when you create a character. A human without a kit can choose one after DUAL. | on | at once for the kits in play. You choose one for a new character, or after a human's DUAL | [Kits](KITS.md) |
 | Travel time: going from one region to another takes hours of the game's day. It is two to six hours across the desert, and ten days with the caravan to the Jann. | on | at once | [Travel and waiting](PLAYING-WITH-THE-MOD.md#travel-and-waiting) |
 | Fuller starting gear: new characters, and the ready-made party, also get the melee weapon, missile weapon and leather armour that they lack, if their class may use them. Thri-kreen get nothing more. | on | new characters (the ready-made party: in a new game) | [Starting gear](CHARACTERS.md#starting-gear) |
 | Enemies cast their strongest spells. The original games never let them. In Shattered Lands, druids cast Flame Strike. In Wake of the Ravager, strong wizards cast Chain Lightning, high templars cast Blade Barrier and Firestorm, and the Lord Warrior casts spells up to Meteor Swarm. | on | at once. In Wake of the Ravager, it starts with the next spell an enemy picks. In Shattered Lands, an enemy that has already had a turn changes in its next fight | [Strongest spells](FEATURES.md#the-enemies-strongest-spells) |
@@ -206,9 +206,8 @@ Dark Sun Recompiled uses none of these. They are greyed out if you opened the Lo
 | GUS patches | none (then the `guspatches=` line of the program's `dsun.ini` decides). This is for Shattered Lands only, because Wake of the Ravager's music is on its CD | next start | **Choose a folder...**, **Choose a .cfg file...**, **No patches**: [Recompiled](RECOMPILED.md#its-options) |
 | Full log: writes every line to dsun.log, for a bug report. The file grows large. | off | next start | [Recompiled](RECOMPILED.md#its-options) |
 
-[The Recompiled page](RECOMPILED.md#its-options) tells what each option does and which music plays. On Windows `dsun.log` is beside `dsun.exe`, or in the
-`TEMP` folder if the program can't write there. The log of the run before is kept as `dsun-previous.log`. On Linux the lines appear in the terminal
-you started the Loader from.
+[The Recompiled page](RECOMPILED.md#its-options) tells what each option does and which music plays. The troubleshooting page tells [where `dsun.log`
+is](SAVES.md#dsun-log).
 
 #### Wake of the Ravager
 
