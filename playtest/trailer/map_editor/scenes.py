@@ -1,4 +1,4 @@
-"""scenes.py open|play|end: the film's shots from the game itself (1920x1080, the caption on a dark band clear of the game's boxes)."""
+"""scenes.py open|blankwalk|play|end: the film's shots from the game itself (1920x1080, the caption on a dark band clear of the game's boxes)."""
 import subprocess, sys
 from PIL import Image, ImageDraw
 from compose import *
