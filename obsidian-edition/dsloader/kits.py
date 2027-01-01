@@ -64,7 +64,7 @@ MELEE, MISSILE, SHIELD, THROWN, TWO_HANDED, ARMOUR = 0x01, 0x02, 0x04, 0x10, 0x4
 METAL, LEATHER, NO_MATERIAL_BIT = 4, 5, 0x40
 # a Lifebinder's weapon kinds (specialize.KINDS' numbers): club, mace, quarterstaff, sling, staff sling
 BLUNT = frozenset((1, 4, 8, 14, 15))
-# a Shinobi's: dagger, short sword, quarterstaff, chatkcha, bow, sling, staff sling
+# a Shinobi's: dagger, short sword, quarterstaff, chatkcha, bow, sling, staff sling, darts
 SHINOBI_KINDS = frozenset((2, 3, 8, 12, 13, 14, 15, 21))
 SHINOBI = KIT_IDS["Shinobi"]
 BOW = 13  # (the bow's weapon kind: every ranger's expertise but a Seeker's, whose sphere decides)

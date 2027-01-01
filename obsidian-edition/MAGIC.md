@@ -244,10 +244,6 @@ If magic has added no years, nothing happens.
 
 Some spells are only in one of the two games, and have its name after them. Some names differ a little in Wake. Flame Arrow is Flaming Arrow there, for example.
 
-![Wizard spells on USE](docs/new-spells.png)
-
-![More wizard spells on USE](docs/new-spells-2.png)
-
 ### Wizard spells of level 1
 
 Preservers can cast these from the start.
@@ -608,8 +604,6 @@ Shillelagh, Flame Blade and Spiritual Hammer need an empty hand. The weapon is g
 - **Spiritual Hammer** makes a hammer that counts as a mace. It has +1 to hit and damage, +2 from caster level 7 and +3 from level 13.
 
 #### Level 6
-
-![Sixth-level priest spell descriptions](docs/new-priest-spells.png)
 
 Clerics and druids can cast these ten from class level 11. Shattered Lands has them from the mod. Wake had eight of them already, and the mod adds Restore Youth and Whirlwind.
 

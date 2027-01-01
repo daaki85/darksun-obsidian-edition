@@ -100,7 +100,7 @@ and carries her equipped weapon through her walking and combat animations.
 ## Half-elves
 
 Half-elves have the elves' combinations and eleven more, because they can be a Druid too. The Cleric/Preserver wears a cream and plum robe.
-Half-elves are as tall as humans on the map, and [elves are taller and leaner](FEATURES.md#elves-and-half-elves).
+Their figures and faces [are different from the elves'](PLAYING-WITH-THE-MOD.md#how-the-party-looks).
 
 ![The half-elf man and woman on sand-coloured ground in each of their forty-eight outfits](docs/outfits/map-half-elf.png)
 
@@ -136,7 +136,7 @@ The mul can be a Cleric, a Druid, a Fighter, a Gladiator, a Psionicist or a Thie
 
 ## The thri-kreen
 
-![The thri-kreen's picture in the game without the mod, its one painting with the mod, and its figure on the map](docs/outfits/thri-kreen.png)
+![The thri-kreen's picture without the mod, its painting with the mod for every class, and its figure on the map](docs/outfits/thri-kreen.png)
 
 ## In Wake of the Ravager
 

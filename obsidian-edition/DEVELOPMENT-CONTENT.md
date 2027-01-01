@@ -515,7 +515,7 @@ Verified in both games: [log](../playtest/logs/2026-12-27-wake-playtest-faults.m
 
 ## Graphics disappearing in a busy area
 
-([In the bugs fixed](GAME-BUGS.md#pictures-and-memory).)
+The bug as a player sees it: [the game's bugs, fixed](GAME-BUGS.md#pictures-and-memory).
 
 How: the game's picture cache (`DSUN.EXE` 25FA6h, the slot for a WALL or BMP chunk) has 300
 slots, each 16 bytes: a picture's number, length, place in the store, memory and flags. The count
@@ -720,8 +720,8 @@ code after the script's end that says one or the other and jumps back past the
 game's lines, as `pensasks.py` does; the scripts do the rest as the game has
 them. Dinos's script is `pensasks.py`'s copy by then, whose own jumps leave bytes that don't
 read on: the places come from the game's script, and a line is changed only where the copy
-still has the game's bytes. Tests: `test_kurzak`. In play: [unverified](DEVELOPMENT.md#unverified) (it needs Legcrusher killed at
-the fountain and the party late for a fight).
+still has the game's bytes. Tests: `test_kurzak`. Played with Legcrusher alive ([log](../playtest/logs/2026-11-05-champions-run.md)), not with him dead
+(he must be killed at the fountain, and the party late for a fight).
 
 **Legcrusher at the fountain** (the user's design, 2026-11-11): his fetching speech (136 at 31Dh,
 "Kurzak told me to bring you to the arena. If ya don't go, ") becomes a jump to code after the

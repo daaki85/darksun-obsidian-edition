@@ -190,7 +190,7 @@ def write(sl_dir: str, wotr_dir: Optional[str] = None, out_dir: str = OUT) -> Li
 
     stock = draw.image(art.decode_frame(resources[("BMP ", art.FIGURE_FIRST + THRI_KREEN - 300)])[2])
     kreen = painting(THRI_KREEN - 300, inventoryart.THRI_KREEN[0])
-    save(draw.grid([(stock, ["The game's own"]), (kreen, ["Every build"]), (figure(THRI_KREEN, None), ["On the map"])],
+    save(draw.grid([(stock, ["Without the mod"]), (kreen, ["Every class"]), (figure(THRI_KREEN, None), ["On the map"])],
                    PARCHMENT, DARK_LABEL), "thri-kreen.png")
 
     steps = [[(draw.side_by_side([figure(300, HUMAN_LAYERS[c], f), figure(301, HUMAN_LAYERS[c], f)]), [NAMES[c]])

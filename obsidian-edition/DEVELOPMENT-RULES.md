@@ -1428,7 +1428,7 @@ restore, is the scripts' request 1 elsewhere.
    - casts the free cures (809A2h -> 5B8:20h, 78BA8h, the game's cast): Cure Disease, Remove Curse and Remove Paralysis from 5th level, and a
      druid's Neutralize Poison from 7th;
    - takes the effects' bitset (76944h). The game did that before the cures; `rest_cures_first` casts them first ([the
-     fix](DEVELOPMENT-CONTENT.md#the-games-spells));
+     fix](DEVELOPMENT-CONTENT.md#other-bugs-in-the-games-program));
    - takes Acid off;
    - gives an Okay member the sheet's most HP (808AFh), the most PSP (808F3h), and STR from the sheet unless Diseased;
    - kills the Poisoned (1000 damage, 80963h).

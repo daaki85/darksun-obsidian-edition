@@ -245,8 +245,6 @@ In Wake of the Ravager you get [four other adventurers](RAVAGER.md#the-sequels-r
 - **Cermak** is a human preserver who used to be a gladiator, and he is [an Arcanist](KITS.md#arcanist). His weapon specs for the long sword and the axe come back with his gladiator levels.
 - **Cilla** is an elf preserver, druid and thief. A druid can't wear her leather armour, so she knows the spell Armor. Daylight never halves her chance to hide.
 
-![Cilla's Armor spell](docs/default-party-armor.png)
-
 ![Gerakis's starting weapons](docs/default-party-gerakis.png)
 
 ### Adding characters

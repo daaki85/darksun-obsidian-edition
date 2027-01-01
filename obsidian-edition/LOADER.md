@@ -164,7 +164,7 @@ can be used](PLAYING-WITH-THE-MOD.md#showing-what-can-be-used-alt) while you hol
 | Enemies cast their strongest spells. The original games never let them. In Shattered Lands, druids cast Flame Strike. In Wake of the Ravager, strong wizards cast Chain Lightning, high templars cast Blade Barrier and Firestorm, and the Lord Warrior casts spells up to Meteor Swarm. | on | at once. In Wake of the Ravager, it starts with the next spell an enemy picks. In Shattered Lands, an enemy that has already had a turn changes in its next fight | [Strongest spells](FEATURES.md#the-enemies-strongest-spells) |
 | Falling, dying and Raise Dead by the book: a party member at 0 hit points or below bleeds, and loses one more each round. At -10 they die, unless they are healed or a companion tends them first. Raise Dead can fail, and the chance depends on CON. | on | at once | [Falling and dying](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead) |
 | Species enemies: each ranger picks one kind of foe for life and has +4 to hit it. If the choice opens after you load a game, click EXIT twice to put it off until the next load. | on | at once | [Species enemies](CHARACTERS.md#species-enemies) |
-| Proficiencies: every class but the clerics, druids and preservers learns them by itself as it gains levels. The dice for them are rolled in fights and after a rest. | on | at once | [Proficiencies](CHARACTERS.md#proficiencies) |
+| Proficiencies: gladiators, rangers, psionicists, thieves and fighters gain them as they level up. The dice for them are rolled in fights and after a rest. | on | at once | [Proficiencies](CHARACTERS.md#proficiencies) |
 
 #### New content
 

@@ -401,49 +401,49 @@ for the steps it leaves out. Places are in the game's 320x200 unless the entry s
 | Picture | Newest entry | Older entries |
 |---|---|---|
 | `backstab-see-through.gif` | [2026-12-31](#retakes-of-2026-12-31) | [2026-12-22](#retakes-of-2026-12-22) |
-| `bonescale.png`, `wide-zoom.gif` | [2026-12-21](#retakes-of-2026-12-21) |  |
-| `calendar-in-game-ravager.png`, `calendar-in-game-sl.png`, `journal-tour.gif`, `merchants-calendar.png`, `world-map-ravager.png`, `world-map-sl-draj.png`, `world-map-sl-tablelands.png`, `world-map-tour.gif` | [The calendar, the world map and the Journal](#the-calendar-the-world-map-and-the-journal) |  |
-| `celgor-body.png`, `pens-asks.png` | [2026-12-24](#retakes-of-2026-12-24) | [Talks and people](#talks-and-people) |
-| `celgor-pens.png`, `celgor-wins.png` | [2026-12-15](#retakes-of-2026-12-15) |  |
-| `celgor-shop.png` | [2026-12-27](#retakes-of-2026-12-27) | [Talks and people](#talks-and-people) |
-| `combat-log-detail.png` | [2026-12-31](#retakes-of-2026-12-31) |  |
-| `creation-store-recall.png`, `default-party-armor.png` | [2026-11-27](#retakes-of-2026-11-27-the-outfits) |  |
+| `calendar-in-game-sl.png`, `world-map-ravager.png` | [2027-01-01](#retakes-of-2027-01-01) | [The calendar, the world map and the Journal](#the-calendar-the-world-map-and-the-journal) |
+| `celgor-shop.png` | [2027-01-01](#retakes-of-2027-01-01) | [2026-12-27](#retakes-of-2026-12-27), [Talks and people](#talks-and-people) |
+| `combat-log-detail.png` | [2027-01-01](#retakes-of-2027-01-01) | [2026-12-31](#retakes-of-2026-12-31) |
+| `compare.png`, `first-evening-create.png`, `game-keys.png`, `loader-options.png`, `loader-start.png` | [2027-01-01](#retakes-of-2027-01-01) |  |
+| `creation-store-recall.png` | [2026-11-27](#retakes-of-2026-11-27-the-outfits) |  |
 | `creation-weapons.png` | [2026-12-30](#retakes-of-2026-12-30) | [2026-12-27](#retakes-of-2026-12-27), [2026-12-25](#retakes-of-2026-12-25), [2026-12-15](#retakes-of-2026-12-15), [2026-12-08](#retakes-of-2026-12-08) |
-| `default-party-gerakis.png`, `dialogue.png`, `journal.png`, `new-spells.png`, `recompiled-wide-view.png`, `scene-pointer.png`, `wand-charges.png` | [2026-12-08](#retakes-of-2026-12-08) |  |
-| `dicelog-readable.png`, `dicelog.png` | [2026-12-08](#retakes-of-2026-12-08) | [The Loader's window for a picture](#the-loaders-window-for-a-picture) |
-| `dust.png`, `floating-names.png`, `gear.png`, `hit-chance-hover.png`, `squares-in-reach.png` | [2026-12-21](#retakes-of-2026-12-21) | [2026-11-27](#retakes-of-2026-11-27-the-outfits) |
+| `default-party-gerakis.png`, `wand-charges.png` | [2026-12-08](#retakes-of-2026-12-08) |  |
 | `effects-charges.png` | [2026-12-24](#retakes-of-2026-12-24) | [2026-12-08](#retakes-of-2026-12-08), [Screens, boxes and effects](#screens-boxes-and-effects) |
 | `effects-weapons.png`, `new-spells-effects.png` | [2026-12-08](#retakes-of-2026-12-08) | [Screens, boxes and effects](#screens-boxes-and-effects) |
-| `elvenkind.png`, `look-box.png`, `save-pages.png` | [Screens, boxes and effects](#screens-boxes-and-effects) |  |
 | `floating-charges.png` | [2026-12-24](#retakes-of-2026-12-24) | [2026-12-22](#retakes-of-2026-12-22), [2026-12-21](#retakes-of-2026-12-21), [2026-12-08](#retakes-of-2026-12-08), [2026-11-27](#retakes-of-2026-11-27-the-outfits) |
 | `fogbolt.png`, `semyon-escape.png` | [2026-12-24](#retakes-of-2026-12-24) | [2026-12-21](#retakes-of-2026-12-21) |
 | `game-journal-talks.png`, `show-usable.png`, `xp-next.png` | [2026-12-27](#retakes-of-2026-12-27) |  |
-| `half-elves.png` | [The area editor, the Loader window and half-elves.png (2026-12-21)](#the-area-editor-the-loader-window-and-half-elvespng-2026-12-21) |  |
-| `journal-isles.png`, `shadowseeker-box.png` | [2026-12-24](#retakes-of-2026-12-24) |  |
-| `leftover-well.png`, `lights.png`, `nightfall.png`, `talk.png` | [2026-12-25](#retakes-of-2026-12-25) |  |
+| `half-elves.png` | [2027-01-01](#retakes-of-2027-01-01) | [The area editor, the Loader window and half-elves.png (2026-12-21)](#the-area-editor-the-loader-window-and-half-elvespng-2026-12-21) |
+| `hit-chance-hover.png`, `squares-in-reach.png` | [2026-12-21](#retakes-of-2026-12-21) | [2026-11-27](#retakes-of-2026-11-27-the-outfits) |
+| `journal-tour.gif`, `world-map-tour.gif` | [The calendar, the world map and the Journal](#the-calendar-the-world-map-and-the-journal) |  |
+| `lights.png`, `nightfall.png`, `talk.png` | [2026-12-25](#retakes-of-2026-12-25) |  |
+| `look-box.png`, `save-pages.png` | [Screens, boxes and effects](#screens-boxes-and-effects) |  |
 | `magic-glint.gif` | [2026-12-31](#retakes-of-2026-12-31) | [2026-12-24](#retakes-of-2026-12-24), [2026-12-21](#retakes-of-2026-12-21), [2026-11-27](#retakes-of-2026-11-27-the-outfits) |
-| `moving-figures-beasts.gif`, `moving-figures-monsters.gif`, `shapeshift-change.gif`, `shapeshift.png` | [Shapeshift's picture (2026-12-26)](#shapeshifts-picture-2026-12-26) |  |
-| `options.png` | [2026-12-24](#retakes-of-2026-12-24) | [2026-12-08](#retakes-of-2026-12-08), [The Loader's window for a picture](#the-loaders-window-for-a-picture) |
-| `pens-asks-dead.png` | [Talks and people](#talks-and-people) |  |
+| `moving-figures-beasts.gif`, `shapeshift.png` | [Shapeshift's picture (2026-12-26)](#shapeshifts-picture-2026-12-26) |  |
+| `moving-figures-monsters.gif` | [2027-01-01](#retakes-of-2027-01-01) | [Shapeshift's picture (2026-12-26)](#shapeshifts-picture-2026-12-26) |
 | `picture-modes.png` | [2026-12-24](#retakes-of-2026-12-24) | [2026-12-08](#retakes-of-2026-12-08), [2026-11-27](#retakes-of-2026-11-27-the-outfits) |
 | `ravager-save-pages.png` | [2026-12-21](#retakes-of-2026-12-21) | [2026-12-08](#retakes-of-2026-12-08) |
-| `rings.png`, `shadows.png` | [2026-12-08](#retakes-of-2026-12-08) | [2026-11-27](#retakes-of-2026-11-27-the-outfits) |
-| `species-enemy.png`, `wide-rich-map.png` | [2026-12-29](#retakes-of-2026-12-29) |  |
+| `recompiled-wide-view.png` | [2027-01-01](#retakes-of-2027-01-01) | [2026-12-08](#retakes-of-2026-12-08) |
+| `rings.png` | [2026-12-08](#retakes-of-2026-12-08) | [2026-11-27](#retakes-of-2026-11-27-the-outfits) |
+| `shadowseeker-box.png` | [2026-12-24](#retakes-of-2026-12-24) |  |
+| `species-enemy.png` | [2027-01-01](#retakes-of-2027-01-01) | [2026-12-29](#retakes-of-2026-12-29) |
 | `steady-pace.gif` | [2026-12-08](#retakes-of-2026-12-08) | [2026-11-27](#retakes-of-2026-11-27-the-outfits), [The combat log and the steady pace](#the-combat-log-and-the-steady-pace) |
 | `viewer.png` | [The area editor, the Loader window and half-elves.png (2026-12-21)](#the-area-editor-the-loader-window-and-half-elvespng-2026-12-21) | [The Loader's window for a picture](#the-loaders-window-for-a-picture) |
 | `weapon-of-choice.png` | [2026-12-30](#retakes-of-2026-12-30) | [2026-12-27](#retakes-of-2026-12-27), [2026-12-15](#retakes-of-2026-12-15) |
 | `weapon-picker-options.png` | [2026-12-30](#retakes-of-2026-12-30) | [2026-12-27](#retakes-of-2026-12-27), [2026-12-24](#retakes-of-2026-12-24), [Screens, boxes and effects](#screens-boxes-and-effects) |
 | `whirlwind.gif` | [2026-12-24](#retakes-of-2026-12-24) | [2026-12-21](#retakes-of-2026-12-21), [2026-11-27](#retakes-of-2026-11-27-the-outfits) |
 | `wide-arena-night-fight.png`, `wide-tyr-day-night.png` | [2026-12-31](#retakes-of-2026-12-31) | [2026-12-08](#retakes-of-2026-12-08) |
-| `wide-creation-panels.png` | [2026-12-27](#retakes-of-2026-12-27) | [2026-12-22](#retakes-of-2026-12-22), [2026-12-21](#retakes-of-2026-12-21) |
-| `wide-creation-ravager.png` | [2026-12-29](#retakes-of-2026-12-29) | [2026-12-24](#retakes-of-2026-12-24), [2026-12-21](#retakes-of-2026-12-21) |
-| `wide-creation-sl.png` | [2026-12-27](#retakes-of-2026-12-27) | [2026-12-21](#retakes-of-2026-12-21) |
+| `wide-creation-panels.png` | [2027-01-01](#retakes-of-2027-01-01) | [2026-12-27](#retakes-of-2026-12-27), [2026-12-22](#retakes-of-2026-12-22), [2026-12-21](#retakes-of-2026-12-21) |
+| `wide-creation-ravager.png` | [2027-01-01](#retakes-of-2027-01-01) | [2026-12-29](#retakes-of-2026-12-29), [2026-12-24](#retakes-of-2026-12-24), [2026-12-21](#retakes-of-2026-12-21) |
+| `wide-creation-sl.png` | [2027-01-01](#retakes-of-2027-01-01) | [2026-12-27](#retakes-of-2026-12-27), [2026-12-21](#retakes-of-2026-12-21) |
 | `wide-inventory-ravager.png` | [2026-12-30](#retakes-of-2026-12-30) | [2026-12-29](#retakes-of-2026-12-29), [2026-12-27](#retakes-of-2026-12-27) |
 | `wide-inventory-sl.png` | [2026-12-30](#retakes-of-2026-12-30) | [2026-12-27](#retakes-of-2026-12-27) |
 | `wide-inventory-thief.png` | [2026-12-29](#retakes-of-2026-12-29) | [2026-12-27](#retakes-of-2026-12-27) |
 | `wide-item-box.png` | [2026-12-30](#retakes-of-2026-12-30) |  |
 | `wide-map-ravager.png`, `wide-map-sl.png` | [2026-12-29](#retakes-of-2026-12-29) | [2026-12-21](#retakes-of-2026-12-21) |
 | `wide-night-light.png` | [2026-12-31](#retakes-of-2026-12-31) | [2026-12-29](#retakes-of-2026-12-29) |
+| `wide-rich-map.png` | [2026-12-29](#retakes-of-2026-12-29) |  |
+| `wide-zoom.gif` | [2026-12-21](#retakes-of-2026-12-21) |  |
 
 **When a window's layout changes, take its pictures again in the same pull request.** To tell whether a picture is old, set it beside a grab cut the same way: rows
 counted in the picture alone say nothing of the game.
@@ -1008,6 +1008,30 @@ All wide, on Dark Sun Recompiled with the window at 1930x1113 and the picture at
 - A change of the wheel's zoom stays for the next start: set it back. The pictures are at the program's
   normal zoom (`zoom=3` in `dsun.ini` beside the program); at 2.5 the figures and labels come out too small.
 - **The arena with the mended shadows**: `gameclock.py 23` in the middle of a fight turns it to night, and the shadows follow at the next step of the map.
+
+### Retakes of 2027-01-01
+
+[The log](logs/2027-01-01-pictures-for-the-docs-review.md). Recompiled's pictures are at 1920x1080 and never saved; positions are the picture's (the window's less 5, 28).
+
+- **A load in the wide window**: `loadsave.sh`'s clicks are for the 320x240 window and leave the wide one in the intro. Start with `start_recomp.sh`, click (15,255) once
+  a second until the title menu is up, then LOAD SAVED GAME (1005,589), which may take a second click, and LOAD (1378,265). Start the dice log again after it.
+- **Places**: a map place (wx, wy) is at 960 + 3 * (wx - camera x - 160), 540 + 3 * (wy - camera y - 100) at the normal zoom. `pointer.py` right-clicks in the small window, so
+  do that by hand on bare floor until it reads the mode you want.
+- **The creation board**: classes at x 990, y 196 and 31 a row; the lower list at x 1000, y 567 and 31 a row, its last line (945,692) turning the page; the painting
+  (220,380); the die (660,535). A click on a picked class or kit takes the pick back.
+  - `first-evening-create.png`: DRUID, its spheres' page, the pointer by the name.
+  - `species-enemy.png`: a ranger with a discipline and a sphere, DONE, four powers at y 348, x 762, 856, 950 and 1140; the window comes after them. WEAPONS alone never opens it.
+- `celgor-shop.png`: as on [2026-12-27](#retakes-of-2026-12-27). He stands at the party's square: the eye on (917,436), Talk (990,470), key 1, boxes clicked at (1500,200), key 1, a box.
+- `recompiled-wide-view.png` and `combat-log-detail.png`: `arena-celgor-user`, `L`, clicks (990,760), (990,950), (995,1060), the pointer at the bottom edge for a second, (940,620), and
+  the Announcer's boxes away. The first is K'ratchek's first attack (Tab, Return). The second is the next wave: **+** (1866,726) and the level button (1706,466) on a party member's turn, then
+  Gerakis's Tab and Return, grabbed 0.9 s later.
+- `moving-figures-monsters.gif`: `pens-after-scar`, [the creatures](logs/2026-12-26-feature-shorts.md#the-fourth-short-figures-that-move-2026-12-27) of area 7, the log hidden; 4 s
+  of `x11grab` at 30 a second, 15 kept.
+- `loader-start.png`, `loader-options.png`: the Loader at 1320x780, both games in `/opt/GOG Games`, `recompiled` in `settings.json` naming any Linux program that has a
+  `builder/tools/build_game.py` beside it. **Stop telling me** takes the line about a new version away. `options_open` is `["rules"]`, and the wheel goes four steps down.
+- `calendar-in-game-sl.png`, `world-map-ravager.png`, `game-keys.png`: the program's pages drawn by the Loader's own code at 1920x1080, no game started.
+- `half-elves.png`: [a script](logs/files/2027-01-01-half-elves.py), from the figures the class outfits change.
+- **43 pictures left the manual** the same day, since no page for players showed them or because they were pictures of text. Their recipes stand under their dates here.
 
 ## Research with pictures, not for the docs
 

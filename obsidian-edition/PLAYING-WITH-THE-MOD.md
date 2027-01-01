@@ -56,6 +56,8 @@ together in one figure, as **6** does.
 The game pauses while you read. Close a page with **Done** or Esc.
 **Keys** shows the main keys, and [the player's guide](PLAYER-GUIDE.md#the-games-keys) has them all. F5 and F9 aren't there when quick saves are off.
 
+![The Keys page in the wide view: screens and saving on the left, the party and a fight on the right](docs/game-keys.png)
+
 ### The controller's buttons
 
 In Dark Sun Recompiled, press **Start** and choose **Keys** to see what each button does.
@@ -103,7 +105,7 @@ Skill rolls and new levels appear here too. A click on the panel never moves the
 The panel goes away while a menu or a conversation is open, and in DOSBox also while the map scrolls at the screen's edge.
 If it covers the damage numbers over the figures, make it smaller.
 
-![Expanded combat log in Detail mode](docs/combat-log-detail.png)
+![The larger combat log in Detail: Gerakis hits a Tohr-kreen for 26, with each bonus to the roll and to the damage named](docs/combat-log-detail.png)
 
 ## The map, the view and the pointer
 
@@ -290,7 +292,7 @@ Shattered Lands has two pages, Draj and the Tablelands, and the buttons or the a
 
 ![Choosing a destination and travelling](docs/world-map-tour.gif)
 
-![The Tablelands in Wake](docs/world-map-ravager.png)
+![The world map in Wake of the Ravager, with Tyr and the roads from it](docs/world-map-ravager.png)
 
 ### Travel by the world map
 
@@ -380,9 +382,7 @@ and the Journal adds the year. Characters grow a year older on their [birthdays]
 A year has 375 days: twelve months of 30 days, and a festival of five days after every fourth month.
 A king's age has 77 years.
 
-![Months and festivals in order](docs/merchants-calendar.png)
-
-![Dessalia on the calendar](docs/calendar-in-game-sl.png)
+![The calendar on the first day of Dessalia: the month of Macro with the festival below it, and a list of the year's five festivals](docs/calendar-in-game-sl.png)
 
 ### Festivals
 
@@ -417,7 +417,7 @@ Change the race, sex or class on the creation screen to see each [outfit and por
 Humans wear the outfit of their active class. Other races have one for each combination of classes, but thri-kreen have a single look.
 Elves have pointed ears, and half-elves look different from both humans and elves.
 
-![Humans, elves and half-elves](docs/half-elves.png)
+![A human, an elf and a half-elf, man and woman: above as Fighters, below as Preservers](docs/half-elves.png)
 
 What a character wears and holds shows on the figure at once. Thri-kreen show only weapons and shields.
 A druid's cape can hide armour and belts, and a figure with few clothes shows little of its armour.

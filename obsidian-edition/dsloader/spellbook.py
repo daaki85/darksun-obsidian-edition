@@ -1,4 +1,4 @@
-"""The Spells tab: what each spell and psionic power really does, from the game's own records
+"""What each spell and psionic power really does, from the game's records
 (the same ones the dice log reads), which in places differ from the manual and AD&D."""
 
 import struct

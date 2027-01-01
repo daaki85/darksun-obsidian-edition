@@ -274,7 +274,7 @@ In this game you wear gloves in a hand, as you do a shield.
 | ![](docs/items/golems-heart.png) | ***Golem's Heart*** (carried) | no power. The **Obsidian Smith** in the market of Draj makes ***Stoneheart*** out of it | left by the obsidian golem in the Crystal Garden of Draj's great pyramid |
 | ![](docs/items/tome-of-understanding.png) | ***Tome of Understanding*** | anyone can read it, like a scroll: right-click it in the inventory, then click its icon. Whoever carries it gains 1 point of WIS for good, and the tome is gone. With WIS 25 nothing happens, and you keep the tome. You can't read it in a fight. In Wake of the Ravager it is the other way round: you can read it [only in a fight](RAVAGER.md#every-feature-in-the-sequel) | **Father Garyn**'s gift, in Teaquetzl, when the party brings him the ranike pith from Notaku |
 | ![](docs/items/manual-of-quickness.png) | ***Manual of Quickness in Action*** | a book of exercises that you read like the tome. The reader gains 1 point of DEX for good, and the manual is gone. With DEX 25 nothing happens, and you keep it | sold by the **relic trader** in the market of the Grey Isles' merchants' isle |
-| ![](docs/items/apple.png) ![](docs/items/scroll.png) ![](docs/items/celgor-scroll.png) | Magic fruit (15 kinds), spell scrolls (19), psionic scrolls (11), ***Celgor's six scrolls*** | used once | many places. Celgor sells his in [his shop](PEOPLE.md#celgor-in-the-slave-pens) in the slave pens. [A defiler's body](#defilers-scrolls) can have a scroll of any preserver spell |
+| ![](docs/items/apple.png) ![](docs/items/scroll.png) | Magic fruit (15 kinds), spell scrolls (19), psionic scrolls (11), ***Celgor's six scrolls*** | used once | many places. Celgor sells his in [his shop](PEOPLE.md#celgor-in-the-slave-pens) in the slave pens. [A defiler's body](#defilers-scrolls) can have a scroll of any preserver spell |
 
 ## Every mundane weapon
 
@@ -534,8 +534,6 @@ The dice log shows the robe's saving throw bonus.
 
 An item on the ground shows its icon. A magic weapon glints in the colours of its icon while somebody holds it.
 The game has room for 15 letters, so it shortens some names: **RING/PROTECTION** is a Ring of Protection and **Cloak/Protectn** a Cloak of Protection. The Loader and the dice log have the full names.
-
-![Two item icons from the inventory screen: Arrowbane, a silver circlet, and the Sunking Crown, a gold crown](docs/head-items.png)
 
 ![Shadowseeker's item box in the game: 22000, Detect Invisibility's icon, "Metal +1 Shadowseeker", 1D6+1/1D8+1](docs/shadowseeker-box.png)
 

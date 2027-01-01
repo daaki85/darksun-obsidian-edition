@@ -92,7 +92,7 @@ The first time, it takes a few minutes to build the game.
 If you already have the Loader, you can keep using it. Unpack `darksun-recompiled-windows-x64.zip`, or the `.tar.gz` on Linux, beside
 `Start Obsidian Edition.bat`. The Loader then starts the games with Recompiled, unless you choose otherwise.
 
-![Shattered Lands in Dark Sun Recompiled's 16:9 wide view: the party at the gate of the opening arena, with the combat log at the bottom right](docs/recompiled-wide-view.png)
+![Shattered Lands in Dark Sun Recompiled's 16:9 wide view: a fight in the opening arena. The thri-kreen has just killed a slig, and the combat log at the bottom right shows the rolls](docs/recompiled-wide-view.png)
 
 ## Running it (Windows)
 

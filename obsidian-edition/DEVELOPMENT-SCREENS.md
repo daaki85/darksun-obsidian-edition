@@ -1650,7 +1650,7 @@ the view as Shattered Lands' does (`1C5F:01F3h`). There the game often centres b
 other squares. While a game is read in (the screen's word 0 or 4) the Loader's stats thread puts there the way most members' places fit. The main loop is too slow for
 it: a load in play has the map up a fifth of a second after the places are read.
 
-**Members kept off a creature's feet** (both games; [the bug](GAME-BUGS.md#pictures-and-memory)). Out of a fight the routine moving the map's creatures (Shattered
+**Members kept off a creature's feet** (both games; [the bug](GAME-BUGS.md#walking-and-followers)). Out of a fight the routine moving the map's creatures (Shattered
 Lands' 206C5h to 20CDFh) walks each member to a square worked out from the leader's by its facing. A taken square (tile byte 40h, map far pointer `DS:556h`) sends the
 member to the leader's square instead, to walk up and stop where its way ends. But a creature standing where squares meet gives 40h only to the square its feet are
 in, so a member could rest on the squares beside it, drawn into it. Three sites mend that:

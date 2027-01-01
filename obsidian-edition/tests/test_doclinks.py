@@ -88,13 +88,13 @@ class DocLinkTests(unittest.TestCase):
 
     def test_shipped_pages_stay_in_the_zip(self):
         """The release zip holds the obsidian-edition folder alone, less what its .gitattributes marks
-        export-ignore (the developer pages, tests/, docs/viewer.png, .gitattributes, .gitignore, the quest
+        export-ignore (the developer pages, tests/, docs/viewer.png, docs/developers, .gitattributes, .gitignore, the quest
         table's drafting tool, the outfits page's picture tool, class outfit galleries, the staging folder of the Grey Isles, and the notes and trial script of the maps): the shipped pages' relative
         links never leave it (what is outside goes by its GitHub address), and the GitHub links to
         files of the repository name files that are there. A developer page (DEVELOPMENT*.md) is
         left out of the zip, so a shipped page links to it by its GitHub address too, never
         relatively (the manual sends that address to the release's tag)."""
-        self.assertEqual(export_ignored(), ["/DEVELOPMENT*.md", "/tests", "docs/viewer.png", "/.gitattributes",
+        self.assertEqual(export_ignored(), ["/DEVELOPMENT*.md", "/tests", "docs/viewer.png", "/docs/developers", "/.gitattributes",
                                             "/.gitignore", "/dsloader/questdraft.py", "/dsloader/docoutfits.py",
                                             "/docs/class-outfits", "/grey-isles", "/areas/sl/README.md",
                                             "/areas/sl/DRAJ.md", "/areas/sl/trial.py"])

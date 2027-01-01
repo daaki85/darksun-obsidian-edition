@@ -18,7 +18,7 @@ looks different there. To play in DOSBox instead, see [DOSBox-X or GOG's DOSBox]
 
 ## The program and the mod
 
-![Shattered Lands in the wide view: the party at the gate of the opening arena, with the combat log at the bottom right](docs/recompiled-wide-view.png)
+![Shattered Lands in the wide view: a fight in the opening arena. The thri-kreen has just killed a slig, and the combat log at the bottom right shows the rolls](docs/recompiled-wide-view.png)
 
 [Dark Sun Recompiled](https://github.com/daaki85/darksun-recompiled) contains no part of the games. The first time,
 it turns your copy of a game into a Windows or Linux program, which takes a few minutes. After that the game starts right away and needs no DOSBox.

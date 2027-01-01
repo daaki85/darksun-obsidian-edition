@@ -121,7 +121,7 @@ use a two-handed weapon that it can hold in one hand.
 
 #### Brute
 
-*Pit fighters bought for size and fed for strength, swinging great axes that can end a bout in one blow. Anything
+*Pit fighters bought for size and fed for strength. They swing great axes that can end a bout in one blow. Anything
 smaller looks like a toy in their hands, and they treat it like one.*
 
 All your weapon specs are for two-handed melee weapons, and you start with a plain weapon of the first one you pick. You get no club. Cahulaks
@@ -478,7 +478,7 @@ Adjustment 1 more.
 
 #### Ghetto Fighter
 
-*Dwarves who grew up in the cities' poorest quarters, where a dagger in each hand settles most arguments.*
+*Dwarves who grew up in the cities' poorest quarters. A dagger in each hand settles most arguments there.*
 
 You start with a dagger, whatever weapon spec you choose. **EXIT** picks the dagger. The +1 to hit and damage counts only in melee, and the −1 to
 hit counts for missiles and bare hands too. Your Dexterity can still change the penalties for two daggers.
