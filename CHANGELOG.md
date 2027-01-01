@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Dead companions gain no hit points** (both games, branch `claude/release-3-0-8`; issue #2049, Codex's playtest)
+
+- **Fixed: the game**: CON 20's regeneration looked at CON alone, so a rest gave a dead companion 8 HP and left them Dead, in the original games too. `regen_dead`
+  (228CAh, the sequel's 265A4h) passes the dead by, and puts what one has from an older save back to 0. No helper changes.
+- **Fixed: the game** (Wake of the Ravager): the same code compared HP with the most without the sign, so a dying member's -3 would have become full HP (`regen_signed`).
+
 **Four items are one of a kind again, and two saved numbers are kept** (branch `claude/release-3-0-8`; found by the docs review. Neither fault was in a release)
 
 - **Fixed** (Shattered Lands): since #2043 Arant, the Troop Leader, Dagger and Pehtucl kept Greenbright, Linebreaker, the Boots of Speed and a Ring of

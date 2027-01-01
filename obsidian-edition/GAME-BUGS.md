@@ -157,6 +157,7 @@ have a link of their own.
 | Bug | The game | With the Loader | In Wake of the Ravager |
 |---|---|---|---|
 | **Resting while poisoned** with a druid of 7th level or more | The druid's free Neutralize Poison at the rest was cast after the rest had already looked at who was poisoned, so the poisoned member died anyway (and a disease cured at a rest gave STR back only at the next) | The free cures come first: a 7th-level druid's cure saves the poisoned member, and STR comes back the rest a disease is cured ([resting](HOW-THE-GAME-WORKS.md#resting)) | Fixed |
+| A **dead companion with CON 20 or more** | Got hit points back from a rest or hours of waiting like the living, and stayed Dead | Stays at 0 until raised. Points that one got in an older save go the next time the living would get theirs | Fixed |
 
 ## Characters and items
 

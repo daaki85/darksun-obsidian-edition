@@ -2237,6 +2237,16 @@ class SaveTests(unittest.TestCase):
         struct.pack_into("<h", m, stalker, 2)
         self.assertEqual(log.hp_changes(1.5), ["  Mountain Stalker regains 1 HP from Cure Light Wounds, now 2 HP"])
 
+    def test_the_dead_lose_a_rests_points_in_silence(self):
+        """An older save's dead companion with 8 HP goes back to 0 (gamepatch.regen_dead, issue 2049): no wound."""
+        log = make_game()
+        m, dag = log.guest.mem, CREATURES
+        struct.pack_into("<h", m, dag, 8)
+        m[dag + game.CREATURE_STATUS] = 5
+        log.hp_changes(0.5)
+        struct.pack_into("<h", m, dag, 0)
+        self.assertEqual(log.hp_changes(1.0), [])
+
     def test_regeneration_over_a_rest(self):
         """The hours of a rest give a CON of 20 its hit points at once, after the sleep's: said as regeneration, and no
         more of them than those hours give (Ulf's "+8", 2026-12-30)."""

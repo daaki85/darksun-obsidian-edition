@@ -616,6 +616,23 @@ def dead_lead() -> "Patch":
     return Patch("dead_lead", at, was, now)
 
 
+def regen_dead(wake: bool = False) -> Patch:
+    """The hit points of CON 20 and up (regen_rate's) go to the living: the routine looked at CON alone, so a rest gave a dead
+    companion 8 and left them Dead (both games' fault, issue 2049). Any that one already has, in an older save, go back to 0.
+    In: ES:BX the member's record, AX the points. The game's own sum, which worked the record's place out three times, makes
+    the room; out: AX the new HP, which the code after it compares with the most."""
+    at, after, size, creatures, status, dead = (0x265A4, 0x265F3, 0x31, 0x19C9, 0x14, 7) if wake else (0x228CA, 0x22919, 0x3A, 0x1665, 0x1C, 5)
+    place = b"\x8b\xc1\x6b\xc0" + bytes((size,)) + b"\x8b\x1e" + struct.pack("<H", creatures) + b"\x03\xd8"
+    was = b"\x26\x8b\x17\x03\xd0" + place + b"\x26\x89\x17" + place + b"\x26\x8b\x07"
+    now = bytes((0x26, 0x80, 0x7F, status, dead, 0x75, 12))  # cmp byte es:[bx+status],dead / jne .living
+    now += b"\x26\x83\x3f\x00\x7e\x04"  # cmp word es:[bx],0 / jle .next
+    now += b"\x26\x83\x27\x00"  # and word es:[bx],0
+    now += bytes((0xEB, after - (at + len(now) + 2)))  # .next: jmp the next member
+    now += b"\x26\x03\x07\x26\x89\x07"  # .living: add ax,es:[bx] / mov es:[bx],ax
+    left = len(was) - len(now) - 2
+    return Patch("regen_dead", at, was, now + bytes((0xEB, left)) + b"\x90" * left)
+
+
 def fallen_no_click() -> Patch:
     """The search for the thing under the pointer (25B52h) passes by what the game keeps in its draw list without drawing it
     (an entry's +5, bit 10h): a companion who died in a fight, marked at its end (59DF4h) till raised (797E5h). The game never
@@ -2148,6 +2165,7 @@ PATCHES = (
     # paralysis/poison/death save (5EA91h), none where RACE_SAVE has just given a dwarf or a halfling
     # its racial bonus (CON_SAVE)
     Patch("regen_rate", 0x228BF, bytes.fromhex("8bd16bd23a"), _site(REGEN_SITE, 5)),
+    regen_dead(),
     Patch("con_save", 0x5EAA1, bytes.fromhex("8bd88a871008"), _site(CON_SITE, 6)),
     # A dwarf's or halfling's racial bonus on a save as Dark Sun's rules have it (Tables 9 and 11: by CON,
     # against rods, staves and wands, wizard spells and poison), where the game's save modifiers gave CON

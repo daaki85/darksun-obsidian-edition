@@ -719,6 +719,7 @@ class DiceLog:
         self._held_cure: Optional[PendingCure] = None
         self._cure_due: Optional[Tuple[int, float]] = None  # (what a cure's dice gave, and when: not yet seen in anyone's HP)
         self._held_force: Optional[HeldForce] = None  # (a Project Force's save, waiting for the target's AC)
+        self._dead: Dict[int, bool] = {}  # ... and Dead
         self._out_cold: Dict[int, bool] = {}  # creature index -> Out Cold when last looked at
         self._psp: Dict[int, int] = {}  # party member -> PSP when last looked at
         # party member -> (name, scores) last reported, and a change seen once (reported when it holds)
@@ -2331,7 +2332,7 @@ class DiceLog:
             return []
         return changes + self._blast.tick(self.game, self.tsr_hdr, now)
 
-    LAST_SEEN = ("_hp", "_hp_who", "_hp_most", "_out_cold", "_psp")  # (what hp_changes and psp_changes compare with)
+    LAST_SEEN = ("_hp", "_hp_who", "_hp_most", "_out_cold", "_dead", "_psp")  # (what hp_changes and psp_changes compare with)
 
     def _on_the_map(self, changes: Callable[[], List[str]]) -> List[str]:
         """CHANGES' lines, but none while a map is read, nor where one began to be read as they were worked out: what
@@ -3361,6 +3362,8 @@ class DiceLog:
                 self._aided.discard(combatant)  # (its end is this look's alone: what is lost later isn't Aid's)
             was_out_cold = self._out_cold.get(index, False)
             self._out_cold[index] = rec[game.CREATURE_STATUS] == game.OUT_COLD
+            was_dead = self._dead.get(index, False)
+            self._dead[index] = game.STATUS_NAMES.get(rec[game.CREATURE_STATUS]) == "Dead"
             before, mended = self._hp.get(index), self._shape.mended.pop(index, 0)
             if quiet or self._hp_who.get(index, (None, name))[1] != name:
                 continue  # (first seen: the creation screen's, a record given to someone new)
@@ -3373,6 +3376,8 @@ class DiceLog:
                            f"each round, now {before}" + (f"/{most} HP" if most and most > 0 else " HP"))
             if before is None or before == hp or not -100 <= before <= 2000:
                 continue  # unchanged, or a record still being loaded
+            if was_dead and self._dead[index] and hp < before:
+                continue  # (regen_dead: what an older save's dead companion had from a rest, taken back)
             up = index < game.PARTY_SIZE and before <= 0 and hp == 1  # (the game's own, as a fight ends: no spell's)
             if up and all(self._hp.get(i, 0) <= 0 for i in range(game.PARTY_SIZE)):
                 continue  # (the whole party down, and lost: nobody got up)

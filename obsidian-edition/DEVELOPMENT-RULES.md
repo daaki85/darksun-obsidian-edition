@@ -339,6 +339,8 @@ The rule is `RULE_HI_CON` (`game.RULE_CON`). It has two parts.
   300 too, at any CON. It drops what is left over.
 - DSCLOG's `REGEN_SITE` (228BFh, after its `div ebx`) adds the seconds to the member's own count (`REGEN_SECS`, the remainder kept), and gives
   a hit point for each (26 − CON) × 600 seconds. That is AD&D's one an hour at 20 to one every 10 minutes at 25. The psionic points are left as they are.
+- `regen_dead` (228CAh, the sequel's 265A4h; no site) passes the dead by: status 5 at +1Ch, in the sequel 7 at +14h. One with points from an older save goes
+  back to 0. The sequel's compare with the most (265D4h) had no sign, so a dying member's −3 counted as 65,533 and brought full HP (`regen_signed`).
 
 **Dwarves' and halflings' saves.**
 
