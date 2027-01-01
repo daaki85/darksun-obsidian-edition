@@ -396,6 +396,10 @@ and [connecting the two maps](AREA-EDITOR.md#connect-the-two-maps). What a devel
 - **A door being drawn** (`areaeditplace.DrawDoor`) keeps its marks in `found` and changes the layout once, after the
   fourth. Meanwhile `abroad()` names the other map, which `Editor.draw()` shows without a door in the layout.
 - **A trigger just drawn** goes to its Scripts page (`StoryDialog`'s `drawn`), whose Apply puts it on the map.
+- **Squares.** A box for a square, a box of squares or lanes is an `areaeditsquares.Squares`, whose **On the map** shows the map it is on.
+- **A new script instruction** also needs a row in `areaeditadd.STEPS`, which **Add** lists. `anew`, `reveal-ruler` and `reveal-bound` are left out of it on purpose.
+- **Flags.** `StoryDialog.switch` and **Apply** offer to make each flag or counter a page names and the map lacks (`areaeditflags.offer`). One that is made for a
+  visit, a person's hours or the night is taken from `areaeditflags.idle`, or is new.
 - **A map whose numbers another has taken since** (`arearenumber.py`): opening it offers it a free area number, and free
   places for the flags and counters that clash. The moves and sends inside it follow.
 - **Map names** are in `areaeditmaps.py` (Shattered Lands' by hand, the sequel's from `ravlog.REGIONS`, an added map's from its layout).
@@ -1028,7 +1032,7 @@ The Loader refuses a key it doesn't know in most of these places.
 | A thing in `actors` | `at` with `loot`, `lock` (a test) and `trap` (true) for a chest; `use` for a Search, or `switch` (a lever), `door`, `water` or `rest`. |
 | A `use` | `if` and `unless`, `actions`, `flag`, `closed`, `empty`, `trap`, `pick`, `skill_xp`, `key_xp`, and `again` (`{"actions":[...]}`): what every later search does once the find is made, in place of the closed line. It can't stand beside `empty` or in a `switch` or `door`. It gives no items and does nothing during a fight. JSON only: the editor keeps it when the search is edited. |
 | A creature's `stats` | `level`, `hp`, `ac`, `thac0`, `attacks`, `dice`, `sides`, `bonus`, `xp`, `side` (`isles.LIMITS` has their ranges) and `abilities`. |
-| `sheet` | `name` and the fields of `areasheet.FIELDS`, which has their ranges. |
+| `sheet` | `name` and the fields of `areasheet.FIELDS`, which has their ranges. The editor's words for them are `areaeditsheet.WORDS`. |
 | An entry in `items` | `base`, `name` (15 characters in Wake, 24 in Shattered Lands), `edit`, `icon`, `worn`, `quest`, `shared`, `of`, `weight`, `material`, `slot`, `dice`, `sides`, `damage`, `classes`, `ac`, `value`, `charges`, `bonus`, `power` (the spell's number plus one), and `type` for [one of the Loader's own Shattered Lands types](#the-loaders-own-item-types). |
 
 ### Creatures that see, are attacked, catch a thief or are killed

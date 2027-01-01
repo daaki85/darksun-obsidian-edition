@@ -76,7 +76,7 @@ STEPS = {
         Step("Scatter an item on the ground", "scatter {item}", (("item", "Item", "item"),), "sl"),
         Step("Give ceramic pieces", "money {n}", (("n", "How many", "number", 1, 32767),)),
         Step("Take a payment", "pay {n}", (("n", "Ceramic pieces", "number", 1, 32767),)),
-        Step("Give experience", "xp {n}", (("n", "For the whole party", "number", 1, 1000000),)),
+        Step("Give experience", "xp {n}", (("n", "For each of the party", "number", 1, 1000000),)),
         Step("Heal the party for a fee", "heal {n}", (("n", "Ceramic pieces", "number", 1, 32767),), "acting"),
         Step("Hurt the party", "{how} {n}", (("n", "Most hit points lost by each", "number", 1, 100),
                                              ("how", "It can", "choice", {"kill": "hurt", "never kill": "graze"})), "sl"),
@@ -318,8 +318,8 @@ class Add:
         self.steps = offered(places)
         self.groups = page.listing(lists, list(self.steps), 20, 13)
         self.names = page.listing(lists, [], 36, 13)
-        for box in self.groups, self.names:
-            box.master.pack(anchor="n")
+        for listing in self.groups, self.names:
+            listing.master.pack(anchor="n")
         side = tk.Frame(lists, bg=NIGHT, width=560, height=300)
         side.pack(side="left", padx=(10, 0), fill="y")
         side.pack_propagate(False)

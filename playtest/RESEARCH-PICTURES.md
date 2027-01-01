@@ -836,8 +836,8 @@ Wide pictures come from Dark Sun Recompiled. What follows holds for every entry 
 
 No game play is needed for these.
 
-- **Five of the area editor's pictures** (`docs/area-editor/` has 22; `talk`, `lights` and `nightfall` are a
-  script's since [2026-12-25](#retakes-of-2026-12-25)): run `python3 -m dsloader.editor` from a scratch copy of
+- **Five of the area editor's pictures** (`docs/area-editor/` has 26; seven are a
+  script's, [below](#retakes-of-2026-12-25)): run `python3 -m dsloader.editor` from a scratch copy of
   `obsidian-edition/` (`cp -r` to /tmp), so **New from** and **Save** can't touch the repository's `areas/`.
   Xvfb 1440x900 on a display of its own (1440x1100 for `modal-sl-free`, whose list has grown past 900 rows). The game folder must have had a Loader start, so the Isles' layouts show under
   **Free areas** (17, 23, 32 and 51 to 98 are left; Draj's four maps hold 46, 47, 48 and 50). With no window manager, run `xdotool windowfocus` before typing. In a Tk entry,
@@ -916,9 +916,9 @@ The recipes above still hold; what differed, by picture ([log](logs/2026-12-24-d
   `scroll.py 0 36`, click his chest (225,86), then the lips (133,117).
 - `creation-weapons.png`: the recipe of 2026-12-15 as it stands, from `kitbegin.sh` and NEW in slot 2 (a right-click at
   (112,52), then (158,57)).
-- **The area editor's `talk.png`, `lights.png` and `nightfall.png`**: [a script](logs/files/2026-12-25-docs-review-editor-pictures.py)
-  opens the editor in its own process, presses its buttons by their names and crops the windows. It takes ten seconds and gives the
-  same pictures to the pixel each time. The bar's counts move whenever a map of ours takes or frees a saved number.
+- **The area editor's `talk`, `add-step`, `ready-made`, `sheet`, `lights`, `nightfall` and `trigger`** (since 2027-01-01, when its pages changed):
+  [a script](logs/files/2027-01-01-map-editor-pictures.py) opens the editor in its own process, presses its buttons by their names and crops the windows. It takes
+  ten seconds a game and gives the same pictures to the pixel each time. The bar's counts move whenever a map of ours takes or frees a saved number.
 
 ### Shapeshift's picture (2026-12-26)
 

@@ -13,6 +13,11 @@ from .editormenu import INK, NIGHT
 
 CREATURE, CONTAINER = 2, 1
 KEY = {"sl": 2244, "wotr": 2254}  # the games' plain Key
+# One-word names of the games' people that say what somebody is, not who.
+TRADES = frozenset("""armorer bowyer butler champion citizen convert defiler djinn druid drummer farmer feyr fighter gladiator guard guardian
+halfling hermit leader mercenary merchant messenger miner outcast pedestrian preserver prisoner psionicist ranger receptionist renegade runner sage
+salesperson scout serf shadow slave slig speaker ssurran tari templar thief thrikreen thug tribesman trustee victim villager visionary
+visitor warrior weaponer worker worshipper zombie""".split())
 KEEPS = ("group", "sheet", "gear", "light", "spells", "face", "unmasked", "bound", *areastory.EVENTS)
 
 
@@ -29,7 +34,7 @@ def text(key, label, limit=240):
     return key, label, "text", limit
 
 
-PAY = (("money", "Ceramic pieces it pays", "number", 0, 32767, 50), ("xp", "Experience it gives", "number", 0, 1000000, 500),
+PAY = (("money", "Ceramic pieces it pays", "number", 0, 32767, 50), ("xp", "Experience for each", "number", 0, 1000000, 500),
        ("reward", "An item it gives", "item?"))
 QUEST = (text("greeting", "They call out"), text("request", "They ask"), text("waiting", "While they wait"), text("thanks", "They thank you"),
          text("later", "From then on"))
@@ -41,7 +46,7 @@ def called(page, actor):
     if not name:
         number = abs(page.editor.placed[page.editor.selected][4])
         name = page.stock.names.get(number, "")
-    return name if name.istitle() and " " not in name else "the " + name.lower() if name else "somebody"
+    return name if name.istitle() and " " not in name and name.lower() not in TRADES else "the " + name.lower() if name else "somebody"
 
 
 def thing(page, words, whose="my"):

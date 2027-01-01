@@ -459,16 +459,37 @@ one high. Type `61 60` for both arrivals.
 
 ## Bring the area to life
 
-A new area starts without the original story. To try a short quest, put a
-creature beside the entrance. Leave the arrival square clear.
+A new area starts without the original story. **Scripts** is where you give it one.
+The pages you use most are at its top. **More** shows the rest: **Visits**, **Nightfall**, **Hours**,
+**Rest**, **Original scenes** and **Read scripts**.
 
-1. Select the creature in **Objects** and press **Scripts**. In **Quest flags**,
-   type `The watch` and press **Add flag**. The editor picks a free bit
-   and shows how many flags are left. Each saved number can hold 16 flags.
-   Older flags marked **Whole number** still work and keep their own number.
-   Leave them in place so your saves remember the right choices.
-2. Choose **Placement**, then **Talk**. Replace the sample with the following
-   lines. Keep each instruction on its own line.
+### Ready-made people
+
+Select a person or a chest, open **Scripts** and press **Ready-made** on **Placement**. Choose what you want,
+fill in the boxes and press **Make it**.
+
+| Ready-made | What you get |
+|---|---|
+| **Wants an item brought back** | a talk, a reward and a quest in the Journal |
+| **Wants a group beaten** | the same, for a fight. Place the foes and give them a group name first |
+| **Lies in ambush** | a group nobody sees until the party walks into the box you draw |
+| **Shopkeeper** | a greeting before the shop. Choose the goods afterwards |
+| **Answers two questions** | a talk with two questions and a goodbye |
+| **Locked chest** | a lock for a thief or for a new key. Hide the key somewhere the party can find it |
+
+The boxes start with words to replace. What it makes is the same as if you had written it yourself, so you can change any of it on
+its page.
+
+![Ready-made: a person who wants an item brought back, with the reward and the words in boxes](docs/area-editor/ready-made.png)
+
+### Write a quest yourself
+
+To try a short quest, put a creature beside the entrance. Leave the arrival square clear.
+
+1. Select the creature in **Objects** and press **Scripts**.
+2. On **Placement**, choose **Talk**. Replace the sample with the following
+   lines. Keep each instruction on its own line. When you leave the page, the editor asks whether to make
+   **The watch**, a flag your map doesn't have yet. Press **Yes**.
 
 ```
 Line Raiders approach. Will you guard the north passage?
@@ -479,9 +500,13 @@ Line Good. Take a weapon from the chest and walk north.
 ```
 
 The first answer sets the flag and leads to the second **Line**. The other
-answer ends the conversation. To give the speaker an item to hand over,
-select the line or answer that gives it, find the item on the right and
-press **Give item**. **Take item** does the reverse.
+answer ends the conversation. A flag remembers that something has happened, and your saves keep it.
+
+**Add**, above the box, writes an instruction for you. Put the cursor on the line it belongs to, press **Add**, choose what should happen,
+such as **Give an item**, and fill in the boxes. **Square on the map** lets you click the square of a line such as `walk` or `move`.
+Over the box you see the names of the numbers in the line the cursor is on.
+
+![Add: the list of what a script can do, and the boxes for the item to give](docs/area-editor/add-step.png)
 
 This window has an **Undo** and a **Redo** of its own, on the same keys. While
 you type in a box, the keys take back your typing first. Once you press
@@ -558,37 +583,34 @@ These pages of **Scripts** decide who is on a map:
 | **This map** | the sky, the clock flags and the other maps this one needs |
 
 **Visits.** Give the people a group name on **Placement** first. Then press
-**New** and set the chance. Each visit needs a flag of its own: type a name in
-**Quest flags** and press **Add visit flag**. A group can come in three ways:
+**New** and set the chance. The editor makes the flag that each visit needs. A group can come in three ways:
 
 - **On every visit.** **Only when** takes tests, such as `if hour 18 6` or
   `unless Told`.
 - **Once in the game.** The group must be **Isles art** figures set to **Attack
-  on sight**. It needs a second flag in **Once: flag set when seen**, and takes
+  on sight**. It needs a second flag in **Once: flag set when seen**, which you make in **Quest flags**, and takes
   no tests.
 - **As a pack that wanders**, in Shattered Lands. It must be set to **Attack on
-  sight** and come on every visit. Fill in **A pack: its places** with six to
-  eight squares of open ground, each as column and row: `87 37, 60 30`. The game picks one at each
+  sight** and come on every visit. Beside **A pack: its places**, press **On the map** and click six to
+  eight squares of open ground. The game picks one at each
   visit, and the whole group stands there close together. It sees the party from
   far off and runs at it, like the game's random encounters. Keep
   most of the places more than 18 squares from where the party arrives.
 
 **Nightfall.** The people of **Visits** come and go only as the party arrives. To
-change them over while the party is there, draw lanes across the paths, each as its column, row, width
-and height. At the party's next step on one, out of a fight, the night's people
+change them over while the party is there, press **On the map** and draw lanes across the paths. At the party's next step on one, out of a fight, the night's people
 come and the day's leave.
 
 - It works for groups that come on every visit and have a test, such as
   `if hour 18 6`.
-- Add a flag for it in **Quest flags** that nothing else uses.
+- The editor makes a flag for it. Use that flag for nothing else.
 - Keep the lanes off your triggers, and 12 squares across or 9 down from those
   people, so nobody appears in front of the party. **Check area** warns about
   both.
 - The lanes show on the map in blue, and you can drag them.
 
 **Hours.** This sends some of the game's own people off the map outside their
-hours, or to another square of it. **What's here** shows a person's object
-number. Everyone with the same number goes together, and the change shows
+hours, or to another square of it. Choose the map and the person by name. Everyone of the same kind goes together, and the change shows
 the next time the party comes to the map. For a group, pick a counter too. Those
 the party has killed then stay dead when the others return.
 
@@ -635,8 +657,8 @@ music on area 56. The other two follow it.
 The Loader's **Journal** tab lists quests as the party finds and finishes
 them. Choose **Story → Quests** to add your own.
 
-1. Make the flags first on **Quest flags**, such as `Asked`, `Ring found`
-   and `Ring back`. Set them in your scripts with `set Asked`.
+1. Set flags in your scripts as things happen, such as `set Asked`, `set Ring found`
+   and `set Ring back`. The editor offers to make each new one.
 2. On **Quests**, choose **New** and give the quest a **Name**. **Place** is
    shown beside it. Leave it empty for the map's own name.
 3. **While open, the Journal says** tells what the party was asked, and no
@@ -657,7 +679,7 @@ Journal also heads what was said on your map with the map's name.
 2. Give the item a short lowercase **script key**, such as `grey`, and a name. Your
    scripts call it `@grey`. Don't change the key later: the layout and your
    saves know the item by it.
-3. Fill in **stock item #**, the game's item that yours is a copy of. Start from
+3. Fill in **base item**, the game's item that yours is a copy of. Start from
    one of the same kind. **Find base** searches the game's items by name or
    number.
 4. Choose the **picture**, which the packs and the shops show, and the **worn
@@ -677,19 +699,19 @@ Journal also heads what was said on your map with the map's name.
 | bonus | the item's plus |
 | dice, sides, damage | a weapon's damage: how many dice, how many sides they have, and what is added to the roll |
 | ac | the points of armour class it gives, without its bonus |
-| slot | where it goes: 1 chest, 2 waist, 3 arm, 4 feet, 5 hand, 6 head, 7 neck, 8 cloak, 9 finger, 10 legs, 11 ammunition, 12 missile weapon |
-| classes | the number that says which classes can use it |
-| material | 0 wood, 1 bone, 2 stone, 3 obsidian, 4 metal, 5 leather |
+| slot | where it is worn |
+| used by | the classes that can use it. Tick each one |
+| material | what it is made of |
 | weight | what it weighs |
-| power | the spell a worn item puts on its wearer: the spell's number plus one |
+| power | the spell a worn item puts on its wearer, or the score it raises |
 | charges | how many uses it has, or how much a power raises a score (below) |
 
-Resist Fire is power 88 in Shattered Lands. There, powers 250 to 255 raise STR, DEX,
-CON, INT, WIS and CHA instead of casting a spell. Charges of 1 to 15 are added to
+Where you choose by name, the first row shows what the stock item has. In Shattered Lands a power can raise a score
+instead of casting a spell. Charges of 1 to 15 are then added to
 the score, and 16 to 31 make it at least that.
 
-The Druid's Grey's Scale on the Grey Isles has stock item 1033, material 4, ac 3,
-bonus 2, power 88 and **grey-scale** for both picture and worn look. In Wake of
+The Druid's Grey's Scale on the Grey Isles has stock item 1033, material metal, ac 3,
+bonus 2, the power Resist Fire and **grey-scale** for both picture and worn look. In Wake of
 the Ravager start a chest piece like it from 813.
 
 Three boxes need a choice:
@@ -784,13 +806,11 @@ takes it away. To ask for more than one, write `if count @key >= 2`, or
 quest counter. **Check area** warns about items nobody uses and quest
 items that no script tests for.
 
-**Sounds**, under the script, lists every sound with where the game plays
-it. Choose one and **Play** to hear it, or **Add to the script**.
+For a sound, press **Add** and choose **Play a sound**. The list tells you where the game plays each one, and **Play** lets you hear it.
 
 ### Locks, doors and switches
 
-Two instructions can work a door from afar: `open 62 47` and `close 62 47`, with
-the column and row of the door's square. Keep each such door on a square of its own.
+Two instructions can work a door from afar: `open 62 47` and `close 62 47`. **Square on the map** lets you click the door. Keep each such door on a square of its own.
 
 - **A locked chest.** **Choose loot** also offers **Lock**. Leave it blank,
   choose **skill open locks** or write a test such as `has @key`.
@@ -846,37 +866,28 @@ Select the creature, open **Scripts** and press **Sheet** to change this one's s
 fighting, magic and gear. Every other creature of its kind stays as it was. Press **Keep
 changes** when you have finished. When you copy a creature, leave the numbers you don't know alone.
 
-**Abilities** has its name, race, classes and levels, and each score twice, as it is now and at its best (**base**). Set both,
-from 1 to 25. Dark Sun uses a single STR score, and at 18 it adds 4 to
-damage. **Class flags** add up: 64 is a gladiator, 512 a ranger. **Kit**,
-**Kit 2** and **Kit 3** are for the first, second and third class. Leave 0 for none. In
-Shattered Lands, race 9 has the undead's rules. Class 17 is kept for intellect
-devourers.
+**Character** has its name, race, sex, alignment, side and scores, and its classes with their levels and kits. Dark Sun uses a single STR score, and at 18 it adds 4 to
+damage.
 
-**Combat** has its hit points, THAC0, attacks and damage. In Shattered Lands the
-**monster kind** there gives it one of the game's sets of attacks, protections
-and resistances. **Magic** tells you what each kind does.
+**Fighting** has its hit points, armour class, THAC0 and saves. **Fill in THAC0 and saves** writes the ones that go with its classes and levels.
+Below are its attacks without a weapon, and the damage they come to.
 
 **Magic** has:
 
-- **Spell set** and **psionic set**: the powers it can choose from in a fight, 0 for
-  none. The game decides what it casts. The list offers the sets that the
-  game's own creatures with the same classes have, so set the classes first, and put
-  the old set back to 0 if you change them. Give a psionicist enough PSP, in both
-  **psp** and **max psp**.
-- **Damage resistance class**, in Wake: what does no damage to it, or half. Copy the number from
-  a creature with the defences you want.
+- **Spells** and **Psionic powers**: what it can choose from in a fight. The game decides what it casts. The lists are those the
+  game's creatures of the same classes have, so choose the classes first. Give a psionicist enough **Psionic points**.
+- **Protected from**: what does no damage to it, or half. In Shattered Lands this also gives it one of the game's sets of attacks.
 - **Spells of its own**: see below.
 
-**Gear** is what it holds and wears. A foe drops it after a fight. On a friend
+**Gear** is what it holds and wears. **Find** beside each place lists the items that go there. A foe drops its gear after a fight. On a friend
 it is only for show. For a two-handed weapon leave the opposite hand empty. The
 figure takes the matching outfit of the party's, so look at it in the game,
 above all on a creature with an unusual build. In Wake the outfits need your
 Shattered Lands folder.
 
-The lines under the boxes give the AC, THAC0 and saves of its classes, with the
-numbers it has now (**stored**) beside them. They leave out gear, kit, effects and the special
-rules of some monsters.
+**More** has the usual scores, the most hit points and the other numbers the game keeps. They follow the first tabs, so you can leave them alone.
+
+![The sheet's Fighting tab, with the THAC0 and saves of a class and a level filled in](docs/area-editor/sheet.png)
 
 ### Give a creature spells of its own
 
@@ -900,12 +911,10 @@ Harm. The line under it says how the creature uses the one you select.
 
 ## Give the watch three blades
 
-In **Quest flags**, type `Blades` and press **Add counter**. A counter
-uses one whole saved number, or two once the single ones are gone. It starts at zero. Add a flag called `Open`
-with **Add flag**. Open **Talk** and try this conversation in Shattered
+Open **Talk** and try this conversation in Shattered
 Lands. In Wake of the Ravager, replace both occurrences of `1011` with
-`615`. Both numbers name a gythka. Use **If held** to insert the number
-of another item from the list.
+`615`. Both numbers name a gythka. For another item, use **Add**. `Blades` is a counter, which starts at zero, and `Open`
+is a flag. The editor asks whether to make them when you leave the page.
 
 ```
 Line Thanks for opening the gate!
@@ -965,7 +974,7 @@ named, so play those with [Test from here](#try-it-from-any-square).
 ### Every instruction
 
 These go under a line, an answer or a trigger, one to a row, as those in the
-examples above do.
+examples above do. **Add** writes most of them for you.
 
 | Write | What it does |
 | --- | --- |
@@ -1103,7 +1112,8 @@ Click a line to go to its square or open its script. Rest the pointer on a long 
 read all of it. Most are hints, and a warning about a reward won't stop you
 saving.
 
-If a flag is meant to be never set, select it in **Quest flags** and press
+**Quest flags** lists your flags and counters, and how many more there is room for. Leave the ones marked **Whole number** in place, so your saves
+remember the right choices. If a flag is meant to be never set, select it there and press
 **Suppress never-set warning**. This changes nothing in the game.
 
 The list also shows how full the map is. Point at a line to see what it

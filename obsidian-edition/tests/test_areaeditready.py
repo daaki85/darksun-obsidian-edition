@@ -96,6 +96,14 @@ class Made(unittest.TestCase):
                     self.assertEqual([a.get("group") for a in page.data["actors"]], ["Raiders"])
                     self.assertFalse(page.data.get("quests") or page.data.get("triggers") or page.data.get("items"))
 
+    def test_the_journal_says_who_and_the_villager(self):
+        page = self.open("sl", 2)
+        number = abs(page.editor.placed[page.editor.selected][4])
+        for name, said in ("Villager", "the villager"), ("Arant", "Arant"), ("Silt Runner", "the silt runner"):
+            with patch.dict(page.stock.names, {number: name}):
+                self.assertEqual(areaeditready.called(page, {}), said)
+        self.assertEqual(areaeditready.called(page, {"sheet": {"name": "Hadrak"}}), "Hadrak")
+
     def test_the_words_follow_the_boxes_until_changed(self):
         page = self.open("sl", 2)
         window = self.ready(page, "Wants an item brought back", item=1183)

@@ -9,7 +9,7 @@ DOSBox 0.74 at 320x240, Shattered Lands, the docs review's branch (`claude/docs-
 | `creation-weapons.png` (WEAPON-SPECS) | The great axe, lotulis and darts had their icons from before the redraw | Today's icons, the picture otherwise the same |
 | The area editor's `talk.png`, `lights.png` and `nightfall.png` (AREA-EDITOR) | "Free 4 of 70" on the bar of saved numbers | "Free 13 of 68" with one number used: 14 are free for a new map |
 
-The editor's three need no game: [the script](files/2026-12-25-docs-review-editor-pictures.py) takes them from the editor itself.
+The editor's three need no game: [the script](files/2027-01-01-map-editor-pictures.py) takes them from the editor itself.
 
 Every other picture of the player's pages was opened against its caption in the same review. The recipes are in
 [RESEARCH-PICTURES.md](../RESEARCH-PICTURES.md#retakes-of-2026-12-25).
