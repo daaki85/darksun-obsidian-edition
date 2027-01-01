@@ -1,0 +1,283 @@
+number	line	heading	statement	who	from level	up to	game	view	gain or cost	proof (file:line)	verdict	finding
+PLAYER-GUIDE-1	3		Start the game and make a party. These rules cover Shattered Lands and Wake of the Ravager (Wake) with the default options.									
+PLAYER-GUIDE-2	15	Healing and poison	To heal a wound outside a fight, press U, click the portrait of your druid or cleric, then CLERIC. Use LEVEL to find Cure Light Wounds at spell level 1. Click its icon, then the portrait of whoever is hurt. Their hit points (HP) show how much health they have now. Other spells and mental powers work much the same way.									
+PLAYER-GUIDE-3	19	Healing and poison	Poison kills when time passes. Whoever is still poisoned at the end of a rest, or after a long journey, dies. Healing the wound doesn't cure the poison. These do:									
+PLAYER-GUIDE-4	22	Healing and poison	- Neutralize Poison, a priest spell of level 4. A druid can cast it from level 7, and so can a water cleric with the Healer kit.									
+PLAYER-GUIDE-5	23	Healing and poison	- A rest, if such a priest is well enough to cast. They then cure the poison during the night.									
+PLAYER-GUIDE-6	24	Healing and poison	- In Wake, a fruit that holds the spell (shop spoilers).									
+PLAYER-GUIDE-7	26	Healing and poison	If you have none of these, load the save from before the fight. The poison doesn't wear off.									
+PLAYER-GUIDE-8	30	Playing	Right-click on the map to switch between Walk, Attack and Look. Left-click to act.									
+PLAYER-GUIDE-9	32	Playing	- Walk to a spot by clicking the ground. Outside a fight the whole party follows. Press 1 to 4 to choose who leads. In a fight you move one person at a time.									
+PLAYER-GUIDE-10	34	Playing	- Talk to someone by choosing Look (the eye) and clicking the person. If a box opens, click the lips. Click your answer or press its number. If there are more answers than fit, click the arrow under MORE, or press 6 to 9 for those. When only one answer is left, Space, Enter or Esc chooses it. Look pauses time. Switch back to Walk when you're ready to move.									
+PLAYER-GUIDE-11	38	Playing	- Pick something up by clicking it with the eye. If it's hidden behind someone, hold Alt and click its name. If the item stays on your pointer, press I to open the inventory and click an empty space in the pack.									
+PLAYER-GUIDE-12	40	Playing	- Open a body by standing beside it and clicking it with the eye. If your party covers it, step aside. Click one item and then a party member to give it to them. For everything at once, press T to take what fits. If your packs are full, you can leave things in a body. It stays there, with your things in it, until you come back.									
+PLAYER-GUIDE-13	43	Playing	- Put on armour outside a fight. Press I, click the wearer's portrait, then click the armour in the pack. Click the matching place beside the figure. For example, put a breastplate in the chest slot. If the game refuses it, check what that character can wear.									
+PLAYER-GUIDE-14	47	Playing	You can also use the eye to inspect an enemy.									
+PLAYER-GUIDE-15	51	Playing > The game's keys	Press Esc on the map and choose Keys to see the controls in either game.									
+PLAYER-GUIDE-16	55	Playing > The game's keys	Key: Arrows, or W, A, S, D; What it does: Walk outside combat. Home, End, PgUp and PgDn move diagonally.									
+PLAYER-GUIDE-17	56	Playing > The game's keys	Key: 1 to 4; What it does: Choose who leads the party.									
+PLAYER-GUIDE-18	57	Playing > The game's keys	Key: 5 or 6; What it does: Show everyone or just the leader.									
+PLAYER-GUIDE-19	58	Playing > The game's keys	Key: H; What it does: Centre the view on the leader.									
+PLAYER-GUIDE-20	59	Playing > The game's keys	Key: Hold Alt; What it does: Highlight things you can use outside combat.									
+PLAYER-GUIDE-21	60	Playing > The game's keys	Key: M; What it does: Open or close the area map.									
+PLAYER-GUIDE-22	61	Playing > The game's keys	Key: I, V, E; What it does: Open the inventory, view a character or check active effects.									
+PLAYER-GUIDE-23	62	Playing > The game's keys	Key: U; What it does: Choose a spell or psionic power. Press U again to close the screen.									
+PLAYER-GUIDE-24	63	Playing > The game's keys	Key: J, C, O, K; What it does: Open or close the Journal, the calendar, the world map or the page of the keys.									
+PLAYER-GUIDE-25	64	Playing > The game's keys	Key: Esc; What it does: Open the game menu, or close the window you are in.									
+PLAYER-GUIDE-26	65	Playing > The game's keys	Key: L; What it does: Show or hide the combat log.									
+PLAYER-GUIDE-27	66	Playing > The game's keys	Key: T or Shift+T; What it does: Take items from an open body or chest. Shift leaves plain weapons behind.									
+PLAYER-GUIDE-28	67	Playing > The game's keys	Key: S; What it does: Offer to sell plain gear at a shop.									
+PLAYER-GUIDE-29	68	Playing > The game's keys	Key: F1 or F2; What it does: Save or load. You can't save in a fight.									
+PLAYER-GUIDE-30	69	Playing > The game's keys	Key: F5 or F9; What it does: Quick save or choose a quick save to load if enabled. While the party camps, F9 ends the rest.									
+PLAYER-GUIDE-31	70	Playing > The game's keys	Key: F3, Alt+X or Ctrl+C; What it does: Quit the game. In Shattered Lands, SAVE there saves and quits. To save and play on, press F1.									
+PLAYER-GUIDE-32	71	Playing > The game's keys	Key: F4; What it does: Turn music on or off.									
+PLAYER-GUIDE-33	72	Playing > The game's keys	Key: F6, or A in a fight; What it does: Turn animations on or off.									
+PLAYER-GUIDE-34	73	Playing > The game's keys	Key: Y or N; What it does: Answer yes or no.									
+PLAYER-GUIDE-35	77	Playing > How to end a turn	On your turn, press Tab to choose an enemy and Enter to attack. You can also click an enemy with the Attack pointer. To use magic instead, press U.									
+PLAYER-GUIDE-36	80	Playing > How to end a turn	When you have done what you want, press Q and choose END TURN. The same window has WAIT, to act later this round with the movement and attacks you have left, and GUARD, to end your turn and strike an enemy that steps beside you.									
+PLAYER-GUIDE-37	86	Playing > How to end a turn	Key: Tab or Shift+Tab; In a fight: Choose the next or previous enemy. Press Enter to attack.									
+PLAYER-GUIDE-38	87	Playing > How to end a turn	Key: N or P; In a fight: Cycle forwards or backwards through opponents.									
+PLAYER-GUIDE-39	88	Playing > How to end a turn	Key: Q; In a fight: Open END MOVE, to end your turn.									
+PLAYER-GUIDE-40	89	Playing > How to end a turn	Key: W or G; In a fight: Wait, or guard, without opening END MOVE.									
+PLAYER-GUIDE-41	90	Playing > How to end a turn	Key: R; In a fight: Show or hide the squares you can reach.									
+PLAYER-GUIDE-42	91	Playing > How to end a turn	Key: F10; In a fight: Undo your move. Attacks still count.									
+PLAYER-GUIDE-43	92	Playing > How to end a turn	Key: Space; In a fight: Take control back from the computer.									
+PLAYER-GUIDE-44	94	Playing > How to end a turn	To let the computer play somebody's turns, press U and click the lower of the two small icons beside their portrait. It is lit while the computer plays. Space takes everybody back at once.									
+PLAYER-GUIDE-45	99	Worth knowing	- Four characters can do every job a party needs. See how to make a party.									
+PLAYER-GUIDE-46	100	Worth knowing	- Give everyone a missile weapon as well as a melee weapon. The game uses the one that fits the distance. If the arrows run out during your turn, you can still move or fight up close.									
+PLAYER-GUIDE-47	102	Worth knowing	- Warriors should fight with the weapon they chose when they were made. They usually attack more often with it.									
+PLAYER-GUIDE-48	103	Worth knowing	- Cast early in the round, before a hit stops you. Fireballs and clouds hurt your friends and yourself too.									
+PLAYER-GUIDE-49	104	Worth knowing	- At night, you hit better if your target stands in a light. A thief needs some room to hide.									
+PLAYER-GUIDE-50	105	Worth knowing	- In Shattered Lands, search the junk piles and the haystacks. You can find six things in each of them. You can search each wardrobe six times, and a search that finds nothing counts too. The game tells you how many are left. Something may bite you or fall on your head.									
+PLAYER-GUIDE-51	112	Common questions	Question: Do I memorise spells?; Answer: No. A slot casts any spell you know of its level.									
+PLAYER-GUIDE-52	113	Common questions	Question: Why can't my wizard cast?; Answer: A preserver with another class can't cast in armour, not even in a helm.									
+PLAYER-GUIDE-53	114	Common questions	Question: How do I get spells and mental energy back?; Answer: Rest at a fire ring for eight hours.									
+PLAYER-GUIDE-54	115	Common questions	Question: How do I flee?; Answer: No key does it. Get out of the enemies' sight, and the fight ends.									
+PLAYER-GUIDE-55	116	Common questions	Question: The fights are too hard.; Answer: Set the difficulty to Easy.									
+PLAYER-GUIDE-56	117	Common questions	Question: Can I bring back the dead?; Answer: Yes, with Raise Dead, which a druid can cast from level 9.									
+PLAYER-GUIDE-57	118	Common questions	Question: Something lies under a figure.; Answer: Hold Alt and click its name.									
+PLAYER-GUIDE-58	119	Common questions	Question: Must I walk all the way back?; Answer: No. Press O and travel by the world map.									
+PLAYER-GUIDE-59	120	Common questions	Question: What time is it?; Answer: The top line of the combat log tells the date and the hour.									
+PLAYER-GUIDE-60	121	Common questions	Question: Which spells are still working?; Answer: Press E for the Effects screen.									
+PLAYER-GUIDE-61	122	Common questions	Question: Can I use a controller?; Answer: Yes, in Dark Sun Recompiled. Here are its buttons.									
+PLAYER-GUIDE-62	123	Common questions	Question: Can I play with just the bug fixes?; Answer: No. You can turn many things off, but some changes always apply.									
+PLAYER-GUIDE-63	129	Glossary	Term: d20, 2d4, 1d6+1; Meaning: Dice to roll: one with 20 sides, two with four sides added together, or one with six sides plus 1.									
+PLAYER-GUIDE-64	130	Glossary	Term: AC; Meaning: Armour class: how hard somebody is to hit. Lower is better. It starts at 10 and can go below zero.									
+PLAYER-GUIDE-65	131	Glossary	Term: Backstab; Meaning: A thief's melee attack from behind. Melee means fighting up close.									
+PLAYER-GUIDE-66	132	Glossary	Term: Caster level; Meaning: The level that decides how much a spell does and how long it lasts.									
+PLAYER-GUIDE-67	133	Glossary	Term: Ceramic pieces; Meaning: Money.									
+PLAYER-GUIDE-68	134	Glossary	Term: Difficulty; Meaning: A setting that makes everyone outside your party weaker or stronger.									
+PLAYER-GUIDE-69	135	Glossary	Term: Discipline; Meaning: One of the three groups of mental powers.									
+PLAYER-GUIDE-70	136	Glossary	Term: Dual class; Meaning: A human who left one class for another.									
+PLAYER-GUIDE-71	137	Glossary	Term: HD; Meaning: Hit dice, which are rolled for hit points. For a monster without a class they count as its level.									
+PLAYER-GUIDE-72	138	Glossary	Term: HP; Meaning: Hit points: how much harm somebody can still take.									
+PLAYER-GUIDE-73	139	Glossary	Term: Initiative; Meaning: The roll that decides who acts first in a round.									
+PLAYER-GUIDE-74	140	Glossary	Term: Kit; Meaning: A special version of a class. It gives you something and costs you something.									
+PLAYER-GUIDE-75	141	Glossary	Term: Loader; Meaning: The program that starts the game with the mod, and shows your party and the dice rolls.									
+PLAYER-GUIDE-76	142	Glossary	Term: MR; Meaning: Magic resistance: the chance in 100 that a spell does nothing to its target.									
+PLAYER-GUIDE-77	143	Glossary	Term: Multiclass; Meaning: A character who has two or three classes at once.									
+PLAYER-GUIDE-78	144	Glossary	Term: Preserver, defiler; Meaning: Two kinds of wizard. A preserver's magic does the land no harm, and your wizards are all preservers. A defiler's magic kills the land.									
+PLAYER-GUIDE-79	145	Glossary	Term: Priest; Meaning: A cleric or a druid. Rangers cast priest spells too.									
+PLAYER-GUIDE-80	146	Glossary	Term: Prime requisite; Meaning: A class's key ability score.									
+PLAYER-GUIDE-81	147	Glossary	Term: PSP; Meaning: Psionic strength points, which pay for mental powers.									
+PLAYER-GUIDE-82	148	Glossary	Term: REAC, DEF; Meaning: What your Dexterity adds to your initiative and to your defence (AC), or takes from them.									
+PLAYER-GUIDE-83	149	Glossary	Term: Round; Meaning: One minute of a fight, in which everyone has one turn to act.									
+PLAYER-GUIDE-84	150	Glossary	Term: Save; Meaning: A saving throw: a roll to avoid or reduce harm.									
+PLAYER-GUIDE-85	151	Glossary	Term: Slot; Meaning: Room to cast one spell of a given level before you rest.									
+PLAYER-GUIDE-86	152	Glossary	Term: Sphere; Meaning: The element that a priest serves: air, earth, fire or water.									
+PLAYER-GUIDE-87	153	Glossary	Term: THAC0; Meaning: The d20 roll that hits AC 0. For any other AC, subtract it: THAC0 15 against AC 3 needs 12 or more. A lower THAC0 is better.									
+PLAYER-GUIDE-88	154	Glossary	"Term: Turn; Meaning: Your time to act in a round. When the games say that a spell lasts ""a turn"", they mean ten rounds."									
+PLAYER-GUIDE-89	155	Glossary	Term: Under the open sky; Meaning: Outdoors, including open streets and roofless ruins.									
+PLAYER-GUIDE-90	156	Glossary	Term: Weapon spec, weapon expertise; Meaning: A kind of weapon that you choose and fight better with. Your class and kit decide which of the two you have.									
+PLAYER-GUIDE-91	157	Glossary	Term: XP; Meaning: Experience points, which bring new levels.									
+PLAYER-GUIDE-92	163	Fighting > Initiative	Initiative decides who acts first in a round. The highest number goes first. It is 20, plus a roll from 0 to 9, plus the Dexterity (DEX) adjustment below. Haste adds 2. Slow and blindness each take 2 away. A ranger's Alertness adds 2 in round 1, and some kits change it too.									
+PLAYER-GUIDE-93	167	Fighting > Initiative	If something hits you before your turn, you can't cast a spell or use a psionic power until the next round. Only a Battle Mage can still cast.									
+PLAYER-GUIDE-94	171	Fighting > Initiative	DEX: Adjustment; 1: −6; 2: −4; 3: −3; 4: −2; 5: −1; 6-15: 0; 16: +1; 17-18: +2; 19-20: +3; 21-23: +4; 24-25: +5									
+PLAYER-GUIDE-95	173	Fighting > Initiative	You have the same adjustment to hit when you shoot or throw.									
+PLAYER-GUIDE-96	177	Fighting > Moving in a fight	Each point of Move gives you 10 movement points a round. A straight step costs 10 and a diagonal one 14. You can cut corners, but you can't walk through anybody, not even party members.									
+PLAYER-GUIDE-97	180	Fighting > Moving in a fight	Press R to mark every square you can reach with a small cross. Press it again to hide them. The game remembers your choice. A square under a rug has no cross, but you can walk there. If a click on a far cross behind a wall does nothing, click a nearer one first.									
+PLAYER-GUIDE-98	183	Fighting > Moving in a fight	A red cross means that enemies get free attacks if you walk there. Point at it with Walk to see how many. To turn that number off, use the Options tab's *Attacks of opportunity before a walk*.									
+PLAYER-GUIDE-99	188	Fighting > Moving in a fight	Attacks of opportunity are these free attacks, and both sides get them. An enemy beside you, diagonally too, gets one when you									
+PLAYER-GUIDE-100	190	Fighting > Moving in a fight	- walk out of its reach, or past it,									
+PLAYER-GUIDE-101	191	Fighting > Moving in a fight	- shoot or throw at someone else in the round in which it first comes beside you, or									
+PLAYER-GUIDE-102	192	Fighting > Moving in a fight	- attack an armed target with bare hands. Then every enemy beside you gets one. Claws and natural attacks count as armed.									
+PLAYER-GUIDE-103	194	Fighting > Moving in a fight	Casting a spell gives nobody a free attack. A hit earlier in the round can still stop you from casting.									
+PLAYER-GUIDE-104	196	Fighting > Moving in a fight	A warrior can make three free attacks a round, and everyone else one. Every five levels bring one more. A monster has three as well, and one more for every five hit dice. It uses all its attacks in each of them, claws and bite together. Nobody can make two free attacks on the same victim before their next turn. If one knocks you out, your walk or shot ends there. Nobody who is helpless, paralysed, petrified or afraid gets a free attack.									
+PLAYER-GUIDE-105	201	Fighting > Moving in a fight	Guard ends your turn and uses up one of your free attacks. The first enemy that steps beside you before your next turn meets your full attack. So does an enemy already beside you, before it takes its first step. Enemies guard too when they end a turn without attacking.									
+PLAYER-GUIDE-106	204	Fighting > Moving in a fight	F10 takes your walk back, even after the last step. You stand where your turn began, with all your movement. Once you have attacked, you can't walk again this way. It can't move someone who is paralysed or stuck.									
+PLAYER-GUIDE-107	209	Fighting > Hitting	The game rolls a twenty-sided die (d20) for each attack. It hits if the roll is at least the attacker's THAC0 minus the target's AC. A 20 hits, for normal damage, and a 1 misses. Only a Cloak of Displacement or the winds of Storm of Vengeance can make a 20 miss. A paralysed or unconscious target is hit whatever the roll, unless a mirror image is hit instead. See spells against helpless targets.									
+PLAYER-GUIDE-108	213	Fighting > Hitting	High Strength (STR) makes you hit more often in melee, and high DEX does the same when you shoot or throw. Race and material, the weapon's bonus, a weapon spec and active effects count as well. The game rolls the weapon's dice for damage and adds the bonuses of the weapon and of a weapon spec. In melee it adds your STR too. The damage is always at least 1.									
+PLAYER-GUIDE-109	219	Fighting > Hitting	STR: To hit; 1: −5; 2: −3; 3: −3; 4–5: −2; 6–7: −1; 8–15: 0; 16: 0; 17: +1; 18: +2; 19: +3; 20: +3; 21: +4; 22: +4; 23: +5; 24: +6; 25: +7									
+PLAYER-GUIDE-110	220	Fighting > Hitting	STR: Damage; 1: −4; 2: −2; 3: −1; 4–5: −1; 6–7: 0; 8–15: 0; 16: +1; 17: +1; 18: +4; 19: +7; 20: +8; 21: +9; 22: +10; 23: +11; 24: +12; 25: +14									
+PLAYER-GUIDE-111	222	Fighting > Hitting	In the dark both sides fight worse. Outdoors at night, an attacker needs the target to stand in a light, such as one you carry or a fire. Without it:									
+PLAYER-GUIDE-112	225	Fighting > Hitting	- From 18:00 to 06:00 you have −1 to hit.									
+PLAYER-GUIDE-113	226	Fighting > Hitting	- From midnight to 03:00 you have −3 instead, and you can't shoot, throw or reach two squares with a polearm.									
+PLAYER-GUIDE-114	228	Fighting > Hitting	In Dark Sun Recompiled a wall or a shut door stops the light. Whoever stands behind it is in the dark, however close the fire is.									
+PLAYER-GUIDE-115	230	Fighting > Hitting	Dwarves, elves and half-elves see in the dark, so none of this touches them. Night Vision does the same for some thieves and rangers. A Shinobi, an Assassin, a Shadowblade and a Stalker have it every night. Any other thief or ranger rolls a d20 when a fight starts in the dark. If the roll is no higher than their Wisdom minus 2, their eyes adjust and they see until the fight ends. With Wisdom 15, that means 13 or less. A 20 always fails.									
+PLAYER-GUIDE-116	235	Fighting > Hitting	Blind-fighting, which some classes learn, halves what the dark takes off your attacks: −1 becomes 0 and −3 becomes −1. You still can't shoot, throw or reach two squares when it is too dark.									
+PLAYER-GUIDE-117	238	Fighting > Hitting	Undead get +1 to hit at night, even indoors.									
+PLAYER-GUIDE-118	242	Fighting > Hitting > Magical darkness	The Lantern of Continual Darkness darkens almost four squares around its bearer, even by day, and nobody's eyes see through it. If you stand in it, you have −4 to hit. If your target does, it is 4 easier to hit. If you both do, the two cancel out. With Blind-fighting, your −4 is −2. While either of you is inside, nobody can shoot, throw or backstab.									
+PLAYER-GUIDE-119	248	Fighting > Two weapons	A melee weapon in each hand gives you one extra attack a round, with the left hand. Cahulaks count as two weapons. The right hand attacks first and makes all your other attacks. Two HEAVY weapons (over 3 lb each) can't be used together, except by a half-giant Brute.									
+PLAYER-GUIDE-120	252	Fighting > Two weapons	The right hand has −2 to hit and the left hand −4. A good DEX adjustment makes these penalties smaller, and a bad one makes them bigger. With DEX 16, for example, they are −1 and −3. They can't turn into a bonus. Rangers, Twin-blades and Battle Dancers have no penalty in light armour or without armour. A Justifier has no penalty in any armour. A Ghetto Fighter with two daggers has no penalty with the right hand and −2 with the left.									
+PLAYER-GUIDE-121	259	Fighting > From behind, and backstabs	In each round, a target turns to face the first one who attacks it. If you attack it from the square right behind it, you have +2 to hit, and its shield and DEX bonus don't count.									
+PLAYER-GUIDE-122	262	Fighting > From behind, and backstabs	A thief's first melee attack in a round is a backstab if it comes from behind and the weapon weighs 4 lb or less. It has +4 to hit, and the +2 from behind is already in that number. The roll of the weapon's dice is multiplied, and then the bonuses are added once. If a ×3 backstab rolls 5 and you have +2 damage, it does 17. Later attacks in the round have only the usual +2 from behind, even if the first one missed.									
+PLAYER-GUIDE-123	268	Fighting > From behind, and backstabs	Thief level: Multiplier; 1–4: ×2; 5–8: ×3; 9–12: ×4; 13+: ×5									
+PLAYER-GUIDE-124	270	Fighting > From behind, and backstabs	An Assassin's multiplier is one higher, so it is ×3 at level 1. A Military Scout can't backstab under a roof. A Stalker, a ranger, backstabs too: ×2 from ranger level 7 and ×3 from 13. A Rescuer has only +1 from behind.									
+PLAYER-GUIDE-125	277	Fighting > The chance shown before the attack	Point at an enemy on your turn, and a number floats over it. 11+ (50%) means that a roll of 11 or more hits, a chance of 50%. It is the chance of the attack that a click would make. With the Walk pointer that is your melee weapon, and with Attack your bow or sling, if it can shoot now. The Look pointer shows no number.									
+PLAYER-GUIDE-126	281	Fighting > The chance shown before the attack	Tab shows your melee weapon's number in the top line of the combat log. The dice log then lists every weapon you hold.									
+PLAYER-GUIDE-127	283	Fighting > The chance shown before the attack	- Behind 10+ (55%) is your chance from behind. If you have to walk first, you may see both numbers.									
+PLAYER-GUIDE-128	284	Fighting > The chance shown before the attack	- Unseen 10+ (55%) is the shot of a hidden archer.									
+PLAYER-GUIDE-129	285	Fighting > The chance shown before the attack	- Hits means that the enemy is helpless, so any roll hits.									
+PLAYER-GUIDE-130	287	Fighting > The chance shown before the attack	The number may leave out an enemy's magic cloak or special defence until you have attacked that enemy once.									
+PLAYER-GUIDE-131	291	Fighting > Hiding in shadows	Thieves, rangers and Wilderness Avengers hide by themselves. At the start of their turn in a fight, the game rolls for hiding and then for moving silently. Only a Shadowblade can do this with an enemy in one of the eight squares around them. If both rolls succeed, you hear a soft breath and the figure turns see-through. The next attack then counts as one from behind, wherever the hider stands.									
+PLAYER-GUIDE-132	295	Fighting > Hiding in shadows	An attack, the end of the turn or the end of the fight gives a hider away. After WAIT they stay hidden until they act again, unless somebody attacks or hurts them first. There is one try a round. These things change it:									
+PLAYER-GUIDE-133	298	Fighting > Hiding in shadows	- Daylight: outdoors by day, a thief has only half the chance. Assassins, Military Scouts, Cilla and, in Wake, Ar'Anda keep the full chance. If you turn Day and night off, it is always day.									
+PLAYER-GUIDE-134	299	Fighting > Hiding in shadows	- Camouflage, which rangers learn, can add 10 to hiding outdoors for the whole fight.									
+PLAYER-GUIDE-135	300	Fighting > Hiding in shadows	- A roof: a ranger has only half the chance indoors, but a Stalker keeps the full one. Rangers hide as well as a thief of their level. A ranger who is also a thief hides as a thief does.									
+PLAYER-GUIDE-136	302	Fighting > Hiding in shadows	- A light: at night, carrying a lit light halves the chance, indoors too.									
+PLAYER-GUIDE-137	303	Fighting > Hiding in shadows	- Cloaks and boots: a cloak adds 10 to hiding, and boots add 10 to moving silently. A Cloak of Elvenkind gives at least 95 outdoors and 90 indoors, by day too. Boots of Elvenkind give at least 95. A light you carry or a Swashbuckler's bad luck can still lower these chances. Wake has more items that help.									
+PLAYER-GUIDE-138	307	Fighting > Hiding in shadows	- Fire Shield, Mirror Image or armour that is too heavy stop you from hiding at all.									
+PLAYER-GUIDE-139	308	Fighting > Hiding in shadows	- An enemy beside you stops everyone but a Shadowblade.									
+PLAYER-GUIDE-140	310	Fighting > Hiding in shadows	In Shattered Lands your best thief or ranger also tries to search Merzol's haystack unseen. Moving silently is 10 easier there at night.									
+PLAYER-GUIDE-141	314	Fighting > Saving throws	A saving throw is your chance to escape a spell, a poison or a similar danger, or to suffer less from it. The game rolls a d20 and adds your adjustments. You succeed if the total reaches your save number, so a low number is good. A 1 always fails. A 20 always succeeds, if a save is allowed at all.									
+PLAYER-GUIDE-142	318	Fighting > Saving throws	Your five numbers come from your class and level. The inventory and View Character show them. With more than one class you have the best of each. Some kits change these numbers, but no kit brings one below 2. These are the five:									
+PLAYER-GUIDE-143	321	Fighting > Saving throws	1. Paralysis, poison and death (PPD)									
+PLAYER-GUIDE-144	322	Fighting > Saving throws	2. Rod, staff and wand (RSW)									
+PLAYER-GUIDE-145	323	Fighting > Saving throws	3. Petrification and polymorph (PP)									
+PLAYER-GUIDE-146	324	Fighting > Saving throws	4. Breath weapon (BW)									
+PLAYER-GUIDE-147	325	Fighting > Saving throws	5. Spell (SP)									
+PLAYER-GUIDE-148	327	Fighting > Saving throws	Find your class in the first column. Priests are clerics and druids, warriors are fighters, gladiators and rangers, and wizards are preservers.									
+PLAYER-GUIDE-149	331	Fighting > Saving throws	Group: Priests; Level: 1-3; PPD: 10; RSW: 14; PP: 13; BW: 16; SP: 15									
+PLAYER-GUIDE-150	332	Fighting > Saving throws	Group: Priests; Level: 4-6; PPD: 9; RSW: 13; PP: 12; BW: 15; SP: 14									
+PLAYER-GUIDE-151	333	Fighting > Saving throws	Group: Priests; Level: 7-9; PPD: 7; RSW: 11; PP: 10; BW: 13; SP: 12									
+PLAYER-GUIDE-152	334	Fighting > Saving throws	Group: Priests; Level: 10-12; PPD: 6; RSW: 10; PP: 9; BW: 12; SP: 11									
+PLAYER-GUIDE-153	335	Fighting > Saving throws	Group: Priests; Level: 13-15; PPD: 5; RSW: 9; PP: 8; BW: 11; SP: 10									
+PLAYER-GUIDE-154	336	Fighting > Saving throws	Group: Priests; Level: 16-18; PPD: 4; RSW: 8; PP: 7; BW: 10; SP: 9									
+PLAYER-GUIDE-155	337	Fighting > Saving throws	Group: Priests; Level: 19+; PPD: 2; RSW: 6; PP: 5; BW: 8; SP: 7									
+PLAYER-GUIDE-156	338	Fighting > Saving throws	Group: Warriors; Level: 1-2; PPD: 14; RSW: 16; PP: 15; BW: 17; SP: 17									
+PLAYER-GUIDE-157	339	Fighting > Saving throws	Group: Warriors; Level: 3-4; PPD: 13; RSW: 15; PP: 14; BW: 16; SP: 16									
+PLAYER-GUIDE-158	340	Fighting > Saving throws	Group: Warriors; Level: 5-6; PPD: 11; RSW: 13; PP: 12; BW: 13; SP: 14									
+PLAYER-GUIDE-159	341	Fighting > Saving throws	Group: Warriors; Level: 7-8; PPD: 10; RSW: 12; PP: 11; BW: 12; SP: 13									
+PLAYER-GUIDE-160	342	Fighting > Saving throws	Group: Warriors; Level: 9-10; PPD: 8; RSW: 10; PP: 9; BW: 9; SP: 11									
+PLAYER-GUIDE-161	343	Fighting > Saving throws	Group: Warriors; Level: 11-12; PPD: 7; RSW: 9; PP: 8; BW: 8; SP: 10									
+PLAYER-GUIDE-162	344	Fighting > Saving throws	Group: Warriors; Level: 13-14; PPD: 5; RSW: 7; PP: 6; BW: 5; SP: 8									
+PLAYER-GUIDE-163	345	Fighting > Saving throws	Group: Warriors; Level: 15-16; PPD: 4; RSW: 6; PP: 5; BW: 4; SP: 7									
+PLAYER-GUIDE-164	346	Fighting > Saving throws	Group: Warriors; Level: 17+; PPD: 3; RSW: 5; PP: 4; BW: 4; SP: 6									
+PLAYER-GUIDE-165	347	Fighting > Saving throws	Group: Wizards; Level: 1-5; PPD: 14; RSW: 11; PP: 13; BW: 15; SP: 12									
+PLAYER-GUIDE-166	348	Fighting > Saving throws	Group: Wizards; Level: 6-10; PPD: 13; RSW: 9; PP: 11; BW: 13; SP: 10									
+PLAYER-GUIDE-167	349	Fighting > Saving throws	Group: Wizards; Level: 11-15; PPD: 11; RSW: 7; PP: 9; BW: 11; SP: 8									
+PLAYER-GUIDE-168	350	Fighting > Saving throws	Group: Wizards; Level: 16-20; PPD: 10; RSW: 5; PP: 7; BW: 9; SP: 6									
+PLAYER-GUIDE-169	351	Fighting > Saving throws	Group: Wizards; Level: 21+; PPD: 8; RSW: 3; PP: 5; BW: 7; SP: 4									
+PLAYER-GUIDE-170	352	Fighting > Saving throws	Group: Thieves; Level: 1-4; PPD: 13; RSW: 14; PP: 12; BW: 16; SP: 15									
+PLAYER-GUIDE-171	353	Fighting > Saving throws	Group: Thieves; Level: 5-8; PPD: 12; RSW: 12; PP: 11; BW: 15; SP: 13									
+PLAYER-GUIDE-172	354	Fighting > Saving throws	Group: Thieves; Level: 9-12; PPD: 11; RSW: 10; PP: 10; BW: 14; SP: 11									
+PLAYER-GUIDE-173	355	Fighting > Saving throws	Group: Thieves; Level: 13-16; PPD: 10; RSW: 8; PP: 9; BW: 13; SP: 9									
+PLAYER-GUIDE-174	356	Fighting > Saving throws	Group: Thieves; Level: 17-20; PPD: 9; RSW: 6; PP: 8; BW: 12; SP: 7									
+PLAYER-GUIDE-175	357	Fighting > Saving throws	Group: Thieves; Level: 21+; PPD: 8; RSW: 4; PP: 7; BW: 11; SP: 5									
+PLAYER-GUIDE-176	358	Fighting > Saving throws	Group: Psionicists; Level: 1-4; PPD: 13; RSW: 15; PP: 10; BW: 16; SP: 15									
+PLAYER-GUIDE-177	359	Fighting > Saving throws	Group: Psionicists; Level: 5-8; PPD: 12; RSW: 13; PP: 9; BW: 15; SP: 14									
+PLAYER-GUIDE-178	360	Fighting > Saving throws	Group: Psionicists; Level: 9-12; PPD: 11; RSW: 11; PP: 8; BW: 13; SP: 12									
+PLAYER-GUIDE-179	361	Fighting > Saving throws	Group: Psionicists; Level: 13-16; PPD: 10; RSW: 9; PP: 7; BW: 12; SP: 11									
+PLAYER-GUIDE-180	362	Fighting > Saving throws	Group: Psionicists; Level: 17-20; PPD: 9; RSW: 7; PP: 6; BW: 11; SP: 9									
+PLAYER-GUIDE-181	363	Fighting > Saving throws	Group: Psionicists; Level: 21+; PPD: 8; RSW: 5; PP: 5; BW: 9; SP: 7									
+PLAYER-GUIDE-182	365	Fighting > Saving throws	You save against most spells with SP. You save against poison clouds, Slay Living and a few others with PPD. The dice log names the save that was rolled. Against Scare, everyone of level 6 or higher succeeds. Below that, only elf and half-elf priests may roll. Cloudkill allows no save below level 4. Against Chaos only warriors, and creatures with INT below 5 or above 20, get a save.									
+PLAYER-GUIDE-183	369	Fighting > Saving throws	The game adds these adjustments for you. Dexterity counts when you save against fire, cold, electricity or some monsters' attacks. Your AC gets better or worse by the same number.									
+PLAYER-GUIDE-184	374	Fighting > Saving throws	DEX: Modifier; 1-2: −5; 3: −4; 4: −3; 5: −2; 6: −1; 7-14: 0; 15: +1; 16: +2; 17: +3; 18-20: +4; 21-23: +5; 24-25: +6									
+PLAYER-GUIDE-185	376	Fighting > Saving throws	Wisdom counts when you save against mind spells, charms, holds, fear or illusions.									
+PLAYER-GUIDE-186	380	Fighting > Saving throws	WIS: Adjustment; 1: −6; 2: −4; 3: −3; 4: −2; 5–7: −1; 8–14: 0; 15: +1; 16: +2; 17: +3; 18+: +4									
+PLAYER-GUIDE-187	382	Fighting > Saving throws	Constitution counts for every PPD save.									
+PLAYER-GUIDE-188	386	Fighting > Saving throws	CON: Adjustment; 1: −2; 2: −1; 3–18: 0; 19–20: +1; 21–22: +2; 23–24: +3; 25: +4									
+PLAYER-GUIDE-189	388	Fighting > Saving throws	Dwarves and halflings have a better Constitution bonus than this against poison, wizard spells, rods, staves and wands. In Wake they have it for every PPD save that isn't against a spell.									
+PLAYER-GUIDE-190	393	Fighting > Saving throws	CON: Dwarf; 1–3: 0; 4–6: +1; 7–10: +2; 11–14: +3; 15–18: +4; 19–21: +5; 22+: +6									
+PLAYER-GUIDE-191	394	Fighting > Saving throws	CON: Halfling; 1–3: 0; 4–6: +1; 7–10: +2; 11–14: +3; 15–18: +4; 19–21: +5; 22+: +5									
+PLAYER-GUIDE-192	396	Fighting > Saving throws	Druids have +2 against fire and electricity, and psionicists +2 against mind spells and charms. Everyone has +4 against a spell aimed at them alone by a caster who can't see them. Some spells, rings and cloaks add more.									
+PLAYER-GUIDE-193	402	Fighting > Falling, dying and raising the dead	A companion who falls to 0 hit points (HP) isn't dead yet. They are Out Cold and bleeding: they lose 1 HP each round, and at −10 they die. The game shows 0, but a hard hit can take them well below it. The dice log tells you how far. Until they die, you can save them in two ways:									
+PLAYER-GUIDE-194	405	Fighting > Falling, dying and raising the dead	- Heal them. Any healing stops the bleeding and wakes them.									
+PLAYER-GUIDE-195	406	Fighting > Falling, dying and raising the dead	- Bind their wounds. Let someone end a turn beside them without attacking, casting or using a power. The companion stays Out Cold but stops bleeding, unless something hits them again.									
+PLAYER-GUIDE-196	409	Fighting > Falling, dying and raising the dead	Whoever is still alive when the fight ends wakes with at least 1 HP. The dead stay dead, even after a rest, and earn no experience.									
+PLAYER-GUIDE-197	412	Fighting > Falling, dying and raising the dead	Raise Dead can bring them back. A druid or a Healer can cast it from level 9, at spell level 5. There is no hurry, because the dead can wait until one of you learns it. It doesn't work on elves. A healer in the story who restores the whole party can revive companions too.									
+PLAYER-GUIDE-198	416	Fighting > Falling, dying and raising the dead	The spell is a risk, because if it fails, the character is gone for good. The chance that it works depends on Constitution (CON). At CON 1 it is 30%. Each point after that adds 5%, up to 90% at CON 13. From there each point adds 2%, up to 100% at CON 18.									
+PLAYER-GUIDE-199	419	Fighting > Falling, dying and raising the dead	If it works, they come back with 1 HP and have lost a point of Constitution for good, which can also lower their maximum HP. They can't attack, cast or move in a fight until you rest, or cast Heal or Free Action on them.									
+PLAYER-GUIDE-200	422	Fighting > Falling, dying and raising the dead	To play by each game's original rules, turn off Falling, dying and Raise Dead by the book in the Loader's options. Then nobody bleeds. In Shattered Lands, Raise Dead always works. In Wake it can still fail, but less often with a Constitution of 14 or more.									
+PLAYER-GUIDE-201	426	Fighting > Falling, dying and raising the dead	In Wake there is also Reincarnation, a level 6 wizard spell. It works even on elves, but the character comes back as a member of a random new race. A companion who has turned to stone there recovers when you rest, or cast Stone to Flesh, Heal, Free Action or Remove Paralysis.									
+PLAYER-GUIDE-202	432	Fighting > Leaving a fight	You can't simply flee: there is no key for it, and the ways out of an area don't work during a fight. But a fight ends when no conscious enemy is both in sight and within 24 squares of anyone on your side. So get behind a wall. If the enemies find you again, a new fight begins.									
+PLAYER-GUIDE-203	438	Fighting > Difficulty	Choose Esc → Options and set GAME DIFFICULTY. It starts at Balanced. It changes everyone outside your party, allies too. New hit points count only for creatures you haven't met yet.									
+PLAYER-GUIDE-204	441	Fighting > Difficulty	In Wake the setting also decides how much time you have at the volcano. A party that came over from Shattered Lands some time ago may still be on Hideous, so look at the setting.									
+PLAYER-GUIDE-205	446	Fighting > Difficulty	To hit; Easy: −1; Balanced: 0; Hard: +1; Hideous: +2									
+PLAYER-GUIDE-206	447	Fighting > Difficulty	Hit points; Easy: half; Balanced: as they are; Hard: one and a half times; Hideous: double									
+PLAYER-GUIDE-207	451	Fighting > Monsters	Look at a monster before you spend a spell on it. Only magic weapons hurt some of them, and others take no harm from fire, cold or mind spells. Poison, draining and mind spells do nothing to the undead. If enemy casters are too strong for you, an option takes their strongest spells away. In Shattered Lands some of them have special attacks (spoilers).									
+PLAYER-GUIDE-208	458	Thieves' skills and picking pockets	Each skill has a percentage, which is your chance that it works. The game rolls a d100 whenever the skill is needed, for example at a lock, a trap or a wall. The roll must be no higher than your percentage.									
+PLAYER-GUIDE-209	461	Thieves' skills and picking pockets	The percentage comes from your thief level, your race and your DEX (the tables). It is never more than 95%. Only a spell can do better: with Find Traps on you, you always find the trap, and when you are invisible, you always hide.									
+PLAYER-GUIDE-210	464	Thieves' skills and picking pockets	- Armour: a thief with another class loses every skill in armour heavier than leather, hide or silk. A helmet counts too.									
+PLAYER-GUIDE-211	465	Thieves' skills and picking pockets	- A change of class: a human who left the thief class gets the skills back once the new class's level is higher.									
+PLAYER-GUIDE-212	466	Thieves' skills and picking pockets	- Condition: a thief must be Okay. Fear, confusion, berserk rage and paralysis stop every skill. A blind thief can only hear noise.									
+PLAYER-GUIDE-213	467	Thieves' skills and picking pockets	- Chests that the mod adds can have a trap and a lock. Let a thief look for the trap first, then pick the lock. A thief who fails must gain a thief level before trying that lock again, but another thief can try at once. Anyone else can bash the chest open, but that sets off a trap that is still in it. Your best trap finder may avoid it, and always does with the spell Find Traps on them.									
+PLAYER-GUIDE-214	471	Thieves' skills and picking pockets	- Reading languages is for old writing, and for learning a spell from a scroll, or from a spellbook in Wake. A Shinobi can do that in both games, and any thief from level 21 in Wake. Your chance is on the Effects screen at 4:3, and in the inventory under Skills → READ in Dark Sun Recompiled's wide view.									
+PLAYER-GUIDE-215	474	Thieves' skills and picking pockets	- A belt adds 5 to opening locks and picking pockets. Boots and cloaks help with moving silently and hiding.									
+PLAYER-GUIDE-216	476	Thieves' skills and picking pockets	Picking pockets									
+PLAYER-GUIDE-217	478	Thieves' skills and picking pockets	1. Outside combat, open USE and choose your thief. The thief needs an empty place in the pack.									
+PLAYER-GUIDE-218	479	Thieves' skills and picking pockets	2. Click the purse, then click someone in sight. Right-click to give up the try.									
+PLAYER-GUIDE-219	481	Thieves' skills and picking pockets	If the roll succeeds, you get one thing of up to 1 lb, such as a dagger, a ring or a gem. You never get keys, or clothes and armour that are worn. By day you can also take a torch or a lantern, whatever it weighs. You can't take a lit one at night, because its owner would see the light go out. Three special weapons (spoilers) can be taken whatever they weigh. Each brings 200 XP, once in a game. When there is nothing left to take, you get 2–5 ceramic pieces for each thief level. That is the last try on this person.									
+PLAYER-GUIDE-220	486	Thieves' skills and picking pockets	If the roll fails, the game rolls for moving silently. If that succeeds, nobody has noticed and you can try again at once. If it fails too, you are caught, and your thief tries to talk their way out of it. If nobody believes the thief, the victim and their friends attack, and the story remembers it. A thief who was caught must gain a level before trying that person again, but another thief can try now. Loading a save from before the try undoes all of it.									
+PLAYER-GUIDE-221	492	Thieves' skills and picking pockets	- At night you have +10 to pick the pocket and +10 to get away unnoticed. If no light reaches your thief, the game also rolls for hiding. If that succeeds, picking the pocket gets another +20.									
+PLAYER-GUIDE-222	494	Thieves' skills and picking pockets	- Who can't pick pockets: a cleric/thief in Wake, and anyone who is Slowed or has Fire Shield on.									
+PLAYER-GUIDE-223	495	Thieves' skills and picking pockets	- The Trustee (a spoiler for Shattered Lands) is different: you pick his pocket while you talk to him. Night and hiding don't help you there. If you fail, he blames your leader.									
+PLAYER-GUIDE-224	499	Thieves' skills and picking pockets > Fast-talking	A thief who is caught tries an excuse, and the game rolls a d20. The victim believes it if the roll is no higher than the thief's Charisma (CHA), changed by the victim's own INT and Wisdom (WIS) as below. A 20 always fails, and beasts and mindless creatures don't understand at all.									
+PLAYER-GUIDE-225	504	Thieves' skills and picking pockets > Fast-talking	The victim's score: 3 or less; INT: can't follow the talk; WIS: +5									
+PLAYER-GUIDE-226	505	Thieves' skills and picking pockets > Fast-talking	The victim's score: 4-5; INT: +3; WIS: +3									
+PLAYER-GUIDE-227	506	Thieves' skills and picking pockets > Fast-talking	The victim's score: 6-8; INT: +1; WIS: +1									
+PLAYER-GUIDE-228	507	Thieves' skills and picking pockets > Fast-talking	The victim's score: 9-12; INT: 0; WIS: 0									
+PLAYER-GUIDE-229	508	Thieves' skills and picking pockets > Fast-talking	The victim's score: 13-15; INT: −1; WIS: −1									
+PLAYER-GUIDE-230	509	Thieves' skills and picking pockets > Fast-talking	The victim's score: 16-17; INT: −2; WIS: −3									
+PLAYER-GUIDE-231	510	Thieves' skills and picking pockets > Fast-talking	The victim's score: 18; INT: −3; WIS: −5									
+PLAYER-GUIDE-232	511	Thieves' skills and picking pockets > Fast-talking	The victim's score: 19; INT: −5; WIS: can't be fooled									
+PLAYER-GUIDE-233	512	Thieves' skills and picking pockets > Fast-talking	The victim's score: 20 or more; INT: can't be fooled; WIS: can't be fooled									
+PLAYER-GUIDE-234	514	Thieves' skills and picking pockets > Fast-talking	Some kits change the number too. A Swashbuckler has +2 and a Shadowblade +1. A Ghetto Fighter has −3 with guards, wardens, templars and soldiers, a Wayfinder −2 with other dwarves, and a Poisoner −2 with anyone but halflings.									
+PLAYER-GUIDE-235	519	Magic, powers and changing shape	Magic has all the rules for spells and mental powers:									
+PLAYER-GUIDE-236	521	Magic, powers and changing shape	- how to cast a spell and how many you can cast before you must rest									
+PLAYER-GUIDE-237	522	Magic, powers and changing shape	- what stops a spell, and how a preserver learns new ones									
+PLAYER-GUIDE-238	523	Magic, powers and changing shape	- psionics, the powers of the mind, which everyone in the party has									
+PLAYER-GUIDE-239	524	Magic, powers and changing shape	- turning the undead, for clerics									
+PLAYER-GUIDE-240	526	Magic, powers and changing shape	From level 7 a druid can also fight in the shape of a beast.									
+PLAYER-GUIDE-241	530	Equipment	After a hit, a plain weapon of wood, bone, stone or obsidian breaks one time in 160. Clubs, quarterstaffs and magical weapons never do. A half-giant can hold a two-handed weapon in one hand, with a shield or a light weapon in the other. Cahulaks still take both hands.									
+PLAYER-GUIDE-242	536	Equipment	Weapon: Dagger; Damage: 1d4; Against a large foe: 1d3; Can backstab: yes									
+PLAYER-GUIDE-243	537	Equipment	Weapon: Short sword; Damage: 1d6; Against a large foe: 1d8; Can backstab: yes									
+PLAYER-GUIDE-244	538	Equipment	Weapon: Long sword; Damage: 1d8; Against a large foe: 1d12; Can backstab: yes									
+PLAYER-GUIDE-245	539	Equipment	Weapon: Club; Damage: 1d6; Against a large foe: 1d3; Can backstab: yes									
+PLAYER-GUIDE-246	540	Equipment	Weapon: Quarterstaff (two-handed); Damage: 1d6; Against a large foe: 1d6; Can backstab: yes									
+PLAYER-GUIDE-247	541	Equipment	Weapon: Axe; Damage: 1d8; Against a large foe: 1d10; Can backstab: bone and obsidian ones (not metal)									
+PLAYER-GUIDE-248	542	Equipment	Weapon: Pick; Damage: 1d6+1; Against a large foe: 2d4; Can backstab: yes									
+PLAYER-GUIDE-249	543	Equipment	Weapon: Great axe (two-handed); Damage: 1d10; Against a large foe: 2d8; Can backstab: no									
+PLAYER-GUIDE-250	544	Equipment	Weapon: Mace; Damage: 1d6+1; Against a large foe: 1d6; Can backstab: no									
+PLAYER-GUIDE-251	545	Equipment	Weapon: Cahulaks (both hands); Damage: 1d6; Against a large foe: 1d6; Can backstab: no									
+PLAYER-GUIDE-252	546	Equipment	Weapon: Gythka (two-handed); Damage: 2d4; Against a large foe: 1d10; Can backstab: no									
+PLAYER-GUIDE-253	547	Equipment	Weapon: Polearm (two-handed); Damage: 1d10; Against a large foe: 2d6; Can backstab: no									
+PLAYER-GUIDE-254	548	Equipment	Weapon: Two-handed sword (two-handed); Damage: 1d10; Against a large foe: 3d6; Can backstab: no									
+PLAYER-GUIDE-255	549	Equipment	Weapon: Lotulis (two-handed); Damage: 1d10; Against a large foe: 1d12; Can backstab: no									
+PLAYER-GUIDE-256	550	Equipment	Weapon: Double spear (two-handed; gladiators only); Damage: 1d8; Against a large foe: 1d8; Can backstab: no									
+PLAYER-GUIDE-257	551	Equipment	Weapon: Trikal (two-handed; gladiators only); Damage: 1d10; Against a large foe: 1d10; Can backstab: no									
+PLAYER-GUIDE-258	552	Equipment	Weapon: Chatkcha; Damage: 1d6+2; Against a large foe: 1d4+2; Can backstab: no: missiles never backstab									
+PLAYER-GUIDE-259	553	Equipment	Weapon: Bow (two-handed); Damage: 1d8, whatever arrows it shoots; Against a large foe: 1d8; Can backstab: no									
+PLAYER-GUIDE-260	554	Equipment	Weapon: Sling; Damage: 1d4; Against a large foe: 1d4; Can backstab: no									
+PLAYER-GUIDE-261	555	Equipment	Weapon: Staff sling (two-handed); Damage: 1d3, from its stinkpot; Against a large foe: 1d3; Can backstab: no									
+PLAYER-GUIDE-262	556	Equipment	Weapon: Javelin; Damage: 1d6; Against a large foe: 1d6; Can backstab: no									
+PLAYER-GUIDE-263	557	Equipment	Weapon: Darts; Damage: 1d3; Against a large foe: 1d2; Can backstab: no									
+PLAYER-GUIDE-264	561	Equipment > Size	Many weapons do different damage to a large target: a half-giant, a thri-kreen, a large monster or somebody Enlarged. The third column above has those dice. Your damage bonuses stay the same. Right-click a weapon to see both. The inventory and View Character show only the first, but in Dark Sun Recompiled's wide view the inventory shows both. The club that Shillelagh makes does 1d6+1, or 2d4 to a large target. The hammer of Spiritual Hammer does 1d4+1, or 1d4 to a large target.									
+PLAYER-GUIDE-265	568	Equipment > Cahulaks	Cahulaks are two bladed heads on a rope, one in each hand. They follow the rules for two weapons. A hit that does damage can tangle a target of human size or smaller. The target must save against petrification or lose its next turn. Some creatures, such as shadows and swarms, can't be tangled. Battle Dancers and Brutes can't use cahulaks.									
+PLAYER-GUIDE-266	574	Equipment > Gythka	The first attack with a gythka each round has −4 to hit. If that attack does damage, the target's AC is 1 worse until the fight ends. You can do this again every round, but the AC never gets worse than 10. Enemies with a gythka do the same to you.									
+PLAYER-GUIDE-267	580	Equipment > Lotulis, double spear and trikal	These weapons can do something extra. Apart from the double spear's twirl, you must be specialized in them, and weapon expertise isn't enough.									
+PLAYER-GUIDE-268	582	Equipment > Lotulis, double spear and trikal	- Lotulis: your AC is 1 better against melee attacks while you hold it. If you have two or more attacks in a round, the last one goes to a second enemy beside you, if there is one.									
+PLAYER-GUIDE-269	584	Equipment > Lotulis, double spear and trikal	- Double spear: you make one more attack each round on a second enemy beside you, if there is one. It does 1 less damage, but at least 1.									
+PLAYER-GUIDE-270	585	Equipment > Lotulis, double spear and trikal	- The double spear's twirl: anybody who attacks with a double spear twirls it. An intelligent enemy attacked with it has −1 to hit and damage in that round and the next. This works once in a fight on each enemy, and never on animals or mindless creatures.									
+PLAYER-GUIDE-271	587	Equipment > Lotulis, double spear and trikal	- Trikal: a hit that does damage can trip a target of human size or smaller. The target must save against paralysis or lose its next turn.									
+PLAYER-GUIDE-272	589	Equipment > Lotulis, double spear and trikal	Enemies with these weapons can do the same to you.									
+PLAYER-GUIDE-273	593	Equipment > Stinkpots	A staff sling throws pots of burning sulphur. Whoever is hit must save against poison or be nauseated for 1d3+1 rounds. It does nothing to the undead or to anything immune to poison. Dispel Magic doesn't end it.									
+PLAYER-GUIDE-274	598	Equipment > Polearm reach	With a polearm or a trikal you can also attack an enemy two squares away, if you hold no other melee weapon. You can hold a shield, and have a bow in the missile slot. It reaches two squares straight ahead, or two ahead and one to the side, but not two diagonally. It strikes over people's heads, but not through walls. Against an enemy farther away, you shoot the bow. Enemies with polearms have the same reach.									
+PLAYER-GUIDE-275	604	Equipment > Magic weapons by class	There is a table for Shattered Lands and one for Wake. The tables name no places, but the rest of those pages tells where every item is.									
+PLAYER-GUIDE-276	609	Equipment > Armour	Put on your armour, then check your total armour class (AC) in the inventory. Lower is better. Your chest, arm and leg armour count, along with your shield and Dexterity. A helm improves AC by 1. The Loader's Characters tab explains AC on the last attack.									
+PLAYER-GUIDE-277	615	Equipment > Protection	- A ring of protection improves your AC and your saves by its plus. Of two rings only the better one counts. With magical armour on, the ring helps only your saves.									
+PLAYER-GUIDE-278	617	Equipment > Protection	- A cloak of protection does the same, and every class can wear one. It counts together with a ring. It does nothing if you wear magical or metal armour or hold a shield.									
+PLAYER-GUIDE-279	618	Equipment > Protection	- Bracers of Defense and robes work only without armour. Bracers set your AC and a robe improves it. A preserver can cast in both.									
+PLAYER-GUIDE-280	623	Equipment > Acid	Acid can destroy what you wear, but each hit destroys one piece of armour at most. Items against acid tells what does it in each game (spoilers). The game rolls a d20 for the piece, which survives if the roll is at least the number for its material in the table. Magic lowers that number: by 1 for each plus, and by 1 more if the piece has a power. A leather chest piece needs a 10, for example, and leather +1 only a 9. If the original game had a lower number for the item, that one counts. So armour with a magic power never breaks, and a weapon needs an 8 at most.									
+PLAYER-GUIDE-281	630	Equipment > Acid	Wood: 8; Bone: 11; Stone or obsidian: 5; Metal: 13; Leather: 10; Cloth: 12									
+PLAYER-GUIDE-282	634	Equipment > New items	The lists of plain weapons, armour, magic items, the mod's new items and the items in Wake tell you where everything is. They give the places away.									
