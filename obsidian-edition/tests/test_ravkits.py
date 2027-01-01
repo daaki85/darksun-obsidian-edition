@@ -1015,14 +1015,14 @@ class KitTests(unittest.TestCase):
         self.assertEqual(struct.unpack("<h", self.mu.mem_read(SS * 16 + bp - 0x0E, 2))[0], 4)
 
     def test_kit_rolls_due(self):
-        """KIT_ROLLS_DUE: KIT_REROLL due for the sheet being made's Battle Mage, Arcanist or Mind Warrior
+        """KIT_ROLLS_DUE: KIT_REROLL due for the sheet being made's Battle Mage or Arcanist
         (KIT_ROW calls it with the kit before and after the click), not for another kit or none."""
         for cls, byte, kid in self.CR:
             self.made((cls,), byte, None)
             self.mu.mem_write(TSR * 16 + self.sym["kit_reroll_due"], b"\0")
             self.run_routine("kit_rolls_due", bytes(8), eax=0x1357)
             with self.subTest(cls=cls, byte=byte):
-                self.assertEqual(self.mu.mem_read(TSR * 16 + self.sym["kit_reroll_due"], 1)[0], 1 if kid else 0)
+                self.assertEqual(self.mu.mem_read(TSR * 16 + self.sym["kit_reroll_due"], 1)[0], int(kid in (kits.BATTLE_MAGE, kits.ARCANIST)))
                 self.assertEqual(self.mu.reg_read(r.UC_X86_REG_AX), 0x1357)
 
 
