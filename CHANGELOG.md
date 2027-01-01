@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The area editor's item pictures and sheet tabs** (both games, branch `claude/map-editor-tutorial`; found while filming the tutorial, 2027-01-01)
+
+- **Fixed**: **Find picture** offered pictures too big for an item slot, such as Wake's Chains, which showed garbled in the game. It leaves out any over 24 pixels wide or tall.
+- **Fixed**: the tabs of the character sheet were white on pale gray. They are in the editor's colors now.
+
 **A count for each pile you search** (Shattered Lands, branch `claude/shared-pile-searches`; Daaki's report and cards, 2027-01-01)
 
 - **Changed**: each junk pile and haystack has six finds, each wardrobe six searches, and each hole and grate of the sewer temple one find. The original

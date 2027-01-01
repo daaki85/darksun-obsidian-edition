@@ -1251,3 +1251,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-31](2026-12-31-trustee-rounds.md) | The Trustee's rounds with and without the Loader's two corners, and what leaves him standing |
 | [2026-12-31](2026-12-31-psionicist-proficiencies.md) | What psionicists learn by level: rests, PSP over the most, five powers with more dice, saves and loads, both games |
 | [2026-12-31](2026-12-31-shared-searches.md) | The slave pens' junk, haystacks and wardrobes: one count for each kind in the original game, then a count for each pile, and for each of the temple's holes |
+| [2027-01-01](2027-01-01-map-editor-tutorial.md) | The map editor tutorial film: a village, its quest and a raiders' camp made in the editor and played on Recompiled |

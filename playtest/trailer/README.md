@@ -34,6 +34,8 @@ project's files (`trailer/`), never in this public repository.
 | `lapse.py sl\|rav NAME FROM TO [STEP]` | The clock moved a quarter hour at a time with a picture of the window at each, for nightfall and sunrise. Memory only: don't save after. |
 | `short_env.sh` | Sourced for filming: the 1920x1080 picture, clicks, `rec NAME SECONDS`, `loadsl SAVE`. |
 
+The map editor tutorial's tools have a page of their own: [map_editor/README.md](map_editor/README.md).
+
 The music bed and the final file (ffmpeg, in the log): the intro's music (CINE.GFF's GSEQ 26) from 16.6 s so its
 first big hit lands on the title card, Ravager's `MUSIC/Track02.ogg` under its shots, RES 12 under the montage,
 then `-af alimiter`, about -13 LUFS; muxed with AAC 320k and `+faststart`.
