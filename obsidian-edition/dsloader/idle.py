@@ -739,12 +739,12 @@ SCRIPTS = 20000  # (Shattered Lands' scripts are shared by many figures: a movin
 
 def beasts(objects: gff.Chunks, wake: bool) -> List[Figure]:
     """The figures of OBJECTS that move in a way of their own: FIGURES, Draj's jaguar under the numbers its maps give it too, and
-    idlebeasts.py's and idlecrowds.py's."""
-    from . import idlebeasts, idlecrowds, isles
+    idlebeasts.py's, idlecrowds.py's and idledrawn.py's."""
+    from . import idlebeasts, idlecrowds, idledrawn, isles
     drawn = isles.picture("jaguar", "base", wake)
     return [*FIGURES, *(Figure(n, n, jaguar) for (kind, n), data in sorted(objects.items())
                         if kind == "BMP " and data == drawn and n != 8600),
-            *idlebeasts.figures(objects, wake), *idlecrowds.figures(objects, wake)]
+            *idlebeasts.figures(objects, wake), *idlecrowds.figures(objects, wake), *idledrawn.figures(objects, wake)]
 
 
 # Everyone else's breath: the size of a person, whose three standing pictures and walk the rule needs. STILL: those that
@@ -806,6 +806,12 @@ def people(objects: gff.Chunks, wake: bool) -> List[Figure]:
     return found
 
 
+def has_drawings(figure: Figure) -> bool:
+    """Whether FIGURE stands in drawings made for it (idledrawn.py): it moves whatever it is called, golem or not."""
+    from . import idledrawn
+    return isinstance(figure.move, partial) and figure.move.func is idledrawn.drawn
+
+
 def tries(figure: Figure) -> Sequence[Callable[[bytes, bytes], tuple]]:
     """The ways FIGURE can move, the one with the most drawings first: it has the first whose picture its game can draw. (A
     person without room for the poses has one of them, or breathes all the same.)"""
@@ -813,6 +819,8 @@ def tries(figure: Figure) -> Sequence[Callable[[bytes, bytes], tuple]]:
         return figure.move, *(partial(figure.move, poses=fewer) for fewer in (idlepeople.SUDDEN, idlepeople.FEWER, idlepeople.LOOK, 0))
     if figure.move is scorpion:
         return scorpion, partial(scorpion, alone=False)
+    if has_drawings(figure):
+        return [partial(figure.move, most=most) for most in range(figure.move.keywords["most"], 0, -1)]
     return (figure.move,)
 
 
@@ -831,10 +839,11 @@ def chunks(objects: gff.Chunks, wake: bool, held: bool = False) -> gff.Chunks:
     party = [Figure(number, number, partial(dressed, pace=idlepeople.manner(number, wake)[0])) for number in party_pictures(objects, wake)]
     for figure in (*figures, *others, *party):
         number = figure.wake if wake else figure.sl
-        if not number or ("BMP ", number) not in objects or drawn.get(number) and drawn[number] <= still:
+        held_still = set() if has_drawings(figure) else still
+        if not number or ("BMP ", number) not in objects or drawn.get(number) and drawn[number] <= held_still:
             continue
         users: Dict[int, List[int]] = {}  # (the objects drawn with it, by their script)
-        for obj in () if wake else sorted(drawn.get(number, set()) - still):
+        for obj in () if wake else sorted(drawn.get(number, set()) - held_still):
             users.setdefault(struct.unpack_from("<H", objects["OJFF", obj], 14)[0], []).append(obj)
         if set(users) <= {number}:  # (a script of its own number: all of the sequel's, and ours in both games)
             users = {number: []}

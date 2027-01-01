@@ -312,6 +312,7 @@ SHAPE_OVER_SITE = NS_IMAGE + 24  # ... and is itself again as the fight ends)
 PICK_NEXT_SITE = NS_IMAGE + 169  # (CHOOSE A SPELL's LEVEL button: the next page with a spell left, DSCLOG's PICK_NEXT)
 FLESH_ROLL_SITE, FLESH_KEEP_SITE, FLESH_LEVEL_SITE = NS_IMAGE + 170, NS_IMAGE + 171, NS_IMAGE + 172  # (Flesh Armor by the power check, DSCLOG's FLESH ARMOR)
 FOE_WAY_SITE = NS_IMAGE + 173  # (the square beside a foe to walk to, DSCLOG's FOE_WAY: foeways.py)
+MANIP_DICE_SITE = NS_IMAGE + 174  # (a spell's damage dice counted, DSCLOG's MANIP_DICE: mindskills.py)
 DUAL_GEAR_SITE = NS_IMAGE + 168  # (DUAL gave a character not yet played its new gear: the Loader's waited for, DSCLOG's DUAL_GEAR)
 LOAD_SITE = NS_IMAGE + 167  # (the save and load window's row shown as chosen: LOAD in use or not for it, DSCLOG's LOAD_PICK)
 CAST_LIST_SITE = NS_IMAGE + 156  # (the computer's casting: the area editor's creatures with spells of their own, DSCLOG's OWN SPELLS)
@@ -615,6 +616,23 @@ def dead_lead() -> "Patch":
     return Patch("dead_lead", at, was, now)
 
 
+def regen_dead(wake: bool = False) -> Patch:
+    """The hit points of CON 20 and up (regen_rate's) go to the living: the routine looked at CON alone, so a rest gave a dead
+    companion 8 and left them Dead (both games' fault, issue 2049). Any that one already has, in an older save, go back to 0.
+    In: ES:BX the member's record, AX the points. The game's own sum, which worked the record's place out three times, makes
+    the room; out: AX the new HP, which the code after it compares with the most."""
+    at, after, size, creatures, status, dead = (0x265A4, 0x265F3, 0x31, 0x19C9, 0x14, 7) if wake else (0x228CA, 0x22919, 0x3A, 0x1665, 0x1C, 5)
+    place = b"\x8b\xc1\x6b\xc0" + bytes((size,)) + b"\x8b\x1e" + struct.pack("<H", creatures) + b"\x03\xd8"
+    was = b"\x26\x8b\x17\x03\xd0" + place + b"\x26\x89\x17" + place + b"\x26\x8b\x07"
+    now = bytes((0x26, 0x80, 0x7F, status, dead, 0x75, 12))  # cmp byte es:[bx+status],dead / jne .living
+    now += b"\x26\x83\x3f\x00\x7e\x04"  # cmp word es:[bx],0 / jle .next
+    now += b"\x26\x83\x27\x00"  # and word es:[bx],0
+    now += bytes((0xEB, after - (at + len(now) + 2)))  # .next: jmp the next member
+    now += b"\x26\x03\x07\x26\x89\x07"  # .living: add ax,es:[bx] / mov es:[bx],ax
+    left = len(was) - len(now) - 2
+    return Patch("regen_dead", at, was, now + bytes((0xEB, left)) + b"\x90" * left)
+
+
 def fallen_no_click() -> Patch:
     """The search for the thing under the pointer (25B52h) passes by what the game keeps in its draw list without drawing it
     (an entry's +5, bit 10h): a companion who died in a fight, marked at its end (59DF4h) till raised (797E5h). The game never
@@ -758,6 +776,13 @@ def menu_key(at: int, ask: int, menu: int, table: int, tab: int, end: int) -> Tu
               + bytes.fromhex("ff5e1e")),
         Patch("menu_key_tab", table, struct.pack("<H", tab), struct.pack("<H", end)),
     )
+
+
+def spell_key(at: int, screen: int, end: int) -> "Patch":
+    """C opens the spells no more: it is the calendar's key on the map (DSCLOG's MAP_KEYS), and U alone the spells'
+    (Daaki, 2026-12-31). AT: C's place, the first, in the table of what the letters do on the map and its screens. It held
+    SCREEN, which opens the four screens, and is END now, the routine's end."""
+    return Patch("spell_key_c", at, struct.pack("<H", screen), struct.pack("<H", end))
 
 
 def menu_map_button(at: int, call: bytes, off: bytes) -> "Patch":
@@ -1162,6 +1187,11 @@ PATCHES = (
     # ... Bless and Aid leave out those of the caster's side with an enemy within 28 sixteenths, but
     # the routine (7B03Dh) measured from (x, x) of where each stands: its first push the y (+669Fh)
     Patch("bless_from_cell", 0x7B086, bytes((0x9D,)), bytes((0x9F,))),
+    # Part of a pile laid down by a script (2Fh, 6A894h): the item's field (52h, how many) and the number the wrong way
+    # round in both calls that set them (6A981h the ones on the ground, 6A9B3h the ones left), as the sequel's
+    # pile_laid. Of Pehtucl's guavas (their number is a spell's) four asked for made field 4, the type, 52h
+    Patch("pile_laid", 0x6A981, bytes.fromhex("666a52" "ff760c" "56"), bytes.fromhex("66ff760c" "6a52" "56")),
+    Patch("pile_left", 0x6A9B3, bytes.fromhex("666a52" "8b460e" "2b460c" "50" "ff367853"), bytes.fromhex("8b460e" "2b460c" "6650" "6a52" "ff367853")),
     # ... the fire elementals' resistance classes (the monster kinds' table, 3E45h:00A8h + the
     # kind) were the wrong way round: the fire elemental (kind 32) hurt by +1 weapons (class 14) and
     # the lesser one (33) only by +2 and by fire (13). The fire elemental now class 15, which the
@@ -1747,7 +1777,7 @@ PATCHES = (
     Patch("shadow_drain", 0x7A9AB, bytes.fromhex("8b76088a460a"), _site(DRAIN_SITE, 6)),
     # The braxat's acid breath (acidbreath.py; none of the game's creatures has kind 18, bit 26 is its alone, and
     # nothing names power 193 or picture 2Bh): the kind keeps its class (11, +1 weapons) and the breath's bit; the
-    # special actions' table (48F30h: 11 bits, then 11 powers) gives that bit power 193, not Fireball; the record is
+    # special actions' table (bookpowers.ACTIONS) gives that bit power 193, not Fireball; the record is
     # the Styr's breath (185: the same cone, target choice and save for half) with a green flash (8010), acid's splash
     # (8200) and sound (50h), picture 2Bh, acid (40h) and 2d10; the picture's entry is the fire breath's (28h), keyed
     # to 193, its object the green one.
@@ -1760,7 +1790,6 @@ PATCHES = (
     Patch("mastyrial_shape", _kind(10), struct.pack("<I", 0x10080020), struct.pack("<I", 1 << 14)),
     Patch("mastyrial_shape_class", KINDS_FILE + 0xA8 + 10, bytes((2,)), bytes((3,))),
     Patch("braxat_kind", _kind(acidbreath.KIND), struct.pack("<I", 0x3C000400), struct.pack("<I", 0x04000400)),
-    Patch("special_action_acid", 0x48F30 + 11, bytes((27,)), bytes((acidbreath.POWER,))),
     Patch("acid_breath", 0x41F70 + acidbreath.POWER * 32,
           bytes.fromhex("061c000010000001000c000001ffff4dff00404cffff622bff000200001104a1"),
           bytes.fromhex("061400001000000100280000064a1f50ff0040490820622bff00400000110a81")),
@@ -2136,6 +2165,7 @@ PATCHES = (
     # paralysis/poison/death save (5EA91h), none where RACE_SAVE has just given a dwarf or a halfling
     # its racial bonus (CON_SAVE)
     Patch("regen_rate", 0x228BF, bytes.fromhex("8bd16bd23a"), _site(REGEN_SITE, 5)),
+    regen_dead(),
     Patch("con_save", 0x5EAA1, bytes.fromhex("8bd88a871008"), _site(CON_SITE, 6)),
     # A dwarf's or halfling's racial bonus on a save as Dark Sun's rules have it (Tables 9 and 11: by CON,
     # against rods, staves and wands, wizard spells and poison), where the game's save modifiers gave CON
@@ -2212,6 +2242,9 @@ PATCHES = (
     # two-handed" for a half-giant with the rule on)
     Patch("two_handed_other", 0x6F33F, bytes.fromhex("26f6470f40"), _interrupt(VEC_TWO_HANDED, 5)),
     Patch("two_handed_new", 0x6F3CC, bytes.fromhex("26f6470f40"), _interrupt(VEC_TWO_HANDED, 5)),
+    # ... and of the same routine's "Cannot use two heavy weapons", "cmp word es:[bx+4],1Eh", the other hand's
+    # weight (DSCLOG answers "not heavy" for the two greatweapons a half-giant Brute may hold: kits.brute_pair)
+    Patch("heavy_other", 0x6F3A1, bytes.fromhex("26837f041e"), _interrupt(VEC_TWO_HANDED, 5)),
     # a spell's description read in (RESOURCE.GFF's SPIN chunk) for its box: "add sp,0Ch" after the
     # read (DSCLOG makes Flaming Sphere's Cat's Grace's with that rule)
     # the two routines that load a GFF chunk (type, number): their stack check "cmp [9Ch],sp"
@@ -2348,6 +2381,7 @@ PATCHES = (
     Patch("page_free_none", 0x248F4, bytes.fromhex("7409"), bytes.fromhex("7418")),
     *big_menu(0x61B20, 0x61B46, 0x580, 0x98, 0x616C3, 0x46F, 0x61AAB, 0x61A57, 0x61ABF, MENU_WORD),
     *menu_key(0x71669, 0x716DF, 0x712D5, 0x71C69, 0x14FB, 0x1DD0),
+    spell_key(0x71BE3, 0x19D5, 0x1DD0),
     menu_map_button(0x61B05, bytes.fromhex("666a016a019a7e03"), bytes.fromhex("666a006a019add07")),
     # Exit's or Saves' question left for the menu: closing it had drawn the map's button under the menu's corner again.
     # Both end in the same code, written twice (61794h, 61867h): the menu's window drawn, then its buttons. The second is now
@@ -2656,6 +2690,13 @@ PATCHES = (
     Patch("purchase_refused", 0x838C1, bytes.fromhex(
         "8bc1f7eb660fb7c0bac0028ec26626290657039a6b0078051e68e12e9a7000780583c40456900ee8b70059eb"), bytes.fromhex(
         "6650560ee8da0059bac0028ec266587428eb119a6b0078051e68e12eeb1300780583c404662629065703ebe7")),
+    # Two of ElWardoLoco's. A save file numbered 11 to 99, put in by hand, was read into a place past the list's ten
+    # (743E2h), over the window's own words and what lies after them: such a file is passed over now ("jl" on a number
+    # below 0 made "jae" on the list's length)
+    Patch("save_list_ten", 0x744B9, bytes.fromhex("0bf67c3a"), bytes.fromhex("3bf7733a")),
+    # ... and whether the outline flashes round the one whose turn begins (57797h, not under Computer Control) was asked
+    # of the record with that creature's thing number, not of its own record ([di])
+    Patch("turn_outline", 0x57797, bytes.fromhex("8bc6"), bytes.fromhex("8b05")),
     Patch("stack_price_one", 0x83BE5, bytes.fromhex("742c"), bytes.fromhex("7428")),
     Patch("stack_price_line", 0x83C0B, bytes.fromhex("508bc15af7ea8bc8511e68f82e"),
           bytes.fromhex("f7e1eb048bc131d2") + _site(PRICE_LINE, 3) + bytes.fromhex("eb0d")),
@@ -3164,9 +3205,9 @@ MENU_PATCHES = frozenset(p.name for p in PATCHES if p.name.startswith(
     ("menu_corner", "menu_frame", "menu_click", "menu_button_", "menu_map_")))
 
 
-from . import computercontrol, idle, oldclass, psionicbook, speciesenemy  # noqa: E402  (their patches are made with Patch)
-PATCHES = psionicbook.laid_over(PATCHES + idle.patches(False) + speciesenemy.patches(False) + oldclass.patches(False)
-                                + computercontrol.patches(False), psionicbook.SL)
+from . import bookpowers, computercontrol, idle, mindskills, oldclass, psionicbook, speciesenemy  # noqa: E402  (their patches are made with Patch)
+PATCHES = psionicbook.laid_over(PATCHES + idle.patches(False) + speciesenemy.patches(False) + mindskills.patches(False) + oldclass.patches(False)
+                                + computercontrol.patches(False) + bookpowers.patches(Patch, acidbreath.POWER), psionicbook.SL)
 
 
 class PatchError(Exception):

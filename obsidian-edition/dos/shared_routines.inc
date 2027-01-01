@@ -1033,57 +1033,98 @@ map_open:
 
 ; OVERHEAD, the screen its key asked for, is kept for one more pass of the map's main loop (PANEL_TICK moves OVERHEAD_NEXT down to it):
 ; the loop may run again before that screen comes up, on a busy computer above all, and M then didn't close the map it had opened.
-%macro SHARED_map_key 0
+WIN_INVENTORY equ 13500
+WIN_USE       equ 11500
+; %1, %2 the size and place of a word that is 1 in a shop; %3 what leaves a page's key to the game with the Loader gone
+; (to .made). map_keys: a letter of the map's and what it is made: an arrow's scan code, or the last digit of the number
+; of a page's button in the game menu (menuwindow.CLICKED), 8001h and on.
+%macro SHARED_map_key 3
+map_keys:
+        db 'w', 0x48, 'a', 0x4B, 's', 0x50, 'd', 0x4D, 'j', 1, 'c', 2, 'o', 4, 'k', 5
+MAP_KEYS_LEN equ $ - map_keys
 map_key:
         push bx
         mov bx, ax
         or bl, 0x20                     ; either case, still check the scan code
-        cmp bx, KEY_O
-        je .key
         cmp bx, KEY_M
         je .key
         cmp bx, KEY_U
         je .key
         cmp bx, KEY_I
         je .key
+        push si
+        push ds
+        mov ds, [cs:pointer_ds]
+        xor si, si
+.look:  cmp bl, [cs:map_keys + si]
+        je .ours
+        inc si
+        inc si
+        cmp si, MAP_KEYS_LEN
+        jb .look
+        pop ds
+        pop si
         cmp bl, 'a'                     ; another key: none but a letter leads to another screen (Escape shuts the box
         jb .ret                         ;  of an item looked at, digits pick a member: I then still closes, #1975)
         cmp byte [cs:overhead], 'm'     ; (the overhead map's are its own)
         je .ret
         mov bl, 0
         jmp .move
+.ours:  call map_open                   ; (over a screen, a talk or a typed name they are the game's)
+        jne .made
+        mov bh, [cs:map_keys + 1 + si]
+        test bh, 0x40
+        jz .page
+        call pp_fighting                ; (W is Wait in a fight, and A the animations)
+        jne .made
+        mov ah, bh
+        mov al, 0
+        jmp .made
+.page:  %3                              ; a page's: its button's number where the game menu leaves it, which the Loader
+        shr bx, 8                       ;  sees and Dark Sun Recompiled waits on; the key is OUR_KEY's to take
+        or bh, 0x80
+        mov [MENU_WORD], bx
+        mov ax, KEY_NONE
+.made:  pop ds
+        pop si
+        jmp .ret
 .key:   call map_open
         jne .up
-        cmp bl, 'o'
-        je .drop
-        cmp byte [cs:mk_read], 0
-        je .fresh
-        mov bh, bl
-        mov [cs:overhead], bx           ; (OVERHEAD_NEXT too)
-.fresh: cmp bl, 'm'
-        jne .ret
+        cmp bl, 'm'
+        jne .move
         mov ax, KEY_O
-        jmp .ret
-.drop:  mov ax, KEY_NONE                ; (OUR_KEY takes it)
-        jmp .ret
-.up:    cmp bl, 'o'                     ; (O over a screen: the game's)
-        je .ret
-        mov bh, [cs:overhead]
+        jmp .move
+.up:    mov bh, [cs:overhead]
         cmp bh, bl
-        jne .other
-        mov ax, KEY_ESCAPE
-        jmp .ret
-.other: cmp bl, 'm'
+        je .shut
+        cmp bl, 'm'
         je .ret
-        cmp bh, 'u'                     ; (U on the inventory, I on USE: the game switches)
-        je .move
-        cmp bh, 'i'
+        push ds                         ; I with the inventory in front, U with USE: Escape too, however the screen came up: a key
+        push si                         ;  pressed while a map loads is kept by the game, and opens it later (#2010)
+        mov ds, [cs:pointer_ds]
+        cmp %1 [%2], 1                  ; (a shop is the inventory's window too: I there stays the game's)
+        lds si, [WIN_LIST]              ; (the flags kept)
+        mov si, [si + WIN_ID]
+        jne .front
+        mov si, bx                      ; (no window's number)
+.front: cmp bl, 'i'
+        jne .use
+        add si, WIN_USE - WIN_INVENTORY
+.use:   cmp si, WIN_USE
+        pop si
+        pop ds
+        je .shut
+        xor bh, bl                      ; (U on the inventory, I on USE: the game switches)
+        cmp bh, 'u' ^ 'i'
         jne .ret
 .move:  cmp byte [cs:mk_read], 0
         je .ret
-        mov [cs:overhead], bl
+        mov bh, bl
+        mov [cs:overhead], bx           ; (OVERHEAD_NEXT too)
 .ret:   pop bx
         ret
+.shut:  mov ax, KEY_ESCAPE
+        jmp .ret
 %endmacro
 
 ; PICK_MOUSE: (MOUSE_EVENT's) a press of the left or right button beside a pick window (CHOOSE A SPELL, the
@@ -4302,7 +4343,7 @@ SHAPE_PIECES equ 36
 SHAPE_OWN    equ 77                     ; (in the pieces: the druid's own STR and DEX, its sheet's; the creature's piece
 SHAPE_SCORES equ 79                     ;  is the next: Shape._written's order)
 SHAPE_SCORE  equ 12                     ; (a beast's STR and DEX)
-SHAPE_ROW    equ 192
+SHAPE_ROW    equ 148                    ; (the longest a beast's takes is 143, and four bytes at its end are the Loader's)
 SHAPE_ANIMATIONS equ 8610               ; (the first of the pictures that show a change, and how many: dsloader/shapeanim.py's OWN)
 SHAPE_ANIMATED   equ 80
 SHAPE_PLAY_MOST  equ 4                  ; (the clock's seconds may change this often: 3 to 4 seconds)
@@ -4858,7 +4899,8 @@ FLESH_TABLE equ 7                       ; (the table's best: plate mail, AC 3)
 ; (Shattered Lands 22339h, the sequel 25EE2h), whether or not there is a way to it: with that one shut in, the walk came to nothing
 ; (NO PATH FROM HERE) though another square was open (#1946). The Loader lists the shut-in ones (foeways.py), and here they are as
 ; good as out of reach. The list is in CLICK_NEAR (%3, in ES), which holds nothing else in a fight, past its count (0 then): whose
-; turn it is, then a foe, a column and a row each, four bytes, to a foe of FFFFh. In: AX how far the square (%1 its column, %2 its
+; turn it is, then a foe, a column and a row each, four bytes, to a foe of FFFFh; zeros till the Loader writes it, member 0's turn
+; and no foe (a fight froze on them for good with no Loader, or a late one). In: AX how far the square (%1 its column, %2 its
 ; row) is from the walker, [bp+6] the foe, [bp+0Ch] the walker, as map things. Out: AX the same, or FOE_WAY_NONE. All else kept.
 FOE_WAY_NONE  equ 0x7FFF
 foe_way_t:
@@ -4873,8 +4915,8 @@ foe_way_t:
         mov dh, cl
         mov cx, [bp + 6]
         mov bx, %3 + 4
-%%each: cmp word [es:bx], 0xFFFF
-        je %%done
+%%each: cmp word [es:bx], 0             ; (FFFFh, or 0: no foe has member 0's number)
+        jle %%done
         cmp [es:bx], cx
         jne %%next
         cmp [es:bx + 2], dx
@@ -4910,7 +4952,7 @@ flesh_roll_t:
 %%put:  mov [cs:flesh_next], al
         pop ax
 %%rolled:
-        ret
+        jmp prof_manip_t                ; (PSIONICISTS' PROFICIENCIES)
 flesh_keep_t:
         cmp di, FLESH_POWER
         jne %%kept
@@ -4955,5 +4997,503 @@ flesh_strength:                         ; (AX the strength of thing AX's Flesh A
         pop es
         pop cx
         pop bx
+        ret
+%endmacro
+
+; PROFICIENCIES THAT CLASSES LEARN (proficiencies.py; Daaki's, 2026-12-31): the Loader rolls every check ahead, before a
+; fight, and leaves what a success does in PROF_NEXT, a row for each party member, all zeros where nothing works; a fight's
+; first round makes them PROF_ROWS, which the helpers read (so it has them however late a pass of the Loader's comes, an
+; arena's next wave too), and the Loader empties PROF_ROWS once the fight is over. A byte of rounds has bit 0 for a fight's
+; first round, bit 7 for its eighth.
+PROF_ROW     equ 16
+PR_DOUBLE    equ 0              ; the rounds of double damage (Identify Weakness, Exploit Weakness) ...
+PR_ACT       equ 1              ; ... of Arena Acting ...
+PR_ALERT     equ 2              ; ... and of Alertness
+PR_BONUS     equ 3              ; to hit and to damage, the whole fight (Tactics)
+PR_HUNT      equ 4              ; to damage against the member's species enemy (Hunting) ...
+PR_OTHERS    equ 5              ;   ... and against every other foe (Seasoned Hunter)
+PR_DRAW_HIT  equ 6              ; an arrow's whose check is made (PROF_DRAWS), to hit and ...
+PR_DRAW_DAM  equ 7              ;   ... to damage (Strong Draw: what STR adds in melee)
+PR_AC        equ 8              ; AC that much better (Armor Skill)
+PR_TUMBLE    equ 9              ; bit N: the check for the fight's round N + 1 (and every eighth after) made (Tumbling)
+PR_STAB      equ 10             ; a Stalker's backstab: the dice times this, 0 none
+PR_FLAGS     equ 11
+PF_MORE      equ 1              ; one more attack a round with a weapon spec's weapon (Relentless Attack)
+PF_OFF_HAND  equ 2              ; the off hand 3/2 with a chosen weapon (Off-hand Expertise)
+PF_BLIND     equ 4              ; half the dark's penalty (Blind-fighting)
+PF_TUMBLER   equ 8              ; able to tumble now (a thief in light armor, on their feet)
+WEAK_TO_HIT  equ 4              ; (worse to hit in a round of double damage)
+ACT_BONUS    equ 3
+ALERT_BONUS  equ 2
+TUMBLE_AC    equ 4
+SEEKER_BOW   equ 9              ; (the level from which a Seeker's sphere keeps it from no bow: Strong Draw's)
+TAUNT_HIT    equ 2              ; (an enraged foe: this much worse to hit; its AC and its damage 1 worse and better)
+%macro SHARED_prof_table 0
+           db 'PROFS'
+prof_next  times 4 * PROF_ROW db 0      ; (the Loader's: the next fight's)
+prof_rows  times 4 * PROF_ROW db 0      ; (this fight's; the Loader empties them after it)
+prof_fights db 0                ; (fights begun, counted, for the Loader)
+prof_taunt times 4 dw 0xFFFF    ; (the Loader's: the foe each gladiator enraged, a combatant; emptied as a fight starts)
+prof_tried times 4 db 0         ; (each member's tumbles, counted, for the dice log ...
+prof_by    times 4 dw 0         ;   ... who attacked at the last, a combatant ...
+prof_at    times 4 db 0         ;   ... and the round it was in)
+prof_round db 0                 ; (the fight's round, from 1)
+prof_seen  times 4 db 0         ; (the round each member was last attacked in melee)
+prof_bows  db 0                 ; (the Loader's: 1 while a Seeker of SEEKER_BOW may use any bow, the proficiencies on)
+prof_draws times 4 db 0         ; (the Loader's: bit N, the Strong Draw check of each member's arrow N, and every eighth after, made)
+prof_arrows times 4 db 0        ; (the arrows each has shot with Strong Draw, counted on from fight to fight)
+prof_worse dw 0                 ; (what the swing under way has in its THAC0 by a tumble or Strong Draw ...
+prof_harder dw 0                ;   ... and in its damage)
+prof_level db 0                 ; (KIT_FORBIDS_ONE's: the level of the kit's class)
+prof_skill db 0                 ; (the skill with the weapon of the attack under way: PROF_ATTACKS')
+prof_dice  db 0                 ; (the dice Power Manipulation adds to the power that worked last ...
+prof_power db 0                 ;   ... and that power)
+%endmacro
+; PSIONICISTS' PROFICIENCIES (proficiencies.py; Daaki's, 2026-12-31), the last four bytes of each member's row of PROF_NEXT,
+; good in a fight and out of one: what Meditative Focus adds to the scores of the powers of psychokinesis, of
+; psychometabolism and of telepathy until the next rest, then the check of Power Manipulation the Loader has rolled ahead:
+; the dice it adds, bit 7 set for a failed one, 0 for none ready. The helper takes it (0) as a power that does damage works;
+; the Loader then says it and rolls the next one.
+PR_FOCUS     equ 12
+PR_MANIP     equ 15
+PSI_PM_FIRST equ 6              ; (the powers in the games' order: psychokinesis, psychometabolism from here ...
+PSI_TP_FIRST equ 20             ;   ... and telepathy from here)
+MANIP_COST   equ 5              ; (PSP more)
+PSI_DETONATE equ 0              ; (its damage is a spell of its own: %2 of SHARED_prof_manip)
+PSI_DAMAGES  equ 1 << PSI_DETONATE | 1 << 2 | 1 << 3 | 1 << 8 | 1 << 22 ; (Project Force, Ballistic Attack, Life Draining,
+                                ;   Psychic Crush: all under 32)
+; The routines, in the tail. The power check's: SI the user (a combatant), DI the power, [BP+0Ah] what is added to its
+; score, [BP-0Ch] the PSP it costs, which its caller takes as it works.
+%macro SHARED_prof_focus 0
+; PROF_FOCUS_T: a power check begins. All kept.
+prof_focus_t:
+        mov byte [cs:prof_dice], 0
+        cmp si, 4
+        jae .ret
+        pusha
+        imul bx, si, PROF_ROW
+        cmp di, PSI_PM_FIRST
+        jb .add
+        inc bx
+        cmp di, PSI_TP_FIRST
+        jb .add
+        inc bx
+.add:   mov al, [cs:prof_next + PR_FOCUS + bx]
+        add [bp + 0x0A], al
+        popa
+.ret:   ret
+; PROF_SHIELD_T: DX (member SI's score with a defence mode) with the telepathy's. SI lost, others kept.
+prof_shield_t:
+        push ax
+        shl si, 4               ; (PROF_ROW)
+        movzx ax, byte [cs:prof_next + PR_FOCUS + 2 + si]
+        add dx, ax
+        pop ax
+        ret
+%endmacro
+; ... and Power Manipulation's. %1 the first power's number as a spell, %2 Detonate's blast's, %3 the creatures' pointer, %4 a
+; creature's size.
+%macro SHARED_prof_manip 4
+; PROF_MANIP_T: a power's check worked: Power Manipulation, with the PSP for it. DS the game's; all kept.
+prof_manip_t:
+        cmp si, 4
+        jae .ret
+        cmp di, 32
+        jae .ret
+        pushad
+        push es
+        mov eax, PSI_DAMAGES
+        bt eax, edi             ; (its low five bits)
+        jnc .out
+        imul bx, si, %4
+        les ax, [%3]
+        add bx, ax
+        mov ax, [bp - 0x0C]
+        add ax, MANIP_COST
+        cmp [es:bx + 2], ax
+        jl .out
+        imul bx, si, PROF_ROW
+        xor al, al
+        xchg al, [cs:prof_next + PR_MANIP + bx]
+        cmp al, 0
+        jle .out                ; (none ready, or it failed)
+        mov [cs:prof_dice], al
+        mov ax, di
+        mov [cs:prof_power], al
+        add word [bp - 0x0C], MANIP_COST
+.out:   pop es
+        popad
+.ret:   ret
+; PROF_MORE_T: AX the dice Power Manipulation adds to spell AX's damage; each time for Detonate, whose blast hits whoever is
+; near, once for the others. Others kept.
+prof_more_t:
+        push bx
+        movzx bx, byte [cs:prof_power]
+        or bx, bx
+        jnz .one
+        cmp ax, %2
+        jne .none
+        mov al, [cs:prof_dice]
+        jmp .more
+.one:   add bx, %1
+        cmp ax, bx
+        jne .none
+        xor al, al
+        xchg al, [cs:prof_dice]
+.more:  xor ah, ah
+        pop bx
+        ret
+.none:  xor ax, ax
+        pop bx
+        ret
+%endmacro
+; The routines, in the tail (their data CS's, the segment's GS). %1 the attack routine's damage bonus, %2 its swing, %3
+; its first swing, %4 the one its damage is about to go to (all below BP); %5 and %6 the combatants' table, its segment
+; past DS's and its offset; %7 the items' pointer, %8 an item's size, %9 its slot; %10 not 0 in a fight's first round. Each
+; is run through the helper's way into its tail.
+%macro SHARED_prof_far 10
+; PROF_ROUND_T: a round starts. DS the game's; all kept.
+prof_round_t:
+        pushad
+        cmp %10, 0
+        je .next
+        mov si, 4 * PROF_ROW - 4
+.row:   mov eax, [cs:prof_next + si]
+        mov [cs:prof_rows + si], eax
+        sub si, 4
+        jns .row
+        inc byte [cs:prof_fights]
+        xor eax, eax
+        mov [cs:prof_round], al
+        mov [cs:prof_seen], eax
+        dec eax
+        mov [cs:prof_taunt], eax
+        mov [cs:prof_taunt + 4], eax
+.next:  cmp byte [cs:prof_round], 255
+        je .out
+        inc byte [cs:prof_round]
+.out:   popad
+        ret
+; PROF_MEMBER: SI creature SI's row, CF set if it is no party member's (PROF_ATTACKER: the attacker's). PROF_NOW: CF set when the byte of rounds at
+; PROF_ROWS + BX + SI has this round's bit. Others kept.
+prof_attacker:
+        mov si, [bp + 0x0E]
+prof_member:
+        cmp si, 4
+        cmc
+        jc .ret
+        shl si, 4               ; (PROF_ROW; CF clear)
+.ret:   ret
+prof_now:
+        push cx
+        movzx cx, byte [cs:prof_round]
+        dec cx
+        cmp cx, 8
+        jae .ret                ; (CF clear)
+        bt [cs:prof_rows + bx + si], cx
+.ret:   pop cx
+        ret
+; PROF_HIT_T: AX, what the dark adds to hit for the attack routine's attacker (NIGHT_HIT's, before the species enemy's),
+; with the proficiencies': half the dark's penalty (the night's rounded the attacker's way; its half of magical darkness,
+; which has no night's besides), the rounds' and the fight's, and an enraged foe's at either end of the blow. DS the
+; game's; others kept.
+prof_hit_t:
+        push bx
+        push cx
+        push si
+        call prof_attacker
+        jc .taunt
+        test byte [cs:prof_rows + PR_FLAGS + si], PF_BLIND
+        jz .rounds
+        mov bx, [bp + 0x18]     ; (in magical darkness? IN_THE_DARK's)
+        cmp bx, 320
+        jae .night
+        shl bx, 1
+        test byte [cs:world_profiles + bx], IN_DARK
+        jz .night
+        add ax, DARK_BLIND / 2
+        jmp .rounds
+.night: or ax, ax
+        jns .rounds
+        inc ax
+        sar ax, 1
+.rounds:
+        mov bx, PR_DOUBLE
+        call prof_now
+        jnc .act
+        sub ax, WEAK_TO_HIT
+.act:   mov bx, PR_ACT
+        call prof_now
+        jnc .fight
+        add ax, ACT_BONUS
+.fight: movzx cx, byte [cs:prof_rows + PR_BONUS + si]
+        add ax, cx
+.taunt: mov bx, [bp + 0x18]
+        call prof_enraged
+        jne .target
+        sub ax, TAUNT_HIT
+.target:
+        mov bx, [TARGET]
+        call prof_enraged
+        jne .out
+        inc ax
+.out:   pop si
+        pop cx
+        pop bx
+        ret
+; PROF_ENRAGED: ZF set when combatant BX (0xFFFF none) is a foe a gladiator has enraged. SI changed.
+prof_enraged:
+        mov si, 6
+        cmp bx, -1              ; (nobody: an empty word of the table)
+        je .no
+.each:  cmp bx, [cs:prof_taunt + si]
+        je .ret
+        sub si, 2
+        jns .each
+        ret                     ; (ZF clear)
+.no:    or si, si               ; (ZF clear)
+.ret:   ret
+; PROF_DAMAGE_T: the attack routine's damage bonus with the proficiencies' and an enraged attacker's 1. DS the game's;
+; all registers kept.
+prof_damage_t:
+        pusha
+        call prof_attacker
+        jc .taunt
+        movzx ax, byte [cs:prof_rows + PR_BONUS + si]
+        mov bx, PR_ACT
+        call prof_now
+        jnc .foe
+        add ax, ACT_BONUS
+.foe:   mov di, [TARGET]        ; (the member's species enemy? ENEMY_HIT's table)
+        mov cx, [bp + 0x0E]
+        shr di, 1
+        jnc .low
+        add cl, 4
+.low:   cmp di, ENEMY_MOST / 2
+        jae .kind               ; (CF clear: no one's)
+        bt word [cs:enemy_bits + di], cx
+.kind:  mov bx, PR_HUNT
+        jc .hunt
+        mov bx, PR_OTHERS
+.hunt:  movzx cx, byte [cs:prof_rows + bx + si]
+        add ax, cx
+        add [bp - %1], ax
+.taunt: mov bx, [bp + 0x18]
+        call prof_enraged
+        jne .out
+        inc word [bp - %1]
+.out:   popa
+        ret
+; PROF_DOUBLE_T: a hit's whole damage ([BP-4]) twice in a round of it, as it is about to be taken by the target (not by
+; the attacker, whose own blow a spell gives back: the routine comes here again for it). DS the game's; all kept.
+prof_double_t:
+        pusha
+        mov ax, [TARGET]
+        cmp ax, [bp - %4]
+        jne .out
+        call prof_attacker
+        jc .out
+        mov bx, PR_DOUBLE
+        call prof_now
+        jnc .out
+        shl word [bp - 4], 1
+.out:   popa
+        ret
+; PROF_ATTACKS_T: AX (the attacks a round, halves) one a round more with Relentless Attack, DL the skill with the weapon
+; (kept for PROF_OFF_T). Others kept.
+prof_attacks_t:
+        push si
+        mov [cs:prof_skill], dl
+        call prof_attacker
+        jc .out
+        test byte [cs:prof_rows + PR_FLAGS + si], PF_MORE
+        jz .out
+        cmp dl, SPEC_SPECIAL
+        jb .out
+        add ax, 2
+.out:   pop si
+        ret
+; PROF_OFF_T: AX the attacks a round (halves) as they go to the attack: the off hand's one a round (2) made 3/2 with
+; Off-hand Expertise and a chosen weapon. DS the game's; others kept.
+prof_off_t:
+        push si
+        push es
+        push bx
+        cmp ax, 2
+        jne .out
+        cmp word [bp + 0x16], 1
+        jg .out
+        call prof_attacker
+        jc .out
+        test byte [cs:prof_rows + PR_FLAGS + si], PF_OFF_HAND
+        jz .out
+        cmp byte [cs:prof_skill], SPEC_EXPERT
+        jb .out
+        cmp word [bp + 0x12], 9999
+        jae .out
+        imul bx, [bp + 0x12], %8
+        les si, [%7]
+        cmp byte [es:bx + si + %9], LEFT_HAND
+        jne .out
+        inc ax
+.out:   pop bx
+        pop es
+        pop si
+        ret
+; PROF_AC_T: AX (combatant [BP+6]'s AC as the game works it out, less is better) with a party member's Armor Skill.
+; Others kept.
+prof_ac_t:
+        push cx
+        push si
+        mov si, [bp + 6]
+        call prof_member
+        jc .out
+        movzx cx, byte [cs:prof_rows + PR_AC + si]
+        sub ax, cx
+.out:   pop si
+        pop cx
+        ret
+; PROF_INIT_T: DX (creature SI's initiative as it is rolled) with Alertness in its rounds. Others kept.
+prof_init_t:
+        push bx
+        push si
+        call prof_member
+        jc .out
+        mov bx, PR_ALERT
+        call prof_now
+        jnc .out
+        add dx, ALERT_BONUS
+.out:   pop si
+        pop bx
+        ret
+; PROF_STAB_T: AX (what the game's backstab multiplies by, 2 for one with no thief levels) at least the attacker's own
+; as a Stalker. Others kept.
+prof_stab_t:
+        push cx
+        push si
+        call prof_attacker
+        jc .out
+        movzx cx, byte [cs:prof_rows + PR_STAB + si]
+        cmp ax, cx
+        jge .out
+        xchg ax, cx
+.out:   pop si
+        pop cx
+        ret
+; PROF_SWING_T: before each swing's roll: a swing a thief tumbled from had its THAC0 ([BP+0Ah]) TUMBLE_AC worse, given
+; back for the next of the same call; and the first melee swing of the round at a party member who can tumble and hasn't
+; acted (initiative not -1, nor their own turn: a WAIT leaves it) has it, the check made (PR_TUMBLE).
+; So too a party member's arrow: Strong Draw's bonuses, its check made (PROF_DRAWS). DS the game's; all kept.
+prof_swing_t:
+        pusha
+        push es
+        xor ax, ax
+        xor dx, dx
+        xchg ax, [cs:prof_worse]
+        xchg dx, [cs:prof_harder]
+        mov bx, [bp - %2]
+        cmp bx, [bp - %3]
+        je .fresh               ; (another call: its numbers its own)
+        sub [bp + 0x0A], ax
+        sub [bp - %1], dx
+.fresh: cmp word [bp + 0x16], 1
+        jg .shot
+        mov bx, [TARGET]
+        cmp bx, [WHOSE_TURN]
+        je .out
+        cmp bx, ENEMY_MOST
+        jae .out
+        imul bx, bx, 3
+        mov ax, ds
+        add ax, %5
+        mov es, ax
+        cmp byte [es:bx + %6], 2
+        jne .out
+        mov si, [es:bx + %6 + 1]
+        mov di, si
+        call prof_member
+        jc .out
+        mov cl, [cs:prof_round]
+        cmp cl, [cs:prof_seen + di]
+        je .out                 ; (not the round's first)
+        mov [cs:prof_seen + di], cl
+        test byte [cs:prof_rows + PR_FLAGS + si], PF_TUMBLER
+        jz .out
+        mov bx, di
+        shl bx, 2
+        mov ax, ds
+        sub ax, INIT_FROM_DS
+        mov es, ax
+        cmp word [es:bx + INIT_OFF], -1
+        je .out                 ; (they have acted)
+        shr bx, 1
+        mov ax, [bp + 0x18]
+        mov [cs:prof_by + bx], ax
+        mov [cs:prof_at + di], cl
+        inc byte [cs:prof_tried + di]
+        dec cx
+        and cx, 7
+        bt [cs:prof_rows + PR_TUMBLE + si], cx
+        jnc .out
+        mov ax, TUMBLE_AC
+        xor dx, dx
+        jmp .give
+.shot:  mov bx, [bp + 0x14]     ; (with a bow? its item's type)
+        cmp bx, KIND_TYPES
+        jae .out
+        cmp byte [gs:bx + kind_of_type], BOW_KIND
+        jne .out
+        call prof_attacker
+        jc .out
+        mov bx, [cs:prof_next + PR_DRAW_HIT + si]   ; (PR_DRAW_DAM in BH; not a fight's row: a shot can begin one)
+        or bx, bx
+        jz .out                 ; (no Strong Draw, or nothing STR adds)
+        shr si, 4               ; (PROF_ROW)
+        movzx cx, byte [cs:prof_arrows + si]
+        inc byte [cs:prof_arrows + si]
+        and cx, 7
+        bt [cs:prof_draws + si], cx
+        jnc .out
+        movzx ax, bl
+        neg ax
+        movzx dx, bh
+.give:  mov [cs:prof_worse], ax
+        mov [cs:prof_harder], dx
+        add [bp + 0x0A], ax
+        add [bp - %1], dx
+.out:   pop es
+        popa
+        ret
+%endmacro
+; PROF_REAR_T (the helper's rear flags, after its own): SI the attacker, a creature: a Stalker's attack from behind is a
+; backstab too, with a weapon of 4 lb or less, as a thief's. %1 from behind, %2 a backstab, %3 the THAC0 (all below BP);
+; %4 the size of those two (byte or word), %5 the types' pointer, %6 a type's size, %7 its weight's size and %8 its place.
+; Run as SHARED_PROF_FAR's. All kept.
+%macro SHARED_prof_rear 8
+prof_rear_t:
+        push ax
+        push bx
+        push si
+        push es
+        cmp %4 [bp - %1], 0
+        je .out
+        cmp %4 [bp - %2], 0
+        jne .out
+        cmp word [bp + 0x0E], 1
+        jne .out
+        call prof_member
+        jc .out
+        cmp byte [cs:prof_rows + PR_STAB + si], 0
+        je .out
+        imul bx, [bp - 4], %6
+        les si, [%5]
+        cmp %7 [es:bx + si + %8], 0x28
+        ja .out
+        sub word [bp - %3], 2
+        mov %4 [bp - %2], 1
+.out:   pop es
+        pop si
+        pop bx
+        pop ax
         ret
 %endmacro

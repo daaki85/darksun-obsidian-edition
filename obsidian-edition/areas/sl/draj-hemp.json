@@ -6554,6 +6554,8 @@
       "group": "Test hunters",
       "sheet": {
         "name": "Moon Priest",
+        "kit": 3,
+        "specs": ["lotulis"],
         "class 1": 19,
         "level 1": 8,
         "hp": 40,
@@ -6577,6 +6579,8 @@
       "group": "Test hunters",
       "sheet": {
         "name": "Moon Priest",
+        "kit": 3,
+        "specs": ["lotulis"],
         "class 1": 19,
         "level 1": 8,
         "hp": 40,
@@ -6600,6 +6604,9 @@
       "group": "Test hunters",
       "sheet": {
         "name": "Jaguar Warrior",
+        "kit": 1,
+        "specs": ["long sword"],
+        "attacks x2": 4,
         "class 1": 9,
         "level 1": 7,
         "hp": 48,
@@ -6631,6 +6638,9 @@
       "group": "Test hunters",
       "sheet": {
         "name": "Jaguar Warrior",
+        "kit": 1,
+        "specs": ["long sword"],
+        "attacks x2": 4,
         "class 1": 9,
         "level 1": 7,
         "hp": 48,
@@ -6662,6 +6672,9 @@
       "group": "Test hunters",
       "sheet": {
         "name": "Jaguar Warrior",
+        "kit": 1,
+        "specs": ["long sword"],
+        "attacks x2": 4,
         "class 1": 9,
         "level 1": 7,
         "hp": 48,
@@ -6693,6 +6706,9 @@
       "group": "Test hunters",
       "sheet": {
         "name": "Jaguar Warrior",
+        "kit": 1,
+        "specs": ["long sword"],
+        "attacks x2": 4,
         "class 1": 9,
         "level 1": 7,
         "hp": 48,

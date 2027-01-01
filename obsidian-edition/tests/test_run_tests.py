@@ -3,6 +3,7 @@ import contextlib
 import importlib.util
 import io
 import json
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -37,6 +38,15 @@ class RunTests(unittest.TestCase):
         self.assertTrue(self.total((one, 0), (two, 0), (two, 0)))
         self.assertTrue(self.total((one, 2), (two, 1)))
         self.assertTrue(self.total())
+
+    @unittest.skipUnless(shutil.which("Xvfb"), "needs Xvfb")
+    def test_each_file_running_has_a_screen_for_itself(self):
+        """One window took the keyboard from another file's (test_viewer_settings, test_viewer_large_text)."""
+        with self.runner.screens(2) as free:
+            one, two = free.get(), free.get()
+        self.assertRegex(one["DISPLAY"], r"^:\d+$")
+        self.assertRegex(two["DISPLAY"], r"^:\d+$")
+        self.assertNotEqual(one["DISPLAY"], two["DISPLAY"])
 
     def test_a_failing_file_fails_the_run(self):
         results = {"a": ("a", True, 3, 0, 0.0, ""), "b": ("b", False, 1, 0, 0.0, "why")}

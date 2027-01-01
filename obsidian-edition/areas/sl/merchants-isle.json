@@ -5969,7 +5969,7 @@
     [null,[1707,1369,0,8,-9366]], [null,[1736,1370,0,8,-9381]],
     [null,[1330,1370,0,8,{"art":"grey-isles/driftweed"}]], [null,[1731,1371,0,8,-9380]],
     [null,[791,1371,0,8,-10010]], [null,[1159,1371,0,8,-10010]],
-    [null,[1008,1376,0,0,{"art":"grey-isles/warrior","base":84,"stats":{"name":"Ssurran Raider","hp":27,"attacks":4}}]],
+    [null,[1008,1376,0,0,{"art":"grey-isles/warrior","base":84,"stats":{"name":"Raider Leader","level":5,"hp":27,"thac0":15,"attacks":4,"xp":975}}]],
     [null,[427,1378,0,8,-9376]], [null,[481,1379,0,8,-9362]], [null,[1852,1383,0,8,-9376]],
     [null,[840,1384,0,8,{"art":"grey-isles/crate"}]], [null,[872,1384,0,8,{"art":"grey-isles/crate"}]],
     [null,[1064,1384,0,8,{"art":"grey-isles/crate"}]], [null,[856,1387,0,8,-9511]],
@@ -6152,10 +6152,16 @@
       "at": [
         1008,
         1376,
-        {"art": "grey-isles/warrior", "base": 84, "stats": {"name": "Ssurran Raider", "hp": 27, "attacks": 4}}
+        {
+          "art": "grey-isles/warrior",
+          "base": 84,
+          "stats": {"name": "Raider Leader", "level": 5, "hp": 27, "thac0": 15, "attacks": 4, "xp": 975}
+        }
       ],
       "mood": "peaceful",
       "group": "Raiders",
+      "sheet": {"class 2": 2, "level 2": 3, "prior 2": 3, "save death": 10, "save petrify": 12, "save spell": 14},
+      "spells": [71, 78, 80, 86],
       "killed": {"if": {"dead": "Raiders"}, "unless": "Raid fought", "actions": [{"set": "Raid fought"}]}
     },
     {

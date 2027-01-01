@@ -6,10 +6,11 @@ from typing import NamedTuple
 
 from PIL import Image, ImageTk
 
-from . import areaitems, dataitems, gff, regionmap as art
+from . import areaitems, areanames, dataitems, gff, regionmap as art
 from .editormenu import AMBER, INK, NIGHT, WELL
 
 SIZE = 26  # pixels a row
+SLOT = 24  # the widest and tallest picture a pack or a loot window takes (Balk's Staff): a larger one shows garbled
 ERRORS = (OSError, ValueError, KeyError, IndexError, struct.error, gff.GffError)
 
 
@@ -32,10 +33,20 @@ class Shown(list):
         return {"item": areaitems.adopt(self.data, value.key, value.spec)} if isinstance(value, Elsewhere) else value
 
 
+def fits(stock, n):
+    """Whether item N's picture goes in an item slot. One that can't be read stays in the list."""
+    try:
+        picture = stock.objects["BMP ", struct.unpack_from("<H", stock.objects["OJFF", n], 12)[0]]
+        return max(struct.unpack_from("<HH", picture, struct.unpack_from("<I", picture, 6)[0])) <= SLOT
+    except (KeyError, struct.error):
+        return True
+
+
 class Items(ttk.Treeview):
     """Rows as a Tk list box has them, by their place (curselection)."""
 
-    def __init__(self, page, parent, stock_only, local):
+    def __init__(self, page, parent, stock_only, local, pictures_only=False, slot=None):
+        self.pictures_only, self.slot, self.slots = pictures_only, slot, {}
         self.page, self.stock = page, page.stock
         self.values, self.photos, self.due, self.sight = [], {}, {}, None
         self.shown = Shown(page.data)
@@ -95,7 +106,8 @@ class Items(ttk.Treeview):
         for kind, n in stock.objects:
             if kind == "RDFF":
                 records, _ = dataitems.records(stock.objects[kind, n])
-                if records and records[0].kind == dataitems.ITEM:
+                if records and records[0].kind == dataitems.ITEM and (
+                        not self.pictures_only or fits(stock, n)):
                     self.values.append(n if stock is self.stock else {"game": stock.game, "object": n})
 
     def include_made(self):
@@ -125,9 +137,36 @@ class Items(ttk.Treeview):
         where, _, name = self.page.item(value).partition("   ")
         return name, where
 
+    def worn(self, value):
+        """Whether VALUE goes in the slot asked for. One whose slot can't be read stays in the list."""
+        if self.slot is None:
+            return True
+        key = repr(value)
+        if key not in self.slots:
+            try:
+                self.slots[key] = self.slot_of(value)
+            except (*ERRORS, TypeError):
+                self.slots[key] = self.slot
+        return self.slots[key] == self.slot
+
+    def slot_of(self, value):
+        """Its type's equipment class (areanames.SLOTS)."""
+        if isinstance(value, dict) and "item" in value:
+            value = Elsewhere("", value["item"], self.page.data["items"][value["item"]])
+        if isinstance(value, Elsewhere):
+            kind = value.spec.get("type")
+            if kind:
+                return areanames.type_slot(self.stock, areaitems.LOADER_TYPES[kind])
+            return value.spec.get("slot", areanames.item_rules(self.stock, value.spec["base"])["slot"])
+        if isinstance(value, dict) and "made" in value:
+            return areanames.type_slot(self.stock, self.stock.made[0][value["made"]].kind)
+        if isinstance(value, dict):
+            return areanames.item_rules(self.stock.other, value["object"])["slot"]
+        return areanames.item_rules(self.stock, value)["slot"]
+
     def find(self, event=None):
         needle = self.search.get().lower().strip()
-        rows = sorted(((*self.words(v), v) for v in self.values), key=lambda row: row[0].casefold())
+        rows = sorted(((*self.words(v), v) for v in self.values if self.worn(v)), key=lambda row: row[0].casefold())
         rows = [row for row in rows if needle in f"{row[1]} {row[0]}".lower()]
         self.shown[:] = [value for *_, value in rows]
         self.delete(*self.get_children())

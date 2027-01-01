@@ -22,6 +22,8 @@ TSR_HDR_OFF = 20
 THINGS = 520
 STATUS_DYING, STATUS_DEAD = 4, 5  # (no shadow: DSCLOG's SHADOW_GONE checks them too, as it draws)
 CREATURE = 2  # (a thing's kind)
+SUNK = (b"Red Horror\0",)  # (names) long, low and half under the silt: laid down again, its
+# outline would fall clear of it, and it would seem to hang over the ground
 REFRESH = 0.5  # seconds between looks at who casts a shadow
 REDRAW_AFTER = 0.6  # seconds after the darker colours are asked for (or who casts one changes)
 # to have the view drawn again (so with their shadows): one standing still is otherwise drawn again
@@ -32,7 +34,7 @@ BUILD_EVERY = 30.0  # ... and anyway this often
 
 def casting(gd) -> bytes:
     """A bit for each of the game's things (thing N: byte N // 8, bit N % 8, as DSCLOG's SHADOW_TAB),
-    set for a living creature (not dying or dead)."""
+    set for a living creature (not dying or dead) but the SUNK."""
     things = gd.guest.read((gd.load_seg + game.COMBATANTS_SEG) * 16 + game.COMBATANTS_OFF, THINGS * 3)
     out = bytearray((THINGS + 7) // 8)
     for thing in range(THINGS):
@@ -40,7 +42,9 @@ def casting(gd) -> bytes:
         if kind != CREATURE or not 0 <= index < 512:
             continue
         rec = gd.creature(index)
-        if len(rec) >= game.CREATURE_SIZE and rec[game.CREATURE_NAME] and rec[game.CREATURE_STATUS] not in (STATUS_DYING, STATUS_DEAD):
+        if len(rec) < game.CREATURE_SIZE or not rec[game.CREATURE_NAME] or rec.startswith(SUNK, game.CREATURE_NAME):
+            continue
+        if rec[game.CREATURE_STATUS] not in (STATUS_DYING, STATUS_DEAD):
             out[thing // 8] |= 1 << thing % 8
     return bytes(out)
 

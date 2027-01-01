@@ -131,6 +131,10 @@ class Menu:
                       foreground=[("disabled", EDGE), ("active", INK)])
         # Tk 9 draws the list in the Treeview's colours, whose ground is white if not set
         style.configure("Treeview", background=WELL, fieldbackground=WELL, foreground=INK)
+        style.configure("TNotebook", background=NIGHT)
+        style.configure("TNotebook.Tab", background=NIGHT, foreground=INK, padding=(12, 4))
+        style.map("TNotebook.Tab", background=[("selected", EDGE), ("active", WELL)],  # (clam's are pale: words unread)
+                  foreground=[("selected", GOLD)])
         style.configure("TEntry", fieldbackground=WELL, foreground=GOLD, insertcolor=INK,
                         selectbackground=EDGE, selectforeground=INK)
         style.map("TEntry", selectbackground=[("focus", EDGE)], selectforeground=[("focus", INK)])

@@ -5,37 +5,41 @@ These rules cover **Shattered Lands** and **Wake of the Ravager** (Wake) with th
 
 ## Contents
 
-- [Get started](#getting-started), [find a key](#the-games-keys) or [end a turn](#how-to-end-a-turn)
+- [Healing and poison](#healing-and-poison), [playing](#playing), [the keys](#the-games-keys) and [ending a turn](#how-to-end-a-turn)
 - [Worth knowing](#worth-knowing), [common questions](#common-questions) and [glossary](#glossary)
 - [Fighting](#fighting), [hiding](#hiding-in-shadows), [saving throws](#saving-throws) and [death](#falling-dying-and-raising-the-dead)
-- [Thief skills](#thieves-skills-and-picking-pockets), [shapeshifting](#shapeshift), [psionics](#psionics) and [equipment](#equipment)
+- [Thief skills](#thieves-skills-and-picking-pockets), [magic, powers and changing shape](#magic-powers-and-changing-shape) and [equipment](#equipment)
 
-## Getting started
+## Healing and poison
 
 **To heal a wound** outside a fight, press **U**, click the portrait of your druid or cleric, then **CLERIC**.
 Use **LEVEL** to find **Cure Light Wounds** at spell level 1. Click its icon, then the portrait of whoever is hurt.
-Their hit points (HP) show how much health they have now. [Other spells and mental powers](MAGIC.md#magic) work much the same way.
+Their hit points (HP) show how much health they have now. [Other spells and mental powers](MAGIC.md#casting-a-spell) work much the same way.
 
-**Cure poison before you travel or rest**, because healing the wound leaves the poison in it.
-A druid, or a water cleric with the [Healer kit](KITS.md#healer), can cast **Neutralize Poison** from level 7. It is under **CLERIC** at spell level 4.
-In Wake you can also eat [a fruit that holds the spell](ITEMS-RAVAGER.md#scrolls-spellbooks-bracelets-potions-and-fruit-in-the-sequel) (shop spoilers).
+**Poison kills when time passes.** Whoever is still poisoned at the end of a rest, or after a long journey, dies.
+Healing the wound doesn't cure the poison. These do:
 
-If nobody can cast it yet, read [what happens at camp](MAGIC.md#resting) before you let time pass.
-Whoever is still poisoned after the night's cures dies, and a long journey can kill them too.
+- **Neutralize Poison**, a priest spell of level 4. A druid can cast it from level 7, and so can a water cleric with the [Healer kit](KITS.md#healer).
+- **A rest**, if such a priest is well enough to cast. They then cure the poison [during the night](MAGIC.md#resting).
+- **In Wake**, [a fruit that holds the spell](ITEMS-RAVAGER.md#scrolls-spellbooks-bracelets-potions-and-fruit-in-the-sequel) (shop spoilers).
+
+If you have none of these, load the save from before the fight. The poison doesn't wear off.
 
 ## Playing
 
-Right-click on the map to switch between **Walk**, **Attack** and **Look**. Left-click to act.
+<a id="getting-started"></a>Right-click on the map to switch between **Walk**, **Attack** and **Look**. Left-click to act.
 
 - **Walk** to a spot by clicking the ground. Outside a fight the whole party follows.
   Press **1** to **4** to choose who leads. In a fight you move one person at a time.
 - **Talk** to someone by choosing **Look** (the eye) and clicking the person. If a box opens, click the lips.
-  Click your answer or press its number. If there are more answers than fit, click the arrow under **MORE**.
+  Click your answer or press its number. If there are more answers than fit, click the arrow under **MORE**, or press **6** to **9** for those.
+  When only one answer is left, **Space**, **Enter** or **Esc** chooses it.
   Look pauses time. Switch back to Walk when you're ready to move.
 - **Pick something up** by clicking it with the eye. If it's hidden behind someone, [hold Alt and click its name](PLAYING-WITH-THE-MOD.md#showing-what-can-be-used-alt).
   If the item stays on your pointer, press **I** to open the inventory and click an empty space in the pack.
 - **Open a body** by standing beside it and clicking it with the eye. If your party covers it, step aside.
-  Click one item and then a party member to give it to them. For everything at once, [press T to take what fits](PLAYING-WITH-THE-MOD.md#keys-on-the-screens-t-s-m-u-and-i).
+  Click one item and then a party member to give it to them. For everything at once, [press T to take what fits](PLAYING-WITH-THE-MOD.md#the-mods-keys).
+  If your packs are full, you can leave things in a body. It stays there, with your things in it, until you come back.
 - **Put on armour** outside a fight. Press **I**, click the wearer's portrait, then click the armour in the pack.
   Click the matching place beside the figure. For example, put a breastplate in the chest slot.
   If the game refuses it, check [what that character can wear](CHARACTERS.md#what-each-class-may-use).
@@ -48,94 +52,109 @@ Press **Esc** on the map and choose **Keys** to see the controls in either game.
 
 | Key | What it does |
 |---|---|
-| Arrows | Walk outside combat. Home, End, PgUp and PgDn move diagonally. |
+| Arrows, or W, A, S, D | Walk outside combat. Home, End, PgUp and PgDn move diagonally. |
 | 1 to 4 | Choose who leads the party. |
 | 5 or 6 | Show everyone or just the leader. |
 | H | Centre the view on the leader. |
 | Hold Alt | Highlight things you can use outside combat. |
 | M | Open or close the area map. |
 | I, V, E | Open the inventory, view a character or check active effects. |
-| U or C | Choose a spell or psionic power. Press U again to close the screen. |
+| U | Choose a spell or psionic power. Press U again to close the screen. |
+| J, C, O, K | Open or close the Journal, the calendar, the world map or the page of the keys. |
+| Esc | Open the game menu, or close the window you are in. |
 | L | Show or hide the combat log. |
-| T or Shift+T | [Take items from an open body or chest](PLAYING-WITH-THE-MOD.md#keys-on-the-screens-t-s-m-u-and-i). Shift leaves plain weapons behind. |
+| T or Shift+T | [Take items from an open body or chest](PLAYING-WITH-THE-MOD.md#the-mods-keys). Shift leaves plain weapons behind. |
 | S | Offer to sell plain gear at a shop. |
 | F1 or F2 | Save or load. You can't save in a fight. |
 | F5 or F9 | [Quick save or choose a quick save to load](PLAYING-WITH-THE-MOD.md#saving-and-loading) if enabled. While the party camps, F9 ends the rest. |
 | F3, Alt+X or Ctrl+C | Quit the game. In Shattered Lands, **SAVE** there saves and quits. To save and play on, press F1. |
 | F4 | Turn music on or off. |
-| A or F6 | Turn animations on or off. |
+| F6, or A in a fight | Turn animations on or off. |
 | Y or N | Answer yes or no. |
 
 ### How to end a turn
 
 On your turn, press **Tab** to choose an enemy and **Enter** to attack.
-You can also click an enemy with the Attack pointer. To use magic instead, [press U](MAGIC.md#magic).
+You can also click an enemy with the Attack pointer. To use magic instead, [press U](MAGIC.md#casting-a-spell).
 
-Press **Q** in a fight to open **END MOVE**. Choose **END TURN** to finish.
-Choose **WAIT** (**W**) to act later this round. You keep your remaining movement and attacks.
-Choose **GUARD** (**G**) to finish and [strike an enemy that steps beside you](#moving-in-a-fight).
+When you have done what you want, press **Q** and choose **END TURN**.
+The same window has **WAIT**, to act later this round with the movement and attacks you have left,
+and **GUARD**, to end your turn and [strike an enemy that steps beside you](#moving-in-a-fight).
 
 | Key | In a fight |
 |---|---|
 | Tab or Shift+Tab | Choose the next or previous enemy. Press Enter to attack. |
 | N or P | Cycle forwards or backwards through opponents. |
+| Q | Open END MOVE, to end your turn. |
+| W or G | Wait, or guard, without opening END MOVE. |
 | R | Show or hide the squares you can reach. |
 | F10 | [Undo your move](#moving-in-a-fight). Attacks still count. |
 | Space | Take control back from the computer. |
+
+**To let the computer play somebody's turns**, press **U** and click the lower of the two small icons beside their portrait. It is lit while the computer
+plays. **Space** takes everybody back at once.
 
 ## Worth knowing
 
 - Four characters can do every job a party needs. See [how to make a party](CHARACTERS.md#making-a-party).
 - Give everyone a missile weapon as well as a melee weapon. The game uses the one that fits the distance.
   If the arrows run out during your turn, you can still move or fight up close.
-- Fight with [a weapon you have a weapon spec for](WEAPON-SPECS.md#attacks-a-round). Most of them give you more attacks.
-- [Cast](MAGIC.md#magic) early in the round, before [a hit stops you](#initiative). Fireballs and clouds hurt your friends and yourself too.
+- Warriors should fight with [the weapon they chose](WEAPON-SPECS.md#attacks-a-round) when they were made. They usually attack more often with it.
+- [Cast](MAGIC.md#casting-a-spell) early in the round, before [a hit stops you](#initiative). Fireballs and clouds hurt your friends and yourself too.
 - At night, you hit better if [your target stands in a light](#hitting). A [thief](#hiding-in-shadows) needs some room to hide.
-- In Shattered Lands, search the junk piles and the haystacks. In the whole game you can find six things in junk piles and six in haystacks.
-  After six searches of wardrobes, the rest are empty. A search that finds nothing counts too. Something may bite you or fall on your head.
+- In Shattered Lands, search the junk piles and the haystacks. You can find six things in each of them. You can search each wardrobe six times,
+  and a search that finds nothing counts too. The game tells you how many are left. Something may bite you or fall on your head.
 
 ## Common questions
 
-| Question | Where to look |
+| Question | Answer |
 |---|---|
-| What level do I start at? Can I reroll? | [Starting levels](CHARACTERS.md#making-a-party) and [the die button](CHARACTERS.md#ability-scores). |
-| Why can't I cast? Do I memorise spells? | Check [armour and casting](MAGIC.md#how-spells-work) and [spell slots](MAGIC.md#spell-slots). |
-| How do I recover mental energy? | [Psionics](#psionics). |
-| How do I flee or make fights easier? | [Break away](#leaving-a-fight) or [change difficulty](#difficulty). |
-| Can I revive someone? Do they earn experience? | [Death](#falling-dying-and-raising-the-dead) and [experience](CHARACTERS.md#experience-and-levels). |
-| Is something hidden under a figure? | [Show item names](PLAYING-WITH-THE-MOD.md#showing-what-can-be-used-alt). |
-| Must I walk back? | [Travel by map](PLAYING-WITH-THE-MOD.md#travel-by-the-world-map). |
-| Where can I see the time or my spells? | [Combat log](PLAYING-WITH-THE-MOD.md#the-combat-log-on-the-map) and [Effects](PLAYING-WITH-THE-MOD.md#what-the-screens-show). |
-| Can I use a controller? | [Controller buttons](PLAYING-WITH-THE-MOD.md#the-controllers-buttons). |
-| Can I play with just the bug fixes? | No. Some [changes always apply](FEATURES.md#always-on). Before playing Wake without the Loader, [restore or convert your saves](RAVAGER.md#your-sequel-saves-are-converted). |
+| Do I memorise spells? | No. A [slot](MAGIC.md#spell-slots) casts any spell you know of its level. |
+| Why can't my wizard cast? | A preserver with another class [can't cast in armour](MAGIC.md#how-spells-work), not even in a helm. |
+| How do I get spells and mental energy back? | [Rest](MAGIC.md#resting) at a fire ring for eight hours. |
+| How do I flee? | No key does it. Get out of the enemies' sight, and [the fight ends](#leaving-a-fight). |
+| The fights are too hard. | [Set the difficulty](#difficulty) to Easy. |
+| Can I bring back the dead? | Yes, with [Raise Dead](#falling-dying-and-raising-the-dead), which a druid can cast from level 9. |
+| Something lies under a figure. | Hold **Alt** and [click its name](PLAYING-WITH-THE-MOD.md#showing-what-can-be-used-alt). |
+| Must I walk all the way back? | No. Press **O** and [travel by the world map](PLAYING-WITH-THE-MOD.md#travel-by-the-world-map). |
+| What time is it? | The top line of the [combat log](PLAYING-WITH-THE-MOD.md#the-combat-log-on-the-map) tells the date and the hour. |
+| Which spells are still working? | Press **E** for the [Effects screen](PLAYING-WITH-THE-MOD.md#what-the-screens-show). |
+| Can I use a controller? | Yes, in Dark Sun Recompiled. [Here are its buttons](PLAYING-WITH-THE-MOD.md#the-controllers-buttons). |
+| Can I play with just the bug fixes? | No. You can turn many things off, but [some changes always apply](FEATURES.md#always-on). |
 
 ## Glossary
 
 | Term | Meaning |
 |---|---|
 | **d20, 2d4, 1d6+1** | Dice to roll: one with 20 sides, two with four sides added together, or one with six sides plus 1. |
-| **AC** | Armour class. Lower is better. Starts at 10 and can go below zero. |
-| **THAC0** | The d20 roll needed to hit AC 0. Subtract the target's AC. THAC0 15 against AC 3 needs 12 or more. Lower THAC0 is better. |
-| **HP** | Hit points: how much harm somebody can still take. |
-| **HD** | [Hit dice](CHARACTERS.md#hit-points), which are rolled for hit points. A monster without a class counts them as its level. |
-| **Round, turn** | In each round of a fight everyone has one turn to act. A spell that lasts "a turn" lasts ten rounds. |
+| **AC** | Armour class: how hard somebody is to hit. Lower is better. It starts at 10 and can go below zero. |
 | **Backstab** | A thief's [melee attack from behind](#from-behind-and-backstabs). Melee means fighting up close. |
-| **Difficulty** | A [setting](#difficulty) that makes everyone outside your party weaker or stronger. |
-| **Under the open sky** | Outdoors, including open streets and roofless ruins. |
-| **PSP** | Psionic strength points, which pay for mental powers. |
-| **XP** | Experience points, which bring new levels. |
-| **Save** | A [saving throw](#saving-throws): a roll to avoid or reduce harm. |
-| **MR** | Magic resistance: the chance in 100 that a spell does nothing to its target. |
-| **REAC, DEF** | Dexterity adjustments for reaction speed and defence. |
-| **Prime requisite** | A class's key [ability score](CHARACTERS.md#ability-scores). |
-| **Multiclass, dual class** | Several classes at once, or a human switching classes. |
-| **Kit, weapon spec** | [Class speciality](KITS.md) or [weapon specialization](CHARACTERS.md#weapon-specialization-and-attacks). |
 | **Caster level** | The level that decides how much a spell does and how long it lasts. |
-| **Slot** | Room to cast one spell of a given level before you rest. |
-| **Sphere, discipline** | A priest's element or a field of mental powers. |
-| **Preserver, defiler** | Your wizard draws magic safely. Defilers kill the land. |
 | **Ceramic pieces** | Money. |
+| **Difficulty** | A [setting](#difficulty) that makes everyone outside your party weaker or stronger. |
+| **Discipline** | One of the three groups of [mental powers](MAGIC.md#psionics). |
+| **Dual class** | A human who left one class for another. |
+| **HD** | [Hit dice](CHARACTERS.md#hit-points), which are rolled for hit points. For a monster without a class they count as its level. |
+| **HP** | Hit points: how much harm somebody can still take. |
+| **Initiative** | The roll that decides [who acts first](#initiative) in a round. |
+| **Kit** | A [special version of a class](KITS.md). It gives you something and costs you something. |
 | **Loader** | The program that starts the game with the mod, and shows your party and the dice rolls. |
+| **MR** | Magic resistance: the chance in 100 that a spell does nothing to its target. |
+| **Multiclass** | A character who has two or three classes at once. |
+| **Preserver, defiler** | Two kinds of wizard. A preserver's magic does the land no harm, and your wizards are all preservers. A defiler's magic kills the land. |
+| **Priest** | A cleric or a druid. Rangers cast priest spells too. |
+| **Prime requisite** | A class's key [ability score](CHARACTERS.md#ability-scores). |
+| **PSP** | Psionic strength points, which pay for mental powers. |
+| **REAC, DEF** | What your Dexterity adds to your initiative and to your defence (AC), or takes from them. |
+| **Round** | One minute of a fight, in which everyone has one turn to act. |
+| **Save** | A [saving throw](#saving-throws): a roll to avoid or reduce harm. |
+| **Slot** | Room to cast one spell of a given level before you rest. |
+| **Sphere** | The element that a priest serves: air, earth, fire or water. |
+| **THAC0** | The d20 roll that hits AC 0. For any other AC, subtract it: THAC0 15 against AC 3 needs 12 or more. A lower THAC0 is better. |
+| **Turn** | Your time to act in a round. When the games say that a spell lasts "a turn", they mean ten rounds. |
+| **Under the open sky** | Outdoors, including open streets and roofless ruins. |
+| **Weapon spec, weapon expertise** | A kind of weapon that you [choose](WEAPON-SPECS.md) and fight better with. Your class and kit decide which of the two you have. |
+| **XP** | Experience points, which bring new levels. |
 
 ## Fighting
 
@@ -143,12 +162,15 @@ Choose **GUARD** (**G**) to finish and [strike an enemy that steps beside you](#
 
 Initiative decides who acts first in a round. The highest number goes first.
 It is 20, plus a roll from 0 to 9, plus the Dexterity (DEX) adjustment below. Haste adds 2. Slow and blindness each take 2 away.
+A ranger's [Alertness](CHARACTERS.md#proficiencies) adds 2 in round 1, and [some kits](KITS.md) change it too.
 
-If something hits you before your turn, you can't cast a spell or use a psionic power until the next round. Only a Battle Mage still can.
+If something hits you before your turn, you can't cast a spell or use a psionic power until the next round. Only a Battle Mage can still cast.
 
 | DEX | 1 | 2 | 3 | 4 | 5 | 6-15 | 16 | 17-18 | 19-20 | 21-23 | 24-25 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Adjustment | −6 | −4 | −3 | −2 | −1 | 0 | +1 | +2 | +3 | +4 | +5 |
+
+You have the same adjustment to hit when you shoot or throw.
 
 ### Moving in a fight
 
@@ -171,9 +193,9 @@ To turn that number off, use the Options tab's *Attacks of opportunity before a 
 
 Casting a spell gives nobody a free attack. A [hit earlier in the round](#initiative) can still stop you from casting.
 
-A warrior or a monster has three free attacks a round, and everyone else has one. Every five levels bring one more,
-and for a monster every five [hit dice](#glossary). Only one of them can go to the same victim before the attacker's next turn.
-For a monster, one free attack is its whole set of attacks. If you fall, your walk or shot ends there.
+A warrior can make three free attacks a round, and everyone else one. Every five levels bring one more.
+A monster has three as well, and one more for every five [hit dice](#glossary). It uses all its attacks in each of them, claws and bite together.
+Nobody can make two free attacks on the same victim before their next turn. If one knocks you out, your walk or shot ends there.
 Nobody who is helpless, paralysed, petrified or afraid gets a free attack.
 
 **Guard** ends your turn and uses up one of your free attacks. The first enemy that steps beside you before your next turn meets your full attack.
@@ -188,9 +210,14 @@ The game rolls a twenty-sided die (d20) for each attack. It hits if the roll is 
 A 20 hits, for normal damage, and a 1 misses. Only a Cloak of Displacement or the winds of Storm of Vengeance can make a 20 miss.
 A paralysed or unconscious target is hit whatever the roll, unless a mirror image is hit instead. See [spells against helpless targets](MAGIC.md#how-spells-work).
 
-Strength (STR) helps your attacks in melee, and DEX your shots. [Race and material](CHARACTERS.md#what-each-class-may-use),
-the weapon's bonus, your weapon spec and [active effects](MAGIC.md#status-effects) count as well.
-Damage is the weapon's dice, plus the bonuses of the weapon and of your weapon spec. In melee your STR adjustment counts too. The damage is always at least 1.
+High Strength (STR) makes you hit more often in melee, and [high DEX](#initiative) does the same when you shoot or throw. [Race and material](CHARACTERS.md#what-each-class-may-use),
+the weapon's bonus, a [weapon spec](WEAPON-SPECS.md) and [active effects](MAGIC.md#status-effects) count as well.
+The game rolls the weapon's dice for damage and adds the bonuses of the weapon and of a weapon spec. In melee it adds your STR too. The damage is always at least 1.
+
+| STR | 1 | 2 | 3 | 4–5 | 6–7 | 8–15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| To hit | −5 | −3 | −3 | −2 | −1 | 0 | 0 | +1 | +2 | +3 | +3 | +4 | +4 | +5 | +6 | +7 |
+| Damage | −4 | −2 | −1 | −1 | 0 | 0 | +1 | +1 | +4 | +7 | +8 | +9 | +10 | +11 | +12 | +14 |
 
 **In the dark** both sides fight worse. Outdoors at night, an attacker needs the target to stand in a light,
 such as [one you carry](ITEMS.md#carried-lights) or a fire. Without it:
@@ -205,37 +232,43 @@ A [Shinobi, an Assassin](KITS.md#thief-kits), a [Shadowblade](KITS.md#shadowblad
 Any other thief or ranger rolls a d20 when a fight starts in the dark. If the roll is no higher than their Wisdom minus 2,
 their eyes adjust and they see until the fight ends. With Wisdom 15, that means 13 or less. A 20 always fails.
 
+**Blind-fighting**, which [some classes learn](CHARACTERS.md#proficiencies), halves what the dark takes off your attacks: −1 becomes 0 and −3 becomes −1. You still can't shoot,
+throw or reach two squares when it is too dark.
+
 Undead get +1 to hit at night, even indoors.
 
 #### Magical darkness
 
 The [Lantern of Continual Darkness](ITEMS.md#carried-lights) darkens almost four squares around its bearer, even by day,
 and nobody's eyes see through it. If you stand in it, you have −4 to hit. If your target does, it is 4 easier to hit.
-If you both do, the two cancel out. While either of you is inside, nobody can shoot, throw or backstab.
+If you both do, the two cancel out. With Blind-fighting, your −4 is −2. While either of you is inside, nobody can shoot, throw or backstab.
 
 ### Two weapons
 
 A melee weapon in each hand gives you one extra attack a round, with the left hand. [Cahulaks](#cahulaks) count as two weapons.
-The right hand attacks first and makes all your other attacks. Two HEAVY weapons (over 3 lb each) can't be used together.
+The right hand attacks first and makes all your other attacks. Two HEAVY weapons (over 3 lb each) can't be used together,
+except by [a half-giant Brute](KITS.md#brute).
 
-The right hand has −2 to hit and the left hand −4. A good [DEX adjustment](#initiative) lowers these, but never below 0. A bad one raises them.
-Rangers, Twin-blades and Battle Dancers have no penalty in light armour or none. A Justifier never has one.
-With two daggers, a Ghetto Fighter starts from 0 and −2 instead.
+The right hand has −2 to hit and the left hand −4. A good [DEX adjustment](#initiative) makes these penalties smaller, and a bad one makes them bigger.
+With DEX 16, for example, they are −1 and −3. They can't turn into a bonus.
+Rangers, Twin-blades and Battle Dancers have no penalty in light armour or without armour. A Justifier has no penalty in any armour.
+A Ghetto Fighter with two daggers has no penalty with the right hand and −2 with the left.
 
 ### From behind, and backstabs
 
 In each round, a target turns to face the first one who attacks it. If you attack it from the square right behind it,
 you have +2 to hit, and its shield and DEX bonus don't count.
 
-A thief's first melee attack in a round is a **backstab** if it comes from behind and the weapon weighs 4 lb or less. It has +4 to hit in all
-and multiplies the weapon's dice. STR and other bonuses are added once, after that. Later attacks in the round have only the usual +2 from behind,
-even if the first one missed.
+A thief's first melee attack in a round is a **backstab** if it comes from behind and the weapon weighs 4 lb or less. It has +4 to hit, and the +2 from behind is
+already in that number. The roll of the weapon's dice is multiplied, and then the bonuses are added once. If a ×3 backstab rolls 5 and you have +2 damage, it does 17.
+Later attacks in the round have only the usual +2 from behind, even if the first one missed.
 
 | Thief level | 1–4 | 5–8 | 9–12 | 13+ |
 |---|---|---|---|---|
 | Multiplier | ×2 | ×3 | ×4 | ×5 |
 
-An Assassin multiplies by one more. A Military Scout can't backstab.
+An Assassin's multiplier is one higher, so it is ×3 at level 1. A Military Scout can't backstab.
+A [Stalker](KITS.md#stalker), a ranger, backstabs too: ×2 from ranger level 7 and ×3 from 13. A [Rescuer](KITS.md#rescuer) has only +1 from behind.
 
 ### The chance shown before the attack
 
@@ -251,24 +284,25 @@ The Look pointer shows no number.
 - **Unseen 10+ (55%)** is the shot of a hidden archer.
 - **Hits** means that the enemy is helpless, so any roll hits.
 
-An enemy's magic cloak or special defence may count only after your first attack on it. Until then the number can be a little off.
+The number may leave out an enemy's magic cloak or special defence until you have attacked that enemy once.
 
 ### Hiding in shadows
 
-Thieves and rangers hide by themselves. At the start of their turn in a fight, the game rolls for hiding and then for moving silently.
+Thieves, rangers and [Wilderness Avengers](KITS.md#wilderness-avenger) hide by themselves. At the start of their turn in a fight, the game rolls for hiding and then for moving silently.
 Only a Shadowblade can do this with an enemy in one of the eight squares around them. If both rolls succeed, you hear a soft breath and the figure turns see-through.
 The next attack then counts as [one from behind](#from-behind-and-backstabs), wherever the hider stands.
 
 An attack, the end of the turn or the end of the fight gives a hider away. After WAIT they stay hidden until they act again, unless somebody attacks or hurts them first.
 There is one try a round. These things change it:
 
-- **Daylight**: outdoors by day, a thief has half the chance. This doesn't go for Assassins, Military Scouts, Cilla and, in Wake, Ar'Anda. With Day and night off, it is always day.
+- **Daylight**: outdoors by day, a thief has only half the chance. Assassins, Military Scouts, Cilla and, in Wake, Ar'Anda keep the full chance. If you turn Day and night off, it is always day.
+- **Camouflage**, which [rangers learn](CHARACTERS.md#proficiencies), can add 10 to hiding outdoors for the whole fight.
 - **A roof**: a ranger has only half the chance indoors, but a Stalker keeps the full one. Rangers hide as well as a thief of their level.
   A ranger who is also a thief hides as a thief does.
 - **A light**: at night, carrying a [lit light](ITEMS.md#carried-lights) halves the chance, indoors too.
 - **Cloaks and boots**: a cloak adds 10 to hiding, and boots add 10 to moving silently.
   A Cloak of Elvenkind gives at least 95 outdoors and 90 indoors, by day too. Boots of Elvenkind give at least 95. A light you carry
-  and a Swashbuckler's bad luck count after that.
+  or a Swashbuckler's [bad luck](KITS.md#swashbuckler) can still lower these chances.
   Wake has [more items that help](RAVAGER.md#every-feature-in-the-sequel).
 - **Fire Shield, Mirror Image or [armour that is too heavy](#thieves-skills-and-picking-pockets)** stop you from hiding at all.
 - **An enemy beside you** stops everyone but a Shadowblade.
@@ -282,7 +316,7 @@ The game rolls a d20 and adds your adjustments. You succeed if the total reaches
 A 1 always fails. A 20 always succeeds, if a save is allowed at all.
 
 Your five numbers come from your class and level. The inventory and View Character show them.
-With more than one class you have the best of each. Some kits change them, but none goes below 2. These are the five:
+With more than one class you have the best of each. Some kits change these numbers, but no kit brings one below 2. These are the five:
 
 1. Paralysis, poison and death (PPD)
 2. Rod, staff and wand (RSW)
@@ -290,7 +324,7 @@ With more than one class you have the best of each. Some kits change them, but n
 4. Breath weapon (BW)
 5. Spell (SP)
 
-Priests are clerics and druids. Warriors are fighters, gladiators and rangers. Preservers are wizards.
+Find your class in the first column. Priests are clerics and druids, warriors are fighters, gladiators and rangers, and wizards are preservers.
 
 | Group | Level | PPD | RSW | PP | BW | SP |
 |---|---|---|---|---|---|---|
@@ -328,30 +362,31 @@ Priests are clerics and druids. Warriors are fighters, gladiators and rangers. P
 | Psionicists | 17-20 | 9 | 7 | 6 | 11 | 9 |
 | Psionicists | 21+ | 8 | 5 | 5 | 9 | 7 |
 
-Most spells use SP. Poison clouds, Slay Living and a few others use PPD. The dice log names the save it rolled.
+You save against most spells with SP. You save against poison clouds, Slay Living and a few others with PPD. The dice log names the save that was rolled.
 Against Scare, everyone of level 6 or higher succeeds. Below that, only elf and half-elf priests may roll.
-[Cloudkill](MAGIC.md#spell-effects) allows no save below level 4. Against [Chaos](MAGIC.md#spell-effects) only warriors get one, and creatures with INT below 5 or above 20.
+[Cloudkill](MAGIC.md#wizard-spells) allows no save below level 4. Against [Chaos](MAGIC.md#wizard-spells) only warriors, and creatures with INT below 5 or above 20, get a save.
 
-The game adds these adjustments for you. **Dexterity** counts against fire, cold and electricity, and some monsters' attacks.
+The game adds these adjustments for you. **Dexterity** counts when you save against fire, cold, electricity or some monsters' attacks.
+Your AC gets better or worse by the same number.
 
 | DEX | 1-2 | 3 | 4 | 5 | 6 | 7-14 | 15 | 16 | 17 | 18-20 | 21-23 | 24-25 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Modifier | −5 | −4 | −3 | −2 | −1 | 0 | +1 | +2 | +3 | +4 | +5 | +6 |
 
-**Wisdom** counts against mind spells, charms, holds, fear and illusions.
+**Wisdom** counts when you save against mind spells, charms, holds, fear or illusions.
 
 | WIS | 1 | 2 | 3 | 4 | 5–7 | 8–14 | 15 | 16 | 17 | 18+ |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Adjustment | −6 | −4 | −3 | −2 | −1 | 0 | +1 | +2 | +3 | +4 |
 
-**Constitution** counts for PPD.
+**Constitution** counts for every PPD save.
 
 | CON | 1 | 2 | 3–18 | 19–20 | 21–22 | 23–24 | 25 |
 |---|---|---|---|---|---|---|---|
 | Adjustment | −2 | −1 | 0 | +1 | +2 | +3 | +4 |
 
-**Dwarves and halflings** have a better Constitution bonus instead, against poison, wizard spells, rods, staves and wands.
-In Wake it also counts for a PPD save that isn't against a spell.
+**Dwarves and halflings** have a better Constitution bonus than this against poison, wizard spells, rods, staves and wands.
+In Wake they have it for every PPD save that isn't against a spell.
 
 | CON | 1–3 | 4–6 | 7–10 | 11–14 | 15–18 | 19–21 | 22+ |
 |---|---|---|---|---|---|---|---|
@@ -360,7 +395,7 @@ In Wake it also counts for a PPD save that isn't against a spell.
 
 Druids have +2 against fire and electricity, and psionicists +2 against mind spells and charms.
 Everyone has +4 against a spell aimed at them alone by a caster who can't see them.
-Some [spells](MAGIC.md#spell-effects), [rings and cloaks](#protection) add more.
+Some [spells](MAGIC.md#wizard-spells), [rings and cloaks](#protection) add more.
 
 ### Falling, dying and raising the dead
 
@@ -374,8 +409,8 @@ The game shows 0, but a hard hit can take them well below it. The dice log tells
 Whoever is still alive when the fight ends wakes with at least 1 HP. The dead stay dead, even after a rest,
 and [earn no experience](CHARACTERS.md#experience-and-levels).
 
-**Raise Dead** can bring them back. A druid or a [Healer](KITS.md#healer) can [cast](MAGIC.md#magic) it from level 9, at spell level 5.
-There is no hurry: the dead can wait until one of you learns it. It doesn't work on elves.
+**Raise Dead** can bring them back. A druid or a [Healer](KITS.md#healer) can [cast](MAGIC.md#casting-a-spell) it from level 9, at spell level 5.
+There is no hurry, because the dead can wait until one of you learns it. It doesn't work on elves.
 A healer in the story who restores the whole party can revive companions too.
 
 The spell is a risk, because if it fails, the character is gone for good. The chance that it works depends on Constitution (CON). At CON 1 it is 30%.
@@ -385,10 +420,10 @@ If it works, they come back with 1 HP and have lost a point of Constitution for 
 They can't attack, cast or move in a fight until you rest, or cast Heal or Free Action on them.
 
 To play by each game's original rules, turn off **Falling, dying and Raise Dead by the book** in the Loader's [options](LOADER.md#the-options-tab-at-a-glance).
-Nobody bleeds then.
+Then nobody bleeds.
 In Shattered Lands, Raise Dead always works. In Wake it can still fail, but less often with a Constitution of 14 or more.
 
-**In Wake** there is also Reincarnation, a [level 6 wizard spell](MAGIC.md#wake-of-the-ravager). It works even on elves,
+**In Wake** there is also Reincarnation, a [level 6 wizard spell](MAGIC.md#wizard-spells-of-level-6). It works even on elves,
 but the character comes back as a member of a random new race.
 A companion who has turned to stone there recovers when you rest, or cast Stone to Flesh, Heal, Free Action or Remove Paralysis.
 
@@ -414,39 +449,25 @@ A party that came over from Shattered Lands some time ago may still be on Hideou
 ### Monsters
 
 [Look at a monster](PLAYING-WITH-THE-MOD.md#looking-at-a-monster) before you spend a spell on it.
-Some need a magic weapon to be hurt, and some ignore fire, cold or mind spells. Undead ignore poison, draining and mind spells.
+Only magic weapons hurt some of them, and others take no harm from fire, cold or mind spells. Poison, draining and mind spells do nothing to the undead.
 If enemy casters are too strong for you, [an option](FEATURES.md#the-enemies-strongest-spells) takes their strongest spells away.
-
-#### Monster attacks in Shattered Lands
-
-**Spoilers:** these creatures have special attacks. HD means [hit dice](#glossary).
-
-- **Shadows** ignore cold, and only a weapon of +1 or better hurts them. Each of their hits drains 1 STR for 2d4 turns, with no save.
-  The losses add up, but STR never falls below 3. A Shadow does 1d4+1. A Greater Shadow (6 HD, AC 4, THAC0 15) attacks twice for 2d6.
-- **Babau** have a touch that can eat away the armour you wear or the weapon in your hand.
-- **Blue Slaads** can give you a disease with one hit in ten.
-- **Tari** bite for 1d3. One bite in 20 carries a disease, which a save against poison avoids.
-  They have 3 HD, THAC0 17 and AC 6 before their armour.
-- **Styrs** breathe fire in one turn of four, for 3d6. A save halves it. Only weapons of +1 or better hurt them.
-  They have 14 HD, THAC0 7, AC 0, 30% magic resistance and four attacks of 2d10.
-- **Djinn** begin their first turn with Improved Invisibility for 14 rounds, and with 1d4+3 mirror images.
+<a id="monster-attacks-in-shattered-lands"></a>In Shattered Lands some of them have [special attacks](CREATURES.md#monster-attacks-in-shattered-lands) (spoilers).
 
 ## Thieves' skills and picking pockets
 
 Each skill has a percentage, which is your chance that it works. The game rolls a d100 whenever the skill is needed,
 for example at a lock, a trap or a wall. The roll must be no higher than your percentage.
 
-The percentage comes from your thief level, with the changes for race and DEX below. Reading languages uses Intelligence (INT) instead of DEX.
-For a score outside a table, take the nearest one. Race, DEX, kits and gear can't bring a chance above 95%. Only a spell can: Detect Traps makes finding traps certain, and Invisibility makes
-hiding certain.
+The percentage comes from your thief level, your race and your DEX ([the tables](CHARACTERS.md#thief-skills-by-level)). It is never more than 95%.
+Only a spell can do better: with Find Traps on you, you always find the trap, and when you are invisible, you always hide.
 
 - **Armour**: a thief with another class loses every skill in armour heavier than leather, hide or silk. A helmet counts too.
 - **A change of class**: a human who left the thief class gets the skills back once the new class's level is higher.
 - **Condition**: a thief must be Okay. Fear, confusion, berserk rage and paralysis stop every skill. A blind thief can only hear noise.
 - **Chests** that the mod adds can have a trap and a lock. Let a thief look for the trap first, then pick the lock.
   A thief who fails must gain a thief level before trying that lock again, but another thief can try at once.
-  Anyone else can bash the chest open, but that sets off a trap that is still in it. Your best trap finder may avoid it.
-  With the spell Find Traps on you, you always do.
+  Anyone else can bash the chest open, but that sets off a trap that is still in it. Your best trap finder may avoid it,
+  and always does with the spell Find Traps on them.
 - **Reading languages** is for old writing, and for a Shinobi with a scroll. Effects shows your chance.
 - **A belt** adds 5 to opening locks and picking pockets. [Boots and cloaks](#hiding-in-shadows) help with moving silently and hiding.
 
@@ -456,7 +477,7 @@ hiding certain.
 2. Click the purse, then click someone in sight. Right-click to give up the try.
 
 If the roll succeeds, you get one thing of up to 1 lb, such as a dagger, a ring or a gem. You never get keys, or clothes and armour that are worn.
-You can take a torch or a lantern by day, whatever it weighs. At night its owner sees the light go.
+By day you can also take a torch or a lantern, whatever it weighs. You can't take a lit one at night, because its owner would see the light go out.
 [Three special weapons](ITEMS.md#the-mods-new-items) (spoilers) can be taken whatever they weigh. Each brings 200 XP, once in a game.
 When there is nothing left to take, you get 2–5 ceramic pieces for each thief level. That is the last try on this person.
 
@@ -468,61 +489,8 @@ Loading a save from before the try undoes all of it.
 
 - **At night** you have +10 to pick the pocket and +10 to get away unnoticed. If no light reaches your thief, the game also rolls for hiding.
   If that succeeds, picking the pocket gets another +20.
-- **Who can't**: a cleric/thief in Wake, and anyone under Slow or Fire Shield.
-- **The Trustee** (a spoiler for Shattered Lands) is different: you pick his pocket while you talk to him. Night and hiding don't help, and if you fail, he blames your leader.
-
-| Thief level | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Pick pockets | 30 | 35 | 40 | 45 | 50 | 55 | 60 | 65 | 70 | 80 | 90 | 95 | 99 |
-| Open locks | 25 | 29 | 33 | 37 | 42 | 47 | 52 | 57 | 62 | 67 | 72 | 77 | 82 |
-| Find/remove traps | 20 | 25 | 30 | 35 | 40 | 45 | 50 | 55 | 60 | 65 | 70 | 75 | 80 |
-| Move silently | 15 | 21 | 27 | 33 | 40 | 47 | 55 | 62 | 70 | 78 | 86 | 94 | 99 |
-| Hide in shadows | 10 | 15 | 20 | 25 | 31 | 37 | 43 | 49 | 56 | 63 | 70 | 77 | 85 |
-| Hear noise | 10 | 10 | 15 | 15 | 20 | 20 | 25 | 25 | 30 | 30 | 35 | 35 | 40 |
-| Climb walls | 85 | 86 | 87 | 88 | 90 | 92 | 94 | 96 | 98 | 99 | 99 | 99 | 99 |
-| Read languages | 0 | 0 | 0 | 20 | 25 | 30 | 35 | 40 | 45 | 50 | 55 | 60 | 65 |
-
-In Wake the table goes on to level 17 and stays there.
-
-| Thief level | 14 | 15 | 16 | 17 |
-|---|---|---|---|---|
-| Pick pockets | 99 | 99 | 99 | 99 |
-| Open locks | 87 | 92 | 97 | 99 |
-| Find/remove traps | 85 | 90 | 95 | 99 |
-| Move silently | 99 | 99 | 99 | 99 |
-| Hide in shadows | 93 | 99 | 99 | 99 |
-| Hear noise | 40 | 50 | 50 | 55 |
-| Climb walls | 99 | 99 | 99 | 99 |
-| Read languages | 70 | 75 | 80 | 80 |
-
-| Race | Pick pockets | Open locks | Find/remove traps | Move silently | Hide in shadows | Hear noise | Climb walls | Read languages |
-|---|---|---|---|---|---|---|---|---|
-| Dwarf | 0 | +10 | +15 | 0 | 0 | 0 | −10 | −5 |
-| Elf | +5 | −5 | 0 | +5 | +10 | +5 | 0 | 0 |
-| Half-elf | +10 | 0 | 0 | 0 | +5 | 0 | 0 | 0 |
-| Halfling | +5 | +5 | +5 | +10 | +15 | +5 | −15 | −5 |
-| Mul | 0 | −5 | 0 | +5 | 0 | 0 | +5 | −5 |
-
-(Humans, half-giants and thri-kreen have none.)
-
-| DEX | Pick pockets | Open locks | Find/remove traps | Move silently | Hide in shadows |
-|---|---|---|---|---|---|
-| 9 | −15 | −10 | −10 | −20 | −10 |
-| 10 | −10 | −5 | −10 | −15 | −5 |
-| 11 | −5 | 0 | −5 | −10 | 0 |
-| 12 | 0 | 0 | 0 | −5 | 0 |
-| 13-15 | 0 | 0 | 0 | 0 | 0 |
-| 16 | 0 | +5 | 0 | 0 | 0 |
-| 17 | +5 | +10 | 0 | +5 | +5 |
-| 18 | +10 | +15 | +5 | +10 | +10 |
-| 19 | +15 | +20 | +10 | +15 | +15 |
-| 20 | +20 | +25 | +12 | +20 | +17 |
-| 21 | +25 | +27 | +15 | +25 | +20 |
-| 22 | +27 | +30 | +17 | +30 | +22 |
-
-| INT | 8 or less | 9 | 10 | 11-17 | 18 | 19 | 20 | 21 | 22 |
-|---|---|---|---|---|---|---|---|---|---|
-| Read languages | −15 | −10 | −5 | 0 | +5 | +10 | +12 | +15 | +17 |
+- **Who can't pick pockets**: a cleric/thief in Wake, and anyone who is Slowed or has Fire Shield on.
+- **The Trustee** (a spoiler for Shattered Lands) is different: you pick his pocket while you talk to him. Night and hiding don't help you there. If you fail, he blames your leader.
 
 ### Fast-talking
 
@@ -541,125 +509,19 @@ changed by the victim's own INT and Wisdom (WIS) as below. A 20 always fails, an
 | 19 | −5 | can't be fooled |
 | 20 or more | can't be fooled | can't be fooled |
 
-Some kits change the number too. A Swashbuckler has +2 and a Shadowblade +1. A Ghetto Fighter has −3 with guards, templars and soldiers,
+Some kits change the number too. A Swashbuckler has +2 and a Shadowblade +1. A Ghetto Fighter has −3 with guards, wardens, templars and soldiers,
 a Wayfinder −2 with other dwarves, and a Poisoner −2 with anyone but halflings.
 
-## Shapeshift
+## Magic, powers and changing shape
 
-From level 7 a druid can fight in the shape of a beast. On the druid's turn in a fight, press **U** and click the green paw.
-To change back, click the standing person that takes the paw's place. Your level decides which beast you become.
+<a id="psionics"></a><a id="shapeshift"></a>[Magic](MAGIC.md) has all the rules for spells and mental powers:
 
-These are the rules for a druid without a kit. Each [druid kit](KITS.md#druid-kits) changes some of them, such as the number of changes or the healing.
+- [how to cast a spell](MAGIC.md#casting-a-spell) and [how many you can cast](MAGIC.md#spell-slots) before you must [rest](MAGIC.md#resting)
+- [what stops a spell](MAGIC.md#how-spells-work), and [how a preserver learns new ones](MAGIC.md#learning-preserver-spells)
+- [psionics](MAGIC.md#psionics), the powers of the mind, which everyone in the party has
+- [turning the undead](MAGIC.md#turning-the-undead), for clerics
 
-![Changing shape on USE](docs/shapeshift.png)
-
-| Druid level | Beast | AC | Movement | Attacks a round | Its poison |
-|---|---|---|---|---|---|
-| 2nd, a [Shapeshifter](KITS.md#shapeshifter) only | jaguar | 6 | 15 | two claws 1d3, a bite 1d8 | |
-| 7th | wyvern | 3 | 24, on the ground | a bite 2d8, a sting 1d6 | the sting: a save against poison or death |
-| 12th | mastyrial | 0 | 15 | two pincers 1d10, a bite 2d6, a sting 1d6 | the sting: a save against poison or 30 damage |
-| 17th, in Wake of the Ravager | fire drake | −3 | 12 | two claws 1d10+10, a bite 3d8, a tail 4d8 | |
-
-- **How often**: you can become a beast three times a day, or four with a Wyrm Silk Robe. The paw's name shows how many changes are left.
-  Changing back doesn't count.
-- **Time**: each change takes your whole turn, and so does changing back.
-- **Healing**: each change gives you back 10 to 60% (1d6 × 10%) of the hit points you have lost. Changing back does too.
-- **How long**: you stay a beast until you change back, the fight ends or you fall to 0 HP. Dispel Magic can't end it.
-- **What stays the same**: your hit points, THAC0 and saves.
-- **What a beast can't do**: cast spells, use powers or use items.
-- **Your gear** does nothing until you change back, but nothing can destroy it either. A weapon that a spell put in your hand is gone.
-- **Spells on you** go on, such as Bless and Haste. Armor and Barkskin count if they are better than the beast's AC. Graft Weapon counts too.
-  Erdlu Claw, Animal Affinity and Body Weaponry help only the jaguar's claws.
-- **A mastyrial** also heals 3 HP every round, and crushing weapons don't hurt it.
-
-Under computer control, a druid never changes shape by itself.
-
-## Psionics
-
-Psionics are powers of the mind, and everyone in the party has some. You [pick them when you make a character](CHARACTERS.md#on-the-creation-screen)
-and [use them like spells](MAGIC.md#magic). Each use costs psionic strength points (PSP).
-
-Every power has a score, and the game rolls a d20 for each use. The power works if the roll is no higher than the score.
-A 1 always works and a 20 always fails. If it fails, you pay half the cost.
-The tables below give the score: "CON − 3" means your [Constitution](CHARACTERS.md#ability-scores) less 3.
-If you pick a power that you already know, its score goes up by 1.
-
-Some powers also cost PSP each round, until you [stop them](PLAYING-WITH-THE-MOD.md#what-the-screens-show) or run short.
-You get back 1 PSP every five minutes of game time, also when you travel or wait. A [rest](MAGIC.md#resting) gives you all of them back.
-
-The powers come in three disciplines:
-
-*Psychokinesis.* Mind over matter: force thrown at a foe, things hurled or torn apart, a body
-held still, a barrier against blows.
-
-*Psychometabolism.* Mind over body: the psionicist's own flesh made armour or a weapon, its
-strength and speed raised, wounds and disease healed, life drawn from others or lent to them.
-
-*Telepathy.* Mind against mind: foes dominated or struck by psychic attacks, the mind's own
-defences against them, and the psionicist hidden from sight.
-
-The costs are the same in both games. Some [psionicist kits](KITS.md#psionicist-kits) change them.
-Domination costs more against a target of a higher level, and USE shows the least it can cost.
-
-**Psychokinesis**
-
-| Power | Score | PSP | Per round | Effect |
-|---|---|---|---|---|
-| Detonate | CON − 3 | 18 | | Does 1d10 to one target. The most fragile thing the target wears may break. A plain item breaks 70% of the time. |
-| Disintegrate | WIS − 4 | 40 | | The target takes 10,000 damage, unless it saves against death. |
-| Project Force | CON − 2 | 10 | | Does 1d6 plus the target's AC, or half if it saves against breath. |
-| Ballistic Attack | CON − 2 | 5 | | Does 1d6 if you hit. |
-| Control Body | CON − 2 | 8 | | The target fights for you for five rounds at −6 to hit, unless it saves against paralysis. |
-| Inertial Barrier | CON − 3 | 7 | 5 | [Weakens missiles, fire, acid, gas and some breath](MAGIC.md#choosing-a-spell-in-combat) for everyone within 3 yards. |
-
-**Psychometabolism**
-
-| Power | Score | PSP | Per round | Effect |
-|---|---|---|---|---|
-| Animal Affinity | CON − 4 | 15 | 4 | Your claws cut for at least 1d10. |
-| Energy Containment | CON − 2 | 10 | | For ten rounds, a save stops all damage from fire, cold and electricity. Your save's d20 counts double, and a failed save still halves the damage. |
-| Life Draining | CON − 3 | 11 | | Takes 1d6 HP from a victim and heals you. What is left over is extra health for an hour, up to 10 above full. |
-| Absorb Disease | CON − 3 | 12 | | Moves somebody's disease to you. |
-| Adrenalin Control | CON − 3 | 8 | 4 | [Raises your STR](MAGIC.md#choosing-a-spell-in-combat). |
-| Biofeedback | CON − 2 | 6 | 3 | Your AC is 1 better, and each blow does you 2 less damage, but at least 1. |
-| Body Weaponry | CON − 3 | 9 | 4 | Your bare arm cuts like a broadsword: 2d4, or 1d6+1 against a large foe. |
-| Cell Adjustment | CON − 3 | 5 | | Heals 1d4 and cures disease. |
-| Displacement | CON − 3 | 6 | 3 | Your AC is 2 better. |
-| Enhanced Strength | WIS − 3 | (24 − STR) × 2 | 8 | Raises your STR to 24. A higher score stays as it is. |
-| Flesh Armor | CON − 3 | 8 | 4 | If it is better than the armor you wear, it is your AC. A psionicist gets 10 minus the psionicist level. For anyone else the power check decides: 1 gives AC 9, 2 AC 8, 3 or 4 AC 7, 5 or 6 AC 6, 7 or 8 AC 5, 9 or 10 AC 4, and 11 or more AC 3. For them, rolling the power score exactly makes it 1 better. |
-| Graft Weapon | CON − 5 | 10 | 1 | Your weapon has +1 to hit and +1 damage. Meanwhile you can't pick pockets or locks, or climb. |
-| Lend Health | CON − 1 | 4 | | Heals somebody with your own HP. You keep at least 5. |
-| Share Strength | CON − 4 | 6 | 2 | Until it ends, you give up 2 STR for each point somebody else gains. You keep at least 3, and they can't pass 24. |
-
-**Telepathy**
-
-| Power | Score | PSP | Per round | Effect |
-|---|---|---|---|---|
-| Domination | WIS − 4 | 3, 8, 13 or 18 | | In a fight, charms the target for five rounds unless it saves. |
-| Mass Domination | WIS − 6 | 3, 8, 13 or 18 | | Up to five targets fight for you for ten rounds. Each can save. You pay once. |
-| Psychic Crush (attack) | WIS − 4 | 7 | | The target takes 1d8, unless it saves. |
-| Superior Invisibility | INT − 5 | 5 | 5 | Nobody sees you until you have struck 15 blows. |
-| Ego Whip (attack) | WIS − 3 | 4 | | The target can't attack or cast harmful spells for 1d4 rounds. |
-| Id Insinuation (attack) | WIS − 4 | 5 | | Paralyses the target for 1d4 rounds of a fight. |
-| Mind Bar | INT − 2 | 6 | 4 | Three in four spells and powers on your mind do nothing. |
-| Psionic Blast (attack) | WIS − 5 | 10 | | The target falls to one fifth of its maximum HP, unless it saves. See below. |
-| Synaptic Static | INT − 4 | 15 | 10 | Powers used within 90 yards may fail, a friend's or a foe's. You can't use your others. |
-
-A thri-kreen's Animal Affinity and Body Weaponry change its claws, not its bite.
-Psionic Blast's wounds are only imagined. When the fight ends, party members who are Okay or Out Cold get the HP back.
-Until then, a blow that would kill them only knocks them out. Disintegrate still kills.
-
-**Telepathic defences** work by themselves against the four powers marked "attack". You don't have to use them.
-For each attack the game takes the best one that guards the victim and can be paid for. If two are equally good, it takes the cheaper.
-Everyone has Mind Blank, which costs nothing.
-
-| Defence | Score | PSP | Guards |
-|---|---|---|---|
-| Tower of Iron Will | WIS − 2 | 6 | its owner |
-| Mental Barrier | WIS − 2 | 3 | its owner |
-| Intellect Fortress | WIS − 3 | 4 | its owner, and the party members a square from it (its owner pays) |
-| Thought Shield | WIS − 3 | 1 | its owner |
-| Mind Blank | WIS − 7 | none | everyone, always on |
+From level 7 a druid can also [fight in the shape of a beast](CHARACTERS.md#shapeshift).
 
 ## Equipment
 
@@ -694,39 +556,39 @@ A half-giant can hold a two-handed weapon in one hand, with a shield or a light 
 
 ### Size
 
-Many weapons do different damage to a large target: a half-giant, a [large monster](CREATURES.md) or somebody Enlarged.
+Many weapons do different damage to a large target: a half-giant, a thri-kreen, a [large monster](CREATURES.md) or somebody Enlarged.
 The third column above has those dice. Your damage bonuses stay the same.
 Right-click a weapon to see both. The inventory and View Character show only the first, but in Dark Sun Recompiled's [wide view](RECOMPILED.md#the-inventory-and-shops-in-the-wide-view) the inventory shows both.
-Shillelagh does 1d6+1, or 2d4 to a large target. Spiritual Hammer does 1d4+1, or 1d4.
+The club that Shillelagh makes does 1d6+1, or 2d4 to a large target. The hammer of Spiritual Hammer does 1d4+1, or 1d4 to a large target.
 
 ### Cahulaks
 
 Cahulaks are two bladed heads on a rope, one in each hand. They follow the rules for [two weapons](#two-weapons).
-A hit that does damage can tangle a target of human size or smaller. It saves against petrification or loses its next turn.
+A hit that does damage can tangle a target of human size or smaller. The target must save against petrification or lose its next turn.
 Some [creatures](CREATURES.md), such as shadows and swarms, can't be tangled. Battle Dancers and Brutes can't use cahulaks.
 
 ### Gythka
 
 The first attack with a gythka each round has −4 to hit.
-If it does damage, the target's AC is 1 worse until the fight ends. This adds up, but the AC never gets worse than 10.
+If that attack does damage, the target's AC is 1 worse until the fight ends. You can do this again every round, but the AC never gets worse than 10.
 Enemies with a gythka do the same to you.
 
 ### Lotulis, double spear and trikal
 
-These three do more in the hands of a character who [specialises](WEAPON-SPECS.md) in them.
+These weapons can do something extra if you are [specialized](WEAPON-SPECS.md) in them. Weapon expertise isn't enough.
 
-- **Lotulis and double spear**: with two or more attacks in a round, the last one goes to a second enemy beside you, if there is one.
+- **Lotulis and double spear**: if you have two or more attacks in a round, the last one goes to a second enemy beside you, if there is one.
   The double spear does 1 less damage to that enemy, but at least 1.
-- **Trikal**: a hit that does damage trips a target of human size or smaller. It saves against paralysis or loses its next turn.
+- **Trikal**: a hit that does damage can trip a target of human size or smaller. The target must save against paralysis or lose its next turn.
 
 ### Stinkpots
 
-A staff sling throws pots of burning sulphur. Whoever is hit saves against poison or is [nauseated](MAGIC.md#status-effects)
-for 1d3+1 rounds. The undead and anything immune to poison don't mind it. Dispel Magic doesn't end it.
+A staff sling throws pots of burning sulphur. Whoever is hit must save against poison or be [nauseated](MAGIC.md#status-effects)
+for 1d3+1 rounds. It does nothing to the undead or to anything immune to poison. Dispel Magic doesn't end it.
 
 ### Polearm reach
 
-A polearm or a trikal also strikes an enemy two squares away, if there is no other weapon in your hands. A shield is fine, and so is a bow in the missile slot.
+With a polearm or a trikal you can also attack an enemy two squares away, if you hold no other melee weapon. You can hold a shield, and have a bow in the missile slot.
 It reaches two squares straight ahead, or two ahead and one to the side, but not two diagonally. It strikes over people's heads, but not through walls.
 Against an enemy farther away, you shoot the bow. Enemies with polearms have the same reach.
 
@@ -745,15 +607,16 @@ The Loader's Characters tab explains AC on the last attack.
 
 - A **ring of protection** improves your AC and your saves by its plus. Of two rings only the better one counts.
   With magical armour on, the ring helps only your saves.
-- A **cloak of protection** does the same, for every class, and adds to a ring. It does nothing with magical armour, metal armour or a shield.
+- A **cloak of protection** does the same, and every class can wear one. It counts together with a ring. It does nothing if you wear magical or metal armour or hold a shield.
 - **[Bracers of Defense](ITEMS.md#bracers-of-defense)** and **[robes](ITEMS.md#robes)** work only without armour. Bracers set your AC and a robe improves it.
   A preserver can cast in both.
 
 ### Acid
 
-Acid can destroy a piece of what you wear, but never more than one piece of armour for each hit. [This page](ITEMS.md#items-against-acid) tells what does it in each game.
-The game rolls a d20 for that piece, which survives if the roll reaches the number for its material.
-Its plus lowers the number, and a magic power lowers it by 1 more. If the original game's number is easier, that one counts.
+Acid can destroy what you wear, but each hit destroys one piece of armour at most. [Items against acid](ITEMS.md#items-against-acid) tells what does it in each game (spoilers).
+The game rolls a d20 for the piece, which survives if the roll is at least the number for its material in the table.
+Magic lowers that number: by 1 for each plus, and by 1 more if the piece has a power. A leather chest piece needs a 10, for example, and leather +1 only a 9.
+If the original game had a lower number for the item, that one counts. So armour with a magic power never breaks, and a weapon needs an 8 at most.
 
 | Wood | Bone | Stone or obsidian | Metal | Leather | Cloth |
 |---|---|---|---|---|---|

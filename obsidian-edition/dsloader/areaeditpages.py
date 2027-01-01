@@ -3,7 +3,7 @@ import copy
 import tkinter as tk
 from tkinter import ttk
 
-from . import arealights, areaquests, areas, areastory
+from . import areaeditflags, areaeditmaps, areaeditnames, areaeditsquares, arealights, areanames, areaquests, areas, areastory
 from .areaeditsteps import writes
 from .editormenu import GOLD, INK, NIGHT, WELL
 
@@ -69,6 +69,11 @@ def entry(dialog, value, width=24):
     return make
 
 
+def squares_entry(dialog, value, width=24, area=None):
+    """A field for squares, with the button that chooses them on the map."""
+    return lambda parent: areaeditsquares.Squares(dialog, parent, value, width, "squares", squares, squares_text, area)
+
+
 def put(node, key, value):
     """Set KEY, or take it out when there is nothing to say."""
     if value in (None, "", [], {}):
@@ -101,7 +106,7 @@ def map_page(dialog):
     if data["game"] == "sl" or data["area"] in areas.FREE["wotr"]:  # (the sky and its clocks are for added maps)
         rows.append(("Sky", lambda p: choice(p, ["", "open", "roofed"], data.get("sky", ""))))
         rows.extend((label, lambda p, key=key: choice(p, whole, data.get(key, ""))) for key, label in CLOCKS.items())
-    rows += [("Arrival squares", entry(dialog, squares_text(data.get("arrivals", [])), 50)),
+    rows += [("Arrival squares", squares_entry(dialog, squares_text(data.get("arrivals", [])), 36)),
              ("Needs these maps", entry(dialog, ", ".join(data.get("requires", [])), 50))]
     dialog.menu.label(dialog.body, "This map", GOLD).pack()
     fields = form(dialog, rows)
@@ -248,10 +253,9 @@ def visits_page(dialog, index=0):
     def new():
         if not groups:
             raise ValueError("Give the people to bring in a group name first, on the Placement page.")
-        spent = {row["visit"] for row in rows()} | {data.get(key) for key in CLOCKS}
-        free = next((name for name in whole if name not in spent), None)
+        free = next((name for name in areaeditflags.idle(data) if name in whole), None)
         if free is None:
-            raise ValueError("Add a visit flag on the Quest flags page first. Each visit needs its own.")
+            free = areaeditflags.make(dialog, areaeditflags.unused(data, f"Visit: {groups[0]}"), "visit")
         return {"visit": free, "every": True, "chance": 100, "group": groups[0]}
     node = record_page(dialog, "People who may be there when the party arrives", rows, index, visits_page,
                        lambda row: f"{', '.join(areastory.brought(row))}, {row['chance']}%", new)
@@ -272,7 +276,7 @@ def visits_page(dialog, index=0):
             ("How often", lambda p: choice(p, ["on every visit", "once in the game"],
                                            "once in the game" if once else "on every visit")),
             ("Once: flag set when seen", lambda p: choice(p, ["", *data.get("flags", {})], node.get("appeared", ""))),
-            ("A pack: its places", entry(dialog, ", ".join(f"{x} {y}" for x, y in node.get("pack", [])), 24))])])
+            ("A pack: its places", squares_entry(dialog, squares_text(node.get("pack", []))))])])
     read_tests = tests_box(dialog, node) if not once and "repeat_after" not in node else dict
 
     def store():
@@ -312,6 +316,10 @@ def lanes(text):
     return rows
 
 
+def lanes_text(found):
+    return "\n".join(" ".join(map(str, lane)) for lane in found)
+
+
 def nightfall_page(dialog):
     """Night or day coming while the party is on the map: the layout's `dusk`."""
     from . import areaeditstory as story
@@ -329,18 +337,32 @@ def nightfall_page(dialog):
     menu.label(dialog.body, "Lanes the party walks over   (column row width height, one a line)").pack()
     text = tk.Text(dialog.body, width=30, height=6, bg=WELL, fg=GOLD, insertbackground=INK)
     text.pack()
-    text.insert("1.0", "\n".join(" ".join(map(str, lane)) for lane in dusk.get("lanes", [])))
+    text.insert("1.0", lanes_text(dusk.get("lanes", [])))
     writes(text, dialog.undo, dialog.redo)
+
+    def draw():
+        try:
+            given = lanes(text.get("1.0", "end"))
+        except ValueError:
+            given = []  # (half written: draw them afresh)
+        found = areaeditsquares.pick(dialog, data["area"], "boxes", given, "Lanes")
+        if found is not None:
+            text.delete("1.0", "end")
+            text.insert("1.0", lanes_text(found))
+    dialog.button(dialog.row(), "On the map", draw)
     menu.label(dialog.body, "The next step on a lane brings the night's people or the day's, and sends the others away.").pack()
     menu.label(dialog.body, "Lay lanes where those people are out of sight: 12 squares across or 9 down. No lanes: nothing changes.").pack()
 
     def store():
         rows = lanes(text.get("1.0", "end"))
-        if rows and not flag.get():
-            raise ValueError("Choose a flag. Add a new one on the Quest flags page: nothing else may use it")
         if not rows and not dusk and (flag.get() or night.get() != opened):
             raise ValueError(f"Write a lane for that, or leave the flag empty and the night at {opened}")
-        put(data, "dusk", rows and {"flag": flag.get(), "night": story.parse_test(night.get().strip()), "lanes": rows})
+        if rows and dusk.get("flag") and not flag.get():
+            raise ValueError("Choose a flag: nothing else may use it")
+        kept = flag.get() or (rows and areaeditflags.make(dialog, areaeditflags.unused(data, areaeditflags.MADE)))
+        put(data, "dusk", rows and {"flag": kept, "night": story.parse_test(night.get().strip()), "lanes": rows})
+        if not rows and areaeditflags.MADE in areaeditflags.idle(data) and areaeditflags.MADE not in dialog.start.get("flags", {}):
+            del data["flags"][areaeditflags.MADE]  # (the one made for the lanes just taken out)
     dialog.flush = store
 
 
@@ -356,7 +378,7 @@ def counter_talk(dialog, at):
     bar = dialog.row()
     dialog.menu.label(bar, "Talk before the shop", GOLD).pack(side="left", padx=8)
     dialog.menu.label(dialog.body, "Write shop below a line or an answer to open the shop there. Leave the box empty to open it at once.").pack()
-    text = dialog.writer(story.conversation(actor.get("talk", [])), True)
+    text = dialog.writer(story.conversation(actor.get("talk", [])), True, places=("merchant",))
 
     def example():
         if text.get("1.0", "end").strip():
@@ -378,21 +400,37 @@ def shift_name(dialog, people):
     return dialog.item(people) if people else "Nobody yet"
 
 
+def who_and_where(dialog, node, make):
+    """The two rows of a shift's form: its map, and its people on that map by MAKE(parent, {object: name})."""
+    here = node.get("area", dialog.data["area"])
+    maps = {n: areaeditmaps.name(dialog.stock.game, n) or f"Map {n}" for n in sorted({*dialog.editor.numbers(), here})}
+    made = {}
+
+    def area(parent):
+        box = made["area"] = areaeditnames.Pick(parent, maps, here, 30)
+        box.bind("<<ComboboxSelected>>", lambda e: made["people"].offer(areanames.people(dialog.stock, int(box.get()))))
+        return box
+
+    def people(parent):
+        made["people"] = make(parent, areanames.people(dialog.stock, here))
+        return made["people"]
+    return [("On map", area), ("Who", people)]
+
+
 def dismissed(dialog, node):
     """Some of the game's own people who leave their map for good once a test holds: a shift with no hours."""
     people = node["object"] if isinstance(node["object"], list) else [node["object"]]
-    fields = form(dialog, [
-        ("Object numbers", entry(dialog, " ".join(map(str, people)), 40)),
-        ("On area", entry(dialog, node.get("area", dialog.data["area"]), 5))])
+    fields = form(dialog, who_and_where(dialog, node, lambda p, names: areaeditnames.Ticks(
+        dialog.menu, p, "Who leaves", names, " ".join(map(str, filter(None, people))), 50, blank="Nobody")))
     read_tests = tests_box(dialog, node)
     dialog.menu.label(dialog.body, "They leave the map for good once the tests hold.").pack()
 
     def store():
-        numbers, area = (field.get() for field in fields)
+        area, numbers = (field.get() for field in fields)
         numbers = [areas.number(int(n), 1, 32767) for n in numbers.split()]
         tests = read_tests()
         if not numbers or not tests:
-            raise ValueError("Write the people's object numbers, and a test for when they go")
+            raise ValueError("Choose the people, and write a test for when they go")
         for key in ("if", "unless"):
             node.pop(key, None)
         node.update(object=numbers, area=int(area), **tests)
@@ -407,14 +445,13 @@ def hours_page(dialog, index=0):
         return data.setdefault("shifts", [])
 
     def new():
-        spent = {row["flag"] for row in rows() if "flag" in row}  # (those who leave for good keep none)
-        flag = next((name for name in data.get("flags", {}) if name not in spent), None)
+        flag = next(iter(areaeditflags.idle(data)), None)
         if flag is None:
-            raise ValueError("Add a flag on the Quest flags page first. Each needs its own.")
+            flag = areaeditflags.make(dialog, areaeditflags.unused(data, "Hours"))
         return {"object": 0, "hours": [6, 18], "flag": flag}
     node = record_page(dialog, "The game's own people by the hour", rows, index, hours_page,
-                       lambda row: f"{shift_name(dialog, row['object'])}, area "
-                                   f"{row.get('area', data['area'])}", new)
+                       lambda row: f"{shift_name(dialog, row['object'])}, map "
+                                   f"{areaeditmaps.label(dialog.stock.game, row.get('area', data['area']))}", new)
     if not data["shifts"]:
         del data["shifts"]
     if node is None:
@@ -423,23 +460,26 @@ def hours_page(dialog, index=0):
     if "hours" not in node:
         dismissed(dialog, node)
         return
+    def where():  # (the people's map, as chosen now)
+        return int(fields[0].get())
     fields = form(dialog, [
-        ("Object number", entry(dialog, node["object"] or "", 8)),
-        ("On area", entry(dialog, node.get("area", data["area"]), 5)),
+        *who_and_where(dialog, node, lambda p, names: areaeditnames.Pick(p, names, node["object"] or "", 30, "Choose who")),
         ("There from hour, until hour", entry(dialog, " ".join(map(str, node["hours"])), 8)),
         ("Flag kept for this", lambda p: choice(p, list(data.get("flags", {})), node["flag"])),
         ("Counter of those alive", lambda p: choice(p, ["", *data.get("counters", {})], node.get("left", ""))),
-        ("Other hours: squares", entry(dialog, squares_text(node.get("away", [])), 40)),
-        ("Their hours: squares", entry(dialog, squares_text(node.get("at", [])), 40))])
-    dialog.menu.label(dialog.body, "What's here on the map shows a person's number. Everyone with it moves together.").pack()
+        ("Other hours: squares", squares_entry(dialog, squares_text(node.get("away", [])), 30, where)),
+        ("Their hours: squares", squares_entry(dialog, squares_text(node.get("at", [])), 30, where))])
+    dialog.menu.label(dialog.body, "Everyone of the same kind on that map moves together.").pack()
     dialog.menu.label(dialog.body, "No squares for other hours: off the map. None for their hours: where they stand now.").pack()
     dialog.menu.label(dialog.body, "With a counter, those of a group the party has killed don't come back with the rest.").pack()
 
     def store():
-        obj, area, hours, flag, left, away, at = (field.get() for field in fields)
+        area, obj, hours, flag, left, away, at = (field.get() for field in fields)
         hours = list(map(int, hours.split()))
         if len(hours) != 2:
             raise ValueError("Write the hours as 6 18")
+        if not obj:
+            raise ValueError("Choose who keeps these hours")
         node.update(object=areas.number(int(obj), 1, 32767), area=int(area), hours=hours, flag=flag)
         put(node, "left", left)
         put(node, "away", squares(away))
@@ -509,7 +549,8 @@ def quests_page(dialog, index=0):
         for (_, key), text in zip(held, words[len(plain):]):
             if text != shown[key].strip():  # (as the page opened, it stays as it was, whatever its flags are called)
                 put(quest, key, quest_tests(data, text))
-        areaquests.compiled({**data, "quests": [quest]})
+        new = dict.fromkeys(areaeditflags.missing({**data, "quests": [quest]}), {"number": 1, "bit": 0})
+        areaquests.compiled({**data, "quests": [quest], "flags": {**data.get("flags", {}), **new}})  # (new ones are made on leaving)
         node.clear()  # (only now: what was refused leaves the quest alone)
         node.update(quest)
     dialog.flush = store

@@ -64,7 +64,7 @@ MELEE, MISSILE, SHIELD, THROWN, TWO_HANDED, ARMOUR = 0x01, 0x02, 0x04, 0x10, 0x4
 METAL, LEATHER, NO_MATERIAL_BIT = 4, 5, 0x40
 # a Lifebinder's weapon kinds (specialize.KINDS' numbers): club, mace, quarterstaff, sling, staff sling
 BLUNT = frozenset((1, 4, 8, 14, 15))
-# a Shinobi's: dagger, short sword, quarterstaff, chatkcha, bow, sling, staff sling
+# a Shinobi's: dagger, short sword, quarterstaff, chatkcha, bow, sling, staff sling, darts
 SHINOBI_KINDS = frozenset((2, 3, 8, 12, 13, 14, 15, 21))
 SHINOBI = KIT_IDS["Shinobi"]
 BOW = 13  # (the bow's weapon kind: every ranger's expertise but a Seeker's, whose sphere decides)
@@ -172,15 +172,30 @@ def warrior_attacks(halves: int, sheet: bytes, spec: bool = False) -> int:
     return halves
 
 
-def melee(kid: int, two_handed: bool, kind: Optional[int] = None) -> int:
+def melee(kid: int, two_handed: bool, kind: Optional[int] = None, both_armed: bool = False) -> int:
     """Added to hit and to damage with a melee weapon (KIT_MELEE; TWO_HANDED: one that takes both
-    hands, its type's +0Fh 40h; KIND its weapon kind): a Ravager's 1, a Brute's 2 with a
-    two-handed one, a Ghetto Fighter's 1 with a dagger."""
+    hands, its type's +0Fh 40h; KIND its weapon kind; BOTH_ARMED: a melee weapon in each hand): a
+    Ravager's 1, a Brute's 2 with a two-handed one but none with two (brute_pair), a Ghetto Fighter's
+    1 with a dagger."""
     if kid == RAVAGER:
         return 1
     if kid == GHETTO:
         return int(kind == DAGGER)
-    return 2 if kid == BRUTE and two_handed else 0
+    return 2 if kid == BRUTE and two_handed and not both_armed else 0
+
+
+GREATWEAPONS = ("great axe", "two-handed sword")  # the kinds a half-giant Brute may hold one of in each hand
+BRUTE_TWO = 3  # and what that takes off its to-hit, past AD&D's for two weapons (DSCLOG's PROBE_TWO; Daaki, 2026-12-30)
+
+
+def brute_pair(half_giant: bool, brute: bool, right: Optional[int], left: Optional[int], left_metal: bool) -> bool:
+    """Whether a character may hold these two weapons (their kinds) at once as a Brute's two greatweapons
+    (DSCLOG's BRUTE_PAIR): a half-giant Brute with a great axe or a two-handed sword in each hand, the off
+    hand's of bone or obsidian. (Player's Handbook p. 127: the second weapon lighter than the first; Combat &
+    Tactics pp. 49-50: one hand holds a weapon of its wielder's size. The materials are Daaki's.)"""
+    from . import specialize
+    great = [specialize.KINDS.index(name) for name in GREATWEAPONS]
+    return half_giant and brute and right in great and left in great and not left_metal
 
 
 def extra(kid: int, dance: int = 0) -> int:
@@ -948,7 +963,7 @@ def light_only(kid: int, typ: bytes) -> bool:
 
 
 def forbids(kid: int, typ: bytes, kind: Optional[int], half_giant: bool, spec: bool = False,
-            off_hand: bool = False, sphere: int = 0, cahulaks: bool = False) -> bool:
+            off_hand: bool = False, sphere: int = 0, cahulaks: bool = False, level: int = 0) -> bool:
     """Whether the kit keeps a character from an item type (TYP its record; KIND its weapon kind,
     or None), as DSCLOG's KIT_FORBIDS: a Ravager a shield, a missile or thrown weapon and armour that isn't
     light; a Twin-blade a shield, and a two-handed weapon (but a
@@ -958,7 +973,7 @@ def forbids(kid: int, typ: bytes, kind: Optional[int], half_giant: bool, spec: b
     as a cleric's (the bow too); a Lifebinder a weapon of a kind not
     blunt; a Shinobi a shield, armour that isn't light, a weapon not of SHINOBI_KINDS; a Seeker a
     weapon (of a kind) its SPHERE (0 air to 3 water) doesn't allow, as a cleric's
-    (restrict.sphere_allows), the bow too (kept whatever the sphere up to 2.18's first changes); a Battle Dancer a shield, and a weapon not of
+    (restrict.sphere_allows), the bow too until its LEVEL is proficiencies.SEEKER_BOW; a Battle Dancer a shield, and a weapon not of
     DANCER_KINDS; a Shadowblade, a Ghetto Fighter and a Rescuer a shield. Going to the off hand (OFF_HAND): nothing for a Battle
     Mage, no weapon for a Healer."""
     flags, kinds, mat = typ[0], typ[0x0F], typ[8] & 0x4F
@@ -984,7 +999,9 @@ def forbids(kid: int, typ: bytes, kind: Optional[int], half_giant: bool, spec: b
     if kid == LIFEBINDER:
         return kind is not None and kind not in BLUNT
     if kid == SEEKER:
-        from . import restrict
+        from . import proficiencies, restrict
+        if kind == BOW and proficiencies.any_bow(level):
+            return False
         return weapon and kind is not None and not restrict.sphere_allows(sphere, typ, kind)
     if kid == SHINOBI:
         if flags & SHIELD:

@@ -1,19 +1,33 @@
 # Obsidian Edition: playing with the mod
 
-This page explains the menus, keys and screens that the mod adds to **Shattered Lands** and **Wake of the Ravager** (Wake).
+This page explains the menus and screens that the mod adds to **Shattered Lands** and **Wake of the Ravager** (Wake), and how you save, shop and travel.
 See also [all the keys](PLAYER-GUIDE.md#the-games-keys), [how to end a turn](PLAYER-GUIDE.md#how-to-end-a-turn)
 and [the Loader's options](LOADER.md#the-options-tab-at-a-glance).
 
 ## Contents
 
-- [The game menu: Esc](#the-game-menu-esc), [the combat log on the map](#the-combat-log-on-the-map), [looking at a
-  monster](#looking-at-a-monster), [names over figures](#names-over-figures)
-- [Choosing an enemy: Tab and Enter](#choosing-an-enemy-tab-and-enter), [Alt](#showing-what-can-be-used-alt),
-  [the map, the view and the pointer](#the-map-the-view-and-the-pointer), [keys on the
-  screens](#keys-on-the-screens-t-s-m-u-and-i), [shops](#shops)
-- [What the screens show](#what-the-screens-show), [saving and loading](#saving-and-loading)
-- [The Merchants' Calendar](#the-merchants-calendar), [the world map](#the-world-map), [day and night](#day-and-night), [travel and waiting](#travel-and-waiting), [game speed](#game-speed), [how the party looks](#how-the-party-looks),
-  [the Grey Isles](#the-grey-isles), [the City of Draj](#the-city-of-draj), [no manual check](#no-manual-check)
+- [The game menu: Esc](#the-game-menu-esc)
+  - [The controller's buttons](#the-controllers-buttons)
+  - [The Journal in the game](#the-journal-in-the-game)
+- [The combat log on the map](#the-combat-log-on-the-map)
+- [The map, the view and the pointer](#the-map-the-view-and-the-pointer)
+- [Showing what can be used: Alt](#showing-what-can-be-used-alt)
+- [Choosing an enemy: Tab and Enter](#choosing-an-enemy-tab-and-enter)
+- [Looking at a monster](#looking-at-a-monster)
+- [Names over figures](#names-over-figures)
+- [What the screens show](#what-the-screens-show)
+- [The mod's keys](#the-mods-keys)
+- [Saving and loading](#saving-and-loading)
+- [Shops](#shops)
+- [The world map](#the-world-map)
+  - [Travel by the world map](#travel-by-the-world-map)
+- [Travel and waiting](#travel-and-waiting)
+- [Day and night](#day-and-night)
+- [The Merchants' Calendar](#the-merchants-calendar)
+  - [Festivals](#festivals)
+- [Game speed](#game-speed)
+  - [Steady pace](#steady-pace)
+- [How the party looks](#how-the-party-looks)
 
 ## The game menu: Esc
 
@@ -22,6 +36,8 @@ Click a button or its name. **Return** or Esc goes back to the game, and **Exit*
 
 With the mouse alone, click the arch at the top left of the map.
 In the window that opens, click the shield beside the arch at the bottom right.
+
+The mod's buttons are in bold here:
 
 | PARTY | WORLD | GAME |
 |---|---|---|
@@ -32,23 +48,28 @@ In the window that opens, click the shield beside the arch at the bottom right.
 | Center | **World map** | Look |
 | Gather | **Keys** | Attack |
 
+**Center** moves the view to your leader. **Gather** brings the party
+together in one figure, as **6** does.
+
 ![The game menu, the same in both games: three columns of buttons with their names, PARTY, WORLD and GAME, and Return at the bottom right](docs/game-menu-sl.png)
 
 The game pauses while you read. Close a page with **Done** or Esc.
-**Keys** shows the main keys, and [the player guide](PLAYER-GUIDE.md#the-games-keys) has them all. F5 and F9 aren't there when quick saves are off.
+**Keys** shows the main keys, and [the player's guide](PLAYER-GUIDE.md#the-games-keys) has them all. F5 and F9 aren't there when quick saves are off.
+
+![The Keys page in the wide view: screens and saving on the left, the party and a fight on the right](docs/game-keys.png)
 
 ### The controller's buttons
 
 In Dark Sun Recompiled, press **Start** and choose **Keys** to see what each button does.
 The first two pages show an Xbox controller's buttons: on the map, in a fight, in a window, and with the right trigger held.
 The last page has the keyboard's keys. The D-pad or the right stick turns the pages, and **B** closes them.
-This works from the mod's 3.0.1 and Recompiled's 0.3.1 on. In DOSBox you play with the mouse and keyboard.
+In DOSBox you play with the mouse and keyboard.
 
 ![Controller buttons](docs/game-keys-controller.png)
 
 ### The Journal in the game
 
-Choose **Journal** in the menu. **Quests** lists your unfinished tasks first.
+Press **J**, or choose **Journal** in the menu. **Quests** lists your unfinished tasks first.
 **Talks** lists your conversations by day and place, and opens at the latest one. Your answers are in green.
 
 - Click a name to read it. The wheel or the up and down arrows move through the list.
@@ -76,7 +97,7 @@ If the panel is folded to one message, click **+** to open it.
 | Short (default) | Shows each roll and the number it needed. "20 vs 16+" means a roll of 20 where 16 or more would hit. |
 | Detail | Shows the lines of the [dice log](DICE-LOG.md), with the bonuses of each attack. Only the Loader's dice log tells which score earned you more XP. |
 | − and + | Make the panel 1, 7 or 12 lines high. At 12 lines you can also choose what it shows: everything, your party, damage and deaths, or saves and magic resistance. |
-| Scrollbar | Goes back through the last 200 lines. Drag it, or click above or below its handle. The wheel works here too on Windows. |
+| Scrollbar | Goes back through the last 200 lines. Drag it, or click above or below its handle. On Windows you can turn the mouse wheel too. |
 | Latest | Shows how many new lines have come since you scrolled back. Click it to follow the fight again. |
 
 Hits are green, misses grey, damage amber and saves blue. Monsters' names are red.
@@ -84,13 +105,55 @@ Skill rolls and new levels appear here too. A click on the panel never moves the
 The panel goes away while a menu or a conversation is open, and in DOSBox also while the map scrolls at the screen's edge.
 If it covers the damage numbers over the figures, make it smaller.
 
-![Expanded combat log in Detail mode](docs/combat-log-detail.png)
+![The larger combat log in Detail: Gerakis hits a Tohr-kreen for 26, with each bonus to the roll and to the damage named](docs/combat-log-detail.png)
+
+## The map, the view and the pointer
+
+- To scroll the map, hold the wheel down and drag, or touch the edge of the screen.
+  Turning the wheel [zooms in Recompiled's wide view](RECOMPILED.md#zoom). DOSBox can't zoom.
+- **In Dark Sun Recompiled's wide view** [the map stays where you put it](RECOMPILED.md#the-map-in-the-wide-view). Press **H** to centre it on the leader.
+- **In the original view** the map moves in a fight only when a figure walks off the screen. If you scroll during an enemy's turn, it stays there,
+  and leaves only for a moment to show each attack and spell. On your next turn, or when you press **Space**, it follows the figures again.
+  After the fight it returns to the leader if the party is off the screen.
+- You see the whole party on the map. If you'd rather see the leader alone, press **6**. **5** brings the others back, and so does a fight or a load.
+- When the computer plays a turn, the pointer changes to Walk by itself, unless it holds an item.
+- A click skips a scene, the logos at the start too. It also ends a voice in Wake's spoken scenes and brings up the text.
+
+## Showing what can be used: Alt
+
+Outside combat, hold **Alt**. Gold rings mark everything you can use: doors, containers, bodies, loose items, people,
+and things such as levers and fountains. Secret doors stay hidden.
+
+The four things nearest the pointer also show their names, so move the pointer to see others. Some things have a ring but no name.
+A name in pale gold is someone you can talk to, and one in red someone you can only fight.
+
+**Click a name** with the Look pointer to use what it names, even when a figure stands in front of it.
+The Attack pointer works on names too. As always, you must be near enough, with no wall in the way, and you can't take what belongs to others.
+
+You don't need Alt to use a small thing on the floor, such as a bag or some bones. With the Walk or Look pointer,
+click its picture or anywhere inside the place where its ring would be.
+
+You can walk while you hold Alt, but a little more slowly.
+The marks go away after 30 seconds, or when a fight begins. To see them again, let go of the key and press it once more.
+In Dark Sun Recompiled they cover everything you see on the map.
+
+![Hold Alt to find things to use](docs/show-usable.png)
+
+## Choosing an enemy: Tab and Enter
+
+On your turn **Tab** chooses the nearest enemy. Press it again for the next one. **Shift+Tab** goes back.
+A red ring marks your choice. If the enemy is out of sight, the view moves there. You can turn the ring off in Options.
+
+[Your chance to hit](PLAYER-GUIDE.md#the-chance-shown-before-the-attack) shows too. Press **Enter** to attack, even if another figure stands in front.
+With the Attack pointer you shoot, as long as your bow or sling can. Otherwise you walk up to the enemy and strike.
+
+![Selected enemy in a red ring](docs/rings.png)
 
 ## Looking at a monster
 
 In combat, right-click until the pointer is the eye, then click the enemy.
 A box shows its level, [HP, AC, THAC0 and magic resistance](PLAYER-GUIDE.md#glossary), alignment, main defence and condition.
-The AC is the one that counted in the last attack against it. Until somebody attacks it, the box goes by its armour.
+The AC is the one that counted in the last attack against it. Until somebody attacks it, the box works the AC out from its armour.
 The magic resistance is the number your spells face, with an Amulet of Magic Resistance and Lower Resistance counted.
 
 When you close the box, the rest appears: its other [defences](PLAYER-GUIDE.md#monsters), the weapons that can hurt it and its special attacks.
@@ -114,71 +177,10 @@ When a character under computer control has none left, they walk up to an enemy 
 
 ![Remaining Armor charges](docs/floating-charges.png)
 
-## Choosing an enemy: Tab and Enter
-
-On your turn **Tab** chooses the nearest enemy. Press it again for the next one. **Shift+Tab** goes back.
-A red ring marks your choice. If the enemy is out of sight, the view moves there. You can turn the ring off in Options.
-
-[Your chance to hit](PLAYER-GUIDE.md#the-chance-shown-before-the-attack) shows too. Press **Enter** to attack, even if another figure stands in front.
-With the Attack pointer you shoot, as long as your bow or sling can. Otherwise you walk up to the enemy and strike.
-
-![Selected enemy in a red ring](docs/rings.png)
-
-## Showing what can be used: Alt
-
-Outside combat, hold **Alt**. Gold rings mark everything you can use: doors, containers, bodies, loose items, people,
-and things such as levers and fountains. Secret doors stay hidden.
-
-The four things nearest the pointer also show their names, so move the pointer to see others. Some things have a ring but no name.
-A name in pale gold is someone you can talk to, and one in red someone you can only fight.
-
-**Click a name** with the Look pointer to use what it names, even when a figure stands in front of it.
-The Attack pointer works on names too. As always, you must be near enough, with no wall in the way, and you can't take what belongs to others.
-
-You don't need Alt to use a small thing on the floor, such as a bag or some bones. With the Walk or Look pointer,
-click its picture or anywhere inside the place where its ring would be.
-
-You can walk while you hold Alt, but a little more slowly.
-The marks go away after 30 seconds, or when a fight begins. To see them again, let go of the key and press it once more.
-In Dark Sun Recompiled they cover everything you see on the map.
-
-![Hold Alt to find things to use](docs/show-usable.png)
-
-## The map, the view and the pointer
-
-- To scroll the map, hold the wheel down and drag, or touch the edge of the screen.
-  Turning the wheel [zooms in Recompiled's wide view](RECOMPILED.md#zoom). DOSBox can't zoom.
-- **In Dark Sun Recompiled's wide view** [the map stays where you put it](RECOMPILED.md#the-map-in-the-wide-view). Press **H** to centre it on the leader.
-- **In the original view** the map moves in a fight only when a figure walks off the screen. If you scroll during an enemy's turn, it stays there,
-  and leaves only for a moment to show each attack and spell. On your next turn, or when you press **Space**, it follows the figures again.
-  After the fight it returns to the leader if the party is off the screen.
-- You see the whole party on the map. If you'd rather see the leader alone, press **6**. **5** brings the others back, and so does a fight or a load.
-- When the computer plays a turn, the pointer changes to Walk by itself, unless it holds an item.
-- A click skips a scene, the logos at the start too. It also ends a voice in Wake's spoken scenes and brings up the text.
-
-## Keys on the screens: T, S, M, U and I
-
-| Key | What it does |
-|---|---|
-| T | Takes everything that fits from an open body or chest. The first member's pack fills up first, then the next one's, and coins need no room. The dice log tells who took what. |
-| Shift+T | Does the same, but leaves weapons that have no plus and no power. Press T if you want those as well. |
-| S | In a shop, offers to sell the spare plain gear of the character on show: weapons, armour, shields and clothes. You see what you would get for all of it. TAKE IT sells it, and LEAVE IT keeps it. |
-| M | Opens and closes the area map. The game's own O key does nothing here. |
-| U, I | Open the USE window and the inventory. Press the same key again to close, or the other key to switch. |
-
-**S** never offers what you wear or hold, metal, magic, named things such as the Chitinward, ammunition, keys, scrolls,
-food and drink, gems, quest items or anything the shop won't buy.
-
-## Shops
-
-Shops ask less when your leader has a high [Charisma](CHARACTERS.md#ability-scores), so put that character in front.
-A [festival](#festivals) takes off another 10%, up to 40% in all.
-When you sell, you get 60% of an item's price, whether you sell one or many. A shop keeps the magic items and the Eternal Light Coin that you sell, so you can buy them back.
-
 ## What the screens show
 
-**The inventory** shows your numbers as they were when you opened it. The THAC0 at the top is your base number, before any weapon.
-T14 beside a weapon means THAC0 14 with that weapon, and in this number your weapon specs, equipment and active effects count.
+<a id="no-manual-check"></a>**The inventory** shows your numbers as they were when you opened it. The THAC0 at the top is your base number, before any weapon.
+T14 beside a weapon means THAC0 14 with that weapon. This number counts your weapon spec, your equipment and the effects on you.
 [What depends on the target](PLAYER-GUIDE.md#hitting), such as an attack from behind, appears only in the dice log.
 
 - [Saves](PLAYER-GUIDE.md#saving-throws) show the roll you need, from 2 to 20. They count your items and active spells.
@@ -200,7 +202,7 @@ If two are due together, it shows both. A class at its highest level is left out
 **USE** shows how many [spells you can still cast](MAGIC.md#spell-slots) from the list and level on show.
 PRI 5/5 means that you can still cast all five of your priest spells of that level, counting the extra ones for Wisdom. WIZ is the wizard's list.
 If your armour stops you from casting, the wizard's list says NO SPELLS IN ARMOUR. Two spells have new icons: a mirrored eye for Gaze Reflection
-and, in Wake, a blue shield for Serten's Spell Immunity.
+and, in Wake, a blue shield for Spell Immunity.
 
 ![Spells left at this level](docs/use-slots.png)
 
@@ -212,7 +214,7 @@ In Wake the message flashes over the inventory. Raise MESSAGE DELAY in the game'
 
 ![Checking wand charges](docs/wand-charges.png)
 
-**Effects** lists your kits, your weapon specs and the spells and powers that are active.
+**Effects** lists your kits, your weapon specs or weapon expertise, and the spells and powers that are active.
 Point at a spell to see more: its charges, the AC it gives, or how much Enlarge adds to your damage dice. In Wake the charges are part of the name.
 The AC from a spell counts only if your armour isn't better already. A second Enlarge adds nothing.
 The damage in the inventory doesn't have Enlarge in it, but the dice log's does.
@@ -220,6 +222,21 @@ The damage in the inventory doesn't have Enlarge in it, but the dice log's does.
 **Click a power to stop it.** Spells go on when you click them. Only Wake's Anti-Magic Shell ends, because you can't cast while you are inside it.
 
 ![Active effects and remaining charges](docs/effects-charges.png)
+
+## The mod's keys
+
+[The player's guide](PLAYER-GUIDE.md#the-games-keys) has every key. These three do more than a word can tell:
+
+| Key | What it does |
+|---|---|
+| T | Takes everything that fits from an open body or chest. The first member's pack fills up first, then the next one's, and coins need no room. The dice log tells who took what. |
+| Shift+T | Does the same, but leaves weapons that have no plus and no power. Press T if you want those as well. |
+| S | In a shop, offers to sell the spare plain gear of the character on show: weapons, armour, shields and clothes. You see what you would get for all of it. TAKE IT sells it, and LEAVE IT keeps it. |
+
+**S** never offers what you wear or hold, metal, magic, named things such as the Chitinward, ammunition, keys, scrolls,
+food and drink, gems, quest items or anything the shop won't buy.
+
+Did you play the original games? There O opened the area map, which is on **M** now, and C opened the spells, which are on **U**.
 
 ## Saving and loading
 
@@ -256,56 +273,18 @@ If that one is damaged too, start the game again and load your last good save.
 
 ![Numbered saves and QUICK](docs/save-pages.png)
 
-**Adding characters**
+## Shops
 
-Right-click an empty place on View Character and choose ADD.
-Click a name to see that character's portrait, race, sex, levels and scores. The list goes on when you scroll.
-It holds the characters that you made or dropped from the party: up to 29 in Shattered Lands (19 without the Loader) and 39 in Wake.
+Shops ask less when your leader has a high [Charisma](CHARACTERS.md#ability-scores), so put that character in front. You pay 5% less at CHA 18, and
+another 5% less for each point above it. A [festival](#festivals) takes off another 10%. The most that a shop takes off is 40%. In Wake some
+shopkeepers also lower the price for people they have a reason to like.
 
-![Preview before adding a character](docs/add-list.png)
-
-## The Merchants' Calendar
-
-Choose **Calendar** in the menu, even in combat. Turn the months with Prev and Next or the left and right arrows.
-**Today** or the Home key goes back to today. In DOSBox you may have to click the game's window once when you close the calendar.
-
-Both games begin at 08:00. Shattered Lands starts on 15 Macro in the year of Priest's Defiance.
-Wake starts on 15 Octavus of the following year, Wind's Reverence. The combat log and your quick saves show the date,
-and the Journal adds the year. Characters grow a year older on their [birthdays](CHARACTERS.md#ages).
-
-A year has 375 days: twelve months of 30 days, and a festival of five days after every fourth month.
-A king's age has 77 years.
-
-![Months and festivals in order](docs/merchants-calendar.png)
-
-![Dessalia on the calendar](docs/calendar-in-game-sl.png)
-
-### Festivals
-
-**This part gives away the prizes in Shattered Lands.** Both games have five festivals in a year, and the calendar shows them in gold.
-Dessalia, Assalia and Zenalia last five days each. Highest Sun is the first day of the year, and Lowest Sun the middle one.
-The first festival comes 16 days after you begin: Dessalia in Shattered Lands, Assalia in Wake.
-On a festival day [shops](#shops) are cheaper, the combat log names the festival, and some merchants wish you a happy one.
-
-In Shattered Lands the arena crowd also throws twice as many coins on a festival day.
-Each festival in the first year that you play, and the Highest Sun that follows it, also brings a pair of prizes.
-On your first visit to the arena during the festival, they lie at your leader's feet.
-Once you have a hut in Teaquetzl, the prizes that you didn't win in the arena wait there, by the big chests.
-Chahl tells you which festival it is.
-
-| Festival | Prizes |
-|---|---|
-| Dessalia | Dunesong (a bow +1), Leather Helm +1 |
-| Lowest Sun | Double Spear +1, Cloak of Protection +1 |
-| Assalia | Cloak of Elvenkind, Boots of Elvenkind |
-| Zenalia | Mace +2, El's Shield |
-| Highest Sun | Great Sword +2, Bracers of Defense AC 5 |
-
-From your 1,000th arena visit on, the first visit on a festival day brings the king's gifts: El's Drinker +2 and the Bone Gythka +3.
+When you sell, you get 60% of an item's price, whether you sell one or many. A shop keeps the magic items and the Eternal Light Coin that you sell, so
+you can buy them back. Anything else you sell is gone.
 
 ## The world map
 
-Choose **World map** in the menu. The game pauses while the map shows the places you have been to and the roads you know.
+Press **O**, or choose **World map** in the menu. The game pauses while the map shows the places you have been to and the roads you know.
 The blue arrow is your party. Dust covers the land you haven't seen, but the great cities have their names from the start.
 Shattered Lands has two pages, Draj and the Tablelands, and the buttons or the arrow keys turn them. Wake has only the Tablelands.
 
@@ -313,7 +292,7 @@ Shattered Lands has two pages, Draj and the Tablelands, and the buttons or the a
 
 ![Choosing a destination and travelling](docs/world-map-tour.gif)
 
-![The Tablelands in Wake](docs/world-map-ravager.png)
+![The world map in Wake of the Ravager, with Tyr and the roads from it](docs/world-map-ravager.png)
 
 ### Travel by the world map
 
@@ -333,51 +312,13 @@ Some parts of the story also have to be finished first, for example when you are
   The Veiled Alliance's tapestries take you to the volcano and the giants' isles.
   The caravan master at Tyr's main gate takes you to the Jann's oasis, and the same caravan brings you back.
 
-## Day and night
-
-With **Day and night** on, the light outside follows the clock, warm at dusk and blue at night.
-Under a roof it dims at 18:00 and brightens again at 06:00. The place where your leader stands sets the light for the whole view.
-With the option off it is always day. A change works at once.
-
-Your party's lights show the ground around them. If you carry more than one, only the [strongest light](ITEMS.md#carried-lights) counts.
-
-In Dark Sun Recompiled's wide view, with **Full color light** on, lights reach as far as the *Player's Handbook* says.
-
-| Light | Squares in DOSBox | Squares in Dark Sun Recompiled |
-|---|---|---|
-| Candle | 1 | 1 |
-| Glowing coals | 1½ | 1½ |
-| Torch, wall torch, brazier | 2 | 3 |
-| Hooded lantern, fire elemental | almost 3 | 6 |
-| Campfire | almost 3 | 7 |
-| Bonfire | almost 3 | 10 |
-| Eternal Light Coin, Lantern of Continual Light | almost 4 | 12 |
-
-Some enemies carry a torch or a lantern, and you can take it from their bodies.
-The hour also changes [attacks](PLAYER-GUIDE.md#hitting), [a fire priest's spells](MAGIC.md#how-spells-work) and [hiding](PLAYER-GUIDE.md#hiding-in-shadows).
-
-**Night encounter spoilers**
-
-- **Shattered Lands**: Between 18:00 and 06:00 you are twice as likely to meet wandering foes in the wilderness,
-  and only then does the wild rampager hunt. Fights in the arena and the story stay as they are.
-  If you switch Day and night on or off, this changes from the next start.
-  In Arant's camp ten of the twelve guards sleep at night, so a raid is easier, but you get no XP for the sleepers.
-  Once you have attacked the camp, the hour no longer matters there.
-- **Wake**: Once a night one to four feyrs hunt in Tyr, near the Pyramid, in the middle street or on the south road.
-  Each has 18 HP and AC 2, bites for 1d4 and is worth 975 XP. If you fail a save against spells, you flee from them for 2d6 rounds.
-  At dawn those that are left disappear, and give no XP. Once the Mistress of the Garden is dead, no more come.
-- **Both games**: After dark elves dance, at the Elven Caravan in Shattered Lands and in Shadow Square in Tyr,
-  while the usual shops and quests go on. The Elven Gambler bets you 5, 20 or 50 ceramic pieces on two dice each, and wins a tie.
-  If you attack one elf, they all run. They come back at night, once you have been there by day.
-  In a save made there with an older version of the mod, leave the area and come back to find them.
-- **More at night**: At the caravan, Madame Larissa sells you a clue for 50 ceramic pieces. If she has none left, you pay nothing.
-  South of the fire in Shadow Square, the Night Trader sells [twelve things](ITEMS-RAVAGER.md#scrolls-spellbooks-bracelets-potions-and-fruit-in-the-sequel), new ones each evening.
+<a id="the-grey-isles"></a><a id="the-city-of-draj"></a>The mod adds two places to Shattered Lands. [The Grey Isles and Draj](ISLES-AND-DRAJ.md) tells how to get there.
 
 ## Travel and waiting
 
 A journey from one region to the next takes hours of the game's day, and the combat log tells you how many.
-**Cure anyone who is [poisoned](PLAYER-GUIDE.md#getting-started) before you set out**, or they die on the way.
-Spells can run out in that time, but [PSP](PLAYER-GUIDE.md#psionics) come back, and torches in hand don't burn down.
+**Cure anyone who is [poisoned](PLAYER-GUIDE.md#healing-and-poison) before you set out**, or they die on the way.
+Spells can run out in that time, but [PSP](MAGIC.md#psionics) come back, and torches in hand don't burn down.
 Doors, stairs, caves, city streets and magical shortcuts take no time. With **Travel time** off in Options, no journey does.
 
 | Way | Hours |
@@ -403,20 +344,65 @@ Read [the volcano warning](RAVAGER.md#the-volcano) before you rest there (story 
 
 ![Rest and wait choices](docs/fire-ring-menu.png)
 
+## Day and night
+
+With **Day and night** on, the light outside follows the clock, warm at dusk and blue at night.
+Under a roof it dims at 18:00 and brightens again at 06:00. The place where your leader stands sets the light for the whole view.
+With the option off it is always day. A change works at once.
+
+Your party's lights show the ground around them. If you carry more than one, only the [strongest light](ITEMS.md#carried-lights) counts.
+
+In Dark Sun Recompiled's wide view, with **Full color light** on, lights reach as far as the *Player's Handbook* says.
+
+| Light | Squares in DOSBox | Squares in Dark Sun Recompiled |
+|---|---|---|
+| Candle | 1 | 1 |
+| Glowing coals | 1½ | 1½ |
+| Torch, wall torch, brazier | 2 | 3 |
+| Hooded lantern, fire elemental | almost 3 | 6 |
+| Campfire | almost 3 | 7 |
+| Bonfire | almost 3 | 10 |
+| Eternal Light Coin, Lantern of Continual Light | almost 4 | 12 |
+
+Some enemies carry a torch or a lantern, and you can take it from their bodies.
+The hour also changes [attacks](PLAYER-GUIDE.md#hitting), [a fire priest's spells](MAGIC.md#how-spells-work) and [hiding](PLAYER-GUIDE.md#hiding-in-shadows).
+
+In both games some foes come only at night, and the elves trade and dance after dark. **Spoilers:** [who comes out at night in Shattered
+Lands](PEOPLE.md#who-comes-out-at-night) and [in Wake](RAVAGER.md#tyr-at-night).
+
+## The Merchants' Calendar
+
+Press **C**, or choose **Calendar** in the menu, even in combat. Turn the months with Prev and Next or the left and right arrows.
+**Today** or the Home key goes back to today. In DOSBox you may have to click the game's window once when you close the calendar.
+
+Both games begin at 08:00. Shattered Lands starts on 15 Macro in the year of Priest's Defiance.
+Wake starts on 15 Octavus of the following year, Wind's Reverence. The combat log and your quick saves show the date,
+and the Journal adds the year. Characters grow a year older on their [birthdays](CHARACTERS.md#ages).
+
+A year has 375 days: twelve months of 30 days, and a festival of five days after every fourth month.
+A king's age has 77 years.
+
+![The calendar on the first day of Dessalia: the month of Macro with the festival below it, and a list of the year's five festivals](docs/calendar-in-game-sl.png)
+
+### Festivals
+
+Both games have five festivals in a year, and the calendar shows them in gold.
+Dessalia, Assalia and Zenalia last five days each. Highest Sun is the first day of the year, and Lowest Sun the middle one.
+The first festival comes 16 days after you begin: Dessalia in Shattered Lands, Assalia in Wake.
+
+On a festival day [shops](#shops) are cheaper, the combat log names the festival, and some merchants wish you a happy one. In Shattered Lands the arena
+crowd also throws twice as many coins, and there are [prizes to win](PEOPLE.md#festival-prizes) (spoilers).
+
 ## Game speed
 
-Choose a speed under **Options → DOSBox**. It counts from the next start.
+<a id="speed-presets-by-engine"></a>In DOSBox, choose a speed under **Options → DOSBox**. It takes effect the next time you start the game. Dark Sun Recompiled doesn't use it.
 See [system requirements](README.md#suggested-system-requirements).
 
-### Speed presets by engine
-
-Both DOSBox versions offer the same choices. Recompiled ignores this setting.
-
-| Choice | When to use it | GOG DOSBox cycles | DOSBox-X cycles |
-|---|---|---|---|
-| As the game ships | Original speed. Walking can be choppy. | 7,000 | 8,000 |
-| Faster | Older computers. Expect fewer frames. | 20,000 | 22,000 |
-| Fastest (default) | Full party at full speed. | 35,000 | 42,000 |
+| Choice | When to use it |
+|---|---|
+| As the game ships | For the original speed. Walking can be choppy. |
+| Faster | For an older computer. You see fewer pictures a second. |
+| Fastest (default) | For the whole party at full speed. |
 
 ### Steady pace
 
@@ -429,9 +415,9 @@ If you change this setting, Recompiled asks to build the game again.
 
 Change the race, sex or class on the creation screen to see each [outfit and portrait](OUTFITS.md).
 Humans wear the outfit of their active class. Other races have one for each combination of classes, but thri-kreen have a single look.
-Elves have pointed ears, and half-elves have figures of their own.
+Elves have pointed ears, and half-elves look different from both humans and elves.
 
-![Humans, elves and half-elves](docs/half-elves.png)
+![A human, an elf and a half-elf, man and woman: above as Fighters, below as Preservers](docs/half-elves.png)
 
 What a character wears and holds shows on the figure at once. Thri-kreen show only weapons and shields.
 A druid's cape can hide armour and belts, and a figure with few clothes shows little of its armour.
@@ -454,54 +440,3 @@ Some spells show on the ground: Blade Barrier as a ring of blades, Wall of Thorn
 and Whirlwind as a funnel of dust.
 
 ![Whirlwind in the arena](docs/whirlwind.gif)
-
-## The Grey Isles
-
-**Shattered Lands only. Mild spoilers.** The Isles are open in every game with the mod. They suit levels 7–10.
-Bring a weapon of +2 or better, because a lesser one can't hurt the guardian of the tunnel.
-
-- **The way there**: Laussa and the sage can tell you about the tunnel. Go through the opening in the ridge on the east side of the
-  Elven Slavers' area. Cross the Far Sands, past the salt traders, and follow the tunnel's lamps to the merchants' isle.
-  A skimmer sails between the isles.
-- **Resting**: There is no bed on the merchants' isle or in the outpost, so rest before you cross. You can do that at the traders' camp
-  or by the fire of the tunnel's lamp keeper, which has water nearby. Later you can also rest in the Druid's grove,
-  and at the shaman's fire once the tribe trusts you.
-- **By day** the outpost's gate is open, and so is the only shop, the relic trader's in the market. At night other people and foes come out.
-- **Searching**: Look into containers, heaps of junk and skeletons, where you can find a whole set of armour piece by piece.
-  Helping people earns XP. Some enemies come back. With new items off, you find plain gear in place of the magic.
-- **One fight to leave alone**: Take the [warning on the tomb](PEOPLE.md#the-judge-in-the-tomb) seriously. No quest needs that fight.
-- **Stuck?** Look in the Journal under The Grey Isles road and The Grey Isles, or [read the walkthrough](PEOPLE.md#the-way-through-the-isles).
-
-![Crossing the silt by skimmer](docs/skimmer-ride.gif)
-
-## The City of Draj
-
-**Shattered Lands only. Mild spoilers.** The city opens once you have won the final battle, even in an older save.
-It suits levels 8–12. Bring spells, and weapons of +1 or better. A small party can't fight everyone and may have to talk its way through.
-
-- **The way in**: A serf in Teaquetzl tells you how, or you can go straight to the drain in the fields.
-  In the sewers, climb the broken pipe that leaks green dye. You come out in the market.
-- **Guards**: You can talk to them, pay them or step back. Some replies are only for one race or class, so try another leader,
-  and the people you help open doors for you. If you kill or insult a guard, all of them attack.
-  Then leave by the sewers and come back after the next dusk or dawn.
-- **Shops**: The Obsidian Smith, the Fruit Seller and the Cloak Seller trade by day. The smith and the Cloak Seller have two magic items each.
-  Search the jars and chests as well.
-- **Other places**: An alley on the market's east side leads to House Tsalaxa's villa, and the pyramid stands to the north.
-  At night there are fewer guards, and you can walk through the temple's gate.
-  The obelisk by the west wall has lost its gem. Once you put it back, Llod's Rod can bring you there.
-- **Resting**: In the sewers there is a place north of the Warren Chief, behind a gate that a wheel or the Tari guard opens.
-  In the pyramid you can rest with the jaguar keeper or behind the kitchen.
-  The market and the villa have no fire, but a friend in the villa can offer you a bed.
-- **The old pens and the arena**: A corridor joins them. The fight in the arena is hard, and you don't have to take it.
-- **Side stories**: One starts with a seller in the market, one in the old pens and one at the end of the chapter. Your choices change how they end.
-- **Stuck?** Look in the Journal under The city of Draj, or [read the walkthrough](PEOPLE.md#the-way-through-draj).
-
-With new items off, one treasure in the villa becomes Arrows +2.
-
-![Draj market by day](docs/draj-market.png)
-
-You can [save as usual](#saving-and-loading) in Draj and on the Isles. [Older saves](README.md#compatibility-with-older-saves) work there too.
-
-## No manual check
-
-Both games once asked for a word from their printed manual. Start them through the Loader and they don't ask.

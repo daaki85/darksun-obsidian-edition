@@ -35,6 +35,15 @@ class KitEffectTests(unittest.TestCase):
 
     def test_brute(self):
         self.assertEqual((kits.melee(kits.BRUTE, True), kits.melee(kits.BRUTE, False)), (2, 0))
+        self.assertEqual(kits.melee(kits.BRUTE, True, both_armed=True), 0)  # (a half-giant's two greatweapons)
+        self.assertEqual(kits.melee(kits.RAVAGER, True, both_armed=True), 1)
+        from dsloader import specialize
+        axe, sword, staff = (specialize.KINDS.index(k) for k in ("great axe", "two-handed sword", "quarterstaff"))
+        for right, left, metal, want in ((axe, sword, False, True), (sword, sword, False, True), (axe, axe, True, False),
+                                         (axe, staff, False, False), (staff, axe, False, False), (None, axe, False, False)):
+            self.assertEqual(kits.brute_pair(True, True, right, left, metal), want, (right, left, metal))
+        self.assertFalse(kits.brute_pair(False, True, axe, sword, False))
+        self.assertFalse(kits.brute_pair(True, False, axe, sword, False))
 
     def test_shapeshifter(self):
         """The Shapeshifter has the Wanderer's number (11, a druid's kit byte 3), so a Wanderer of an older save

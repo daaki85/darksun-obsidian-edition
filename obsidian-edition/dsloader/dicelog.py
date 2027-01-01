@@ -28,7 +28,7 @@ from collections import Counter, OrderedDict, deque
 from dataclasses import dataclass
 from typing import Callable, Deque, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple, Union
 
-from . import clicknear, foeways, formation, nightvision, aging, covered, deathrules, areacasts, areapalette, camp, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, prismatic, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, travel, weaponchoice, worldgear, pensasks, shapeshift, unreached, speciesenemy, ravpriest, wards
+from . import clicknear, foeways, formation, nightvision, proficiencies, aging, covered, deathrules, areacasts, areapalette, camp, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, prismatic, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, travel, weaponchoice, worldgear, pensasks, shapeshift, unreached, speciesenemy, ravpriest, wards
 from .game import (CONVENTIONAL_AND_UPPER, EFFECT_NAMES,
                    MATERIAL_DAMAGE, MATERIAL_TO_HIT, MATERIALS, SAVE_NAMES, GameData)
 from . import resistance as resistance_rules
@@ -249,6 +249,8 @@ RANDOM_NAME_RETURNS = (bytes.fromhex("83c40448eb11"), bytes.fromhex("83c40405630
 # 1d4 + 8Ch (the attacker's cry as an attack begins)
 SOUND_PICK_RETURNS = (bytes.fromhex("83c4048bd88a971129"), bytes.fromhex("83c4048bd88a970929"),
                       bytes.fromhex("83c4040499eb"), bytes.fromhex("83c404048c8ad0"))
+
+CURES_ALL = 0x7FFF  # (Heal's, in Shattered Lands)
 
 KIND_ROLL, KIND_SAVE, KIND_AC = 0, 1, 2
 KIND_ITEM = 4  # DSCLOG's item save against acid (PROBE_ITEM_*): raw = d20 | needed << 8
@@ -717,7 +719,9 @@ class DiceLog:
         self._dice_at: Dict[Tuple[int, ...], float] = {}  # (when each was last added to: DICE_GAP)
         self._pending: List[PendingDice] = []
         self._held_cure: Optional[PendingCure] = None
+        self._cure_due: Optional[Tuple[int, float]] = None  # (what a cure's dice gave, and when: not yet seen in anyone's HP)
         self._held_force: Optional[HeldForce] = None  # (a Project Force's save, waiting for the target's AC)
+        self._dead: Dict[int, bool] = {}  # ... and Dead
         self._out_cold: Dict[int, bool] = {}  # creature index -> Out Cold when last looked at
         self._psp: Dict[int, int] = {}  # party member -> PSP when last looked at
         # party member -> (name, scores) last reported, and a change seen once (reported when it holds)
@@ -757,7 +761,7 @@ class DiceLog:
         self.floating_results = True  # ... saving throws, resistance, what a creature suffers, healing too
         self._panel = combatlog.Panel()  # the combat log's panel in the game (combatlog.py)
         self._labels = labels.Labels()  # names floating over figures: a spell's, a miss (labels.py)
-        self._poison_doses: Set[int] = set()  # (a Poisoner's weapons that poisoned this fight: member, + 4 the off hand)
+        self._poison_doses: Set[Tuple[int, int]] = set()  # (a Poisoner's weapons that poisoned this fight: creature, hand)
         self._quiver_kind: Dict[int, bytes] = {}  # each party archer's last quiver stack (quiver.py: "Out of arrows")
         self._labels_font_tried = False
         self.combat_log_level = combatlog.SHORT  # ... its lines in short, in detail or the results only
@@ -870,6 +874,7 @@ class DiceLog:
         self._arrows = spellarrows.SpellArrows()  # (the Spellarchers' spell arrows, made)
         self._kit_check = 0.0  # (when KIT_OUTDOORS was last brought up to date)
         self.night_vision = nightvision.NightVision()  # (the thieves who see in the dark)
+        self.proficient = proficiencies.Proficiencies()  # (what gladiators, rangers, thieves and fighters learn)
         self.day_night = 0  # (its bits as last written: daynight.header_bits', for the dice log's lines)
         self._out_of_fight: Optional[float] = None  # (since when the game's fight flag is down)
         self._fight_seen = False  # (the flag seen up since the dances and Wild Fighting were rolled)
@@ -894,6 +899,7 @@ class DiceLog:
         self.journal: Optional[journal.Journal] = None  # (the Loader's journal, if it keeps one: journal.py)
         self.quest_state: Optional[quests.State] = None  # (the game's flags and numbers as last read: _quest_look)
         self._party_changed_at = 0.0
+        self._game_read_at = 0.0  # (... by a saved game read in, not by someone who came or left)
         self._at_title = False  # (the title menu was up at _party_check's last look)
         self._saves_mended_at: Optional[float] = None  # (the load whose party's saves _mend_saves has put)
         self._empty_lists_at: Optional[float] = None  # (the load whose empty item lists _empty_lists has given back)
@@ -1037,6 +1043,7 @@ class DiceLog:
         self._big = cahulaks.Big()
         self._large = sizes.Large()
         self.species.forget()
+        self.proficient.start()
         self._casts = areacasts.Table(self.CASTS)
         self._shape = shapeshift.Shape(self.CASTS == "wotr")
         self._targeting.forget()
@@ -1069,7 +1076,7 @@ class DiceLog:
 
     def _forget_partial_rolls(self) -> None:
         """Drop partial dice, saves and initiative when attaching or losing entries from the ring."""
-        self._held_cure = self._held_force = None
+        self._held_cure = self._held_force = self._cure_due = None
         self._dice.clear()
         self._dice_at.clear()
         self._save_rolls.clear()
@@ -1398,6 +1405,7 @@ class DiceLog:
         self.quicksave.auto = settings.get("autosave", True) is not False
         self.hit_hover = settings.get("hit_hover", True) is not False
         self.species.on = speciesenemy.on(settings)
+        self.proficient.on = proficiencies.on(settings)
         self.aoo_count = settings.get("aoo_count", True) is not False
         self.load_picked(settings.get("pickpocketed", []), known=picked_known)
         self.rules = game.rules_from_settings(settings)
@@ -1897,6 +1905,29 @@ class DiceLog:
         self.night_pass.eyes = self.night_vision.eyes
         return said
 
+    def _proficiency_pass(self, now: float, loading: bool) -> List[str]:
+        """The proficiencies classes learn: the next fight's rolls, this one's lines (proficiencies.py)."""
+        if self.game is None or self.tsr_hdr is None:
+            return []
+        self.proficient.species = self.species.on
+        return self.proficient.update(self.game, self.tsr_hdr, self._game_read_at, now, loading,
+                                      getattr(self.guest, "allow", lambda ranges: None))
+
+    def _proficiency_sync(self, entries: Sequence[Entry]) -> List[str]:
+        """A fight begun since the last pass is the proficiencies' before its attacks are told."""
+        if self.game is None or not entries:
+            return []
+        return self.proficient.sync(self.game, getattr(self.guest, "allow", lambda ranges: None))
+
+    def _prof_round(self) -> Optional[int]:
+        """The fight's round for the proficiencies: the log's, or the helper's with none shown yet."""
+        return self.round_number or self.proficient.number
+
+    @staticmethod
+    def _bow_shot(item: Optional[int], item_type: Optional[int], mode: Optional[int]) -> bool:
+        return mode is not None and mode > 1 and item != -1 and item_type is not None \
+            and specialize.kind_of(item_type) == kits.BOW
+
     def _kit_attack(self, attacker: Optional[int], item_type: Optional[int], mode: Optional[int],
                     target: Optional[int] = None) -> Tuple[str, int, int]:
         """(the kits' names, to hit, damage) the attacker's kits add to a weapon attack, as DSCLOG's
@@ -1910,7 +1941,8 @@ class DiceLog:
         melee = mode is not None and mode <= 1
         kind = specialize.kind_of(item_type) if item_type is not None else None
         for kid in (g.kit_ids(attacker) if attacker is not None else []):
-            weapon = kits.melee(kid, g.two_handed_type(item_type), kind) if melee and not g.missile_type(item_type) else 0
+            both = kid == kits.BRUTE and all(g.melee_weapon_in(attacker, hand) for hand in game.WEAPON_HANDS)
+            weapon = kits.melee(kid, g.two_handed_type(item_type), kind, both) if melee and not g.missile_type(item_type) else 0
             hit, dam = kits.champion(kid, g.holds_shield(attacker), melee)
             more = kits.extra(kid, g.dance.get(attacker, 0))
             if mode is not None and mode > 1 and attacker is not None and attacker < game.PARTY_SIZE:  # (DSCLOG's KIT_TO_HIT)
@@ -2024,19 +2056,23 @@ class DiceLog:
 
     def _menu_click(self) -> List[str]:
         """The game menu's new buttons (menuwindow.py): the one clicked is in the word gamepatch.big_menu keeps,
-        the menu closing. Its screen opens once the map is up."""
+        the menu closing. Its screen opens once the map is up. A page's key on the map (DSCLOG's MAP_KEYS) leaves the same."""
         from . import gamepatch, menuwindow
         word = self._menu_word()
         button = menuwindow.CLICKED.get(struct.unpack("<H", self.guest.read(word, 2))[0])
         if button is None or not self._map_up():
             return []
+        time.sleep(.02)  # (Dark Sun Recompiled looks for the word too, about once a millisecond, and missed one in ten)
         self.guest.write(word, gamepatch.MENU_FATAL)
         if button == menuwindow.LOG:
             self._panel.open = not self._panel.open
             return []
         from . import calendarscreen, journalscreen, keysscreen, worldmapscreen
-        return self._open_page({menuwindow.JOURNAL: journalscreen, menuwindow.CALENDAR: calendarscreen,
-                                menuwindow.WORLD_MAP: worldmapscreen, menuwindow.KEYS: keysscreen}[button])
+        lines = self._open_page({menuwindow.JOURNAL: journalscreen, menuwindow.CALENDAR: calendarscreen,
+                                 menuwindow.WORLD_MAP: worldmapscreen, menuwindow.KEYS: keysscreen}[button])
+        if struct.unpack("<H", self.guest.read(word, 2))[0] in menuwindow.CLICKED:  # (its key pressed twice: once is enough)
+            self.guest.write(word, gamepatch.MENU_FATAL)
+        return lines
 
     def _lines(self, show_all: bool, now: Optional[float]) -> List[str]:
         self._by_the_clock = now is None
@@ -2061,6 +2097,7 @@ class DiceLog:
             self.count_charges(entries)
         except Exception as e:
             out += self._error_once(e)
+        out += self._step(lambda: self._proficiency_sync(entries))
         for e in entries:
             out += self.describe(e, show_all, now)
         try:  # (what fails after this is said once; the rolls already read are never lost with it)
@@ -2297,7 +2334,7 @@ class DiceLog:
             return []
         return changes + self._blast.tick(self.game, self.tsr_hdr, now)
 
-    LAST_SEEN = ("_hp", "_hp_who", "_hp_most", "_out_cold", "_psp")  # (what hp_changes and psp_changes compare with)
+    LAST_SEEN = ("_hp", "_hp_who", "_hp_most", "_out_cold", "_dead", "_psp")  # (what hp_changes and psp_changes compare with)
 
     def _on_the_map(self, changes: Callable[[], List[str]]) -> List[str]:
         """CHANGES' lines, but none while a map is read, nor where one began to be read as they were worked out: what
@@ -2396,6 +2433,8 @@ class DiceLog:
     def _quick_pass(self, loading: bool, now: float) -> List[str]:
         """The quick save and quick load keys and the autosave (quicksave.py): its lines, and a word
         floating over the leader when a save is made."""
+        if self.proficient.mind.pending and not loading:
+            return []  # (a rest's rolls are made in a moment: a game saved before them would lose them)
         if self._trip is not None and self._trip.asked is not None:
             if loading:
                 self.quicksave.loaded()
@@ -2783,7 +2822,7 @@ class DiceLog:
         """The death rules' lines of what changed since they last looked."""
         if self._raise_dead is None:
             self._raise_dead = deathrules.raise_dead(self.game)
-        return self.deaths.tick(self.game, self.tsr_hdr, loading, self._raise_dead)
+        return self.deaths.tick(self.game, self.tsr_hdr, loading, self._raise_dead, self._map_loads())
 
     def _fell_first(self, lines: List[str]) -> List[str]:
         """The tracker's LINES, each "Dag has died" after how Dag fell: that line waits a pass (_deaths_pass), and one
@@ -3217,6 +3256,25 @@ class DiceLog:
         seconds, at = self._jump
         return seconds // ((26 - min(con, 25)) * 600) + 1 if con >= REGENERATES and now - at <= JUMP_TOLD else 0
 
+    def _lies_dead(self, combatant: Optional[int]) -> bool:
+        member = self.game.combatant_creature(combatant) if combatant is not None else None
+        if member is None or member >= game.PARTY_SIZE:
+            return False
+        who = deathrules.look(self.game, member)
+        return who is not None and who.status == kalzith.DEAD_STATUS[1]
+
+    def _cured(self, gained: int, short: Optional[int], now: float) -> bool:
+        """Whether a gain of GAINED HP by someone who was SHORT of the most (None: not known) is the cure just cast: its
+        dice's sum, or all that was missing (a Cure Light Wounds that rolled 1 read "regenerates 1 HP (CON 22)", issue
+        2015). Each cure is seen once: the next hit point is the CON's."""
+        if self._cure_due is None:
+            return False
+        healed, at = self._cure_due
+        if now - at > SPELL_WINDOW or gained != (healed if short is None else min(healed, short)):
+            return False
+        self._cure_due = None
+        return True
+
     def hp_changes(self, now: float) -> List[str]:
         """Every combatant's HP going down or up, with what's left (the game never shows a
         monster's HP). Put down to a spell while one is being cast (the damage after saves,
@@ -3313,6 +3371,8 @@ class DiceLog:
                 self._aided.discard(combatant)  # (its end is this look's alone: what is lost later isn't Aid's)
             was_out_cold = self._out_cold.get(index, False)
             self._out_cold[index] = rec[game.CREATURE_STATUS] == game.OUT_COLD
+            was_dead = self._dead.get(index, False)
+            self._dead[index] = game.STATUS_NAMES.get(rec[game.CREATURE_STATUS]) == "Dead"
             before, mended = self._hp.get(index), self._shape.mended.pop(index, 0)
             if quiet or self._hp_who.get(index, (None, name))[1] != name:
                 continue  # (first seen: the creation screen's, a record given to someone new)
@@ -3325,6 +3385,8 @@ class DiceLog:
                            f"each round, now {before}" + (f"/{most} HP" if most and most > 0 else " HP"))
             if before is None or before == hp or not -100 <= before <= 2000:
                 continue  # unchanged, or a record still being loaded
+            if was_dead and self._dead[index] and hp < before:
+                continue  # (regen_dead: what an older save's dead companion had from a rest, taken back)
             up = index < game.PARTY_SIZE and before <= 0 and hp == 1  # (the game's own, as a fight ends: no spell's)
             if up and all(self._hp.get(i, 0) <= 0 for i in range(game.PARTY_SIZE)):
                 continue  # (the whole party down, and lost: nobody got up)
@@ -3354,6 +3416,7 @@ class DiceLog:
                 self._hits.pop(index, None)  # (hits waiting on the old record's HP: none of the new one's)
                 continue
             changed_by = hp - before
+            cured = self._cured(changed_by, most - before if most and most > 0 else None, now)
             if hp <= 0 < before:  # (a last blow is the whole of what it did, as the game's burst has it, not what was left)
                 changed_by = -self._last_blow(index, before - hp)
             self._float_hp(combatant, changed_by, not changed and not up and not self._rest_cures.get(combatant)
@@ -3397,7 +3460,7 @@ class DiceLog:
                 by = self._thing_casts(spell_id)
                 out.append(f"  {who} takes {before - hp - hit} from {by}{spell_name}{halved}{rest}{out_cold}{also}, {left}")
             elif before > 0 and hp - before == 1 and rec[game.CREATURE_ABILITIES + 2] >= REGENERATES \
-                    and not self._rest_cures.get(combatant):  # (from 0: raised or woken; at rest: a cure's 1)
+                    and not self._rest_cures.get(combatant) and not cured:  # (from 0: raised or woken; at rest: a cure's 1)
                 con = rec[game.CREATURE_ABILITIES + 2]  # (as AD&D's CON 20 and more: the game's own;
                 # before a spell's healing: a tick of it just after a fire attack isn't the attack's)
                 out.append(f"  {who} regenerates 1 HP (CON {con}), {left}")
@@ -3953,6 +4016,7 @@ class DiceLog:
             if back or not joined:
                 self._panel.log.clear()  # (the last game's lines are none of this one's)
                 self._panel.first = self._fight_at = None
+                self._game_read_at = now
             self._party, self._party_changed_at = party, now
             self.game._light_region = None
             self._forget_destroyed()  # (a game loaded: its creatures aren't the ones destroyed)
@@ -4218,6 +4282,9 @@ class DiceLog:
                 and (e.ss, e.bp) == (roll.ss, roll.parent_bp)
                 and e.arg(8) == roll.parent_arg(8) and e.arg(0x0E) == roll.parent_arg(0x0E)
                 and 1 <= e.raw <= p.sides):
+            if self._cure_due is not None:  # (counted as 1 until it was known: issue 2025)
+                healed, at = self._cure_due
+                self._cure_due = healed + e.raw - 1, at
             return [f"{p.line} = [{e.raw}]"]
         return [p.line + " (the kit's die)"]
 
@@ -4504,8 +4571,9 @@ class DiceLog:
         first_strike = {(None, game.SURPRISE_TIE, thing, 0, 0) for thing in g.surprisers(combatants, table)}  # (no rolls of theirs came: #1992)
         for roll, tie, combatant, _, _ in (*pairs, *sorted(first_strike, key=lambda pair: pair[2])):
             if combatant is None:
-                combatant = next((c for c, i in sorted(combatants.items())
-                                  if i not in used and i < len(table) and table[i][1] == tie), None)
+                # (the sequel's helper gives the roll alone. Those on their feet first: the fallen keep their last tie-break)
+                combatant = min((c for c, i in combatants.items() if i not in used and i < len(table) and table[i][1] == tie),
+                                key=lambda c: (struct.unpack_from("<h", g.creature(combatants[c]), 0)[0] <= 0, c), default=None)
             index = combatants.get(combatant)
             if index is None or index in used:
                 continue  # (someone gone by now: "? 25" told nothing)
@@ -4526,6 +4594,9 @@ class DiceLog:
                 path = (kits.PATH_INITIATIVE, "Wayfinder's Path-finder") if g.path_finder() else ()
             if index < game.PARTY_SIZE and path and not surprise:
                 parts.append(path)
+            alert = 0 if surprise else self.proficient.initiative(index, latest.number or self.proficient.number)
+            if alert:
+                parts.append((alert, proficiencies.ALERTNESS))
             score = (game.SURPRISE_SCORE if surprise else INITIATIVE_BASE + roll) + sum(v for v, _ in parts)
             stored = table[index][0] if index < len(table) and table[index][1] == tie else -1
             if stored >= 0 and stored != score:  # not acted yet, and something else counted
@@ -4662,9 +4733,11 @@ class DiceLog:
             # said at the pass's end; once "Defiler now 15/45 HP (-20)", its second claw read first)
             self._spell_in_snapshot |= getattr(self, "_snapshot", None) is not None and now <= self._spell_until
             self._spell_until = 0.0
-            out = self.flush(now, force=True) + self._attack(e)
+            out = self.flush(now, force=True)
+            attack = self._attack(e)
+            out += attack
             self.deaths.bleeding.acted(e.arg(0x18))
-            if len(out) >= 2 and out[-2].endswith(("-> miss", "-> miss (Cloak of Displacement)", "-> miss (Storm of Vengeance)")):
+            if attack and attack[0].endswith(("-> miss", "-> miss (Cloak of Displacement)", "-> miss (Storm of Vengeance)")):
                 self._float(e.glob[0], labels.MISS, labels.MISS_INK, now)
             self._arrows_left(e, now)
             return out
@@ -4840,8 +4913,11 @@ class DiceLog:
         if e.raw == MANUAL_SECOND:
             weapon, less = ("double spear", ", for 1 less damage") if c else ("lotulis", "")
             self._second_head = (who, a, False) if c else None
-            return [f"    {self._name(a)}'s last attack with the {weapon} goes to {name}, beside {self._name(b)} "
-                    f"(weapon specialization: the last attack goes to a second enemy{less})"]
+            # (the swing before it is the same attacker's. The game numbers the things on the map anew as people move,
+            # so by now A can be somebody else's number: a Gladiator's second foe was told as Merzol's, 2026-12-31)
+            wielder = self._last_attacker or self._name(a)
+            return [f"    {wielder}'s last attack with the {weapon} goes to {name}, beside {self._name(b)} "
+                    f"(weapon spec: the last attack goes to a second enemy{less})"]
         if e.raw == MANUAL_STINK:
             if b == STINK_SAVES:  # (the game's save line next, named for it: _save_line)
                 self._stink = (who, a, False)
@@ -4907,6 +4983,7 @@ class DiceLog:
             # Both helpers emit this in the normal rest recovery pass, even at full HP.
             self._torch_rest_pending = True
             member, before, con_part, after, most, con = args
+            self.proficient.mind.rest(member)
             natural = max(1, game.REST_NATURAL + con_part)
             creature = self.game.combatant_creature(member)
             if creature is not None:  # (said here: not again as a change of HP, nor put down to a cure)
@@ -5131,16 +5208,28 @@ class DiceLog:
         if weapon:  # (the Spiritual Hammer's level: DSCLOG's SPELL_BLADES)
             blade, blade_name = sizes.blade_bonus(item_type, g.sheet(attacker), b"")
             kit_parts += [(blade_name, blade)] if blade else []
-        kit_parts += daynight.dark_to_hit(attacker_combatant in self.night_pass.dark, target_combatant in self.night_pass.dark)
+        dark = daynight.dark_to_hit(attacker_combatant in self.night_pass.dark, target_combatant in self.night_pass.dark)
         night = self._night_hit(attacker, attacker_combatant, target_combatant)
         if night:  # (DSCLOG's NIGHT_HIT, after the elf's)
-            kit_parts.append(night)
+            dark.append(night)
+        kit_parts += self.proficient.blind(attacker, dark)
+        number = self._prof_round()  # (the proficiencies': PROF_HIT_T, and PROF_SWING_T's tumble)
+        prof_parts = self.proficient.to_hit(attacker, attacker_combatant, target_combatant,
+                                            number)
+        shot = self.proficient.arrow(g, attacker, self._bow_shot(item, item_type, mode))  # (PROF_SWING_T's too)
+        if shot is not None and shot.made:
+            kit_parts.append((proficiencies.DRAW, self.proficient.drawn(attacker)[0]))
+        if mode is not None and mode <= 1:
+            kit_parts += self.proficient.tumbled(g, target_combatant, attacker_combatant, number)
         hated = self._enemy_hit(attacker, target_combatant)
         if hated:  # (ENEMY_HIT, with the night's)
             kit_parts.append(hated)
+        kit_parts += self._rage_counted(e, thac0, specialize.to_hit(skill), kit_parts, prof_parts)
         breakdown = self._thac0_breakdown(e, thac0, attacker, attacker_combatant, target_combatant, weapon, mode, item_type,
                                           (specialize.SKILL_NAMES.get(skill, ""), specialize.to_hit(skill)),
                                           kit_parts)
+        if shot is not None:
+            breakdown += ". " + self.proficient.arrow_text(attacker, shot)
         out = [head, "    " + breakdown]
         if e.displaced:
             out.append("    Cloak of Displacement: the first attack on its wearer in a fight misses")
@@ -5148,7 +5237,7 @@ class DiceLog:
             out.append(f"    {spoiled}: no missile hits in its winds")
         elif held:
             out.append(f"    {held}: the attack hits automatically, for normal damage (AD&D's rule for a held target)")
-        return out
+        return out + self.proficient.attacked(g, attacker, target_combatant, getattr(self.guest, "allow", lambda ranges: None))
 
     def _spoiled(self, attacker: Optional[int], target: Optional[int], mode: Optional[int]) -> Optional[str]:
         """The spell that makes this attack miss whatever the d20, None for none: the sequel's (RavDiceLog)."""
@@ -5176,6 +5265,17 @@ class DiceLog:
             return specialize.NONE
         sheet = self.game.sheet(attacker)
         return specialize.skill(sheet, item_type) if len(sheet) >= game.SHEET_SIZE else specialize.NONE
+
+    @staticmethod
+    def _rage_counted(e: Entry, thac0: int, skill: int, others: Sequence[Tuple[str, int]],
+                      parts: List[Tuple[str, int]]) -> List[Tuple[str, int]]:
+        """The proficiencies' PARTS of a THAC0, without a foe's rage where the game had worked it out before the taunt: the
+        gladiator's other swings of the same attack."""
+        rage = sum(n for why, n in parts if why in proficiencies.RAGES)
+        after, bonus = e.parent_local(game.SETUP_THAC0_LOCAL), e.parent_local(game.SETUP_BONUS_LOCAL)
+        if rage and None not in (after, bonus) and thac0 == after - bonus - skill - sum(n for _, n in (*others, *parts)) + rage:
+            return [(why, n) for why, n in parts if why not in proficiencies.RAGES]
+        return parts
 
     def _thac0_breakdown(self, e: Entry, thac0: int, attacker: int, attacker_combatant: int,
                          target_combatant: int, weapon, mode: int, item_type: Optional[int] = None,
@@ -5473,6 +5573,8 @@ class DiceLog:
                 return self.flush(now, force=True) + ([] if self.deaths.on else [f"    Raise Dead: d100 = {faces[0]}"])
             told = self._sequel_spell_roll(e.parent_code, count, sides, faces)
             if told is not None:
+                if e.parent_code.startswith(HEAL_ROLL_RETURN) and self._lies_dead(e.parent_arg(6)):
+                    told = f"Heal: {self._name(e.parent_arg(6))} is dead -> unaffected"
                 return self.flush(now, force=True) + [told]
             if count == 1 and sides == 20 and e.parent_code.startswith(SAVE2_ROLL_RETURN):
                 return self.flush(now, force=True) + [self._other_save(e.parent_arg(6), e.parent_arg(8), faces[0])]
@@ -5509,6 +5611,12 @@ class DiceLog:
             if handler is not None and e.parent_arg(0x0E) is not None:
                 spell = e.parent_arg(0x0E)
                 self._spell_cast(spell, now)
+                target = e.parent_arg(6)
+                if (handler or spell in kits.CURE_DICE) and self._lies_dead(target):  # (a cure: neither game gives the dead any)
+                    return self.flush(now, force=True) + [f"{self.game.spell_name(spell)}: {self._name(target)} is dead -> unaffected"]
+                if spell == game.HEAL_SPELL and not self.game.sequel:  # (it runs Cure Critical Wounds' dice, and heals everything)
+                    self._cure_due = CURES_ALL, now
+                    return self.flush(now, force=True) + [f"{self.game.spell_name(spell)}: all hit points restored"]
                 line = f"{self.game.spell_name(spell)}: {count}d{sides} = {faces_text}"
                 if handler:
                     line += f" {signed(handler)}"
@@ -5518,6 +5626,7 @@ class DiceLog:
                             or kits.cure_die(k, spell)), 0) if caster is not None else 0
                 out = self.flush(now, force=True)
                 extra = kits.cure_die(kid, spell)
+                self._cure_due = sum(faces) + handler + (1 if extra else kits.cure_bonus(kid, spell, outdoors)), now
                 if extra:
                     self._held_cure = PendingCure(e, f"{line} + 1d{extra} {kits.name(kid)}", extra, now)
                     return out
@@ -5555,7 +5664,10 @@ class DiceLog:
         weapon = g.weapon(e.parent_arg(0x12), e.parent_arg(0x14)) if e.parent_arg(0x12) is not None else None
         material = MATERIAL_DAMAGE.get(weapon.material, 0) if weapon and weapon.sides and not weapon.plus \
             and not weapon.nonmagical_flag else 0
-        own = bonus - extra - kit - material
+        number = self._prof_round()  # (the proficiencies': PROF_DAMAGE_T)
+        prof = self.proficient.damage(attacker, e.parent_arg(0x18), self._enemy_hit(attacker, e.glob[0]) is not None,
+                                      self._bow_shot(e.parent_arg(0x12), e.parent_arg(0x14), mode), number)
+        own = bonus - extra - kit - material - sum(n for _, n in prof)
         # the spells' weapons as the Player's Handbook has them (DSCLOG's SPELL_BLADES): the Flame Blade's
         # 2 more on an undead, the Spiritual Hammer's 1 more from 7th level and 2 from 13th (its own +1 the first)
         blade, blade_name = sizes.blade_bonus(e.parent_arg(0x14), g.sheet(attacker) if weapon else b"",
@@ -5573,6 +5685,7 @@ class DiceLog:
             + (f" {signed(material)} {MATERIALS[weapon.material].lower()}" if material else "") \
             + (f" {signed(extra)} {specialize.SKILL_NAMES[skill]}" if extra else "") \
             + (f" {signed(kit)} {kit_name}" if kit else "") \
+            + "".join(f" {signed(n)} {why}" for why, n in prof) \
             + (f" {signed(blade)} {blade_name}" if blade else "")
         grand = skill == specialize.GRAND
         own_dice = (weapon.count, weapon.sides) if weapon and weapon.sides else None
@@ -5629,8 +5742,10 @@ class DiceLog:
             sheet = g.sheet(attacker)
             thief = [sheet[game.SHEET_LEVELS + i] for i in range(3) if sheet[game.SHEET_CLASSES + i] == THIEF]
             times = min(2 + (max(thief[0], 1) - 1) // 4, 5) if thief else 2
-            if attacker < game.PARTY_SIZE:  # (an Assassin's one more: DSCLOG's STAB_TIMES)
-                times = max(kits.backstab_times(k, times) for k in g.kit_ids(attacker) or [0])
+            times = max(kits.backstab_times(k, times) for k in g.kit_ids(attacker) or [0])  # (an Assassin's one more, a
+            # foe's too: DSCLOG's STAB_TIMES)
+            if attacker < game.PARTY_SIZE:
+                times = max(times, self.proficient.of(attacker).stab)  # (a Stalker's: PROF_STAB_T)
             if adnd:
                 more = (times - 1) * dice
                 total += more
@@ -5638,6 +5753,11 @@ class DiceLog:
             else:  # (the game's: all of it, a rule off in the sequel, DSCLOG2's STAB_TIMES)
                 total *= times
                 steps = f"({steps}) x{times} backstab"
+        doubles = self.proficient.doubles(attacker, number)
+        single = total
+        if doubles:  # (all of it: PROF_DOUBLE_T)
+            total *= 2
+            steps = f"({steps}) x2 {doubles}"
         # a held (Paralyzed) or Out Cold target takes the damage as it is, AD&D's (RULE_HELD, DSCLOG's
         # HELD_DAMAGE; the game doubles it: the attack routine's x2 at 58B0Dh, "shl ax,1")
         helpless = self._helpless(e)
@@ -5659,9 +5779,10 @@ class DiceLog:
             # knows the sequel's double spear, a type of its own; the wielder DSCLOG's line has by
             # its creature, DSCLOG2's by its combatant, the attack's [BP+18h])
             foe, wielder = self._second_head[:2]
-            if foe == e.glob[0] and wielder in (attacker, e.parent_arg(0x18)) and total > 1:
-                total -= 1
-                steps += " -1 second foe"
+            if foe == e.glob[0] and wielder in (attacker, e.parent_arg(0x18)) and (single if doubles else total) > 1:
+                less = 2 if doubles else 1  # (taken off before the doubling)
+                total -= less
+                steps += f" -{less} second foe"
             self._second_head = None
         target = g.combatant_creature(e.glob[0])
         if target is not None:  # so the HP it takes isn't put down to a spell being cast
@@ -5670,8 +5791,8 @@ class DiceLog:
         out = ["  " + line] + self._wards.hit(e.glob[0], self._struck(e.glob[0]), total, now)
         # (a Poisoner's melee hit uses that hand's dose whatever the target: DSCLOG's PROBE_POISON;
         # up to 2.17 only a helpless target's hit was counted, so a held foe's later hit with the
-        # same weapon was logged as poisoned)
-        dosed = mode is not None and mode <= 1 and attacker < game.PARTY_SIZE \
+        # same weapon was logged as poisoned). A foe's too in the sequel (npckits.py's Runner: POISON_HIT)
+        dosed = mode is not None and mode <= 1 and (attacker < game.PARTY_SIZE or game.SPEC_MORE) \
             and kits.POISONER in g.kit_ids(attacker) and self._poison_dose(attacker, e.parent_arg(0x12))
         if helpless and dosed:
             # a Poisoner's melee hit queues the monsters' poison (DSCLOG's PROBE_POISON: each hand's
@@ -5695,9 +5816,11 @@ class DiceLog:
                 hand = 4 if len(rec) > game.ITEM_SLOT and rec[game.ITEM_SLOT] == POISON_OFF_SLOT else 0
             except (struct.error, IndexError, ValueError):
                 pass
-        if member + hand in self._poison_doses:
+        if member >= game.PARTY_SIZE:  # (a foe's bit in the helper's POISON_USED: 8 + the number's low two bits)
+            member = game.PARTY_SIZE + (member & 3)
+        if (member, hand) in self._poison_doses:
             return False
-        self._poison_doses.add(member + hand)
+        self._poison_doses.add((member, hand))
         return True
 
     def _enlarge_level(self, combatant: Optional[int]) -> int:
@@ -5854,6 +5977,9 @@ class DiceLog:
         if rule is None or rule.sides != sides:
             return f"{text}{kit_text} = {sum(faces) + kit}{more}"
         steps = rule.steps(level) if missile_steps is None else missile_steps
+        more_dice = count - rule.base_dice if game.PSIONIC_FIRST <= spell and not rule.step_dice else 0
+        if more_dice > 0:
+            more = f", {more_dice} of the dice {proficiencies.MANIPULATION}'s{more}"
         bonus = rule.step_bonus * steps
         self._last_damage = (spell, sum(faces) + bonus + kit)
         self._recent_damage[-1] = self._last_damage
@@ -6434,7 +6560,7 @@ class DiceLog:
         """A psionic power's check: a d20 at or under the power's score, a 1 always and a 20
         never; the score is the ability the power uses (as the game reads it now) + the power's
         adjustment + the user's own for it (the game keeps one a power, 1 and up, from 1) - 1 +
-        the call's bonus (none so far)."""
+        the call's bonus (Meditative Focus's: the helpers' PROF_FOCUS)."""
         who, power, bonus = e.parent_arg(6), e.parent_arg(8), e.parent_arg(0x0A) or 0
         if who is None or power is None:
             return []
@@ -6452,8 +6578,8 @@ class DiceLog:
             steps = [f"{level} {ability}", f"{signed(adjustment)} {name}"]
             if own:
                 steps.append(f"{signed(own)} practised")
-            if bonus:
-                steps.append(f"{signed(bonus)} this use")
+            if bonus:  # (Meditative Focus's is the only one there is)
+                steps.append(f"{signed(bonus)} {proficiencies.FOCUS}")
             out.append(f"    power score {score} = " + " ".join(steps).replace(" +", " + ").replace(" -", " - "))
         user = self.game.combatant_creature(who) if power == game.FLESH_ARMOR_POWER and works else None
         if user is not None and not self.game.class_level(user, game.PSIONICIST):
@@ -6794,18 +6920,27 @@ class DiceLog:
         for p in self._pending:
             if p.resistance:
                 out += self._magic_resistance(*p.resistance)
-            elif not p.damage and self._power_lasts(spell, p.text):
-                out.append(f"{name}: {self._power_lasts(spell, p.text)} unless saved against ({p.text})")
+            elif not p.damage and self._times_power(spell):
+                if self._power_lasts(spell, p.text):  # (else some other roll of the blow's, no time of the power's: issue 2065)
+                    out.append(f"{name}: {self._power_lasts(spell, p.text)} unless saved against ({p.text})")
             else:
                 out.append(f"{name}{' damage' if p.damage else ''}: {p.text}")
         self._pending.clear()
         return out
 
+    def _times_power(self, spell: Optional[int]) -> bool:
+        """Whether SPELL is a monster's power that puts an effect on and does no damage by dice."""
+        return spell is not None and not game.cast_spell(spell) and self.game.power_effect(spell) > 0 \
+            and not getattr(self.game.spell_damage(spell), "sides", 0)
+
     def _power_lasts(self, spell: int, dice: str) -> str:
         """"lasts 7 rounds" when DICE (a pending roll's text) are how long a monster's power's
         effect would last (the game rolls its record's dice for that before the saving throw),
         else ""."""
-        if spell is None or game.cast_spell(spell) or self.game.power_effect(spell) <= 0:
+        if not self._times_power(spell):
+            return ""
+        rec = self.game.spell_record(spell)
+        if len(rec) < 5 or not dice.startswith(f"{rec[4] & 0x0F}d{rec[4] >> 4} "):
             return ""
         try:
             found = self.game.spell_duration(spell, 0, int(dice.rsplit("=", 1)[1]))
@@ -6901,6 +7036,8 @@ class DiceLog:
             return f"failed: half damage, {rolled // 2} of {rolled}" if rolled is not None else "failed: half damage"
         if not saved:
             return f"failed: full damage, {rolled}" if rolled is not None else "failed: full damage"
+        if self.game.save_keeps_damage(spell) and not contained:
+            return f"saved: full damage all the same, {rolled}" if rolled is not None else "saved: full damage all the same"
         if contained or self.game.save_negates_damage(spell):
             return f"saved: no damage (not {rolled})" if rolled is not None else "saved: no damage"
         return f"saved: half damage, {rolled // 2} of {rolled}" if rolled is not None else "saved: half damage"
@@ -6956,6 +7093,7 @@ DiceLog.PASS = (
     PassStep("forget_undone_picks", lambda log, now, loading: log._forget_undone_picks(), says=False),
     PassStep("kit_tick", lambda log, now, loading: log._kit_tick(now), says=False),
     PassStep("night_vision", lambda log, now, loading: log._night_vision_pass(now)),  # (nightvision.py)
+    PassStep("proficiencies", lambda log, now, loading: log._proficiency_pass(now, loading)),  # (proficiencies.py)
     PassStep("answer_stats", lambda log, now, loading: log._answer_stats(), says=False),
     PassStep("answer_use", lambda log, now, loading: log._answer_use()),
     PassStep("gear_due", lambda log, now, loading: log._gear_due()),
@@ -6975,6 +7113,7 @@ DiceLog.PASS = (
     PassStep("write_stats", lambda log, now, loading: log._write_stats(), EFFECTS, says=False),
     PassStep("loading", lambda log, now, loading: None, CHECK),
     PassStep("night_vision_load", lambda log, now, loading: log.night_vision.loading(loading), AFTER_CHECK, says=False),
+    PassStep("proficiencies_load", lambda log, now, loading: log.proficient.loading(loading), AFTER_CHECK, says=False),
     PassStep("torch_fuel", lambda log, now, loading: log._torch_pass(loading), AFTER_CHECK),
     PassStep("rest_time", lambda log, now, loading: log._rest_pass(loading), AFTER_CHECK),
     PassStep("ride", lambda log, now, loading: log._ride_pass(), AFTER_CHECK, says=False),  # (camp.py)

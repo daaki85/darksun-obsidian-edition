@@ -35,6 +35,7 @@ class KraxisTest(unittest.TestCase):
             self.assertNotIn((2, people.RIGHT), moves)
 
         gd = Mock()
+        gd.sheet.return_value = records[1].data
         gd.item_type_record.side_effect = lambda data: next(t for _, d, t in pack if d == data)
         for number, name, both in ((271, b"Army Commander", True), (110, b"Army Commander", False),
                                    (271, b"Chahl", False)):

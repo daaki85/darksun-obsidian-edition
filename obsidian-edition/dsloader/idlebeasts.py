@@ -157,31 +157,6 @@ BEETLE = own({idle.TOWARD: Side((27, 27), beetle_toward, CLICKS), idle.AWAY: Sid
               idle.EAST: Side((34, 17), beetle_side, CLICKS)})
 
 
-# ---- the Isles' wall-walker: the sting is held ready, curls and settles, and a foreleg shifts -------------------------
-def walker_toward(dots: Dots) -> List[Dots]:
-    curled = moved(dots, (either(box(20, 4, 26, 7), box(22, 8, 25, 8)), -1, 0))
-    raised = moved(dots, up(either(box(8, 0, 26, 3), box(21, 4, 26, 7), box(22, 8, 25, 8))))
-    raised = painted(raised, {(x, 8): None for x in range(22, 26)})
-    return [curled, raised, moved(dots, (box(7, 20, 10, 27), -1, -1))]
-
-
-def walker_away(dots: Dots) -> List[Dots]:
-    tail = box(10, 0, 18, 3)
-    return [moved(dots, (tail, 1, 0)), moved(dots, up(tail)), moved(dots, (box(7, 16, 10, 21), -1, -1))]
-
-
-def walker_side(dots: Dots) -> List[Dots]:
-    curled = moved(dots, (box(12, 4, 17, 7), 1, 0))
-    raised = moved(dots, up(either(box(1, 0, 17, 4), box(12, 5, 17, 7))))
-    raised = painted(raised, {(x, 7): None for x in range(14, 18)})
-    return [curled, raised, moved(dots, up(box(25, 19, 28, 24)))]
-
-
-STING = seconds((0, 1.5), (2, .45), (1, .14), (2, .5), (0, 1.9), (3, .25), (0, 1.1), (1, .16), (0, .2), (1, .3))
-WALKER = own({idle.TOWARD: Side((33, 28), walker_toward, STING), idle.AWAY: Side((33, 22), walker_away, STING),
-              idle.EAST: Side((31, 26), walker_side, STING)})
-
-
 # ---- the Isles' floater: it rises a dot and sinks, whole, and what hangs from it follows ------------------------------
 def hovering(bell: int, ends: Sequence[Tuple[Part, int]]) -> Callable[[Dots], List[Dots]]:
     """Up with the bell, whose last row is over BELL: first it, then what hangs from it to its lower half; then the bell
@@ -452,7 +427,7 @@ NUMBERED = (
     idle.Figure(2109, 0, idle.breathing),  # (the air elemental, which breathes in the sequel by the common rule)
 )
 # Our own, known by their drawing: each map with one gives its picture a number, and so does a player's own map.
-DRAWN = {"floater": FLOATER, "wall-walker": WALKER, "erdlu": ERDLU, "braxat": BRAXAT}
+DRAWN = {"floater": FLOATER, "erdlu": ERDLU, "braxat": BRAXAT}
 
 
 def figures(objects: gff.Chunks, wake: bool, numbered=NUMBERED, drawn=DRAWN) -> List[idle.Figure]:

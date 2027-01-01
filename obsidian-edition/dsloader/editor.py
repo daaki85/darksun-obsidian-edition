@@ -12,7 +12,7 @@ from tkinter import colorchooser, filedialog, messagebox, ttk
 
 from PIL import Image, ImageTk
 
-from . import areaart, areacheck, areaeditmaps, areaeditpages, areaeditrecovery, arealimits, areapiece, arearenumber, areas, areaset, areastory, areatest, gff, isles, islesart, launch, layoutfile, ownfiles, ssiart, terrain, regionmap as art
+from . import areaart, areablank, areacheck, areaeditmaps, areaeditnames, areaeditpages, areaeditrecovery, arealimits, areanames, areapiece, arearenumber, areas, areaset, areastory, areatest, gff, isles, islesart, launch, layoutfile, ownfiles, ssiart, terrain, regionmap as art
 from .areaeditstory import StoryDialog
 from .areaeditcliff import Cliffs
 from .areaeditcompare import Compare
@@ -400,18 +400,19 @@ class Editor:
         numbers = self.numbers()
         src = areaeditmaps.pick(self.menu, self.root, self.stock, "New map" if new else "Open a game map",
                                 "Which map should yours start from?" if new else "Which map do you want to see?",
-                                numbers, self.layout["source"], ERRORS)
+                                numbers, self.layout["source"], ERRORS,
+                                ("Start blank", "Start blank keeps its colors and plain ground, with nothing on it.") if new else None)
         if src is None:
             return
         if new:
-            return self.free_areas(src)
+            return self.free_areas(*src)
         self.start(self.stock, dict(game=self.stock.game, source=src, area=src, version=1))
 
-    def free_areas(self, source=None):
+    def free_areas(self, source=None, blank=False):
         choosing = source is not None
         rows = areas.slots(self.stock)
         free = [s.number for s in rows if s.free]
-        title = f"New from area {source}" if choosing else "Map numbers"
+        title = f"{'Blank' if blank else 'New'} from area {source}" if choosing else "Map numbers"
         window, panel = self.menu.dialog(self.root, title)
         self.menu.label(panel, "Wake of the Ravager" if self.menu.rav else "Shattered Lands", GOLD).grid(
             row=0, column=0, columnspan=3, pady=(0, 8))
@@ -430,7 +431,8 @@ class Editor:
                 return messagebox.showerror("Area number", "Choose a free number.", parent=window)
             n = int(value.get())
             window.destroy()
-            self.start(self.stock, dict(game=self.stock.game, source=source, area=n, version=1))
+            self.start(self.stock, areablank.layout(self.stock, source, n) if blank else
+                       dict(game=self.stock.game, source=source, area=n, version=1))
 
         row_height = 44
         canvas = tk.Canvas(panel, bg=NIGHT, highlightthickness=0, width=1, height=1)
@@ -2055,12 +2057,15 @@ class Editor:
                   "xp": "XP value", "side": "Side"}
         inputs = {}
         for i, (key, label) in enumerate(labels.items()):
-            if key in isles.LIMITS:
+            if key in isles.LIMITS and key != "side":
                 low, high = isles.LIMITS[key]
                 label += f"  ({low} to {high})"
             self.menu.label(panel, label).grid(row=i, column=0, padx=8, pady=3, sticky="w")
-            widget = inputs[key] = self.menu.entry(panel, 18)
-            widget.insert(0, str(values[key]))
+            if key == "side":
+                widget = inputs[key] = areaeditnames.Pick(panel, areanames.SIDES[self.stock.game], values[key], 18)
+            else:
+                widget = inputs[key] = self.menu.entry(panel, 18)
+                widget.insert(0, str(values[key]))
             widget.grid(row=i, column=1, padx=8)
         row = len(labels)
         self.menu.label(panel, "Pixel x, y, height, flags").grid(row=row, column=0, padx=8, sticky="w")

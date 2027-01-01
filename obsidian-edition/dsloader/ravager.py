@@ -323,7 +323,7 @@ SHEET_STRIDES_AX = (
     0x1D084, 0x1D096, 0x1D0B0, 0x1D0C4, 0x1D0DC, 0x1D100, 0x1D138, 0x1D151, 0x1D177, 0x1D18A,
     0x1D1C9, 0x1D1DC, 0x1D1F4, 0x1D209, 0x1D225, 0x1DFB6, 0x1DFF8, 0x1E028, 0x1EDB9, 0x1EDD0,
     0x1EDE7, 0x1EDFE, 0x1EE15, 0x1EE2C, 0x21CF0, 0x2297E, 0x24B0A, 0x2532F, 0x2534B, 0x25A75,
-    0x26550, 0x265D8, 0x590B5, 0x59109, 0x59145, 0x59CEC, 0x5A02C, 0x5A3C3, 0x5C566, 0x5C7E4,
+    0x265D8, 0x590B5, 0x59109, 0x59145, 0x59CEC, 0x5A02C, 0x5A3C3, 0x5C566, 0x5C7E4,
     0x5C7F7, 0x5C80A, 0x5C824, 0x5C83E, 0x5C858, 0x5C955, 0x5CB86, 0x5CEDB, 0x5D187, 0x5D58D,
     0x5D6AA, 0x5DA28, 0x5DE5E, 0x5F441, 0x5F963, 0x5F987, 0x615B0, 0x61734, 0x61FC1, 0x61FD7,
     0x62250, 0x6228B, 0x622D6, 0x626FA, 0x62732, 0x6275E, 0x627BD, 0x62802, 0x6283E, 0x62883,
@@ -357,7 +357,7 @@ SHEET_STRIDES_AX = (
     0x98554, 0x98584, 0x985B4, 0x985F5, 0x9867F, 0x986F5, 0x98772, 0x99C64, 0x9A55A, 0x9A56C,
 )
 SHEET_STRIDES_DX = (
-    0x2653F, 0x265C7, 0x5AEA1, 0x61CD4, 0x61D07, 0x621CE, 0x62789, 0x628E0, 0x6294A, 0x62975,
+    0x265C7, 0x5AEA1, 0x61CD4, 0x61D07, 0x621CE, 0x62789, 0x628E0, 0x6294A, 0x62975,
     0x629A4, 0x629E5, 0x62C84, 0x6D258, 0x6E7CD, 0x6E8D6, 0x703D1, 0x74516, 0x82814, 0x8C6F0,
     0x94961, 0x94985, 0x949A9, 0x949E7, 0x94A09, 0x94A1F, 0x951BA, 0x954B4, 0x957E8, 0x958E9,
     0x95937, 0x95980, 0x95C22, 0x95C8A, 0x95D4A, 0x95D67,
@@ -650,6 +650,12 @@ ARMOUR_CASTS: Tuple[Patch, ...] = (
     Patch("cast_use", 0x973A4, *_USE), Patch("cast_use_asked", 0x973B0, *_USE_ASKED),
     Patch("cast_use_lit", 0x97A4F, *_USE), Patch("cast_use_lit_asked", 0x97A5B, *_USE_ASKED),
 )
+# What the patch spikes_slow calls: AX, a thing's movement, a third less under Lowered Movement, then the times 10 that
+# the call took the place of (dos/rav_number_mixups.asm, PART 11)
+SPIKE_GROWTH = 161  # (its spell)
+SPIKES_SLOW = bytes.fromhex(
+    "506a53572eff1e0a1c5a5a89c25842741309c0740fd1e031d2bb0300f7f383f80183d0006bc00a5a5952c3")
+
 PATCHES: Tuple[Patch, ...] = (
     # rand(): INT VEC_RAND at its start, DSCLOG2's INT_RAND being it (the same function as SL's at
     # 5C22h, its seed at DS:384Ah): the dice log's every roll.
@@ -955,6 +961,8 @@ PATCHES: Tuple[Patch, ...] = (
     # 6F33Fh, 6F3CCh).
     Patch("two_handed_other", 0x77976, bytes.fromhex("26f6470b40"), gamepatch._interrupt(VEC_TWO_HANDED, 5)),
     Patch("two_handed_new", 0x77A0D, bytes.fromhex("26f6470b40"), gamepatch._interrupt(VEC_TWO_HANDED, 5)),
+    # A half-giant Brute's two greatweapons (SL's heavy_other): the other hand's weight, "cmp byte es:[bx+2],1Eh".
+    Patch("heavy_other", 0x779E0, bytes.fromhex("26807f021e"), gamepatch._interrupt(VEC_TWO_HANDED, 5)),
     # The cahulaks' two heads (SL's cahulaks_two, cahulaks_swing; Weapon traits, always on): DSCLOG2's
     # CAH_TWO at the two-weapon routine's "two weapons ready?" (5DE6Fh, SL's 59627h: on for the cahulaks
     # too) and CAH_SWING at each swing's start (5D052h, SL's 589B6h: the off head's -4 on the round's
@@ -1418,6 +1426,10 @@ PATCHES: Tuple[Patch, ...] = (
     # imul dx,dx,31h" after its "div ebx", SL's 228BFh) and CON's save adjustment (1D36Bh, "mov bx,ax /
     # mov al,[bx+880h]", SL's 5EAA1h): DSCLOG2's REGEN_SITE and CON_SAVE
     Patch("regen_rate", 0x26599, bytes.fromhex("8bd16bd231"), _site(35, 5)),
+    gamepatch.regen_dead(wake=True),
+    # ... the new HP against the most with their signs, as SL has it: "jbe" took a dying member's -3 for 65533, more than the
+    # most, and set them to full HP
+    Patch("regen_signed", 0x265D4, b"\x76\x1d", b"\x7e\x1d"),
     Patch("con_save", 0x1D36B, bytes.fromhex("8bd88a878008"), _site(36, 6)),
     # Dark Sun's racial bonus on a save (SL's race_save): the save modifiers' (83A56h) and the poison
     # check's (8E067h), each up to its CON adjustment's push (DSCLOG2's RACE_SAVE and RACE_POISON)
@@ -1682,6 +1694,19 @@ PATCHES: Tuple[Patch, ...] = (
     # is DSCLOG2's FINE_HIT, from OFF_HAND (no site of its own).
     Patch("poison_hit", 0x5D20D, bytes.fromhex("26837f1000"), _site(214, 5)),
     Patch("arrow_plus", 0x5D456, bytes.fromhex("26a20900"), _site(215, 4)),
+    # ... and no power left over from ammunition that missed (ElWardoLoco's find, played 2026-12-31). The ammunition routine
+    # (5D3BAh) cleared the last ammunition's plus as it began, but not its power (308h:[7], the spell + 1), and a
+    # weapon that needs none ends it there. So once an Arrow of Binding had missed, the next hit cast its power. In the
+    # game's own that was any hit; with PLAIN_ARROW above, a thrown weapon's or a sling's still did. Both are cleared now, the
+    # tests after them written shorter for the room (the 0308h at 5D3C6h, which the overlay manager sets, stays)
+    Patch("ammo_power", 0x5D3CA, bytes.fromhex("26c606090000" "817e0a0f27" "7203" "e9c800" "81fa0f27" "7203" "e9bf00" "8bc2" "6bc00f"),
+          bytes.fromhex("33c0" "26a30700" "26a20900" "817e0a0f27" "0f83c500" "81fa0f27" "0f83bd00" "6bc20f")),
+    # Part of a pile laid down by a script (2Fh, 7350Eh; ElWardoLoco's find, played 2026-12-31): the two calls that set
+    # how many are on the ground (735FDh) and how many stay (7362Fh) gave the item's field and the number the wrong way round
+    # (38h:12Ah: the item, the field, the number as a long). One of three gems: a gem fell, all three stayed, and
+    # field 2, the next item in the pack, was made item 1, so the rest of that pack was another member's. SL's pile_laid
+    Patch("pile_laid", 0x735FD, bytes.fromhex("666a01" "ff760c" "56"), bytes.fromhex("66ff760c" "6a01" "56")),
+    Patch("pile_left", 0x7362F, bytes.fromhex("666a01" "8b460e" "2b460c" "50" "ff36eb60"), bytes.fromhex("8b460e" "2b460c" "6650" "6a01" "ff36eb60")),
     # The DAM lines (SL's PROBE_DAM_LINE, PROBE_MISSILE_LINE, PROBE_VIEW_DAM): the inventory's line routine
     # (7AF9Eh, SL's 7286Ah) where it reads a melee weapon's attacks a round from the sheet (+24h, 7B19Eh)
     # and a missile weapon's from its type (+7, 7B124h), and View Character's where it stores the damage
@@ -1849,6 +1874,7 @@ PATCHES: Tuple[Patch, ...] = (
     # The bigger game menu (SL's menu_corner and menu_click; menuwindow.py's buttons).
     *gamepatch.big_menu(0x6835C, 0x68382, 0x5F0, 0x9D, 0x67F23, 0x448, 0x682E4, 0x68290, 0x682F8, MENU_WORD),
     *gamepatch.menu_key(0x79C93, 0x79D0A, 0x798ED, 0x7A2D2, 0x15A3, 0x1EC9),
+    gamepatch.spell_key(0x7A24C, 0x1A8E, 0x1EC9),
     gamepatch.menu_map_button(0x68340, bytes.fromhex("6668010001009a3403"), bytes.fromhex("6668010000009a9107")),
     *gamepatch.menu_map(0x68136, bytes.fromhex("e88403"), 0x6831C, 0x289),
     # RESTART's title menu: the leader is the first member again (SL's title_leader)
@@ -2458,7 +2484,7 @@ PATCHES: Tuple[Patch, ...] = (
               "ff46fc26807f14030f83d40083fe047d0608c90f85c9009090807efb000f85bf006a028d86f8fe506a18bb0100d3e331d2f7c3"
               "800f740383ca71f7c3580c740481ca8401f7c36409740481ca080608c9750481ca800f80f90b740481ca0008526bde258b87c7"
               "67c1e804508b87c567c1e804500ee8d4cb83c40c89c1e3288d9efafe8b3f83ff047d196bff31033ec9198e06cb1926807d1500"
-              "740783c304e2e2eb04c646fb01eb38") + b"\x90" * 56),
+              "740783c304e2e2eb04c646fb01eb38") + SPIKES_SLOW + b"\x90" * 13),
     # Six faults of the sequel's own that ElWardoLoco found and saw in the game (their matched source;
     # tests/test_ravwardfaults.py). A purchase the shop refuses, because the game's table of things is full, no longer
     # costs anything: the thing is given first (90C1Dh, which leaves with the zero flag set only when it was refused)
@@ -2514,6 +2540,73 @@ PATCHES: Tuple[Patch, ...] = (
     # ... and the Magma Golem's fire (power 12Ah: 10d6, half on a save) gave its 3d6 more to those who saved: a failed
     # save is what sets a creature on fire (Terrors Beyond Tyr). "je" made "jne"
     Patch("magma_golem_fire", 0x657C7, bytes.fromhex("74"), bytes.fromhex("75")),
+    # Nine more that ElWardoLoco read out: a thing's number (0 to 2Fh) given to a table of creature records (0 to 29h),
+    # or the other way round (dos/rav_number_mixups.asm has the pieces, what each does, and where a selector word that
+    # the game fills in must stay; tests/test_ravwardfaults.py). For the party the two numbers are the same.
+    # Whom a creature the computer plays goes for (5C3EDh): it draws a place in the list of those in reach, and asked
+    # that place, not the creature there, who had entranced it and who has Sanctuary; the saving throw against Sanctuary
+    # was made with the place's number too, at the level of another sheet. target_sides makes room for the pieces that
+    # the five after it and plan_of_thing call, so none of them goes without it
+    Patch("target_sides", 0x5C40C, bytes.fromhex(
+        "8bc66bc031c41ec91903d8268a4f15b80100d3e0a9800f7405b87100eb0233c0508bc66bc031c41ec91903d8268a4f15b801"
+        "00d3e0a9580c7405b88401eb0233c05b0bd8538bc66bc031c41ec91903d8268a4f15b80100d3e0a964097405b80806eb0233"
+        "c05b0bd8538bc66bc031c41ec91903d826807f15007505b8800feb0233c05b0bd8538bc66bc031c41ec91903d826807f150b"
+        "750433c0eb03b800085b0bd8"), bytes.fromhex(
+        "6bc631c41ec91901c3268a4f15ba0100d3e231dbf7c2800f740380cb71f7c2580c740481cb8401f7c26409740481cb080608"
+        "c9750481cb800f80f90b740481cb0008eb5e8946fc89c3c1e30201eb8b87fafeb4018946f8c38a5ef8b70039d8c35a8a46f8"
+        "b40050ffe26bc631c41ec91901c3268b4704c383fe3073166bde032e8e06f41c268bb7340c83fe2a73046bde04c358e9d3ed"
+        "909090909090909090909090")),
+    Patch("target_picked", 0x5C51F, bytes.fromhex(
+        "8946fcc646f901"), bytes.fromhex(
+        "e82eff90909090")),
+    Patch("target_entranced", 0x5C547, bytes.fromhex(
+        "3b46fc"), bytes.fromhex(
+        "e81aff")),
+    Patch("target_sanctuary", 0x5C552, bytes.fromhex(
+        "ff76fc"), bytes.fromhex(
+        "e817ff")),
+    Patch("target_level", 0x5C55D, bytes.fromhex(
+        "8bd083faff74288bc7"), bytes.fromhex(
+        "40742ce812ff909090")),
+    Patch("target_saves", 0x5C576, bytes.fromhex(
+        "ff76fc"), bytes.fromhex(
+        "e8f3fe")),
+    # ... an effect that ends (8290Ah) or a power that is done (657FEh) has a creature lose its turn and its target
+    # (5B20Eh): that was another creature's, and with no creature behind the power it wrote outside the table
+    Patch("plan_of_thing", 0x5B222, bytes.fromhex(
+        "8bdec1e302"), bytes.fromhex(
+        "e85e129090")),
+    # ... whether a creature breaks free (82C9Fh) went by another's Strength
+    Patch("free_strength", 0x82CA3, bytes.fromhex(
+        "8b560633f68bc26bc031c41ec91903d826807f19197506be6300e9ce008bc26bc031c41ec91903d826807f19187506be5f00"
+        "e9b600"), bytes.fromhex(
+        "6b5e06032e8e067504268b97340c31f66bc231c41ec91901c3268a47193c197506be6300e9c4003c187506be5f00e9ba0090"
+        "909090")),
+    # ... the Tarr, dying, turned round from the way another creature faced (89D95h); two of its turns' places moved
+    Patch("tarr_locals", 0x89D98, bytes.fromhex(
+        "83ec0656578b7e0666c746fc00000000"), bytes.fromhex(
+        "6a006a005056578b7e066bf703909090")),
+    Patch("tarr_facing", 0x89DBD, bytes.fromhex(
+        "8bc76bc031c41ec91903d8268a471fb4008bd883fb07773dd1e32effa7c10966680000ffff6a025757"), bytes.fromhex(
+        "2e8e06e901266b84340c31c41ec91901c3260fb65f1f80e307d1e32effa7c109906aff6a006a025757")),
+    Patch("tarr_turns", 0x8A183, bytes.fromhex("1c061c061c06"), bytes.fromhex("1e061e061e06")),
+    # ... a blow asks whether its attacker is in an Anti-Magic Shell by the attacker's thing, as it asks of the target
+    Patch("blow_shell", 0x5CF2F, bytes((0x0E,)), bytes((0x18,))),
+    # ... Acid Arrow, Pebble to Boulder, Magic Stone, Condense and power 115h with no creature behind them (a trap, a
+    # script) rolled to hit with whatever lay past the records as THAC0. They land, as every creature's do there
+    # (spell_hit rolls for those)
+    Patch("spell_no_caster", 0x84480, bytes((0x72,)), bytes((0xEB,))),
+    # ... and Lowered Movement (53h, Spike Growth on a failed save) was asked by nobody: a turn's movement (5B825h) is
+    # now a third less, as in the book (Player's Handbook, premium edition, p. 272; the user's choice, 2026-12-31).
+    # The piece, SPIKES_SLOW, stands in the room fight_over_charmed left (5DD7Dh)
+    Patch("spikes_slow", 0x5B82B, bytes.fromhex("596bc00a"), bytes.fromhex("e84f2590")),
+    # ... and its damage (spike_growth_dice) isn't halved by the save, which is against the slowing alone: AX x [bp-6] / 100,
+    # what the save and the target's resistance leave of it, in 16 bits for room to put spell 161's half back
+    Patch("spike_growth_full", 0x65244, bytes.fromhex(
+        "c45e0e26890766260fb7076650668b46fa665a660fafc266bb640000006633d266f7f38b5e0e"), bytes.fromhex(
+        "c45e0e81fea100750a807eff00740466d166faf766fab96400f7f19090909090909090909090")),
+    # A save file numbered 11 to 99, put in by hand, was read into a place past the list's ten (SL's save_list_ten)
+    Patch("save_list_ten", 0x7D4CF, bytes.fromhex("0bf67c42"), bytes.fromhex("3bf77342")),
     # ... and a psionic power that isn't an attack goes to its user, not to the foe it stands against (SL's power_on_self;
     # dos/rav_power_on_self.asm)
     Patch("power_on_self", 0x5F4B2, bytes.fromhex(
@@ -2738,8 +2831,8 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("question_left", 0x67FF4, bytes.fromhex("66ff3631149a0d06400183c4046a05660fb7"),
           bytes.fromhex("666a006a019a9107b80083c406" "e99c00" "ebee")),
 )
-from . import computercontrol, idle, oldclass, psionicbook, speciesenemy  # noqa: E402  (their patches are made with Patch)
-PATCHES = psionicbook.laid_over(PATCHES + idle.patches(True) + speciesenemy.patches(True) + oldclass.patches(True)
+from . import computercontrol, idle, mindskills, oldclass, psionicbook, speciesenemy  # noqa: E402  (their patches are made with Patch)
+PATCHES = psionicbook.laid_over(PATCHES + idle.patches(True) + speciesenemy.patches(True) + mindskills.patches(True) + oldclass.patches(True)
                                 + computercontrol.patches(True), psionicbook.WAKE)
 
 # The spell records' fixes: gamepatch's patch name -> (the sequel's DATA chunk, the field's offset).
@@ -2768,6 +2861,9 @@ RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     # ... and one round of it, as there and in the book (+5h, the rounds a level): 1 a level and 1 more in the sequel, so a
     # 9th level druid's fire stood in the way for some six minutes after a fight (playtest 2026-12-27)
     "produce_fire_round": (180, 0x05, b"\x01", b"\x00"),
+    # Spike Growth did no damage at all: 2d4 each time the spikes catch somebody (Player's Handbook, premium edition, p. 272;
+    # the user's choice, 2026-12-31), all of it whether they save or not (PATCHES' spike_growth_full)
+    "spike_growth_dice": (SPIKE_GROWTH, 0x1D, b"\x01\x00", b"\x11\x04"),
     # Project Force: a save against breath weapon halves it (Shattered Lands' project_force_save; there was none here)
     "project_force_breath": (237, 0x1F, b"\x00", b"\x81"),
     # Six spells cast beside the book (Daaki's choices of 2026-12-27; playtest/logs/2026-12-27-wake-spells-against-the-book.md).
@@ -3967,7 +4063,7 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     ravglow's) unless ravglow.SKIP is; and the beasts a druid turns into (BEASTS(the copy's chunks so far):
     beastforms') unless beastforms.SKIP is; and always the item box's small copies of the tall weapon pictures
     (box_copies; BOX_DONE in DONE) and Wall of Ash (ashart), even without the new spells."""
-    from . import ashart, beastforms, elvenevenings, housegazit, icons, itemart, priestart, ravitems, ravscripts, shapeanim, tyrfeyrs
+    from . import ashart, beastforms, elvenevenings, housegazit, icons, itemart, npckits, priestart, ravitems, ravscripts, shapeanim, tyrfeyrs
     chunks = gff.read_gff(data)
     types = chunks.get(TYPES_CHUNK)
     if types is None or len(types) != GAME_TYPES * TYPE_SIZE:
@@ -4139,6 +4235,11 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     if wide:  # (the monsters' sheets 48h, as the copy of the game reads them: sheet_record_load)
         new.update(wide)
         done.append("wide_sheets")
+    if npckits.SKIP not in skip:  # (people's classes, weapon specs and kits: the specs in the wide sheets' new bytes)
+        made = npckits.object_chunks({**chunks, **new}, wake=True)
+        if made:
+            new.update(made)
+            done.append(npckits.SKIP)
     return (icons.with_chunks(data, new, room) if new else data), done
 
 
@@ -4663,8 +4764,8 @@ if __name__ == "__main__":
     import sys
     if len(sys.argv) != 3 or sys.argv[1] not in ("widen", "narrow"):
         sys.exit("usage: python -m dsloader.ravager widen|narrow RAVAGER_FOLDER\n  narrow: gives the roster and the "
-                 "saves the game's own 42-byte sheets again, so that the game runs without\n  the Loader. The "
-                 "weapon specialization is lost.\n  widen: gives them the Loader's 48-byte sheets. The Loader does "
+                 "saves the game's 42-byte sheets again, so that the game runs without\n  the Loader. The "
+                 "characters lose their weapon specs and weapon expertise.\n  widen: gives them the Loader's 48-byte sheets. The Loader does "
                  "this at each start.")
     from . import folderlock
     with folderlock.asked(sys.argv[2], "a command changing the sheets"):

@@ -141,6 +141,11 @@ def say(*texts) -> bytes:
     return b"".join(gpl.encode_op((PRINT, [("n", 98), ("str", t) if isinstance(t, str) else t])) for t in texts)
 
 
+def talk(text: str) -> bytes:
+    """A PRINT of a character's words, in the window of whoever talks."""
+    return gpl.encode_op((PRINT, [("n", TALK), ("str", text)]))
+
+
 # Printed: a wait for a click, then the box cleared
 WAITS = b"".join(gpl.encode_op((PRINT, [("n", 98), ("var", 0x86, n)])) for n in (2, 3))
 TRUE, FALSE = gpl.encode_op((TEST, [("n", 1)])), gpl.encode_op((TEST, [("n", 0)]))
@@ -231,6 +236,27 @@ def _ambush() -> Tuple[bytes, bytes]:
 
 
 _AMBUSH_WAS, _AMBUSH_NOW = _ambush()
+
+
+def _guavas_left() -> Tuple[bytes, Tuple[int, ...]]:
+    """What Pehtucl does with the guavas the talker had no room for (his script's own number 0 counts them): each other
+    pack takes what it can, and any still left are laid at the talker's feet, new ones, with a line of the narrator's."""
+    left, guava, new = ("var", 0x82, 0), ("n", -31031), ("n", 9999)
+    any_left = gpl.encode_op((TEST, [("expr", [left, ">", ("n", 0)])]))
+    parts: list = []
+    for member in range(4):  # (things 0 to 3 of the map: the party. The talker's full pack takes none again)
+        given = ("op", gpl.Op(0, 0x39, [left, guava, ("n", member), new]))
+        parts += [any_left, (IF, f"none {member}"), gpl.encode_op((0x16, [("expr", ["(", left, "-", given, ")"]), ("var", 2, 0)])),
+                  ("label", f"none {member}"), bytes((ENDIF,))]
+    parts += [any_left, (IF, "done"), bytes((0x2A,)),
+              say("Your packs are full, so the guavas you can't carry stay on the ground. ", ("var", 0x86, 2), ("var", 0x86, 3)),
+              gpl.encode_op((0x09, [ACTOR])),  # (where the talker stands, for the DROP)
+              gpl.encode_op((0x25, [guava, left, ("var", 0x89, 0x21), ("var", 0x89, 0x22), ("n", 6), ("n", 0)])),
+              ("label", "done"), bytes((ENDIF,))]
+    return flow(*parts)
+
+
+_GUAVAS_NOW, _GUAVAS_AT = _guavas_left()
 
 # GPL 137 at FB5h: a guard (or Pehtucl) attacked within the fountain's room (x 54-80, y over 73)
 # doesn't raise the alarm, "the roar of the fountain masks his voice"; the ambush is at its south
@@ -508,6 +534,16 @@ def _new_ruler():
     return Repair(196, 0x15A7, once, now, "First Folk: the new ruler", relocate)
 
 
+def _after_the_army():
+    # Egrus waits for Draj's army until the party has met him. With the army already beaten (138, set after the last
+    # battle) he still said that it was coming (#2056). He has one thing to say then, and goes as he always does (702h).
+    sit = bytes.fromhex("228f1089278f058f00")
+    now, relocate = flow(sit, gpl.encode_op((TEST, [("var", 141, 138)])), (IF, "end"), talk(
+        "Draj's soldiers ran right past me, heading home! I left Teaquetzl because I thought the army would kill "
+        "everyone. How do I go back now? "), (JUMP, 0x702), ("label", "end"), bytes([ENDIF]))
+    return Repair(107, 0x51C, sit, now, "Egrus: the army already beaten", relocate)
+
+
 def _genie():
     # The outer question loops, but "Who sent you?" is a single MENU.
     # 403 is Dwyer's introduction (claiming he sent you is a bluff).
@@ -555,6 +591,7 @@ MORE_ANSWERS = (
     _keep_choice(43, 0x41D, 5, "Uskuye: keep the criticism"),
     _keep_choice(201, 0xD94, 22, "Outcast: who kills the folk"),
     _answers(107, 0x7B1, (0, 0), "Egrus: why here", 7),
+    _after_the_army(),
     _answers(115, 0x223, (0, 1), "Tari: decline the first grain trade", 8),
     _answers(153, 0x1FF, (3, 1), "Theofil: give his name", 4),
     _answers(160, 0x199A, (1, 0), "Ssovan: the dust devil after his vision", 35),
@@ -930,6 +967,10 @@ REPAIRS = SLIPS + SLAVERS_LEAD + (_gate_stays_shut(),) + _heard_awards() + RESTO
     # count, so its box showed Dust Cloud where it still poisons. The four are new ones either way: from no one (9999) now
     Repair(145, 0x5EE, bytes.fromhex("398f049179378925910025"), bytes.fromhex("398f04917937892590270f"),
            "Pehtucl's four guavas: none in his own pack changed"),
+    # What didn't fit in the talker's pack he laid down himself (2Fh: the 4 less those given), taken off one guava as off a
+    # pile: one fell, of another item's type, or none. Now the others' packs are tried, and what is left are new ones
+    Repair(145, 0x60F, bytes.fromhex("2f8200917937910025"), _GUAVAS_NOW, "Pehtucl's guavas that don't fit in the first pack",
+           relocate=_GUAVAS_AT),
     # With every pack full, Mehtar and the Warren Chief lay their gift down themselves (2Fh), 1 of it. That is counted off the
     # same word, so they kept the thing and a copy lay on the floor. As many as the word says is the thing itself
     Repair(37, 0x7F0, bytes.fromhex("2f8f0191792d8927"), bytes.fromhex("2f8f7191792d8927"), "the whole fruit laid down"),

@@ -30,4 +30,4 @@ def show(log):
     def make(folder, wide):
         clock = log.game.game_time()
         return None if clock is None else Calendar(board.Board(folder, wide, clock, log.game.sequel))
-    return pagescreen.show(log, "The Merchants' Calendar", make, older_packet)
+    return pagescreen.show(log, "The Merchants' Calendar", make, older_packet, key="c")

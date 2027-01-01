@@ -58,6 +58,14 @@ class ShadowsTests(unittest.TestCase):
         self.assertEqual(len(table), (shadows.THINGS + 7) // 8)
         self.assertEqual([t for t in range(shadows.THINGS) if table[t // 8] >> t % 8 & 1], [0, 300])
 
+    def test_casting_none_for_the_red_horror(self):
+        """It lies half under the silt; a creature whose name only begins so casts one."""
+        gd = Game()
+        name = slice(game.CREATURE_NAME, game.CREATURE_NAME + 16)
+        gd.records[0][name], gd.records[2][name] = b"Red Horror".ljust(16, b"\0"), b"Red Horrors".ljust(16, b"\0")
+        table = shadows.casting(gd)
+        self.assertEqual([t for t in range(shadows.THINGS) if table[t // 8] >> t % 8 & 1], [300])
+
     def test_update(self):
         """On: DSCLOG's switch, its table, the darker colours asked for (and again after an area
         change), the view drawn again (DSCLOG asked: no figure marked changed); off: drawn again

@@ -79,12 +79,22 @@ class PlanTests(unittest.TestCase):
         axe[people.TYPE_HANDS] = people.TWO_HANDED
         pack = [(1, item(), bytes(axe)), (2, item(), SHIELD), (3, item(), CLUB)]
         self.assertEqual(people.plan(pack, set()), [(1, people.RIGHT)])
+        # (a half-giant holds it in one: the shield too, Legcrusher's; no cahulaks, and no second weapon beside it)
+        self.assertEqual(sorted(people.plan(pack, set(), half_giant=True)), [(1, people.RIGHT), (2, people.LEFT)])
+        self.assertEqual(people.plan([pack[0], pack[2]], set(), half_giant=True), [(1, people.RIGHT)])
+        cahulaks = bytearray(item())
+        struct.pack_into("<H", cahulaks, game.ITEM_TYPE, game.CAHULAKS_TYPE)
+        self.assertEqual(people.plan([(1, bytes(cahulaks), bytes(axe)), pack[1]], set(), half_giant=True), [(1, people.RIGHT)])
 
     def test_two_handed_already_held(self):
         """A great axe already in the right hand (dressed at an earlier visit, or by the game): the
         shield stays in the pack."""
         self.assertEqual(people.plan([(2, item(), SHIELD)], {people.RIGHT}, both_held=True), [])
         self.assertEqual(people.plan([(2, item(), SHIELD)], {people.RIGHT}), [(2, people.LEFT)])
+        # (a half-giant's shield all the same, when its first move into the hand found no room; never a second weapon)
+        self.assertEqual(people.plan([(2, item(), SHIELD), (3, item(), CLUB)], {people.RIGHT}, both_held=True, half_giant=True),
+                         [(2, people.LEFT)])
+        self.assertEqual(people.plan([(3, item(), CLUB)], {people.RIGHT}, both_held=True, half_giant=True), [])
 
     def test_two_hander_never_second(self):
         """A +1 one-hander and a two-hander: the one-hander in the right hand, the two-hander not in

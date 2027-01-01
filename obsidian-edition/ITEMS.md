@@ -11,11 +11,11 @@
   items](#held-or-used-from-the-pack)
 - [Every mundane weapon](#every-mundane-weapon)
 - [Every mundane armour piece](#every-mundane-armour-piece)
-- [The mod's new items](#the-mods-new-items): [carried lights](#carried-lights), [prices](#prices), [the Warden's Plate](#the-wardens-plate),
+- [The mod's new items](#the-mods-new-items): [loot on the Grey Isles](#loot-on-the-grey-isles) and [in Draj](#loot-in-draj),
+  [defilers' scrolls](#defilers-scrolls), [carried lights](#carried-lights), [prices](#prices), [the Warden's Plate](#the-wardens-plate),
   [the Chitinward](#the-chitinward), [Bracers of Defense](#bracers-of-defense), [robes](#robes), [icons and names](#icons-and-names),
-  [Algernon's stories](#algernons-stories), [Pehtucl's chest](#pehtucls-chest)
-- [Items against acid](#items-against-acid): [chest](#chest), [arms and legs](#arms-and-legs),
-  [weapons](#weapons-held)
+  [Algernon's stories](#algernons-stories), [Pehtucl's chest](#pehtucls-chest), [three things brought back](#three-things-brought-back)
+- [Items against acid](#items-against-acid)
 
 ## Every magic item
 
@@ -30,44 +30,44 @@ These are the magic items in a game with [New items](FEATURES.md#new-items) on. 
 
 ### Weapons
 
-By material, then weapon spec ([by weapon spec](#by-weapon-spec) lists them by type alone):
+This table sorts the weapons by material, and then by kind. For the kind alone, see [by weapon spec](#by-weapon-spec).
 
 | Icon | Material | Item | Bonus / power | Where |
 |---|---|---|---|---|
-| ![](docs/items/swiftbite.png) | Bone | Swiftbite | +2 | a reward in the party's house in Teaquetzl, when the party agrees to gather allies (with Arrows +2, a lemon and grapes) |
-| ![](docs/items/draketooth.png) | Bone | Draketooth | +1, STR +3 | on a platform in the Wyrm School |
-| ![](docs/items/hornblade.png) | Bone | Hornblade | +1 | Kalinin's reward |
+| ![](docs/items/swiftbite.png) | Bone | Swiftbite (long sword) | +2 | a reward in the party's house in Teaquetzl, when the party agrees to gather allies (with Arrows +2, a lemon and grapes) |
+| ![](docs/items/draketooth.png) | Bone | Draketooth (long sword) | +1, STR +3 | on a platform in the Wyrm School |
+| ![](docs/items/hornblade.png) | Bone | Hornblade (long sword) | +1 | Kalinin's reward |
 | ![](docs/items/hayneedle.png) | Bone | ***Hayneedle*** | a bone dagger +1: a water cleric can wield it | hidden in **Merzol**'s haystack in the slave pens, with his sack of ceramic pieces |
 | ![](docs/items/stillwater.png) | Bone | ***Stillwater*** | a bone short sword +1: a **psionicist** can wield it, and so can a psionicist who is also a water cleric | in the chest **Chaya** gives as her apology |
-| ![](docs/items/mace-plus2.png) | Bone | Mace +2 | +2 | a weapon rack in the Subterranean Temple beneath Teaquetzl, with a metal axe; Zenalia's festival prize ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
+| ![](docs/items/mace-plus2.png) | Bone | Mace +2 | +2 | a weapon rack in the Subterranean Temple beneath Teaquetzl, with a metal axe; Zenalia's festival prize ([festivals](PEOPLE.md#festival-prizes), first year) |
 | ![](docs/items/drakejaw.png) | Bone | ***Drakejaw*** | a bone axe +1 (1d8+1): a water cleric can wield it | carried by one of the **Magera** guarding the wagon's prisoners |
 | ![](docs/items/polearm-plus1.png) | Bone | Polearm +1 | +1; reaches two squares, like any polearm ([polearm reach](PLAYER-GUIDE.md#polearm-reach)) | carried by **Seref**, the Draj agent, at the Elven Caravan and again on the road, where he has Drajian Guards and daggorans with him. |
 | ![](docs/items/thornwall.png) | Bone | ***Thornwall*** | a bone polearm +1; reaches two squares, like any polearm ([polearm reach](PLAYER-GUIDE.md#polearm-reach)) | on the slave pens' **weapon rack**, once **Semyon** has told you in his pen about the weapon shipment. Tell him what you found [before you leave the pens](PEOPLE.md#semyon) |
-| ![](docs/items/bone-great-sword-plus1.png) | Bone | ***Bone Great Sword +1*** | +1; made of bone, so a water cleric can wield it | carried by **Dakaren**, who comes once Jasmine is freed at the Silt Sea and the Silt Horrors are dead |
-| ![](docs/items/gythka-plus3.png) | Bone | Gythka +3 | +3 | carried by **Hototo**, chief of the White Sand Outlaws, who burst from the sand (you fight him if the talk goes wrong). Another is King Tectuktitlay's gift for your [1000th trip](PEOPLE.md#arena-trips) to the arena, and comes at the next [festival](PLAYING-WITH-THE-MOD.md#festivals) |
+| ![](docs/items/bone-great-sword-plus1.png) | Bone | ***Bone Great Sword +1*** (two-handed sword) | +1; made of bone, so a water cleric can wield it | carried by **Dakaren**, who comes once Jasmine is freed at the Silt Sea and the Silt Horrors are dead |
+| ![](docs/items/gythka-plus3.png) | Bone | Gythka +3 | +3 | carried by **Hototo**, chief of the White Sand Outlaws, who burst from the sand (you fight him if the talk goes wrong). Another is King Tectuktitlay's gift for your [1000th trip](PEOPLE.md#arena-trips) to the arena, and comes at the next [festival](PEOPLE.md#festival-prizes) |
 | ![](docs/items/gythka-plus2.png) | Bone | ***Gythka +2*** | +2 | the **Elven Leader**'s gift, after the fight with his men (he carries it too) |
 | ![](docs/items/kreenfang.png) | Bone | ***Kreenfang*** | a gythka +1 (2d4+1) | carried by the **Tohr-kreen** leading the champions in the arena, after **Scar** is killed ([the champions' bout](PEOPLE.md#the-champions-bout)) |
 | ![](docs/items/cahulaks-plus2.png) | Bone | ***Cahulaks +2*** | +2; casts Cause Light Wounds on a hit | the Elven Caravan's buried chest (Kel's caravan), with the Boots of Elvenkind |
 | ![](docs/items/cahulaks-plus1.png) | Bone | ***Cahulaks +1*** | +1 | carried by **Arant**, who holds the captured gladiators |
-| ![](docs/items/dragonsbane.png) | Metal | Dragonsbane | +4 | Kraxis wields it in his right hand. Take it from his body. If you ended the war by winning in the arena, you get it at the victory |
-| ![](docs/items/els-drinker.png) | Metal | El's Drinker | +2, Vampiric Touch | the safe in Gedron, with 2,000 ceramic pieces. Another is King Tectuktitlay's gift for your [1000th trip](PEOPLE.md#arena-trips) to the arena, and comes at the next [festival](PLAYING-WITH-THE-MOD.md#festivals) |
+| ![](docs/items/dragonsbane.png) | Metal | Dragonsbane (long sword) | +4 | Kraxis wields it in his right hand. Take it from his body. If you ended the war by winning in the arena, you get it at the victory |
+| ![](docs/items/els-drinker.png) | Metal | El's Drinker (long sword) | +2, Vampiric Touch | the safe in Gedron, with 2,000 ceramic pieces. Another is King Tectuktitlay's gift for your [1000th trip](PEOPLE.md#arena-trips) to the arena, and comes at the next [festival](PEOPLE.md#festival-prizes) |
 | ![](docs/items/dags-dagger.png) | Metal | Dag's Dagger | +3, CHA +1 | Dagolar |
 | ![](docs/items/galefang.png) | Metal | ***Galefang*** | a metal dagger +2 an **air cleric** can wield | carried by the **Rogue Shaman**, with his Shaman Followers |
 | ![](docs/items/greenbright.png) | Metal | ***Greenbright*** | a metal short sword +2 | in the Grey Isles' **ruins of the curse**: search the skeleton in the old grave that the wind has opened, in the burial court beside the tomb |
 | ![](docs/items/shadowseeker.png) | Metal | ***Shadowseeker*** | a short sword +1 (1d6+1); you see invisible enemies while you hold it, in either hand | wielded by **Kurzak**, the pens' guard leader. A thief can steal it (200 XP, once in a game). **Elliam** in Korbnor's palace can make it +2 ([with the Sword Blank](PEOPLE.md#uses-for-leftover-items)). In Wake of the Ravager, **Ar'Anda** starts with one in a new game, and a party that you bring across keeps the one it has, also when it is +2 ([the sequel's items](ITEMS-RAVAGER.md#magic-weapons-in-the-sequel)) |
-| ![](docs/items/soulcrusher.png) | Metal | Soulcrusher | +1 | Kel |
+| ![](docs/items/soulcrusher.png) | Metal | Soulcrusher (axe) | +1 | Kel |
 | ![](docs/items/axe-plus1.png) | Metal | Axe +1 | +1 | hidden in a sewer hole in the Tari's warrens; or made at Teaquetzl's forge from the Meteor Metal and the Metal Rod |
 | ![](docs/items/great-axe-plus3.png) | Metal | Great Axe +3 | +3 | Kraxis, the Army Commander, wields it in his left hand. Another is Cragg's reward at the mausoleum |
 | ![](docs/items/headsman.png) | Metal | ***Headsman*** | a metal great axe +2 | wielded by the **captain** of House Tsalaxa's guards in the Grey Isles' outpost. You fight him once you have freed the captives |
 | ![](docs/items/linebreaker.png) | Metal | ***Linebreaker*** | a metal polearm +2; reaches two squares, like any polearm ([polearm reach](PLAYER-GUIDE.md#polearm-reach)) | **Hadra**'s reward on the Cliff, in the Grey Isles, once Toma has drunk the Druid's cure |
 | ![](docs/items/ironwhirl.png) | Metal | ***Ironwhirl*** | a metal cahulaks +2 (two-handed) | on the **weapon rack** of the Subterranean Temple beneath Teaquetzl, with the Mace +2 and a metal axe |
-| ![](docs/items/great-sword-plus3.png) | Metal | ***Great Sword +3*** | +3 | in the trapped chest in the counting room of House Tsalaxa's villa in Draj |
-| ![](docs/items/great-sword-plus2.png) | Metal | ***Great Sword +2*** | +2 | in the Grey Isles' **Collapsed Tunnel**, on a sledge guard who was crushed under the fallen rock. Another is Highest Sun's festival prize ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
-| ![](docs/items/lotulis-plus2.png) | Metal | ***Lotulis +2*** | +2; as a [weapon spec](WEAPON-SPECS.md), it attacks a second foe too ([two-headed weapons](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal)) | carried by one of the **Guards** of the Lower Castle. Take it before you go on to the vrocks, because you need a +2 weapon against them |
-| ![](docs/items/obsidian-lotulis-plus1.png) | Obsidian | ***Obsidian Lotulis +1*** | +1; made of obsidian, so a fire or earth cleric can wield it; as a [weapon spec](WEAPON-SPECS.md), it attacks a second foe too ([two-headed weapons](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal)) | carried by **Dagger**, chief of the White Sand Outlaws. You fight him if you don't give him the blank-eyed slave |
-| ![](docs/items/dark-flame.png) | Obsidian | Dark Flame | +2, Burning Hands; lights the night as a torch does while in a hand ([carried lights](#carried-lights)) | the Lower Castle's chest |
-| ![](docs/items/bloodwrath.png) | Obsidian | Bloodwrath | +1 | Pehtucl, the pens' templar |
-| ![](docs/items/terror-blade.png) | Obsidian | Terror Blade | +2, poison | you make it in the Wyrm School: pour the terror blossom extract into the mixing bowl, then dip a stone dagger in it (not an obsidian one, as the clue book says) |
+| ![](docs/items/great-sword-plus3.png) | Metal | ***Great Sword +3*** (two-handed sword) | +3 | in the trapped chest in the counting room of House Tsalaxa's villa in Draj |
+| ![](docs/items/great-sword-plus2.png) | Metal | ***Great Sword +2*** (two-handed sword) | +2 | in the Grey Isles' **Collapsed Tunnel**, on a sledge guard who was crushed under the fallen rock. Another is Highest Sun's festival prize ([festivals](PEOPLE.md#festival-prizes), first year) |
+| ![](docs/items/lotulis-plus2.png) | Metal | ***Lotulis +2*** | +2; if you are [specialized](WEAPON-SPECS.md) in the lotulis, you attack a second foe too ([two-headed weapons](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal)) | carried by one of the **Guards** of the Lower Castle. Take it before you go on to the vrocks, because you need a +2 weapon against them |
+| ![](docs/items/obsidian-lotulis-plus1.png) | Obsidian | ***Obsidian Lotulis +1*** | +1; made of obsidian, so a fire or earth cleric can wield it; if you are [specialized](WEAPON-SPECS.md) in the lotulis, you attack a second foe too ([two-headed weapons](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal)) | carried by **Dagger**, chief of the White Sand Outlaws. You fight him if you don't give him the blank-eyed slave |
+| ![](docs/items/dark-flame.png) | Obsidian | Dark Flame (long sword) | +2, Burning Hands; lights the night as a torch does while in a hand ([carried lights](#carried-lights)) | the Lower Castle's chest |
+| ![](docs/items/bloodwrath.png) | Obsidian | Bloodwrath (long sword) | +1 | Pehtucl, the pens' templar |
+| ![](docs/items/terror-blade.png) | Obsidian | Terror Blade (dagger) | +2, poison | you make it in the Wyrm School: pour the terror blossom extract into the mixing bowl, then dip a stone dagger in it (not an obsidian one, as the clue book says) |
 | ![](docs/items/nightsliver.png) | Obsidian | ***Nightsliver*** | an obsidian dagger +2: a fire or earth cleric can wield it | carried by the **Hermit** of the Lava Rift, in place of his stone dagger |
 | ![](docs/items/searing-blade.png) | Obsidian | ***Searing Blade*** | an obsidian short sword +2 (1d6+2). Every hit casts Focus Heat on the target, for 2d6 fire damage, or half with a save. While you hold it, it shines as far as a torch ([carried lights](#carried-lights)). A fire or earth cleric can wield it because it is obsidian, and a psionicist or a thief because it is a short sword. (A Flame Blade in an older save becomes the Searing Blade) | carried by the **Templar** of the Hot Springs (the one with the Drake Shield) |
 | ![](docs/items/mindshard.png) | Obsidian | ***Mindshard*** | an obsidian short sword +1: a **psionicist** can wield it, and so can a psionicist who is also a fire or earth cleric | carried by **Maris**; a thief can lift it (200 XP, once a game) |
@@ -78,7 +78,7 @@ By material, then weapon spec ([by weapon spec](#by-weapon-spec) lists them by t
 | ![](docs/items/stoneheart.png) | Obsidian | ***Stoneheart*** | a mace +4 (1d6+5): a fire or earth cleric can wield it | the **Obsidian Smith** in the market of Draj makes it from the Golem's Heart, and asks no money for it |
 | ![](docs/items/smoking-mirror.png) | Obsidian | ***Smoking Mirror*** | a dagger +3 (1d4+3) that casts Cause Fear on whoever it hits: a fire or earth cleric can wield it | sold by the **Obsidian Smith** in the market of Draj |
 | ![](docs/items/deepbiter.png) | Stone | ***Deepbiter*** | a stone pick +1 (the game has no magic pick) | carried by one of the **Undermountain folk** (the miners) |
-| ![](docs/items/lotulis-plus1.png) | Stone | ***Lotulis +1*** | +1; as a [weapon spec](WEAPON-SPECS.md), it attacks a second foe too ([two-headed weapons](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal)) | on the Grey Isles' **Cliff**, on a dead crewman under the broken jars by the wrecked skimmer |
+| ![](docs/items/lotulis-plus1.png) | Stone | ***Lotulis +1*** | +1; if you are [specialized](WEAPON-SPECS.md) in the lotulis, you attack a second foe too ([two-headed weapons](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal)) | on the Grey Isles' **Cliff**, on a dead crewman under the broken jars by the wrecked skimmer |
 | ![](docs/items/gutterknot.png) | Wooden | ***Gutterknot*** | a club +1 (the game has no magic club) | carried by **Churrr** in the warrens; a thief can lift it (200 XP, once a game) |
 | ![](docs/items/maca.png) | Wooden | ***Maca*** | a club +2, edged with obsidian blades | sold by the **Obsidian Smith** in the market of Draj |
 | ![](docs/items/last-word.png) | Wooden | ***Last Word*** | a quarterstaff +3 (1d6+3) that casts Bestow Curse on whoever it hits (a save stops it) | carried by the **Meorty**, a dead judge in the tomb of the Grey Isles' **ruins of the curse**. He lies under the small man, and you find him if you search the tomb again after you have taken the helm. You don't have to fight him, and the fight is hard |
@@ -86,9 +86,9 @@ By material, then weapon spec ([by weapon spec](#by-weapon-spec) lists them by t
 | ![](docs/items/balks-staff.png) | Wooden | Balk's Staff | +1, Slow | Balkazar |
 | ![](docs/items/parting-staff.png) | Wooden | Parting Staff | +1 | hidden in a sewer hole in the Tari's warrens, where the elders of the high warren keep it (the Skull Elder objects if he sees you take it) |
 | ![](docs/items/double-spear-plus2.png) | Wooden | ***Double Spear +2*** | +2, for gladiators only | carried by one of **Arant's Guards** at the captured gladiators' camp |
-| ![](docs/items/double-spear-plus1.png) | Wooden | ***Double Spear +1*** | +1, for gladiators only | carried by one of the six **Guards** at the Fields' gate; Lowest Sun's festival prize ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
-| ![](docs/items/trikal-plus2.png) | Wooden | ***Trikal +2*** | +2, for gladiators only; reaches two squares, and as a [weapon spec](WEAPON-SPECS.md) its hits can trip a foe ([trikal](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal)) | carried by one of the four **Magera** guarding the way from the Ssuran Ruins into the Wyrm Belly |
-| ![](docs/items/trikal-plus1.png) | Wooden | ***Trikal +1*** | +1, for gladiators only; reaches two squares, and as a [weapon spec](WEAPON-SPECS.md) its hits can trip a foe | carried by one of the elven slavers' **Slaver Guards** (the Templar's men) |
+| ![](docs/items/double-spear-plus1.png) | Wooden | ***Double Spear +1*** | +1, for gladiators only | carried by one of the six **Guards** at the Fields' gate; Lowest Sun's festival prize ([festivals](PEOPLE.md#festival-prizes), first year) |
+| ![](docs/items/trikal-plus2.png) | Wooden | ***Trikal +2*** | +2, for gladiators only; reaches two squares; if you are [specialized](WEAPON-SPECS.md) in the trikal, your hits can trip a foe ([trikal](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal)) | carried by one of the four **Magera** guarding the way from the Ssuran Ruins into the Wyrm Belly |
+| ![](docs/items/trikal-plus1.png) | Wooden | ***Trikal +1*** | +1, for gladiators only; reaches two squares; if you are [specialized](WEAPON-SPECS.md) in the trikal, your hits can trip a foe | carried by one of the elven slavers' **Slaver Guards** (the Templar's men) |
 
 ### Missile weapons and ammunition
 
@@ -107,7 +107,7 @@ Stand at least 14 squares from the target, and within 25 squares of the Bowyer.
 | ![](docs/items/darts-plus1.png) | Wooden | ***Darts +1*** | +1 | carried by the **defiler** among the arena's champions, who throws them |
 | ![](docs/items/bow-plus2.png) | Wooden | Bow +2 | +2 | a skeleton in the Upper Castle |
 | ![](docs/items/phrains-bow.png) | Wooden | Phrain's Bow | +1, Acid Arrow | a reward in the party's hut in Teaquetzl, once Gedron joins the alliance (with Arrows +2, a scroll and an orange) |
-| ![](docs/items/dunesong.png) | Wooden | ***Dunesong*** | a bow +1; you can win the prize at the Bowyer's archery target with it, as with the game's own bows | sold by the **Bowyer**. Another is Dessalia's festival prize ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
+| ![](docs/items/dunesong.png) | Wooden | ***Dunesong*** | a bow +1; you can win the prize at the Bowyer's archery target with it, as with the original game's bows | sold by the **Bowyer**. Another is Dessalia's festival prize ([festivals](PEOPLE.md#festival-prizes), first year) |
 | ![](docs/items/arrows-plus3.png) | Wooden | Arrows +3, +2, +1 | +3, +2, +1 | +3 in two chests in the slave pens (one with the Scale Chest Armor) and with the Helm of Might; +2 from the Bowyer's archery target and Teaquetzl's rewards; +1 Kel, the Elven Leader and a bag in the slave pens |
 | ![](docs/items/chill-arrows.png) | Wooden | ***Chill Arrows*** | cast Chill Touch on what they hit (a save stops it, as with the spell) | made by a [Spellarcher](KITS.md#spellarcher) with the arrow buttons, each time for one spell slot. A Spellarcher who picked this spell at creation starts with 24. The elf champion in the arena shoots them too ([the champions' bout](PEOPLE.md#the-champions-bout)) |
 | ![](docs/items/shocking-arrows.png) | Wooden | ***Shocking Arrows*** | cast Shocking Grasp on what they hit (no save, as with the spell) | made by a Spellarcher, like the Chill Arrows. A Spellarcher who picked this spell starts with 24 |
@@ -117,9 +117,9 @@ See [Spellarcher](KITS.md#spellarcher) for making, carrying and improving spell 
 
 ### By weapon spec
 
-For [weapon specialization](WEAPON-SPECS.md), in the weapon window's order:
+Use this table to find magic weapons of the kind that your character [chose](WEAPON-SPECS.md). The kinds are in the same order as in the weapon window.
 
-| Weapon spec | Magic weapons |
+| Kind of weapon | Magic weapons |
 |---|---|
 | Long sword | Dragonsbane +4, ***Moonlight*** +2 (+4 at night), Swiftbite +2, El's Drinker +2, Dark Flame +2, Draketooth +1, Hornblade +1, Bloodwrath +1 |
 | Club | ***Maca*** +2, ***Gutterknot*** +1 |
@@ -156,14 +156,14 @@ or changes ([new items](PLAYER-GUIDE.md#new-items) tells what they are).
 |---|---|---|
 | Fighter | all except the double spears and trikals, which are for gladiators only | **Ravager:** nothing that you shoot or throw: no bows, slings, Windlash\*, chatkchas, Dag's Dagger, Javelin\* +1 or Darts\* +1 |
 | Gladiator | every one | **Twin-blade:** no two-handed weapons (great axes, gythkas, polearms, quarterstaffs, two-handed swords, lotulises, double spears, trikals, bows or the staff sling). The cahulaks are allowed, because they are a blade in each hand, and a half-giant may use a two-handed weapon that it can hold in one hand. **Brute:** in melee only Great Axe +3, Headsman\*, the gythkas, the polearms, the quarterstaffs and Wake of the Ravager's two-handed swords, lotulises, double spears and trikals (not the cahulaks); any missile weapon |
-| Ranger | all except the double spears and trikals, which are for gladiators only | **Seeker:** only the weapons of its sphere, and that goes for bows too. *Air:* the daggers, the cahulaks, bows, slings, Windlash\*, the chatkchas, Javelin\* +1 and Darts\* +1. *Earth:* the ones of metal, obsidian, stone and wood, also wooden bows, but not bone or slings. *Fire:* only the obsidian ones, so no bow. *Water:* the ones of bone and wood. A Seeker doesn't have a ranger's expertise with the bow, unless they choose the bow as a weapon spec |
+| Ranger | all except the double spears and trikals, which are for gladiators only | **Seeker:** only the weapons of its sphere. That goes for bows too, until 9th level, when a Seeker can use any bow. *Air:* the daggers, the cahulaks, bows, slings, Windlash\*, the chatkchas, Javelin\* +1 and Darts\* +1. *Earth:* the ones of metal, obsidian, stone and wood, also wooden bows, but not bone or slings. *Fire:* only the obsidian ones, so no bow. *Water:* the ones of bone and wood. A Seeker doesn't have a ranger's weapon expertise with the bow, unless they choose the bow |
 | Thief | all except the double spears, trikals and Javelin\* +1 | **Shinobi:** only Greenbright\*, Searing Blade\*, Shadowseeker\*, Mindshard\*, Stillwater\*, Dag's Dagger, Smoking Mirror\*, Terror Blade, Galefang\*, Nightsliver\*, Hayneedle\*, the quarterstaffs, bows, slings, Windlash\*, the chatkchas and Darts\* +1 |
-| Preserver | Hornblade +1 (a bone long sword, but the game lets preservers use it), Dag's Dagger +3, Smoking Mirror\* +3, Terror Blade +2, Galefang\* +2, Nightsliver\* +2, Hayneedle\* +1, Last Word\* +3, Quarterstaff +2, Balk's Staff +1, Parting Staff +1, Sling +2, Sling +1, Windlash\* +1, Darts\* +1 | **Battle Mage:** also the weapons of the kind they chose as a weapon spec |
+| Preserver | Hornblade +1 (a bone long sword, but the game lets preservers use it), Dag's Dagger +3, Smoking Mirror\* +3, Terror Blade +2, Galefang\* +2, Nightsliver\* +2, Hayneedle\* +1, Last Word\* +3, Quarterstaff +2, Balk's Staff +1, Parting Staff +1, Sling +2, Sling +1, Windlash\* +1, Darts\* +1 | **Battle Mage:** also the weapons of the kind they chose |
 | Cleric of air | every dagger (Dag's Dagger +3, Smoking Mirror\* +3, Terror Blade +2, Galefang\* +2, Nightsliver\* +2, Hayneedle\* +1), Bow +2, Phrain's Bow +1, Dunesong\* +1, Sling +2, Sling +1, Windlash\* +1, Skycutter\* +2, Chatkcha +1, Ironwhirl\* +2, Cahulaks +2\*, Emberlash\* +1, Cahulaks +1\*, Javelin\* +1, Darts\* +1 | **Elementalist:** its second sphere's too |
 | Cleric of earth | Dragonsbane +4, Moonlight\* +2, El's Drinker +2, Dark Flame +2, Bloodwrath +1, Greenbright\* +2, Searing Blade\* +2, Shadowseeker\* +1, Mindshard\* +1, Dag's Dagger +3, Smoking Mirror\* +3, Terror Blade +2, Galefang\* +2, Nightsliver\* +2, Glasshewer\* +2, Soulcrusher +1, Axe +1, Great Axe +3, Headsman\* +2, Linebreaker\* +2, Stoneheart\* +4, Blackmace +1, the four quarterstaffs, Maca\* +2, Gutterknot\* +1, Deepbiter\* +1, Ironwhirl\* +2, Emberlash\* +1, Bow +2, Phrain's Bow +1, Dunesong\* +1, Skycutter\* +2, Chatkcha +1, Great Sword\* +3, Great Sword\* +2, Lotulis\* +2, Lotulis\* +1, Obsidian Lotulis\* +1, Javelin\* +1, Darts\* +1 | **Elementalist:** its second sphere's too |
 | Cleric of fire | Moonlight\* +2, Dark Flame +2, Bloodwrath +1, Searing Blade\* +2, Mindshard\* +1, Smoking Mirror\* +3, Nightsliver\* +2, Glasshewer\* +2, Stoneheart\* +4, Blackmace +1, Emberlash\* +1, Skycutter\* +2, Chatkcha +1, Obsidian Lotulis\* +1, Javelin\* +1. The Terror Blade is obsidian too, but the game doesn't let fire clerics use it | **Elementalist:** its second sphere's too |
 | Cleric of water | Stillwater\* +1, Hayneedle\* +1, Drakejaw\* +1, Gythka +3, Gythka +2\*, Kreenfang\* +1, Polearm +1, Thornwall\* +1, Mace +2, the four quarterstaffs, Maca\* +2, Gutterknot\* +1, Cahulaks +2\*, Cahulaks +1\*, Bow +2, Phrain's Bow +1, Dunesong\* +1, Bone Great Sword\* +1, Darts\* +1. Swiftbite, Draketooth and Hornblade are bone too, but the game doesn't let water clerics use them | **Elementalist:** its second sphere's too |
-| Druid | all except Great Axe +3, Headsman\*, the great swords, double spears and trikals | **Grove Warden:** only what a cleric of the same sphere can wield. **Lifebinder:** only Stoneheart\* +4, Mace +2, Blackmace +1, the four quarterstaffs, Maca\* +2, Gutterknot\* +1, the slings and Windlash\* |
+| Druid | all except Great Axe +3, Headsman\*, the great swords, double spears and trikals | **Grove Warden:** of these, only the weapons of its sphere, the same as for a Seeker of that sphere below 9th level. **Lifebinder:** only Stoneheart\* +4, Mace +2, Blackmace +1, the four quarterstaffs, Maca\* +2, Gutterknot\* +1, the slings and Windlash\* |
 | Psionicist | Searing Blade\* +2, Mindshard\* +1, Stillwater\* +1, Dag's Dagger +3, Smoking Mirror\* +3, Terror Blade +2, Galefang\* +2, Nightsliver\* +2, Hayneedle\* +1, Maca\* +2, Gutterknot\* +1, Bow +2, Phrain's Bow +1, Dunesong\* +1, Skycutter\* +2, Chatkcha +1, Darts\* +1. **With a fighter, gladiator, ranger or thief class**, also the metal short swords Greenbright\* +2 and Shadowseeker\* +1 (the game lets no other psionicist use a metal sword), and Stoneheart\* +4, Mace +2, Blackmace +1, Sling +2 and Sling +1, as far as the other class can use them. **With a cleric class**, only the weapons that the cleric's sphere allows as well: the Searing Blade and Mindshard with fire or earth, and Stillwater with water. The cleric's list also adds some: Greenbright\* and Shadowseeker\* with earth, Stoneheart\* and Blackmace +1 with earth or fire, Mace +2 with water, and the slings with air | — |
 | Cleric with a fighter class | the weapons of a cleric of the same sphere, and also the ones that the game forbids only to a single-class cleric: the Terror Blade with fire, and Swiftbite, Draketooth and Hornblade with water | **Battle Dancer** (an elf cleric/fighter): only the long swords and bows, whatever its sphere: Dragonsbane +4, Moonlight\* +2, Swiftbite +2, El's Drinker +2, Dark Flame +2, Draketooth +1, Hornblade +1, Bloodwrath +1, Bow +2, Phrain's Bow +1, Dunesong\* +1 |
 
@@ -198,7 +198,7 @@ or changes ([new items](PLAYER-GUIDE.md#new-items) tells what they are).
 | Icon | Material | Item | Bonus / power | Where |
 |---|---|---|---|---|
 | ![](docs/items/helm-of-might.png) | Leather | Helm of Might | STR +1 | a reward in the party's hut in Teaquetzl, once Cedrilte joins the alliance (with Arrows +3, a bracelet and a pear) |
-| ![](docs/items/leather-helm.png) | Leather | Leather Helm +1 | +1 | a chest in the Subterranean Temple beneath Teaquetzl; Dessalia's festival prize ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
+| ![](docs/items/leather-helm.png) | Leather | Leather Helm +1 | +1 | a chest in the Subterranean Temple beneath Teaquetzl; Dessalia's festival prize ([festivals](PEOPLE.md#festival-prizes), first year) |
 | ![](docs/items/helm-of-contemplation.png) | Metal | Helm of Contemplation | gives you Gaze Reflection while you wear it | the Warren Chief |
 | ![](docs/items/greys-scale-helm.png) | Metal | ***Grey's Scale*** (the helm) | a metal helm +2, AC 3 better in all (1 without the plus) | the plain helm lies in the tomb in the Grey Isles' ruins of the curse, and the **Druid** enchants it with earth, water, wind and fire |
 | ![](docs/items/jaguar-helm.png) | Bone | ***Jaguar Helm*** | a bone helm +2, AC 3 better in all (1 without the plus); gives you Blur while you wear it | worn by **Maxtlixoco**, the high templar in Draj's great pyramid |
@@ -211,7 +211,7 @@ In this game you wear gloves in a hand, as you do a shield.
 
 | Icon | Material | Item | Bonus / power | Where |
 |---|---|---|---|---|
-| ![](docs/items/els-shield.png) | Leather | El's Shield | +2 | Notaku's payment in the Red Sands Plateau for a mastyrial's stinger; Zenalia's festival prize ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
+| ![](docs/items/els-shield.png) | Leather | El's Shield | +2 | Notaku's payment in the Red Sands Plateau for a mastyrial's stinger; Zenalia's festival prize ([festivals](PEOPLE.md#festival-prizes), first year) |
 | ![](docs/items/drake-shield.png) | Leather | Drake Shield | +1, AC 3 better in all; gives you Resist Fire while you hold it | the Hot Springs' Templar |
 | ![](docs/items/gutterward.png) | Wooden | ***Gutterward*** | a wooden shield +1, AC 2 better in all | on one of the three **skeletons** in the Tari's warrens (the sewers) |
 | ![](docs/items/braxat-shield.png) | Bone | ***Braxat Shield*** | a shield +2 made from a braxat's shell, AC 3 better in all; gives you Protection from Normal Missiles while you hold it (normal arrows, sling stones and chatkchas can't hurt you) | carried by one of the two **braxat** in the arena of Draj, once you have won the last battle. If you let them go, they are by the well in Draj's fields |
@@ -224,22 +224,22 @@ In this game you wear gloves in a hand, as you do a shield.
 | Icon | Slot | Item | Bonus / power | Where |
 |---|---|---|---|---|
 | ![](docs/items/ring-of-fire-resistance.png) | Finger | ***Ring of Fire Resistance*** | gives you Resist Fire while you wear it: +3 on saves against fire spells, and half damage from them | sold by the **relic trader** in the market of the Grey Isles' merchants' isle |
-| ![](docs/items/bracers-of-defense.png) | Arms | ***Bracers of Defense*** | a fixed AC, as long as you wear no armour: [Bracers of Defense](#bracers-of-defense) | worn by the defiler in the arena's champions' bout (AC 6: [the champions' bout](PEOPLE.md#the-champions-bout)), **Dagolar** (AC 5, the one carrying Dag's Dagger), **Balkazar** and **Wyrmias** (AC 4 each); worn by **[Celgor](PEOPLE.md#celgor-in-the-slave-pens)** in the slave pens, who sells them (AC 8); Highest Sun's festival prize (the AC 5 pair) ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
+| ![](docs/items/bracers-of-defense.png) | Arms | ***Bracers of Defense*** | a fixed AC, as long as you wear no armour: [Bracers of Defense](#bracers-of-defense) | worn by the defiler in the arena's champions' bout (AC 6: [the champions' bout](PEOPLE.md#the-champions-bout)), **Dagolar** (AC 5, the one carrying Dag's Dagger), **Balkazar** and **Wyrmias** (AC 4 each); worn by **[Celgor](PEOPLE.md#celgor-in-the-slave-pens)** in the slave pens, who sells them (AC 8); Highest Sun's festival prize (the AC 5 pair) ([festivals](PEOPLE.md#festival-prizes), first year) |
 | ![](docs/items/ashen-robe.png) | Chest | ***Ashen Robe*** | +1 AC; +1 on saves against spells | worn by **[Celgor](PEOPLE.md#celgor)** in the arena's opening show and in the slave pens. He sells it there with his scrolls, and if you kill him, it is on his body ([Robes](#robes)) |
 | ![](docs/items/veiled-robe.png) | Chest | ***Veiled Robe*** | +2 AC; +1 on every save; one more wizard spell slot at each of spell levels 1 to 3 that you can cast | sold by the **relic trader** in the market of the Grey Isles' merchants' isle ([Robes](#robes)) |
 | ![](docs/items/belt-of-might.png) | Waist | Belt of Might | STR at least 24 | on the ground in the Wyrm School |
 | ![](docs/items/girdle-of-back-defense.png) | Waist | ***Girdle of Back Defense*** | enemies don't get the +2 to hit for attacking you from behind, and thieves can't backstab you | carried by the **Troop Leader** |
 | ![](docs/items/golden-girdle-of-urnst.png) | Waist | ***Golden Girdle of Urnst*** | AC 3 better against swords (long and short), in melee | carried by **Wyrmias**, with his bracers |
 | ![](docs/items/serpent-boots.png) | Feet | Serpent Boots | give you Displacement while you wear them | a ceramic pot (the clue book's broken jar) in the Lower Castle |
-| ![](docs/items/boots-of-elvenkind.png) | Feet | ***Boots of Elvenkind*** | soft boots that make you [silent](PLAYER-GUIDE.md#hiding-in-shadows): your chance to move silently is at least 95, less a Swashbuckler's bad luck. For thieves and rangers only | the Elven Caravan's buried chest (Kel's caravan), with the Cahulaks +2; Assalia's festival prize ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
+| ![](docs/items/boots-of-elvenkind.png) | Feet | ***Boots of Elvenkind*** | soft boots that make you [silent](PLAYER-GUIDE.md#hiding-in-shadows): your chance to move silently is at least 95, but a Swashbuckler's [bad luck](KITS.md#swashbuckler) can still lower it. For thieves and rangers only | the Elven Caravan's buried chest (Kel's caravan), with the Cahulaks +2; Assalia's festival prize ([festivals](PEOPLE.md#festival-prizes), first year) |
 | ![](docs/items/boots-of-speed.png) | Feet | ***Boots of Speed*** | in a fight, you move twice as fast (Move 24 for a human instead of 12). Your AC is 2 better as long as you can move, so not while you are Stuck, Paralyzed or Slowed. Anyone can wear them. They do nothing outside a fight. Like any boots, they add 10 to moving silently ([hiding in shadows](PLAYER-GUIDE.md#hiding-in-shadows)) | in a trapped chest in the Grey Isles' **fear maze**, with someone's money |
 | ![](docs/items/living-cloak.png) | Cloak | Living Cloak | gives you Inertial Barrier while you wear it | Dagolar |
-| ![](docs/items/cloak-of-protection-plus1.png) | Cloak | ***Cloak of Protection +1*** | +1 AC and +1 on every saving throw. It does nothing with magical armour, metal armour or a shield ([protection](PLAYER-GUIDE.md#protection)) | in [Pehtucl's chest](#pehtucls-chest), which is locked and trapped, beside the slave pens' head templar. Another is Lowest Sun's festival prize ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
+| ![](docs/items/cloak-of-protection-plus1.png) | Cloak | ***Cloak of Protection +1*** | +1 AC and +1 on every saving throw. It does nothing with magical armour, metal armour or a shield ([protection](PLAYER-GUIDE.md#protection)) | in [Pehtucl's chest](#pehtucls-chest), which is locked and trapped, beside the slave pens' head templar. Another is Lowest Sun's festival prize ([festivals](PEOPLE.md#festival-prizes), first year) |
 | ![](docs/items/cloak-of-protection-plus2.png) | Cloak | ***Cloak of Protection +2*** | +2 AC and +2 on every saving throw. It does nothing with magical armour, metal armour or a shield ([protection](PLAYER-GUIDE.md#protection)) | sold by the **Cloak Seller** in the market of Draj |
 | ![](docs/items/cloak-of-displacement.png) | Cloak | ***Cloak of Displacement*** | you seem to stand a little to one side of where you are. The first attack on you in a fight always misses, whatever the roll. After that you have 2 better AC and +2 on every saving throw. Any class can wear it | worn by the **ruler** of the Grey Isles' fear maze, the last foe there. Beat him and look at his body |
 | ![](docs/items/cloak-of-the-arachnida.png) | Cloak | ***Cloak of Arachnida*** | gives you Free Action while you wear it, so no web or hold spell can stop you, and +4 on saves against paralysis, poison and death magic | sold by the **Cloak Seller** in the market of Draj |
-| ![](docs/items/wyrm-silk-robe.png) | Chest | ***Wyrm Silk Robe*** | +2 AC; +1 on every save; a druid can change [shape](PLAYER-GUIDE.md#shapeshift) once more a day; gives you Resist Fire while you wear it: +3 on saves against fire, and half damage from it ([Robes](#robes)) | **Citlali**'s thanks in the market of Draj, once House Tsalaxa's killers lie dead in her store ([Stolen silk](PEOPLE.md#the-way-through-draj)). If she dies there, it is in her strongbox |
-| ![](docs/items/cloak-of-elvenkind.png) | Cloak | ***Cloak of Elvenkind*** | a grey cloak that makes you [all but invisible](PLAYER-GUIDE.md#hiding-in-shadows) in a fight: your chance to hide is at least 95 outdoors and 90 indoors, by day too. A light you carry at night still halves it. For thieves and rangers only | the **Elven Leader**'s gift with his Gythka +2, after the fight with his men. If you can't carry it, he leaves it on the ground. Another is Assalia's festival prize ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
+| ![](docs/items/wyrm-silk-robe.png) | Chest | ***Wyrm Silk Robe*** | +2 AC; +1 on every save; a druid can change [shape](CHARACTERS.md#shapeshift) once more a day; gives you Resist Fire while you wear it: +3 on saves against fire, and half damage from it ([Robes](#robes)) | **Citlali**'s thanks in the market of Draj, once House Tsalaxa's killers lie dead in her store ([Stolen silk](PEOPLE.md#the-way-through-draj)). If she dies there, it is in her strongbox |
+| ![](docs/items/cloak-of-elvenkind.png) | Cloak | ***Cloak of Elvenkind*** | a grey cloak that makes you [all but invisible](PLAYER-GUIDE.md#hiding-in-shadows) in a fight: your chance to hide is at least 95 outdoors and 90 indoors, by day too. A light you carry at night still halves it. For thieves and rangers only | the **Elven Leader**'s gift with his Gythka +2, after the fight with his men. If you can't carry it, he leaves it on the ground. Another is Assalia's festival prize ([festivals](PEOPLE.md#festival-prizes), first year) |
 | ![](docs/items/silver-necklace.png) | Neck | Silver Necklace | gives you Biofeedback while you wear it | appears in the Lower Castle when Tara is destroyed with the Wind Potion (with Tynan's heart) |
 | ![](docs/items/silver-necklace.png) | Neck | ***Kalkin's Necklace*** | gives you Mind Bar while you wear it: 75% magic resistance against charms, holds, fear, confusion and other spells on the mind | worn by **Count Kalkin**, the guest in House Tsalaxa's villa in Draj. Have a thief steal it, or fight him for it ([his letter](PEOPLE.md#the-way-through-draj)) |
 | ![](docs/items/amulet-of-magic-resistance.png) | Neck | ***Amulet of Magic Resistance*** | 15% magic resistance, added to what you have already, for example from Mind Bar; it never shatters | carried by the **greater earth elemental** in the Grey Isles' Collapsed Tunnel, dropped where it dies |
@@ -274,11 +274,12 @@ In this game you wear gloves in a hand, as you do a shield.
 | ![](docs/items/golems-heart.png) | ***Golem's Heart*** (carried) | no power. The **Obsidian Smith** in the market of Draj makes ***Stoneheart*** out of it | left by the obsidian golem in the Crystal Garden of Draj's great pyramid |
 | ![](docs/items/tome-of-understanding.png) | ***Tome of Understanding*** | anyone can read it, like a scroll: right-click it in the inventory, then click its icon. Whoever carries it gains 1 point of WIS for good, and the tome is gone. With WIS 25 nothing happens, and you keep the tome. You can't read it in a fight. In Wake of the Ravager it is the other way round: you can read it [only in a fight](RAVAGER.md#every-feature-in-the-sequel) | **Father Garyn**'s gift, in Teaquetzl, when the party brings him the ranike pith from Notaku |
 | ![](docs/items/manual-of-quickness.png) | ***Manual of Quickness in Action*** | a book of exercises that you read like the tome. The reader gains 1 point of DEX for good, and the manual is gone. With DEX 25 nothing happens, and you keep it | sold by the **relic trader** in the market of the Grey Isles' merchants' isle |
-| ![](docs/items/apple.png) ![](docs/items/scroll.png) ![](docs/items/celgor-scroll.png) | Magic fruit (15 kinds), spell scrolls (19), psionic scrolls (11), ***Celgor's six scrolls*** | used once | many places. Celgor sells his in [his shop](FEATURES.md#celgor) in the slave pens. A defiler's body can have a scroll of any preserver spell ([defilers' scrolls](FEATURES.md#defilers-scrolls)) |
+| ![](docs/items/apple.png) ![](docs/items/scroll.png) | Magic fruit (15 kinds), spell scrolls (19), psionic scrolls (11), ***Celgor's six scrolls*** | used once | many places. Celgor sells his in [his shop](PEOPLE.md#celgor-in-the-slave-pens) in the slave pens. [A defiler's body](#defilers-scrolls) can have a scroll of any preserver spell |
 
 ## Every mundane weapon
 
-The Weapon Merchant and the Bowyer are in Teaquetzl, and Jark and Kel are in the Elven Caravan. **New** marks what the mod adds. A stone pick can be your first weapon, and two more lie in the Hot Springs. Deepbiter is the magic pick.
+A mundane weapon is a plain one, without magic. The Weapon Merchant and the Bowyer are in Teaquetzl, and Jark and Kel are in the Elven Caravan.
+**New** marks the weapons that the mod adds, and "the mod's" the people who have one only with the mod. A stone pick can be your first weapon, and two more lie in the Hot Springs.
 
 | Icon | Type | Material | Sold by | Carried by, or found in | Notes |
 |---|---|---|---|---|---|
@@ -290,7 +291,7 @@ The Weapon Merchant and the Bowyer are in Teaquetzl, and Jark and Kel are in the
 | ![](docs/items/metal-dagger.png) | dagger | metal | — | Tobrian | **new**: the game's dagger, in metal |
 | ![](docs/items/obsidian-dagger.png) | dagger | obsidian | — | Defiler, Notaku, a body in the thorn maze on the Grey Isles' Druid's isle, the Obsidian Smith, Ydris, Count Kalkin and the Hired Defiler (Draj) | — |
 | ![](docs/items/stone-dagger.png) | dagger | stone | Jark, Weapon Merchant | Balkazar, Dagolar, Wyrmias, Tobrian, Villager, Linara, Maris, a chest in Dagolar's tunnels, on the ground in the Wyrm School (the Hermit's is Nightsliver with the mod), the final battle's Psionicist (the mod's), a chest in House Tsalaxa's villa and a Hired Knife (Draj) | — |
-| ![](docs/items/bone-short-sword.png) | short sword | bone | Jark, Weapon Merchant | Renegade, Mirlon, Demothi, the arena's champions (the halfling), Runner Leader (the Grey Isles) | **new**: 1d6 |
+| ![](docs/items/bone-short-sword.png) | short sword | bone | Jark, Weapon Merchant | Renegade, Mirlon, Demothi, the arena's champions (the halfling), Runner Leader and Runner Guard (the Grey Isles) | **new**: 1d6 |
 | ![](docs/items/metal-short-sword.png) | short sword | metal | Weapon Merchant | — | **new**: 1d6; like Shadowseeker, but without the plus |
 | ![](docs/items/obsidian-short-sword.png) | short sword | obsidian | Jark, Weapon Merchant | Chaero, House Tsalaxa's agent (the Grey Isles), Ular Lael (Draj) | **new**: 1d6 |
 | ![](docs/items/bone-mace.png) | mace | bone | Jark, Weapon Merchant | Krikor, Templar, a chest in the Wyrm Belly, a chest in Dagolar's tunnels | — |
@@ -317,16 +318,16 @@ The Weapon Merchant and the Bowyer are in Teaquetzl, and Jark and Kel are in the
 | ![](docs/items/sling.png) | sling | leather | Bowyer | Mehtar, Renegade, a chest in the slave pens, a bag in the slave pens | — |
 | ![](docs/items/staff-sling.png) | staff sling | leather | Jark, Bowyer | the arena's champions (the halfling) | throws [stinkpots](PLAYER-GUIDE.md#stinkpots) that do 1d3 damage. Whoever is hit must save against poison, or is nauseated, with −2 to hit for 1d3+1 rounds |
 | ![](docs/items/great-sword.png) | two-handed sword | obsidian | Weapon Merchant | — | **new**, from Wake of the Ravager: 1d10, 3d6 against a large target; two-handed |
-| ![](docs/items/lotulis.png) | lotulis | stone | Weapon Merchant | Drajian Guard, a Templar in the slave pens, Temple Guard, Moon Priest, Izel and Cuetzal (Draj) | **new**, from Wake of the Ravager: 1d10, 1d12 against a large target; two-handed; as a [weapon spec](WEAPON-SPECS.md), it attacks a second foe too ([two-headed weapons](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal)) |
-| ![](docs/items/double-spear.png) | double spear | wood | The relic trader in the market of the Grey Isles' merchants' isle | the arena's Gladiators (two of the three) | **new**, from Wake of the Ravager: 1d8; two-handed; for gladiators only, as in the sequel; as a [weapon spec](WEAPON-SPECS.md), it attacks a second foe too, for 1 less damage ([two-headed weapons](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal)) |
-| ![](docs/items/trikal.png) | trikal | wood | The relic trader in the market of the Grey Isles' merchants' isle | one of the arena's three Gladiators | **new**, from Wake of the Ravager: 1d10; two-handed; gladiators only, as in the sequel; as a [weapon spec](WEAPON-SPECS.md), its hits can trip a foe ([trikal](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal)); reaches two squares, like a polearm ([polearm reach](PLAYER-GUIDE.md#polearm-reach)) |
+| ![](docs/items/lotulis.png) | lotulis | stone | Weapon Merchant | Drajian Guard, a Templar in the slave pens, Temple Guard, Moon Priest, Izel and Cuetzal (Draj) | **new**, from Wake of the Ravager: 1d10, 1d12 against a large target; two-handed; if you are [specialized](WEAPON-SPECS.md) in it, you attack a second foe too ([two-headed weapons](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal)) |
+| ![](docs/items/double-spear.png) | double spear | wood | The relic trader in the market of the Grey Isles' merchants' isle | the arena's Gladiators (two of the three) | **new**, from Wake of the Ravager: 1d8; two-handed; for gladiators only, as in the sequel; if you are [specialized](WEAPON-SPECS.md) in it, you attack a second foe too, for 1 less damage ([two-headed weapons](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal)) |
+| ![](docs/items/trikal.png) | trikal | wood | The relic trader in the market of the Grey Isles' merchants' isle | one of the arena's three Gladiators | **new**, from Wake of the Ravager: 1d10; two-handed; gladiators only, as in the sequel; if you are [specialized](WEAPON-SPECS.md) in it, your hits can trip a foe ([trikal](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal)); reaches two squares, like a polearm ([polearm reach](PLAYER-GUIDE.md#polearm-reach)) |
 | ![](docs/items/javelin.png) | javelin | obsidian | Weapon Merchant, Bowyer | Village Hero, Elite Guard (in place of the bow), one of the arena's Silt Runners, some Silt Runners (the Grey Isles) | **new**, from Wake of the Ravager: 1d6; you throw it from the missile slot, like the chatkcha |
 | ![](docs/items/metal-great-sword.png) | two-handed sword | metal | The relic trader in the market of the Grey Isles' merchants' isle | the arena's champions (the half-giant) | **new**: the two-handed sword, in metal |
 | ![](docs/items/metal-lotulis.png) | lotulis | metal | The relic trader in the market of the Grey Isles' merchants' isle | — | **new**: the lotulis, in metal |
 | ![](docs/items/obsidian-lotulis.png) | lotulis | obsidian | Melkor (Gedron) | — | **new**: the lotulis, in obsidian, so a fire cleric can use it too |
 | ![](docs/items/bone-great-sword.png) | two-handed sword | bone | Melkor (Gedron) | — | **new**: the two-handed sword, in bone, so a water cleric can use it too. It weighs 11 lb and the obsidian and metal ones 15, in both games, because bone weapons are lighter |
 | ![](docs/items/metal-javelin.png) | javelin | metal | — | the slave pens' weapon rack | **new**: the javelin, in metal |
-| ![](docs/items/darts.png) | darts | wood | Bowyer | Silt Runner (in place of the sling), the White Sand Outlaws (Slave Hunters) | **new**, from Wake of the Ravager: 1d3 (1d2 against a large target); you throw two a round from the missile slot |
+| ![](docs/items/darts.png) | darts | wood | Bowyer | Silt Runner (in place of the sling) | **new**, from Wake of the Ravager: 1d3 (1d2 against a large target); you throw two a round from the missile slot |
 
 ## Every mundane armour piece
 
@@ -342,42 +343,36 @@ Ring, brigandine and scale armour are made of bone. Without armour, most charact
 | Arms | leather | Leather Arm Armor | 1 | Armor Merchant, the Obsidian Smith (Draj) | Churrr, Krikor, Ranger, Kurzak, Chaero, Castle Guard, Guard, Arant's Guard, Scar, Scar's henchmen (the mod's), Arena Guard, Warrior, Dagolar Guard, Tobrian, Caravan Guard, Lt. Kwerin, Mayor of Gedron, Slaver Guard, Merzol, Messenger, Visitor, Notaku, Village Hero, Kalinin, Seref (the mod's), the arena's champions (the halfling, the elf), Hototo, Dagger, Arant's lazy guard (the mod's), House Guard and Captain (the Grey Isles), Drajian Guard, Temple Guard, Jaguar Warrior, House Guard, Hired Knife, Ydris, Ylakez and Kurzak (Draj) | — |
 | Arms | bone | Ring Arm Armor | 1 | Armor Merchant | Wyvern Master, Mikquetzl | — |
 | Arms | bone | Brigandine Arm Armor | 1 | Armor Merchant | Keldar, Templar, Chaya, Caravan Master, Chahl, Elven Leader, Gladiator, Uzoma, Moon Priest, Izel, Cuetzal and House Giant (Draj) | — |
-| Arms | bone | Scale Arm Armor | 1 | Jark | Uskuye, Elite Guard (Draj's too), a chest in the slave pens, the arena's champions (the half-giant, the mul, the dwarf), Count's Guard, Pehtucl and Balint (Draj) | **new** placement |
+| Arms | bone | Scale Arm Armor | 1 | Jark | Uskuye, Elite Guard (Draj's too), a chest in the slave pens, the arena's champions (the half-giant, the mul, the dwarf), Count's Guard, Pehtucl and Balint (Draj) | it was in the game's files, but nobody had one |
 | Arms | metal | Chain Arm Armor | 2 | — | Templar, Army Commander, a chest in the Undermountain | — |
 | Legs | leather | Leather Leg Armor | 1 | Armor Merchant, the Obsidian Smith (Draj) | Warren Chief, Churrr, Ranger, Skull Guardian, Worshipper, Mayor of Gedron, Council Member, Notaku, Village Hero, a chest in the Upper Castle, the arena's champions (the halfling, the elf), Scar (the mod's), House Guard and Captain (the Grey Isles), Drajian Guard, Temple Guard, Jaguar Warrior and House Guard (Draj) | — |
 | Legs | bone | Ring Leg Armor | 1 | Jark, Armor Merchant | Mikquetzl | — |
 | Legs | bone | Brigandine Leg Armor | 1 | Jark, Armor Merchant | Keldar, Templar, Chaya, Caravan Master, Chahl, Elven Leader, Moon Priest, Izel, Cuetzal and House Giant (Draj) | — |
-| Legs | bone | Scale Leg Armor | 1 | Jark | Uskuye, Elite Guard (Draj's too), a chest in the slave pens, the arena's champions (the half-giant, the mul, the dwarf), Count's Guard, Pehtucl and Balint (Draj) | **new** placement |
+| Legs | bone | Scale Leg Armor | 1 | Jark | Uskuye, Elite Guard (Draj's too), a chest in the slave pens, the arena's champions (the half-giant, the mul, the dwarf), Count's Guard, Pehtucl and Balint (Draj) | it was in the game's files, but nobody had one |
 | Legs | metal | Chain Leg Armor | 1 | Armor Merchant | Army Commander, a skeleton in the Upper Castle | — |
-| Head | leather | Helm | 0 (1 with [Helms give AC 1](FEATURES.md#helms-give-ac-1)) | Armor Merchant, Kel (who sells it as Dapartea's Helm) | Kurzak, a chest in the Upper Castle, a chest in the slave pens, a bag in the slave pens, the arena's champions (the halfling, the elf), Scar (the mod's), Count's Guard, a chest in House Tsalaxa's villa and one in the great pyramid (Draj) | **new** placement |
+| Head | leather | Helm | 0 (1 with [Helms give AC 1](FEATURES.md#helms-give-ac-1)) | Armor Merchant, Kel (who sells it as Dapartea's Helm) | Kurzak, a chest in the Upper Castle, a chest in the slave pens, a bag in the slave pens, the arena's champions (the halfling, the elf), Scar (the mod's), Count's Guard, a chest in House Tsalaxa's villa and one in the great pyramid (Draj) | it was in the game's files, but nobody had one |
 | Head | bone | Bone Helm | 0 (1 with [Helms give AC 1](FEATURES.md#helms-give-ac-1)) | — | a chest in the slave pens, the arena's champions (the half-giant, the mul, the dwarf) | **new**: the helm of the bone scale set, for anyone who can wear that armour, so not for thieves |
-| Hand | wood | Shield | 1 | the Obsidian Smith (Draj) | Wyvern Master, Chaya, Elven Leader, Templar, a chest in the slave pens, Runner Leader and Court Guard (the Grey Isles), Count's Guard, Pehtucl, Balint and Maxtlixoco (Draj) | — |
-| Hand | leather | Shield | 1 | — | Keldar, Templar, Caravan Master, the arena's champions (the half-giant, the halfling, the elf) | — |
+| Hand | wood | Shield | 1 | the Obsidian Smith (Draj) | Wyvern Master, Chaya, Elven Leader, Templar, a chest in the slave pens, Runner Leader, Runner Guard and Court Guard (the Grey Isles), Count's Guard, Pehtucl, Balint and Maxtlixoco (Draj) | — |
+| Hand | leather | Shield | 1 | — | Keldar, Templar, Caravan Master, the arena's champions (the half-giant, the halfling, the elf); Legcrusher and the guards of the caravan, the castle and Teaquetzl (the mod's) | — |
 
 In the slave pens, a chest holds bone scale for the chest, the arms ![](docs/items/bone-scale-arm-armor.png) and the legs ![](docs/items/bone-scale-leg-armor.png), a Bone Helm ![](docs/items/bone-helm.png) and Arrows +3. Kurzak wears a leather helm ![](docs/items/leather-helm.png).
 
 ## The mod's new items
 
-The game's makers meant to give you these three things, but the game never did. The mod does.
+The tables above have them all: the magic ones in ***bold italics***, the plain ones marked **new**. [Wake's items](ITEMS-RAVAGER.md) has the sequel's.
 
-| Item | Value in ceramic | Where to find it |
-|---|---:|---|
-| Announcer's money box | 500 inside | Spare the defeated Announcer. Open the coin heap at his feet for five sacks of 100. |
-| Feather | 5 | Hit the arena's vulture for two feathers. One nest also holds a feather with the magical fruit. |
-| [Leather Helm +1](#head) | 4,000 | A chest in the Subterranean Temple beneath Teaquetzl. |
-
-A new game has everything. In a game you have already begun, people carry the new gear only in areas you haven't entered yet. The arena's ring and Thornwall come from the Loader itself, so keep it running. A thief can [steal](FEATURES.md#picking-pockets) Shadowseeker, Gutterknot and Mindshard.
+A new game has everything. In a game you have already begun, people carry the new gear only in areas you haven't entered yet. The arena's ring and Thornwall come from the Loader itself, so keep it running. A thief can [steal](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) Shadowseeker, Gutterknot and Mindshard.
 
 The shops of Teaquetzl and of the Grey Isles' merchants' isle sell six kinds of weapon from Wake: two-handed swords, lotulis, double spears, trikals, javelins and darts. The merchants' isle has a metal two-handed sword and a metal lotulis. A metal javelin lies on the weapon rack in the slave pens. Melkor in Gedron sells an obsidian lotulis and a bone Great Sword, which is a two-handed sword.
 
-**Grey Isles loot**
+### Loot on the Grey Isles
 
-- **Silt runners** carry obsidian javelins (1d6 when thrown) and bone polearms. Their leaders have bone short swords and wooden shields.
+- **Silt runners** carry obsidian javelins (1d6 when thrown) and bone polearms. Their leaders and the leaders' guards have bone short swords and wooden shields.
 - **The outpost's guards** and the guard at the pens carry bone polearms and wear leather on chest, arms and legs. Their captain wears Inixhide with leather arms and legs, and wields Headsman. The house's agent in the market has an obsidian short sword, a bow, 24 arrows and a leather chest.
 - **The judge's eight Court Guards** each have an old obsidian long sword and a wooden shield.
 - Some runners, guards and ssurran raiders have a piece of fruit.
 
-**Draj loot**
+### Loot in Draj
 
 | Who | Weapons | Armour |
 |---|---|---|
@@ -395,10 +390,13 @@ The shops of Teaquetzl and of the Grey Isles' merchants' isle sell six kinds of 
 
 The golem leaves its heart. Some people have a piece of fruit. The chests in the villa and the pyramid hold gems, rings, clothes and gear, and the pyramid's archive has two scrolls.
 
-**Containers.** On the Isles and in Draj you can search 97 chests, jars, skeletons and heaps of junk. Nobody minds. Some are empty. The others hold a few coins or plain gear, and sometimes a gem or a ring.
+**Containers.** On the Isles and in Draj together you can search 97 chests, jars, skeletons and heaps of junk. Nobody minds. Some are empty. The others hold a few coins or plain gear, and sometimes a gem or a ring.
 
-**Defilers' scrolls.** With [this option](FEATURES.md#defilers-scrolls) on, each defiler in a fight has a 1 in 20 chance of carrying a scroll of a preserver spell. Look for it on the body. If you load a save from before the fight, the chance is new. A scroll is worth 3,000 ceramic pieces for each level of its spell, and shops pay you 1,800 of that.
-The defilers are Balkazar, Wyrmias, Tara, the Troop Leader, the arena's Defiler, the Dark Spiders, the Spider Mother, the Hermit, and the thri-kreen Click-tunk!, Churr-te-tunk! and Cheee-smak-tunk!. Celgor in the pens has a scroll of his own.
+### Defilers' scrolls
+
+With [this option](LOADER.md#new-content) on, some defilers have a 1 in 20 chance of carrying a scroll of a preserver spell into a fight. Look for it on the body. If you load a save from before the fight, the game rolls again. A scroll is worth 3,000 ceramic pieces for each level of its spell, and shops pay you 1,800 of that.
+
+These defilers may have one: Balkazar, Wyrmias, Tara, the Troop Leader, the arena's Defiler, the Dark Spiders, the Spider Mage, the Hermit, and the thri-kreen Click-tunk!, Churr-te-tunk! and Cheee-smak-tunk!. Celgor in the pens has another scroll.
 
 ### Carried lights
 
@@ -411,7 +409,7 @@ The defilers are Balkazar, Wyrmias, Tara, the Troop Leader, the arena's Defiler,
 | ![](docs/items/moonlight.png) Moonlight | A hand, wielded | **Maxtlixoco**, the high templar in Draj's great pyramid, base price 62,400 ceramic | comes with a party that has it |
 | ![](docs/items/lantern-of-continual-darkness.png) Lantern of Continual Darkness | Lantern square below the waist | the false patriarch of House Tsalaxa: his true form wears it, base price 2,500 ceramic | worn by **Solurnis**, the yuan-ti's senior mage in El's temple, base price 2,500 ceramic |
 
-![The Far Sands at night: a wide ring of white light around the party, one of them wearing the Lantern of Continual Light, and two salt traders in the dark beyond it](docs/lantern-continual-light.png)
+![The Far Sands at night: a wide ring of white light around the party, one of them wearing the Lantern of Continual Light, and two salt traders where it fades](docs/lantern-continual-light.png)
 
 [How far each light reaches](PLAYING-WITH-THE-MOD.md#day-and-night) is on another page. If you carry more than one, the widest counts. The prices are before your leader's Charisma.
 At night about one in three raiders, slavers, guards and Draxans carries a light. So does Celgor. You can take it from an enemy's body.
@@ -436,7 +434,7 @@ These items shine too, while you wear or hold them:
 
 They need no fuel, but in the pack they give no light. Like a torch, they halve their bearer's chance to hide at night, and magical darkness puts them out.
 
-A lantern has its own place below the waist, so you can wear a belt too. In an older save, a lantern in the belt's place still works.
+You wear a lantern below the waist, so you can wear a belt too. In an older save, a lantern in the belt's place still works.
 
 ### Prices
 
@@ -510,8 +508,6 @@ Only a thri-kreen can wear these plates of shell: one each for the chest, arms a
 - **In Shattered Lands** the set takes a thri-kreen from AC 5 to AC 2. The Tohr-kreen in the [champions' bout](PEOPLE.md#the-champions-bout) has the chest. The Guardian in the Wyrm School has the arms, and the thri-kreen with Skycutter in the Gemfields has the legs.
 - **In Wake** a better set, with amber plates, goes from AC 5 to AC −1. Its chest also gives Free Action. The green pieces from Shattered Lands stay as they are.
 
-How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-chitinward).
-
 ### Bracers of Defense
 
 In the game these are called **BRACERS/DEFNS**, and you wear them on the arms. Any class can. They give you a fixed AC: 10 less their plus, so a +4 pair gives AC 6. A preserver can cast in them.
@@ -522,8 +518,6 @@ They work only while you wear no armour on chest, arms or legs, and no helm. A s
 |---|---|---|---|---|
 | ![Laced leather cuffs](docs/items/bracers-of-defense-ac-8.png) | ![Short rolled cuffs](docs/items/bracers-of-defense.png) | ![Flared, double-banded cuffs](docs/items/bracers-of-defense-ac-5.png) | ![Overlapping steel plates](docs/items/bracers-of-defense-ac-4.png) | ![Pointed cuffs with a gold spine](docs/items/bracers-of-defense-ac-2.png) |
 
-How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#bracers-of-defense).
-
 ### Robes
 
 Only preservers, psionicists and druids can wear these robes. A robe goes on the chest and lowers your AC by its plus, as long as you wear no armour on arms, legs or head. You can cast in it. Bracers, and rings and cloaks of protection, add to it.
@@ -532,18 +526,14 @@ Only preservers, psionicists and druids can wear these robes. A robe goes on the
 |---|---|---|
 | ![](docs/items/ashen-robe.png) | **Ashen Robe** (+1) | AC 1 better; +1 on saves against wizards' and priests' spells |
 | ![](docs/items/veiled-robe.png) | **Veiled Robe** (+2), a robe of the Veiled Alliance | AC 2 better; +1 on every save; one more wizard spell slot at each of spell levels 1, 2 and 3, if the wearer already has slots of that level |
-| ![](docs/items/wyrm-silk-robe.png) | **Wyrm Silk Robe** (+2) | AC 2 better; +1 on every save; Resist Fire while worn; a druid changes [shape](PLAYER-GUIDE.md#shapeshift) once more a day |
+| ![](docs/items/wyrm-silk-robe.png) | **Wyrm Silk Robe** (+2) | AC 2 better; +1 on every save; Resist Fire while worn; a druid changes [shape](CHARACTERS.md#shapeshift) once more a day |
 
 The dice log shows the robe's saving throw bonus.
-
-How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#robes).
 
 ### Icons and names
 
 An item on the ground shows its icon. A magic weapon glints in the colours of its icon while somebody holds it.
 The game has room for 15 letters, so it shortens some names: **RING/PROTECTION** is a Ring of Protection and **Cloak/Protectn** a Cloak of Protection. The Loader and the dice log have the full names.
-
-![Two item icons from the inventory screen: Arrowbane, a silver circlet, and the Sunking Crown, a gold crown](docs/head-items.png)
 
 ![Shadowseeker's item box in the game: 22000, Detect Invisibility's icon, "Metal +1 Shadowseeker", 1D6+1/1D8+1](docs/shadowseeker-box.png)
 
@@ -565,79 +555,29 @@ The head templar's chest in the slave pens holds a Cloak of Protection +1 and th
 
 Once the chest is open, it stays open.
 
-How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#pehtucls-chest).
+### Three things brought back
+
+The game's makers meant to give you these, but the game never did. With the mod you get them.
+
+| Item | Value in ceramic | Where to find it |
+|---|---:|---|
+| Announcer's money box | 500 inside | Spare the defeated Announcer. Open the coin heap at his feet for five sacks of 100. |
+| Feather | 5 | Hit the arena's vulture for two feathers. One nest also holds a feather with the magical fruit. |
+| [Leather Helm +1](#head) | 4,000 | A chest in the Subterranean Temple beneath Teaquetzl. |
 
 ## Items against acid
 
-The tables show how often an item [survives acid](PLAYER-GUIDE.md#acid), by its material and its magical bonus. If the numbers in a row differ, the better one counts. Of your armour, only what you wear on your chest, arms and legs can break, and no more than one piece for each hit. Some attacks can break a weapon instead.
+Acid can destroy what you wear or hold. [The player's guide](PLAYER-GUIDE.md#acid) has the rule and the number that each material needs.
+Of your armour, only what you wear on your chest, arms and legs can break, and no more than one piece for each hit.
 
 - **In Shattered Lands** the danger is the Rampager's acid. Each of its hits can take a piece of armour, even if you make your saving throw. The Babau's touch can take armour or the weapon in your hand.
 - **In Wake** it is the spell Crystal Brittle. It can take the melee weapon in your hand, or else a piece of armour. Bows, slings and chatkchas are safe.
 
-### Chest
+Silk, chitin and bracers count as cloth.
 
-| Item | Saved in the game | Saved with the mod |
-|---|---|---|
-| Leather Chest Armor | 0% | 55% (needs 10) |
-| Leather Chest Armor +1, ***Inixhide*** | 0% | 60% (needs 9) |
-| Ring, brigandine or scale chest (bone) | 0% | 50% (needs 11) |
-| ***Moonscale*** (the chest: bone, +1) | 0% | 55% (needs 10) |
-| Chain chest | 0% | 40% (needs 13) |
-| Tanelyv's Armor (metal, no plus) | 0% | 40% (needs 13) |
-| Silk Armor +2 (has no material, so it counts as cloth) | 0% | 55% (needs 10) |
-| ***Chitinward*** (chitin, counts as cloth) | 0% | 45% (needs 12) |
-| Drake Armor +1, Shimmer Armor +3, ***Grey's Scale*** +2 (the chest), ***Wyrm Silk Robe*** +2, the sequel's ***Warden's Chest*** +1 and ***Chitinward*** +1 (each with a power) | 100% | 100% |
-| ***Ashen Robe*** (cloth, +1) | 0% | 50% (needs 11) |
-| ***Veiled Robe*** (cloth, +2) | 0% | 55% (needs 10) |
-| The sequel's ***Dusk Robe*** (cloth, +3) | 0% | 60% (needs 9) |
+Some things are safer than the rule says, because the original games' numbers for them were lower:
 
-### Arms and legs
+- **Armour with a magic power** never breaks: Drake Armor, Shimmer Armor, the chest of Grey's Scale, the Wyrm Silk Robe and, in Wake, the Warden's Chest and the better Chitinward.
+- **A weapon** of any material needs an 8 at most, and 1 less for each plus. So a plain bone sword survives on an 8, and a metal axe +1 on a 7.
 
-Each piece is checked on its own.
-
-| Item | Saved in the game | Saved with the mod |
-|---|---|---|
-| Leather arm or leg armour | 0% | 55% (needs 10) |
-| Ring, brigandine or scale arm or leg armour (bone) | 0% | 50% (needs 11) |
-| ***Moonscale*** arms or legs (bone, +1) | 0% | 55% (needs 10) |
-| Chain arm or leg armour | 0% | 40% (needs 13) |
-| The sequel's ***Warden's Arms***, ***Warden's Legs*** (metal, +1) | 0% | 45% (needs 12) |
-| Tanelyv's Armor arms or legs; Grey's Scale (metal, +2) | 0% | 50% (needs 11) |
-| ***Chitinward Arms***, ***Chitinward Legs*** (chitin, count as cloth) | 0% | 45% (needs 12) |
-| The sequel's ***Chitinward Arms***, ***Chitinward Legs*** (+1) | 0% | 50% (needs 11) |
-| ***Bracers of Defense*** AC 9 (the sequel's plain pair; they have no material, so they count as cloth, +1) | 0% | 50% (needs 11) |
-| ***Bracers of Defense*** AC 8 (+2) | 0% | 55% (needs 10) |
-| ***Bracers of Defense*** AC 6 (+4) | 0% | 65% (needs 8) |
-| ***Bracers of Defense*** AC 5 (+5) | 0% | 70% (needs 7) |
-| ***Bracers of Defense*** AC 4 (+6) | 0% | 75% (needs 6) |
-| ***Bracers of Defense*** AC 2 (+8) | 0% | 85% (needs 4) |
-
-### Weapons held
-
-A weapon that casts a spell counts as one with a magical power.
-
-| Item | Saved in the game | Saved with the mod |
-|---|---|---|
-| Plain bone or metal weapons | 65% | 65% (needs 8) |
-| Plain wooden weapons | 65% | 65% (needs 8) |
-| Plain stone or obsidian weapons | 65% | 80% (needs 5) |
-| Bone +1: Hornblade, Draketooth, Polearm +1, ***Cahulaks +1***, ***Stillwater***, ***Hayneedle***, ***Drakejaw***, ***Thornwall***, ***Kreenfang***, ***Bone Great Sword +1*** | 70% | 70% (needs 7) |
-| Bone +2: Swiftbite, Mace +2, ***Gythka +2*** | 75% | 75% (needs 6) |
-| Bone +2 with a power: ***Cahulaks +2*** (Cause Light Wounds) | 75% | 75% (needs 6) |
-| Bone +3: Gythka +3 | 80% | 80% (needs 5) |
-| Metal +1: Soulcrusher, Axe +1, ***Shadowseeker*** | 70% | 70% (needs 7) |
-| Metal +2: El's Drinker, ***Greenbright***, ***Galefang***, ***Headsman***, ***Linebreaker***, ***Ironwhirl***, ***Great Sword +2***, ***Lotulis +2*** | 75% | 75% (needs 6) |
-| Metal +3: Dag's Dagger, Great Axe +3, ***Great Sword +3*** | 80% | 80% (needs 5) |
-| Metal +4: Dragonsbane | 85% | 85% (needs 4) |
-| Obsidian +1: Bloodwrath, ***Mindshard***, ***Emberlash***, ***Obsidian Lotulis +1*** | 70% | 85% (needs 4) |
-| Obsidian +1 with a power: Blackmace | 70% | 90% (needs 3) |
-| Obsidian +2: ***Nightsliver***, ***Glasshewer***, ***Moonlight*** by day | 75% | 90% (needs 3) |
-| Obsidian +2 with a power: Dark Flame, Terror Blade (Poison), ***Searing Blade*** (Focus Heat) | 75% | 95% (needs 2) |
-| Obsidian +3 with a power: ***Smoking Mirror*** (Cause Fear) | 80% | 100% (needs 1) |
-| Obsidian +4: ***Stoneheart***, ***Moonlight*** at night | 85% | 100% (needs 1) |
-| Stone +1: ***Deepbiter***, ***Lotulis +1*** | 70% | 85% (needs 4) |
-| Wooden +1: Parting Staff, ***Gutterknot***, ***Double Spear +1***, ***Trikal +1*** | 70% | 70% (needs 7) |
-| Wooden +1 with a power: Balk's Staff | 70% | 75% (needs 6) |
-| Wooden +2: Quarterstaff +2, ***Maca***, ***Double Spear +2***, ***Trikal +2*** | 75% | 75% (needs 6) |
-| Wooden +3 with a power: ***Last Word*** (Bestow Curse) | 80% | 85% (needs 4) |
-| Leather gloves with a power: Chameleon Gloves, Quicksilver Glove | 65% | 65% (needs 8) |
+How the mod does it, for developers: [the Chitinward](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-chitinward), [the bracers](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#bracers-of-defense), [the robes](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#robes), [the defilers' scrolls](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#defilers-scrolls), [Pehtucl's chest](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#pehtucls-chest).

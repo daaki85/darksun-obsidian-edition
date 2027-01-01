@@ -65,11 +65,11 @@ class Creatures(unittest.TestCase):
                 self.check(Creature(move, isles.picture(name, "base", wake), isles.motion(name, wake)), (name, wake))
 
     def test_they_are_known_by_their_drawing(self):
-        """A map gives each of its own figures a number, so another map's silt spawn has another one."""
+        """A map gives each of its own figures a number, so another map's kank has another one."""
         for wake in (False, True):
-            objects = {("BMP ", number): isles.picture(name, "base", wake) for number, name in ((5316, "silt-spawn"), (7001, "kank"))}
+            objects = {("BMP ", number): isles.picture(name, "base", wake) for number, name in ((5316, "kank"), (7001, "kank"))}
             found = idlecrowds.figures(objects, wake)
-            self.assertEqual({(f.wake if wake else f.sl): f.move for f in found}, {5316: idlecrowds.SPAWN, 7001: idlecrowds.KANK})
+            self.assertEqual({(f.wake if wake else f.sl): f.move for f in found}, {5316: idlecrowds.KANK, 7001: idlecrowds.KANK})
             self.assertEqual(idlebeasts.figures(objects, wake), [])
 
     @unittest.skipUnless(SL and WOTR, "both games' files")

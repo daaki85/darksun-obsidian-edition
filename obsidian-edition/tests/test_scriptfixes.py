@@ -277,6 +277,7 @@ class FountainTests(unittest.TestCase):
         at = {o.at: o for o in ops}
         self.assertEqual((at[0xE7D].code, at[0xEDB].args), (sf.JUMP, [("n", 0), ("var", 13, 555)]))
         detour = [o for o in ops if o.at >= at[0xE7D].args[0][1]]
+        detour = detour[:[(o.code, o.args) for o in detour].index((sf.JUMP, [("n", 0xEDB)])) + 1]  # (the guavas' follows)
         self.assertEqual(detour[-1].code, sf.JUMP)
         self.assertEqual(detour[-1].args, [("n", 0xEDB)])
         ordered = lambda o: o.code in (sf.HUNT, sf.NO_ORDERS, sf.SIGHT)
@@ -290,9 +291,21 @@ class FountainTests(unittest.TestCase):
 
     def test_guavas(self):
         """Pehtucl's four guavas are made new (9999), not counted off the first one in his pack."""
-        gives = [[o.args for o in gpl.walk(ops) if o.code == 0x39 and ("n", -31031) in o.args]
+        gives = [[o.args for o in gpl.walk(ops) if o.code == 0x39 and o.at < 0x60F and ("n", -31031) in o.args]
                  for ops in (gpl.decode(self.game[("GPL ", 145)], self.types), self.ops(145))]
         self.assertEqual(gives, [[[("n", 4), ("n", -31031), ("var", 137, 37), ("n", who)]] for who in (-37, 9999)])
+
+    def test_guavas_left(self):
+        """Those the talker has no room for are tried on every member's pack, what each takes counted off, then laid down new
+        with a line; the game's laid them down (2Fh) out of his one guava."""
+        at = {o.at: o for o in self.ops(145)}
+        self.assertEqual((at[0x60F].code, at[0x618].code), (sf.JUMP, sf.ENDIF))
+        ops, left = [o for o in at.values() if o.at >= at[0x60F].args[0][1]], ("var", 0x82, 0)
+        ops = ops[:[(o.code, o.args) for o in ops].index((sf.JUMP, [("n", 0x618)]))]
+        gives = [o.args for o in gpl.walk(ops) if o.code == 0x39]
+        self.assertEqual(gives, [[left, ("n", -31031), ("n", n), ("n", 9999)] for n in range(4)])
+        self.assertEqual([o.args[:2] for o in ops if o.code == 0x25], [[("n", -31031), left]])
+        self.assertFalse([o for o in ops if o.code == 0x2F])
 
     def test_gifts_laid_down_whole(self):
         """Mehtar and the Warren Chief lay down (2Fh) as many of the fruit and the helm as the word at +02h says: 1 left
@@ -671,6 +684,18 @@ class StoryRepairs(unittest.TestCase):
         self.assertEqual(code[start:start+17], bytes.fromhex("168f018e02 16cd01938e05 16cd01928e06"))
         start = gpl.op_at(code, 0x4F9, self.fields).args[0][1]
         self.assertEqual(code[start:start+8], bytes.fromhex("168f018e08 6403fa"))
+
+    def test_egrus_after_the_army(self):
+        """With Draj's army beaten (138) he says one thing and goes; before, all as it was (#2056)."""
+        code = self.fixed["GPL ", 107]
+        start = gpl.op_at(code, 0x51C, self.fields).args[0][1]
+        ops = [o for o in gpl.decode(code, self.fields) if o.at >= start][:6]
+        self.assertEqual([o.code for o in ops], [0x22, sf.TEST, sf.IF, sf.PRINT, sf.JUMP, sf.ENDIF])
+        self.assertEqual(ops[1].args, [("var", 141, 138)])
+        self.assertEqual(ops[2].args, [("n", ops[5].at)])
+        self.assertEqual(ops[3].args[0], ("n", sf.TALK))
+        self.assertEqual(ops[4].args, [("n", 0x702)])
+        self.assertEqual(gpl.op_at(code, 0x525, self.fields).args, [("var", 141, 407)])
 
     def test_scattered_replies(self):
         # Check the target of each original reply and its actual condition.

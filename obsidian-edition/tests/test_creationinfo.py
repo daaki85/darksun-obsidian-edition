@@ -1,5 +1,5 @@
 """The wide creation panel's text (dsloader.creationinfo): every creation class and every kit has
-its entry, each taken from the manual (CHARACTERS.md, PLAYER-GUIDE.md, KITS.md), in letters the game's font has."""
+its entry, each taken from the manual (CHARACTERS.md, MAGIC.md, KITS.md), in letters the game's font has."""
 import os
 import re
 import sys
@@ -40,7 +40,7 @@ class CreationInfo(unittest.TestCase):
         with open(os.path.join(HERE, "KITS.md"), encoding="utf-8") as f:
             kits = creationinfo.plain(f.read())
         for key, e in self.entries.items():
-            self.assertIn(e["text"], guide, key)
+            self.assertIn(e["text"], kits if key.startswith("kit ") else guide, key)
             if key.startswith("kit "):
                 self.assertIn(e["gives"], kits, key)
                 self.assertIn(e["costs"], kits, key)
@@ -49,7 +49,7 @@ class CreationInfo(unittest.TestCase):
         extra = dict(creationinfo.spheres_and_disciplines())
         with open(os.path.join(HERE, "CHARACTERS.md"), encoding="utf-8") as f:
             characters = creationinfo.plain(f.read())
-        with open(os.path.join(HERE, "PLAYER-GUIDE.md"), encoding="utf-8") as f:
+        with open(os.path.join(HERE, "MAGIC.md"), encoding="utf-8") as f:
             guide = creationinfo.plain(f.read())
         for n, sphere in enumerate(game.SPHERE_NAMES, 1):
             e = extra["sphere %d" % n]
@@ -76,6 +76,10 @@ class CreationInfo(unittest.TestCase):
         self.assertIn("No shield, and no armour except magic robes", multi["multi 2,3"]["uses"])
         self.assertNotIn("multi 3,7", multi)  # (no fighter/ranger)
         self.assertNotIn("multi 1,2", multi)  # (no cleric/druid)
+        self.assertEqual(multi["multi 1,7"]["text"], "A cleric's spells of its sphere; a ranger's THAC0, weapon "
+                         "expertise, hiding and skill with two weapons.")
+        self.assertEqual(multi["multi 7,8"]["text"], "A ranger's THAC0, weapon expertise and skill with two weapons; "
+                         "a thief's skills and backstab.")
         index = creationinfo.index()
         self.assertIn("multi 1,8\ntitle Cleric/Thief\n", index)
         self.assertIn("limits wield", index.split("multi 1,8\n")[1].split("end")[0])

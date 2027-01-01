@@ -440,7 +440,7 @@ QUESTS: Tuple[Quest, ...] = (
           ends=((B(186, 4), "The old gardener died, so you cut the healers' flower yourselves."),
                 (B(233, 10), "The Druid died before the flower was cut. Nobody else on the isles knew how to make the cure."))),
     Quest("isles-cove", "The giants' cove", ISLES,
-          "The spawn in the giants' cove are dead.",
+          "The silt horror in the giants' cove is dead.",
           "Something in the giants' cove is eating their erdlus. The chief wants it gone.",
           given=(B(187, 4),), done=(B(187, 5), B(186, 5)), ours=True,
           ends=((B(187, 3), "You turned on the giants before their cove was cleared."),)),

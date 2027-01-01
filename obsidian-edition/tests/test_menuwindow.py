@@ -127,7 +127,18 @@ class ClickTests(unittest.TestCase):
             log = self.log(self.number(button))
             self.assertEqual(dicelog.DiceLog._menu_click(log), ["opened"])
             log._open_page.assert_called_once_with(screen)
-            log.guest.write.assert_called_once_with(0x2000, gamepatch.MENU_FATAL)
+            log.guest.write.assert_called_with(0x2000, gamepatch.MENU_FATAL)
+
+    def test_a_key_pressed_twice_opens_once(self):
+        """The page's key again before the page was up, while DOSBox's window waits: the word is cleared after it too."""
+        log = self.log(self.number(menu.JOURNAL))
+        words = [struct.pack("<H", self.number(menu.JOURNAL)), struct.pack("<H", self.number(menu.JOURNAL))]
+        log.guest.read.side_effect = lambda *_: words.pop(0)
+        dicelog.DiceLog._menu_click(log)
+        self.assertEqual(log.guest.write.call_count, 2)
+        words[:] = [struct.pack("<H", self.number(menu.JOURNAL)), gamepatch.MENU_FATAL]
+        dicelog.DiceLog._menu_click(log)
+        self.assertEqual(log.guest.write.call_count, 3)
 
     def test_the_log_shows_and_hides(self):
         log = self.log(self.number(menu.LOG))

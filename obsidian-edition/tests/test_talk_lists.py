@@ -37,7 +37,7 @@ TALKS = {
         (more, (), ()) for more in ((), ("Hired",), ("Hired", "Raid fought"), ("Hired", "Raid fought", "Paid for the raid"),
                                     ("Patriarch unmasked",), ("Patriarch unmasked", "Matriarch dead"))],
     ("giants-isle.json", "Giant Chief", None): [
-        (more, (), gone) for more, gone in (((), ()), (("Cove fight",), ("Spawn",)), (("Giants fought",), ()), (("Giants fought", "Warned"), ()), (("Camp roused",), ()))],
+        (more, (), gone) for more, gone in (((), ()), (("Cove fight",), ("Horror",)), (("Giants fought",), ()), (("Giants fought", "Warned"), ()), (("Camp roused",), ()))],
     ("draj-market.json", "Izel", "Izel"): [
         (more, items, ()) for more in ((), ("Tally",), ("Old master dead",), ("Old pens freed",), ("Met Kurzak",), ("Tally", "Met Kurzak"), ("Basin done",), ("Balint gone",),
                                          ("Izel has letter", "Izel settled"), ("Izel has letter", "Izel settled", "Count dead"), ("Izel has letter", "Izel settled", "Old master dead"),

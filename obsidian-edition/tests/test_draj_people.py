@@ -148,7 +148,8 @@ class People(unittest.TestCase):
         def sheet(actor):
             changes = actor.get("sheet", {})
             return (json.dumps(changes.get("like", actor["at"][2])),
-                    frozenset((k, v) for k, v in changes.items() if k in areasheet.FIELDS and areasheet.FIELDS[k].sheet))
+                    frozenset((k, v) for k, v in changes.items() if k in areasheet.FIELDS and areasheet.FIELDS[k].sheet),
+                    tuple(changes.get("specs", ())))
         for name, layout in MAPS.items():
             for hour in (12, 0):
                 there = {None}

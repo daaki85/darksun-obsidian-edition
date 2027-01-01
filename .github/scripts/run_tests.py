@@ -9,12 +9,16 @@
 A file runs as `python -m unittest discover -s tests -p FILE` in obsidian-edition, so the tests counted are
 those of the one long run (tests/*.py's load_tests say which). --counts FILE writes what ran and what was
 skipped, for --total. Without the games' files over a thousand tests skip and the run still passes: --total's
-limit is what catches that. The parts are even by test-times.txt beside this; a new file needs no line there.
+limit is what catches that. Where there is Xvfb, each file running at a time has a screen for itself: on one screen
+a window of one file's tests takes the keyboard from another's. The parts are even by test-times.txt beside this; a new file needs no line there.
 """
 import argparse
+import contextlib
 import json
 import os
+import queue
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -47,15 +51,41 @@ def parts(files, count):
     return out
 
 
-def run_file(name):
-    """(name, passed, tests run, tests skipped, seconds, output)"""
-    start = time.monotonic()
+@contextlib.contextmanager
+def screens(count):
+    """COUNT environments, one for each file running at a time: each with an Xvfb screen for itself, or all the same
+    where there is no Xvfb (Windows). test_viewer_settings' windows took the keyboard from test_viewer_large_text's.
+    -noreset: without it a screen starts over when its last program leaves, and turns the next one away for a moment."""
+    free, servers = queue.Queue(), []
     try:
-        done = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-p", name], cwd=MOD,
+        for _ in range(count):
+            env = dict(os.environ)
+            if shutil.which("Xvfb"):
+                told, tell = os.pipe()
+                servers.append(subprocess.Popen(["Xvfb", "-noreset", "-displayfd", str(tell), "-screen", "0", "1280x1024x24"],
+                                                pass_fds=(tell,), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+                os.close(tell)
+                with open(told, encoding="ascii") as f:
+                    env["DISPLAY"] = ":" + f.readline().strip()  # (written once it is ready)
+            free.put(env)
+        yield free
+    finally:
+        for server in servers:
+            server.terminate()
+            server.wait()
+
+
+def run_file(name, free):
+    """(name, passed, tests run, tests skipped, seconds, output)"""
+    start, env = time.monotonic(), free.get()
+    try:
+        done = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-p", name], cwd=MOD, env=env,
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=LONGEST)
         code, output = done.returncode, done.stdout
     except subprocess.TimeoutExpired as e:
         code, output = 1, (e.stdout or b"") + f"\nstopped after {LONGEST} seconds".encode()
+    finally:
+        free.put(env)
     text = output.decode("utf-8", "replace")
     ran = re.findall(r"^Ran (\d+) tests? in ", text, re.M)
     skipped = re.findall(r"^(?:OK|FAILED) \(.*?skipped=(\d+)", text, re.M)
@@ -65,8 +95,8 @@ def run_file(name):
 
 def run(files, jobs, counts):
     failed, ran, skipped, start = [], 0, 0, time.monotonic()
-    with ThreadPoolExecutor(jobs) as pool:
-        for work in as_completed([pool.submit(run_file, name) for name in files]):
+    with screens(jobs) as free, ThreadPoolExecutor(jobs) as pool:
+        for work in as_completed([pool.submit(run_file, name, free) for name in files]):
             name, passed, tests, left, seconds, text = work.result()
             ran, skipped = ran + tests, skipped + left
             print(f"{'ok    ' if passed else 'FAILED'} {name}: {tests} tests, {left} skipped, {seconds:.0f} s", flush=True)

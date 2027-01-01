@@ -63,8 +63,11 @@ class OutfitsPageTests(unittest.TestCase):
             if race not in heading:
                 continue
             classes = sorted({docoutfits.NAMES[c] for combo in roles for c in combo})
-            listed = re.search(r"can take \(([^)]+)\)", sections[heading[race]]).group(1)
-            self.assertEqual(sorted(re.split(r",\s+|\s+and\s+", listed)), classes, race)
+            listed = re.search(r" can be (.+?), or (?:a combination|two) of ", sections[heading[race]]).group(1)
+            named = set(re.findall("|".join(docoutfits.NAMES[1:]), listed))
+            if listed.startswith("any class but"):
+                named = set(docoutfits.NAMES[1:]) - named
+            self.assertEqual(sorted(named), classes, race)
 
 
 if __name__ == "__main__":

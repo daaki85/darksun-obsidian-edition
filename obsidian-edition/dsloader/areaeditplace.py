@@ -5,6 +5,7 @@ from tkinter import messagebox
 
 from . import areacheck, areaeditmaps, areas
 from .areaeditcliff import Cliffs
+from .areaeditsquares import box
 from .areaeditstory import StoryDialog
 from .areas import COLS, ROWS, SQ
 from .editormenu import GOLD, NIGHT
@@ -15,12 +16,6 @@ STEPS = (("inside", "here", "Drag a box where the party leaves this map"),
          ("outside", "there", "Drag a box where the party leaves {there}"),
          ("leave", "there", "Click the square where the party arrives in {there}, clear of the box"))
 COLOURS = {True: "#5affda", False: "#fff36a"}  # a box, a square
-
-
-def box(first, last):
-    """[column, row, width, height] of the box dragged between two squares."""
-    (a, b), (c, d) = first, last
-    return [min(a, c), min(b, d), abs(a-c) + 1, abs(b-d) + 1]
 
 
 class Placing(Cliffs):

@@ -220,16 +220,17 @@ def designs(stock, layout):
     """The different tile pictures a layout's map holds, as the build counts them."""
     src = layout["source"]
     region = stock.region(src)
-    base = bytes([layout["fill"]]) * (COLS*ROWS) if "fill" in layout else region[stock.ground, src]
+    base = areas.filled(layout) if "fill" in layout else region[stock.ground, src]
     blocks = stock.grounds(layout)
     edits = {areas.square(x, y): (a, t) for x, y, a, t in stock.tiles(layout)}
     recasts = arearecast.load(stock, layout)
+    ours = recasts[src].redrawn() if src in recasts else ()
     found = {(src, t) for i, t in enumerate(base) if i not in edits}
     for i, (a, t) in edits.items():
         if a in blocks and (shown := islesart.clear_colours(stock.game, a, t)):
             found.add((a, t, islesart.phase(stock.game, a, t, i % COLS, i // COLS, [blocks[a][n][1] for n in shown])))
         else:
-            redrawn = a in recasts and (a != src or t in recasts[a].kit["land"] or t in recasts[a].kit["shade"])
+            redrawn = a in recasts and (a != src or t in ours)
             found.add((a, t, recasts[a].phase(t, i % COLS, i // COLS)) if redrawn else (a, t))
     return found
 

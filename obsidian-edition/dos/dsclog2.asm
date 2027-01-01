@@ -1288,6 +1288,8 @@ probe_ac:
         add ax, [bp-6]
         call kit_ac             ; (the kits' AC: KITS)
         call cursed_ac          ; (Bloodletter's curse)
+        push word prof_ac_t   ; (the proficiencies': PROFICIENCIES THAT CLASSES LEARN)
+        call tail_call
         mov word [cs:kind], 2
         call record
         pop si
@@ -1376,6 +1378,8 @@ missile_rear:
 .out:   call kit_rear                   ; (the kits': KITS)
         call item_rear                  ; (the girdles: ITEM_REAR)
         call thief_rear                 ; (class restrictions: no backstab in heavy armour)
+        push word prof_rear_t   ; (the proficiencies': PROFICIENCIES THAT CLASSES LEARN)
+        call tail_call
         call stab_first                 ; (Thieves as in AD&D: a member's first attack of a round only)
         call dark_rear                  ; (no backstab into or out of magical darkness)
         mov al, [bp - 0x19]
@@ -1868,7 +1872,9 @@ acid_round:
         mov word [cs:poison_used], 0    ; (and each Poisoner's weapon poisons again: POISON_HIT)
         push word rw_round              ; (nobody in the last fight's Reverse Winds: this and .on's
         call tail_call                  ;   together empty both rounds' marks)
-.on:    push word rw_round              ; (Reverse Winds: last round's marks kept a round, this round's
+.on:    push word prof_round_t   ; (the proficiencies': PROFICIENCIES THAT CLASSES LEARN)
+        call tail_call
+        push word rw_round              ; (Reverse Winds: last round's marks kept a round, this round's
         call tail_call                  ;   anew; the game's own spell, so with New spells off too)
         push word aoo_mark              ; (the squares as the round begins: AOO_OLD, the tail's)
         call tail_call
@@ -2206,77 +2212,9 @@ pf_failed  dw 0                         ; reused slots let go after a failed rea
 probe_dos_open:
         cmp ah, 3Dh
         jne .chain
-        push ax
-        push bx
-        push cx
-        push si
-        push di
-        push fs                 ; (COPIES: the tail's)
-        call tail_fs
-        mov si, dx
-        mov cx, 128
-.end:   cmp byte [si], 0
-        je .at_end
-        inc si
-        loop .end
-        jmp .no
-.at_end:
-        mov cx, si
-        sub cx, dx              ; CX: the path's length
-        mov bx, copies          ; each: its name's length, the name, the copy's path, its COPIED bit
-.entry: xor ax, ax
-        mov al, [fs:bx]
-        or ax, ax
-        jz .no                  ; (none of them)
-        cmp cx, ax
-        jb .next
-        mov si, dx
-        add si, cx
-        sub si, ax              ; where the name would start
-        cmp cx, ax
-        je .compare             ; (the path is just the name)
-        mov ah, [si - 1]
-        cmp ah, '\'
-        je .compare
-        cmp ah, ':'
-        je .compare
-        cmp ah, '/'
-        jne .next
-.compare:
-        push cx
-        xor cx, cx
-        mov cl, [fs:bx]
-        lea di, [bx + 1]
-.cmp:   mov al, [si]
-        cmp al, 'a'
-        jb .upper
-        cmp al, 'z'
-        ja .upper
-        sub al, 20h
-.upper: cmp al, [fs:di]
-        jne .differ
-        inc si
-        inc di
-        loop .cmp
-        pop cx
-        jmp .match              ; (DI: the entry's copy path)
-.differ:
-        pop cx
-.next:  xor ax, ax
-        mov al, [fs:bx]
-        add bx, ax
-        add bx, 5               ; (the length byte, the path's word, the bit's word)
-        jmp .entry
-.match: mov si, [fs:di]         ; the copy's path
-        mov di, [fs:di + 2]     ; its COPIED bit
-        mov [cs:dos_bit], di
-        mov [cs:dos_path], si
-        pop fs
-        pop di
-        pop si
-        pop cx
-        pop bx
-        pop ax
+        push word copy_find     ; (its name among COPIES', the tail's)
+        call tail_call
+        jc .chain
         sti
         push ax                 ; (the game's AX, for its own file if there's no copy)
         push ds
@@ -2296,17 +2234,120 @@ probe_dos_open:
         retf 2
 .own:   pop ax
         jmp .chain
-.no:    pop fs
-        pop di
-        pop si
-        pop cx
-        pop bx
-        pop ax
 .chain: jmp far [cs:old21]
 
 dos_path dw 0
 dos_bit  dw 0
 section tail
+; the proficiencies' (TAIL_CALL), the ones that read the segment with GS its
+prof_hit_w:
+        push gs
+        call seg_gs
+        call prof_hit_t
+        pop gs
+        ret
+prof_damage_w:
+        push gs
+        call seg_gs
+        call prof_damage_t
+        pop gs
+        ret
+prof_swing_w:
+        push gs
+        call seg_gs
+        call prof_swing_t
+        pop gs
+        ret
+        SHARED_prof_focus
+        SHARED_prof_manip 0xEB, 311, CREATURES_PTR, CREATURE_SIZE
+        SHARED_prof_far 0x14, 0x16, 0x0C, 0x0E, FIGHTERS_SEG, FIGHTERS_OFF, ITEMS_PTR, ITEM_SIZE, ITEM_SLOT, {byte [FIRST_ROUND]}
+        SHARED_prof_rear 0x19, 0x21, 0x1E, byte, TYPES_PTR, TYPE_SIZE, byte, 2
+; COPY_FIND (PROBE_DOS_OPEN's, by TAIL_CALL): DS:DX the path a file is opened by. Each of COPIES' names (its length
+; first, a ? any letter) is matched against the path's end, where it starts the path or follows a \, : or /. CF set:
+; none of them; else DOS_PATH its copy's path, the letters the ?s stood for put in the same places of it (the path is
+; the name and more, "D:\" first), and DOS_BIT its COPIED bit. All registers kept.
+copy_find:
+        push ax
+        push bx
+        push cx
+        push si
+        push di
+        push gs
+        call seg_gs
+        mov si, dx
+        mov cx, 128
+.end:   cmp byte [si], 0
+        je .at_end
+        inc si
+        loop .end
+.no:    stc
+        jmp .out
+.at_end:
+        mov bx, copies          ; each: its name's length, the name, the copy's path, its COPIED bit
+.entry: movzx cx, byte [cs:bx]
+        jcxz .no                ; (none of them)
+        push si
+        sub si, cx              ; where the name would start
+        cmp si, dx
+        jb .differ              ; (a longer name than the path)
+        je .compare             ; (the path is just the name)
+        mov al, [si - 1]
+        cmp al, '\'
+        je .compare
+        cmp al, ':'
+        je .compare
+        cmp al, '/'
+        jne .differ
+.compare:
+        lea di, [bx + 1]
+.cmp:   call .upper
+        cmp byte [cs:di], '?'
+        je .same
+        cmp al, [cs:di]
+        jne .differ
+.same:  inc di
+        loop .cmp
+        mov ax, [cs:di]         ; the copy's path
+        mov [gs:dos_path], ax
+        mov cx, [cs:di + 2]     ; its COPIED bit
+        mov [gs:dos_bit], cx
+        pop si
+        movzx cx, byte [cs:bx]
+        sub si, cx
+        inc bx
+        mov di, ax
+        add di, 3               ; (past D:\)
+.letter:
+        call .upper
+        cmp byte [cs:bx], '?'
+        jne .past
+        mov [cs:di], al
+.past:  inc bx
+        inc di
+        loop .letter
+        clc
+        jmp .out
+.differ:
+        pop si
+        movzx cx, byte [cs:bx]
+        add bx, cx
+        add bx, 5               ; (the length byte, the path's word, the bit's word)
+        jmp .entry
+.out:   pop gs
+        pop di
+        pop si
+        pop cx
+        pop bx
+        pop ax
+        ret
+.upper: mov al, [si]
+        inc si
+        cmp al, 'a'
+        jb .big
+        cmp al, 'z'
+        ja .big
+        sub al, 20h
+.big:   ret
 copies  db 12, 'RESOURCE.GFF'
         dw res_copy, 1
         db 11, 'GPLDATA.GFF'
@@ -2329,27 +2370,12 @@ copies  db 12, 'RESOURCE.GFF'
         dw sorrows_copy, 512
         db 6, 'DJ.DAT'          ; the CD's track list, for the editor's maps with music of their own (areamusic.py)
         dw music_copy, 0
-        ; Editor layouts for the other regions. As above, RGN035.GFF
+        ; Editor layouts for the other regions, any two letters or digits (areas.SLOTS). As above, RGN035.GFF
         ; opens RGN0352.GFF if present. No furniture flag for these.
-%macro layout_regions 1
-%assign area_id 50
-%rep 42                           ; (to 91, the last of areas.SLOTS)
-%if area_id != 33h && area_id != 38h && area_id != 3Ah && area_id != 3Dh && area_id != 3Eh && area_id != 45h
-%substr high_digit '0123456789ABCDEF' (area_id >> 4) + 1
-%substr low_digit  '0123456789ABCDEF' (area_id & 15) + 1
-%if %1
-layout_%+area_id db 'D:\RGN0', high_digit, low_digit, '2.GFF', 0
-%else
-        db 10, 'RGN0', high_digit, low_digit, '.GFF'
-        dw layout_%+area_id, 0
-%endif
-%endif
-%assign area_id area_id + 1
-%endrep
-%endmacro
-        layout_regions 0
+        db 10, 'RGN0??.GFF'
+        dw layout_copy, 0
         db 0
-        layout_regions 1
+layout_copy db 'D:\RGN0??2.GFF', 0     ; (COPY_FIND's: the region's two letters)
 res_copy db 'D:\RESOURC2.GFF', 0
 gpl_copy db 'D:\GPLDAT2.GFF', 0
 obj_copy db 'D:\OBJEX2.GFF', 0
@@ -5599,8 +5625,6 @@ kit_cast_level:
         mov ax, [bp + 6]
         call fighter_creature
         jc .out
-        cmp ax, 3
-        ja .out                     ; (not a party member)
         mov bx, [bp + 8]
         cmp bx, PRIEST_FIRST
         jb .wizard
@@ -5619,6 +5643,8 @@ kit_cast_level:
         cmp bx, PRIEST_END
         jae .out
 .new_priest:
+        cmp ax, 3
+        ja .out                     ; (not a party member: a wizard's Arcanist only, npckits.py)
         call fire_sun               ; (a fire cleric's 1 more in the sun, whatever the kits rule: DAY AND NIGHT)
         test word [cs:rules_hi], RULE_HI_KITS
         jz .out
@@ -5841,7 +5867,7 @@ cell_more:
 ;   the rule, the dice's sum (ENL_DICE, ENL_ROLL's, Enlarge's after ENL_SITE) added again for each time
 ;   past the first, only on the round's first attack ([BP-16h] the attacks so far, SL's [BP-14h]; a miss,
 ;   [BP-4] 0, none); else the game's. Either way, with the kits (RULE_HI_KITS), an Assassin's multiplier
-;   one more (x3 to x6: SL's STAB_TIMES, kits.backstab_times; the attacker [BP+0Eh], a party member).
+;   one more (x3 to x6: SL's STAB_TIMES, kits.backstab_times; the attacker [BP+0Eh], a foe too).
 RULE_HI_ENLARGE equ 512
 enl_dice  dw 0
 enl_known db 0
@@ -5899,13 +5925,13 @@ enl_site:
         iret
 enlarges dw 0                   ; (hits enlarged by the dice, for a look in play)
 stab_times:
+        push word prof_stab_t   ; (the proficiencies': PROFICIENCIES THAT CLASSES LEARN)
+        call tail_call
         test word [cs:rules_hi], RULE_HI_KITS
         jz .rule
-        cmp word [bp + 0x0E], 3
-        ja .rule                        ; (not a party member)
         push ax
         mov ax, [bp + 0x0E]
-        call cr_is
+        call cr_is                      ; (anybody's sheet: npckits.py's people too)
         db KIT_ASSASSIN
         pop ax
         jne .rule
@@ -7500,6 +7526,11 @@ dv_deaths dw 0                          ; (Death Spells rolled on a devourer; bl
 dv_bays  dw 0
 dv_dice:
         add di, ax
+        push ax
+        mov ax, [bp + 6]                ; (the spell)
+        call prof_more_t                ; (Power Manipulation: PSIONICISTS' PROFICIENCIES)
+        add di, ax
+        pop ax
         mov [cs:dv_count], di
         or si, si
         jmp ms_flags
@@ -11333,13 +11364,7 @@ cloud_kill:
         cmp byte [es:bx + FIGHTERS_OFF], 2
         jne .done
         mov ax, [es:bx + FIGHTERS_OFF + 1]
-        imul ax, ax, CREATURE_SIZE
-        les bx, [CREATURES_PTR]
-        add bx, ax
-        mov ax, [es:bx + 4]
-        imul ax, ax, SHEET_SIZE
-        les bx, [SHEETS_PTR]
-        add bx, ax
+        call kit_sheet
         mov al, [es:bx + 0x1E]
         cmp al, [es:bx + 0x1F]
         jae .a
@@ -11464,7 +11489,7 @@ strength_dice:
         je .class
         mov bp, GRACE_SIDES             ; (Cat's Grace, a new spell, by class too: NS_EFFECT)
         cmp word [ss:si + 0x0E], NS_FIRST
-        jne .put
+        jne .drain
         test byte [cs:rules], RULE_NEW_SPELLS
         jz .put
 .class:
@@ -11475,13 +11500,7 @@ strength_dice:
         cmp byte [es:bx + FIGHTERS_OFF], 2
         jne .put
         mov ax, [es:bx + FIGHTERS_OFF + 1]
-        imul ax, ax, CREATURE_SIZE
-        les bx, [CREATURES_PTR]
-        add bx, ax
-        mov ax, [es:bx + 4]
-        imul ax, ax, SHEET_SIZE
-        les bx, [SHEETS_PTR]
-        add bx, ax
+        call kit_sheet
         xor dx, dx                      ; (DL the best sides)
         xor si, si
 .each:  movzx di, byte [es:bx + si + 0x1B]
@@ -11499,7 +11518,15 @@ strength_dice:
         jz .put
         movzx cx, dl
         inc word [cs:manual_count]
-.put:   mov bp, sp                      ; (BP back: PUSHA's and ES under it)
+        jmp short .put
+.drain: mov ax, [ss:si + 0x0E]          ; (Life Draining's 1d6, 665E2h, and what Power Manipulation adds)
+        push word prof_more_t
+        call tail_call
+        inc ax
+        jmp short .count
+.put:   mov ax, 1
+.count: xchg ax, bx                     ; (BX the count)
+        mov bp, sp                      ; (BP back: PUSHA's and ES under it)
         add bp, 18
         mov ax, [bp + 6]
         mov [bp + 2], ax
@@ -11507,7 +11534,7 @@ strength_dice:
         mov [bp + 4], ax
         mov ax, [bp + 10]
         mov [bp + 6], ax
-        mov word [bp + 8], 1            ; (the count, then the sides)
+        mov [bp + 8], bx                ; (the count, then the sides)
         mov [bp + 10], cx
         pop es
         popa
@@ -11559,6 +11586,8 @@ FEEBLE_EFFECT  equ 37
 PSI_ON  equ 0x61D50 - (0x61D47 + 3)
 PSI_NO  equ 0x61D4D - (0x61D47 + 3)
 psi_feeble:
+        push word prof_focus_t          ; (Meditative Focus: PSIONICISTS' PROFICIENCIES)
+        call tail_call
         push bx
         push cx
         mov bx, PSI_NO
@@ -11682,13 +11711,7 @@ hold_hd:
         cmp byte [es:bx + FIGHTERS_OFF], 2
         jne .no
         mov ax, [es:bx + FIGHTERS_OFF + 1]
-        imul ax, ax, CREATURE_SIZE
-        les bx, [CREATURES_PTR]
-        add bx, ax
-        mov ax, [es:bx + 4]
-        imul ax, ax, SHEET_SIZE
-        les bx, [SHEETS_PTR]
-        add bx, ax
+        call kit_sheet
         mov al, [es:bx + 0x1E]
         cmp al, [es:bx + 0x1F]
         jae .a
@@ -14543,6 +14566,9 @@ kit_forbids_one_t:                      ; (KIT_FORBIDS_ONE, the tail's: TAIL_CAL
         push es
         mov cl, al              ; CL the kit, CH 1 for a half-giant with RULE_HALF_GIANT
         xor ch, ch
+        mov si, [gs:kit_where]
+        mov al, [es:bx + si + SH_LEVELS]
+        mov [cs:prof_level], al ; (for a Seeker's bow)
         cmp byte [es:bx + SH_RACE], KG_HALF_GIANT
         jne .sphere0
         test word [gs:rules], RULE_HALF_GIANT
@@ -14659,6 +14685,15 @@ kit_forbids_one_t:                      ; (KIT_FORBIDS_ONE, the tail's: TAIL_CAL
         sub ah, 1
         jc .ok                  ; (no kind: as the game has it)
         mov [gs:cu_kind], ah
+        cmp ah, BOW_KIND - 1    ; (a Seeker's bow, any one from SEEKER_BOW on: proficiencies.py)
+        jne .no_bow
+        cmp cl, KIT_SEEKER
+        jne .no_bow
+        cmp byte [cs:prof_level], SEEKER_BOW
+        jb .no_bow
+        cmp byte [cs:prof_bows], 0
+        jne .ok
+.no_bow:
         mov ax, si
         mov [gs:cu_flags], al
         mov al, [es:bx + KG_MATERIAL]   ; (the material, as CLASS_FORBIDS keeps it)
@@ -16393,6 +16428,8 @@ dual_primes_of db 0, 16, 16, 16, 16, 48, 48, 48, 48, 1, 1, 8, 20, 19, 19, 19, 19
 DUAL_CLASSES equ $ - dual_primes_of
 manual_count dw 0                          ; (the sites above at work, counted for a look in play)
 held_damage:
+        push word prof_double_t   ; (the proficiencies': PROFICIENCIES THAT CLASSES LEARN)
+        call tail_call
         mov ax, [bp - 4]
         test word [cs:rules_hi], RULE_HI_HELD
         jnz .out
@@ -16455,6 +16492,7 @@ held_count dw 0                 ; (helpless targets hit so, for a look in play)
 RULE_TWO_WEAPONS equ 4
 RIGHT_HAND    equ 3
 LEFT_HAND     equ 10
+BRUTE_TWO     equ 3                 ; (kits.BRUTE_TWO)
 NO_ITEM       equ 9999
 ITEM_NEXT     equ 0x04
 ITEM_TYPE     equ 0x0A
@@ -16515,8 +16553,13 @@ probe_two:
         jnc .out                        ; nothing to fight with in the other hand
         mov dx, [cs:two_base]
         add dx, [cs:two_adjust]
-        jle .counted
+        jle .brute
         xor dx, dx
+.brute: mov ax, bx                      ; (a half-giant Brute's two greatweapons: that much worse, whatever its DEX)
+        call cr_is
+        db KIT_BRUTE
+        jne .counted
+        sub dx, BRUTE_TWO
 .counted:
         inc word [cs:two_count]
 .out:   pop es
@@ -16579,7 +16622,9 @@ off_hand:
         jne .store
         mov ax, 2
         inc word [cs:off_count]
-.store: mov [bp - 0x0A], ax
+.store: push word prof_off_t   ; (the proficiencies': PROFICIENCIES THAT CLASSES LEARN)
+        call tail_call
+        mov [bp - 0x0A], ax
         iret
 ; MELEE_IN: CF if creature BX (DS the game's) has a melee weapon in slot AL, in any of its item lists
 ; (+8, +0Ah, +0Ch: each a thing, the combatants' table's kind 1 an item, the first of a list linked by
@@ -16725,7 +16770,9 @@ spec_attacks:                   ; AX the attacks a round (halves): made the skil
         dec word [bp + 0x0A]
         jmp .done
 .three: sub word [bp + 0x0A], 3
-.done:  pop dx
+.done:  push word prof_attacks_t   ; (the proficiencies': PROFICIENCIES THAT CLASSES LEARN)
+        call tail_call
+        pop dx
 .ret:   ret
 spec_damage:                    ; (site 51) the strength bonus added, the kits' and the skill's
         add [bp - 0x14], ax
@@ -18164,9 +18211,9 @@ kit_at:
         cmp ch, [cs:di + multi_count - MULTI_FIRST]
         jae .none
         jmp .kit
-.class: movzx di, byte [es:bx + di + SH_CLASSES]  ; (its class, 1-17)
+.class: movzx di, byte [es:bx + di + SH_CLASSES]  ; (its class, 1-19: KIT_CLASS_OF)
         dec di
-        cmp di, 16
+        cmp di, 18
         ja .none
         mov cl, [cs:di + kit_class_of]
 .kit:   shl cl, 2
@@ -18301,7 +18348,8 @@ multi_table db 3
             dw (1 << 2) | (1 << 3)      ; mul druid/fighter: Wild Fury
             db 0
 multi_count  db 1, 2, 1, 1, 2, 1, 1, 1, 1, 1, 1
-kit_class_of db 1, 1, 1, 1, 2, 2, 2, 2, 3, 4, 5, 6, 7, 7, 7, 7, 8   ; (a sheet's class, 1-17: the creation screen's)
+kit_class_of db 1, 1, 1, 1, 2, 2, 2, 2, 3, 4, 5, 6, 7, 7, 7, 7, 8, 5, 1 ; (a sheet's class, 1-17: the creation screen's;
+        ; the foes' defiler, 18, has a preserver's kits and the templar, 19, a cleric's: npckits.py)
 multi_same   db 1, 2, 3, 4, 5, 6, 7, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0   ; (the sheet being made's classes, 1-8)
 
 ; KIT_SHEET: ES:BX the sheet of creature AX (its record's +4). KIT_SHEET_AX: of sheet number AX.
@@ -18448,8 +18496,8 @@ ravager_ac db 7, 7, 6, 6, 5, 5, 4, 4, 3, 3, 2, 2, 1, 1, 0   ; (by level, 1-15, t
 RAVAGER_LEVELS equ $ - ravager_ac
 
 ; KIT_MELEE: AX what the kits of sheet ES:BX add to hit and to damage with item type SI unless it is a
-; missile weapon's: a Ravager's 1; a Brute's 2 with a two-handed weapon; a Ghetto Fighter's 1 with a
-; dagger (kits.melee). SI NO_TYPE: an attack with no weapon, a Ravager's alone. Others kept.
+; missile weapon's: a Ravager's 1; a Brute's 2 with a two-handed weapon, but none with a greatweapon in each
+; hand (BOTH_ARMED); a Ghetto Fighter's 1 with a dagger (kits.melee). SI NO_TYPE: an attack with no weapon, a Ravager's alone. Others kept.
 NO_TYPE     equ 0xFFFF
 kit_melee:
         push bx
@@ -18476,6 +18524,8 @@ kit_melee:
         db KIT_BRUTE
         mov ax, 0
         jne .type
+        call both_armed
+        je .type
         mov al, 2
 .type:  push ax
         les bx, [TYPES_PTR]
@@ -18494,6 +18544,50 @@ kit_melee:
         pop cx
         pop bx
         ret
+
+; ATTACKER_MELEE: AX KIT_MELEE's for the weapon attack routine's attacker (its sheet [BP+10h]) and weapon (its
+; type [BP+14h]). Others kept.
+attacker_melee:
+        push bx
+        push si
+        push es
+        mov ax, [bp + 0x10]
+        call kit_sheet_ax
+        mov si, [bp + 0x14]
+        call kit_melee
+        pop es
+        pop si
+        pop bx
+        ret
+
+; BOTH_ARMED: ZF set if the party member with sheet ES:BX (its number the sheet's) has a melee weapon in each
+; hand: for a Brute, whom its kit keeps to two-handed ones, a half-giant's two greatweapons (BRUTE_PAIR).
+; DS the game's; all registers kept.
+both_armed:
+        push word both_armed_t
+        call tail_call
+        ret
+section tail
+both_armed_t:
+        pusha
+        mov ax, bx
+        sub ax, [SHEETS_PTR]
+        xor dx, dx
+        mov cx, SHEET_SIZE
+        div cx
+        mov bx, ax
+        mov al, RIGHT_HAND
+        push word melee_in
+        call seg_call
+        jnc .no
+        mov al, LEFT_HAND
+        push word melee_in
+        call seg_call
+.no:    sbb al, al                      ; (FFh in both, else 0)
+        inc al
+        popa
+        ret
+section image
 
 ; KIT_ATTACKS (from OFF_HAND, before the skill's: SL's PROBE_ATTACKS' kit part): the THAC0 the d20 is
 ; held against ([BP+0Ah]) less what the attacker's kits add to hit (KIT_TO_HIT, WAR_HIT, KIT_EXTRA). The
@@ -18559,20 +18653,11 @@ kit_to_hit:
         pop si
         jmp .ghetto
 .melee: call kit_champion
-        push bx
         push dx
-        push si
-        push es
         mov dx, ax
-        mov ax, [bp + 0x10]
-        call kit_sheet_ax
-        mov si, [bp + 0x14]
-        call kit_melee
+        call attacker_melee
         add ax, dx
-        pop es
-        pop si
         pop dx
-        pop bx
 .ghetto:
         push bx
         push es
@@ -18767,6 +18852,8 @@ champ_sentinel db 0
 ; (SL's PROBE_SPEC_DAMAGE's): in melee an Arena Champion's 1 with a shield, KIT_MELEE's; melee or missile
 ; KIT_EXTRA's; Wild Fighting passed, 3 more. All registers kept.
 kit_damage:
+        push word prof_damage_w   ; (the proficiencies': PROFICIENCIES THAT CLASSES LEARN)
+        call tail_call
         test word [cs:rules_hi], RULE_HI_KITS
         jz .ret
         push ax
@@ -18777,17 +18864,8 @@ kit_damage:
         cmp ax, 1
         jne .kit
         inc word [bp - 0x14]
-.kit:   push bx
-        push si
-        push es
-        mov ax, [bp + 0x10]
-        call kit_sheet_ax
-        mov si, [bp + 0x14]
-        call kit_melee
+.kit:   call attacker_melee
         add [bp - 0x14], ax
-        pop es
-        pop si
-        pop bx
 .any:   call kit_extra
         add [bp - 0x14], ax
         call wild_passed
@@ -19071,6 +19149,8 @@ kit_two:
 WAYFINDER_INIT equ 2
 kit_init:
         add dx, 20
+        push word prof_init_t   ; (the proficiencies': PROFICIENCIES THAT CLASSES LEARN)
+        call tail_call
         test word [cs:rules_hi], RULE_HI_KITS
         jz .ret
         push ax
@@ -19411,6 +19491,9 @@ pd_score:
         jz .not
         add dx, si
         dec dx
+        mov si, [cs:pd_member]
+        push word prof_shield_t         ; (Meditative Focus)
+        call tail_call
         mov ax, ds
         sub ax, PSI_COSTS_SEG
         mov es, ax
@@ -20796,8 +20879,12 @@ section image
 ; 7761Bh, SL's 6F2xxh): the other hand's ("Two handed weapon in use", 77976h, SL's 6F33Fh) and the one
 ; going in ("Need two free hands", 77A0Dh, SL's 6F3CCh). ZF in the INT's frame: the game's test, or,
 ; with the rule, set ("not two-handed") for a half-giant, the character on show at
-; (load + 3E71h):0B44h (the routine's own read, 77636h). The game's check that both hands don't hold
-; heavy weapons (over 30 each) still stands; the sequel has no cahulaks to leave out.
+; (load + 3E71h):0B44h (the routine's own read, 77636h). The sequel has no cahulaks to leave out.
+; The same INT replaces "cmp byte es:[bx+2],1Eh" (5 bytes; 779E0h; the JBE after it, 76h, tells it from the other
+; two, whose JE is 74h), the last of the game's check that both hands don't hold heavy weapons, over 30 each:
+; "not heavy" for a pair a half-giant Brute may hold (BRUTE_PAIR; SL's 6F3A1h). The sequel's first great axe and
+; two-handed swords (types 51, 101, 35) weigh 20 or less, so a pair with one of them never fails that check: the
+; one going in is answered "two-handed" for a pair that BRUTE_PAIR refuses, as SL refuses it for its weight.
 RULE_HALF_GIANT equ 512
 RACE_HALF_GIANT equ 5
 TYPE_FLAGS    equ 0x0B
@@ -20805,7 +20892,14 @@ TYPE_TWO_HANDED equ 0x40
 two_handed:
         push bp
         mov bp, sp                  ; ([BP+6] the INT's flags)
-        or word [bp + 6], 0x40      ; ZF: not two-handed
+        or word [bp + 6], 0x40      ; ZF: not two-handed (and not heavy)
+        push es
+        push bx
+        les bx, [bp + 2]            ; (the way back)
+        cmp byte [es:bx + 3], 0x76
+        pop bx
+        pop es
+        je .heavy
         test byte [es:bx + TYPE_FLAGS], TYPE_TWO_HANDED
         jz .out
         test word [cs:rules], RULE_HALF_GIANT
@@ -20813,20 +20907,95 @@ two_handed:
         push ax
         push bx
         push es
-        call es_use_who_seg
-        imul ax, [es:USE_WHO_OFF], SHEET_SIZE
-        les bx, [SHEETS_PTR]
-        add bx, ax
+        call sheet_on_show
         cmp byte [es:bx + SHEET_RACE], RACE_HALF_GIANT
         pop es
         pop bx
-        pop ax
+        jne .race
+        push si
+        mov si, [bp]                ; (the new weapon's type, at the routine's [BP-6]: this one?)
+        imul ax, [ss:si - 6], TYPE_SIZE
+        add ax, [ITEM_TYPES_PTR]
+        cmp ax, bx
+        pop si
+        jne .one
+        call brute_pair
+        jc .race                    ; (a pair no one may hold)
+.one:   cmp ax, ax
+.race:  pop ax
         jne .two
         inc word [cs:th_count]
         jmp .out
-.two:   and word [bp + 6], ~0x40
+.heavy: call brute_pair
+        je .out
+        cmp byte [es:bx + 2], 0x1E
+        jbe .out
+.two:   and word [bp + 6], ~0x41    ; (CF too: the check's JBE)
 .out:   pop bp
         iret
+; SHEET_ON_SHOW: ES:BX the sheet of the character on show. DS the game's; AX changed.
+sheet_on_show:
+        call es_use_who_seg
+        mov ax, [es:USE_WHO_OFF]
+        jmp kit_sheet_ax
+; BRUTE_PAIR: ZF set, CF clear if the character on show may hold a greatweapon in each hand: a Brute (a half-giant,
+; or the two-handed test before this one had turned it away) with a great axe or a two-handed sword in each, the
+; off hand's not metal (kits.brute_pair); ZF and CF clear if they aren't both greatweapons; ZF clear, CF set if they
+; are and it may not. DX the other hand's item type; the routine's ([BP] its BP) [BP-6] the new one's; DI its box,
+; 7 the right hand's. DS the game's; all registers kept.
+KIND_GREAT_AXE   equ 6 + 1
+KIND_GREAT_SWORD equ 16 + 1
+BOX_RIGHT        equ 7
+brute_pair:
+        push word brute_pair_t
+        call tail_call
+        ret
+section tail
+brute_pair_t:
+        pusha
+        push es
+        cmp dx, NO_ITEM
+        je .apart
+        mov si, [bp]
+        mov cx, [ss:si - 6]         ; CX the new one's
+        call .great
+        jne .apart
+        xchg cx, dx
+        call .great
+        jne .apart                  ; (DX the new one's now, CX the other's)
+        push word sheet_on_show
+        call seg_call
+        mov al, KIT_BRUTE
+        push word kit_is
+        call seg_call
+        jne .no
+        cmp di, BOX_RIGHT
+        je .off
+        mov cx, dx                  ; (CX the off hand's)
+.off:   imul si, cx, TYPE_SIZE
+        les bx, [ITEM_TYPES_PTR]
+        mov al, [es:bx + si + KG_MATERIAL]
+        and al, 0x0F
+        cmp al, MATERIAL_METAL
+        je .no
+        cmp al, al                  ; (ZF, no CF)
+        jmp .out
+.apart: or al, 1
+        jmp .out
+.no:    or al, 1
+        stc
+.out:   pop es
+        popa
+        ret
+.great: xchg cx, dx                 ; (KG_KIND asks for DX)
+        push word kg_kind
+        call seg_call
+        xchg cx, dx
+        cmp al, KIND_GREAT_AXE
+        je .is
+        cmp al, KIND_GREAT_SWORD
+.is:    ret
+section image
 th_count  dw 0                  ; (half-giants let so, for a look in play)
 
 ; CAHULAKS: DSCLOG's (RULE_HI_CAHULAKS, Weapon traits, always on), a pair of four-bladed heads on a rope, one
@@ -20933,6 +21102,8 @@ cah_two:
 .two:   iret
 cah_swing:
         mov word [bp - 4], 0
+        push word prof_swing_w   ; (the proficiencies': PROFICIENCIES THAT CLASSES LEARN)
+        call tail_call
         call size_dice                  ; (the creature size rule: a large target's dice, the call's first swing)
         call spell_blades               ; (the Flame Blade on an undead, the Spiritual Hammer's plus: the first swing)
         call night_natural              ; (claws, bites and fists in the night: the first swing)
@@ -22723,6 +22894,7 @@ large_dice   db 1, 12, 0            ; long sword: 1d12 (DSCLOG's LARGE_DICE, siz
 section tailz
 large_bits times LARGE_MOST / 8 + 1 db 0
         SHARED_enemy_bits               ; (the Loader's: ENEMY_HIT)
+        SHARED_prof_table               ; (the Loader's: PROFICIENCIES THAT CLASSES LEARN)
 untangled_bits times LARGE_MOST / 8 + 1 db 0  ; (UNTANGLED: cahulaks.Untangled's, the shapeless and those spared by name)
 section image
 large_hits   dw 0               ; (hits on large targets, for a look in play)
@@ -24224,10 +24396,7 @@ camera_walk:
         push es
         call fl_hold
         jc .keep                        ; (the player's view in a foe's turn: FREE_LOOK)
-        mov ax, ds
-        sub ax, FS_SEG_GAP
-        mov es, ax
-        cmp word [es:0x19], 0
+        call pp_fighting
         je .game                        ; (out of a fight: the game's)
         mov ax, si
         sub ax, [CAM_X]
@@ -24589,10 +24758,7 @@ pace_draw:
 .high:  mov [cs:pace_debt], ax
 .judge: mov cx, [bp + 24]
         jcxz .draw                      ; (nothing new: drawn for what was kept)
-        mov ax, ds
-        sub ax, FS_SEG_GAP
-        mov es, ax
-        cmp word [es:0x19], 0
+        call pp_fighting
         jne .draw                       ; (a fight draws every frame)
         cmp word [cs:pace_debt], 0
         jle .draw
@@ -26560,7 +26726,7 @@ int16:
         iret
 
 our_key:                                ; AX a key: CF set (and counted) if it is one of ours
-        cmp ax, KEY_NONE                ; (MAP_KEY's O)
+        cmp ax, KEY_NONE                ; (a page's key)
         je .took
         call pick_keys                  ; (a pick window up: every key taken, PICK_KEY)
         jc .took
@@ -28623,14 +28789,7 @@ fl_wait:
 ; loop ends FL_FREE (PROBE_SCROLL: a party member's turn, or no fight; a guard's blow in a foe's turn
 ; sets whose turn it is for a moment). DS the game's; keeps all but flags.
 fl_hold:
-        push ax
-        push es
-        mov ax, ds
-        sub ax, FS_SEG_GAP
-        mov es, ax
-        cmp word [es:0x19], 0           ; (a fight on: the fight state's +19h)
-        pop es
-        pop ax
+        call pp_fighting
         je .on
         cmp word [WHOSE_TURN], 4
         jb .on
@@ -30379,10 +30538,10 @@ sell_tick  dw 0                         ; tick of the S awaiting the next pass
 sell_asked dw 0                 ; (the SELL_SEQ shown or discarded)
 
 ; MAP_KEY: (DSCLOG's) M on the map (nothing over it: MAP_OPEN, the map the screen on
-; show) made O, the game's key for its overhead map, and O there dropped (KEY_NONE, taken by OUR_KEY: M
-; alone opens it); U and I there left as they are, the game's keys for
-; the USE and inventory screens (each switches to the other on its own too); OVERHEAD then the key's
-; letter. The same key again with that screen up (MAP_OPEN no more; PANEL_TICK clears
+; show) made O, the game's key for its overhead map. MAP_KEYS there: J, C, O and K open the Journal, the calendar, the
+; world map and the Keys page (KEY_NONE then, taken by OUR_KEY), and W, A, S and D are the arrow keys out of a fight.
+; U and I there left as they are, the game's keys for the USE and inventory screens (each switches to the other on its
+; own too); OVERHEAD then the key's letter. The same key again with that screen up (MAP_OPEN no more; PANEL_TICK clears
 ; OVERHEAD) made Escape, the key that closes it; U or I on the other screen of the two, left as it is,
 ; moves OVERHEAD to it, and any other key there clears it (V's screen, typing...): AX the key, changed or
 ; kept; others kept. (A peek and the read after it give the same: OVERHEAD changes only on the read,
@@ -30394,11 +30553,15 @@ KEY_SHIFT_U equ 0x1655
 KEY_I       equ 0x1769
 KEY_SHIFT_I equ 0x1749
 KEY_O       equ 0x186F
-KEY_SHIFT_O equ 0x184F
-KEY_NONE    equ 0xFFFF            ; (MAP_KEY's O on the map: taken by OUR_KEY, the game never sees it)
+KEY_NONE    equ 0xFFFF            ; (a page's key on the map, MAP_KEY's: taken by OUR_KEY, the game never sees it)
+MENU_WORD   equ 0x1F7E            ; (the game's DS, ravager.MENU_WORD)
+%macro LOADER_OR_MADE 0
+        call loader_fresh
+        jne .made
+%endmacro
         SHARED_key_clock
         SHARED_map_open
-        SHARED_map_key
+        SHARED_map_key byte, SHOP_SCREEN, LOADER_OR_MADE
 mk_read db 0                    ; (1 when MAP_KEY's key is being read, 0 when peeked at)
 overhead db 0                   ; ('m', 'u' or 'i': the screen its key opened, 0 none)
 overhead_next db 0             ; (what OVERHEAD is after one more pass of the map's main loop)
@@ -33992,7 +34155,7 @@ pick_text times PICK_SIZE db 0          ; (PICK_OFF's)
 ;   5D1FEh before it), where the attack asks whether the weapon (item [BP+12h], ES:BX) casts a spell (its
 ;   +10h, the spell + 1) and, with none and nothing in the quiver's (308h:[7]), leaves (5D2F5h). A
 ;   Poisoner's (KIT_POISONER awake, RULE_HI_KITS) first melee hit in a fight ([BP+16h] 1: not a shot or a
-;   throw) with each hand's weapon (POISON_USED: bit N party member N's main hand, N + 4 its off hand, the
+;   throw) with each hand's weapon (POISON_USED: bit N party member N's main hand, N + 4 its off hand, a foe's 8 more, the
 ;   item's slot +13h POISON_OFF_SLOT; cleared at a fight's first round, ACID_ROUND, as a dose is used up)
 ;   is answered "a spell" (ZF clear) and PZ_ARMED set: PLAIN_ARROW (5D248h) then makes the hit's spell the
 ;   monsters' poison, RAV_POISON_POWER (273, the sequel's "poison (10 damage)", SL's power 176 by its
@@ -34033,12 +34196,15 @@ poison_hit:
         cmp word [bp + 0x16], 1
         jne .none                       ; (a shot or a throw)
         mov ax, [bp + 0x0E]
-        cmp ax, 3
-        ja .none                        ; (not a party member)
         call cr_is
         db KIT_POISONER
         jne .none
         mov cx, ax
+        cmp ax, 3
+        jbe .party
+        and cx, 3                       ; (anybody else, npckits.py's Runner: bits 8-11, the off hand's 12-15)
+        or cl, 8
+.party:
         cmp byte [es:bx + ITEM_SLOT], POISON_OFF_SLOT
         jne .hand
         add cx, 4
@@ -34249,7 +34415,7 @@ night_hit:
         push es
         mov ax, [bp + 0x10]
         cmp ax, SHEETS_COUNT
-        jae .out
+        jae .none
         call kit_sheet_ax
         cmp byte [es:bx + SHEET_RACE], UNDEAD_RACE
         jne .dark
@@ -34261,12 +34427,16 @@ night_hit:
         call night_dark
         neg ax
 .sum:   call dark_hit                   ; (magical darkness' 4)
+.prof:  push word prof_hit_w   ; (the proficiencies': PROFICIENCIES THAT CLASSES LEARN)
+        call tail_call
         call enemy_hit                  ; (a ranger's species enemy: 4)
         sub [bp + 0x0A], ax
-.out:   pop es
+        pop es
         pop bx
         pop ax
         ret
+.none:  xor ax, ax                      ; (no sheet, a creature's: an enraged one's all the same)
+        jmp .prof
 DARK_BLIND equ 4                ; (magical darkness: this much worse to hit for anyone in it, and easier to hit:
                                 ;   daynight.DARK_BLIND; Daaki's 2026-12-22)
         SHARED_in_the_dark

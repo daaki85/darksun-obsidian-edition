@@ -2,7 +2,7 @@
 
 Each line holds with the mod in both games: read from the programs' own key tables (HOW-THE-GAME-WORKS.md, "The
 game's keys") and from the keys DSCLOG and DSCLOG2 take (OUR_KEY, MAP_KEY). Q opens the END MOVE menu in both (it
-doesn't end the turn by itself, as their manuals have it), and the arrow keys walk. The one switch that takes keys
+doesn't end the turn by itself, as their manuals have it), and the arrow keys walk, as W, A, S and D do. The one switch that takes keys
 away is quick save's: with it off F5 and F9 are the game's own, and the page leaves them out.
 
 With a game controller connected to Dark Sun Recompiled (pagescreen.controller) two pages of its buttons come first.
@@ -14,14 +14,15 @@ from .journalboard import LAYOUTS
 from .smallfont import SmallFont
 
 TITLE = "The Keys"
-QUICK = (("F5", "quick save"), ("F9", "quick load"))
+QUICK = ("F5, F9", "quick save, load")
 COLUMNS = (
     (("SCREENS", (("Esc", "the game menu"), ("I", "inventory"), ("V", "view character"), ("U", "spells and psionics"),
-                  ("E", "effects"), ("M", "area map"), ("L", "combat log on or off"), ("T", "loot a body or chest"),
-                  ("S", "sell plain gear"))),
-     ("SAVING", (*QUICK, ("F1, F2", "save, load")))),
-    (("PARTY", (("Arrows", "walk"), ("1-4", "choose the leader"), ("5, 6", "show all or just one"),
-                ("H", "center on the leader"), ("Alt", "find things to click"))),
+                  ("E", "effects"), ("M", "area map"), ("O", "world map"), ("J", "journal"), ("C", "calendar"),
+                  ("K", "this page"), ("L", "combat log on or off"))),
+     ("SAVING", (QUICK, ("F1, F2", "save, load")))),
+    (("PARTY", (("WASD", "walk (arrows too)"), ("1-4", "choose the leader"), ("5, 6", "show all or just one"),
+                ("H", "center on the leader"), ("Alt", "find things to click"),
+                ("T, S", "loot, sell plain gear"))),
      ("IN A FIGHT", (("Tab", "choose an enemy"), ("Enter", "attack that enemy"), ("G, W", "guard, wait"),
                      ("Q", "menu to end the turn"), ("R", "squares in reach"), ("F10", "take back a move"),
                      ("Space", "end computer control")))),
@@ -36,7 +37,7 @@ CONTROLLER = (
                       ("LT", "find what to click"), ("R stick", "scroll the map"), PRESSED,
                       ("Start", "the game menu"), ("Back", "area map"))),),
      (("HOLD RT AND PRESS", (("A, B", "yes, no"), ("X", "loot a body or chest"), ("Y", "sell plain gear"), SAVE,
-                             ("RB", "load a save"), ("Up", "spells and psionics"), ("Left", "view character"),
+                             ("RB", "load a save"), ("Up", "spells and psionics"), ("Right", "journal"), ("Left", "view character"),
                              ("Down", "combat log on or off"), FRAMES, ("Start", "Enter"))),)),
     ((("IN A FIGHT", (("LB, RB", "choose an enemy"), ("Y", "attack that enemy"), ("A", "click: move, attack"),
                       ("D-pad", "nudge the pointer"), ("Others", "as on the map"))),
@@ -50,7 +51,7 @@ SWAPPED = {"A": "B", "B": "A", "A, B": "B, A"}  # (Recompiled's controllerswap=1
 # after the keys; a line's height; the DONE button)
 SHEETS = (((2, 3, 157, 170), (161, 3, 157, 170)), ((6, 8, 233, 228), (241, 8, 233, 228)))
 LEFT, WIDTH, TOP = ((12, 171), (20, 255)), (137, 205), (12, 18)
-MEANING, LINE = (36, 54), (9, 12)
+MEANING, LINE = (36, 54), (8, 12)
 DONE = ((128, 176, 192, 191), (195, 240, 285, 255))
 
 
@@ -65,7 +66,7 @@ class Keys(board.Sheet, pagescreen.Pages):
         self.wide = wide = int(bool(wide))
         super().__init__(*board.background(folder, wide, SHEETS[wide]))
         self.letters = self.font if wide else _Small()  # (the game's own are too wide at 320)
-        left_out = (() if quick_save else (*QUICK, SAVE)) + (() if wide else (PRESSED,))
+        left_out = (() if quick_save else (QUICK, SAVE)) + (() if wide else (PRESSED,))
         self.sheets = (*CONTROLLER, COLUMNS) if pad else (COLUMNS,)
         self.count = len(self.sheets)
         self.pictures = []
@@ -134,4 +135,4 @@ def make(log, folder, wide, pad=""):
 
 def show(log):
     pad = pagescreen.controller()
-    return pagescreen.show(log, TITLE, lambda folder, wide: make(log, folder, wide, pad))
+    return pagescreen.show(log, TITLE, lambda folder, wide: make(log, folder, wide, pad), key="k")

@@ -188,7 +188,7 @@ class KitCastTests(unittest.TestCase):
         self.assertIn(kits.ARCANIST, kitpages.kit_ids(sheet))
         self.put(0, sheet)
         self.put(4, sheet)
-        self.assertEqual(self.cast_level(4, 27, 7)["edi"], 7)  # (not a party member)
+        self.assertEqual(self.cast_level(4, 27, 7)["edi"], 8)  # (a foe too)
         before = self.counter("kc_levels")
         self.assertEqual(self.cast_level(0, 27, 7, place=0)["edi"], 7)
         self.assertEqual(self.mu.mem_read(SS * 16 + 0x900 - 1, 1)[0], 1)

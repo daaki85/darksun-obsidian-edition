@@ -34,6 +34,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `clockset.py [SECONDS] [--sequel] [--pid PID]` | the game's clock (game seconds from 08:00 of the game's first day: 15 Macro, or 15 Octavus in the sequel) read, and with SECONDS written, in memory (GAME_TIME_PTR and its scale; |
 | `closescreen.py [rav]` | press Escape while a screen, window or menu is up, and never on the bare map, where it opens the game menu (since 2026-12-25). |
 | `codepatch.py [SECONDS] [game]` | does a write to CODE in the game's memory take effect at once? (The DOSBox-X experiment, 2026-11-18: the Loader patches code while the game runs, and a write that doesn't go through DOSBox's own page handlers, as one... |
+| `colortest.py` | Test colors for Dark Sun Recompiled: every picture of a game in a rainbow no palette holds, to see that a kind of picture can take more colors than 256 (dsloader/colors.py). |
 | `creationscores.py` | the creation screen's scores, classes and race, and the least and most the game last worked out |
 | `dacwatch.py SECONDS` | DSCLOG's copy of the palette (TSR_DAC) watched: each change, hashed whole and for colours 16-223 only. |
 | `darkfix_apply.py GPLDATA_IN GPLDATA_OUT FIXES_DIR` | put OpenDS darkfix-ds1 GPL repairs (every fix .py in FIXES_DIR, a checkout of their ds1-patch/fixes) into a copy of GPLDATA.GFF, with our own code: each fix's REPAIRS list is read by AST, never imported or run, and... |
@@ -63,7 +64,6 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `foepos.py` | each combatant past the party: its name, HP and figure on screen (feet x, y - 10) |
 | `foepower.py` | Have every foe of a fight draw one psionic power, to see where the computer aims it. |
 | `foeset.py` | foeset.py [COMBATANT [race=R] [cls=A,B,C] [lv=A,B,C] [mr=N] [hp=N] [int=N] [con=N] [name=S] [eff=ID[:SPELL[:AMOUNT]]] ...]: memory only, never save after (2026-11-09, logs/2026-11-09-group-3.md). |
-| `mrroll.py` | A gdb script for Dark Sun Recompiled, either game: sets a creature's magic resistance to the d100 the game just rolled, or beside it (memory only, never save after; logs/2026-12-30-magic-resistance-at-its-number.md). |
 | `follow.py OBJECT [ROUNDS]` | keep the party within a few squares of a map object that walks (an escort). |
 | `framegrab.sh DIR SECONDS` | the game window grabbed (import -window) as fast as it goes, about 36 a second, into DIR/f00000.png on, for SECONDS; |
 | `framerate.py SECONDS [X1 X2 Y]` | walks the party back and forth between screen points (X1,Y) and (X2,Y) for SECONDS and reports the frame rate, a second at a time and in all. |
@@ -122,11 +122,13 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `memsample.py [LABEL]` | one line of the game's memory: the map's flag, the heap, its free blocks, DOS memory free after the game. |
 | `memtour.py ROUNDS [--rav] [--out FILE] AREA[:COL:ROW]...` | a leak check: the party taken round the areas ROUNDS times with startat.py, the game's memory read after each arrival, then a table by area, a column a round. |
 | `movestate.py [R]` | in a fight, whose turn it is, its square, the movement points it has left (37BD:022Bh + creature x 2) and its turn's flags (37BD:01D5h; |
+| `mrroll.py` | mrroll.py, a gdb script: sets a creature's magic resistance beside the game's real d100, to test a roll at the number or one over it, on Dark Sun Recompiled in either game. |
 | `msgbox.sh` | exit 0 if a message waits for a click: the speech box with a portrait at the top (its frame's pixel at 60,3 is 154,154,178) or the grey message window (113,113,138 at 200,50). |
 | `musicwatch.py [SECONDS]` | Shattered Lands' music state, one line each time it changes (polled every 10 ms; |
 | `nightprobe.py [HOUR \| R,G,B \| off]` | the map's colours for an hour, written into DSCLOG's (or DSCLOG2's) night pass by hand. |
 | `notegame.py PIDFILE FOLDER [recompiled]` | tell the Loader's lock file (obsidian-edition/game.lock) which folder the game that the kit started plays from, as the Loader does for the games it starts. |
 | `npcgear.py` | every creature on the map now (the game's things that are creatures), with the items in its three lists: +08h worn, +0Ah held (what the Look box lists and the game fights with), +0Ch backpack. |
+| `npcnow.py [--stock]` | memory only, never save after. The people now on Shattered Lands' map get the sheets, scores and hit points that npckits.py gives their objects, or with --stock the ones they had before it: a save made in a region... |
 | `nullguard.py [PIDFILE]` | the game's null-pointer guard, DS:0000-0005 (four zero bytes, then "Bo" of Borland's copyright, which the C runtime checks as the game quits: "Null pointer assignment"), and the data segment found by the copyright's... |
 | `onfeet.py [--rav] [SECONDS]` | party members (not the leader) resting 0.8 s or more within 16 pixels of a creature's feet on the map, watched for SECONDS (default 5): the check for a member drawn into someone (Reyhan in the Ravager's Roost,... |
 | `openshop.sh` | after `loadsave.sh selling-junk-celgor` (selling-junk-user with n138 at 5 in the save: since 2026-12-20 the Loader takes the pens' defiler off the map as a game with 138 at 0 loads), the pens' defiler's shop... |
@@ -160,6 +162,10 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `poolfree.py [SECONDS]` | the game's picture memory (the blocks at DS:8E94h, 8 bytes each: +0 the bytes free in it (dword), +4 its far pointer; |
 | `powers.py` | each party member's known psionic powers (selector 2F0h's segment, +77h + member x 22h + power, bits 3-7: known), by name. |
 | `probecheck.py` | the check kalprobe.py and ravprobe.py make before they write a probe (issue #1234, 2026-12-21). |
+| `profcheck.py LOG...` | a dice log of a proficiency fight (proffight.sh, ravproffight.sh) checked against the game: every attack's HIT or miss against its needed number, and every hit's worked-out damage against the hit points the game took... |
+| `profdice.py PIDFILE \| rav SECONDS OUT` | the dice log (of the game whose pid is in PIDFILE, or ravdice.py's of the sequel) with the Options tab's switch for what classes learn by level (dsloader/proficiencies.py) at hand: off while the file $WORK/profoff is... |
+| `proffight.sh NAME ROUNDS "MEMBER profset-words" ...` | a fight for what the classes learn by level (dsloader/proficiencies.py): the save fountain-user loaded, its members remade (profset.py), the ambush begun, every foe at 400 hit points and the party healed, fought... |
+| `profset.py` | profset.py MEMBER [cls=A,B,C] [lv=A,B,C] [kit=N] [halves=N] [hp=N] [psp=MOST[,NOW]] [spec=KIND,...] [enemy=K] [scores=STR,DEX,CON,INT,WIS,CHA] ...: a party member remade in memory for a test of what its class learns... |
 | `qsave.py SLOT [NAME] \| load \| state` | ask DSCLOG for a save by the game's own routine (SAVE_REQ, the header's +1886: dsloader/quicksave.py), as the Loader's quick save does, and say what came of it and how long it took (seconds of this machine's clock,... |
 | `rackcheck.py` | the slave pens' weapon rack (object 2599; |
 | `randout.py N [SEED]` | N random outfit changes for member 0: each time one of its worn items (slot under 12) taken off (slot byte +11h set to 50) or put back, waiting for the Loader's copy of SEGOBJEX.GFF to be written; |
@@ -175,7 +181,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `ravdice.py [--all] SECONDS [OUT]` | the Loader's dice log for Wake of the Ravager (dsloader.ravlog.RavDiceLog: the sequel's layout, its memory read only) attached to the running sequel ($WORK/rav.pid), its lines printed (and appended to OUT) as they... |
 | `ravds.py [--fuzzy] HEX...` | Shattered Lands data-segment offsets to Wake of the Ravager's: for each SL instruction using the offset (mov/cmp/les/lea... |
 | `ravfig.py [0\|1]` | Wake of the Ravager's figure shadows (DSCLOG2's FIGURE SHADOWS) in the running game ($WORK/rav.pid): prints the header's fig_shadows (+1960), the floor passes they were drawn in (+1962), the shadows cast (+1964) and... |
-| `ravfight.py [state\|end\|wait N\|until N\|cast X Y LEVELS\|attack\|fight [S]\|tabfight [S]]` | Wake of the Ravager's fight by its memory. |
+| `ravfight.py` | ravfight.py [state\|begin\|end\|wait N\|until N\|cast X Y LEVELS\|attack\|fight [S]\|tabfight [S]\|shoot [S]]: Wake of the Ravager's fight by its memory. |
 | `ravfirst.py` | a sequel party member's wizard spells and psionic powers as the game holds them, and DSCLOG2's first spells' and powers' counts (the running sequel, $WORK/rav.pid; |
 | `ravfixes.py [OUT] [--skip=NAME,...]` | a copy of Wake of the Ravager ($RAV, default $WORK/rav) in OUT (default $WORK/ravfix, hard links but for the two files changed and those the game writes) with the mod's bug fixes that carry over unchanged: five of... |
 | `ravfoeset.py [INDEX [race=N] [con=N]]` | Wake of the Ravager's foes for a test (memory only, never save after): lists each foe standing (creature side +15h 7, HP +0 above 0; |
@@ -194,15 +200,16 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `ravload.sh NAME [FOLDER]` | Wake of the Ravager from the save in saves/NAME (SAVE01.SAV, CHARSAVE.GFF, DARKSAVE.GFF copied into FOLDER, default $WORK/rav, as slot 1), started as the Loader starts it (RAV_LOADER=1; |
 | `ravload_recomp.sh NAME [FOLDER]` | ravload.sh's run on Dark Sun Recompiled ($DSUN, its build/ds2o: Wake of the Ravager with the mod) instead of DOSBox, for comparing the two. |
 | `ravloot.py` | looting with T, selling with S and M/U/I in the running sequel ($WORK/rav.pid): DSCLOG2's LOOT_KEY and SELL_KEY fields (its header's +1846 to +1859, DSCLOG's), the shop loop's passes and OVERHEAD (from `nasm -l`'s... |
-| `ravmem.py [hp=M:V] [psp=M:V] [status=M:V] [int=M:V] [slots=M:L:N] [wslots=M:L:N] [hit=M:0]` | Wake of the Ravager's party for a rest or spell test, setmem.py's twin (the running sequel, $WORK/rav.pid). `hit=M:0` forgets that member M was hurt this round, so they may cast. |
+| `ravmem.py` | ravmem.py [hp=M:V] [psp=M:V] [status=M:V] [int=M:V] [slots=M:L:N] [wslots=M:L:N] [hit=M:0]: Wake of the Ravager's party for a rest or spell test, setmem.py's twin (the running sequel, $WORK/rav.pid). |
 | `ravmsgtime.py X Y [SECS]` | how long Wake of the Ravager's message box stays: clicks game X,Y (ravclick.py) and times DSCLOG2's msg_waiting (the box's wait) and the box on screen (pixels in BBOX, root-window x1,y1,x2,y2, default the middle of a... |
 | `ravmulticlass.py [RACE...]` | Wake of the Ravager's creation screen asked, race by race, which classes and multiclass combinations it lets a character take (the screen open, as ravcreation.sh gets it, the dice log not needed). |
 | `ravplay.py SECONDS STAGE OUT [TAG]` | a late fight of the running sequel played to its end, for how hard it is (RESEARCH-RAVAGER.md, "How hard is a late fight?"): its talk pressed on, ravstage.py's party of STAGE full as round 1 starts, then Computer... |
 | `ravprobe.py HEX` | a script probe for a test in Wake of the Ravager: Reyhan's talk (GPL 140 from +45, ravjump.py's place, in the Loader's obsidian-edition/dos/GPLDAT2.GFF) replaced by the script commands HEX, then return and exit. |
+| `ravproffight.sh NAME ROUNDS "MEMBER profset-words" ...` | proffight.sh's twin in Wake of the Ravager: the save ravager-after-ambush loaded, its members remade, the party put among the Draxans of the soldiers' house (startat.py --rav 0x32 94 8), every foe at 400 hit points,... |
 | `ravquick.py` | the quick saves in the running sequel ($WORK/rav.pid): DSCLOG2's QUICK SAVES (its header's +1904 on, MAIN_TICKS at +260) and the game's words the Loader writes for them. |
 | `ravray.py` | choose the ray of Prismatic Spray in the running sequel ($WORK/rav.pid), for a test of each one. |
 | `ravring.py OUT SECONDS [PID]` | follows Wake of the Ravager's helper (DSCLOG2, header "DSCLOGR1") and appends every new ring entry (192 bytes, DSCLOG's ENTRY LAYOUT) to OUT as a hex line, polling 5 times a second, for SECONDS. |
-| `ravroute.py TX TY [PID]` | walk Wake of the Ravager's leader to world position TX, TY over any distance (close the combat log with `l` first: a click that falls on it moves nobody): a path found from the leader's feet on the game's live walk grid (the far pointer DS:0538h, 128 squares a row, one byte a 16-pixel square:... |
+| `ravroute.py TX TY [PID]` | walk Wake of the Ravager's leader to world position TX, TY over any distance: a path found from the leader's feet on the game's live walk grid (the far pointer DS:0538h, 128 squares a row, one byte a 16-pixel square:... |
 | `ravscare.sh [FOLDER]` | Scare in Wake of the Ravager's first fight (the Draxans' ambush in Tyr), for the saving throw's fixes: ravstart.sh FOLDER (default $WORK/rav; |
 | `ravsetitem.py ITEM OBJ[:PLUS[:SLOT[:COUNT]]] [ITEM OBJ... ...]` | a test edit (never saved) in the running sequel ($WORK/rav.pid): item ITEM (ravitems.py's numbers) made object OBJ's own item record from the Loader's copy of OBJEX.GFF (obsidian-edition/dos/OBJEX2.GFF), its plus... |
 | `ravshop.py CMD ...` | Wake of the Ravager's shops and scrolls for a test (run from playtest/; |
@@ -216,7 +223,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `ravtail.py` | DSCLOG2's parts in the running sequel ($WORK/rav.pid): its segment (the INT F5h vector's), the tail's segment the helper set at its header's +1834 (it must be the segment + TAIL_PARAS, +1836) and the tail's signature... |
 | `ravtext.py [N]` | Wake of the Ravager's text buffer (DSCLOG2's TEXT, sites 93 and 94): the last N records (default 40) the dialogue window's input and the message box left in it (kind 0 a reply, 1 a portrait and its number, 2 text, 3... |
 | `ravthief.py [MEMBER] [PID]` | Wake of the Ravager's own thief-skill routine (its DSUN.EXE 8C647h, SL's 8023Bh) run in an emulator (unicorn) on the running game's memory, for party member MEMBER (default 0), once with the game's list of slots that... |
-| `ravtone.py [warm\|neutral\|show] [FLAG]` | Wake of the Ravager wall shadows' tone (DSCLOG2's WS_GAIN, header + 5F8Bh) swapped in guest memory, DARK made again; |
+| `ravtone.py [warm\|neutral\|show] [FLAG]` | (builds of 2026-11-22 only) Wake of the Ravager wall shadows' tone (DSCLOG2's WS_GAIN, header + 5F8Bh) swapped in guest memory, DARK made again; |
 | `ravtypes.py TYPE...` | the running sequel's ($WORK/rav.pid) item type records, raw and read: the flags (+0, kits.py's bits: 01h melee, 02h missile, 04h a shield, 10h thrown; |
 | `ravweights.py [N...] [--str N=S]` | Wake of the Ravager's item weights as the running game has them: the type table's +2 byte (DS:19CDh, 15 bytes a type) for each item combatant N carries (default 0-3), their total, the creature's STR (+19h, the index... |
 | `ravwhere.py COLUMN ROW [SQUARES]` | everything on Wake of the Ravager's map now ($WORK/rav.pid) within SQUARES (default 4) of a map square: its place in the game's list, the top left of its picture (x, y), the square of its feet, and its object number. |
@@ -258,7 +265,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `slmsgwatch.py` | Shattered Lands' message box timed: polls its countdown, DS:4938h (10,000 passes of the box's event loop, set as it opens, 0 as it closes; |
 | `slotcheck.py [LABEL]` | every map thing with a picture slot (+0Fh) finds its own picture's number in that slot (+18h, the walking picture, or +18h + 1 for its fighting one), and every wall's slot is taken. |
 | `slotcount.py [LABEL]` | one line: the leader's place, the game's picture slots taken (of 300), the store's end (of 1,789,952 with the mod), how many are in memory and STALE, and with DSCLOG's PIC_REUSE how many slots it has reused. |
-| `soundheard.py [--rav] [--dosbox] RAW START END N...` | which of Shattered Lands' own sounds N (--rav: Wake of the Ravager's) are in a recording of Recompiled (PT_AUDIO=RAW, 16-bit stereo at 49,716 Hz; --dosbox: DOSBox's, at 44,100), between two byte offsets. |
+| `soundheard.py [--rav] [--dosbox] RAW START END N...` | which of Shattered Lands' own sounds N (--rav: Wake of the Ravager's) are in a recording of Recompiled (PT_AUDIO=RAW, 16-bit stereo at 49,716 Hz; |
 | `soundlevels.py [--sequel] [--pid PID] [--rate HZ] [--gap S] N...` | play each sound N and print how loud it came out in the recording PT_AUDIO names (start.sh's, ravstart.sh's, start_recomp.sh's or ravload_recomp.sh's): the loudest sample, the loudest 400 ms RMS in dBFS and the... |
 | `soundmatch.py RAW START END WAV...` | in DOSBox's recorded output (RAW: 16-bit stereo at 44100 Hz, from start.sh with PT_AUDIO set; |
 | `specset.py MEMBER KIND...` | party member MEMBER's weapon specs made KIND... |
@@ -266,12 +273,12 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `squarecost.py LEGS COL1 ROW COL2 [POINTS]` | what a walk costs in a fight, for the squares in reach: on a party member's turn it walks the member along row ROW between columns COL1 and COL2, LEGS times, its points set to POINTS (250) before each leg (a test's... |
 | `squaresweep.py POINTS [all\|edge\|out][here] [MAX]` | the Loader's squares in reach (dsloader/squares.py) against the game, on a party member's turn in a fight, from where its turn began. |
 | `squarewalk.py COL ROW [POINTS]` | on a party member's turn in a fight, click the middle of walk-map square COL,ROW with whatever pointer is up (pointer.py walk first) and say where the member stopped and what movement it has left. |
+| `stagetalk.py sl\|rav SCRIPT FROM TO FACE [REPLY...]` | a talk page of a game's own scripts as the hex for startat.py's --run, to see it in the talk box from any save, with no person to find: a short line, a click, then the words that the game's own GPLDATA.GFF has in... |
 | `stallwatch.py SECONDS` | on the recompiled program, its status record (F000:FF40: the window's clock, the game's functions entered) read every millisecond for SECONDS, saying when either stood still over 0.1 s: a stall seen. |
 | `start.sh` | Xvfb :55, the Loader's patched game in DOSBox as the Loader starts it (the repository's current code: rebuild = restart), and the Loader's dice log ($WORK/dice.txt). |
 | `start_dosboxx.sh DOSBOX-X [name=value ...]` | the mod in DOSBox-X (the Options tab's other engine: dsloader/dosboxx.py), a game of its own beside the shared one, for the kit's tools. |
 | `start_recomp.sh` | the game on Dark Sun Recompiled ($DSUN, its build of the mod) instead of DOSBox, with the Loader's patched game prepared as start.sh does and the dice log attached. |
 | `start_stock.sh [GAMEDIR]` | the stock game (no Loader, no dice log) in plain DOSBox on :55, from GAMEDIR (default $WORK/darkfix-inst: a copy of inst with OpenDS's darkfix applied by darkfix_apply.py). |
-| `stagetalk.py sl\|rav SCRIPT FROM TO FACE [REPLY...]` | a talk page of a game's own scripts as the hex for startat.py's --run, to see it in the talk box from any save, with no person to find: a short line, a click, then the words that the game's own GPLDATA.GFF has in SCRIPT from FROM to TO, and a menu of the REPLYs (none: the words alone). |
 | `startat.py AREA [COL ROW]` | start the party here, for a test: the party moved to any area and square of the running game, from any save, in Shattered Lands or Wake of the Ravager (--rav), DOSBox or Recompiled, with no talk to click and no... |
 | `state.py` | one line of the game's state: fight (fight_on, whose turn), region, the leader's map position, the camera, and the flags named on the command line (state.py 11 505) |
 | `stepfight.sh` | from the arena gate, clicks south until the fight is on (topartyfight.sh's last loop) |
@@ -283,7 +290,6 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `talkpick.py WHAT...` | works an open talk of Shattered Lands by its words. |
 | `teleport.py X Y CX CY` | the party (map objects 0-3) put at map X, Y and the camera at CX, CY, in memory (DS:669Dh + 32n, DS:1178h); |
 | `textfilm.py` | film a fight on Dark Sun Recompiled's wide view and count, frame by frame, how much of each name over a figure ("Miss", a spell's name, a charge, the chance to hit) is on the screen. |
-| `colortest.py sl\|wotr GAME_DIR DOS_DIR [KIND ...]` | every picture of a game in a rainbow, in the Loader's copies' `COLORS.DAT`, to see on Dark Sun Recompiled which kinds of picture can take more colors than 256 and which stay plain. Never commit the file. |
 | `thief.py MEMBER LEVEL \| MEMBER off` | a party member made a thief of LEVEL in memory (class 17 in a free class place of the sheet, its level, the thief flag 400h), or no thief (off). |
 | `thingkinds.py [--rav] [X Y RADIUS]` | the map's things drawn like figures (their draw entry's flag 4) with their kind in the game's things table (3 bytes a thing: kind, index; |
 | `thingsfree.py [LABEL]` | the game's dynamic things (objects 320-519, handed out from a free list). |
@@ -307,7 +313,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `walktime.py N X Y [DIR]` | a click at screen X, Y (game pixels), then party member N's map position every 50 ms until it has stood still for 1.5 s: each step's time (the walking pace), and with DIR a window grab at each step (DIR/wNN.png) |
 | `walkto.py TX TY [TRIES]` | walk the party's leader to map position TX, TY (16ths of a square, as party_position) with left clicks on the map in Walk mode (the plain arrow pointer; |
 | `wallshade.py` | Work out the walls' shade for the Wake of the Ravager areas that have none, and write it where DSCLOG2's WALL SHADOWS and the area editor read it (obsidian-edition/dos/wall_shade.inc). |
+| `wearlight.py MEMBER [OBJECT [SLOT]]` | MEMBER wears a light, in memory (never save after): 2752 a lantern (the default), 2758 a lantern of continual light, both in the lantern square (55); |
 | `whereis.py [NAME]` | every creature on the map now with its thing number, creature number, map position (x, y in map units, as route.py and viewto.py take them) and object number, NAME keeping only the names that hold it (any case). |
 | `whoinfront.py SECONDS [--rav]` | the running game's draw list read again and again: do two figures on one spot (the same row, column and height) ever change places in it while they stay there? Prints each pair and how often it did. |
-| `wearlight.py MEMBER [OBJECT [SLOT]]` | a party member wears a lantern, light coin or torch, in memory, so the night rules count its light (Shattered Lands) |
 | `widedice.py` | the dice log, publishing the Loader's wide sheet files (widesheet.py: the party file, with the class lines and the bite/claw THAC0, and the item file) for a program the kit started, as the Loader's launch does. |

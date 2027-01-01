@@ -409,8 +409,9 @@ def catalogue(stock):
     if stock.game == "sl":
         names += CROSSING
     if stock.game == "wotr":  # what came to Wake last (2026-12-22)
-        names += (*(n for n in isles.FIGURES if n not in result.ids and n not in names),
+        names += (*(n for n in isles.FIGURES if n not in result.ids and n not in names and n not in isles.SILT_FIGURES),
                   *(n for n in ACT_TWO if n not in PAIRED))
+    names += (*isles.SILT_FIGURES,)
     for i, name in enumerate(names, len(result.ids)+1):
         if name in isles.FIGURES:
             result.add_figure(stock, name)

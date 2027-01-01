@@ -171,6 +171,9 @@ every script in the built copy should decode.
 ## The recompiled program
 
 The kit has driven Dark Sun Recompiled since 2026-11-01.
+- [2026-12-30](logs/2026-12-30-idle-figure-review.md). A standing figure could spend two consecutive script steps in the same pose.
+  Counting drawing changes gave the mastyrial's pace. For the snake in Tyr the recording itself
+  caught the first single flick for two frames. The log and capture clocks did not start together.
 - The dice log attached at the program's start, or before a save was loaded, printed nothing
   afterwards (2026-11-01, twice); `loadsave.sh` restarts it after the load since.
 - The middle-button drag did nothing on the program until its runtime passed the middle button
@@ -287,6 +290,13 @@ the inventory: Greenbright's green blade, 16 pixels, had 13 of them change over 
 apart (2026-11-18, logs/2026-11-18-item-glows.md).
 
 ## Frame rate measurements
+
+- 2026-12-31, [wide view and lanterns](logs/2026-12-31-night-light-playtest.md). Both helpers matched
+  fresh assemblies. On Wake, `ravtail.py` marked two ranges DIFFERENT. On the first Tyr pass the changes
+  between `ns_cmp_table` and `rav_slots` were the live night coordinates, light count, centres and stamp kind.
+  Those between `rav_xp` and `tail_mid` were in `shape_rows`. Compare the changed bytes with the symbol
+  map before concluding that the game has the wrong helper. On Shattered Lands the live data after
+  `label_put` and the expanded item tables gave the known warnings.
 
 Before 2026-11-08 `framerate.py` averaged the walking speed over the whole run (the waits at a
 target included), so every setting read 64 to 66 map units a second; it counts only while walking

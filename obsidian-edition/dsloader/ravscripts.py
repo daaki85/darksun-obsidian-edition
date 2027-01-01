@@ -169,6 +169,10 @@ SCRIPT_DETOURS = tuple(
 SCRIPT_FIXES.update({f"vouchers_{script}_take": (script, at, bytes.fromhex("5c7fff910b90"), bytes.fromhex("5c8200910b90"))
                      for script, at in ((143, 0xD5A), (144, 0xC84))})
 
+# The mines' dig (GPL 267): of the blue gem (956) turned down, a red one (955, the case above it) was laid on the ground, or
+# nothing when he had none (found and played 2026-12-31)
+SCRIPT_FIXES["blue_gem_laid"] = (267, 0xA76, bytes.fromhex("2f8f019103bb8925"), bytes.fromhex("2f8f019103bc8925"))
+
 # Quelles (GPL 109) thanks the party with "Please take my weapon as a token" and drops object 652, a Lotulis
 # (2Fh at 134h: from her own pack), which she never carries, so nothing came (played 2026-12-26). One is
 # made and handed over by the game's own way (GPL 27 at 491: the leader's pack, or the ground if it is full).
@@ -323,7 +327,7 @@ SCRIPT_FIXES["portal_rune"] = (20, 0x261, _XP + _LINE, _LINE + _XP.replace(bytes
 #   a rest's GPL 218 while number 112, the potion, is set) shared their clock with the earth temple's own count
 #   (GPL 200, which sets 113 to 100 as its area starts and counts it down, back to 100 at 0) and GPL 325 to 328's
 #   states (1 to 3): a potion ordered could come at once, a hundred hours late or, while the temple's count ran,
-#   never. The potions' clock is number 160 (the scripts use 0-150; the Loader 160-164, 166 and 198-199).
+#   never. The potions' clock is number 160 (the scripts use 0-150; the Loader 160-164, 166, 167 and 186-199).
 POTION_CLOCK = ((229, (0xF9E, "188771d78f01"), (0xFC8, "5000738771"), (0x1454, "168201d38f188771"),
                  (0x1526, "18e28771d78f00e1"), (0x15E7, "168f008771"), (0x1687, "188771d78f01"),
                  (0x16A6, "5000738771")),

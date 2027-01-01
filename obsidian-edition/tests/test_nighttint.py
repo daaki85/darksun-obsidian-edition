@@ -522,6 +522,31 @@ class LoaderTests(unittest.TestCase):
         nt.update(gd, HDR, True, 1, 1.0)
         self.assertEqual(nt.lit, set())
 
+    def test_the_light_stays_on_while_it_changes(self):
+        """A new table, hour or lamp goes in with the night pass on: what the game draws meanwhile is never in daylight
+        (Codex's playtest of 3.0.8 filmed it once, in a night fight). Off only when the light itself goes."""
+        gd = game(MIDNIGHT)
+        gd.guest.write(TAIL * 16 + NIGHT - 10, b"LIGHTNIGHT")
+        gd.guest.write(TAIL * 16 + NIGHT + nighttint.LIGHT_BYTES, b"WLD1")
+        nt = nighttint.NightTint()
+        on, world = TAIL * 16 + NIGHT, TAIL * 16 + NIGHT + nighttint.LIGHT_BYTES + 4
+        with patch.object(nighttint.worldlights, "profiles", return_value=nighttint.worldlights.EMPTY) as profiles, \
+                patch.object(nighttint.worldlights, "lit_things", return_value=set()):
+            nt.update(gd, HDR, True, 1, 1.0)
+            self.assertEqual(gd.guest.read(on, 1), b"\1")
+            for tick, kind in enumerate((1, 2, 1), 2):
+                profiles.return_value = bytes((kind, 8)) + nighttint.worldlights.EMPTY[2:]
+                gd.guest.write(FAR * 16 + DAC, bytes((tick * 9 + i) % 64 for i in range(768)))
+                before = self.at(gd, 257)
+                gd.guest.writes.clear()
+                nt.update(gd, HDR, True, tick, float(tick))
+                self.assertNotEqual(self.at(gd, 257), before)
+                self.assertNotIn((on, b"\0"), gd.guest.writes)
+                self.assertNotIn((world, b"\0"), gd.guest.writes)
+                self.assertEqual(gd.guest.read(world, 1), b"\1")
+        nt.update(gd, HDR, False, 5, 9.0)
+        self.assertEqual(gd.guest.read(on, 1), b"\0")
+
     def test_recompiled_told_the_light(self):
         """Dark Sun Recompiled is told the hour's light once for each light, and nothing is written without its mark."""
         at, size = nighttint.EXACT_AT, nighttint.EXACT_SIZE
@@ -540,6 +565,42 @@ class LoaderTests(unittest.TestCase):
         self.assertEqual(told[0][11], sum(told[0][:11]) & 255)
         nt.update(gd, HDR, False, 1, 4.0)  # (the option off: the colours as they are)
         self.assertEqual(gd.guest.read(at, size), nighttint.exact_record(None))
+
+    def test_recompiled_told_the_light_across_the_wall(self):
+        """On a map with houses the program is told the street's light while the party is in one, and the houses' from the
+        street, only where it asks; at dusk too, when the rooms are as by day. A map of one kind has no other light."""
+        from dsloader import stealth
+        at, day = nighttint.OTHER_AT, nighttint.game.DAY
+        tiles = bytearray([1] * (128 * 98))
+        tiles[10 * 128 + 10] = min(stealth.INDOOR_TILES[0x03])
+        night, dusk = nighttint.light(0), nighttint.light(int(17.5 * 3600))
+        for seconds, col, rgb, other in (
+                (MIDNIGHT, 10, nighttint.INDOOR_NIGHT, (nighttint.SKYS, night)),
+                (MIDNIGHT, 11, night, (nighttint.HOUSES, nighttint.INDOOR_NIGHT)),
+                (int(9.5 * 3600), 10, (1., 1., 1.), (nighttint.SKYS, dusk)),
+                (int(9.5 * 3600), 11, dusk, (nighttint.HOUSES, (1., 1., 1.))),
+                (2 * 3600, 10, None, None)):  # (10:00: both as drawn)
+            for marked in (True, False):
+                with self.subTest(seconds=seconds % day, col=col, marked=marked):
+                    gd = game(seconds, outdoors=False)
+                    gd.where, gd.pos = 0x03, (col * 16, 10 * 16)
+                    gd.guest.write(TAIL * 16 + NIGHT - 10, b"LIGHTNIGHT")
+                    gd.guest.write(nighttint.EXACT_AT, nighttint.EXACT_MARK)
+                    if marked:
+                        gd.guest.write(at, nighttint.OTHER_MARK)
+                    gd.guest.writes.clear()
+                    nt = nighttint.NightTint(floor_map=lambda r: bytes(tiles))
+                    for tick in range(3):
+                        nt.update(gd, HDR, True, 1, float(tick))
+                    told = [data for where, data in gd.guest.writes if where == at]
+                    self.assertEqual(told, [nighttint.other_record(other)] if marked else [])
+                    if marked:
+                        self.assertEqual(gd.guest.read(nighttint.EXACT_AT, nighttint.EXACT_SIZE), nighttint.exact_record(rgb))
+        gd = game(MIDNIGHT)
+        gd.guest.write(at, nighttint.OTHER_MARK)
+        nt = nighttint.NightTint()
+        nt.update(gd, HDR, True, 1, 0.0)
+        self.assertEqual(gd.guest.read(at, nighttint.EXACT_SIZE), nighttint.other_record(None))
 
     def test_recompiled_told_the_hour(self):
         """The hour for its shadows, by day too, only where the program asks; none with Day and night off."""

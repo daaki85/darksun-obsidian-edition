@@ -236,6 +236,7 @@ class LineTests(unittest.TestCase):
 
     def test_the_log_tells_them_once(self):
         log = object.__new__(dicelog.DiceLog)
+        log.proficient = Mock()
         log.game, log._hp, log._name, log._trip = Mock(sequel=False), {}, lambda member: "Cilla", None
         log.deaths = Mock()
 

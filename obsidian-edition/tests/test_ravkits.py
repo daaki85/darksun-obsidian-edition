@@ -75,7 +75,9 @@ class KitTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         from test_dsclog_drawing import build
+        from test_dsclog_room import build_map
         exe, cls.sym = build(ASM)
+        cls.equ = build_map("dsclog2.asm")[1]
         cls.image = exe[struct.unpack_from("<H", exe, 8)[0] * 16:]
 
     def setUp(self):
@@ -377,6 +379,105 @@ class KitTests(unittest.TestCase):
                 want = 0 if missile else sum(kits.melee(k, bool(two), kinds.get(t)) for k in ids)
                 got = self.run_routine("kit_melee", sheet, esi=t)["eax"] & 0xFFFF
                 self.assertEqual(got, want, (classes, byte, ids, t))
+
+    WEAPONS = {51: 3, 101: 3, 35: 0xC0, 113: 4, 124: 1, 141: 4, 145: 1,  # (great axes and two-handed swords: material)
+               85: 0, 80: 4}  # (a quarterstaff, a polearm)
+
+    def brute(self, held=(), kit=3):
+        """Character 2 on show, a half-giant gladiator with KIT (3 the Brute), HELD its items as (type, slot):
+        its sheet's address."""
+        write = self.mu.mem_write
+        types, items, creatures = GDS * 16 + 0xA000, GDS * 16 + 0xB000, GDS * 16 + 0xB800
+        for ptr, at in ((0x19CD, 0xA000), (0x19C1, 0xB000), (0x19C9, 0xB800), (0x19C5, 0xC000)):
+            write(GDS * 16 + ptr, struct.pack("<HH", at, GDS))
+        for t, material in self.WEAPONS.items():
+            rec = bytearray(15)
+            rec[0], rec[4], rec[6], rec[0x0B] = 1, material, 1, 0x40
+            rec[2] = 20 if t in (51, 101, 35) else 70  # (the sequel's first three: light)
+            write(types + t * 15, bytes(rec))
+        fighters = (GDS + self.equ["FIGHTERS_SEG"] & 0xFFFF) * 16 + self.equ["FIGHTERS_OFF"]
+        creature = bytearray(0x31)
+        struct.pack_into("<HHHHH", creature, 4, 2, 0, 0x201 if held else 9999, 9999, 9999)
+        write(creatures + 2 * 0x31, bytes(creature))
+        write(fighters + 0x201 * 3, struct.pack("<BH", 1, 1))
+        for n, (t, slot) in enumerate(held, 1):
+            item = bytearray(0x17)
+            struct.pack_into("<H", item, 4, n + 1 if n < len(held) else 9999)
+            struct.pack_into("<H", item, 0x0A, t)
+            item[0x13] = slot
+            write(items + n * 0x17, bytes(item))
+        sheet = wotr_sheet((10,), (5,), 5, kit)
+        write(GDS * 16 + 0xC000 + 2 * ravager.SHEET_SIZE, sheet)
+        who = (GDS + self.equ["USE_WHO_SEG"] & 0xFFFF) * 16 + self.equ["USE_WHO_OFF"]
+        write(who, struct.pack("<H", 2))
+        write(TSR * 16 + self.sym["rules"], struct.pack("<H", 512 | 4))
+        return 0xC000 + 2 * ravager.SHEET_SIZE
+
+    def hands(self, new, other, box, at):
+        """TWO_HANDED's ZF and CF at one of its three sites (AT: the other hand's two-handed bit, "heavy" the
+        weight's last compare, "new" the new one's bit), its registers and stack as they were."""
+        esp = 0x700
+        self.mu.mem_write(SS * 16 + esp, struct.pack("<HHH", 0xFFE0, TSR, 0x202))
+        self.mu.mem_write(TSR * 16 + 0xFFE0, bytes((0x90, 0x90, 0x90, 0x76 if at == "heavy" else 0x74)))
+        self.mu.mem_write(SS * 16 + 0x900 - 6, struct.pack("<H", new))
+        regs = dict(cs=TSR, ds=GDS, es=GDS, ss=SS, esp=esp, ebp=0x900, eflags=2, eax=0x1234, edx=other, edi=box,
+                    ebx=0xA000 + (new if at == "new" else other) * 15, ecx=0x55, esi=0x66)
+        for reg, value in regs.items():
+            self.mu.reg_write(getattr(r, "UC_X86_REG_" + reg.upper()), value)
+        self.mu.emu_start(TSR * 16 + self.sym["two_handed"], TSR * 16 + 0xFFE0)
+        for reg in ("eax", "ebx", "ecx", "edx", "esi", "edi", "ebp", "es", "ds"):
+            self.assertEqual(self.mu.reg_read(getattr(r, "UC_X86_REG_" + reg.upper())) & 0xFFFF, regs[reg], reg)
+        self.assertEqual(self.mu.reg_read(r.UC_X86_REG_SP), esp + 6)
+        flags = self.mu.reg_read(r.UC_X86_REG_EFLAGS)
+        return bool(flags & 0x40), bool(flags & 1)
+
+    def test_a_brutes_two_greatweapons(self):
+        """The inventory's three tests in the game's order (the two-handed bit of the other hand's, the weights
+        when both are over 30, the new one's two-handed bit): two greatweapons go in for kits.brute_pair alone,
+        though the sequel's first three weigh too little for its weight test; any other two as the game has it."""
+        kinds = ravager.rav_kinds()
+        great = [specialize.KINDS.index(name) for name in kits.GREATWEAPONS]
+        light = lambda t: t in (51, 101, 35)
+        seen = 0
+        for kit in (3, 2, 0):
+            self.brute(kit=kit)
+            for new in self.WEAPONS:
+                for other in self.WEAPONS:
+                    for box in (7, 0x0E):
+                        left, right = (other, new) if box == 7 else (new, other)
+                        got = self.hands(new, other, box, "other")[0]
+                        if got and not light(new) and not light(other):
+                            got = any(self.hands(new, other, box, "heavy"))  # (JBE)
+                        got = got and self.hands(new, other, box, "new")[0]
+                        want = kits.brute_pair(True, kit == 3, kinds.get(right), kinds.get(left),
+                                               self.WEAPONS[left] & 0x0F == 4)
+                        if not (kinds.get(new) in great and kinds.get(other) in great):
+                            want = light(new) or light(other)
+                        self.assertEqual(got, want, (kit, new, other, box))
+                        seen += want
+        self.assertGreater(seen, 0)
+
+    def test_a_brute_with_both_hands_armed(self):
+        """KIT_MELEE's 2 gone, and PROBE_TWO 3 worse than AD&D's, for a Brute with a melee weapon in each hand
+        (one of them alone, or the second in the backpack: neither)."""
+        for held, melee, two in ((((51, 3), (124, 10)), 0, (-5, -7)), (((51, 3),), 2, (0, None)),
+                                 (((51, 3), (124, 0x18)), 2, (0, None))):
+            with self.subTest(held=held):
+                at = self.brute(held)
+                got = self.run_routine("kit_melee", b"", es=GDS, ebx=at, esi=51)
+                self.assertEqual(got["eax"] & 0xFFFF, melee)
+                for adjust in (-3, 0, 2):
+                    for item, base in zip((1, 2), two):
+                        if base is None:
+                            continue
+                        self.mu.mem_write(SS * 16 + 0x700, struct.pack("<HHH", 0xFFF0, TSR, 2))
+                        self.mu.mem_write(SS * 16 + 0x900 + 0x0A, struct.pack("<H", item))
+                        self.mu.mem_write(SS * 16 + 0x900 - 2, struct.pack("<H", 2))
+                        for reg, value in dict(cs=TSR, ds=GDS, ss=SS, esp=0x700, ebp=0x900, eax=adjust & 0xFFFF).items():
+                            self.mu.reg_write(getattr(r, "UC_X86_REG_" + reg.upper()), value)
+                        self.mu.emu_start(TSR * 16 + self.sym["probe_two"], TSR * 16 + 0xFFF0)
+                        dx = struct.unpack("<h", struct.pack("<H", self.mu.reg_read(r.UC_X86_REG_DX)))[0]
+                        self.assertEqual(dx, base and min(0, base + 3 + adjust) - 3)
 
     def test_tables(self):
         """KIT_SKILLS is kits.SKILLS (the Swashbuckler's none: its bad luck), SCOUT_SKILLS kits.SCOUT_SKILLS,

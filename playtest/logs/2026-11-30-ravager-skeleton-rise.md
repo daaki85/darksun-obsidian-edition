@@ -20,7 +20,7 @@ with `RAV_SKIP=figures`. No save was made after the edits below.
 
 **Seen:** in both builds all seven piles rise together; stock draws tall white skeletons with glowing
 yellow ribcages, the mod the redraw at Shattered Lands' size with a sword and round shield, ribcage
-lit. Each rise takes about 16 game frames. The GIF (`docs/ravager-skeleton-rising.gif`, 204 KB) is
+lit. Each rise takes about 16 game frames. The GIF (`docs/developers/ravager-skeleton-rising.gif`, 204 KB) is
 slowed to 90 ms a frame.
 
 **What did not work:** patching GPLDAT2.GFF on disk (the script is cached once read); writing a map

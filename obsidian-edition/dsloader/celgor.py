@@ -124,6 +124,11 @@ def stronger_sheet(sheet: bytes) -> bytes:
     (tables.class_saves): each the better of a 7th-level fighter's and a 10th-level wizard's (the
     defiler a wizard: the game's class groups have no defiler, a class only its people have)."""
     out = bytearray(sheet)
+    from .kitpages import KIT_BYTE
+    kit = out[KIT_BYTE] & 3
+    if kit:  # (his defiler's, npckits.py: with a class before it, the next two bits. The first are the fighter's, and
+        # his Arcanist was a Ravager there, issue 2066)
+        out[KIT_BYTE] = out[KIT_BYTE] & ~0x0F | kit << 2
     out[game.SHEET_CLASSES:game.SHEET_CLASSES + 3] = CLASSES
     out[game.SHEET_LEVELS:game.SHEET_LEVELS + 3] = LEVELS
     out[SHEET_STR] = STR

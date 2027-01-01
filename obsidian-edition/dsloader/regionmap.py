@@ -1,7 +1,7 @@
 # Ported from John Glassmyer's region-tool in dsun_music (https://github.com/JohnGlassmyer/dsun_music,
 # MIT licence, Copyright (c) 2018 John Glassmyer): its reading of RMAP/MAP, TILE, ETAB, OJFF, BMP, WALL
 # and the PLAN/PLNR frames, which he worked out from DSUN.EXE. Its pictures, like screenshots, may go in
-# this repository (playtest/maps/); the game's own files never do.
+# this repository; the game's own files never do.
 import struct
 from pathlib import Path
 from functools import lru_cache

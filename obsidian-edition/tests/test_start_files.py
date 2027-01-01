@@ -9,6 +9,7 @@ game-files job, once its secret is set)."""
 
 import json
 import os
+import re
 import shutil
 import struct
 import sys
@@ -20,7 +21,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import areanumbers, areas, dataitems, game, gamepatch, gff, gpl, icons, itemtables, launch, lightart, lightslot, paints, prepcache, ravager, ravitems, spelltexts  # noqa: E402
+from dsloader import areanumbers, areas, areastory, dataitems, game, gamepatch, gff, gpl, icons, itemtables, launch, lightart, lightslot, paints, prepcache, ravager, ravitems, spelltexts  # noqa: E402
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "playtest" / "areas"
 SL = os.environ.get("DSUN_SL")
@@ -57,10 +58,32 @@ def empty_areas(test, dos, game_id):
             called.assert_called_once()
             test.assertFalse(areas.LEFT_OUT)
             test.assertIn("GPLDATA.GFF" if game_id == "sl" else ravager.SCRIPT_COPY, before)
+            check_free_numbers(test, game_id, before["GPLDATA.GFF" if game_id == "sl" else ravager.SCRIPT_COPY],
+                               SL if game_id == "sl" else WOTR)
             after = copies()
             test.assertEqual(before.keys(), after.keys())
             for name in before:
                 test.assertTrue(before[name] == after[name], f"Empty areas changed {name}")
+
+
+def check_free_numbers(test, game_id, scripts, source):
+    """SCRIPTS (the finished copy, before the mod's maps join it) use no saved number that the area editor offers."""
+    found, fields = gpl.load_scripts(scripts)
+    used = {n for script in found.values() for kind, n in areastory.variables(gpl.decode(script, fields))
+            if kind == areastory.NUMBER}
+    test.assertFalse(used & set(areastory.pool(areas.Stock(source, game_id))))
+
+
+def check_moved_gifts(test, objects):
+    """What the mod's maps took from somebody to give elsewhere, they no longer carry (3.0.8's people had it back)."""
+    moved = {name for path in areas.LAYOUTS.joinpath("sl").glob("*.json")
+             for name in re.findall(r'"gift": ?"([^"]+)"', path.read_text(encoding="utf-8"))}
+    test.assertTrue({"Greenbright", "Linebreaker", "Boots of Speed", "Ring of Protection +1"} <= moved)
+    for name in moved - {"Inixhide", "Hooded Lantern", "Eternal Light Coin", "Lantern of Continual Light",
+                         "Lantern of Continual Darkness"}:  # (one more of each of these is made)
+        owner, item = areastory.gift_owner(name)
+        with test.subTest(name):
+            test.assertNotIn(dataitems.placed(item), dataitems.items_of(objects["RDFF", owner]))
 
 
 def check_lantern_fallback(test, source, sequel):
@@ -151,6 +174,7 @@ class ShatteredLandsStartTests(unittest.TestCase):
             built, first = start()
             self.assertEqual(built, 1)
             self.assertIn("sl-areas.json", first)
+            check_moved_gifts(self, gff.read_gff(first[icons.OBJECTS_FILE]))
             built, second = start()
             self.assertEqual(built, 0)
             self.assertEqual(first.keys(), second.keys())

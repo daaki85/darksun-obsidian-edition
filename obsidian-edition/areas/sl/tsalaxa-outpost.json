@@ -2024,7 +2024,7 @@
     [null,[1075,729,0,8,-9549]], [null,[658,735,0,8,-9543]], [null,[898,735,0,8,-9468]],
     [null,[1392,736,0,0,{"art":"grey-isles/matriarch","base":118,"stats":{"name":"Matriarch"}}]],
     [null,[1520,736,0,0,{"art":"grey-isles/daughter","base":118,"stats":{"name":"Daughter"}}]],
-    [null,[1344,736,0,0,{"art":"grey-isles/shaman","base":84,"stats":{"name":"Shaman"}}]],
+    [null,[1344,736,0,0,{"art":"grey-isles/shaman","base":84,"stats":{"name":"Shaman","hp":24,"xp":975}}]],
     [null,[543,737,0,8,-9544]], [null,[1551,737,0,8,-9154]], [null,[1136,738,0,8,{"art":"grey-isles/crate"}]],
     [null,[911,738,0,8,-9468]], [null,[841,741,0,8,-9544]], [null,[1607,741,0,8,-9633]],
     [null,[1662,741,0,8,-9607]], [null,[761,743,0,8,-9543]], [null,[1071,745,0,8,-9521]],
@@ -6547,8 +6547,10 @@
       "group": "Hall masks"
     },
     {
-      "at": [1344, 736, {"art": "grey-isles/shaman", "base": 84, "stats": {"name": "Shaman"}}],
+      "at": [1344, 736, {"art": "grey-isles/shaman", "base": 84, "stats": {"name": "Shaman", "hp": 24, "xp": 975}}],
       "mood": "talk",
+      "sheet": {"class 2": 2, "level 2": 3, "prior 2": 3},
+      "spells": [71, 78, 80, 86],
       "group": "Envoy",
       "talk": [
         {

@@ -6,12 +6,11 @@ game's own with something added. The Loader builds them in Shattered Lands besid
 release zip ships the nine JSON files (this page stays out). Players have it from release 3.0.0.
 
 **Shattered Lands is enough.** The pyramid's jaguar and golem are figures of our own (`art/grey-isles/sl/jaguar` and
-`obsidian-golem`; until 2026-12-23 they came from Wake of the Ravager's files). The nine layouts name each other
+`obsidian-golem`). The nine layouts name each other
 (`requires`): if one can't be built, all nine are left out, and the Loader names them under **Started without**. The villa
 needs the Isles' `merchants-isle.json` and `fear-maze.json` too.
 
-The first three new maps were made as 17, 23 and 32 and moved past the game's own numbers on 2026-12-23, so a player's own map on
-one of those still loads. Logs from before that day use the old numbers.
+Play logs from before 2026-12-23 call the market, the villa and the pyramid 17, 23 and 32.
 
 | Slot | Layout | Built from | Sky |
 | --- | --- | --- | --- |
@@ -59,9 +58,8 @@ can be passed only by night, by day in robes, or by day on a psionicist's word.
   Arena Guards, their armour class from the leather they wear and drop. They carry what the fields' guards do, and some
   have a fruit. Only they and the hired knives can be looted. The townsfolk are 1st level and unarmed.
 - **What they carry is what is drawn**, on every map of the chapter, and an armour class comes from what is worn. Somebody with
-  empty hands is drawn with empty hands (the prisoners, the dyer): [the figures](../../DEVELOPMENT-CONTENT.md#the-games-peoples-gear). Everybody
-  was checked by role, class and wealth on 2026-12-23
-  ([the list, with pictures](https://github.com/daaki85/darksun-obsidian-edition/pull/1440)). Friends whom nobody fights carry nothing, even where the
+  empty hands is drawn with empty hands (the prisoners, the dyer): [the figures](../../DEVELOPMENT-CONTENT.md#the-games-peoples-gear), and
+  [the list of everybody](https://github.com/daaki85/darksun-obsidian-edition/pull/1440) with pictures. Friends whom nobody fights carry nothing, even where the
   books give them something: Xicotencatl, Tlotipec, Cocoton and Chimali.
 - **A caught thief** hears from everybody in Draj, on all its maps, in words of their own (`caught`). Then they fight as they
   do when struck: guards, patrols and the count's men together, anybody else alone. Those who are only ever met in a fight and
@@ -71,7 +69,7 @@ can be passed only by night, by day in robes, or by day on a psionicist's word.
   captives is let in, as Xicotencatl hints. Once a captive has been killed nobody can talk the rest out any more.
 - **Hired knives** wait by the villa's alley (108, 61-66) on the first night after Balint has paid the party, and say who
   sent them.
-- **Four magic wares** (Daaki's choice, 2026-12-22): the Obsidian Smith sells the Smoking Mirror and the Maca, the Cloak
+- **Four magic wares**: the Obsidian Smith sells the Smoking Mirror and the Maca, the Cloak
   Seller the Cloak of Arachnida and the Cloak of Protection +2. [The new things](#the-new-things) has their numbers.
 - **The smith's own talk.** He is a merchant with a talk of his own. With the Golem's Heart in somebody's pack he calls out
   to the party and opens the talk, not the shop ("Show me your goods." opens it from there). He makes Stoneheart from the
@@ -83,8 +81,7 @@ and the thorn for a child who lies (p. 12; Cuetzal). The book is set after Tectu
 
 ## The wizard who can't
 
-One of the three side stories of 2026-12-26 (Daaki's answer: she always stays the leader). Everybody in the Veiled Alliance believes that Chimali
-could burn an army. She is a 4th level apprentice who bluffs, and only Cocoton knows. She asks the party to the Green Test: a newcomer casts a spell in
+Everybody in the Veiled Alliance believes that Chimali, their leader, could burn an army. She is a 4th level apprentice who bluffs, and only Cocoton knows. She asks the party to the Green Test: a newcomer casts a spell in
 the hemp fields at night, and a defiler's magic kills the plants.
 
 - **Where and when.** She asks once the basin has stopped, in the pyramid or, with the bowl carried down to her, in Teaquetzl. The three stand in the hemp fields' west clearing (area 50; 27-44, 50-60) from 18:00 to 6:00. A party that
@@ -111,8 +108,7 @@ The story gives 5,000 experience points, once.
 
 ## Stolen silk
 
-One of the three side stories of 2026-12-26 (Daaki's answers: "Either side, or both pay", and House Tsalaxa is never beaten for good). Citlali
-of House Voyan sells silk from the featherworker's old house (56-73, 71-84) at 900 ceramic a bolt. House Tsalaxa had her caravan robbed and
+Citlali of House Voyan sells silk from the featherworker's old house (56-73, 71-84) at 900 ceramic a bolt. House Tsalaxa had her caravan robbed and
 sells the same silk for half. She ties a red thread into every hem, and a crate in the villa (82, 60) is full of them. The party can cut one off.
 
 | Ending | How | What it brings |
@@ -122,7 +118,7 @@ sells the same silk for half. She ties a red thread into every hem, and a crate 
 | Both pay | Ydris's money taken, and Citlali warned | She lives and gives 900 ceramic, her driver's pay, but keeps her robe |
 | The templars | The hem to Izel | She takes all the silk of both sides |
 
-Each gives 5,000 experience points, once. Citlali killed ends it without them. The fruit seller, the weaver and the bartender each say what became of the store.
+Each gives 5,000 experience points, once. House Tsalaxa is never beaten for good. Citlali killed ends it without them. The fruit seller, the weaver and the bartender each say what became of the store.
 
 - **The tunnel.** The bodies at his door brick up Ydris's tunnel and close his bargain. News of his brother opens it again. No other ending touches it.
 - **The night fight** starts at a step into her store (58-71, 80-83) after dark. Citlali fights too (7th level, 40 hit points, a knife's 1d4) and can
@@ -156,7 +152,7 @@ those still standing (from inside a shut cell the fight waits until they can rea
 - **He remembers those who did** (fact 218). Tectuktitlay raised him himself, and he can die when his master is done with him.
   They pay 2,000. If he sent them to the Headless Giant in the first game (fact 551), they can bring it up.
 - Either way he takes the money, gives the key and calls the guards at once. The money is in his purse when he dies.
-- **"Don't make us kill you again."** (Daaki, 2026-12-23), only at the price of 2,000. One throw of a d20 against the speaker's
+- **"Don't make us kill you again."**, only at the price of 2,000. One throw of a d20 against the speaker's
   CHA (`{"check": ["CHA", 0, 0]}`). Under it he gives the key for nothing, and the guards let the party by (`Old master
   scared`). Over it he calls them: Tectuktitlay would only raise him again.
 - Killed first, he leaves the guards nothing to fight for: they let the party take the four and go home. Struck without a word,
@@ -173,7 +169,7 @@ What Izel does with the pens is [below](#count-kalkin-and-his-letter).
 Ular Lael sleeps in the westernmost cell (35-39) once the war is won. The gate is shut, but not locked. She caught the arena's two braxat, and wants
 the white jaguar that was seen in the hemp. Her page is *The Complete Gladiator's Handbook*, p. 27: Fighter 11, 122 hit points,
 STR 17, DEX 19, lawful evil. Her CON is 17, a point over the book's, so that eleven levels can hold the hit points. The jaguar, the two hired
-men and the hunt are ours, and so is the collar. **Nobody has to die** (Daaki, 2026-12-26): whoever falls gets away.
+men and the hunt are ours, and so is the collar. **Nobody has to die**: whoever falls gets away.
 
 1. **After dark** she leads the party out to the hemp fields (50). Cipac and Tochtli wait there with the net. She has washed Tochtli in erdlu blood, because he is the bait and doesn't know it. The party can send him home, by her or by himself.
 2. **The way to the jaguar:** eight daggorans on the path (50-60, 66-77), then a fork (65-68, 72-76). The tracks to the east show claws
@@ -197,7 +193,7 @@ step, by a trigger, which has a second one south of the clearing's edge, where f
 
 ## The arena and its two braxat
 
-An optional fight, once a game (Daaki, 2026-12-25). The king's victory games were called for when the army came home. It never did, so
+An optional fight, once a game. The king's victory games were called for when the army came home. It never did, so
 the stands stayed empty, and nobody has told the two beasts bought for them. All of it waits for the war to be won (138); before that the arena, its Announcer and its bouts
 are the game's own, and only the crowd in the gallery is ours.
 
@@ -215,9 +211,8 @@ are the game's own, and only the crowd in the gallery is ours.
 - **The money.** The crowd throws coins at the win as it does after a slaves' bout ("The crowd throws money down to you.", the game's own
   words, GPL 2 at 1BCh). There it is one to six handfuls of 5 or 10 ceramic pieces about the party's leader; here ten, of 25 to 100, 500
   in all, once (`Braxat beaten`). They lie on the sand until somebody picks them up. A bargain brings none.
-- **The crowd** ("It makes no sense to have an arena fight if there is no crowd", Daaki, 2026-12-25) is in the gallery on both
-  sides of the box, two groups, and nowhere else: people in the seats all round didn't look right ("The ones on the either side of the
-  announcer are probably the only ones that fit.", Daaki, 2026-12-26). The seats stay as the game has them.
+- **The crowd** is in the gallery on both sides of the box, two groups, and nowhere else. People in the seats all round
+  didn't look right, so the seats stay as the game has them.
   - *The slaves' bouts.* It is there on every way in while the war isn't won (`show` before GPL 2's own arrival, which runs on as it was).
     The game holds its bouts on each of those visits, also when a party comes back after the escape.
   - *After the war* the gallery is empty until the party agrees to fight and Papan calls Draj in from the market (`Crowd in`). People shout as they
@@ -226,14 +221,20 @@ are the game's own, and only the crowd in the gallery is ours.
 - **Badly hurt** in the arena, a party used to hear the old Announcer jeer or the crowd laugh (GPL 3 at 1098, whoever is struck below half of
   their hit points). After the war there is a shout and Papan calls down once instead: "Are you all right down there?"
 
-**The numbers** start from the *Dark Sun Campaign Setting* (1991), PDF page 188, and are the champions' of its kind: 14 hit dice for the page's
-10, and a CON of 22, whose +6 a die makes 147 hit points of the dice's 63 (Daaki's rule, 2026-12-25: more hit points come from hit dice
-and CON). The dice bring the rest with them: THAC0 7 for the page's 11, better saves, and 9,000 experience points each for 5,000. From the page itself: AC 0,
-a spiked club that does 10 more than its dice (STR 22), and only magic to hurt them: weapons of +1 or better. The page lets any steel cut them too, but in the
-game plain steel can be had by the armful. It gives no DEX. They have 16, as the judge's guards do, so the AC is -2, and -5 for the one with the shield. They use the
-mind first (80 PSP, a score of 15): Psionic Blast, Psychic Crush and Ego Whip, the last in place of the page's inflict pain and mind thrust,
-which the game doesn't have. One turn in four, next to a foe, they breathe acid for 2d10, a save for
-half ([how](../../DEVELOPMENT-RULES.md#the-braxats-acid-breath)).
+**The numbers** start from the *Dark Sun Campaign Setting* (1991), PDF page 188, raised to those of a champion of its kind:
+
+| | The page | In the arena |
+| --- | --- | --- |
+| Hit dice and CON | 10 | 14 dice and CON 22, whose +6 a die makes 147 hit points of the dice's 63 |
+| THAC0 | 11 | 7 |
+| Experience points | 5,000 | 9,000 each |
+| AC | 0 | -2 with a DEX of 16, as the judge's guards have, and -5 for the one with the shield |
+| Blow | a spiked club, 10 more than its dice (STR 22) | the same |
+| Hurt by | magic, or any steel | weapons of +1 or better only, as plain steel can be had by the armful in the game |
+| The mind | inflict pain and mind thrust among others | 80 PSP and a score of 15: Psionic Blast, Psychic Crush and Ego Whip |
+
+They use the mind first. One turn in four, next to a foe, they breathe acid for 2d10, a save for half
+([how](../../DEVELOPMENT-RULES.md#the-braxats-acid-breath)).
 
 **Two blows a round** for the page's one follow the game's own set piece, the Animated Statue, which has four. With the page's numbers the pair
 cost a party of levels 8 to 12 a tenth of its hit points.
@@ -246,8 +247,7 @@ and its reply box over the lower part of the picture: anywhere else they would t
 
 ### Walking out of the arena
 
-There is a price for leaving the fight once the crowd is in ("There should be repercussions for walking out of the arena fight.", Daaki,
-2026-12-25). `Walked out` (194, bit 13) is set when the party lets the two go or runs in the middle of the fight, and
+There is a price for leaving the fight once the crowd is in. `Walked out` is set when the party lets the two go or runs in the middle of the fight, and
 cleared when both are dead, in the arena or in the fields. The market and the road read it.
 
 - **The braxat let go**: the crowd boos, Papan turns its stones from her box to the party, and the gallery empties. No experience points and no money.
@@ -306,7 +306,7 @@ leave: Tectuktitlay is looking for somebody to blame. House Tsalaxa stays out of
   The layout asks this with `{"letter": n}` ([the four messengers](../../DEVELOPMENT-CONTENT.md#the-four-messengers)).
 - **Helped:** letters 2 and 3 are his own, and clear his name. For either he gives gems, and the bed next door (95-97, 10-12),
   the only place in Draj to sleep the night. Letters 1 and 4 only frighten him. The gems are an
-  [`offer`](../../DEVELOPMENT-AREAS.md): with no room for them in the speaker's pack, the party keeps the letter.
+  [`offer`](../../DEVELOPMENT-AREAS.md#when-a-pack-is-full): with no room for them in the speaker's pack, the party keeps the letter.
 - **Squeezed:** 2,000 ceramic, once, not to tell Pehtucl what he writes.
 - **Robbed:** he carries the unsent letter (30063) and Kalkin's Necklace, which casts Mind Bar on its wearer (75% magic
   resistance to spells on the mind). A failed pick, a demand for the letter or a blow brings his guards.
@@ -351,11 +351,11 @@ leave: Tectuktitlay is looking for somebody to blame. House Tsalaxa stays out of
   an obsidian sword), one of them by the basin, four from the stair and two from the garden's east door. Those the party has already
   fought are missing. The queen sends all but the priests away. The priests are 8th level, as the game's own templars are,
   and cast from the game's templar list (spell set 7: Hold Person, Cause Fear, Blindness, Blood Flow).
-- **Tectuktitlay** only speaks, and his portrait is a shadow on a curtain (Daaki, 2026-12-23). Once the bowl is done and Maxtlixoco and his priests are gone, the party has 10,000
+- **Tectuktitlay** only speaks, and his portrait is a shadow on a curtain. Once the bowl is done and Maxtlixoco and his priests are gone, the party has 10,000
   experience points and an obsidian golem comes down his stair with two Elite Guards. If the captives are already free the
   party may run instead. The golem has the book's numbers (Terrors of the Desert, Golems, Obsidian: 12 Hit Dice, 96 hit
-  points, AC 4, one blow of 4d10) and, by `monster kind` 23, what the books give all golems: only +1 weapons hurt it, and
-  neither poison nor a charm or hold does. It leaves the Golem's Heart, for the smith in the market.
+  points, AC 4, one blow of 4d10) and, by `monster kind` 35, what the books give all golems: only +1 weapons hurt it, and
+  neither poison nor a charm or hold does. One turn in four it smashes its fists together (4d8 in a cone, a save halves). It leaves the Golem's Heart, for the smith in the market.
 - By day two Moon Priests stand in the hall, by night two Jaguar Warriors. Both let the party by for the word "jaguars".
 
 ## The robes and the obelisk
@@ -375,7 +375,7 @@ there ([how](../../DEVELOPMENT-AREAS.md#named-items-and-placement-sheets)).
 | Thing | From | What it is |
 | --- | --- | --- |
 | Moonlight | Maxtlixoco | Obsidian long sword, an item type of its own (`dsloader/moonlight.py`). By day +2 and 1d8 (1d12 against the large). At night, 18:00 to 06:00, +4 and 2d8 (2d12). Whoever wields it has the Eternal Light Coin's light, which also halves a thief's chance to hide at night. Worth 62,400. |
-| Moonscale chest, arms, legs | Maxtlixoco | Scale armor +1. Worth 8,000, 4,000 and 4,000. |
+| Moonscale chest, arms, legs | Maxtlixoco | Scale armour +1. Worth 8,000, 4,000 and 4,000. |
 | Jaguar Helm | Maxtlixoco | Bone helm +2, with Blur while it is worn. Worth 20,000. |
 | Golem's Heart | The golem | Does nothing itself, and no shop takes it. The Obsidian Smith makes Stoneheart from it. |
 | Stoneheart | The Obsidian Smith | Obsidian mace +4. Worth 65,000. |
@@ -389,18 +389,17 @@ there ([how](../../DEVELOPMENT-AREAS.md#named-items-and-placement-sheets)).
 | Great Sword +3 | The villa's counting room | The game's own from Balkazar's chest, moved. |
 
 The shops ask 85% of those prices: 54,060 for the Smoking Mirror, 35,360 for the Maca, 21,250 for the Cloak of Arachnida
-and 25,500 for the Cloak of Protection, as played on 2026-12-23.
+and 25,500 for the Cloak of Protection.
 
 ## How hard it is
 
 Played by three parties with the game's Computer Control and weapons alone, their hit points full before nearly every fight
 ([the log](../../../playtest/logs/2026-12-23-draj-side-by-side.md)).
 
-**Maxtlixoco has changed since.** In these plays he had 72 hit points, plainer scores, a sword +2, unenchanted scale armour and
-the priests' spell list, and two Elite Guards and six Jaguar Warriors stood by him. His rows below are for that fight.
-
-**So have the gear and numbers of the Elite Guards, Jaguar Warriors and Moon Priests.** Played again with them by the second party (levels 8 to
-11): Maxtlixoco at full strength 62%, nobody fell; the golem 20%; the last patrol 24%, 30% and 48% in three plays, one member down in two
+Maxtlixoco and the guards have been made harder since these plays. He had 72 hit points, plainer scores, a sword +2 and the
+priests' spell list then, and two Elite Guards and six Jaguar Warriors stood by him. Played again with the numbers of now by
+the second party (levels 8 to 11): Maxtlixoco at full strength 62%, nobody fell; the golem 20%; the last patrol 24%, 30% and
+48% in three plays, one member down in two
 ([the log](../../../playtest/logs/2026-12-23-draj-kalkin.md#everybody-drawn-with-what-they-carry)).
 
 Lost is the damage taken as a share of the party's hit points.
@@ -455,7 +454,7 @@ golem, and Balint's grain opened, so that the market's people stand in the patro
 ### Who has been told what
 
 Any talk can be left at any line, and the people of Draj can be met in any order, so a line or a reply that builds on
-something asks whether it was said (`tests/test_draj_told.py` plays the talks in every order). The flags of 214 keep it:
+something asks whether it was said (`tests/test_draj_told.py` plays the talks in every order). These flags keep it:
 
 - **Father known, Brother known, Spare asked:** what Ylakez has told of Balint and Cuetzal, and that she asked for Balint's life.
 - **Price known:** what Ydris wants for the tunnel.
@@ -489,11 +488,11 @@ is listed there with the reason), and `tests/test_draj_deaths.py` checks the tal
 | A captive | The others in the same pen want nothing more from the party, and that quest ends. In the pyramid they still run. |
 
 **The four in the old pens never saw the party's escape.** "They killed everybody except for myself.", says the Trustee on the rack
-(GPL 147), so these four were bought later (Daaki, 2026-12-23).
+(GPL 147), so these four were bought later.
 
 ### Who notices race and class
 
-Added 2026-12-26 (Daaki's ask, for 3.0.0). The one who talks counts, not the whole party (`race` and `class` in the area
+The one who talks counts, not the whole party (`race` and `class` in the area
 builder's tests), so somebody else can do the talking. People remark unasked only on what they can see, a race. A class
 shows when the player picks its reply. No new saved numbers: the greetings go by the flags of a first meeting.
 
@@ -519,30 +518,48 @@ leaves ash where nothing grows. `tests/test_draj_race_class.py` walks every one 
 
 ## Saved numbers
 
-| Number | File | Bits |
-| --- | --- | --- |
-| 168 | market | 0 News, 1 In the city, 2 Arena quiet, 3 Alarm, 4 Raised by day, 5 Guard passed, 6 Met Ylakez, 7 Sickness known, 8 Grain asked, 9 Fed the hungry, 10 Weaver told, 11 Pen freed, 12 Met Xicotencatl, 13 Keeper inside, 14 Serf home, 15 Obelisk lit |
-| 170 | market | 0 to 5 who is out this visit, 6 Heart forged, 7 Pens key, 8 Old pens freed, 9 Old master dead, 10 Pens passed, 11 the cages' visit, 12 Pens seen, 13 Robes, 14 Grate passed, 15 the hideout's visit |
-| 169 | pyramid | 0 the serf's visit, 1 Passage shown, 2 Captives freed, 3 Met Chimali, 4 Raam news, 5 Nauhyotl shamed, 6 Met queen, 7 Queen trusted, 8 Queen betrayed, 9 Tectuktitlay spoke (`King spoke`), 10 Basin done, 11 Basin broken, 12 Basin carried, 13 Golem up, 14 and 15 who is in the hall this visit |
-| 195 | villa | 0 Cuetzal told, 1 Tally, 2 Balint gone, 3 Balint paid, 4 Grain opened, 5 Met Ydris, 6 Tunnel, 7 House hostile, 8 Ydris dead, 9 Met Tlotipec, 10 Tlotipec vouches, 11 Brother told, 12 Balint dead, 13 Knives done, 14 Izel has tally, 15 Golem broken |
-| 197 | villa | 0 to 6 who is in this visit, 7 Watch paid, 8 Tally found, 9 Sword taken, 10 to 13 the freed people's visits (pen, cell, garden, Alliance), 14 Ydris refused, 15 the old pens' guards' visit |
-| 194 | arena | 0 Met Papan, 1 Heard of braxat, 2 Games on, 3 Braxat out, 4 Braxat angry, 5 Braxat gone, 6 Braxat beaten, 7 Winners met, 8 Papan's visit, 9 West door tried, 10 Papan worried, 11 Crowd in, 12 Walked off, 13 Walked out |
-| 214 | villa | 0 to 3 who is in the old pens this visit (Kurzak in chains, Kurzak with his keys, Pehtucl's cell, Kalkin's), 4 Father known, 5 Brother known, 6 Spare asked, 7 Price known, 8 Garden known, 9 Queen's wish, 10 Bowl known, 11 Jaguars heard, 12 Jar bought, 13 Jars threatened, 14 Count named (Kurzak has told the party of Kalkin), 15 Count denied (the party told him that it didn't take his letter) |
-| 215 | villa | 0 Old master scared, 1 Met Kalkin, 2 Count paid, 3 Count helped, 4 Count dead, 5 Count hostile, 6 the count's visit, 7 Izel has letter, 8 Pehtucl has letter, 9 Kurzak asked, 10 Kurzak spared, 11 Kurzak has keys, 12 Met Kurzak, 13 Necklace missed, 14 Count called brave (letter 3 given back), 15 Izel settled (the party has left the market since she read the letter) |
-| 218 | market | Killed: 0 Ylakez, 1 Cuetzal, 2 Izel, 3 Xicotencatl, 4 Tlotipec, 6 the serf, 7 the queen, 8 the smith, 9 the fruit seller, 10 the cloak seller. 5 Alliance gone, 11 Death told (the serf knows about Ylakez), 12 Pen hurt and 14 Cell hurt (one of the captives by the south gate, or in the old pens, killed), 13 Cell seen (the four have met the party), 15 Four got out |
-| 219 | market | 0 to 4 who is out this visit (Izel, the smith, the fruit and cloak sellers, Cuetzal), 5 Captives hurt (the pyramid's), 6 to 8 the freed people hurt (pen, cell, garden), 9 Folk come (they are in Teaquetzl from now on), 10 Night rolled (the `dusk` lanes: which half of the day the market was last rolled for), 11 to 13 the Jaguar Warriors have stopped the party (the big stair, its foot, the garden's door: their line comes once), 14 Heard the proclamation (Izel has said that the king never left) |
-| 221 | market | 0 to 2 the dearer smith, fruit seller and cloak seller are out this visit, 3 and 4 the dyer and the potter have mocked the party, 5 Dear told (one of the three has said why it is dearer), 6 Caravan told |
-| 226 | hemp fields | 0 Test asked, 1 Field burnt, 2 Fight won, 3 Ohtli heard, 4 Ohtli spared, 5 Test over, 6 Secret known, 7 Secret kept, 8 Chimali taught, 9 Ring given, 10 Traitor named, 11 Favor used (Cocoton has healed the party), 12 to 14 who is out this visit (the three in the hemp, Ohtli in the pyramid, Ohtli in Teaquetzl), 15 Wizard here (a Preserver was in the party when she was last asked) |
-| 227 | hemp fields | 0 First scroll, 1 Two scrolls, 2 Ohtli beaten, 3 to 6 the scrolls she has (Enlarge, Gaze Reflection, Blur, Blink), 7 Field betrayed (set as the test begins if Nauhyotl was already shamed: he told the templars, else they followed Ohtli) |
-| 228 | market | 0 Met Citlali, 1 Knots known, 2 Knots found, 3 Silk shown, 4 Killers come, 5 Silk night won, 6 Robe given, 7 Bodies taken, 8 Bodies left, 9 Silence sold, 10 Back door agreed, 11 Back door opened, 12 Silk warned, 13 Silk seized, 14 Citlali dead, 15 her visit |
-| 229 | market | 0 Citlali's night visit, 1 Hem, 2 Silk settled, 3 Bodies refused, 4 Robe offered, 5 Knots seen, 6 Killers roll (set at each arrival, clear once the killers are out), 7 to 13 the seven killers dead, 14 Tunnel paid (Ydris has the tally: the tunnel's experience is given once) |
-| 222 | fields | 2 Road met, 3 Road beaten, 4 and 5 the two's visits, 6 Bearer dead, 7 Mate dead |
-| 230 | hemp fields | 0 Met Ular, 1 Jaguar told, 2 Hunt agreed, 3 Hunt on, 4 Bait known, 5 Bait out, 6 Trail found, 7 Jaguar seen, 8 Jaguar caged, 9 Jaguar free, 10 Hunt lost, 11 Ular beaten, 12 Ular refused (she fought the party), 13 Collar given, 14 Tochtli clawed, 15 Hunt over |
-| 231 | hemp fields | 0, 2, 3, 12 and 13 who is out this visit (Ular, she in the hemp, the caged jaguar, Tochtli, Cipac), 1 Boy told, 4 Tracks split, 5 Kill found, 6 Ular swayed, 7 Cat came (she has slipped into the hemp), 8 Net torn, 9 Ular gone, 10 Cat sprung, 11 Cage empty, 14 Cipac gone, 15 Ular asked |
+Each flag is a bit of a saved number, and its place is in the `flags` of the layout that owns it. From 200 up a number is
+half of a long one ([how](../../DEVELOPMENT-AREAS.md#sharing-saved-numbers)). A flag that ends in "roll" says that a group
+of an `encounter` is out on this visit.
 
-218 and 219 are one long number (the area's ninth), and 228 and 229 another. Free: 194 bits 14 and 15, 219 bit 15, 221 bits 7 to 15,
-222 bits 0, 1 and 8 to 15, 227 bits 8 to 15, and 229 bit 15. The files need each other (`requires`), and the villa the Isles' `merchants-isle.json` and
-`fear-maze.json`, so the Loader takes all or none.
+| Number | Layout | Bits |
+| --- | --- | --- |
+| 174 | `draj-fields.json` | 0 Road met, 1 Road beaten, 2 Bearer roll, 3 Mate roll, 4 Bearer dead, 5 Mate dead |
+| 176 | `draj-arena.json` | 0 Met Papan, 1 Heard of braxat, 2 Games on, 3 Braxat out, 4 Braxat angry, 5 Braxat gone, 6 Braxat beaten, 7 Winners met, 8 Papan roll, 9 West door tried, 10 Papan worried, 11 Crowd in, 12 Walked off, 13 Walked out |
+| 179 | `draj-pyramid.json` | 0 Serf roll, 1 Passage shown, 2 Captives freed, 3 Met Chimali, 4 Raam news, 5 Nauhyotl shamed, 6 Met queen, 7 Queen trusted, 8 Queen betrayed, 9 King spoke, 10 Basin done, 11 Basin broken, 12 Basin carried, 13 Golem up, 14 Day roll, 15 Night roll |
+| 214 | `draj-market.json` | 0 News, 1 In the city, 2 Arena quiet, 3 Alarm, 4 Raised by day, 5 Guard passed, 6 Met Ylakez, 7 Sickness known, 8 Grain asked, 9 Fed the hungry, 10 Weaver told, 11 Pen freed, 12 Met Xicotencatl, 13 Keeper inside, 14 Serf home, 15 Day roll |
+| 215 | `draj-market.json` | 0 Night roll, 1 Knives roll, 2 Keeper roll, 3 Pens roll, 4 Old master roll, 5 Heart forged, 6 Pens key, 7 Old pens freed, 8 Old master dead, 9 Pens passed, 10 Cages roll, 11 Pens seen, 12 Ylakez dead, 13 Cuetzal dead, 14 Izel dead, 15 Xicotencatl dead |
+| 216 | `draj-market.json` | 0 Tlotipec dead, 1 Alliance gone, 2 Serf dead, 3 Queen dead, 4 Smith dead, 5 Fruit seller dead, 6 Cloak seller dead, 7 Death told, 8 Pen hurt, 9 Cell seen, 10 Cell hurt, 11 Four got out, 12 Izel roll, 13 Smith roll, 14 Fruit roll, 15 Cloak roll |
+| 217 | `draj-market.json` | 0 Tavern roll, 1 Night rolled, 2 Stair stopped, 3 Lower stair stopped, 4 Garden stopped, 5 Captives hurt, 6 Pen folk hurt, 7 Cell folk hurt, 8 Garden folk hurt, 9 Folk come, 10 Obelisk lit, 11 Robes, 12 Grate passed, 13 Hideout roll, 14 Heard the proclamation, 15 Smith dear roll |
+| 218 | `draj-market.json` | 0 Fruit dear roll, 1 Cloak dear roll, 2 Dyer mocked, 3 Potter mocked, 4 Dear told, 5 Caravan told, 6 Met Citlali, 7 Knots known, 8 Knots found, 9 Silk shown, 10 Killers come, 11 Silk night won, 12 Robe given, 13 Bodies taken, 14 Bodies left, 15 Silence sold |
+| 219 | `draj-market.json` | 0 Back door agreed, 1 Back door opened, 2 Silk warned, 3 Silk seized, 4 Citlali dead, 5 Citlali roll, 6 Citlali night roll, 7 Hem, 8 Silk settled, 9 Bodies refused, 10 Robe offered, 11 Knots seen, 12 Killers roll, 13 Killer 1 dead, 14 Killer 2 dead, 15 Killer 3 dead |
+| 220 | `draj-market.json` | 0 Killer 4 dead, 1 Killer 5 dead, 2 Killer 6 dead, 3 Killer 7 dead, 4 Tunnel paid |
+| 221 | `draj-villa.json` | 0 Cuetzal told, 1 Tally, 2 Balint gone, 3 Balint paid, 4 Grain opened, 5 Met Ydris, 6 Tunnel, 7 House hostile, 8 Ydris dead, 9 Met Tlotipec, 10 Tlotipec vouches, 11 Brother told, 12 Balint dead, 13 Knives done, 14 Izel has tally, 15 Court roll |
+| 222 | `draj-villa.json` | 0 Study roll, 1 Stores roll, 2 Office roll, 3 Night office roll, 4 School roll, 5 Watch roll 2, 6 Watch paid, 7 Tally found, 8 Sword taken, 9 Ydris refused, 10 Guards roll, 11 Golem broken, 12 Old master scared, 13 Met Kalkin, 14 Count paid, 15 Count helped |
+| 223 | `draj-villa.json` | 0 Count dead, 1 Count hostile, 2 Count roll, 3 Izel has letter, 4 Pehtucl has letter, 5 Kurzak asked, 6 Kurzak spared, 7 Kurzak has keys, 8 Met Kurzak, 9 Necklace missed, 10 Count called brave, 11 Izel settled, 12 Father known, 13 Brother known, 14 Spare asked, 15 Price known |
+| 224 | `draj-villa.json` | 0 Garden known, 1 Queen's wish, 2 Bowl known, 3 Jaguars heard, 4 Kurzak roll, 5 Keys roll, 6 Cell roll, 7 Count cell roll, 8 Pen folk, 9 Cell folk, 10 Garden folk, 11 Alliance folk, 12 Jar bought, 13 Jars threatened, 14 Count named, 15 Count denied |
+| 225 | `draj-hemp.json` | 0 Test asked, 1 Field burnt, 2 Fight won, 3 Ohtli heard, 4 Ohtli spared, 5 Test over, 6 Secret known, 7 Secret kept, 8 Chimali taught, 9 Ring given, 10 Traitor named, 11 Favor used, 12 Test roll, 13 Ohtli roll, 14 Ohtli village, 15 Wizard here |
+| 226 | `draj-hemp.json` | 0 First scroll, 1 Two scrolls, 2 Ohtli beaten, 3 Enlarge given, 4 Gaze given, 5 Blur given, 6 Blink given, 7 Field betrayed, 8 Met Ular, 9 Jaguar told, 10 Hunt agreed, 11 Hunt on, 12 Bait known, 13 Bait out, 14 Trail found, 15 Jaguar seen |
+| 227 | `draj-hemp.json` | 0 Jaguar caged, 1 Jaguar free, 2 Hunt lost, 3 Ular beaten, 4 Ular refused, 5 Collar given, 6 Tochtli clawed, 7 Hunt over, 8 Ular roll, 9 Boy told, 10 Hunters roll, 11 Caged roll, 12 Tracks split, 13 Kill found, 14 Ular swayed, 15 Cat came |
+| 228 | `draj-hemp.json` | 0 Net torn, 1 Ular gone, 2 Cat sprung, 3 Cage empty, 4 Tochtli roll, 5 Cipac roll, 6 Cipac gone, 7 Ular asked |
+
+What a name doesn't say:
+
+- **King spoke**: Tectuktitlay has spoken in the pyramid. **Day roll** and **Night roll** there are who is in the hall.
+- **Night rolled**: which half of the day the market was last rolled for (the `dusk` lanes).
+- **Stair stopped, Lower stair stopped, Garden stopped**: the Jaguar Warriors have stopped the party there, so their line
+  comes once.
+- **Cell seen**: the four in the old pens have met the party. **Folk come**: the freed people are in Teaquetzl from now on.
+- **Dear told**: one of the three merchants has said why it is dearer.
+- **Killers roll**: set at each arrival, and clear once the killers are out.
+- **Tunnel paid**: Ydris has the tally, so the tunnel's experience is given once.
+- **Count named**: Kurzak has told the party of Kalkin. **Count denied**: the party told him that it didn't take his letter.
+  **Count called brave**: letter 3 given back. **Izel settled**: the party has left the market since she read the letter.
+- **Favor used**: Cocoton has healed the party. **Wizard here**: a Preserver was in the party when she was last asked.
+- **Field betrayed**: set as the test begins if Nauhyotl was already shamed: he told the templars, else they followed Ohtli.
+- **Cat came**: Ular has slipped into the hemp. **Ular refused**: she fought the party.
+
+Free in these numbers: 174 bits 6 to 15, 176 bits 14 and 15, 220 bits 5 to 15, and 228 bits 8 to 15.
 
 ## Where things are (columns, rows)
 

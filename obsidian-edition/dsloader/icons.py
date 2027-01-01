@@ -1594,6 +1594,10 @@ def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None,
     riders = messengers.object_chunks({**chunks, **added})
     items.update(riders)
     added.update(riders)
+    from . import npckits  # (people's classes, weapon specs and kits: last of what changes a person's record)
+    people = npckits.object_chunks({**chunks, **added})
+    items.update(people)
+    added.update(people)
     from . import idle  # (figures that move while they stand: with the program that moves them alone)
     added.update(idle.chunks({**chunks, **added}, False, not breath))
     if breath:

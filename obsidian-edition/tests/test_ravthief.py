@@ -171,8 +171,7 @@ class ThiefTableTests(unittest.TestCase):
 
     def test_assassin(self):
         """With the kits (RULES_HI's RULE_HI_KITS), an Assassin's backstab one more time (kits.backstab_times:
-        x3 to x6), with the rule on its dice, without it on the whole; a Swashbuckler, a foe (attacker [BP+0Eh]
-        past 3) or the kits off: the game's multiplier. The round's second attack: no backstab either way."""
+        x3 to x6), a foe's too (attacker [BP+0Eh] past 3), with the rule on its dice, without it on the whole; a Swashbuckler or the kits off: the game's multiplier. The round's second attack: no backstab either way."""
         ravlog.apply_layout()
         self.addCleanup(ravlog.restore_layout)
         from test_ravkits import wotr_sheet
@@ -195,7 +194,7 @@ class ThiefTableTests(unittest.TestCase):
                             mu.mem_write(SS * 16 + BP - 4, struct.pack("<h", 9))
                             mu.mem_write(SS * 16 + BP - 0x16, struct.pack("<h", made))
                             self.call(mu, "stab_times", eax=times, esi=0x1111, edi=0x2222)
-                            n = kits.backstab_times(kid, times) if hi and attacker <= 3 else times
+                            n = kits.backstab_times(kid, times) if hi else times
                             if made:
                                 want = 9 if rules else 9 * n
                             else:

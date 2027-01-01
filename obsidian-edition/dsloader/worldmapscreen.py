@@ -166,4 +166,4 @@ def show(log):
         seen = worldmap.of_game(folder, log.area(), sequel, log.quicksave.overlay, log.game)
         return WorldMap(folder, wide, sequel, seen, log.start_trip, log.game.fight_on(),
                         bool(log.game.rules & game.RULE_TRAVEL))
-    return pagescreen.show(log, TITLE, make)
+    return pagescreen.show(log, TITLE, make, key="o")

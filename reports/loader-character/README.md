@@ -10,7 +10,7 @@ The left side shows the game's wide inventory or View Character. The right side 
 ![Cilla in View Character and on her card](compare-2.png)
 ![Previous and revised party panes](compare-3.png)
 
-[Wide inventory](../../playtest/logs/files/2026-12-09-sl-wide-inventory-cilla.png) · [View Character detail](../../obsidian-edition/docs/view-character.png)
+[Wide inventory](../../playtest/logs/files/2026-12-09-sl-wide-inventory-cilla.png)
 
 ## Wake of the Ravager
 

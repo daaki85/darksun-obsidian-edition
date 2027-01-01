@@ -7,7 +7,7 @@ from typing import Optional, Sequence, Tuple
 
 from . import bothgames, dosboxx, launch, theme
 
-FIRST = "Press Play Shattered Lands or Play Wake of the Ravager, top left. The game opens in a window of its own."
+FIRST = "Press Play Shattered Lands or Play Wake of the Ravager, top left. The game opens in another window."
 SLOW_FIRST = "The first start can take up to a minute, while the game's files are made ready."
 BUILDS_FIRST = ("The first time you start each game, Dark Sun Recompiled builds it from your copy of the game. Press Build it "
                 "and wait a few minutes. The line at the top right says how far it is.")
@@ -16,8 +16,8 @@ WHILE_YOU_PLAY = (
     "Dice log: every roll in a fight, and the sums behind it.",
     "Journal: your quests, and what people told you.",
     "Options: the fights, the rules, the new content, the picture and the music.")
-KEYS = ("Esc: the game's menu. Its Keys page lists every key.",
-        "F5: a quick save. F9: load the newest quick save or autosave.",
+KEYS = ("Esc: the game's menu. Its Keys page shows the main keys.",
+        "F5: a quick save. F9: choose a quick save or autosave to load.",
         "Tab: choose an enemy in a fight. Enter: attack.",
         "L: show or hide the combat log.")
 

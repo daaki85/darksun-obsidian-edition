@@ -4,10 +4,7 @@ In both games, your character's classes decide what they wear under their equipm
 The small figure on the map, in combat, beside the party and during creation shows this **class outfit**.
 The full-length portrait in the inventory and on the creation screen shows the same clothes.
 
-You can [see how equipment looks over the outfit](FEATURES.md#what-the-party-wears) or find your character's race below.
-
-How it works:
-[DEVELOPMENT-GRAPHICS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#what-the-party-wears).
+Find your character's race below. [How the party looks](PLAYING-WITH-THE-MOD.md#how-the-party-looks) tells what equipment you see over the outfit.
 
 ## Contents
 
@@ -29,17 +26,17 @@ How it works:
 - **A human** wears the outfit of their active class: eight outfits for the man and eight for the
   woman, one for each class.
 - **Every other race** has an outfit for each combination of classes, with something of each class in it. A dwarf who is a
-  Cleric/Fighter, for example, wears a warrior's bone caps over a cleric's cream linen.
+  Cleric/Fighter, for example, wears a warrior's bone shoulder guards over a cleric's cream linen.
 - **Every thri-kreen** has the same painting. On the map only its weapons and shield change.
-- **A combination of classes with no outfit** keeps the game's own figure on the map. The ready-made
+- **A combination of classes with no outfit** keeps the original figure on the map. The ready-made
   party's elf [Cilla](#cilla) has a dedicated outfit for her three classes.
 - **The creation screen** changes the painting and the small figure when you pick a race, a sex or a class. Until you pick a class, you
-  see Shattered Lands' own picture.
+  see Shattered Lands' original picture.
 - **The party column** beside the inventory's painting and the USE screen shows the map figure of each member, standing,
   in their outfit and their gear.
 - **The Loader's [Characters tab](LOADER.md#the-characters-tab)** shows each member's painting on
-  their card; if there is no painting for a combination of classes, you see the game's own figure from the creation screen.
-- **If another mod has changed the size of the game's figures**, the game keeps its own pictures, as
+  their card; if there is no painting for a combination of classes, you see the original figure from the creation screen.
+- **If another mod has changed the size of the game's figures**, you see the pictures of that other mod, because
   the outfits wouldn't fit.
 
 How many each race has:
@@ -52,7 +49,7 @@ How many each race has:
 | Half-elf | 48, man and woman | 48, man and woman |
 | Half-giant | 10, man and woman | 10, man and woman |
 | Halfling | 21, man and woman | 21, man and woman |
-| Mul | 18 (the game has a mul man only) | 18 |
+| Mul | 18 (there is no mul woman) | 18 |
 | Thri-kreen | none | 1 |
 
 Where a pair is shown, the man is on the left. The class pictures show the clothes under the equipment, and the map figures at twice their size in
@@ -60,10 +57,8 @@ the game.
 
 ## Humans
 
-There are eight outfits, one for each class.
-
 On the map every human, half-elf, halfling and mul Druid wears a long green cape, whatever other classes they
-have. Each race has its own tunic under it. The human man's has a collar of leaves that lies over the cape, and the
+have. Under it each race wears a different tunic. The human man's has a collar of leaves that lies over the cape, and the
 mul's leaves one shoulder bare. From behind, body armour, bracers and a belt don't show under the cape,
 and leg armour shows only below its hem.
 
@@ -75,9 +70,7 @@ and leg armour shows only below its hem.
 
 ## Dwarves
 
-Twelve outfits for the classes a dwarf can take (Cleric, Fighter, Gladiator, Psionicist and Thief),
-alone and in their combinations. The combinations bring together each class's marks: the
-Cleric/Fighter wears pale bone caps over cream, the Fighter/Psionicist a narrow teal sash over leather.
+Dwarves can be a Cleric, a Fighter, a Gladiator, a Psionicist or a Thief, or a combination of these. The Cleric/Fighter wears pale bone shoulder guards over cream, and the Fighter/Psionicist a narrow teal sash over leather.
 
 ![The dwarf man and woman on sand-coloured ground in each of their twelve outfits, the five single classes first, then the two- and three-class combinations](docs/outfits/map-dwarf.png)
 
@@ -85,10 +78,7 @@ Cleric/Fighter wears pale bone caps over cream, the Fighter/Psionicist a narrow 
 
 ## Elves
 
-Thirty-seven outfits for the classes an elf can take (Cleric, Fighter, Gladiator, Preserver, Psionicist,
-Ranger and Thief): the seven single classes, fourteen of two classes and sixteen of three. The paintings
-are below in three pictures: single classes, two classes and three. On the map and in the
-small figures, elves and half-elves who are both Preserver and Thief, such as Ar'Anda, have a dark violet hood.
+Elves can be a Cleric, a Fighter, a Gladiator, a Preserver, a Psionicist, a Ranger or a Thief, or a combination of two or three of these. On the map, elves and half-elves who are both Preserver and Thief, such as Ar'Anda, have a dark violet hood.
 
 ![The elf man and woman on sand-coloured ground in each of their thirty-seven outfits](docs/outfits/map-elf.png)
 
@@ -109,9 +99,8 @@ and carries her equipped weapon through her walking and combat animations.
 
 ## Half-elves
 
-Forty-eight outfits: the elves' thirty-seven, and eleven more with Druid, which a half-elf can take
-(Druid alone, four of two classes and six of three). The Cleric/Preserver wears a cream and plum robe.
-The half-elves are drawn on [their own figures](FEATURES.md#elves-and-half-elves).
+Half-elves have the elves' combinations and eleven more, because they can be a Druid too. The Cleric/Preserver wears a cream and plum robe.
+Their figures and faces [are different from the elves'](PLAYING-WITH-THE-MOD.md#how-the-party-looks).
 
 ![The half-elf man and woman on sand-coloured ground in each of their forty-eight outfits](docs/outfits/map-half-elf.png)
 
@@ -123,8 +112,7 @@ The half-elves are drawn on [their own figures](FEATURES.md#elves-and-half-elves
 
 ## Half-giants
 
-Ten outfits for the classes a half-giant can take (Cleric, Fighter, Gladiator, Psionicist and Ranger),
-alone and in pairs.
+Half-giants can be a Cleric, a Fighter, a Gladiator, a Psionicist or a Ranger, or two of these.
 
 ![The half-giant man and woman on sand-coloured ground in each of their ten outfits](docs/outfits/map-half-giant.png)
 
@@ -132,8 +120,7 @@ alone and in pairs.
 
 ## Halflings
 
-Twenty-one outfits for the classes a halfling can take (Cleric, Druid, Fighter, Gladiator, Psionicist,
-Ranger and Thief), alone and in their combinations.
+Halflings can be any class but a Preserver, or a combination of these.
 
 ![The halfling man and woman on sand-coloured ground in each of their twenty-one outfits](docs/outfits/map-halfling.png)
 
@@ -141,8 +128,7 @@ Ranger and Thief), alone and in their combinations.
 
 ## The mul
 
-Eighteen outfits for the classes a mul can take (Cleric, Druid, Fighter, Gladiator, Psionicist and
-Thief), alone and in their combinations. The game has a mul man only.
+The mul can be a Cleric, a Druid, a Fighter, a Gladiator, a Psionicist or a Thief, or a combination of these. There is no mul woman in the game.
 
 ![The mul on sand-coloured ground in each of his eighteen outfits](docs/outfits/map-mul.png)
 
@@ -150,12 +136,12 @@ Thief), alone and in their combinations. The game has a mul man only.
 
 ## The thri-kreen
 
-![The thri-kreen's picture in the game without the mod, its one painting with the mod, and its figure on the map](docs/outfits/thri-kreen.png)
+![The thri-kreen's picture without the mod, its painting with the mod for every class, and its figure on the map](docs/outfits/thri-kreen.png)
 
 ## In Wake of the Ravager
 
 When you start Wake from the Loader, your party wears the same outfits there: on the map, in a fight, beside
-the party and in the paintings, with the gear drawn over them. The pictures come from your own Shattered
+the party and in the paintings, with the gear drawn over them. The pictures come from your Shattered
 Lands folder. In DOSBox they use Wake's colours, so the skin looks a little tanner. In Dark Sun Recompiled's wide view they
 have the colours of Shattered Lands.
 [More of Shattered Lands' look in the sequel](RAVAGER.md#shattered-lands-look-in-the-sequel).
@@ -170,7 +156,8 @@ The Loader made these pictures from the game's files, with the same code that dr
 
 Codex drew the class outfits, the human paintings and Cilla. It also repaired the other races' paintings, such as the thri-kreen's arms. The
 druids' cape comes from the game itself: an old man on its maps wears it. It has been fitted to each race and dyed green. From the side and
-from behind, human and half-elf women wear the human woman's own cape instead.
+from behind, human and half-elf women wear the cape of the game's human woman instead.
 
 The developers' [outfit galleries](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/docs/class-outfits/README.md)
-tell how each figure was drawn and reviewed, with the game's own beside it.
+tell how each figure was drawn and reviewed, and show the original figure beside it.
+[DEVELOPMENT-GRAPHICS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#what-the-party-wears) tells how the mod puts them in the game.
