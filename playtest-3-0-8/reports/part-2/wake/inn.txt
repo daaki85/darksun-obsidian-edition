@@ -115,3 +115,17 @@ T[10024] Goodbye.
 ~ The party rested 8 hours.
 ~   Borzak regenerates 9 HP (CON 21), now 52/112 HP
 ~   Clk'whrr now 8/54 HP (+8)
+T[10059] Ah, you have come to the right place for quality merchandise, sir. Would you like to see for yourself?
+    1. Yes
+    2. No
+~ Borzak buys Wooden Arrow for 24 ceramic pieces
+~ Borzak sells Wooden Arrow for 24 ceramic pieces
+T[10059] Perhaps you'll find something you like next time.
+~   Gladiator now 70/70 HP, was 35/35
+~   Fighter now 75/75 HP, was 37/37
+~   Templar now 60/60 HP, was 30/30
+~   Draxan now 75/75 HP, was 37/37
+~   Gladiator now 70/70 HP, was 35/35
+~   Draxan now 75/75 HP, was 37/37
+~   Templar now 60/60 HP, was 30/30
+~   Fighter now 75/75 HP, was 37/37

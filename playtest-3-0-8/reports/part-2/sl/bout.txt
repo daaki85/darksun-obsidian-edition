@@ -1,0 +1,318 @@
+Message: NO PATH FROM HERE
+  >> [The Announcer] Citizens of Draj!
+Before you is a handful of gladiators. Watch and be entertained as they fight to the death with the denizens of our land.
+  >> [The Announcer] Behold the gift of your king Tectuktitlay, vicious defender of Draj -- the gift of battle and death!
+  >> [The Announcer] Monster Trainer: release your horde!
+Round 1: Screamer Beetle 29, Aticus 27, Seneca 25, Garn 24, Slig 24, Deestan 23, Slig 22, Slig 20
+    Screamer Beetle 29 = 20 + 9 (0-9 roll)
+    Aticus 27 = 20 + 7 (0-9 roll)
+    Seneca 25 = 20 + 5 (0-9 roll)
+    Garn 24 = 20 + 3 (0-9 roll) +1 DEX, tie broken by 144 (0-199 roll)
+    Slig 24 = 20 + 4 (0-9 roll), tie broken by 127 (0-199 roll)
+    Deestan 23 = 20 + 2 (0-9 roll) +1 DEX
+    Slig 22 = 20 + 2 (0-9 roll)
+    Slig 20 = 20 + 0 (0-9 roll)
+Screamer Beetle uses Psychic Crush: power check d20 = 13, needs 13 or less -> it works
+    power score 13 = 17 WIS - 4 Psychic Crush
+Psychic Crush damage: 1d8 = [3] = 3
+  Aticus's psionic defence (WIS - 7): d12 = 3, needs over 13 (the attacker's power check d20) -> not resisted
+Aticus's saving throw vs Psychic Crush from Screamer Beetle (paralysis/poison/death): d20 = 13 +4 WIS 19 = 17, needs 13 (60% to save) -> saved: no damage (not 3)
+Aticus's turn
+Aticus attacks Slig with Bone Long Sword (1d8): d20 = 7, needs 13+ (40%), hits AC 9, target AC 3 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+Aticus attacks Slig with Bone Long Sword (1d8): d20 = 15, needs 13+ (40%), hits AC 1, target AC 3 -> HIT
+    THAC0 18, +3 STR, -1 bone = 16
+  Aticus hits Slig for 8: 1d12 = [1] -1 bone (1d12 instead of 1d8: a large target) (raised to the minimum of 1) +7 STR 19
+  Slig now 10/18 HP (-8)
+Seneca's turn
+Seneca attacks Slig with Bone Long Sword (1d8): d20 = 2, needs 15+ (30%), hits AC 16, target AC 3 -> miss
+    THAC0 18, +1 STR, -1 bone = 18
+Seneca attacks Slig with Bone Long Sword (1d8): d20 = 5, needs 15+ (30%), hits AC 13, target AC 3 -> miss
+    THAC0 18, +1 STR, -1 bone = 18
+Garn's turn
+Garn attacks Screamer Beetle with Bone Long Sword (1d8): d20 = 12, needs 16+ (25%), hits AC 6, target AC 2 -> miss
+    THAC0 18, +1 STR, -1 bone = 18
+Garn attacks Screamer Beetle with Bone Long Sword (1d8): d20 = 18, needs 16+ (25%), hits AC 0, target AC 2 -> HIT
+    THAC0 18, +1 STR, -1 bone = 18
+  Garn hits Screamer Beetle for 2: 1d8 = [1] -1 bone (raised to the minimum of 1) +1 STR 17
+  Screamer Beetle now 13/15 HP (-2)
+Slig's turn
+Slig attacks Seneca: d20 = 7, needs 12+ (45%), hits AC 10, target AC 5 -> miss
+    THAC0 17 = 17
+Slig attacks Seneca: d20 = 6, needs 12+ (45%), hits AC 11, target AC 5 -> miss
+    THAC0 17 = 17
+Deestan's turn
+Deestan attacks Slig with Bone Long Sword (1d8): d20 = 19, needs 13+ (40%), hits AC -3, target AC 3 -> HIT
+    THAC0 18, +3 STR, -1 bone = 16
+  Deestan hits Slig for 12: 1d12 = [6] -1 bone (1d12 instead of 1d8: a large target) +7 STR 19
+Deestan attacks Slig with Bone Long Sword (1d8): d20 = 15, needs 13+ (40%), hits AC 1, target AC 3 -> HIT
+    THAC0 18, +3 STR, -1 bone = 16
+  Deestan hits Slig for 18: 1d12 = [12] -1 bone (1d12 instead of 1d8: a large target) +7 STR 19
+  Slig now 6/18 HP (-12)
+  Slig now 0/18 HP (-6)
+  >> [The Announcer] Maybe they're acceptable gladiators after all.
+Slig is killed
+XP for Slig (worth 270):
+  Garn +73 XP (+6 bonus: Fighter, STR 17)
+  Aticus +73 XP (+6 bonus: Fighter, STR 19)
+  Deestan +73 XP (+6 bonus: Fighter, STR 19)
+  Seneca +73 XP (+6 bonus: Fighter, STR 17)
+Slig's turn
+Slig attacks Aticus: d20 = 8, needs 12+ (45%), hits AC 9, target AC 5 -> miss
+    THAC0 17 = 17
+Slig attacks Aticus: d20 = 14, needs 12+ (45%), hits AC 3, target AC 5 -> HIT
+    THAC0 17 = 17
+  Slig hits Aticus for 2: 1d4 = [2]
+  Aticus now 29/31 HP (-2)
+Slig's turn
+Slig attacks Seneca: d20 = 13, needs 12+ (45%), hits AC 4, target AC 5 -> HIT
+    THAC0 17 = 17
+  Slig hits Seneca for 2: 1d4 = [2]
+Slig attacks Seneca: d20 = 20 (natural 20), needs 12+ (45%), hits AC -3, target AC 5 -> HIT
+    THAC0 17 = 17
+  Slig hits Seneca for 4: 1d4 = [4]
+  Seneca now 34/36 HP (-2)
+  Seneca now 30/36 HP (-4)
+Round 2: Slig 29, Seneca 28, Slig 26, Garn 24, Aticus 22, Deestan 22, Screamer Beetle 20
+    Slig 29 = 20 + 9 (0-9 roll)
+    Seneca 28 = 20 + 8 (0-9 roll)
+    Slig 26 = 20 + 6 (0-9 roll)
+    Garn 24 = 20 + 3 (0-9 roll) +1 DEX
+    Aticus 22 = 20 + 2 (0-9 roll), tie broken by 194 (0-199 roll)
+    Deestan 22 = 20 + 1 (0-9 roll) +1 DEX, tie broken by 124 (0-199 roll)
+    Screamer Beetle 20 = 20 + 0 (0-9 roll)
+Slig attacks Aticus: d20 = 18, needs 12+ (45%), hits AC -1, target AC 5 -> HIT
+    THAC0 17 = 17
+  Slig hits Aticus for 2: 1d4 = [2]
+Slig's turn
+Slig attacks Aticus: d20 = 13, needs 12+ (45%), hits AC 4, target AC 5 -> HIT
+    THAC0 17 = 17
+  Slig hits Aticus for 1: 1d4 = [1]
+  Aticus now 27/31 HP (-2)
+  Aticus now 26/31 HP (-1)
+Seneca's turn
+Seneca attacks Slig with Bone Long Sword (1d8): d20 = 15, needs 15+ (30%), hits AC 3, target AC 3 -> HIT
+    THAC0 18, +1 STR, -1 bone = 18
+  Seneca hits Slig for 9: 1d12 = [9] -1 bone (1d12 instead of 1d8: a large target) +1 STR 17
+  Slig now 9/18 HP (-9)
+Slig's turn
+Slig attacks Seneca: d20 = 15, needs 12+ (45%), hits AC 2, target AC 5 -> HIT
+    THAC0 17 = 17
+  Slig hits Seneca for 4: 1d4 = [4]
+Slig attacks Seneca: d20 = 10, needs 12+ (45%), hits AC 7, target AC 5 -> miss
+    THAC0 17 = 17
+  Seneca now 26/36 HP (-4)
+Garn's turn
+Garn attacks Screamer Beetle with Bone Long Sword (1d8): d20 = 17, needs 16+ (25%), hits AC 1, target AC 2 -> HIT
+    THAC0 18, +1 STR, -1 bone = 18
+  Garn hits Screamer Beetle for 6: 1d8 = [6] -1 bone +1 STR 17
+  Screamer Beetle now 7/15 HP (-6)
+Aticus's turn
+Aticus attacks Slig with Bone Long Sword (1d8): d20 = 18, needs 13+ (40%), hits AC -2, target AC 3 -> HIT
+    THAC0 18, +3 STR, -1 bone = 16
+  Aticus hits Slig for 10: 1d12 = [4] -1 bone (1d12 instead of 1d8: a large target) +7 STR 19
+  Slig now 0/18 HP (-10)
+Slig is killed
+  >> [The Announcer] Not a surprise the monster died! It had been sick anyway. It could barely stand, it was so weak.
+XP for Slig (worth 270):
+  Garn +73 XP (+6 bonus: Fighter, STR 17)
+  Aticus +73 XP (+6 bonus: Fighter, STR 19)
+  Deestan +73 XP (+6 bonus: Fighter, STR 19)
+  Seneca +73 XP (+6 bonus: Fighter, STR 17)
+Deestan's turn
+Screamer Beetle's turn
+Screamer Beetle attacks Garn: d20 = 18, needs 13+ (40%), hits AC -1, target AC 4 -> HIT
+    THAC0 17 = 17
+  Screamer Beetle hits Garn for 8: 1d8 = [8]
+  Garn now 19/27 HP (-8)
+Round 3: Garn 30, Deestan 29, Seneca 27, Slig 23, Screamer Beetle 21, Aticus 21
+    Garn 30 = 20 + 9 (0-9 roll) +1 DEX
+    Deestan 29 = 20 + 8 (0-9 roll) +1 DEX
+    Seneca 27 = 20 + 7 (0-9 roll)
+    Slig 23 = 20 + 3 (0-9 roll)
+    Screamer Beetle 21 = 20 + 1 (0-9 roll), tie broken by 144 (0-199 roll)
+    Aticus 21 = 20 + 1 (0-9 roll), tie broken by 94 (0-199 roll)
+Garn attacks Screamer Beetle with Bone Long Sword (1d8): d20 = 16, needs 16+ (25%), hits AC 2, target AC 2 -> HIT
+    THAC0 18, +1 STR, -1 bone = 18
+  Garn hits Screamer Beetle for 3: 1d8 = [3] -1 bone +1 STR 17
+Garn's turn
+  Screamer Beetle now 4/15 HP (-3)
+Garn attacks Screamer Beetle with Bone Long Sword (1d8): d20 = 12, needs 16+ (25%), hits AC 6, target AC 2 -> miss
+    THAC0 18, +1 STR, -1 bone = 18
+Deestan's turn
+Deestan attacks Slig with Bone Long Sword (1d8): d20 = 3, needs 13+ (40%), hits AC 13, target AC 3 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+Deestan attacks Slig with Bone Long Sword (1d8): d20 = 5, needs 13+ (40%), hits AC 11, target AC 3 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+Seneca's turn
+Seneca attacks Slig with Bone Long Sword (1d8): d20 = 4, needs 15+ (30%), hits AC 14, target AC 3 -> miss
+    THAC0 18, +1 STR, -1 bone = 18
+Seneca attacks Slig with Bone Long Sword (1d8): d20 = 10, needs 15+ (30%), hits AC 8, target AC 3 -> miss
+    THAC0 18, +1 STR, -1 bone = 18
+Slig attacks Aticus: d20 = 10, needs 12+ (45%), hits AC 7, target AC 5 -> miss
+    THAC0 17 = 17
+Slig's turn
+Slig attacks Aticus: d20 = 1 (natural 1), needs 12+ (45%), hits AC 16, target AC 5 -> miss
+    THAC0 17 = 17
+Screamer Beetle's turn
+Screamer Beetle attacks Garn: d20 = 13, needs 13+ (40%), hits AC 4, target AC 4 -> HIT
+    THAC0 17 = 17
+  Screamer Beetle hits Garn for 1: 1d8 = [1]
+  Garn now 18/27 HP (-1)
+Aticus attacks Slig with Bone Long Sword (1d8): d20 = 9, needs 13+ (40%), hits AC 7, target AC 3 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+Aticus's turn
+Aticus attacks Slig with Bone Long Sword (1d8): d20 = 3, needs 13+ (40%), hits AC 13, target AC 3 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+Seneca's turn
+Round 4: Seneca 29, Screamer Beetle 29, Aticus 25, Garn 25, Deestan 21, Slig 21
+    Seneca 29 = 20 + 9 (0-9 roll), tie broken by 191 (0-199 roll)
+    Screamer Beetle 29 = 20 + 9 (0-9 roll), tie broken by 100 (0-199 roll)
+    Aticus 25 = 20 + 5 (0-9 roll), tie broken by 125 (0-199 roll)
+    Garn 25 = 20 + 4 (0-9 roll) +1 DEX, tie broken by 52 (0-199 roll)
+    Deestan 21 = 20 + 0 (0-9 roll) +1 DEX, tie broken by 74 (0-199 roll)
+    Slig 21 = 20 + 1 (0-9 roll), tie broken by 63 (0-199 roll)
+Seneca attacks Slig with Bone Long Sword (1d8): d20 = 1 (natural 1), needs 15+ (30%), hits AC 17, target AC 3 -> miss
+    THAC0 18, +1 STR, -1 bone = 18
+Seneca's turn
+Screamer Beetle's turn
+Screamer Beetle uses Psychic Crush: power check d20 = 15, needs 13 or less -> it fails
+    power score 13 = 17 WIS - 4 Psychic Crush
+Aticus's turn
+Aticus attacks Slig with Bone Long Sword (1d8): d20 = 17, needs 13+ (40%), hits AC -1, target AC 3 -> HIT
+    THAC0 18, +3 STR, -1 bone = 16
+  Aticus hits Slig for 9: 1d12 = [3] -1 bone (1d12 instead of 1d8: a large target) +7 STR 19
+  Slig now 0/18 HP (-9)
+Slig is killed
+XP for Slig (worth 270):
+  Garn +73 XP (+6 bonus: Fighter, STR 17)
+  Aticus +73 XP (+6 bonus: Fighter, STR 19)
+  Deestan +73 XP (+6 bonus: Fighter, STR 19)
+  Seneca +73 XP (+6 bonus: Fighter, STR 17)
+Garn's turn
+Garn attacks Screamer Beetle with Bone Long Sword (1d8): d20 = 16, needs 16+ (25%), hits AC 2, target AC 2 -> HIT
+    THAC0 18, +1 STR, -1 bone = 18
+  Garn hits Screamer Beetle for 6: 1d8 = [6] -1 bone +1 STR 17
+    Garn's Bone Long Sword nearly broke: rolled 0 on 0-7, then 11 on 0-19 (two 0s break it)
+  Screamer Beetle now 0/15 HP (-4)
+Screamer Beetle is killed
+Round 5: Garn 30, Seneca 28, Aticus 27, Deestan 24
+    Garn 30 = 20 + 9 (0-9 roll) +1 DEX
+    Seneca 28 = 20 + 8 (0-9 roll)
+    Aticus 27 = 20 + 7 (0-9 roll)
+    Deestan 24 = 20 + 3 (0-9 roll) +1 DEX
+XP for Screamer Beetle (worth 175):
+  Garn +47 XP (+4 bonus: Fighter, STR 17)
+  Aticus +47 XP (+4 bonus: Fighter, STR 19)
+  Deestan +47 XP (+4 bonus: Fighter, STR 19)
+  Seneca +47 XP (+4 bonus: Fighter, STR 17)
+  >> [Narration] The crowd yawns. A few are still awake to applaud.
+Fight over: 5 rounds, 4 kills; the party dealt 69 damage and took 24
+    Aticus: 3 of 6 attacks hit, 27 dealt, 2 kills, took 5
+    Seneca: 1 of 6 attacks hit, 9 dealt, took 10
+    Garn: 4 of 6 attacks hit, 15 dealt, 1 kill, took 9
+    Deestan: 2 of 4 attacks hit, 18 dealt, 1 kill
+  >> [The Announcer] Oh! Sorry for the delay, I was just resting my eyes....
+  >> [The Announcer] Attention gladiators: Go back to the pens to heal your wounds. The citizens of Draj grow impatient with delays. Beast Master: Check if those monsters are dead or just sleeping.
+  >> [The Announcer] Enjoy your victory while you can! You will eventually meet your match!
+  >> [Narration] Yell something back at the Announcer?
+      1. Yes
+      2. No
+      > No
+  >> [Narration] Attention gladiators: Go back to the pens to heal your wounds. The citizens of Draj grow impatient with delays.
+Autosave: "Auto 15 Macro, 08:15 fight" (the QUICK page, slot 7)
+  >> [The Announcer] If you don't want to return to the pens, then you must want another fight!
+Message: NO PATH FROM HERE
+Round 1: Defiler 29, Slig 29, Wild Mul 28, Wild Mul 25, Slig 25, Deestan 24, Aticus 24, Seneca 23, Garn 21, Daggoran 21
+    Defiler 29 = 20 + 8 (0-9 roll) +1 DEX, tie broken by 110 (0-199 roll)
+    Slig 29 = 20 + 9 (0-9 roll), tie broken by 33 (0-199 roll)
+    Wild Mul 28 = 20 + 6 (0-9 roll) +2 DEX
+    Wild Mul 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 192 (0-199 roll)
+    Slig 25 = 20 + 5 (0-9 roll), tie broken by 18 (0-199 roll)
+    Deestan 24 = 20 + 3 (0-9 roll) +1 DEX, tie broken by 130 (0-199 roll)
+    Aticus 24 = 20 + 4 (0-9 roll), tie broken by 118 (0-199 roll)
+    Seneca 23 = 20 + 3 (0-9 roll)
+    Garn 21 = 20 + 0 (0-9 roll) +1 DEX, tie broken by 197 (0-199 roll)
+    Daggoran 21 = 20 + 1 (0-9 roll), tie broken by 67 (0-199 roll)
+Defiler's turn
+Cone of Cold damage: 10d6 = [4 + 6 + 3 + 6 + 5 + 3 + 3 + 3 + 5 + 3] = 41 (1d6 for each caster level: 10 at caster level 10)
+Aticus's saving throw vs Cone of Cold from Defiler (spell): d20 = 20 (natural 20) -> saved: half damage, 20 of 41
+  Aticus takes 20 from Cone of Cold, now 6/31 HP
+Cone of Cold damage: 10d6 = [6 + 5 + 5 + 2 + 6 + 5 + 5 + 3 + 1 + 6] = 44 (1d6 for each caster level: 10 at caster level 10)
+Garn's saving throw vs Cone of Cold from Defiler (spell): d20 = 10 +2 DEX 16 dodging = 12, needs 16 (35% to save) -> failed: full damage, 44
+  Garn takes 18 from Cone of Cold (all it had: 44 rolled), now 0/27 HP
+Garn has died
+  >> [The Announcer] It just goes to show you... they may look tough, but underneath -- they're nothing!
+Cone of Cold damage: 10d6 = [1 + 2 + 2 + 5 + 3 + 2 + 6 + 5 + 6 + 2] = 34 (1d6 for each caster level: 10 at caster level 10)
+Seneca's saving throw vs Cone of Cold from Defiler (spell): d20 = 10 +1 DEX 15 dodging = 11, needs 16 (30% to save) -> failed: full damage, 34
+  Seneca takes 26 from Cone of Cold (all it had: 34 rolled), now 0/36 HP
+Seneca falls Out Cold, bleeding at -8 HP (dies at -10)
+  >> [The Announcer] We've got children dressed as gladiators again! I thought I told Kurzak to stop selecting slaves by looking at their teeth!
+Cone of Cold damage: 10d6 = [2 + 4 + 4 + 6 + 6 + 1 + 6 + 3 + 6 + 5] = 43 (1d6 for each caster level: 10 at caster level 10)
+Deestan's saving throw vs Cone of Cold from Defiler (spell): d20 = 16 +2 DEX 16 dodging = 18, needs 16 (35% to save) -> saved: half damage, 21 of 43
+  Deestan takes 21 from Cone of Cold, now 7/28 HP
+Slig's turn
+Slig attacks Aticus: d20 = 9, needs 12+ (45%), hits AC 8, target AC 5 -> miss
+    THAC0 17 = 17
+Slig attacks Aticus: d20 = 9, needs 12+ (45%), hits AC 8, target AC 5 -> miss
+    THAC0 17 = 17
+Wild Mul's turn
+Wild Mul attacks Aticus with Bone Cahulaks (1d6): d20 = 2, needs 8+ (65%), hits AC 11, target AC 5 -> miss
+    THAC0 14, +1 STR, -1 bone, +1 Ravager = 13
+Wild Mul attacks Aticus with Bone Cahulaks (1d6): d20 = 5, needs 10+ (55%), hits AC 10, target AC 5 -> miss
+    THAC0 14, +1 STR, -1 bone, -2 cahulaks, off head at DEX 18, +1 Ravager = 15
+Wild Mul's turn
+Wild Mul attacks Aticus with Bone Cahulaks (1d6): d20 = 17, needs 8+ (65%), hits AC -4, target AC 5 -> HIT
+    THAC0 14, +1 STR, -1 bone, +1 Ravager = 13
+  Wild Mul hits Aticus for 2: 1d6 = [1] -1 bone +1 Ravager +1 STR 17
+    Wild Mul's cahulaks tangle Aticus? Save against petrification: d20 = 7, needs 14+ -> tangled: loses its next turn
+Wild Mul attacks Aticus with Bone Cahulaks (1d6): d20 = 14, needs 10+ (55%), hits AC 1, target AC 5 -> HIT
+    THAC0 14, +1 STR, -1 bone, -2 cahulaks, off head at DEX 18, +1 Ravager = 15
+  Wild Mul hits Aticus for 7: 1d6 = [6] -1 bone +1 Ravager +1 STR 17
+  Aticus now 4/31 HP (-2)
+  Aticus now 0/31 HP (-4)
+  >> [The Announcer] We've got children dressed as gladiators again! I thought I told Kurzak to stop selecting slaves by looking at their teeth!
+Aticus falls Out Cold, bleeding at -3 HP (dies at -10)
+Slig's turn
+Deestan's turn
+Cermak's saving throws worked out again: PPD 13 to 14.
+Look: Celgor: HP 45/45, AC 3, THAC0 14, 3/2 attacks a round.
+  >> [Celgor] So you survived the arena as well. I saw you watching as I felled the rampager. Guess we've both disappointed the templars now. Do mind the dead straw around me. There's little life left for me to drain from it.
+      1.   We mean no harm. We're slaves too.
+      2.   You're a defiler. You kill the land.
+      3.   Who are you?
+      4.   How did you beat a rampager?
+      5.   Farewell.
+      > We mean no harm. We're slaves too.
+  >> [Celgor] Hm. Slaves with manners. Rarer than water. Keep your voice down.
+  >> [Celgor] I have something you might want. I scribe spells on scraps of hide, at night. A preserver could learn from them. The magic on the page doesn't care how you draw your power.
+  >> [Celgor] And I need ceramic for a guard who can look the other way.
+      1.   Show us what you have.
+      2.   Why would a defiler help a preserver?
+      3.   Isn't this dangerous for you?
+      4.   How did you beat a rampager?
+      5.   Farewell.
+      > Show us what you have.
+  >> [Celgor] Quietly, now. One of each, and they're not cheap.
+Gerakis sells Wooden Club for 1 ceramic piece
+  >> [Celgor] Anything else? The guards get curious when anyone talks to a defiler this long.
+      1.   Show us what you have.
+      2.   Why would a defiler help a preserver?
+      3.   Isn't this dangerous for you?
+      4.   How did you beat a rampager?
+      5.   Farewell.
+      > Farewell.
+  >> [Celgor] Come back when you've earned some ceramic.
+  >> [Narration] You can rest here.
+      1.   Rest for eight hours.
+      2.   Wait until dusk.
+      3.   Wait until dawn.
+      4.   Wait a few hours.
+      5. Move on.
+      > Rest for eight hours.
+Message: THE PARTY RESTS
+T'Sharr rests 8 hours: already at full health, now 73/73 HP
+Ulf rests 8 hours: +3, +5 (CON 20) = +8, now 76/76 HP
+Railune rests 8 hours: already at full health, now 26/26 HP
+The party rested 8 hours.
+C'lex'at's species enemy: Templars and defilers. +4 to hit them from now on.
