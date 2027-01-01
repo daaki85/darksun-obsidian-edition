@@ -127,8 +127,8 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `musicwatch.py [SECONDS]` | Shattered Lands' music state, one line each time it changes (polled every 10 ms; |
 | `nightprobe.py [HOUR \| R,G,B \| off]` | the map's colours for an hour, written into DSCLOG's (or DSCLOG2's) night pass by hand. |
 | `notegame.py PIDFILE FOLDER [recompiled]` | tell the Loader's lock file (obsidian-edition/game.lock) which folder the game that the kit started plays from, as the Loader does for the games it starts. |
-| `npcnow.py [--stock]` | the people on Shattered Lands' map given today's sheets, scores and hit points (`npckits.py`), or the ones before it: a save keeps its people as they were. Memory only, never save after |
 | `npcgear.py` | every creature on the map now (the game's things that are creatures), with the items in its three lists: +08h worn, +0Ah held (what the Look box lists and the game fights with), +0Ch backpack. |
+| `npcnow.py [--stock]` | memory only, never save after. The people now on Shattered Lands' map get the sheets, scores and hit points that npckits.py gives their objects, or with --stock the ones they had before it: a save made in a region... |
 | `nullguard.py [PIDFILE]` | the game's null-pointer guard, DS:0000-0005 (four zero bytes, then "Bo" of Borland's copyright, which the C runtime checks as the game quits: "Null pointer assignment"), and the data segment found by the copyright's... |
 | `onfeet.py [--rav] [SECONDS]` | party members (not the leader) resting 0.8 s or more within 16 pixels of a creature's feet on the map, watched for SECONDS (default 5): the check for a member drawn into someone (Reyhan in the Ravager's Roost,... |
 | `openshop.sh` | after `loadsave.sh selling-junk-celgor` (selling-junk-user with n138 at 5 in the save: since 2026-12-20 the Loader takes the pens' defiler off the map as a game with 138 at 0 loads), the pens' defiler's shop... |
@@ -181,7 +181,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `ravdice.py [--all] SECONDS [OUT]` | the Loader's dice log for Wake of the Ravager (dsloader.ravlog.RavDiceLog: the sequel's layout, its memory read only) attached to the running sequel ($WORK/rav.pid), its lines printed (and appended to OUT) as they... |
 | `ravds.py [--fuzzy] HEX...` | Shattered Lands data-segment offsets to Wake of the Ravager's: for each SL instruction using the offset (mov/cmp/les/lea... |
 | `ravfig.py [0\|1]` | Wake of the Ravager's figure shadows (DSCLOG2's FIGURE SHADOWS) in the running game ($WORK/rav.pid): prints the header's fig_shadows (+1960), the floor passes they were drawn in (+1962), the shadows cast (+1964) and... |
-| `ravfight.py` | ravfight.py [state\|begin\|end\|wait N\|until N\|cast X Y LEVELS\|attack\|fight [S]\|tabfight [S]]: Wake of the Ravager's fight by its memory. |
+| `ravfight.py` | ravfight.py [state\|begin\|end\|wait N\|until N\|cast X Y LEVELS\|attack\|fight [S]\|tabfight [S]\|shoot [S]]: Wake of the Ravager's fight by its memory. |
 | `ravfirst.py` | a sequel party member's wizard spells and psionic powers as the game holds them, and DSCLOG2's first spells' and powers' counts (the running sequel, $WORK/rav.pid; |
 | `ravfixes.py [OUT] [--skip=NAME,...]` | a copy of Wake of the Ravager ($RAV, default $WORK/rav) in OUT (default $WORK/ravfix, hard links but for the two files changed and those the game writes) with the mod's bug fixes that carry over unchanged: five of... |
 | `ravfoeset.py [INDEX [race=N] [con=N]]` | Wake of the Ravager's foes for a test (memory only, never save after): lists each foe standing (creature side +15h 7, HP +0 above 0; |
