@@ -64,7 +64,8 @@ pages have lost their dated history, and the contributors' pages and the changel
 ## Checks
 
 - The style guide's checklist on each new or changed line.
-- The tests that read the pages while writing. The whole suite, with both games' files, on the last commit.
+- The tests that read the pages while writing. The whole suite, with both games' files: 643 files, 8,737 tests, none failed,
+  5 skipped.
 - The kit texts on the wide creation board, one of them seen in the game.
 
 ## Left
