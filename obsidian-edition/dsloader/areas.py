@@ -434,7 +434,7 @@ class Stock:
         # Reserve every tile still needed before reusing an unused id on a full map.
         edits = {square(x, y): (a, t) for x, y, a, t in self.tiles(layout)}
         used = {t for i, t in enumerate(ground) if i not in edits}
-        redrawn = recasts[src].kit["land"].keys() | recasts[src].kit["shade"].keys() if src in recasts else ()
+        redrawn = recasts[src].redrawn() if src in recasts else ()
         used.update(t for a, t in edits.values() if a == src and t not in redrawn)
         blocks, imports, keys = self.grounds(layout), {}, {}
         # Ravager has TILE 0, but DSUN.EXE clears squares numbered zero.

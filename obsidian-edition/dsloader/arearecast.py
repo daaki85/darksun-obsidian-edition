@@ -105,6 +105,12 @@ class Recast:
         for i, step in enumerate(steps):
             colours.update(dict.fromkeys(step, ramp[(2 * i * (len(ramp) - 1) + last) // (2 * last)]))
 
+    def redrawn(self):
+        """The kit's tiles that show a ground of the layout's, on a map made from the kit's own area."""
+        rock = {t for part in ("face", "foot") for rows in self.kit.get(part, {}).values() for pair in rows for t in pair}
+        low = {t for t in rock if any(c in self.low for row in self.rows(t) for c in row)}
+        return self.kit["land"].keys() | self.kit["shade"].keys() | low
+
     def rows(self, tile):
         if tile not in self.source:
             self.source[tile] = art.decode_frame(self.owner.region(abs(self.area))["TILE", tile])[2]
