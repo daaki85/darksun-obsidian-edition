@@ -84,6 +84,7 @@ Releases, newest first (2.20.0 and older in the archive):
 
 - **Fixed**: a thief from level 21 and a Shinobi can learn from a spellbook. A click on its spell's icon did nothing for them.
 - **Fixed**: a thief without the kit is no longer told that a spell isn't a Shinobi's, on screen or in the dice log. A failed reading speaks of the book, not a scroll.
+- **Changed**: a spellbook's description in the wide view names thieves as well as wizards.
 - **Docs**: the manual names both kinds of thief, and tells where your chance to read stands in 4:3 and in the wide view.
 - **Dev**: `BOOK_USE` (site 48 at 75BE6h), `LEARN_NO_ROGUE`.
 
