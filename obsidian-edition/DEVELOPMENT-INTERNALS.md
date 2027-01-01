@@ -498,8 +498,8 @@ names. So the gap holds code, `SPEC_OF_SHEET`, `FIG_OF` and `GHOST_DRAW` (1,424 
 there takes their place: move one of them out first.
 
 **Now** (the committed build's figures: `test_dsclog2_room` fails when this page gives another's):
-`IMAGE_END` 63,264, so 2,272 bytes of the segment free, 224 past `MARGIN`; `UMB_NEED` 8,135 paragraphs of the 8,182 (`UMB_PLAIN`) and `UMB_KEPT` 8,418 of the 9,718 (`UMB_ROOM`);
-the tail 65,504 bytes of its own 65,536, so 32 free. The segment and the tail's own 64 KB are the nearest limits, then `UMB_NEED`: 47 paragraphs, 752 bytes, for both together. A port that needs more of the segment
+`IMAGE_END` 63,248, so 2,288 bytes of the segment free, 240 past `MARGIN`; `UMB_NEED` 8,134 paragraphs of the 8,182 (`UMB_PLAIN`) and `UMB_KEPT` 8,417 of the 9,718 (`UMB_ROOM`);
+the tail 65,504 bytes of its own 65,536, so 32 free. The segment and the tail's own 64 KB are the nearest limits, then `UMB_NEED`: 48 paragraphs, 768 bytes, for both together. A port that needs more of the segment
 moves a table or a routine to the tail first.
 
 **To make room for a port**: put a table or buffer that only a few routines read in the tail (a
