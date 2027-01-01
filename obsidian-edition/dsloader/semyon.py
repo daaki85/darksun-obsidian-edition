@@ -227,9 +227,8 @@ def conversation(thornwall: bool = True) -> bytes:
     def menu():
         tip = [
             ("Seen anything useful?", lambda: (s.say(
-                "When they marched me in, I passed a weapon shipment coming the other way. "
-                "Guards were fussing over one crate like it held something special. I didn't "
-                "see where they took it, but it can't have gone far."),
+                "A load of weapons went past me on the way in. The guards fussed over one crate like it was full of "
+                "water! I didn't see where they took it, but it can't be far."),
                 s.flag(TOLD, 1)), ("expr", _flag(FOUND, 0))),  # (the crate's weapon found: the tip is past)
             ("We found what was in that crate.", crate_found,
                 ("expr", _flag(TOLD) + ["and"] + _flag(FOUND) + ["and", "(", *areastory.bit_is(*PAID, on=False), ")"])),

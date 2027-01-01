@@ -6364,7 +6364,7 @@
               "unless": "Daughter dead"
             },
             {"text": "  He's dead. They couldn't cure him.", "next": 29, "if": ["Heir dead", "Daughter dead"]},
-            {"text": "  His mother wants a cure for him.", "next": 27, "if": "Heir dead"},
+            {"text": "  He's alive, but he needs a cure.", "next": 27, "if": "Heir dead"},
             {
               "text": "  What's the news worth to you?",
               "next": 26,
@@ -6376,7 +6376,7 @@
           ]
         },
         {
-          "text": "You can't say my son's mother sent you and then walk off! Is he alive?",
+          "text": "You can't talk about my son's mother and then walk off! Is he alive?",
           "if": "Asked about the boy",
           "answers": [
             {
@@ -6398,15 +6398,21 @@
               "unless": "Daughter dead"
             },
             {"text": "  He's dead. They couldn't cure him.", "next": 29, "if": ["Heir dead", "Daughter dead"]},
-            {"text": "  His mother wants a cure for him.", "next": 27, "if": "Heir dead"},
+            {"text": "  He's alive, but he needs a cure.", "next": 27, "if": "Heir dead"},
             {
               "text": "  What's the news worth to you?",
               "next": 26,
               "if": "Heard he is sick",
               "unless": "News for sale"
             },
-            {"text": "  She sent us about something else.", "next": 91, "unless": "Heard he is sick"},
-            {"text": "  Are you sure he's yours?", "next": 24},
+            {"text": "  We don't know. We've never asked.", "next": 91, "unless": "Heard he is sick"},
+            {"text": "  Are you sure he's yours?", "next": 24, "if": "Plea heard"},
+            {
+              "text": "  Are you sure he's yours?",
+              "next": 24,
+              "if": "Asked for the Druid",
+              "unless": "Plea heard"
+            },
             {"text": "  She had no right to take him.", "next": 25},
             {"text": "Goodbye."}
           ],
@@ -6423,7 +6429,23 @@
           "text": "You're back. What was it you wanted?",
           "if": "Met the Druid",
           "answers": [
-            {"text": "  The matriarch sent us.", "next": 23, "unless": "Asked about the boy"},
+            {
+              "text": "  The matriarch sent us.",
+              "next": 23,
+              "if": "Plea heard",
+              "unless": "Asked about the boy"
+            },
+            {
+              "text": "  The matriarch sent us.",
+              "next": 23,
+              "if": "Asked for the Druid",
+              "unless": ["Asked about the boy", "Plea heard"]
+            },
+            {
+              "text": "  Do you know the lady of House Tsalaxa?",
+              "next": 92,
+              "unless": ["Asked about the boy", "Plea heard", "Asked for the Druid"]
+            },
             {"text": "  Are you the Druid?", "next": 19, "unless": "Asked about the boy"},
             {
               "text": "  Your golem tried to kill us.",
@@ -6440,7 +6462,23 @@
           "text": "Who are you? Speak up! I don't hear many voices out here but my own.",
           "actions": [{"set": "Met the Druid"}],
           "answers": [
-            {"text": "  The matriarch sent us.", "next": 23, "unless": "Asked about the boy"},
+            {
+              "text": "  The matriarch sent us.",
+              "next": 23,
+              "if": "Plea heard",
+              "unless": "Asked about the boy"
+            },
+            {
+              "text": "  The matriarch sent us.",
+              "next": 23,
+              "if": "Asked for the Druid",
+              "unless": ["Asked about the boy", "Plea heard"]
+            },
+            {
+              "text": "  Do you know the lady of House Tsalaxa?",
+              "next": 92,
+              "unless": ["Asked about the boy", "Plea heard", "Asked for the Druid"]
+            },
             {"text": "  Are you the Druid?", "next": 19, "unless": "Asked about the boy"},
             {
               "text": "  Your golem tried to kill us.",
@@ -6456,7 +6494,23 @@
         {
           "text": "I am. This is the last green place out here, and I look after it. What brings you over the silt?",
           "answers": [
-            {"text": "  The matriarch sent us.", "next": 23, "unless": "Asked about the boy"},
+            {
+              "text": "  The matriarch sent us.",
+              "next": 23,
+              "if": "Plea heard",
+              "unless": "Asked about the boy"
+            },
+            {
+              "text": "  The matriarch sent us.",
+              "next": 23,
+              "if": "Asked for the Druid",
+              "unless": ["Asked about the boy", "Plea heard"]
+            },
+            {
+              "text": "  Do you know the lady of House Tsalaxa?",
+              "next": 92,
+              "unless": ["Asked about the boy", "Plea heard", "Asked for the Druid"]
+            },
             {
               "text": "  Your golem tried to kill us.",
               "next": 20,
@@ -6471,7 +6525,23 @@
         {
           "text": "It was supposed to. That was a good golem, too. It'll take me a year to grow another.",
           "answers": [
-            {"text": "  The matriarch sent us.", "next": 23, "unless": "Asked about the boy"},
+            {
+              "text": "  The matriarch sent us.",
+              "next": 23,
+              "if": "Plea heard",
+              "unless": "Asked about the boy"
+            },
+            {
+              "text": "  The matriarch sent us.",
+              "next": 23,
+              "if": "Asked for the Druid",
+              "unless": ["Asked about the boy", "Plea heard"]
+            },
+            {
+              "text": "  Do you know the lady of House Tsalaxa?",
+              "next": 92,
+              "unless": ["Asked about the boy", "Plea heard", "Asked for the Druid"]
+            },
             {"text": "  Are you the Druid?", "next": 19, "unless": "Asked about the boy"},
             {
               "text": "  Can you cure your son?",
@@ -6499,7 +6569,23 @@
         {
           "text": "It knows a druid when it sees one. It doesn't get much company.",
           "answers": [
-            {"text": "  The matriarch sent us.", "next": 23, "unless": "Asked about the boy"},
+            {
+              "text": "  The matriarch sent us.",
+              "next": 23,
+              "if": "Plea heard",
+              "unless": "Asked about the boy"
+            },
+            {
+              "text": "  The matriarch sent us.",
+              "next": 23,
+              "if": "Asked for the Druid",
+              "unless": ["Asked about the boy", "Plea heard"]
+            },
+            {
+              "text": "  Do you know the lady of House Tsalaxa?",
+              "next": 92,
+              "unless": ["Asked about the boy", "Plea heard", "Asked for the Druid"]
+            },
             {"text": "  Are you the Druid?", "next": 19, "unless": "Asked about the boy"},
             {"text": "  Why did you grow a maze?", "next": 22},
             {"text": "Goodbye."}
@@ -6508,7 +6594,23 @@
         {
           "text": "To keep people out! There's good wood here, and somebody always brings an axe.",
           "answers": [
-            {"text": "  The matriarch sent us.", "next": 23, "unless": "Asked about the boy"},
+            {
+              "text": "  The matriarch sent us.",
+              "next": 23,
+              "if": "Plea heard",
+              "unless": "Asked about the boy"
+            },
+            {
+              "text": "  The matriarch sent us.",
+              "next": 23,
+              "if": "Asked for the Druid",
+              "unless": ["Asked about the boy", "Plea heard"]
+            },
+            {
+              "text": "  Do you know the lady of House Tsalaxa?",
+              "next": 92,
+              "unless": ["Asked about the boy", "Plea heard", "Asked for the Druid"]
+            },
             {"text": "  Are you the Druid?", "next": 19, "unless": "Asked about the boy"},
             {
               "text": "  Can you cure your son?",
@@ -6575,14 +6677,13 @@
               "unless": "Daughter dead"
             },
             {"text": "  He's dead. They couldn't cure him.", "next": 29, "if": ["Heir dead", "Daughter dead"]},
-            {"text": "  His mother wants a cure for him.", "next": 27, "if": "Heir dead"},
+            {"text": "  He's alive, but he needs a cure.", "next": 27, "if": "Heir dead"},
             {
               "text": "  What's the news worth to you?",
               "next": 26,
               "if": "Heard he is sick",
               "unless": "News for sale"
             },
-            {"text": "  She sent us about something else.", "next": 91, "unless": "Heard he is sick"},
             {"text": "  Are you sure he's yours?", "next": 24},
             {"text": "  She had no right to take him.", "next": 25},
             {"text": "Goodbye."}
@@ -6610,14 +6711,13 @@
               "unless": "Daughter dead"
             },
             {"text": "  He's dead. They couldn't cure him.", "next": 29, "if": ["Heir dead", "Daughter dead"]},
-            {"text": "  His mother wants a cure for him.", "next": 27, "if": "Heir dead"},
+            {"text": "  He's alive, but he needs a cure.", "next": 27, "if": "Heir dead"},
             {
               "text": "  What's the news worth to you?",
               "next": 26,
               "if": "Heard he is sick",
               "unless": "News for sale"
             },
-            {"text": "  She sent us about something else.", "next": 91, "unless": "Heard he is sick"},
             {"text": "  She had no right to take him.", "next": 25},
             {"text": "Goodbye."}
           ]
@@ -6644,15 +6744,21 @@
               "unless": "Daughter dead"
             },
             {"text": "  He's dead. They couldn't cure him.", "next": 29, "if": ["Heir dead", "Daughter dead"]},
-            {"text": "  His mother wants a cure for him.", "next": 27, "if": "Heir dead"},
+            {"text": "  He's alive, but he needs a cure.", "next": 27, "if": "Heir dead"},
             {
               "text": "  What's the news worth to you?",
               "next": 26,
               "if": "Heard he is sick",
               "unless": "News for sale"
             },
-            {"text": "  She sent us about something else.", "next": 91, "unless": "Heard he is sick"},
-            {"text": "  Are you sure he's yours?", "next": 24},
+            {"text": "  We don't know. We've never asked.", "next": 91, "unless": "Heard he is sick"},
+            {"text": "  Are you sure he's yours?", "next": 24, "if": "Plea heard"},
+            {
+              "text": "  Are you sure he's yours?",
+              "next": 24,
+              "if": "Asked for the Druid",
+              "unless": "Plea heard"
+            },
             {"text": "Goodbye."}
           ]
         },
@@ -6673,8 +6779,14 @@
               "unless": "Daughter dead"
             },
             {"text": "  He's dead. They couldn't cure him.", "next": 29, "if": ["Heir dead", "Daughter dead"]},
-            {"text": "  His mother wants a cure for him.", "next": 27, "if": "Heir dead"},
-            {"text": "  Are you sure he's yours?", "next": 24},
+            {"text": "  He's alive, but he needs a cure.", "next": 27, "if": "Heir dead"},
+            {"text": "  Are you sure he's yours?", "next": 24, "if": "Plea heard"},
+            {
+              "text": "  Are you sure he's yours?",
+              "next": 24,
+              "if": "Asked for the Druid",
+              "unless": "Plea heard"
+            },
             {"text": "  She had no right to take him.", "next": 25},
             {"text": "Goodbye."}
           ]
@@ -7849,6 +7961,49 @@
           "text": "Then go and ask her how he is! I've had no news since she took him.",
           "actions": [{"set": "Sent to ask"}],
           "answers": [{"text": "  We'll ask her."}, {"text": "Goodbye."}]
+        },
+        {
+          "text": "Her? She took my son before I had even named him. Is he alive?",
+          "actions": [
+            {"set": "Asked about the boy"},
+            {
+              "when": {
+                "unless": ["Plea heard", "Asked for the Druid", "Matriarch dead", "Heir dead"],
+                "else": [{"set": "Heard he is sick"}]
+              }
+            }
+          ],
+          "answers": [
+            {
+              "text": "  He's alive, but he's very sick.",
+              "next": 27,
+              "if": "Heard he is sick",
+              "unless": "Heir dead"
+            },
+            {
+              "text": "  Yes, but scales are growing on his arm.",
+              "next": 28,
+              "if": "Heard he is sick",
+              "unless": ["Heir dead", "Daughter dead"]
+            },
+            {
+              "text": "  He's dead. Scales grew on his arm.",
+              "next": 29,
+              "if": "Heir dead",
+              "unless": "Daughter dead"
+            },
+            {"text": "  He's dead. They couldn't cure him.", "next": 29, "if": ["Heir dead", "Daughter dead"]},
+            {"text": "  He's alive, but he needs a cure.", "next": 27, "if": "Heir dead"},
+            {
+              "text": "  What's the news worth to you?",
+              "next": 26,
+              "if": "Heard he is sick",
+              "unless": "News for sale"
+            },
+            {"text": "  We don't know. We've never asked.", "next": 91, "unless": "Heard he is sick"},
+            {"text": "  She had no right to take him.", "next": 25},
+            {"text": "Goodbye."}
+          ]
         }
       ],
       "caught": {

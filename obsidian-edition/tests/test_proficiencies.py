@@ -415,7 +415,7 @@ class RowTests(unittest.TestCase):
         helped.begin(gd)
         said = helped.attacked(gd, 0, 4)
         self.assertEqual(said, ["Darok uses Taunting on Zombie: d20 = 3, needs 13 or less (WIS 13) -> works",
-                                "Zombie saves against paralyzation: d20 = 3, needs 12+ -> failed, enraged this fight: "
+                                "Zombie's save against paralysis: d20 = 3, needs 12+ -> failed, enraged this fight: "
                                 "2 worse to hit, AC 1 worse, +1 damage"])
         self.assertEqual(struct.unpack("<4H", gd.guest.read(AT + p.TAUNT, 8))[0], 4)
         self.assertEqual(helped.attacked(gd, 0, 4), [])  # (the first foe alone)

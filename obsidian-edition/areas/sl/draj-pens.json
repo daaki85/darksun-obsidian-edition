@@ -805,13 +805,13 @@
         },
         {
           "id": "again",
-          "text": "You killed the templar again? Take the four in the cell. Take whoever you want. I'm going home.",
+          "text": "You killed the templar again? Take anybody you want out of that cell. I'm going home.",
           "actions": [{"leave": "Pens guards"}],
           "if": ["Old master dead", {"fact": 218}]
         },
         {
           "id": "home",
-          "text": "You killed the templar? Take the four in the cell. Take whoever you want. I'm going home.",
+          "text": "You killed the templar? Take anybody you want out of that cell. I'm going home.",
           "actions": [{"leave": "Pens guards"}],
           "if": "Old master dead"
         },
@@ -1033,7 +1033,7 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "I burned that letter, and I stirred the ashes. Now take those four slaves and go!",
+          "text": "I burned that letter, and I stirred the ashes. Now take my slaves and go!",
           "if": "Pehtucl has letter",
           "answers": [{"text": "We're going. Goodbye."}]
         },
@@ -1046,7 +1046,7 @@
           ]
         },
         {
-          "text": "What are you waiting for? Take those four and go!",
+          "text": "What are you waiting for? Take my slaves and go!",
           "if": "Old master scared",
           "answers": [
             {"text": "  Read this letter.", "next": "letter", "if": {"has": 30063}},

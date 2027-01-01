@@ -3151,7 +3151,7 @@
             {"text": "Goodbye."}
           ]
         },
-        {"text": "Then go back for it! A boot, a ring, I don't care what."},
+        {"text": "Then go back for it! Toma always has his tally cord on him. I'd know that anywhere."},
         {
           "text": "East of here, past the cliff, then north. It used to run under the silt, all the way to the isle.",
           "answers": [
@@ -3313,7 +3313,7 @@
         {
           "text": "Silt runners! They're green lizards, more teeth than sense, and they'll come at you in broad daylight. At night it's the floaters, so keep off the shore!",
           "answers": [
-            {"text": "  Do they attack everybody?", "next": 32},
+            {"text": "  Do the silt runners attack everybody?", "next": 32},
             {"text": "  Who are you?", "next": 11, "unless": "Met Hadra"},
             {
               "text": "  Are you Hadra? Your brother sent you this.",

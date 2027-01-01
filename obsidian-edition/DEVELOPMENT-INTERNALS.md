@@ -88,7 +88,7 @@ restarts a fight, or stops the game with "Stack overflow!".
 Loader reads. So DSCLOG keeps each ability's last four 4d4 itself (`RL_TRIES`, the header's +282, counted at +280), and the
 dice log takes the one the screen shows.
 
-**Rolls left out.** DSCLOG records only calls from code the Loader can label, unless **Show unlabelled rolls** is ticked.
+**Rolls left out.** DSCLOG records only calls from code the Loader can label, unless **Show unlabeled rolls** is ticked.
 Otherwise bursts of unimportant random numbers would push out the rolls that matter.
 
 **When a step of a pass fails.** Each pass is a list of [named steps](#the-dice-logs-pass-named-steps), and one that fails doesn't
@@ -116,7 +116,7 @@ closes the process handle.
 - Only the GOG release (`DSUN.EXE` of 611,408 bytes) is supported. With another version the Loader starts the game without
   the dice log and says why.
 - Outside fights it labels the thief skill, trap and ability checks, the character creation rolls, and searching junk, hay and
-  wardrobes. Other rolls there, such as treasure and random encounters, show only with **Show unlabelled rolls**, as
+  wardrobes. Other rolls there, such as treasure and random encounters, show only with **Show unlabeled rolls**, as
   plain numbers.
 - After a load from the main menu, the spells already active in the save aren't reported as new. After a load in the
   middle of play of the same party, they may be, if the save's clock is later than the game's was.

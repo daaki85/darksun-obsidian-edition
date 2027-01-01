@@ -101,7 +101,7 @@ class Told(unittest.TestCase):
     def test_the_serf_hears_it_once_and_her_messenger_ends(self):
         talk = {line.get("id"): line for line in SERF["talk"]}
         for world in (("News",), ("News", "Met Ylakez")):
-            self.assertTrue(greets(SERF, "Ylakez dead", *world).startswith("Did you find Ylakez?"))
+            self.assertTrue(greets(SERF, "Ylakez dead", *world).startswith("Is Ylakez all right?"))
             self.assertTrue(greets(SERF, "Ylakez dead", "Death told", *world).startswith("Please, go back"))
         self.assertIn({"set": "Death told"}, talk["dead"]["actions"])
         self.assertIn({"set": "News"}, talk["brother"]["actions"])

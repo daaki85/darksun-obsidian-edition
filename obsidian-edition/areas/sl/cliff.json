@@ -3671,7 +3671,7 @@
           ]
         },
         {
-          "text": "You came back! Stay over there and talk. It's bad today.",
+          "text": "You came back! Stay over there and talk. My arm's bad today.",
           "if": ["Saw the bite", {"has": {"item": "cure"}}],
           "answers": [
             {
@@ -4652,7 +4652,7 @@
           "text": "A cure?! Put it down on the sand, and step back. I'll come and get it.",
           "answers": [
             {
-              "text": "  Here. Drink all of it.",
+              "text": "  Here. Drink this.",
               "next": 29,
               "if": [{"has": {"item": "cure"}}, "Heir cured", "Third measure"],
               "actions": [
@@ -4666,7 +4666,7 @@
               ]
             },
             {
-              "text": "  Here. Drink all of it.",
+              "text": "  Here. Drink this.",
               "next": 29,
               "if": {"has": {"item": "cure"}},
               "unless": "Heir cured",
@@ -4680,7 +4680,7 @@
               ]
             },
             {
-              "text": "  Here. Drink all of it.",
+              "text": "  Here. Drink this.",
               "next": 29,
               "if": [{"has": {"item": "cure"}}, "Heir cured"],
               "unless": "Third measure",
@@ -4835,8 +4835,18 @@
         {
           "text": "Toma's got a fever, and he won't let me near the bite. Find a cure, traveller, before it kills him!",
           "answers": [
-            {"text": "  Where would we look?", "next": 5, "unless": "Watcher dead"},
-            {"text": "  Where would we look?", "next": 6, "if": "Watcher dead"},
+            {
+              "text": "  Where would we look?",
+              "next": 5,
+              "unless": ["Watcher dead", {"has": {"item": "cure"}}]
+            },
+            {
+              "text": "  Where would we look?",
+              "next": 6,
+              "if": "Watcher dead",
+              "unless": {"has": {"item": "cure"}}
+            },
+            {"text": "We've already got a cure for him.", "if": {"has": {"item": "cure"}}},
             {"text": "Goodbye."}
           ]
         },

@@ -86,7 +86,7 @@ BYE = "Come back when your purse is heavy!"
 
 TRADER_HELLO = "Keep your voice down. I sell what the day shops won't."
 TRADER_SHOP = "Look, but be quick."
-TRADER_SOLD = "You didn't get it from me."
+TRADER_SOLD = "Don't bring any templars next time."
 WHY_NIGHT = "Templars. They search the stalls by day. At night they're drinking."
 WHERE_FROM = "I run fast, and I don't ask who dropped it. Don't ask me, either."
 

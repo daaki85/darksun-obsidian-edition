@@ -86,6 +86,7 @@ LASTING = {
     "Heard of the egg": "she did tell the story, and Dirssa doesn't know it either way",
     "Saw the lane watch": "the party saw him", "Saw the fire hunter": "the party saw him",
     "Kivssan spoke": "the ghost did speak",
+    "Asked for the Druid": "she did send the party, whatever became of her since",
     "Hired": "the captain knows the house hired the party",
     "Kept the secret": "the party took the money",
     "Told of the ruler": "the pilot heard it for himself; whoever sent the party there is not in it",

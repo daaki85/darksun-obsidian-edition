@@ -42,8 +42,8 @@ KEPT: Dict[str, Tuple[str, str]] = {
     "inertial barrier": ("", "missiles, fire, acid and gas do less damage to everyone within 3 yards"),
     "biofeedback": ("", "AC 1 better, and 2 less damage from each attack"),
     "displacement": ("", "AC 2 better"),
-    "mind bar": ("", "75% resistance to spells on the mind"),
-    "psionic mind bar": ("", "75% resistance to spells on the mind"),
+    "mind bar": ("", "75% resistance to spells on the mind and to Domination"),
+    "psionic mind bar": ("", "75% resistance to spells on the mind and to Domination"),
 }
 # Unseen by the caster, a target saves better from a spell at one creature, from any distance, in both games (the sequel's
 # test is ravlog.UNSEEN_RANGE).

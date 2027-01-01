@@ -136,7 +136,7 @@ class Reactions(unittest.TestCase):
         serf, ylakez = ("draj-teaquetzl.json", None, 0), ("draj-market.json", "Ylakez", None)
         for state in (("News",), ("News", "Met Ylakez"), ("News", "Ylakez dead", "Death told")):
             self.assertIn("What killed the crops?", self.replies(serf, *state))
-        examine = "I'm a healer. Let me see one of them."
+        examine = "I'm a healer. Let me see the sleepers."
         for classes in (("class Cleric",), ("class Druid",), ("class Cleric", "class Druid")):
             self.assertEqual(self.replies(ylakez, "Met Ylakez", "Sickness known", *classes).count(examine), 1)
             party, line = self.road(ylakez, ("Met Ylakez", "Sickness known", *classes), examine, "That's no plague. Something's draining him.")

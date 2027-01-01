@@ -4416,7 +4416,7 @@
               "if": ["Sickness known", "Xicotencatl dead"]
             },
             {
-              "text": "  I'm a healer. Let me see one of them.",
+              "text": "  I'm a healer. Let me see the sleepers.",
               "next": "healer",
               "if": {"class": "Cleric"},
               "actions": [
@@ -4426,7 +4426,7 @@
               ]
             },
             {
-              "text": "  I'm a healer. Let me see one of them.",
+              "text": "  I'm a healer. Let me see the sleepers.",
               "next": "healer",
               "if": {"class": "Druid"},
               "unless": {"class": "Cleric"},
@@ -4546,7 +4546,7 @@
             {"text": "  Who are you?", "next": "who", "unless": ["Father known", "Balint gone"]},
             {"text": "  Who are you?", "next": "who-was", "unless": "Father known", "if": "Balint gone"},
             {
-              "text": "  I'm a healer. Let me see one of them.",
+              "text": "  I'm a healer. Let me see the sleepers.",
               "next": "healer",
               "if": {"class": "Cleric"},
               "actions": [
@@ -4556,7 +4556,7 @@
               ]
             },
             {
-              "text": "  I'm a healer. Let me see one of them.",
+              "text": "  I'm a healer. Let me see the sleepers.",
               "next": "healer",
               "if": {"class": "Druid"},
               "unless": {"class": "Cleric"},
@@ -4583,7 +4583,7 @@
             {"text": "  Who are you?", "next": "who", "unless": ["Father known", "Balint gone"]},
             {"text": "  Who are you?", "next": "who-was", "unless": "Father known", "if": "Balint gone"},
             {
-              "text": "  I'm a healer. Let me see one of them.",
+              "text": "  I'm a healer. Let me see the sleepers.",
               "next": "healer",
               "if": {"class": "Cleric"},
               "actions": [
@@ -4593,7 +4593,7 @@
               ]
             },
             {
-              "text": "  I'm a healer. Let me see one of them.",
+              "text": "  I'm a healer. Let me see the sleepers.",
               "next": "healer",
               "if": {"class": "Druid"},
               "unless": {"class": "Cleric"},
@@ -4633,7 +4633,7 @@
             {"text": "  Who are you?", "next": "who", "unless": ["Father known", "Balint gone"]},
             {"text": "  Who are you?", "next": "who-was", "unless": "Father known", "if": "Balint gone"},
             {
-              "text": "  I'm a healer. Let me see one of them.",
+              "text": "  I'm a healer. Let me see the sleepers.",
               "next": "healer",
               "if": {"class": "Cleric"},
               "actions": [
@@ -4643,7 +4643,7 @@
               ]
             },
             {
-              "text": "  I'm a healer. Let me see one of them.",
+              "text": "  I'm a healer. Let me see the sleepers.",
               "next": "healer",
               "if": {"class": "Druid"},
               "unless": {"class": "Cleric"},
@@ -7550,8 +7550,21 @@
           "text": "One of your braxat stuck a finger in my green and licked it! He said it was better than the guards.",
           "if": ["Walked out", "Braxat gone"],
           "unless": "Dyer mocked",
-          "actions": [{"set": "Dyer mocked"}],
+          "actions": [
+            {"set": "Dyer mocked"},
+            {
+              "when": {
+                "if": "Basin done",
+                "actions": [
+                  {
+                    "say": "My sister's awake, and talking! I ran all the way back and stepped right in the yellow vat."
+                  }
+                ]
+              }
+            }
+          ],
           "answers": [
+            {"text": "  What did your sister say?", "next": "said", "if": "Basin done"},
             {"text": "  Do you work here alone?", "next": "sick", "unless": "Basin done"},
             {"text": "  Your dye runs into the sewers.", "next": "sewer"},
             {"text": "  Who buys all this green?", "next": "army"},
@@ -7564,8 +7577,21 @@
           "text": "Look, the runners! Come and stand by the yellow vat. You'll match.",
           "if": "Walked out",
           "unless": "Dyer mocked",
-          "actions": [{"set": "Dyer mocked"}],
+          "actions": [
+            {"set": "Dyer mocked"},
+            {
+              "when": {
+                "if": "Basin done",
+                "actions": [
+                  {
+                    "say": "My sister's awake, and talking! I ran all the way back and stepped right in the yellow vat."
+                  }
+                ]
+              }
+            }
+          ],
           "answers": [
+            {"text": "  What did your sister say?", "next": "said", "if": "Basin done"},
             {"text": "  Do you work here alone?", "next": "sick", "unless": "Basin done"},
             {"text": "  Your dye runs into the sewers.", "next": "sewer"},
             {"text": "  Who buys all this green?", "next": "army"},
@@ -9884,8 +9910,21 @@
           "text": "Papan sold her egg cart to feed those braxat, and you gave them away! I can't even give away a pot.",
           "if": ["Walked out", "Braxat gone"],
           "unless": "Potter mocked",
-          "actions": [{"set": "Potter mocked"}],
+          "actions": [
+            {"set": "Potter mocked"},
+            {
+              "when": {
+                "if": "Basin done",
+                "actions": [
+                  {
+                    "say": "The man next door and his wife woke up! Now he wants his pot back, and I've already sold it."
+                  }
+                ]
+              }
+            }
+          ],
           "answers": [
+            {"text": "  You sold your neighbor's pot?", "next": "sold", "if": "Basin done"},
             {"text": "  What's happening in the city?", "next": "city", "unless": "Basin done"},
             {
               "text": "  Why doesn't anybody want pots?",
@@ -9908,8 +9947,21 @@
           "text": "I bought eggs from Papan for years. None of them ever ran like you did!",
           "if": "Walked out",
           "unless": "Potter mocked",
-          "actions": [{"set": "Potter mocked"}],
+          "actions": [
+            {"set": "Potter mocked"},
+            {
+              "when": {
+                "if": "Basin done",
+                "actions": [
+                  {
+                    "say": "The man next door and his wife woke up! Now he wants his pot back, and I've already sold it."
+                  }
+                ]
+              }
+            }
+          ],
           "answers": [
+            {"text": "  You sold your neighbor's pot?", "next": "sold", "if": "Basin done"},
             {"text": "  What's happening in the city?", "next": "city", "unless": "Basin done"},
             {
               "text": "  Why doesn't anybody want pots?",
@@ -11501,7 +11553,7 @@
           "answers": [
             {"text": "  Tell me about the pen.", "next": "ask"},
             {"text": "  How will we know your friend?", "next": "know"},
-            {"text": "  Why don't you do it?", "next": "why"},
+            {"text": "  Why don't you get your friend out?", "next": "why"},
             {
               "text": "  Do you know this sign?",
               "next": "sign",
@@ -11603,7 +11655,7 @@
           "actions": [{"set": "Met Xicotencatl"}],
           "answers": [
             {"text": "  We'll get them out.", "next": "ask"},
-            {"text": "  Why don't you do it?", "next": "why"},
+            {"text": "  Why don't you get your friend out?", "next": "why"},
             {"text": "  How will we know your friend?", "next": "know"},
             {"text": "Goodbye."}
           ]
@@ -11614,7 +11666,7 @@
           "actions": [{"set": "Met Xicotencatl"}],
           "answers": [
             {"text": "  We'll get them out.", "next": "ask"},
-            {"text": "  Why don't you do it?", "next": "why"},
+            {"text": "  Why don't you get your friend out?", "next": "why"},
             {"text": "  How will we know your friend?", "next": "know"},
             {"text": "Goodbye."}
           ]
@@ -11633,7 +11685,7 @@
           "text": "After dark there are only two guards. They're waiting for a priest, and they never ask his name.",
           "answers": [
             {"text": "  How will we know your friend?", "next": "know"},
-            {"text": "  Why don't you do it?", "next": "why"},
+            {"text": "  Why don't you get your friend out?", "next": "why"},
             {"text": "Goodbye."}
           ]
         },
@@ -11642,7 +11694,7 @@
           "text": "Tell them a man at the temple sent you. My friend will be the one who calls me a fool.",
           "answers": [
             {"text": "  We'll get them out.", "next": "ask"},
-            {"text": "  Why don't you do it?", "next": "why"},
+            {"text": "  Why don't you get your friend out?", "next": "why"},
             {"text": "Goodbye."}
           ]
         },
@@ -14225,7 +14277,7 @@
                       },
                       {"toggle": [72, 78]},
                       {
-                        "message": "The last man puts a black purse in your hand. It has two yellow eyes sewn onto it."
+                        "message": "The last man hands you a black purse with two yellow eyes sewn onto it. There's 4,000 ceramic in it."
                       },
                       {"money": 4000},
                       {"message": "The party gains 5,000 experience points!"},
@@ -14280,7 +14332,7 @@
                       },
                       {"toggle": [72, 78]},
                       {
-                        "message": "The last man puts a black purse in your hand. It has two yellow eyes sewn onto it."
+                        "message": "The last man hands you a black purse with two yellow eyes sewn onto it. There's 4,000 ceramic in it."
                       },
                       {"money": 4000},
                       {"message": "The party gains 5,000 experience points!"},

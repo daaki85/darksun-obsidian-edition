@@ -303,6 +303,11 @@ class TableTests(unittest.TestCase):
         self.assertIn("you laid their bodies", self.shown(*carried[1:], "Bodies left", "Silk settled")[1]["draj-silk"])
         self.assertIn("draj-silk", self.shown(*carried[1:7], "Silk settled", "Bodies refused")[1])
         self.assertEqual(quests.BY_KEY["draj-silk"].steps, ())
+        # Nobody comes for the crates once the house is an enemy or Ydris is dead: no pay is promised (Codex's 4.1).
+        for lost in ("House hostile", "Ydris dead"):
+            said = self.shown(*heard, "Knots found", "Silence sold", "Back door agreed", lost)[0]["draj-silk"]
+            self.assertIn("won't pay you any more", said)
+            self.assertNotIn("4,000", said)
 
     def test_our_quests_use_the_modules_flags(self):
         by = quests.BY_KEY

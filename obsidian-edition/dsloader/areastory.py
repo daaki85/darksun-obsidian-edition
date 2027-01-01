@@ -843,7 +843,9 @@ def branched(action):
 
 def branches(node):
     """The when and offer actions nested in NODE's actions, each as a node (its else as one more), and what a
-    search does the next time ("again")."""
+    search does the next time ("again") or says while it is shut."""
+    if isinstance(node, dict) and isinstance(node.get("shut"), dict):
+        yield node["shut"]
     if isinstance(node, dict) and isinstance(node.get("again"), dict):
         yield node["again"]
         yield from branches(node["again"])
@@ -2100,7 +2102,7 @@ class Story:
                 self.guarded(script, node, lambda: self.actions(script, node, obj))
             self.register(script, 0x6d, -obj)
             return
-        keys(node, "if unless actions trap pick skill_xp key_xp flag closed empty again")
+        keys(node, "if unless actions trap pick skill_xp key_xp flag closed shut empty again")
         if not node.get("actions"):
             raise ValueError("A searchable object needs a message or loot")
         # XP for a thief's skill goes to the thief alone, never the party (Daaki, 2026-12-21).
@@ -2219,6 +2221,16 @@ class Story:
                 self.by_name(script, PUT_BACK)
             self.keep_or_return(script, refused, later and (lambda: self.actions(script, {**node, "actions": later}, obj, search=True)))
 
+        # Another line in place of the closed one, once its condition holds.
+        shut = node.get("shut")
+        if shut is not None:
+            keys(shut, "if unless message")
+            if "closed" not in node or node.get("pick") or not shut.get("message") or not ("if" in shut or "unless" in shut):
+                raise ValueError("Give a shut line its message and condition, beside a closed line and with no lock to pick")
+
+        def refuse():
+            self.notice(script, node.get("closed", "You cannot open it."))
+
         def locked():
             if node.get("pick"):
                 def picked():
@@ -2228,8 +2240,10 @@ class Story:
                         script.when(used, earn)
                 self.guarded(script, {"if": [{"class": "Thief"}, {"skill": "open locks"}]},
                              picked, lambda: self.notice(script, node["pick"]))
+            elif shut is not None:
+                self.guarded(script, shut, lambda: self.notice(script, shut["message"]), refuse)
             else:
-                self.notice(script, node.get("closed", "You cannot open it."))
+                refuse()
 
         success = found
         if node.get("pick"):

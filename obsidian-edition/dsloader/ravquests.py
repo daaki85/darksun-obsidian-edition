@@ -55,7 +55,7 @@ QUESTS: Tuple[Quest, ...] = (
           stages=((F(330), "The jann in the cage shut the psurlons' way into Athas. Acar should hear of it."),
                   (F(796), "Garzak is dead. His people can still cross into Athas through the tapestries."),
                   (F(795), "Garzak led psurlons into House Gazit. He carries the magic tapestry."),
-                  (F(794), "Garzak left with the magic tapestry. He says his ritual will save Athas."),
+                  (F(794), "Garzak left through the tapestry on the wall, with the magic one under his arm."),
                   (F(793), "The tapestry in the north wall behind Acar's leads to Garzak's people, in the dark among the "
                               "stars."),
                   (F(792), "The psurlon Garzak wants a magic tapestry. He waits behind the tapestry in Acar's house."),
@@ -186,9 +186,9 @@ QUESTS: Tuple[Quest, ...] = (
           "The giants' field was sprayed and the crop saved.",
           done=(F(306),), sites=((119, 2352),)),
     # (311 is set as he offers, again as he takes the hide, and cleared as the armour is made)
-    Quest("drake-armour", "Armour of drake hide", ISLANDS,
-          "Velden the smith made a suit of armour from an air drake's hide.",
-          "Velden the smith offered to make the party armour from a drake's hide, if it brings him one.",
+    Quest("drake-armour", "Armor of drake hide", ISLANDS,
+          "Velden the smith made a suit of armor from an air drake's hide.",
+          "Velden the smith offered to make the party armor. He needs a drake's hide for it.",
           given=(F(311),), done=(F(312),), sites=((120, 673),)),
     Quest("generoe-treasure", "Generoe's treasure", ISLANDS,
           "Generoe's buried treasure was dug up.",
