@@ -7,7 +7,7 @@ This goes on from your playtest of Dark Sun Obsidian Edition 3.0.8 and Dark Sun 
 - darksun-obsidian-edition, branch claude/release-3-0-8, commit 2b0613434abffe1edef120071db8a46e3fbe7bcb
 - darksun-recompiled, branch claude/release-0-3-8, commit 82b2de8b0823b2d824d156b5bee8c8efbee788a2
 
-Stay on these two for all the parts, even if a branch moves. Build Recompiled afresh: delete `build/ds*` and `build/ct` first, because both games' programs changed. In the mod's repository run `git fetch origin pr-assets` and take `playtest-3-0-8/` out of FETCH_HEAD again. Its README.md has a new section, "Changed for the second round". The rules are the same as in the last round: the games come only from the private darksun-installation-files, game files never go anywhere public, and pictures and saves are fine.
+Stay on these two for all the parts, even if a branch moves. Build Recompiled afresh: delete `build/ds*` and `build/ct` first, because both games' programs changed. In the mod's repository run `git fetch origin pr-assets` and take `playtest-3-0-8/` out of FETCH_HEAD again. Its README.md has a new section, "Changed for the second round". The rules are the same as in the last round: the games come only from the private darksun-installation-files, game files never go anywhere public, and pictures and saves are fine. Play in Recompiled's wide view at 1920x1080. You may use the playtest tools to set a scene up. Say so in the report, and never save after changing numbers.
 
 **Part 1. Retest the fixes. This comes first, because it decides on the release.**
 
