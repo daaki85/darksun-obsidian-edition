@@ -99,6 +99,20 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Dev**: the code is shared by both helpers, with two tables the Loader keeps (`twoheads.py`). Room for it in Shattered Lands' helper: 30 places of the roster's cards instead of 40, 8 of
   the frozen turns, and less for the species enemies' words.
 
+**Bloodletter, Promere's Hammer and Jasmine show in the hand** (Wake of the Ravager, branch `claude/wake-weapons-in-hand`; Daaki's card, 2027-01-01)
+
+- **Fixed**: whoever held one looked empty-handed on the map and in fights. Bloodletter is drawn as a metal long sword, the other two as metal maces.
+- **Dev**: each has an item type of its own, which `ravdress.GEAR_FIXES` lacked.
+
+**Twenty magic items shine in gold, red or silver** (both games, branch `claude/gold-red-silver-items`; Daaki's card, 2027-01-01)
+
+- **Gold**: Sunking Crown, Golden Girdle of Urnst, Belt of Might, Balk's Staff, Lyre of the Winds, Scarab of Protection.
+- **Red**: Bloodwrath, Bloodletter, El's Drinker, Headsman, Heartseeker.
+- **Silver**: Moonlight, the Moonscale armor, Silver Necklace, Kalkin's Necklace, Quicksilver Glove, Ironbulwark, Ironwhirl, Arrowbane, the Warden's Plate.
+- **On Dark Sun Recompiled only**, in the inventory, in hand and worn. An item in both games has one color in both. DOSBox shows them as before. A map's maker who
+  chose a color for an item keeps it.
+- **Dev**: `shines.COLORED`, `SEQUEL_COLORED` and `color_of`; `spritegear.shine_of` numbers the figures' shines, each new color over the games' own numbers.
+
 **A magic item's shine is chosen in the map editor** (both games, branch `claude/editor-item-shine-choice`; Daaki's ask, 2027-01-01)
 - **Boxes**: **shine** and **shine moves** on the Items page. The color is fire, green, violet, blue, gold, red or silver, or no shine. It
   moves as a running glint or as its color does. Left alone, an item shines as before.
