@@ -26,7 +26,7 @@ import time
 from contextlib import contextmanager
 from typing import Dict, Iterator, List, Optional, Tuple
 
-from . import clicknear, foeways, formation, resistance, aging, travel, areacasts, areapalette, carried, covered, speakers, nighttint, sunshade, npclights, aoo, ownsaves, cahulaks, combatlog, deathrules, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
+from . import bookmoves, clicknear, foeways, formation, resistance, aging, travel, areacasts, areapalette, carried, covered, speakers, nighttint, sunshade, npclights, aoo, ownsaves, cahulaks, combatlog, deathrules, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
     keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, prismatic, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravspells, ravpriest, ravview, ring, rings, \
     gff, ravtransfer, sell, shadows, shapeshift, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, unreached, usable, wallshade, weaponchoice
 
@@ -3257,6 +3257,14 @@ class RavDiceLog(dicelog.DiceLog):
                                                      if r not in self.guest.writable]
         return super()._mend_saves()
 
+    def _book_moves(self) -> List[str]:
+        """SL's, the party's movement made writable first."""
+        if self.game is None:
+            return []
+        self.guest.writable = self.guest.writable + [r for r in bookmoves.ranges(self.game)
+                                                     if r not in self.guest.writable]
+        return super()._book_moves()
+
     def _empty_lists(self) -> List[str]:
         """SL's, with the item lists and the party's list heads writable (_items_writable): an NPC's
         empty list is left, its head not written (ring.release_list)."""
@@ -3720,6 +3728,7 @@ RavDiceLog.PASS = (
     _own("item_watches", lambda log, now, loading: log._item_watches_pass(), dicelog.LOADED),  # (defilers' scrolls)
     _own("walkers", lambda log, now, loading: log._walkers_pass(), dicelog.LOADED),  # (stuckwalk: a saved walk)
     _own("saved_items", lambda log, now, loading: log._mend_items(), dicelog.LOADED, says=False),
+    _take("book_moves"),  # (the party's movement: bookmoves)
     _take("mend_saves"),  # (a loaded party's saves as the game's routine puts them: savemend)
     _take("festival"),  # (a festival's day: tyrcalendar.festival_line)
     _take("species_enemy"),  # (a ranger's asked for on the map: speciesenemy.Asking)

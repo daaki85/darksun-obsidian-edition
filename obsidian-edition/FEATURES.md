@@ -77,6 +77,7 @@ This is the list of what the mod adds or changes, in eight tables. Each line lin
 | <a id="helms-give-ac-1"></a>**Helms give AC 1** | [A helm](PLAYER-GUIDE.md#armour) makes your AC 1 better | Helms did nothing | both | yes |
 | <a id="rings-and-cloaks-of-protection"></a>**Rings and cloaks of protection** | [Two rings](PLAYER-GUIDE.md#protection) don't add up: only the better one counts | – | both | no |
 | <a id="items-saving-against-acid"></a>**Items saving against acid** | [Each piece of gear gets a saving throw](PLAYER-GUIDE.md#acid) when acid hits you | Plain armour was always destroyed | both | no |
+| <a id="movement-by-the-books"></a>**Movement by the books** | Creatures and people move as far in a round as the books say, and so do [your dwarves, halflings, half-giants and thri-kreen](CHARACTERS.md#races) | Everybody in the party moved 12 but a thri-kreen, who moved 15 | both | no |
 | <a id="wyverns-in-flight"></a>**Wyverns in flight** | Wyverns fly 24 squares in a round | 6 squares | Shattered Lands | no |
 
 ## Characters

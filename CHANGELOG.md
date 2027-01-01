@@ -64,6 +64,16 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Changed**: a Rescuer knows Tend Wounds from ranger level 6, by the Seeker's rule: a check against WIS -2 after a fight, then 1d3 hit points for every three ranger levels to each wounded
   member. Its cleric levels and its cures' 1 more a die don't count for it. In a party with a Seeker too, each makes a check, and the second heals what is left.
 
+**Movement by the books** (both games, branch `claude/book-movement-rates`; Daaki's card, 2027-01-01)
+
+- **Changed**: creatures and people move as far in a round as the 2e books say. Shattered Lands: dark spiders and their kin 15, Tari 9, Sligs 12, the Black Mastyrial 12, the
+  halfling Renegades and Visionary 6, Wild Muls 12, the pens' half-giant Guards 15, the Shadow Prince 18, four of the arena's champions, the House Giants 15, erdlus 12. Wake of the
+  Ravager: earth and water elementals 6, fire ones 12, yellow musk zombies 6, all Air Drakes 30, and the humans who had 15 have 12.
+- **Changed: the party**, in old saves too: dwarves and halflings 6, half-giants 15, thri-kreen 18. The notes on the creation screen give it.
+- **Fixed: the game** (Wake): nineteen creatures had two numbers, so an effect's end changed their speed in the middle of a fight. All of Promere's Armor
+  leaves a dwarf or halfling a movement of 1, not 255.
+- **Dev**: `bookmoves.py`, `test_bookmoves.py`; `item_moves` ([how it works](obsidian-edition/DEVELOPMENT-RULES.md#movement-by-the-books)).
+
 **The Seeker's bow is a cost in the manual** (branch `claude/seeker-bow-manual`; Daaki, 2027-01-01)
 
 - **Docs**: the ranger kits' table listed "any bow from 9th level" among what a Seeker gains. Other rangers can always use one, so it now stands under Costs: the sphere limits

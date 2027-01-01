@@ -11881,6 +11881,7 @@
         "base INT": 7,
         "race": 5,
         "class flags": 32,
+        "move": 15,
         "name": "House Giant"
       }
     },
@@ -11908,6 +11909,7 @@
         "base INT": 7,
         "race": 5,
         "class flags": 32,
+        "move": 15,
         "name": "House Giant"
       }
     },
@@ -11935,6 +11937,7 @@
         "base INT": 7,
         "race": 5,
         "class flags": 32,
+        "move": 15,
         "name": "House Giant"
       }
     },
@@ -14161,6 +14164,7 @@
         "base INT": 7,
         "race": 5,
         "class flags": 32,
+        "move": 15,
         "name": "House Giant"
       },
       "killed": {
@@ -14206,6 +14210,7 @@
         "base INT": 7,
         "race": 5,
         "class flags": 32,
+        "move": 15,
         "name": "House Giant"
       },
       "killed": {

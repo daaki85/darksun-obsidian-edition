@@ -100,10 +100,10 @@ outside the tribe is a stranger, and trust comes slowly.
 They may follow any calling.
 
 *Half-giant.* Ten to twelve feet tall, made long ago by magic from giants and humans. Slow of wit
-but eager to please, they take on the ways of those around them.
+but eager to please, they take on the ways of others.
 
 *Halfling.* Small, quick folk of the jungles beyond the Ringing Mountains, with the faces of wise children.
-They keep to their own kind, and outsiders puzzle them.
+They keep to their kind, and outsiders puzzle them.
 
 *Mul.* The tough, sterile children of a human and a dwarf, bred in the slave pits as gladiators
 and labourers. A mul can work for days without rest.
@@ -114,15 +114,15 @@ is their armour.
 | Race | STR | DEX | CON | INT | WIS | CHA | Notes |
 |---|---|---|---|---|---|---|---|
 | Human | | | | | | | You can change your class later. |
-| Dwarf | +1 | −1 | +2 | | | −2 | A high CON helps your saves against poison and wizard spells. You have infravision. |
+| Dwarf | +1 | −1 | +2 | | | −2 | You move 6. A high CON helps your saves against poison and wizard spells. You have infravision. |
 | Elf | | +2 | −2 | +1 | −1 | | You have +1 to hit with a bow, long sword or short sword. You have infravision. |
 | Half-elf | | +1 | −1 | | | | You have infravision. |
-| Half-giant | +4 | −5 | +2 | −5 | −3 | −3 | Your hit dice count double. You can hold any two-handed melee weapon but cahulaks in one hand. You are a large target (below). |
-| Halfling | −2 | +2 | −1 | | +2 | −1 | A high CON helps your saves against poison and wizard spells. You have +1 to hit with all slings. |
+| Half-giant | +4 | −5 | +2 | −5 | −3 | −3 | You move 15. Your hit dice count double. You can hold any two-handed melee weapon but cahulaks in one hand. You are a large target (below). |
+| Halfling | −2 | +2 | −1 | | +2 | −1 | You move 6. A high CON helps your saves against poison and wizard spells. You have +1 to hit with all slings. |
 | Mul | +2 | | +1 | −1 | | −2 | |
-| Thri-kreen | | +2 | | −1 | +1 | −2 | Your base AC is 5 and you move 15. You have four claws and a bite that can paralyse from 5th level (below). You dodge missiles from 7th level. You are a large target (below). |
+| Thri-kreen | | +2 | | −1 | +1 | −2 | Your base AC is 5 and you move 18. You have four claws and a bite that can paralyse from 5th level (below). You dodge missiles from 7th level. You are a large target (below). |
 
-**AC** means armour class. Lower makes you harder to hit. Infravision helps you [see in the dark](PLAYER-GUIDE.md#hitting).
+**AC** means armour class. Lower makes you harder to hit. What you move is how many squares you can walk [in a round of a fight](PLAYER-GUIDE.md#moving-in-a-fight): 12 for the races whose notes don't say. Infravision helps you [see in the dark](PLAYER-GUIDE.md#hitting).
 A save is a [roll to resist harm](PLAYER-GUIDE.md#saving-throws).
 
 - A **half-giant** is [a large target](PLAYER-GUIDE.md#size). Many weapons do more damage to one, but Hold Person, Charm Person and cahulaks don't work.
