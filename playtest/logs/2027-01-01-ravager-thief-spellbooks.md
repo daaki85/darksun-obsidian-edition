@@ -50,8 +50,14 @@ A one-use scroll's icon still does nothing for the thief, as it should.
 **Shattered Lands** (`pens-after-scar`, `scrolltest.py shinobi give`, Gerakis an 8th-level Shinobi, INT made 18, read languages 45%): as before.
 Spook read 27, then 99 of 85, not learnt; Reflected Image read 74, can't read it; Fogbolt read 42, then 66, learnt; Magic Missile refused, scroll kept.
 
+**Dark Sun Recompiled** (1920x1080, `ravload_recomp.sh ravager-roost` with `PT_WIDE_SHEETS=1`, then `widedice.py`), Gerakis a thief 21 with no kit, INT 13:
+the inventory's Skills show READ 80. Charm Person refused, book kept; Invisibility read 99, YOU CAN NOT READ THE BOOK; Color Spray read 40, then 21 of 55, learnt.
+No "no function" line in `dsun.log`.
+
 ## Learned
 
 - After a sheet's class edit, write its class bits too (`ravkits.py flags`): the item box tests them, and old bits hide a fault.
 - The spell's icon in the box is at x 177, 13 above the book's cell.
+- In the wide view at 1920x1080 a pack cell of the right column is at (872, 192) and 72 down for each row, and the box's icon at (1796, 180).
+- Wake's message is up for one to three frames of a fast burst: take the screenshots straight after the click.
 - No water: the Roost only.
