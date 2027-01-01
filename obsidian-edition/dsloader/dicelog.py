@@ -250,6 +250,8 @@ RANDOM_NAME_RETURNS = (bytes.fromhex("83c40448eb11"), bytes.fromhex("83c40405630
 SOUND_PICK_RETURNS = (bytes.fromhex("83c4048bd88a971129"), bytes.fromhex("83c4048bd88a970929"),
                       bytes.fromhex("83c4040499eb"), bytes.fromhex("83c404048c8ad0"))
 
+CURES_ALL = 0x7FFF  # (Heal's, in Shattered Lands)
+
 KIND_ROLL, KIND_SAVE, KIND_AC = 0, 1, 2
 KIND_ITEM = 4  # DSCLOG's item save against acid (PROBE_ITEM_*): raw = d20 | needed << 8
 ITEM_ARMOUR = 0x8000  # (in the entry's extra, with the item)
@@ -2820,7 +2822,7 @@ class DiceLog:
         """The death rules' lines of what changed since they last looked."""
         if self._raise_dead is None:
             self._raise_dead = deathrules.raise_dead(self.game)
-        return self.deaths.tick(self.game, self.tsr_hdr, loading, self._raise_dead)
+        return self.deaths.tick(self.game, self.tsr_hdr, loading, self._raise_dead, self._map_loads())
 
     def _fell_first(self, lines: List[str]) -> List[str]:
         """The tracker's LINES, each "Dag has died" after how Dag fell: that line waits a pass (_deaths_pass), and one
@@ -3253,6 +3255,13 @@ class DiceLog:
         once (REGEN_SITE: one for each (26 - CON) x 600 seconds): a rest's "Ulf now 40/76 HP (+8)" said no reason."""
         seconds, at = self._jump
         return seconds // ((26 - min(con, 25)) * 600) + 1 if con >= REGENERATES and now - at <= JUMP_TOLD else 0
+
+    def _lies_dead(self, combatant: Optional[int]) -> bool:
+        member = self.game.combatant_creature(combatant) if combatant is not None else None
+        if member is None or member >= game.PARTY_SIZE:
+            return False
+        who = deathrules.look(self.game, member)
+        return who is not None and who.status == kalzith.DEAD_STATUS[1]
 
     def _cured(self, gained: int, short: Optional[int], now: float) -> bool:
         """Whether a gain of GAINED HP by someone who was SHORT of the most (None: not known) is the cure just cast: its
@@ -5600,6 +5609,12 @@ class DiceLog:
             if handler is not None and e.parent_arg(0x0E) is not None:
                 spell = e.parent_arg(0x0E)
                 self._spell_cast(spell, now)
+                target = e.parent_arg(6)
+                if handler and self._lies_dead(target):  # (a cure: neither game gives the dead any)
+                    return self.flush(now, force=True) + [f"{self.game.spell_name(spell)}: {self._name(target)} is dead -> unaffected"]
+                if spell == game.HEAL_SPELL and not self.game.sequel:  # (it runs Cure Critical Wounds' dice, and heals everything)
+                    self._cure_due = CURES_ALL, now
+                    return self.flush(now, force=True) + [f"{self.game.spell_name(spell)}: all hit points restored"]
                 line = f"{self.game.spell_name(spell)}: {count}d{sides} = {faces_text}"
                 if handler:
                     line += f" {signed(handler)}"

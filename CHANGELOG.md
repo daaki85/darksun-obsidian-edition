@@ -90,6 +90,19 @@ Releases, newest first (2.20.0 and older in the archive):
   just then showed in daylight for a moment. The same for a lamp's or fire's light as those round it changed.
 - **Dev**: `nighttint.update` writes tables and profiles with `NIGHT_ON` and `WORLD_ON` left on; off only when the light goes. No helper changes.
 
+**Raise Dead is rolled once, and a fight without the Loader doesn't freeze** (branch `claude/release-3-0-8`; issues #2053 to #2056, Codex's playtest, and
+#2050's)
+
+- **Fixed: the mod** (Shattered Lands, since 3.0.2; #2053): while the game reads a map, the party's records hold the party as it came into the area. A companion raised
+  there read Dead, then raised, so the Loader rolled again on the way out: less at full health, the four limits back, or gone for good. `deathrules.py` looks
+  away while a map is read, and a raising in Shattered Lands needs its cast. The hit points come back with the next level.
+- **Fixed: the mod** (both games, since 3.0.5): with the Loader closed or late, the first member striking a foe further off froze the game: `FOE_WAYS` was still zeros,
+  and `SHARED_foe_ways` looked for its end for good. It stops at a zero too. New helpers of the same size.
+- **Fixed: the game** (Shattered Lands; #2054): a cure on a dead companion gave them hit points and left them Dead. The healing routine gives the dead nothing (`heal_dead`),
+  and the log says that the spell didn't affect them. Wake of the Ravager has that test.
+- **Fixed: the combat log** (Shattered Lands; #2055): Heal told of dice that it doesn't use. It says "Heal: all hit points restored".
+- **Fixed: the game** (Shattered Lands; #2056): Egrus warned of Draj's army after the party had beaten it. He has one new line then.
+
 **Dead companions gain no hit points** (both games, branch `claude/release-3-0-8`; issue #2049, Codex's playtest)
 
 - **Fixed: the game**: CON 20's regeneration looked at CON alone, so a rest gave a dead companion 8 HP and left them Dead, in the original games too. `regen_dead`
