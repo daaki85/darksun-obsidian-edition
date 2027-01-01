@@ -84,8 +84,8 @@ class Talk:
 
     def run(self, script, at, *choices, answers=()):
         self.bank = {10: {}, 5: {}, 1: {}, 6: {}, 2: {}, 7: self.numbers, 9: {37: 1, 38: 2, 32: self.fighting}, 13: self.flags, 14: {}}
-        self.answers, self.menus = list(answers), []
-        replies, stack, switches, tests = list(choices), [], [], []
+        self.answers, self.menus, self.wordless = list(answers), [], []  # (WORDLESS: replies shown with an empty line)
+        replies, stack, switches, tests, kept = list(choices), [], [], [], {}
         for _ in range(1500):
             self.visits.append((script, at))
             op, at = self.scripts[script][at]
@@ -130,6 +130,8 @@ class Talk:
                     offered = [r["goto"][1] for r in a[0]["replies"] if self.value(r["if"])]
                     self.offered = offered
                     self.menus.append(offered)
+                    self.wordless += [r["goto"][1] for r in a[0]["replies"] if self.value(r["if"])
+                                      and r["text"][:2] == ("var", 129) and not self.bank[1].get(r["text"][2])]
                     assert replies and replies[0] in offered, (script, op.at, replies, offered)
                     at = replies.pop(0)
                 else:
@@ -147,6 +149,8 @@ class Talk:
                     for local in (1, 2, 5, 14):
                         self.bank[local].clear()
                 script = back
+            elif code == 10 and a[0][0] == "var":
+                self.bank[a[0][1] & 127][a[0][2]] = a[1][1]
             elif code == 6:
                 self.bank[a[0][1] & 127][a[0][2]] = self.value(a[0]) + 1
             elif code == 3:
@@ -604,6 +608,40 @@ class Remembered(unittest.TestCase):
         game.numbers[1] = 1
         game.run(1, 1, 0x6C2, 0x88A, 0x88A)
         self.assertNotIn(0x2D3, game.menus[0])
+
+
+class WordlessReplies(unittest.TestCase):
+    """Replies whose words the script keeps in a string, offered before it had put them in: an empty line to pick (issue 2078)."""
+
+    def talk(self, name, *numbers):
+        if not os.environ.get(name):
+            self.skipTest(f"requires {name}")
+        return Talk(scripts(os.environ[name], numbers, wake=name == "DSUN_WOTR"))
+
+    def test_kovar(self):
+        thanks, hatred, civil = 0x42B, 0xA82, 0xB4B
+        refuse, go_on = (0x4C1, 0x4DF, 0x56A), 0x40E
+        game = self.talk("DSUN_WOTR", 12, 14)
+        game.run(12, 1, thanks, hatred, civil, *refuse, go_on)
+        self.assertLessEqual({hatred, civil}, set(game.menus[1]))
+        self.assertEqual(game.wordless, [])
+        game = self.talk("DSUN_WOTR", 12, 14)
+        game.run(12, 1, thanks, *refuse, go_on)
+        self.assertEqual(game.wordless, [])
+
+    def test_lukyan(self):
+        who, doing, goodbye, weaklings = 0x597, 0x689, 0x11DC, 0xE14
+        game = self.talk("DSUN_SL", 40, 74)
+        game.flags[65] = 1  # (the bandits are dead)
+        game.run(40, 1, weaklings, who, doing)
+        self.assertLessEqual({who, doing}, set(game.menus[1]))
+        self.assertEqual(game.wordless, [])
+        for known in (0, 1):  # (197: he has said who he is)
+            game = self.talk("DSUN_SL", 40, 74)
+            game.flags.update({138: 1, 199: 1, 197: known})  # (the war is won, and the terror bloom still asked for)
+            game.run(40, 1, goodbye)
+            self.assertEqual(who in game.menus[0], not known)
+            self.assertEqual(game.wordless, [])
 
 
 class Elses(unittest.TestCase):

@@ -173,6 +173,14 @@ SCRIPT_FIXES.update({f"vouchers_{script}_take": (script, at, bytes.fromhex("5c7f
 # nothing when he had none (found and played 2026-12-31)
 SCRIPT_FIXES["blue_gem_laid"] = (267, 0xA76, bytes.fromhex("2f8f019103bb8925"), bytes.fromhex("2f8f019103bc8925"))
 
+# Kovar, freed (GPL 12), is asked "Where are my thanks for freeing you?", and two more replies come up. Their words (strings 0
+# and 1) were put in only after this first talk about equipment, so both lines were empty (issue 2078). The commands that put
+# them in come first now: the same ones, in another order.
+_KOVAR_WORDS = bytes.fromhex("168f018e00" "130a82" "130b4b" "168f008e00")
+SCRIPT_FIXES["kovar_replies"] = (
+    12, 0xF, bytes.fromhex("18e28710dd8f10e1d78f00" "3e0020" "130067" "67") + _KOVAR_WORDS,
+    _KOVAR_WORDS + bytes.fromhex("18e28710dd8f10e1d78f00" "3e0030" "130067" "67"))
+
 # Quelles (GPL 109) thanks the party with "Please take my weapon as a token" and drops object 652, a Lotulis
 # (2Fh at 134h: from her own pack), which she never carries, so nothing came (played 2026-12-26). One is
 # made and handed over by the game's own way (GPL 27 at 491: the leader's pack, or the ground if it is full).
