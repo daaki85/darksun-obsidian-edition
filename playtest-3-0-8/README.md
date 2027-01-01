@@ -37,6 +37,9 @@ These came in after the playtest began. Play them in builds of Recompiled 81ae00
 - **Identify Weakness** is the new name of Weakness Identification. The skill is the same.
 - **Shattered Lands' searches**: each junk pile and haystack has six finds, each wardrobe six searches, and each hole and grate of the sewer
   temple one find. Before, one count served them all.
+- **Four items were double by mistake** in every build before Recompiled 4c52c535: Arant had Greenbright, the Troop Leader Linebreaker, Dagger the
+  Boots of Speed and Pehtucl a Ring of Protection +1, and the Grey Isles and Draj have each of them too. Arant fights with his cahulaks or long
+  sword again. That is also why the log showed no specialization for his short sword.
 - **The combat log**: the line about a last attack with a double spear or lotulis names the person who struck.
 
 ## Set up (Linux)
