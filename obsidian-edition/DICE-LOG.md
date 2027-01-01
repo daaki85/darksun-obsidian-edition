@@ -60,7 +60,10 @@ If an item vanishes in either game, the log warns you: `Obsidian Dagger is gone 
 | `    X's cahulaks tangle Y? Save against petrification: d20 = 2, needs 19+ -> tangled: loses its next turn` | A failed save costs a turn. See [cahulaks](PLAYER-GUIDE.md#cahulaks). |
 | `    X's gythka makes Y's AC worse: AC 5 until the fight ends (2 hits so far)` | Y is easier to hit for the rest of the fight. Each such hit makes the AC 1 worse. |
 | `    X's trikal trips Y? Save against paralysis: d20 = 12, needs 13+ -> tripped: loses its next turn` | The target falls and misses a turn. |
-| `    X's last attack with the double spear goes to Z, beside Y (weapon spec: the last attack goes to a second enemy, for 1 less damage)` | The round's last attack goes to a second enemy beside the first. It does 1 less damage. |
+| `    X's last attack with the lotulis goes to Z, beside Y (weapon spec: the last attack goes to a second enemy)` | The round's last attack goes to a second enemy beside the first. |
+| `    X makes an extra attack with the double spear on Z, beside Y (weapon spec: for 1 less damage)` | One more attack this round, on a second enemy. It does 1 less damage. |
+| `    X twirls the double spear: Y is at -1 to hit and damage this round and the next` | The first attack with a double spear on an intelligent enemy. Its attacks name `the double spear's twirl` while it lasts. |
+| `    THAC0 ... . AC 5, 1 better as Y parries with the lotulis = 4` | Y is specialized in the lotulis, so a melee attack meets a better AC. |
 | `Y's saving throw vs a stinkpot from X (paralysis/poison/death): d20 = 7, needs 14 (35% to save) -> failed: nauseated` | Whoever is hit by a [stinkpot](PLAYER-GUIDE.md#stinkpots) is nauseated, unless they save. A helpless target gets no save. |
 | `    X's stinkpot bursts on Y: undead, unaffected` | Undead and creatures immune to poison don't feel it. |
 | `    X's stinkpot: Y is nauseated, -2 to hit for 1d3+1 = 2 + 1 = 3 rounds` | Y's attacks are 2 worse for three rounds. |

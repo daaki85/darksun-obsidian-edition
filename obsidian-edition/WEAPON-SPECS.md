@@ -40,8 +40,8 @@ The weapon window shows only the weapons that your character can choose, six to 
 
 The last six are weapons of Wake of the Ravager. The mod brings them into Shattered Lands with
 [new items](FEATURES.md#new-items). Only gladiators can choose the double spear and the trikal. If you are specialized in the lotulis or
-the double spear, you can also [attack a second foe](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal) with it. If you are specialized in the trikal, you
-can trip a foe. Weapon expertise isn't enough for either.
+the double spear, you can also [attack a second foe](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal) with it, and the lotulis makes your AC better against melee attacks. If you are specialized in the trikal, you
+can trip a foe. Weapon expertise isn't enough for any of these.
 
 Your choice counts for the magic weapons of its kind too: Bloodwrath and Swiftbite are long swords
 ([magic weapons by weapon spec](ITEMS.md#by-weapon-spec)). It also counts for the weapons that spells make. Flame Blade is a long sword,

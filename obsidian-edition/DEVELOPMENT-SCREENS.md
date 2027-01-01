@@ -2115,7 +2115,7 @@ The painting is the inventory's ([the paintings](DEVELOPMENT-GRAPHICS.md#the-cre
 from the figure and the classes, and takes the game's own picture when the file has none). It stands on the inventory's parchment (BMP 13005, each game's
 own), made the panel's size by leaving out some of its plain middle, so the torn edges are whole. Most of the sequel's own
 paintings have a box of that parchment painted in; the copy has them cut out (`cut_out`), here and on the inventory. "Male" and the race share a line when the
-panel has room for it; with three classes the lines are 7 pixels apart, not 8. The 40 places kept cost 960 bytes in
+panel has room for it; with three classes the lines are 7 pixels apart, not 8. The places kept (`LC_MOST`: 30 in Shattered Lands, 40 in the sequel) cost 24 bytes each in
 the helper's tail, and nothing in the 64 KB segment but its stub.
 
 ## More characters

@@ -1068,6 +1068,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2027-01-01](2027-01-01-prime-bonus-and-cats-grace.md) | The prime requisites' 10% looks at the sheet's scores, not at what Cat's Grace makes of them, in both games |
 | [2027-01-01](2027-01-01-rescuer-tend-wounds.md) | A Rescuer's Tend Wounds after a fight, both games |
 | [2027-01-01](2027-01-01-book-movement.md) | Creatures, people and the party move by the books, in fights of both games |
+| [2027-01-01](2027-01-01-lotulis-double-spear.md) | The lotulis and the double spear apart: the book's dice, the extra attack, the twirl and the parry, both games |
 
 ## files/
 

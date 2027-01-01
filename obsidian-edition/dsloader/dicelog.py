@@ -28,7 +28,7 @@ from collections import Counter, OrderedDict, deque
 from dataclasses import dataclass
 from typing import Callable, Deque, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple, Union
 
-from . import bookmoves, clicknear, foeways, formation, nightvision, proficiencies, aging, covered, deathrules, areacasts, areapalette, camp, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, prismatic, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, travel, weaponchoice, worldgear, pensasks, shapeshift, unreached, speciesenemy, ravpriest, wards
+from . import bookmoves, twoheads, clicknear, foeways, formation, nightvision, proficiencies, aging, covered, deathrules, areacasts, areapalette, camp, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, prismatic, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, travel, weaponchoice, worldgear, pensasks, shapeshift, unreached, speciesenemy, ravpriest, wards
 from .game import (CONVENTIONAL_AND_UPPER, EFFECT_NAMES,
                    MATERIAL_DAMAGE, MATERIAL_TO_HIT, MATERIALS, SAVE_NAMES, GameData)
 from . import resistance as resistance_rules
@@ -330,8 +330,8 @@ MANUAL_TANGLE = 10  # (DSCLOG's CAHULAKS: +6 the target, +8 the attacker, +0Ah t
 # Nauseated (0 and 0: saved)
 MANUAL_STINK, MANUAL_NAUSEA = 11, 12
 # ... and the Wake of the Ravager weapons' traits (DSCLOG's TRIKAL AND THE TWO-HEADED WEAPONS): a trikal
-# specialist's trip, as the tangle's frame (its save against paralysis); a lotulis or double spear
-# specialist's last swing turned on a second foe: +6 that foe, +8 the attacker, +0Ah the first target,
+# specialist's trip, as the tangle's frame (its save against paralysis); a lotulis specialist's last swing or a
+# double spear specialist's extra one at a second foe: +6 that foe, +8 the attacker, +0Ah the first target,
 # +0Ch 1 for the double spear's 1 less
 MANUAL_TRIP, MANUAL_SECOND = 13, 14
 # ... and Wake of the Ravager's intellect devourers (DSCLOG2's THE INTELLECT DEVOURERS): Death Spell on one
@@ -344,6 +344,7 @@ MANUAL_DEVOURER, MANUAL_BAY = 15, 16
 # +0Ah its wounds this fight, +0Ch the AC it now has (no worse than AC 10)
 MANUAL_PIERCE = 18
 PIERCE_TO_HIT = 4  # (DSCLOG's: the round's first gythka swing in melee)
+MANUAL_TWIRL = 20  # (MN_TWIRL: +6 the foe a double spear confuses, +8 the wielder and +0Ah the foe, creatures, +0Ch the round)
 MANUAL_AOO = 17  # (DSCLOG's MN_AOO: +6 the one struck, +8 the striker, +0Ah its blows left, +0Ch 0 a walk, 1 a shot, 2 bare hands, 3 a Guard)
 DEVOURER_CHANCE = 25
 STINK_SAVES, STINK_UNDEAD, STINK_IMMUNE = 0, 1, 2
@@ -874,6 +875,7 @@ class DiceLog:
         self._arrows = spellarrows.SpellArrows()  # (the Spellarchers' spell arrows, made)
         self._kit_check = 0.0  # (when KIT_OUTDOORS was last brought up to date)
         self.night_vision = nightvision.NightVision()  # (the thieves who see in the dark)
+        self.two_heads = twoheads.TwoHeads()  # (the double spear's twirl and the lotulis' parry)
         self.proficient = proficiencies.Proficiencies()  # (what gladiators, rangers, thieves and fighters learn)
         self.day_night = 0  # (its bits as last written: daynight.header_bits', for the dice log's lines)
         self._out_of_fight: Optional[float] = None  # (since when the game's fight flag is down)
@@ -1044,6 +1046,7 @@ class DiceLog:
         self._large = sizes.Large()
         self.species.forget()
         self.proficient.start()
+        self.two_heads = twoheads.TwoHeads()
         self._casts = areacasts.Table(self.CASTS)
         self._shape = shapeshift.Shape(self.CASTS == "wotr")
         self._targeting.forget()
@@ -1910,14 +1913,23 @@ class DiceLog:
         if self.game is None or self.tsr_hdr is None:
             return []
         self.proficient.species = self.species.on
-        return self.proficient.update(self.game, self.tsr_hdr, self._game_read_at, now, loading,
-                                      getattr(self.guest, "allow", lambda ranges: None))
+        allow = getattr(self.guest, "allow", lambda ranges: None)
+        said = self.proficient.update(self.game, self.tsr_hdr, self._game_read_at, now, loading, allow)
+        self.two_heads.fight(self.proficient.fights)
+        if now >= self._heads_at or now < self._heads_at - 1:
+            self._heads_at = now + proficiencies.LOOK_EVERY
+            self.two_heads.update(self.game, self.tsr_hdr, allow)
+        return said
 
     def _proficiency_sync(self, entries: Sequence[Entry]) -> List[str]:
         """A fight begun since the last pass is the proficiencies' before its attacks are told."""
         if self.game is None or not entries:
             return []
-        return self.proficient.sync(self.game, getattr(self.guest, "allow", lambda ranges: None))
+        said = self.proficient.sync(self.game, getattr(self.guest, "allow", lambda ranges: None))
+        self.two_heads.fight(self.proficient.fights)
+        return said
+
+    _heads_at = 0.0  # (when twoheads.py's tables are looked over next)
 
     def _prof_round(self) -> Optional[int]:
         """The fight's round for the proficiencies: the log's, or the helper's with none shown yet."""
@@ -4919,13 +4931,20 @@ class DiceLog:
             wounds = f"{b} hit{'s' if b != 1 else ''} so far"
             return [f"    {self._name(a)}'s gythka makes {name}'s AC worse: AC {c} until the fight ends ({wounds})"]
         if e.raw == MANUAL_SECOND:
-            weapon, less = ("double spear", ", for 1 less damage") if c else ("lotulis", "")
             self._second_head = (who, a, False) if c else None
             # (the swing before it is the same attacker's. The game numbers the things on the map anew as people move,
             # so by now A can be somebody else's number: a Gladiator's second foe was told as Merzol's, 2026-12-31)
             wielder = self._last_attacker or self._name(a)
-            return [f"    {wielder}'s last attack with the {weapon} goes to {name}, beside {self._name(b)} "
-                    f"(weapon spec: the last attack goes to a second enemy{less})"]
+            if c:
+                return [f"    {wielder} makes an extra attack with the double spear on {name}, beside {self._name(b)} "
+                        f"(weapon spec: for 1 less damage)"]
+            return [f"    {wielder}'s last attack with the lotulis goes to {name}, beside {self._name(b)} "
+                    f"(weapon spec: the last attack goes to a second enemy)"]
+        if e.raw == MANUAL_TWIRL:
+            if b is not None and c:
+                self.two_heads.confused_in[b] = c
+            return [f"    {self.game.creature_name(a)} twirls the double spear: {name} is at -{twoheads.LESS} to hit "
+                    f"and damage this round and the next"]
         if e.raw == MANUAL_STINK:
             if b == STINK_SAVES:  # (the game's save line next, named for it: _save_line)
                 self._stink = (who, a, False)
@@ -5173,8 +5192,9 @@ class DiceLog:
 
         self._last_attacker = g.creature_name(attacker)
         target_index = g.combatant_creature(target_combatant)
+        parried = self.two_heads.parry(target_index, mode is None or mode > 1)  # (HEADS_SWING_T: in AC already)
         if target_index is not None:
-            self.last_ac[target_index] = ac
+            self.last_ac[target_index] = ac + parried
             self._ac_whose[target_index] = g.creature_name(target_index)
         weapon = g.weapon(item, item_type)
         # a party thri-kreen with nothing in hand: a claw or its bite, by the set of natural attacks
@@ -5224,6 +5244,7 @@ class DiceLog:
         number = self._prof_round()  # (the proficiencies': PROF_HIT_T, and PROF_SWING_T's tumble)
         prof_parts = self.proficient.to_hit(attacker, attacker_combatant, target_combatant,
                                             number)
+        prof_parts += self.two_heads.confused(attacker, number)
         shot = self.proficient.arrow(g, attacker, self._bow_shot(item, item_type, mode))  # (PROF_SWING_T's too)
         if shot is not None and shot.made:
             kit_parts.append((proficiencies.DRAW, self.proficient.drawn(attacker)[0]))
@@ -5238,6 +5259,8 @@ class DiceLog:
                                           kit_parts)
         if shot is not None:
             breakdown += ". " + self.proficient.arrow_text(attacker, shot)
+        if parried:
+            breakdown += ". " + self.two_heads.parry_text(target_index, target, ac)
         out = [head, "    " + breakdown]
         if e.displaced:
             out.append("    Cloak of Displacement: the first attack on its wearer in a fight misses")
@@ -5674,7 +5697,8 @@ class DiceLog:
             and not weapon.nonmagical_flag else 0
         number = self._prof_round()  # (the proficiencies': PROF_DAMAGE_T)
         prof = self.proficient.damage(attacker, e.parent_arg(0x18), self._enemy_hit(attacker, e.glob[0]) is not None,
-                                      self._bow_shot(e.parent_arg(0x12), e.parent_arg(0x14), mode), number)
+                                      self._bow_shot(e.parent_arg(0x12), e.parent_arg(0x14), mode), number) \
+            + self.two_heads.confused(attacker, number)
         own = bonus - extra - kit - material - sum(n for _, n in prof)
         # the spells' weapons as the Player's Handbook has them (DSCLOG's SPELL_BLADES): the Flame Blade's
         # 2 more on an undead, the Spiritual Hammer's 1 more from 7th level and 2 from 13th (its own +1 the first)

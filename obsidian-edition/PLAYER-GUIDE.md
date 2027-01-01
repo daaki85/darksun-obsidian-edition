@@ -577,11 +577,16 @@ Enemies with a gythka do the same to you.
 
 ### Lotulis, double spear and trikal
 
-These weapons can do something extra if you are [specialized](WEAPON-SPECS.md) in them. Weapon expertise isn't enough.
+These weapons can do something extra. Apart from the double spear's twirl, you must be [specialized](WEAPON-SPECS.md) in them, and weapon expertise isn't enough.
 
-- **Lotulis and double spear**: if you have two or more attacks in a round, the last one goes to a second enemy beside you, if there is one.
-  The double spear does 1 less damage to that enemy, but at least 1.
+- **Lotulis**: your AC is 1 better against melee attacks while you hold it. If you have two or more attacks in a round, the last one goes to a second
+  enemy beside you, if there is one.
+- **Double spear**: you make one more attack each round on a second enemy beside you, if there is one. It does 1 less damage, but at least 1.
+- **The double spear's twirl**: anybody who attacks with a double spear twirls it. An intelligent enemy attacked with it has −1 to hit and damage in that
+  round and the next. This works once in a fight on each enemy, and never on animals or mindless creatures.
 - **Trikal**: a hit that does damage can trip a target of human size or smaller. The target must save against paralysis or lose its next turn.
+
+Enemies with these weapons can do the same to you.
 
 ### Stinkpots
 

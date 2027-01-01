@@ -59,6 +59,15 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The lotulis and the double spear are two different weapons** (both games, branch `claude/lotulis-double-spear`; Daaki's cards, 2027-01-01)
+
+- **Changed**: a double spear specialist keeps every attack and has one more on a second enemy beside them, for 1 less damage. Before, the round's last attack went there.
+- **New**: an intelligent creature attacked with a double spear has -1 to hit and damage that round and the next, once a fight.
+- **New**: a lotulis specialist's AC is 1 better against melee attacks. Foes have all three traits too.
+- **Changed: Wake of the Ravager**: the lotulis does 1d10 (1d12 to a large target) and the double spear 1d8, as in *The Complete Gladiator's Handbook* and in Shattered Lands. They did 2d4 and 1d6.
+- **Dev**: the code is shared by both helpers, with two tables the Loader keeps (`twoheads.py`). Room for it in Shattered Lands' helper: 30 places of the roster's cards instead of 40, 8 of
+  the frozen turns, and less for the species enemies' words.
+
 **A Rescuer learns Tend Wounds** (both games, branch `claude/rescuer-tend-wounds`; Daaki, 2027-01-01)
 
 - **Changed**: a Rescuer knows Tend Wounds from ranger level 6, by the Seeker's rule: a check against WIS -2 after a fight, then 1d3 hit points for every three ranger levels to each wounded

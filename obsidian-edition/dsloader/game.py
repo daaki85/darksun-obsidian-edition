@@ -1512,6 +1512,7 @@ class GameData:
         self.dance: Dict[int, int] = {}  # each party member's Battle Dancer's dance now (+1, -1: dance.py)
         self.beasts: Dict[int, str] = {}  # each druid in a beast's shape now: which (shapeshift.py) ...
         self.sting_saves: Sequence[int] = (0,) * PARTY_SIZE  # ... and what a foe adds to its save against each one's sting
+        self.two_heads = None  # (whom a double spear confuses and who parries with a lotulis: twoheads.TwoHeads)
         self.proficient = None  # (what each member's proficiencies do in this fight: proficiencies.Proficiencies ...
         self.camouflaged: Collection[int] = ()  #   ... and those hidden the better for theirs)
         self.wild: Dict[int, bool] = {}  # each Wild Fury (or Gerakis) fighting wild this fight: whether its check passed (wild.py)

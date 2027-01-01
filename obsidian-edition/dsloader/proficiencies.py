@@ -76,6 +76,7 @@ TRIED, BY, AT = TAUNT + 8, TAUNT + 12, TAUNT + 20
 ROUND, SEEN, BOWS = TAUNT + 24, TAUNT + 25, TAUNT + 29
 DRAWS, ARROWS = BOWS + 1, BOWS + 5
 SIZE = ARROWS + 4
+WHOLE = SIZE + 8  # (with the helper's own after them, PROF_WORSE to PROF_POWER: twoheads.py's table is next)
 NOBODY = 0xFFFF
 RAGES = ("enraged", "target enraged")  # (what the log calls a taunted foe, attacking and attacked)
 WEAK_TO_HIT, ACT_BONUS, ALERT_BONUS, TUMBLE_AC, TAUNT_HIT = 4, 3, 2, 4, 2
@@ -441,6 +442,11 @@ class Proficiencies:
         foes = self.enraged if self.on else {}
         self._write(gd, at + TAUNT, struct.pack("<4H", *(foes.get(m, NOBODY) for m in range(ROWS))), allow)
         return said
+
+    @property
+    def fights(self) -> Optional[int]:
+        """The helper's count of fights begun, as last read."""
+        return self._fights
 
     def loading(self, loading: bool) -> None:
         """Whether a game is being read in, as the pass's check has it: its records are half filled."""

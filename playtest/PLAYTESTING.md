@@ -455,6 +455,7 @@ For a play while the shared DOSBox is busy. It has a work folder, a copy of the 
   once made every attack's AC 255).
 - **The tail's segment and data**, from `kit_names` to `scr_to`.
 - **The game's item types and names** in memory, against the Loader's copy of GPLDATA (`itemtables.py`).
+- **Two differences that are none**: `label_put`, for its `panel_dirty` is a variable, and the tail's `kit_names`, which the Loader writes.
 
 `ghostchk.py` shows that the see-through block is there. To read the helper by hand take the offsets from [its
 segment](../obsidian-edition/DEVELOPMENT-INTERNALS.md#dsclogs-segment) and [the far

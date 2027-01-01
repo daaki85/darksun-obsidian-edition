@@ -138,13 +138,13 @@ TRAITS = {
                 "ahead and one to the side, but not two diagonally.",
                 "It works only with no other weapon in hand. A shield is fine, and so is a bow in the missile slot. "
                 "It reaches over a creature in between, but not through a wall. Foes with polearms can do the same.", 0),
-    "lotulis": ("SECOND FOE", "This needs a weapon spec in the lotulis and at least two attacks in a round. The last "
-                              "attack goes to a second foe beside you, if there is one.",
+    "lotulis": ("SECOND FOE", "With a weapon spec in the lotulis, your AC is 1 better against melee attacks. If you have at "
+                              "least two attacks in a round, the last one goes to a second foe beside you.",
                 "The second foe must be on the first one's side, standing and next to you. That attack is "
                 "rolled against the second foe's AC.", 0),
-    "double spear": ("SECOND FOE", "This needs a weapon spec in the double spear and at least two attacks in a "
-                                   "round. The last attack goes to a second foe beside you, if there is one. It does "
-                                   "1 less damage.",
+    "double spear": ("TWIRL", "An intelligent foe you attack is at -1 to hit and damage for 2 rounds, once a fight. "
+                              "With a weapon spec in the double spear, you have one more attack a round on a second foe "
+                              "beside you, for 1 less damage.",
                      "The second foe must be on the first one's side, standing and next to you. That attack is "
                      "rolled against the second foe's AC. Only gladiators can use it.", 0),
     "trikal": ("TRIP", "Attacks from two squares away, like a polearm. If you specialize in the trikal and damage a "
