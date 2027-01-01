@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The Seeker's bow is a cost in the manual** (branch `claude/seeker-bow-manual`; Daaki, 2027-01-01)
+
+- **Docs**: the ranger kits' table listed "any bow from 9th level" among what a Seeker gains. Other rangers can always use one, so it now stands under Costs: the sphere limits
+  a Seeker's bows too before 9th level. The creation screen's panel reads the same table. The game is unchanged.
+
 **The writing of both games after Codex's review** (both games, branch `claude/codex-writing-review`; issues #2069 to #2075, Daaki's card, 2027-01-01)
 
 - **Changed**: 96 lines: talk and the Journal on the Isles and in Draj, item stories and effects, spell texts, the dice log's words and the Loader's messages.
