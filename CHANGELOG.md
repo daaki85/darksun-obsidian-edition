@@ -59,19 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-**Bloodletter, Promere's Hammer and Jasmine show in the hand** (Wake of the Ravager, branch `claude/wake-weapons-in-hand`; Daaki's card, 2027-01-01)
+**The Mind Warrior picks one power a level and has full PSP** (both games, branch `claude/mind-warrior-one-pick`; Daaki's card, 2027-01-01)
 
-- **Fixed**: whoever held one looked empty-handed on the map and in fights. Bloodletter is drawn as a metal long sword, the other two as metal maces.
-- **Dev**: each has an item type of its own, which `ravdress.GEAR_FIXES` lacked.
-
-**Twenty magic items shine in gold, red or silver** (both games, branch `claude/gold-red-silver-items`; Daaki's card, 2027-01-01)
-
-- **Gold**: Sunking Crown, Golden Girdle of Urnst, Belt of Might, Balk's Staff, Lyre of the Winds, Scarab of Protection.
-- **Red**: Bloodwrath, Bloodletter, El's Drinker, Headsman, Heartseeker.
-- **Silver**: Moonlight, the Moonscale armor, Silver Necklace, Kalkin's Necklace, Quicksilver Glove, Ironbulwark, Ironwhirl, Arrowbane, the Warden's Plate.
-- **On Dark Sun Recompiled only**, in the inventory, in hand and worn. An item in both games has one color in both. DOSBox shows them as before. A map's maker who
-  chose a color for an item keeps it.
-- **Dev**: `shines.COLORED`, `SEQUEL_COLORED` and `color_of`; `spritegear.shine_of` numbers the figures' shines, each new color over the games' own numbers.
+- **Changed**: a Mind Warrior picks 1 power at every new level, where other psionicists pick 2 at 4th level and at each odd level. A new one picks 9 in Shattered Lands, not 10, and 13 in Wake
+  of the Ravager, not 17. It no longer has a fifth fewer PSP. It still never learns Power Manipulation.
+- **Changed: older saves**: a Mind Warrior keeps the powers it knows, and gets the lost PSP back at the party's next XP.
+- **Dev**: `PROBE_CR_PSP` and the sequel's `CR_PSP` are gone with their patches. Recompiled's wide board counts the picks itself (its pull request goes with this one).
 
 **Thieves learn Juggling and Close-quarter Fighting** (both games, branch `claude/thief-juggling-close-quarter`; Daaki, 2027-01-01)
 
@@ -99,6 +92,20 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Changed: Wake of the Ravager**: the lotulis does 1d10 (1d12 to a large target) and the double spear 1d8, as in *The Complete Gladiator's Handbook* and in Shattered Lands. They did 2d4 and 1d6.
 - **Dev**: the code is shared by both helpers, with two tables the Loader keeps (`twoheads.py`). Room for it in Shattered Lands' helper: 30 places of the roster's cards instead of 40, 8 of
   the frozen turns, and less for the species enemies' words.
+
+**Bloodletter, Promere's Hammer and Jasmine show in the hand** (Wake of the Ravager, branch `claude/wake-weapons-in-hand`; Daaki's card, 2027-01-01)
+
+- **Fixed**: whoever held one looked empty-handed on the map and in fights. Bloodletter is drawn as a metal long sword, the other two as metal maces.
+- **Dev**: each has an item type of its own, which `ravdress.GEAR_FIXES` lacked.
+
+**Twenty magic items shine in gold, red or silver** (both games, branch `claude/gold-red-silver-items`; Daaki's card, 2027-01-01)
+
+- **Gold**: Sunking Crown, Golden Girdle of Urnst, Belt of Might, Balk's Staff, Lyre of the Winds, Scarab of Protection.
+- **Red**: Bloodwrath, Bloodletter, El's Drinker, Headsman, Heartseeker.
+- **Silver**: Moonlight, the Moonscale armor, Silver Necklace, Kalkin's Necklace, Quicksilver Glove, Ironbulwark, Ironwhirl, Arrowbane, the Warden's Plate.
+- **On Dark Sun Recompiled only**, in the inventory, in hand and worn. An item in both games has one color in both. DOSBox shows them as before. A map's maker who
+  chose a color for an item keeps it.
+- **Dev**: `shines.COLORED`, `SEQUEL_COLORED` and `color_of`; `spritegear.shine_of` numbers the figures' shines, each new color over the games' own numbers.
 
 **A magic item's shine is chosen in the map editor** (both games, branch `claude/editor-item-shine-choice`; Daaki's ask, 2027-01-01)
 - **Boxes**: **shine** and **shine moves** on the Items page. The color is fire, green, violet, blue, gold, red or silver, or no shine. It

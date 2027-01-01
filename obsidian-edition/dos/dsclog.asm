@@ -135,7 +135,6 @@ VEC_RANGER_LEVEL equ 0xA6  ; PROBE_RANGER_LEVEL
 VEC_HIT_DIE equ 0xA5       ; PROBE_HIT_DIE
 VEC_MAX_PSP equ 0xA4       ; PROBE_MAX_PSP
 VEC_CR_DIE equ 0xA3        ; PROBE_CR_DIE
-VEC_CR_PSP equ 0xA2        ; PROBE_CR_PSP
 VEC_EL_GRANT equ 0xA1      ; PROBE_EL_GRANT
 VEC_EL_CAST equ 0xA0       ; PROBE_EL_CAST
 VEC_EL_LEVEL equ 0x9F      ; PROBE_EL_LEVEL
@@ -6089,7 +6088,9 @@ lv_ask:
 
 ; The PROBE_PK_* probes, in the psionicists' pop-up (DSUN.EXE 85EECh, its window routine 85F6Eh,
 ; the window's drawing 86107h and clicks 862B6h); outside weapon mode each does what it replaced.
-; PROBE_PK_COUNT: "mov dx,ax / or dx,dx" (85F01h; 4 bytes), the powers it has to pick: some.
+; PROBE_PK_COUNT: "mov dx,ax / or dx,dx" (85F01h; 4 bytes), the powers it has to pick: some. DX the
+;   psionicist's level, from which the game counts them: 1, and 1 more at 4th and at each odd level. A
+;   Mind Warrior's (SI the member) is always 1 (DX 2).
 ; PROBE_PK_WIN: "push 445Dh" (85FF4h; 3 bytes), the window: the weapon window, centred.
 ; PROBE_PK_LEFT: "mov al,[4AECh]" (8602Dh; 3 bytes), the number shown: the kinds left to pick.
 ; PROBE_PK_TITLE: "push ds / push 3026h" (860C3h; 4 bytes), "PICK A PSIONIC POWER,": the weapons',
@@ -6131,8 +6132,12 @@ probe_pk_count:
         je .psi
         mov dx, 2               ; (2: [4AECh] 1, as the routine counts; PROBE_PK_LEFT shows ours,
 .psi:   call psi_on                     ;   or puts PSI_ASK's count there; the board's: one)
-        jz .flags
-        mov dx, 2
+        jnz .one
+        or dx, dx
+        jz .flags               ; (no psionicist: not opened)
+        call mind_warrior
+        jne .flags
+.one:   mov dx, 2
 .flags: push bp
         mov bp, sp
         push ax
@@ -11038,7 +11043,7 @@ kit_row:
         cmp dl, dh              ; another, while one is chosen: out of use (nothing)
         jne kit_marks
         mov dl, KIT_OPEN        ; the one chosen: taken back, the rest in use again
-.put:   call kit_made           ; (a Battle Mage or Mind Warrior before or after: rolls again)
+.put:   call kit_made           ; (a Battle Mage or an Arcanist before or after: rolls again)
         call kit_rolls
         mov byte [cs:kit_shown_due], 1  ; (its THAC0: KIT_REDRAW)
         mov [es:bx + KIT_BYTE], dl
@@ -11116,12 +11121,9 @@ HEALER_SPHERE_CLASS equ 4               ; (the water cleric)
 HEALER_SPHERE_MASK  equ 0x10            ; (the spheres' marks: 80h air to 10h water)
         SHARED_healer_barred
 
-; KIT_ROLLS: kit AL one with its own hit die or PSP (a Battle Mage, a Mind Warrior, an Arcanist):
-; KIT_REROLL due.
+; KIT_ROLLS: kit AL one with its own hit die (a Battle Mage, an Arcanist): KIT_REROLL due.
 kit_rolls:
         cmp al, KIT_BATTLE_MAGE
-        je .due
-        cmp al, KIT_MIND_WARRIOR
         je .due
         cmp al, KIT_ARCANIST
         jne .ret
@@ -18874,8 +18876,8 @@ probe_hit_die:
 ; PROBE_MAX_PSP: INT VEC_MAX_PSP replaces "les bx,[bp-8]" (3 bytes: INT + NOP; DSUN.EXE 8748Fh) where
 ; the level-up routine (873B2h, run for each party member) has a character's most PSP worked out
 ; (SI) and puts it in the sheet ([BP-8], far: its +0Ch) when more than it was, the gain on the
-; creature's PSP too: ES:BX the sheet, and a Mind Warrior's SI a fifth less (kits.max_psp), its kit
-; asleep or not (KIT_HAS). First the game's CON, INT and WIS bonuses are put right (PSP_SCORES):
+; creature's PSP too (so a Mind Warrior of an older save gets back the fifth its kit cost up to 3.0.8,
+; once): ES:BX the sheet, and the game's CON, INT and WIS bonuses put right (PSP_SCORES):
 ; it read WIS from the creation screen's record (DS:11A0h) rather than the member's (its creature,
 ; [BP-4]), and its tables (a byte for each score from 15, in the overlay's segment that its "mov
 ; dx,seg" at 873F8h holds) are 8 long, so INT 22 read 0 and a score past 22 the next table's
@@ -18886,20 +18888,6 @@ PSP_CREATION equ 0x11A0              ; DS: far pointer to the creation screen's 
 probe_max_psp:
         call psp_scores
         les bx, [bp - 8]
-        push ax
-        mov al, KIT_MIND_WARRIOR
-        call kit_has            ; (asleep too: its psionicist levels are the PSP's)
-        jne .out
-        push cx
-        push dx
-        mov ax, si
-        xor dx, dx
-        mov cx, 5               ; (a fifth less: kits.MIND_PSP)
-        div cx
-        sub si, ax
-        pop dx
-        pop cx
-.out:   pop ax
         iret
 
 ; PSP_SCORES (for PROBE_MAX_PSP, its interrupt frame above the call's return): SI with the game's
@@ -18910,7 +18898,7 @@ psp_scores:                             ; (its work is in the tail: TAIL_GO)
         ret
 
 ; At creation the game rolls a character's hit points and works out its PSP when a class is
-; clicked, before a kit can be chosen; picking or taking back a Battle Mage, a Mind Warrior or an
+; clicked, before a kit can be chosen; picking or taking back a Battle Mage or an
 ; Arcanist on the kit page has KIT_REROLL roll them again (KIT_ROW). The sheet being made has its
 ; classes numbered 1-8; the game copies it to the party's sheet (66AC4h, which numbers them 1-17)
 ; before the rolls.
@@ -19000,39 +18988,6 @@ kit_made:
         or al, al
         ret
 
-; PROBE_CR_PSP: INT VEC_CR_PSP replaces "pop bp; retf" (2 bytes; DSUN.EXE 65C3Dh), the end of the
-; creation PSP routine (65B39h), which has put the sheet being made's most PSP in its +0Ch: a Mind
-; Warrior's a fifth fewer, rounded down (kits.max_psp). Then the routine's own end, the interrupt
-; frame dropped, its flags put back first: the INT cleared IF, and a click on a score reaches the
-; routine with nothing after to set it again (the game's clock stopped, and the game with it).
-probe_cr_psp:
-        push bp
-        mov bp, sp
-        push word [bp + 6]      ; (the flags at the INT)
-        popf
-        pop bp
-        add sp, 6
-        push ax
-        call kit_made
-        cmp al, KIT_MIND_WARRIOR
-        jne .out
-        push bx
-        push cx
-        push dx
-        push es
-        les bx, [WP_CREATION]
-        mov ax, [es:bx + 0x0C]
-        xor dx, dx
-        mov cx, 5
-        div cx
-        sub [es:bx + 0x0C], ax
-        pop es
-        pop dx
-        pop cx
-        pop bx
-.out:   pop ax
-        pop bp
-        retf
 
 ; PROBE_MC_CON: INT VEC_MC_CON replaces "add di,ax" (2 bytes; 87523h) where the most hit points
 ; get CON's bonus: AX the bonus, SI the sheet's number.
@@ -23464,7 +23419,12 @@ psi_ask:
         inc di
         loop .back
         jmp .out
-.pick:  movzx cx, byte [cs:psi_due]
+.pick:  cmp byte [cs:psi_psion], 0
+        je .due
+        call mind_warrior               ; (a Mind Warrior fewer: PSI_DEFAULTS' last ones left out)
+        jne .due
+        sub byte [cs:psi_due], MIND_FEWER
+.due:   movzx cx, byte [cs:psi_due]
         or cx, cx
         jz .out
         xor al, al                      ; (the discipline shown first: a psionicist's first, or its own)
@@ -23517,6 +23477,15 @@ psi_ask:
         pop es
         popa
         ret
+
+; MIND_WARRIOR: ZF set if party member SI has the Mind Warrior kit, asleep or not. DS the game's; all
+; registers kept. It picks 1 power a level where other psionicists have 2 (4th and each odd level), and
+; MIND_FEWER (kits.mind_fewer) fewer at creation: 1 such level up to 3rd, where the game starts it.
+MIND_FEWER equ 1
+%macro MEMBER_SHEET 0
+        call lv_sheet
+%endmacro
+        SHARED_mind_warrior
 
 ; PSI_LIST: "or ax,ax / jz 8616Ah" (86143h; 4 bytes: the INT, the site's number and a NOP) in the
 ; pop-up's list (86107h), AX whether member [348h:25Bh] knows power SI of the discipline shown
@@ -28596,7 +28565,6 @@ all_vectors:
         vector VEC_HIT_DIE, probe_hit_die
         vector VEC_MAX_PSP, probe_max_psp
         vector VEC_CR_DIE, probe_cr_die
-        vector VEC_CR_PSP, probe_cr_psp
         vector VEC_EL_GRANT, probe_el_grant
         vector VEC_EL_CAST, probe_el_cast
         vector VEC_EL_LEVEL, probe_el_level

@@ -65,6 +65,7 @@ The game's records as a test reads and writes them in memory: the party, its ite
   21h to 7FFEh gives the members one by one, and a member's level-up (CHOOSE A SPELL for a preserver)
   holds the rest until a spell is picked: read the later members' XP only after the pick (`levelup.sh`),
   or they look skipped. EXIT and Escape don't close the pick without a choice.
+- **The power or weapon picks left** while a pick window is up: DS:4AECh, and DS:43ECh in the sequel ([log](logs/2027-01-01-mind-warrior-one-pick.md)).
 - **A member dropped from the party** (VIEW CHARACTER's DROP) keeps the creature record in its slot, name, hit points and
   status Okay; what goes is the figure, the slot's entry in the things table (`gd.combatant_creature(slot)` is None; one dead or
   out cold keeps it). The next area change gives every item and list a new number but the record's three list heads stay as they

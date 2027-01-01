@@ -790,7 +790,7 @@ neither below 0.
   THAC0 kit's is its chosen weapon's alone, on the attack: `WAR_HIT`). With none worked out on the screen (an EDIT), it takes the creature's
   `+1Fh`, its kit in it.
 - **A kit chosen or taken back** (`KIT_SHOWN_DUE`, from `KIT_ROW`) draws the hit points and the THAC0 again at the click's end (`KIT_REDRAW`). After a
-  Battle Mage's, Mind Warrior's or Arcanist's hit points are rolled again (`KIT_REROLL`) it draws the age too, whose PSP box that puts back.
+  Battle Mage's or Arcanist's hit points are rolled again (`KIT_REROLL`) it draws the age too, whose PSP box that puts back.
 - **Clearing the line.** The hit points' box (the 7th, `CR_HP_BOX`) is widened to x 243 (`cr_thac0_box`; DONE's left is 244), so the game's putting it
   back clears the THAC0. It is drawn after each redraw of the hit points: the panel's, at `CR_AGE` (65A89h, PSP after them), a click on CON
   (`CR_AGE_CON`), and `CR_HP` (a site at 63AC3h, a click on the hit points, and 63EDAh).

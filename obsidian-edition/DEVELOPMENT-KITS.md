@@ -423,18 +423,23 @@ twin:
   the sheet). The creation screen's range (the least and most hit points it allows, `DS:[4998h]` and
   `[4996h]`, worked out with the rolls by 655D6h): `PROBE_CR_DIE` (`INT A3h`: `mov
   al,es:[bx+14Ah]`, 65677h, the die from its table by creation class). `kits.hit_die`.
-- **Max PSP.** Mind Warrior (a fifth fewer, rounded down: `kits.MIND_PSP`, `kits.max_psp`).
+- **Power picks.** Mind Warrior: 1 at every level up, where the game gives a psionicist 1, and 1 more at 4th and at each odd level
+  (`kits.power_picks`), and fewer at creation, by 1 for each level up to the starting one that gives others 2 (`kits.mind_fewer`:
+  1 at 3rd, 4 at 7th). The kit counts asleep too (`MIND_WARRIOR`, shared by both helpers).
+  - *At a level up, and after DUAL*: the psionicists' pop-up (85EECh; 93B62h in the sequel) counts the picks from the level.
+    `PROBE_PK_COUNT` hands it level 2, one pick. The sequel's `PSI_COUNT` (site 95) comes after the count and writes 1 over it.
+  - *At creation*: `PSI_ASK` takes `MIND_FEWER` (1; 4 in the sequel) off `PSI_DUE`. EXIT gives the first of the game's own list. Dark Sun
+    Recompiled's wide board counts the same itself (`power_due` in `runtime/wide_creation.c`).
+- **Max PSP.** No kit changes it. Up to 3.0.8 a Mind Warrior had a fifth fewer. The level-up check raises the sheet's most
+  when the sum is higher, so an older save's Mind Warrior gets the fifth back once, at the party's next XP or level.
   - *At a level up*: `PROBE_MAX_PSP` (`INT A4h` over `les bx,[bp-8]`, 8748Fh, the sum in SI before it goes in the sheet), in the routine
     at 873B2h, which the level-up check runs for every party member, and a game's start too.
-  - *First* `PSP_SCORES` puts the game's CON, INT and WIS bonuses right, for everyone. The game reads WIS through `DS:11A0h`, the
+  - `PSP_SCORES` puts the game's CON, INT and WIS bonuses right, for everyone. The game reads WIS through `DS:11A0h`, the
     creation screen's record, so it takes whatever byte that memory holds, as a signed number. And its tables, 8 scores long in the
     overlay's segment (which its `mov dx,seg` at 873F8h holds), are read past their ends.
-  - *On the creation screen*: `PROBE_CR_PSP` (`INT A2h` at the end, `pop bp / retf`, of 65B39h, which sums the PSP into the sheet
-    being made's `+0Ch`). It drops the interrupt frame to end the routine itself. It puts the flags back first, as a score's click
-    reaches it with nothing after to set IF again.
 
 **The rolls made again when a kit is chosen.** The creation screen rolls the hit points and works out the PSP when a class is clicked,
-before a kit can be chosen. So choosing or taking back a Battle Mage, Mind Warrior or Arcanist on the KIT page (`KIT_ROW`) has
+before a kit can be chosen. So choosing or taking back a Battle Mage or Arcanist on the KIT page (`KIT_ROW`) has
 `KIT_REROLL` do it again:
 
 1. It calls the game's own routines: 655D6h with its roll flag, then 65B39h, through the creation overlay's stub 422Eh, entries 66h
@@ -498,8 +503,7 @@ How each of these is done:
     Seeker's and Justifier's slots, the Shinobi's casting and spell picks, the Battle Mage's 7th-level expertise), and
     `KIT_CLASS_OF_SHEET` its class (a Seeker's sphere, an Elementalist's cleric).
   - *Special cases*: `PROBE_SLOT_LEVEL` puts an Elementalist's slots behind for its own class's place only. `PROBE_HIT_DIE` gives a kit's
-    die only for one class (a human who changed class rolls for its new one). `PROBE_MAX_PSP` takes a Mind Warrior's fifth with
-    `KIT_HAS`, as a sleeping psionicist class still gives its PSP. `SPEC_OF_SHEET` treats a dual-classed Battle Mage's weapon spec as the
+    die only for one class (a human who changed class rolls for its new one). `SPEC_OF_SHEET` treats a dual-classed Battle Mage's weapon spec as the
     kit's (none asleep, expertise awake), not a new warrior class's.
   - *On the Effects screen*, a `KIT:` line for each kit, the oldest class's first, ` (ASLEEP)` after one asleep (`KIT_OF_SHEET` with
     `KIT_SHORT`'s shorter names, `KIT_LINE_ASLEEP`). Its pages: [Choosing one](#choosing-one).
@@ -805,9 +809,10 @@ locals two bytes lower: the damage bonus `[BP-14h]`):
 | the READ LANG. line on the Effects screen | Shinobi | `RL_LINE_OF` in `EF_LINES_OF` (its chance `SH_READ_LANG`'s, at its thief level) | |
 | a second sphere's spells | Elementalist (the sheet's `+3Fh`, low three bits) | `EL_SPHERE` (sites 90-92) | `add sp,4` after each call to 62B45h (spell, class) that has the member: 62CAEh in 62C00h (the USE screen's spells known; DI the member), 629BEh in 628AFh (the cast's level) and 97DE1h in 97DC5h (the caster level; both `[BP+6]`) |
 | PSP costs | Mind Bender, Kineticist, Titan Mind, Wasteland Seer (and a thri-kreen psionicist of a ready-made party) | `PSP_USE`, `PSP_TABLE`, `PSP_DEFENCE`, `PSP_KEEP`, `PSP_KEEP_DX` (sites 191-195; `KIT_PSP`, `PSI_KIT`, `KIT_PSP_OF` as DSCLOG's, `FIGHTER_CR` the combatant's creature) | the power routines' cost in DI, 6178Eh (5CBE7h); the powers' table (3D0h:7E0h, 3 bytes a power: SL's 8) read at 6162Dh (5CAA3h), 6183Dh (5CCA2h), 619DCh (5CE49h), 616A8h (5CB02h); a defence paid, 61FA1h (5D820h) |
-| PSP at a level up | Mind Warrior (a fifth fewer, asleep too) | `KIT_MAX_PSP` (site 198) | `les bx,[bp-8]` 95172h (8748Fh); `PSP_SCORES` first, as SL's, for every member: the sequel keeps SL's slip of WIS read from the creation screen's record (95110h: DS:142Dh) and its 8-long tables |
+| power picks | Mind Warrior (1 a level, 4 fewer at creation) | `PSI_COUNT` (site 95), `PSI_ASK`; `MIND_WARRIOR` | the picks left DS:43ECh, counted from the level before 93B95h (85F01h) |
+| PSP at a level up | none | `KIT_MAX_PSP` (site 198) | `les bx,[bp-8]` 95172h (8748Fh); `PSP_SCORES` first, as SL's, for every member: the sequel keeps SL's slip of WIS read from the creation screen's record (95110h: DS:142Dh) and its 8-long tables |
 | hit dice at a level up | Battle Mage (d6, 2 past 10th), Arcanist (d3, 1 past 10th) | `KIT_HIT_DIE`, `KIT_HIT_GAIN` (sites 196, 197; `HIT_KIT` for the kit's own class, `[BP+8]`) | the group's die `mov al,es:[bx+0]` 95014h (87308h) and its gain past the dice `mov al,es:[bx+2]` 95000h |
-| hit dice and PSP at creation | Battle Mage (d6), Arcanist (d3), Mind Warrior (a fifth fewer PSP) | `CR_DIE` (site 200; `CR_KIT_STALE` a kit left from other classes taken away), `CR_PSP` (site 201); `KIT_REROLL` from `KIT_ROW` (site 65), `KIT_MADE`, `KIT_ROLLS_DUE` | the creation hit points' routine 6D1EDh (5C0h:66h; 655D6h), its die for the most `mov al,es:[bx+11Dh]` 6D28Fh (65677h), its rolls by the level up's routine (`KIT_HIT_DIE`); the creation PSP routine 6D75Dh (5C0h:6Bh; 65B39h), its WIS bonus and end 6D85Eh made the site, the WIS test's `jna` at 6D842h sent to a `xor ax,ax` before it; the reroll calls those routines through the far addresses of the panel's calls 6BBDFh and 6B749h, the backdrop's 6BC38h (`WP_CALLS`) |
+| hit dice at creation | Battle Mage (d6), Arcanist (d3) | `CR_DIE` (site 200; `CR_KIT_STALE` a kit left from other classes taken away); `KIT_REROLL` from `KIT_ROW` (site 65), `KIT_MADE`, `KIT_ROLLS_DUE` | the creation hit points' routine 6D1EDh (5C0h:66h; 655D6h), its die for the most `mov al,es:[bx+11Dh]` 6D28Fh (65677h), its rolls by the level up's routine (`KIT_HIT_DIE`); the reroll calls it and the creation PSP routine 6D75Dh (5C0h:6Bh; 65B39h) through the far addresses of the panel's calls 6BBDFh and 6B749h, the backdrop's 6BC38h (`WP_CALLS`) |
 | casting after a hit | Battle Mage | `HIT_ROUND` (site 199) | the hit's mark `mov byte es:[si+0B2h],1` 5CD76h (58733h), SI the creature |
 | casting level for duration and damage | Arcanist (wizard spells +1), Spirit Caller, Wasteland Seer and a thri-kreen psionicist of a ready-made party (priest spells +2 under the open sky, -1 under a roof, at least 1) | `KIT_CAST_LEVEL` (site 205) | `inc byte [bp-1]` at the end of 628AFh's class loop (629FEh; SL's PROBE_SPELL_LEVEL at 5E3D1h): DI the level, `[BP+6]` the caster, `[BP+8]` the spell |
 | cures | Healer, Rescuer (+1 a die), Lifebinder (a die more; Blood Flow too); Cell Adjustment (+1, +1d4) | `KIT_CURE` (site 206); `CELL_MORE` in `CELL_HEAL` (site 11) | `push ax / jmp 65811h` at 66545h (SL's PROBE_CURE at 79619h), the healing pushed under the INT's frame; `[BP+0Eh]` the spell, `[BP+8]` the caster |
@@ -858,17 +863,18 @@ classes are changed and changed back, as SL's `PROBE_WP_DISC_WIN` does (`KP_DISC
 |---|---|
 | `kit_acs`, `kit_hits`, `kit_damages`, `kit_rates`, `kit_saves`, `kit_skills_n`, `kit_rears`, `kit_moves`, `kit_twos`, `kit_inits`, `kit_stabs`, `el_spheres`; `kc_levels`, `kc_cures`, `kc_causes`, `kc_cosmos`, `kc_barred`, `kc_cells` (the header's +2064 on) | `playtest/ravkits.py count` |
 | `sb_count`, `kt_count`, `sh_mages`, `kit_psps`, `kit_hds`, `bm_hits` | `playtest/ravlevel.py counts` |
-| `kit_rerolls`, `cr_stales`, `cr_psps` (at creation) | `playtest/ravkits.py page` |
+| `kit_rerolls`, `cr_stales` (at creation) | `playtest/ravkits.py page` |
 
 **Tests**, in `tests/`, each running DSCLOG2's code against the Python:
 
 | File | What it runs |
 |---|---|
-| `test_ravkits.py` | `KIT_IS`, `KIT_LEVEL`, `MULTI_GROUP`, `SPEC_OF_SHEET`, `EXPERT_HALVES`, `KIT_MELEE`, `SLOT_BEHIND`, `BEHIND_LEAST`, `KIT_TABLE`, the PSP sites, `KIT_MAX_PSP`, `KIT_HIT_DIE`, `KIT_HIT_GAIN` and `HIT_ROUND` on transferred sheets; `CR_DIE`, `CR_PSP` and `KIT_ROLLS_DUE` on the creation screen's |
+| `test_ravkits.py` | `KIT_IS`, `KIT_LEVEL`, `MULTI_GROUP`, `SPEC_OF_SHEET`, `EXPERT_HALVES`, `KIT_MELEE`, `SLOT_BEHIND`, `BEHIND_LEAST`, `KIT_TABLE`, the PSP sites, `KIT_MAX_PSP`, `KIT_HIT_DIE`, `KIT_HIT_GAIN` and `HIT_ROUND` on transferred sheets; `CR_DIE` and `KIT_ROLLS_DUE` on the creation screen's |
 | `test_ravsphere.py` | `EL_SPHERE` against `ravager.casts`, the sequel's own 62B45h against `ravager.class_spheres`, and `SHINOBI_MAGE` |
 | `test_ravkitcast.py` | Sites 205-208, `CELL_MORE` and `EL_SPHERE`'s kit parts, in the sequel's spell numbers (`ravager.RAV_*`, which `ravlog.apply_layout` puts into `kits` for the dice log) |
 | `test_ravpoison.py` | `POISON_HIT`, `PLAIN_ARROW`'s poison, `ARROW_PLUS` and `FINE_HIT`; that record 273 is the 10-damage poison, and that the transfer keeps the Fine Bow |
 | `test_ravkitgear.py` | `KIT_FORBIDS`, `KIT_ALLOWS` and `CU_SITE` against `restrict`, on the transferred party's sheets and the sequel's item types |
+| `test_mind_warrior.py` | The Mind Warrior's power picks at a level up and at creation, both helpers |
 | `test_ravkitstart.py` | The starting gear |
 | `test_ravarrows.py` | The spell arrows' buttons, names, clicks, close and ask; `ravarrows.make` on a fake game; the copies' objects and icons. Its `LeftoverTests`: the starting arrows, the strays, the dice log's names past 255 (`RavGameData.item_name`), and the two patches that light the button under the pointer (`arrows_lit_on`, `arrows_lit_off`) |
 

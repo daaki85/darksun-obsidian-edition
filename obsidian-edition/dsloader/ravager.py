@@ -1607,8 +1607,8 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("psp_keep", 0x619DC, bytes.fromhex("268a87e207"), _site(194, 5)),
     Patch("psp_can_keep", 0x616A8, bytes.fromhex("268a87e207"), _site(195, 5)),
     # ... the kits' hit dice (SL's hit_die; kits.hit_die, kits.hit_gain) where the level up takes a level's
-    # die from the class's group (95014h) or the gain past its dice (95000h), a Mind Warrior's most PSP
-    # (SL's max_psp, kits.max_psp: 95172h), and a Battle Mage's casting after a hit (SL's hit_round: the
+    # die from the class's group (95014h) or the gain past its dice (95000h), everyone's most PSP put right
+    # (SL's max_psp: 95172h), and a Battle Mage's casting after a hit (SL's hit_round: the
     # hit's mark, 5CD76h): KIT_HIT_DIE, KIT_HIT_GAIN, KIT_MAX_PSP, HIT_ROUND (sites 196-199)
     Patch("hit_die", 0x95014, bytes.fromhex("268a870000"), _site(196, 5)),
     Patch("hit_gain", 0x95000, bytes.fromhex("268a870200"), _site(197, 5)),
@@ -1670,14 +1670,9 @@ PATCHES: Tuple[Patch, ...] = (
     # green ray: the word in "push dword 10064h", 7F4E8h), and the slaying after it is passed over ("jz" made "jmp short")
     Patch("prismatic_wall_poison", 0x7F4EC, bytes.fromhex("0100"), bytes.fromhex("0108")),
     Patch("prismatic_wall_saved", 0x7F4FA, bytes.fromhex("7411"), bytes.fromhex("eb11")),
-    # A kit's own hit die and PSP at creation (DSCLOG2's CR_DIE, CR_PSP; KIT_REROLL on the kit page): the
-    # creation hit points' most, a level's die (6D28Fh, SL's 65677h); the creation PSP routine's end
-    # (6D85Eh: its WIS bonus and "pop bp / retf" made the site, then "xor ax,ax / jmp short" back to it for
-    # the WIS test's "jna", made to go there, and the end kept at 6D866h for the routine's other way out)
+    # A kit's own hit die at creation (DSCLOG2's CR_DIE; KIT_REROLL on the kit page): the creation hit points'
+    # most, a level's die (6D28Fh, SL's 65677h)
     Patch("cr_die", 0x6D28F, bytes.fromhex("268a871d01"), _site(200, 5)),
-    Patch("cr_psp_wis", 0x6D842, bytes.fromhex("7622"), bytes.fromhex("761d")),
-    Patch("cr_psp", 0x6D85E, bytes.fromhex("c41e2914260147 0c5dcb".replace(" ", "")),
-          _site(201, 3) + bytes.fromhex("33c0ebf9905dcb")),
     # ... and a Shinobi's wizard spells (SL's SHINOBI_WIZARD, LV_SHINOBI, PROBE_PICK_*, SHINOBI_READ): DSCLOG2's
     # THE SHINOBI'S SPELLS. EL_SPHERE's three sites answer yes for its thief class and a wizard spell (the USE
     # screen's MAGE list, the cast); SHINOBI_CAST_LEVEL (site 209) at the caster level routine's "add sp,4"

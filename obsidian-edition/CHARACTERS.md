@@ -223,6 +223,7 @@ and, for a cleric, druid or ranger, a sphere. Then up to four windows follow, on
    A human who changes to preserver picks two, or four in Wake. A [Scholar](KITS.md#scholar) picks one more for each preserver level.
 2. **PICK A PSIONIC POWER**, for everyone. Pick four powers of your discipline. You can use all four from the start, and you know Mind Blank as well.
    A psionicist picks from all three disciplines: six powers at level 2, ten at level 3 and seventeen at level 7.
+   A [Mind Warrior](KITS.md#mind-warrior) picks nine at level 3 and thirteen at level 7.
 3. **PICK A SPECIES ENEMY**, for a [ranger](#species-enemies).
 4. **PICK A WEAPON SPECIALTY**, for fighters and gladiators. For most rangers and for some kits the title says **EXPERTISE** or **CHOICE** instead of
    specialty, because they get less from the weapon they pick ([who picks what](WEAPON-SPECS.md#who-picks-what)).
@@ -941,7 +942,7 @@ classes, each one adds its part of the 10%. If only the extra XP takes you past 
 The [table of each class](#the-classes) shows the XP for every level and what it brings. Besides that, a new level gives everyone:
 
 - **Hit points**, by [a roll of the hit die](#hit-points) up to a certain level and a fixed number after that.
-- **PSP** for [mental powers](MAGIC.md#psionics). A psionicist gets 10 or more at each psionicist level. Everyone else gets 4 each time their highest class goes up. A Mind Warrior has [a fifth less](KITS.md#mind-warrior).
+- **PSP** for [mental powers](MAGIC.md#psionics). A psionicist gets 10 or more at each psionicist level. Everyone else gets 4 each time their highest class goes up.
 - **A better THAC0 and better saves**, at the levels that the class's table shows.
 
 ### XP stops at the cap
