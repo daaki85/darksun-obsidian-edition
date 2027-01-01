@@ -238,6 +238,8 @@ Addresses like 2A568h are places in the sequel's DSUN.EXE, and DS:1408h in its d
   - **What a party brings from Shattered Lands** is in the copy only after a transfer. For a test, `ravtransfer.with_added` with `lacking` giving the items'
     records makes `RAVITEMS.GFF` before the start ([log](logs/2026-12-23-item-icons.md)).
   - **An object with no OJFF** (the sequel's plain Darts, 703) shows an empty cell, and its line still stands in the weapon list.
+- **A bag to open** ([log](logs/2027-01-01-bags-open-in-time.md)): `ravsetitem.py ITEM 2225` makes a held thing a bag; show another member and come back to see it,
+  then right-click it. In Shattered Lands `giveobj.py 0 1060` gives one.
 - **The shimmer** ([log](logs/2026-11-30-ravager-darts-plus1.md)): `ravburst.sh NAME 3 X Y W H` (51 grabs in 3 seconds), then count the slot's window pixels
   that change from grab to grab and the colours they pass through (PIL: each grab cropped to the slot, 110,100 44 by 44 for the bow's place): a game pixel is 2
   by 2.4 window pixels, so 16 cycled pixels gave 76, all in the green run's four colours on screen.
