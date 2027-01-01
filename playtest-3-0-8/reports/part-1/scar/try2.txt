@@ -1,0 +1,401 @@
+  >> [The Announcer] This day we have a surprise! The 'King of the Pens', Scar, has become so disgusted with the survival of these scum that he has offered to kill them himself to make room in the pens for real gladiators.
+  >> [Scar] Welcome, beetle-bait. You've done pretty well so far, but death awaits. The king wants blood for his pyramid.
+      1.   I'm prepared to die this day... are you?
+      2.   Let's work together!
+      3.   Well? What are you waiting for?
+      4.   I'm breaking out. Get in my way and die!
+      5. No more talk. I'm committed.
+      > No more talk. I'm committed.
+  >> [Scar] You gutless puppies would have been worthless allies anyway.
+
+To the death!
+Round 1: Cilla 33, Scar's henchman 30, Gerakis 26, Cermak 26, Scar's henchman 26, Scar's henchman 25, K'ratchek 24, Scar 23
+    Cilla 33 = 20 + 9 (0-9 roll) +4 DEX
+    Scar's henchman 30 = 20 + 8 (0-9 roll) +2 DEX
+    Gerakis 26 = 20 + 6 (0-9 roll), tie broken by 55 (0-199 roll)
+    Cermak 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 48 (0-199 roll)
+    Scar's henchman 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 0 (0-199 roll)
+    Scar's henchman 25 = 20 + 3 (0-9 roll) +2 DEX
+    K'ratchek 24 = 20 + 0 (0-9 roll) +4 DEX
+    Scar 23 = 20 + 1 (0-9 roll) +2 DEX
+Gerakis fights wild: d20 = 15, needs 18 or less (CON 22 -4) -> 1 more melee attack a round and +3 damage, -3 to hit and AC 3 worse (10 at worst) for the fight
+Cilla's turn
+Cilla hides in shadows: d100 = 28, needs 50 or less (50, not halved in daylight for the Elven Shadow-walker) -> hidden
+  Cilla moves silently: d100 = 75, needs 57 or less -> heard
+    Grease lasts 1 round (at any caster level)
+Scar's henchman's saving throw vs Grease (spell): d20 = 18, needs 16 (25% to save) -> saved
+Scar's henchman's saving throw vs Grease (spell): d20 = 10, needs 16 (25% to save) -> failed
+Scar's henchman's saving throw vs Grease (spell): d20 = 3, needs 16 (25% to save) -> failed
+Stuck on Scar's henchman: can't move (Free Action prevents it; some creatures are immune)
+Stuck on Scar's henchman: can't move (Free Action prevents it; some creatures are immune)
+Scar's henchman's turn
+Gerakis's turn
+Chosen with Tab: Scar (59 HP), Bone Gythka needs 18+ (15%); Bone Long Sword needs 16+ (25%); Leather Sling needs 18+ (15%) - Enter attacks it
+Gerakis attacks Scar with Bone Gythka (2d4): d20 = 1 (natural 1), needs 18+ (15%), hits AC 19, target AC 2 -> miss
+    THAC0 17, +6 STR, -1 bone, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting, -4 Piercing Strike = 20
+Gerakis uses Taunting on Scar: d20 = 5, needs 15 or less (WIS 15) -> works
+Scar saves against paralyzation: d20 = 10, needs 10+ -> saved, no effect
+Gerakis attacks Scar with Bone Gythka (2d4): d20 = 16, needs 14+ (35%), hits AC 0, target AC 2 -> HIT
+    THAC0 17, +6 STR, -1 bone, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting = 16
+  Gerakis hits Scar for 20: 2d4 = [1 + 3] -1 bone +2 specialized +3 Wild Fighting +12 STR 24
+Gerakis attacks Scar with Bone Gythka (2d4): d20 = 16, needs 14+ (35%), hits AC 0, target AC 2 -> HIT
+    THAC0 17, +6 STR, -1 bone, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting = 16
+  Gerakis hits Scar for 21: 2d4 = [4 + 1] -1 bone +2 specialized +3 Wild Fighting +12 STR 24
+  Scar now 39/59 HP (-20)
+Gerakis attacks Scar with Bone Long Sword (1d8): d20 = 4, needs 16+ (25%), hits AC 14, target AC 2 -> miss
+    THAC0 17, +6 STR, -1 bone, -4 two weapons, off hand at DEX 15, +1 specialized, -3 Wild Fighting = 18
+  Scar now 18/59 HP (-21)
+Cermak's turn
+Chosen with Tab: Scar (18 HP), Wooden Quarterstaff needs 15+ (30%), from behind 10+ (55%); Leather Sling needs 16+ (25%) - Enter attacks it
+Chosen with Tab: Scar's henchman (30 HP), Wooden Quarterstaff needs 13+ (40%); Leather Sling needs 14+ (35%) - Enter attacks it
+Cermak's saving throw vs Grease (spell): d20 = 20 (natural 20) -> saved
+Cermak attacks Scar's henchman with Wooden Quarterstaff (1d6): d20 = 17, needs 13+ (40%), hits AC 0, target AC 4 -> HIT
+    THAC0 20, +3 STR = 17
+  Cermak hits Scar's henchman for 9: 1d6 = [2] +7 STR 19
+  Scar's henchman now 21/30 HP (-9)
+Scar's henchman's turn
+Scar's henchman's saving throw vs Grease (spell): d20 = 19, needs 16 (25% to save) -> saved
+Scar's henchman's saving throw vs Grease (spell): d20 = 3, needs 16 (25% to save) -> failed
+Stuck on Scar's henchman: can't move (Free Action prevents it; some creatures are immune)
+Scar's henchman attacks Cermak with Bone Great Axe (1d10): d20 = 4, needs 11+ (50%), hits AC 13, target AC 6 -> miss
+    THAC0 18, +1 STR, -1 bone, +1 specialized = 17
+Scar's henchman attacks Cermak with Bone Great Axe (1d10): d20 = 15, needs 11+ (50%), hits AC 2, target AC 6 -> HIT
+    THAC0 18, +1 STR, -1 bone, +1 specialized = 17
+  Scar's henchman hits Cermak for 7: 1d10 = [5] -1 bone +2 specialized +1 STR 17
+  Cermak now 38/45 HP (-7)
+Scar's henchman's turn
+Scar's henchman attacks Cermak with Bone Great Axe (1d10): d20 = 13, needs 11+ (50%), hits AC 4, target AC 6 -> HIT
+    THAC0 18, +1 STR, -1 bone, +1 specialized = 17
+  Scar's henchman hits Cermak for 12: 1d10 = [10] -1 bone +2 specialized +1 STR 17
+Scar's henchman attacks Cermak with Bone Great Axe (1d10): d20 = 12, needs 11+ (50%), hits AC 5, target AC 6 -> HIT
+    THAC0 18, +1 STR, -1 bone, +1 specialized = 17
+  Scar's henchman hits Cermak for 12: 1d10 = [10] -1 bone +2 specialized +1 STR 17
+  Cermak now 26/45 HP (-12)
+  Cermak now 14/45 HP (-12)
+K'ratchek's turn
+Scar's turn
+Scar attacks Cermak with Obsidian Cahulaks (1d6): d20 = 6, needs 8+ (65%), hits AC 8, target AC 6 -> miss
+    THAC0 14, +1 STR, -2 obsidian, +1 specialized = 14
+Scar attacks Cermak with Obsidian Cahulaks (1d6): d20 = 7, needs 8+ (65%), hits AC 7, target AC 6 -> miss
+    THAC0 14, +1 STR, -2 obsidian, +1 specialized = 14
+Scar attacks Cermak with Obsidian Cahulaks (1d6): d20 = 19, needs 8+ (65%), hits AC -5, target AC 6 -> HIT
+    THAC0 14, +1 STR, -2 obsidian, +1 specialized = 14
+  Scar hits Cermak for 7: 1d6 = [5] -1 obsidian +2 specialized +1 STR 17
+    Scar's cahulaks tangle Cermak? Save against petrification: d20 = 16, needs 13+ -> saved
+  Cermak now 7/45 HP (-7)
+Cilla's turn
+Cilla can't try to hide again this round
+Round 2: Cilla 32, Scar's henchman 31, K'ratchek 30, Scar 27, Scar's henchman 26, Cermak 25, Scar's henchman 23, Gerakis 22
+    Cilla 32 = 20 + 8 (0-9 roll) +4 DEX
+    Scar's henchman 31 = 20 + 9 (0-9 roll) +2 DEX
+    K'ratchek 30 = 20 + 6 (0-9 roll) +4 DEX
+    Scar 27 = 20 + 5 (0-9 roll) +2 DEX
+    Scar's henchman 26 = 20 + 4 (0-9 roll) +2 DEX
+    Cermak 25 = 20 + 3 (0-9 roll) +2 DEX
+    Scar's henchman 23 = 20 + 1 (0-9 roll) +2 DEX
+    Gerakis 22 = 20 + 2 (0-9 roll)
+Cilla attacks Scar's henchman with Leather Sling (1d4): d20 = 10, needs 11+ (50%), hits AC 5, target AC 4 -> miss
+    THAC0 19, +4 DEX = 15
+Stuck ends on Scar's henchman, Scar's henchman, Scar's henchman
+Cilla's turn
+Cilla hides in shadows: d100 = 8, needs 50 or less (50, not halved in daylight for the Elven Shadow-walker) -> hidden
+  Cilla moves silently: d100 = 28, needs 57 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Scar's henchman's turn
+Scar's henchman's saving throw vs Grease (spell): d20 = 19, needs 16 (25% to save) -> saved
+Scar's henchman's saving throw vs Grease (spell): d20 = 20 (natural 20) -> saved
+Scar's henchman's saving throw vs Grease (spell): d20 = 7, needs 16 (25% to save) -> failed
+Stuck on Scar's henchman: can't move (Free Action prevents it; some creatures are immune)
+K'ratchek's turn
+K'ratchek attacks Scar with Obsidian Chatkcha (1d6+2): d20 = 12, needs 11+ (50%), hits AC 1, target AC 2 -> HIT
+    THAC0 18, +4 DEX, +1 specialized = 13
+  K'ratchek hits Scar for 5: 1d6 = [1] +2 weapon +2 specialized
+K'ratchek attacks Scar with Obsidian Chatkcha (1d6+2): d20 = 7, needs 11+ (50%), hits AC 6, target AC 2 -> miss
+    THAC0 18, +4 DEX, +1 specialized = 13
+  Scar now 13/59 HP (-5)
+K'ratchek attacks Scar with Obsidian Chatkcha (1d6+2): d20 = 17, needs 11+ (50%), hits AC -4, target AC 2 -> HIT
+    THAC0 18, +4 DEX, +1 specialized = 13
+  K'ratchek hits Scar for 7: 1d6 = [3] +2 weapon +2 specialized
+  Scar now 6/59 HP (-7)
+Scar's turn
+Scar attacks Cermak with Obsidian Cahulaks (1d6): d20 = 4, needs 8+ (65%), hits AC 10, target AC 6 -> miss
+    THAC0 14, +1 STR, -2 obsidian, +1 specialized = 14
+Scar attacks Cermak with Obsidian Cahulaks (1d6): d20 = 15, needs 8+ (65%), hits AC -1, target AC 6 -> HIT
+    THAC0 14, +1 STR, -2 obsidian, +1 specialized = 14
+  Scar hits Cermak for 6: 1d6 = [4] -1 obsidian +2 specialized +1 STR 17
+    Scar's cahulaks tangle Cermak? Save against petrification: d20 = 1, needs 13+ -> tangled: loses its next turn
+Scar attacks Cermak with Obsidian Cahulaks (1d6): d20 = 1 (natural 1), needs 8+ (65%), hits AC 13, target AC 6 -> miss
+    THAC0 14, +1 STR, -2 obsidian, +1 specialized = 14
+  Cermak now 1/45 HP (-6)
+Scar's henchman's turn
+Scar's henchman attacks Cermak with Bone Great Axe (1d10): d20 = 2, needs 11+ (50%), hits AC 15, target AC 6 -> miss
+    THAC0 18, +1 STR, -1 bone, +1 specialized = 17
+Scar's henchman's turn
+Scar's henchman attacks Cermak with Bone Great Axe (1d10): d20 = 6, needs 11+ (50%), hits AC 11, target AC 6 -> miss
+    THAC0 18, +1 STR, -1 bone, +1 specialized = 17
+Gerakis's turn
+Gerakis attacks Scar with Bone Gythka (2d4): d20 = 2, needs 18+ (15%), hits AC 18, target AC 2 -> miss
+    THAC0 17, +6 STR, -1 bone, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting, -4 Piercing Strike = 20
+Gerakis attacks Scar with Bone Gythka (2d4): d20 = 10, needs 14+ (35%), hits AC 6, target AC 2 -> miss
+    THAC0 17, +6 STR, -1 bone, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting = 16
+Gerakis attacks Scar with Bone Long Sword (1d8): d20 = 8, needs 16+ (25%), hits AC 10, target AC 2 -> miss
+    THAC0 17, +6 STR, -1 bone, -4 two weapons, off hand at DEX 15, +1 specialized, -3 Wild Fighting = 18
+Scar's henchman's turn
+Round 3: Scar's henchman 31, Cermak 27, K'ratchek 27, Cilla 25, Scar's henchman 24, Scar's henchman 24, Gerakis 24, Scar 23
+    Scar's henchman 31 = 20 + 9 (0-9 roll) +2 DEX
+    Cermak 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 56 (0-199 roll)
+    K'ratchek 27 = 20 + 3 (0-9 roll) +4 DEX, tie broken by 10 (0-199 roll)
+    Cilla 25 = 20 + 1 (0-9 roll) +4 DEX
+    Scar's henchman 24 = 20 + 2 (0-9 roll) +2 DEX, tie broken by 185 (0-199 roll)
+    Scar's henchman 24 = 20 + 2 (0-9 roll) +2 DEX, tie broken by 81 (0-199 roll)
+    Gerakis 24 = 20 + 4 (0-9 roll), tie broken by 35 (0-199 roll)
+    Scar 23 = 20 + 1 (0-9 roll) +2 DEX
+Scar's henchman attacks Cermak with Bone Great Axe (1d10): d20 = 16, needs 11+ (50%), hits AC 1, target AC 6 -> HIT
+    THAC0 18, +1 STR, -1 bone, +1 specialized = 17
+  Scar's henchman hits Cermak for 4: 1d10 = [2] -1 bone +2 specialized +1 STR 17
+Scar's henchman's turn
+Stuck ends on Scar's henchman
+  Cermak now 0/45 HP (-1)
+Cermak falls Out Cold, bleeding at -3 HP (dies at -10)
+  >> [The Announcer] It just goes to show you... they may look tough, but underneath -- they're nothing!
+Scar's henchman's saving throw vs Grease (spell): d20 = 4, needs 16 (25% to save) -> failed
+Stuck on Scar's henchman: can't move (Free Action prevents it; some creatures are immune)
+K'ratchek attacks Scar's henchman with Obsidian Chatkcha (1d6+2): d20 = 5, needs 9+ (60%), hits AC 8, target AC 4 -> miss
+    THAC0 18, +4 DEX, +1 specialized = 13
+K'ratchek's turn
+K'ratchek attacks Scar's henchman with Obsidian Chatkcha (1d6+2): d20 = 6, needs 9+ (60%), hits AC 7, target AC 4 -> miss
+    THAC0 18, +4 DEX, +1 specialized = 13
+K'ratchek attacks Scar's henchman with Obsidian Chatkcha (1d6+2): d20 = 18, needs 9+ (60%), hits AC -5, target AC 4 -> HIT
+    THAC0 18, +4 DEX, +1 specialized = 13
+  K'ratchek hits Scar's henchman for 5: 1d6 = [1] +2 weapon +2 specialized
+  Scar's henchman now 25/30 HP (-5)
+Cilla's turn
+Cilla hides in shadows: d100 = 80, needs 50 or less (50, not halved in daylight for the Elven Shadow-walker) -> seen
+Cilla attacks Scar's henchman with Leather Sling (1d4): d20 = 8, needs 11+ (50%), hits AC 7, target AC 4 -> miss
+    THAC0 19, +4 DEX = 15
+Scar's henchman's turn
+Scar's henchman's saving throw vs Grease (spell): d20 = 10, needs 16 (25% to save) -> failed
+Stuck on Scar's henchman: can't move (Free Action prevents it; some creatures are immune)
+Scar's henchman's turn
+Scar's henchman attacks Gerakis with Bone Great Axe (1d10): d20 = 5, needs 8+ (65%), hits AC 12, target AC 9 -> miss
+    THAC0 18, +1 STR, -1 bone, +1 specialized = 17
+Scar's henchman attacks Gerakis with Bone Great Axe (1d10): d20 = 16, needs 8+ (65%), hits AC 1, target AC 9 -> HIT
+    THAC0 18, +1 STR, -1 bone, +1 specialized = 17
+  Scar's henchman hits Gerakis for 14: 2d8 = [5 + 7] -1 bone +2 specialized (2d8 instead of 1d10: a large target) +1 STR 17
+  Gerakis now 40/54 HP (-14)
+Gerakis's turn
+Gerakis attacks Scar's henchman with Bone Gythka (2d4): d20 = 2, needs 16+ (25%), hits AC 18, target AC 4 -> miss
+    THAC0 17, +6 STR, -1 bone, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting, -4 Piercing Strike = 20
+Gerakis attacks Scar's henchman with Bone Gythka (2d4): d20 = 17, needs 12+ (45%), hits AC -1, target AC 4 -> HIT
+    THAC0 17, +6 STR, -1 bone, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting = 16
+  Gerakis hits Scar's henchman for 20: 2d4 = [3 + 1] -1 bone +2 specialized +3 Wild Fighting +12 STR 24
+Gerakis attacks Scar's henchman with Bone Gythka (2d4): d20 = 7, needs 12+ (45%), hits AC 9, target AC 4 -> miss
+    THAC0 17, +6 STR, -1 bone, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting = 16
+  Scar's henchman now 5/30 HP (-20)
+Gerakis attacks Scar's henchman with Bone Long Sword (1d8): d20 = 15, needs 14+ (35%), hits AC 3, target AC 4 -> HIT
+    THAC0 17, +6 STR, -1 bone, -4 two weapons, off hand at DEX 15, +1 specialized, -3 Wild Fighting = 18
+  Gerakis hits Scar's henchman for 24: 1d8 = [8] -1 bone +2 specialized +3 Wild Fighting +12 STR 24
+  Scar's henchman now 0/30 HP (-5)
+Scar's henchman is killed
+XP for Scar's henchman (worth 120):
+  Gerakis +33 XP (+3 bonus: Gladiator, STR 24)
+  K'ratchek +10 XP
+  Cermak +33 XP (+3 bonus: Preserver, INT 18)
+  Cilla +11 XP (+1 bonus: Preserver, INT 18; Druid, WIS 18 CHA 16; Thief, DEX 21)
+Scar's turn
+Scar attacks Gerakis with Obsidian Cahulaks (1d6): d20 = 1 (natural 1), needs 5+ (80%), hits AC 13, target AC 9 -> miss
+    THAC0 14, +1 STR, -2 obsidian, +1 specialized = 14
+Scar attacks Gerakis with Obsidian Cahulaks (1d6): d20 = 15, needs 5+ (80%), hits AC -1, target AC 9 -> HIT
+    THAC0 14, +1 STR, -2 obsidian, +1 specialized = 14
+  Scar hits Gerakis for 7: 1d6 = [5] -1 obsidian +2 specialized +1 STR 17
+Scar attacks Gerakis with Obsidian Cahulaks (1d6): d20 = 8, needs 5+ (80%), hits AC 6, target AC 9 -> HIT
+    THAC0 14, +1 STR, -2 obsidian, +1 specialized = 14
+  Scar hits Gerakis for 6: 1d6 = [4] -1 obsidian +2 specialized +1 STR 17
+  Gerakis now 33/54 HP (-7)
+  Gerakis now 27/54 HP (-6)
+Scar's henchman's turn
+Round 4: Scar's henchman 31, Scar 30, Cilla 29, K'ratchek 27, Gerakis 26, Scar's henchman 22
+    Scar's henchman 31 = 20 + 9 (0-9 roll) +2 DEX
+    Scar 30 = 20 + 8 (0-9 roll) +2 DEX
+    Cilla 29 = 20 + 5 (0-9 roll) +4 DEX
+    K'ratchek 27 = 20 + 3 (0-9 roll) +4 DEX
+    Gerakis 26 = 20 + 6 (0-9 roll)
+    Scar's henchman 22 = 20 + 0 (0-9 roll) +2 DEX
+Cermak bleeds, now at -4
+Scar's henchman's turn
+Stuck ends on Scar's henchman, Scar's henchman
+Scar's henchman attacks Cilla with Bone Great Axe (1d10): d20 = 4, needs 16+ (25%), hits AC 17, target AC 5 -> miss
+    THAC0 18, +1 STR, -1 bone, +1 specialized, -4 target tumbles = 21
+Cilla uses Tumbling: d20 = 4, needs 19 or less (DEX 21) -> AC 4 better against Scar's henchman's attack
+Scar's turn
+Scar attacks Gerakis with Obsidian Cahulaks (1d6): d20 = 3, needs 5+ (80%), hits AC 11, target AC 9 -> miss
+    THAC0 14, +1 STR, -2 obsidian, +1 specialized = 14
+Scar attacks Gerakis with Obsidian Cahulaks (1d6): d20 = 15, needs 5+ (80%), hits AC -1, target AC 9 -> HIT
+    THAC0 14, +1 STR, -2 obsidian, +1 specialized = 14
+  Scar hits Gerakis for 8: 1d6 = [6] -1 obsidian +2 specialized +1 STR 17
+Scar attacks Gerakis with Obsidian Cahulaks (1d6): d20 = 9, needs 5+ (80%), hits AC 5, target AC 9 -> HIT
+    THAC0 14, +1 STR, -2 obsidian, +1 specialized = 14
+  Scar hits Gerakis for 6: 1d6 = [4] -1 obsidian +2 specialized +1 STR 17
+  Gerakis now 19/54 HP (-8)
+  Gerakis now 13/54 HP (-6)
+Cilla's turn
+Cilla can't hide in shadows: Scar's henchman is right beside them
+Chosen with Tab: Scar's henchman (30 HP), needs 12+ (45%)
+Cilla can't cast Magic Missile there: not a creature that spell can be cast on
+Chosen with Tab: Scar (6 HP), Bone Long Sword needs 14+ (35%); Leather Sling needs 13+ (40%)
+Magic Missile damage: 1d4 = [2] +1 = 3 (1d4+1 for each 2 caster levels (the level counted 1 higher): 1 at caster level 2)
+  Scar takes 3 from Magic Missile, now 3/59 HP
+K'ratchek's turn
+K'ratchek attacks Scar with Obsidian Chatkcha (1d6+2): d20 = 6, needs 11+ (50%), hits AC 7, target AC 2 -> miss
+    THAC0 18, +4 DEX, +1 specialized = 13
+K'ratchek attacks Scar with Obsidian Chatkcha (1d6+2): d20 = 7, needs 11+ (50%), hits AC 6, target AC 2 -> miss
+    THAC0 18, +4 DEX, +1 specialized = 13
+K'ratchek attacks Scar with Obsidian Chatkcha (1d6+2): d20 = 4, needs 11+ (50%), hits AC 9, target AC 2 -> miss
+    THAC0 18, +4 DEX, +1 specialized = 13
+Gerakis attacks Scar with Bone Gythka (2d4): d20 = 15, needs 18+ (15%), hits AC 5, target AC 2 -> miss
+    THAC0 17, +6 STR, -1 bone, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting, -4 Piercing Strike = 20
+Gerakis's turn
+Gerakis attacks Scar with Bone Gythka (2d4): d20 = 1 (natural 1), needs 14+ (35%), hits AC 15, target AC 2 -> miss
+    THAC0 17, +6 STR, -1 bone, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting = 16
+Gerakis attacks Scar with Bone Long Sword (1d8): d20 = 4, needs 16+ (25%), hits AC 14, target AC 2 -> miss
+    THAC0 17, +6 STR, -1 bone, -4 two weapons, off hand at DEX 15, +1 specialized, -3 Wild Fighting = 18
+Scar's henchman's turn
+    Grease lasts 1 round (at any caster level)
+Scar's henchman's saving throw vs Grease (spell): d20 = 20 (natural 20) -> saved
+Scar's henchman attacks Gerakis with Bone Great Axe (1d10): d20 = 16, needs 8+ (65%), hits AC 1, target AC 9 -> HIT
+    THAC0 18, +1 STR, -1 bone, +1 specialized = 17
+  Scar's henchman hits Gerakis for 14: 2d8 = [5 + 7] -1 bone +2 specialized (2d8 instead of 1d10: a large target) +1 STR 17
+  Gerakis now 0/54 HP (-13)
+Gerakis falls Out Cold, bleeding at -1 HP (dies at -10)
+  >> [The Announcer] We've got children dressed as gladiators again! I thought I told Kurzak to stop selecting slaves by looking at their teeth!
+Scar's henchman's turn
+Round 5: Scar's henchman 30, Scar's henchman 27, K'ratchek 27, Scar 25, Cilla 25
+    Scar's henchman 30 = 20 + 8 (0-9 roll) +2 DEX
+    Scar's henchman 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 136 (0-199 roll)
+    K'ratchek 27 = 20 + 3 (0-9 roll) +4 DEX, tie broken by 114 (0-199 roll)
+    Scar 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 158 (0-199 roll)
+    Cilla 25 = 20 + 1 (0-9 roll) +4 DEX, tie broken by 22 (0-199 roll)
+Gerakis bleeds, now at -2
+Cermak bleeds, now at -5
+Scar's henchman attacks Cilla with Bone Great Axe (1d10): d20 = 14, needs 16+ (25%), hits AC 7, target AC 5 -> miss
+    THAC0 18, +1 STR, -1 bone, +1 specialized, -4 target tumbles = 21
+Cilla uses Tumbling: d20 = 12, needs 19 or less (DEX 21) -> AC 4 better against Scar's henchman's attack
+Scar's henchman's turn
+Scar's henchman attacks Cilla with Bone Great Axe (1d10): d20 = 2, needs 12+ (45%), hits AC 15, target AC 5 -> miss
+    THAC0 18, +1 STR, -1 bone, +1 specialized = 17
+Scar's henchman's turn
+Scar's henchman attacks Cilla with Bone Great Axe (1d10): d20 = 17, needs 12+ (45%), hits AC 0, target AC 5 -> HIT
+    THAC0 18, +1 STR, -1 bone, +1 specialized = 17
+  Scar's henchman hits Cilla for 7: 1d10 = [5] -1 bone +2 specialized +1 STR 17
+Scar's henchman attacks Cilla with Bone Great Axe (1d10): d20 = 11, needs 12+ (45%), hits AC 6, target AC 5 -> miss
+    THAC0 18, +1 STR, -1 bone, +1 specialized = 17
+  Cilla now 8/15 HP (-7)
+K'ratchek's turn
+K'ratchek attacks Scar with Obsidian Chatkcha (1d6+2): d20 = 12, needs 11+ (50%), hits AC 1, target AC 2 -> HIT
+    THAC0 18, +4 DEX, +1 specialized = 13
+  K'ratchek hits Scar for 10: 1d6 = [6] +2 weapon +2 specialized
+  Scar now 0/59 HP (-3)
+Scar is killed
+  >> [Narration] This makes K'ratchek king of the pens!
+XP for Scar (worth 650):
+  Gerakis +178 XP (+16 bonus: Gladiator, STR 24)
+  K'ratchek +57 XP (+3 bonus, Fighter and Psionicist: STR 19; CON 19 WIS 19)
+  Cermak +178 XP (+16 bonus: Preserver, INT 18)
+  Cilla +59 XP (+5 bonus: Preserver, INT 18; Druid, WIS 18 CHA 16; Thief, DEX 21)
+K'ratchek attacks Scar's henchman with Obsidian Chatkcha (1d6+2): d20 = 14, needs 9+ (60%), hits AC -1, target AC 4 -> HIT
+    THAC0 18, +4 DEX, +1 specialized = 13
+  K'ratchek hits Scar's henchman for 9: 1d6 = [5] +2 weapon +2 specialized
+K'ratchek attacks Scar's henchman with Obsidian Chatkcha (1d6+2): d20 = 18, needs 9+ (60%), hits AC -5, target AC 4 -> HIT
+    THAC0 18, +4 DEX, +1 specialized = 13
+  K'ratchek hits Scar's henchman for 8: 1d6 = [4] +2 weapon +2 specialized
+  Scar's henchman now 12/30 HP (-9)
+  Scar's henchman now 4/30 HP (-8)
+Cilla attacks Scar's henchman with Bone Long Sword (1d8): d20 = 17, needs 12+ (45%), hits AC -1, target AC 4 -> HIT
+    THAC0 19, +3 STR, -1 bone, +1 elf = 16
+  Cilla hits Scar's henchman for 10: 1d8 = [4] -1 bone +7 STR 19
+Cilla's turn
+Cilla can't hide in shadows: Scar's henchman is right beside them
+  Scar's henchman now 0/30 HP (-4)
+Scar's henchman is killed
+XP for Scar's henchman (worth 120):
+  Gerakis +33 XP (+3 bonus: Gladiator, STR 24)
+  K'ratchek +10 XP
+  Cermak +33 XP (+3 bonus: Preserver, INT 18)
+  Cilla +11 XP (+1 bonus: Preserver, INT 18; Druid, WIS 18 CHA 16; Thief, DEX 21)
+Round 6: K'ratchek 31, Cilla 31, Scar's henchman 24
+    K'ratchek 31 = 20 + 7 (0-9 roll) +4 DEX, tie broken by 62 (0-199 roll)
+    Cilla 31 = 20 + 7 (0-9 roll) +4 DEX, tie broken by 32 (0-199 roll)
+    Scar's henchman 24 = 20 + 2 (0-9 roll) +2 DEX
+Gerakis bleeds, now at -3
+Cermak bleeds, now at -6
+K'ratchek's turn
+K'ratchek attacks Scar's henchman with Obsidian Chatkcha (1d6+2): d20 = 4, needs 9+ (60%), hits AC 9, target AC 4 -> miss
+    THAC0 18, +4 DEX, +1 specialized = 13
+K'ratchek attacks Scar's henchman with Obsidian Chatkcha (1d6+2): d20 = 5, needs 9+ (60%), hits AC 8, target AC 4 -> miss
+    THAC0 18, +4 DEX, +1 specialized = 13
+K'ratchek attacks Scar's henchman with Obsidian Chatkcha (1d6+2): d20 = 19, needs 9+ (60%), hits AC -6, target AC 4 -> HIT
+    THAC0 18, +4 DEX, +1 specialized = 13
+  K'ratchek hits Scar's henchman for 10: 1d6 = [6] +2 weapon +2 specialized
+  Scar's henchman now 20/30 HP (-10)
+Cilla's turn
+Cilla can't hide in shadows: Scar's henchman is right beside them
+Cilla walks out of Scar's henchman's reach: an attack of opportunity (2 more this round)
+Scar's henchman attacks Cilla with Bone Great Axe (1d10): d20 = 2, needs 12+ (45%), hits AC 15, target AC 5 -> miss
+    THAC0 18, +1 STR, -1 bone, +1 specialized = 17
+Cilla attacks Scar's henchman with Leather Sling (1d4): d20 = 9, needs 11+ (50%), hits AC 6, target AC 4 -> miss
+    THAC0 19, +4 DEX = 15
+Round 7: Cilla 31, K'ratchek 25, Scar's henchman 23
+    Cilla 31 = 20 + 7 (0-9 roll) +4 DEX
+    K'ratchek 25 = 20 + 1 (0-9 roll) +4 DEX
+    Scar's henchman 23 = 20 + 1 (0-9 roll) +2 DEX
+Gerakis bleeds, now at -4
+Cermak bleeds, now at -7
+Cilla attacks Scar's henchman with Leather Sling (1d4): d20 = 15, needs 11+ (50%), hits AC 0, target AC 4 -> HIT
+    THAC0 19, +4 DEX = 15
+  Cilla hits Scar's henchman for 4: 1d4 = [4]
+Cilla's turn
+Cilla hides in shadows: d100 = 93, needs 50 or less (50, not halved in daylight for the Elven Shadow-walker) -> seen
+  Scar's henchman now 16/30 HP (-4)
+K'ratchek's turn
+K'ratchek attacks Scar's henchman with Obsidian Chatkcha (1d6+2): d20 = 4, needs 9+ (60%), hits AC 9, target AC 4 -> miss
+    THAC0 18, +4 DEX, +1 specialized = 13
+K'ratchek attacks Scar's henchman with Obsidian Chatkcha (1d6+2): d20 = 13, needs 9+ (60%), hits AC 0, target AC 4 -> HIT
+    THAC0 18, +4 DEX, +1 specialized = 13
+  K'ratchek hits Scar's henchman for 10: 1d6 = [6] +2 weapon +2 specialized
+K'ratchek attacks Scar's henchman with Obsidian Chatkcha (1d6+2): d20 = 2, needs 9+ (60%), hits AC 11, target AC 4 -> miss
+    THAC0 18, +4 DEX, +1 specialized = 13
+  Scar's henchman now 6/30 HP (-10)
+Scar's henchman's turn
+Scar's henchman attacks Cilla with Bone Great Axe (1d10): d20 = 4, needs 12+ (45%), hits AC 13, target AC 5 -> miss
+    THAC0 18, +1 STR, -1 bone, +1 specialized = 17
+Scar's henchman attacks Cilla with Bone Great Axe (1d10): d20 = 7, needs 12+ (45%), hits AC 10, target AC 5 -> miss
+    THAC0 18, +1 STR, -1 bone, +1 specialized = 17
+Round 8: Cilla 33, K'ratchek 29, Scar's henchman 22
+    Cilla 33 = 20 + 9 (0-9 roll) +4 DEX
+    K'ratchek 29 = 20 + 5 (0-9 roll) +4 DEX
+    Scar's henchman 22 = 20 + 0 (0-9 roll) +2 DEX
+Gerakis bleeds, now at -5
+Cermak bleeds, now at -8
+Cilla's turn
+Cilla can't hide in shadows: Scar's henchman is right beside them
+K'ratchek's turn
+K'ratchek attacks Scar's henchman with Obsidian Chatkcha (1d6+2): d20 = 7, needs 9+ (60%), hits AC 6, target AC 4 -> miss
+    THAC0 18, +4 DEX, +1 specialized = 13
+K'ratchek attacks Scar's henchman with Obsidian Chatkcha (1d6+2): d20 = 20 (natural 20), needs 9+ (60%), hits AC -7, target AC 4 -> HIT
+    THAC0 18, +4 DEX, +1 specialized = 13
+  K'ratchek hits Scar's henchman for 9: 1d6 = [5] +2 weapon +2 specialized
+  Scar's henchman now 0/30 HP (-6)
+Scar's henchman is killed
+XP for Scar's henchman (worth 120):
+  Gerakis +33 XP (+3 bonus: Gladiator, STR 24)
+  K'ratchek +10 XP
+  Cermak +33 XP (+3 bonus: Preserver, INT 18)
+  Cilla +11 XP (+1 bonus: Preserver, INT 18; Druid, WIS 18 CHA 16; Thief, DEX 21)
+  Gerakis now 1/54 HP (+1)
+  Cermak now 1/45 HP (+1)
+Gerakis's turn
+  >> [Narration] The crowd yawns. A few are still awake to applaud.
+Fight over: 8 rounds, 4 kills; the party dealt 149 damage and took 106
+    Gerakis: 4 of 14 attacks hit, 66 dealt, 1 kill, took 54
+    Cermak: 1 of 1 attacks hit, 9 dealt, took 45
+    Cilla: 2 of 5 attacks hit, 11 dealt, 1 kill, took 7
+    K'ratchek: 9 of 20 attacks hit, 63 dealt, 2 kills

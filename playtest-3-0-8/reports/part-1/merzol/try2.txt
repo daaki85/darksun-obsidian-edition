@@ -1,0 +1,288 @@
+    Cermak: 2 of 7 attacks hit, 7 dealt, took 45
+Gerakis attacks Merzol with Leather Sling (1d4): d20 = 4, needs 13+ (40%), hits AC 13, target AC 4 -> miss
+    THAC0 17 = 17
+Round 1: Gladiator 31, Cilla 28, Merzol 28, K'ratchek 28, Gladiator 26, Gladiator 26, Cermak 24, Gerakis 23
+    Gladiator 31 = 20 + 9 (0-9 roll) +2 DEX
+    Cilla 28 = 20 + 4 (0-9 roll) +4 DEX, tie broken by 65 (0-199 roll)
+    Merzol 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 55 (0-199 roll)
+    K'ratchek 28 = 20 + 4 (0-9 roll) +4 DEX, tie broken by 10 (0-199 roll)
+    Gladiator 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 194 (0-199 roll)
+    Gladiator 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 83 (0-199 roll)
+    Cermak 24 = 20 + 2 (0-9 roll) +2 DEX
+    Gerakis 23 = 20 + 3 (0-9 roll)
+Gerakis fights wild: d20 = 4, needs 18 or less (CON 22 -4) -> 1 more melee attack a round and +3 damage, -3 to hit and AC 3 worse (10 at worst) for the fight
+Gladiator's turn
+Gladiator attacks K'ratchek with Wooden Double Spear (1d8): d20 = 14, needs 16+ (25%), hits AC 2, target AC 0 -> miss
+    THAC0 18, +1 STR, +1 specialized = 16
+Gladiator attacks K'ratchek with Wooden Double Spear (1d8): d20 = 15, needs 16+ (25%), hits AC 1, target AC 0 -> miss
+    THAC0 18, +1 STR, +1 specialized = 16
+Cilla's turn
+Cilla hides in shadows: d100 = 8, needs 50 or less (50, not halved in daylight for the Elven Shadow-walker) -> hidden
+  Cilla moves silently: d100 = 87, needs 57 or less -> heard
+Cilla can't cast Grease there: no line of sight
+Cilla can't cast Grease there: no line of sight
+Merzol's turn
+Merzol attacks K'ratchek with Obsidian Long Sword (1d8): d20 = 13, needs 14+ (35%), hits AC 1, target AC 0 -> miss
+    THAC0 14, +1 STR, -2 obsidian, +1 specialized = 14
+Merzol attacks K'ratchek with Obsidian Long Sword (1d8): d20 = 5, needs 14+ (35%), hits AC 9, target AC 0 -> miss
+    THAC0 14, +1 STR, -2 obsidian, +1 specialized = 14
+Merzol attacks K'ratchek with Obsidian Axe (1d8): d20 = 2, needs 14+ (35%), hits AC 12, target AC 0 -> miss
+    THAC0 14, +1 STR, -2 obsidian, +1 specialized = 14
+K'ratchek's turn
+K'ratchek walks out of Gladiator's reach: an attack of opportunity (2 more this round)
+Gladiator attacks K'ratchek with Wooden Double Spear (1d8): d20 = 4, needs 16+ (25%), hits AC 12, target AC 0 -> miss
+    THAC0 18, +1 STR, +1 specialized = 16
+K'ratchek walks out of Merzol's reach: an attack of opportunity (3 more this round)
+Merzol attacks K'ratchek with Obsidian Long Sword (1d8): d20 = 5, needs 14+ (35%), hits AC 9, target AC 0 -> miss
+    THAC0 14, +1 STR, -2 obsidian, +1 specialized = 14
+K'ratchek attacks Gladiator with Obsidian Chatkcha (1d6+2): d20 = 18, needs 9+ (60%), hits AC -5, target AC 4 -> HIT
+    THAC0 18, +4 DEX, +1 specialized = 13
+  K'ratchek hits Gladiator for 10: 1d6 = [6] +2 weapon +2 specialized
+K'ratchek attacks Gladiator with Obsidian Chatkcha (1d6+2): d20 = 9, needs 9+ (60%), hits AC 4, target AC 4 -> HIT
+    THAC0 18, +4 DEX, +1 specialized = 13
+  K'ratchek hits Gladiator for 7: 1d6 = [3] +2 weapon +2 specialized
+  Gladiator now 20/30 HP (-10)
+K'ratchek attacks Gladiator with Obsidian Chatkcha (1d6+2): d20 = 4, needs 9+ (60%), hits AC 9, target AC 4 -> miss
+    THAC0 18, +4 DEX, +1 specialized = 13
+  Gladiator now 13/30 HP (-7)
+Gladiator's turn
+Gladiator attacks Gerakis with Wooden Trikal (1d10): d20 = 19, needs 7+ (70%), hits AC -3, target AC 9 -> HIT
+    THAC0 18, +1 STR, +1 specialized = 16
+  Gladiator hits Gerakis for 7: 1d10 = [4] +2 specialized +1 STR 17
+Gladiator attacks Gerakis with Wooden Trikal (1d10): d20 = 7, needs 7+ (70%), hits AC 9, target AC 9 -> HIT
+    THAC0 18, +1 STR, +1 specialized = 16
+  Gladiator hits Gerakis for 11: 1d10 = [8] +2 specialized +1 STR 17
+  Gerakis now 47/54 HP (-7)
+  Gerakis now 36/54 HP (-11)
+Gladiator's turn
+Gladiator attacks Gerakis with Wooden Double Spear (1d8): d20 = 4, needs 7+ (70%), hits AC 12, target AC 9 -> miss
+    THAC0 18, +1 STR, +1 specialized = 16
+Gladiator attacks Gerakis with Wooden Double Spear (1d8): d20 = 16, needs 7+ (70%), hits AC 0, target AC 9 -> HIT
+    THAC0 18, +1 STR, +1 specialized = 16
+  Gladiator hits Gerakis for 10: 1d8 = [7] +2 specialized +1 STR 17
+  Gerakis now 26/54 HP (-10)
+Cermak's turn
+Cermak attacks Gladiator with Wooden Quarterstaff (1d6): d20 = 12, needs 13+ (40%), hits AC 5, target AC 4 -> miss
+    THAC0 20, +3 STR = 17
+Gerakis's turn
+Gerakis attacks Gladiator with Bone Gythka (2d4): d20 = 18, needs 16+ (25%), hits AC 2, target AC 4 -> HIT
+    THAC0 17, +6 STR, -1 bone, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting, -4 Piercing Strike = 20
+Gerakis uses Taunting on Gladiator: d20 = 5, needs 15 or less (WIS 15) -> works
+Gladiator saves against paralyzation: d20 = 11, needs 13+ -> failed, enraged this fight: 2 worse to hit, AC 1 worse, +1 damage
+  Gerakis hits Gladiator for 19: 2d4 = [1 + 2] -1 bone +2 specialized +3 Wild Fighting +12 STR 24
+  Gladiator now 0/30 HP (-13)
+Gladiator is killed
+XP for Gladiator (worth 120):
+  Gerakis +33 XP (+3 bonus: Gladiator, STR 24)
+  K'ratchek +10 XP
+  Cermak +33 XP (+3 bonus: Preserver, INT 18)
+  Cilla +11 XP (+1 bonus: Preserver, INT 18; Druid, WIS 18 CHA 16; Thief, DEX 21)
+Gerakis attacks Merzol with Bone Gythka (2d4): d20 = 15, needs 12+ (45%), hits AC 1, target AC 4 -> HIT
+    THAC0 17, +6 STR, -1 bone, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting = 16
+  Gerakis hits Merzol for 20: 2d4 = [2 + 2] -1 bone +2 specialized +3 Wild Fighting +12 STR 24
+Gerakis attacks Merzol with Bone Gythka (2d4): d20 = 4, needs 12+ (45%), hits AC 12, target AC 4 -> miss
+    THAC0 17, +6 STR, -1 bone, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting = 16
+  Merzol now 39/59 HP (-20)
+Gerakis attacks Merzol with Bone Long Sword (1d8): d20 = 4, needs 14+ (35%), hits AC 14, target AC 4 -> miss
+    THAC0 17, +6 STR, -1 bone, -4 two weapons, off hand at DEX 15, +1 specialized, -3 Wild Fighting = 18
+Cilla's turn
+Cilla can't try to hide again this round
+Round 2: Cilla 33, Merzol 31, Gladiator 30, K'ratchek 29, Gerakis 26, Cermak 26, Gladiator 25
+    Cilla 33 = 20 + 9 (0-9 roll) +4 DEX
+    Merzol 31 = 20 + 9 (0-9 roll) +2 DEX
+    Gladiator 30 = 20 + 8 (0-9 roll) +2 DEX
+    K'ratchek 29 = 20 + 5 (0-9 roll) +4 DEX
+    Gerakis 26 = 20 + 6 (0-9 roll), tie broken by 137 (0-199 roll)
+    Cermak 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 51 (0-199 roll)
+    Gladiator 25 = 20 + 3 (0-9 roll) +2 DEX
+Cilla's turn
+Cilla hides in shadows: d100 = 92, needs 50 or less (50, not halved in daylight for the Elven Shadow-walker) -> seen
+Cilla attacks Merzol with Leather Sling (1d4): d20 = 5, needs 11+ (50%), hits AC 10, target AC 4 -> miss
+    THAC0 19, +4 DEX = 15
+Merzol attacks Cermak with Obsidian Long Sword (1d8): d20 = 2, needs 8+ (65%), hits AC 12, target AC 6 -> miss
+    THAC0 14, +1 STR, -2 obsidian, +1 specialized = 14
+Merzol's turn
+Merzol attacks Cermak with Obsidian Long Sword (1d8): d20 = 20 (natural 20), needs 8+ (65%), hits AC -6, target AC 6 -> HIT
+    THAC0 14, +1 STR, -2 obsidian, +1 specialized = 14
+  Merzol hits Cermak for 3: 1d8 = [1] -1 obsidian +2 specialized +1 STR 17
+Merzol attacks Cermak with Obsidian Axe (1d8): d20 = 13, needs 8+ (65%), hits AC 1, target AC 6 -> HIT
+    THAC0 14, +1 STR, -2 obsidian, +1 specialized = 14
+  Merzol hits Cermak for 6: 1d8 = [4] -1 obsidian +2 specialized +1 STR 17
+  Cermak now 42/45 HP (-3)
+  Cermak now 36/45 HP (-6)
+Gladiator's turn
+Gladiator attacks Gerakis with Wooden Double Spear (1d8): d20 = 14, needs 7+ (70%), hits AC 2, target AC 9 -> HIT
+    THAC0 18, +1 STR, +1 specialized = 16
+  Gladiator hits Gerakis for 9: 1d8 = [6] +2 specialized +1 STR 17
+  Gerakis now 17/54 HP (-9)
+K'ratchek's turn
+Gerakis's turn
+Gerakis attacks Merzol with Bone Gythka (2d4): d20 = 15, needs 16+ (25%), hits AC 5, target AC 4 -> miss
+    THAC0 17, +6 STR, -1 bone, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting, -4 Piercing Strike = 20
+Gerakis attacks Merzol with Bone Gythka (2d4): d20 = 4, needs 12+ (45%), hits AC 12, target AC 4 -> miss
+    THAC0 17, +6 STR, -1 bone, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting = 16
+Gerakis attacks Merzol with Bone Long Sword (1d8): d20 = 4, needs 14+ (35%), hits AC 14, target AC 4 -> miss
+    THAC0 17, +6 STR, -1 bone, -4 two weapons, off hand at DEX 15, +1 specialized, -3 Wild Fighting = 18
+Cermak attacks Gladiator with Wooden Quarterstaff (1d6): d20 = 9, needs 13+ (40%), hits AC 8, target AC 4 -> miss
+    THAC0 20, +3 STR = 17
+Cermak's turn
+Gladiator's turn
+Gladiator attacks Gerakis with Wooden Trikal (1d10): d20 = 20 (natural 20), needs 7+ (70%), hits AC -4, target AC 9 -> HIT
+    THAC0 18, +1 STR, +1 specialized = 16
+  Gladiator hits Gerakis for 7: 1d10 = [4] +2 specialized +1 STR 17
+  Gerakis now 10/54 HP (-7)
+K'ratchek's turn
+Round 3: K'ratchek 31, Cilla 30, Gladiator 30, Merzol 27, Cermak 27, Gerakis 25, Gladiator 24
+    K'ratchek 31 = 20 + 7 (0-9 roll) +4 DEX
+    Cilla 30 = 20 + 6 (0-9 roll) +4 DEX, tie broken by 111 (0-199 roll)
+    Gladiator 30 = 20 + 8 (0-9 roll) +2 DEX, tie broken by 96 (0-199 roll)
+    Merzol 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 140 (0-199 roll)
+    Cermak 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 123 (0-199 roll)
+    Gerakis 25 = 20 + 5 (0-9 roll)
+    Gladiator 24 = 20 + 2 (0-9 roll) +2 DEX
+Cilla's turn
+Cilla hides in shadows: d100 = 2, needs 50 or less (50, not halved in daylight for the Elven Shadow-walker) -> hidden
+  Cilla moves silently: d100 = 54, needs 57 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Cilla attacks Merzol unseen with Leather Sling (1d4): d20 = 9, needs 6+ (75%), hits AC 4, target AC 7 -> HIT
+    THAC0 19, +2 unseen, +4 DEX = 13
+  Cilla hits Merzol for 2: 1d4 = [2]
+Gladiator's turn
+Gladiator attacks Gerakis with Wooden Trikal (1d10): d20 = 20 (natural 20), needs 7+ (70%), hits AC -4, target AC 9 -> HIT
+    THAC0 18, +1 STR, +1 specialized = 16
+  Gladiator hits Gerakis for 7: 1d10 = [4] +2 specialized +1 STR 17
+  Merzol now 37/59 HP (-2)
+Gladiator attacks Gerakis with Wooden Trikal (1d10): d20 = 16, needs 7+ (70%), hits AC 0, target AC 9 -> HIT
+    THAC0 18, +1 STR, +1 specialized = 16
+  Gladiator hits Gerakis for 13: 1d10 = [10] +2 specialized +1 STR 17
+  Gerakis now 3/54 HP (-7)
+  Gerakis now 0/54 HP (-3)
+Gerakis has died
+Merzol's turn
+Merzol attacks Cermak with Obsidian Long Sword (1d8): d20 = 18, needs 8+ (65%), hits AC -4, target AC 6 -> HIT
+    THAC0 14, +1 STR, -2 obsidian, +1 specialized = 14
+  Merzol hits Cermak for 9: 1d8 = [7] -1 obsidian +2 specialized +1 STR 17
+Merzol attacks Cermak with Obsidian Long Sword (1d8): d20 = 11, needs 8+ (65%), hits AC 3, target AC 6 -> HIT
+    THAC0 14, +1 STR, -2 obsidian, +1 specialized = 14
+  Merzol hits Cermak for 10: 1d8 = [8] -1 obsidian +2 specialized +1 STR 17
+  Cermak now 27/45 HP (-9)
+Merzol attacks Cermak with Obsidian Axe (1d8): d20 = 4, needs 8+ (65%), hits AC 10, target AC 6 -> miss
+    THAC0 14, +1 STR, -2 obsidian, +1 specialized = 14
+  Cermak now 17/45 HP (-10)
+Cermak's turn
+Cermak attacks Gladiator with Wooden Quarterstaff (1d6): d20 = 10, needs 13+ (40%), hits AC 7, target AC 4 -> miss
+    THAC0 20, +3 STR = 17
+Gladiator's turn
+Gladiator attacks Cermak with Wooden Double Spear (1d8): d20 = 16, needs 10+ (55%), hits AC 0, target AC 6 -> HIT
+    THAC0 18, +1 STR, +1 specialized = 16
+  Gladiator hits Cermak for 5: 1d8 = [2] +2 specialized +1 STR 17
+Gladiator attacks Cermak with Wooden Double Spear (1d8): d20 = 15, needs 10+ (55%), hits AC 1, target AC 6 -> HIT
+    THAC0 18, +1 STR, +1 specialized = 16
+  Gladiator hits Cermak for 11: 1d8 = [8] +2 specialized +1 STR 17
+  Cermak now 12/45 HP (-5)
+  Cermak now 1/45 HP (-11)
+Round 4: Cilla 29, K'ratchek 28, Gladiator 28, Cermak 26, Merzol 26, Gladiator 25, Arena Guard 24, Legcrusher 19
+    Cilla 29 = 20 + 5 (0-9 roll) +4 DEX
+    K'ratchek 28 = 20 + 4 (0-9 roll) +4 DEX, tie broken by 150 (0-199 roll)
+    Gladiator 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 90 (0-199 roll)
+    Cermak 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 167 (0-199 roll)
+    Merzol 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 24 (0-199 roll)
+    Gladiator 25 = 20 + 3 (0-9 roll) +2 DEX
+    Arena Guard 24 = 20 + 2 (0-9 roll) +2 DEX
+    Legcrusher 19 = 20 + 1 (0-9 roll) -2 Myrmidon
+Cilla attacks Gladiator with Leather Sling (1d4): d20 = 18, needs 11+ (50%), hits AC -3, target AC 4 -> HIT
+    THAC0 19, +4 DEX = 15
+  Cilla hits Gladiator for 1: 1d4 = [1]
+Cilla's turn
+Cilla hides in shadows: d100 = 80, needs 50 or less (50, not halved in daylight for the Elven Shadow-walker) -> seen
+  Gladiator now 29/30 HP (-1)
+K'ratchek's turn
+Gladiator's turn
+Gladiator attacks Cermak with Wooden Double Spear (1d8): d20 = 6, needs 10+ (55%), hits AC 10, target AC 6 -> miss
+    THAC0 18, +1 STR, +1 specialized = 16
+Cermak's turn
+Cermak walks out of Merzol's reach: an attack of opportunity (3 more this round)
+Merzol attacks Cermak with Obsidian Long Sword (1d8): d20 = 14, needs 8+ (65%), hits AC 0, target AC 6 -> HIT
+    THAC0 14, +1 STR, -2 obsidian, +1 specialized = 14
+  Merzol hits Cermak for 7: 1d8 = [5] -1 obsidian +2 specialized +1 STR 17
+  Cermak now 0/45 HP (-1)
+Merzol's turn
+Cermak falls Out Cold, bleeding at -6 HP (dies at -10)
+Merzol attacks K'ratchek with Obsidian Long Sword (1d8): d20 = 4, needs 14+ (35%), hits AC 10, target AC 0 -> miss
+    THAC0 14, +1 STR, -2 obsidian, +1 specialized = 14
+Merzol attacks K'ratchek with Obsidian Long Sword (1d8): d20 = 9, needs 14+ (35%), hits AC 5, target AC 0 -> miss
+    THAC0 14, +1 STR, -2 obsidian, +1 specialized = 14
+Merzol attacks K'ratchek with Obsidian Axe (1d8): d20 = 8, needs 14+ (35%), hits AC 6, target AC 0 -> miss
+    THAC0 14, +1 STR, -2 obsidian, +1 specialized = 14
+Gladiator's turn
+Gladiator attacks K'ratchek with Wooden Trikal (1d10): d20 = 10, needs 16+ (25%), hits AC 6, target AC 0 -> miss
+    THAC0 18, +1 STR, +1 specialized = 16
+Arena Guard's turn
+Legcrusher's turn
+Round 5: Cilla 32, Gladiator 31, Arena Guard 28, Merzol 28, K'ratchek 25, Legcrusher 24, Gladiator 22
+    Cilla 32 = 20 + 8 (0-9 roll) +4 DEX
+    Gladiator 31 = 20 + 9 (0-9 roll) +2 DEX
+    Arena Guard 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 152 (0-199 roll)
+    Merzol 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 7 (0-199 roll)
+    K'ratchek 25 = 20 + 1 (0-9 roll) +4 DEX
+    Legcrusher 24 = 20 + 6 (0-9 roll) -2 Myrmidon
+    Gladiator 22 = 20 + 0 (0-9 roll) +2 DEX
+Cermak bleeds, now at -7
+Cilla attacks Merzol with Leather Sling (1d4): d20 = 8, needs 11+ (50%), hits AC 7, target AC 4 -> miss
+    THAC0 19, +4 DEX = 15
+Cilla's turn
+Cilla hides in shadows: d100 = 99, needs 50 or less (50, not halved in daylight for the Elven Shadow-walker) -> seen
+Gladiator's turn
+Gladiator attacks K'ratchek with Wooden Trikal (1d10): d20 = 20 (natural 20), needs 16+ (25%), hits AC -4, target AC 0 -> HIT
+    THAC0 18, +1 STR, +1 specialized = 16
+  Gladiator hits K'ratchek for 4: 1d10 = [1] +2 specialized +1 STR 17
+Gladiator attacks K'ratchek with Wooden Trikal (1d10): d20 = 11, needs 16+ (25%), hits AC 5, target AC 0 -> miss
+    THAC0 18, +1 STR, +1 specialized = 16
+  K'ratchek now 15/19 HP (-4)
+Merzol's turn
+Merzol attacks K'ratchek with Obsidian Long Sword (1d8): d20 = 18, needs 14+ (35%), hits AC -4, target AC 0 -> HIT
+    THAC0 14, +1 STR, -2 obsidian, +1 specialized = 14
+  Merzol hits K'ratchek for 3: 1d12 = [1] -1 obsidian +2 specialized (1d12 instead of 1d8: a large target) +1 STR 17
+Merzol attacks K'ratchek with Obsidian Long Sword (1d8): d20 = 18, needs 14+ (35%), hits AC -4, target AC 0 -> HIT
+    THAC0 14, +1 STR, -2 obsidian, +1 specialized = 14
+  Merzol hits K'ratchek for 8: 1d12 = [6] -1 obsidian +2 specialized (1d12 instead of 1d8: a large target) +1 STR 17
+  K'ratchek now 12/19 HP (-3)
+Merzol attacks K'ratchek with Obsidian Axe (1d8): d20 = 8, needs 14+ (35%), hits AC 6, target AC 0 -> miss
+    THAC0 14, +1 STR, -2 obsidian, +1 specialized = 14
+  K'ratchek now 4/19 HP (-8)
+K'ratchek's turn
+Legcrusher's turn
+Gladiator's turn
+Gladiator attacks K'ratchek with Wooden Double Spear (1d8): d20 = 17, needs 16+ (25%), hits AC -1, target AC 0 -> HIT
+    THAC0 18, +1 STR, +1 specialized = 16
+  Gladiator hits K'ratchek for 5: 1d8 = [2] +2 specialized +1 STR 17
+  K'ratchek now 0/19 HP (-4)
+K'ratchek falls Out Cold, bleeding at -1 HP (dies at -10)
+Gladiator attacks Cilla with Wooden Double Spear (1d8): d20 = 17, needs 11+ (50%), hits AC -1, target AC 5 -> HIT
+    THAC0 18, +1 STR, +1 specialized = 16
+  Gladiator hits Cilla for 11: 1d8 = [8] +2 specialized +1 STR 17
+  Cilla now 4/15 HP (-11)
+Cilla's turn
+Cilla can't try to hide again this round
+Round 6: Cilla 30, Gladiator 29, Gladiator 27, Merzol 27, Arena Guard 26, Legcrusher 20
+    Cilla 30 = 20 + 6 (0-9 roll) +4 DEX
+    Gladiator 29 = 20 + 7 (0-9 roll) +2 DEX
+    Gladiator 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 169 (0-199 roll)
+    Merzol 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 108 (0-199 roll)
+    Arena Guard 26 = 20 + 4 (0-9 roll) +2 DEX
+    Legcrusher 20 = 20 + 2 (0-9 roll) -2 Myrmidon
+K'ratchek bleeds, now at -2
+Cermak bleeds, now at -8
+Cilla attacks Gladiator with Bone Long Sword (1d8): d20 = 10, needs 12+ (45%), hits AC 6, target AC 4 -> miss
+    THAC0 19, +3 STR, -1 bone, +1 elf = 16
+Cilla's turn
+Cilla can't hide in shadows: Gladiator is right beside them
+Gladiator's turn
+Gladiator attacks Cilla with Wooden Trikal (1d10): d20 = 20 (natural 20), needs 11+ (50%), hits AC -4, target AC 5 -> HIT
+    THAC0 18, +1 STR, +1 specialized = 16
+  Gladiator hits Cilla for 11: 1d10 = [8] +2 specialized +1 STR 17
+  Cilla now 0/15 HP (-4)
+Fight lost, with the whole party down: 6 rounds, 1 kill; the party dealt 53 damage and took 133
+    K'ratchek: 2 of 3 attacks hit, 17 dealt, took 19
+    Gerakis: 2 of 7 attacks hit, 33 dealt, 1 kill, took 54
+    Cermak: 0 of 3 attacks hit, took 45
+    Cilla: 2 of 5 attacks hit, 3 dealt, took 15

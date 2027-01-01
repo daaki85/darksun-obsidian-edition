@@ -1,0 +1,163 @@
+    Cilla: 2 of 5 attacks hit, 3 dealt, took 15
+T'Sharr attacks Arant with Wooden Darts (1d3): d20 = 16, needs 16+ (25%), hits AC -3, target AC -3 -> HIT
+    THAC0 15, +3 DEX, -1 moonlight = 13
+  T'Sharr hits Arant for 3: 1d3 = [3]
+T'Sharr attacks Arant with Wooden Darts (1d3): d20 = 11, needs 15+ (30%), hits AC 1, target AC -3 -> miss
+    THAC0 15, +3 DEX = 12
+  Arant now 65/68 HP (-3)
+T'Sharr uses Armor Skill: d20 = 5, needs 17 or less (DEX 19 - 2) -> AC 1 better this fight
+Round 1: Railune 30, T'Sharr 29, Ulf 26, Arant 25, Lazy guard 24
+    Railune 30 = 20 + 9 (0-9 roll) +1 DEX
+    T'Sharr 29 = 20 + 6 (0-9 roll) +3 DEX
+    Ulf 26 = 20 + 5 (0-9 roll) +1 DEX
+    Arant 25 = 20 + 3 (0-9 roll) +2 DEX
+    Lazy guard 24 = 20 + 2 (0-9 roll) +2 DEX
+Railune's turn
+Railune hides in shadows: d100 = 15, needs 46 or less (36 +10 cloak = 46, in the dark of night) -> hidden
+  Railune moves silently: d100 = 94, needs 40 or less -> heard
+T'Sharr's turn
+T'Sharr attacks Arant with Long Sword (1d8): d20 = 19, needs 15+ (30%), hits AC -7, target AC -3 -> HIT
+    THAC0 15, +2 STR, +1 specialized = 12
+T'Sharr uses Taunting on Arant: d20 = 11, needs 17 or less (WIS 17) -> works
+Arant saves against paralyzation: d20 = 5, needs 10+ -> failed, enraged this fight: 2 worse to hit, AC 1 worse, +1 damage
+  T'Sharr hits Arant for 10: 1d8 = [4] +2 specialized +4 STR 18
+T'Sharr attacks Arant with Long Sword (1d8): d20 = 3, needs 14+ (35%), hits AC 8, target AC -3 -> miss
+    THAC0 15, +2 STR, +1 specialized, +1 target enraged = 11
+  Arant now 55/68 HP (-10)
+T'Sharr attacks Arant with Obsidian Bloodwrath +1 (1d8+1): d20 = 17, needs 14+ (35%), hits AC -6, target AC -3 -> HIT
+    THAC0 15, +2 STR, +1 weapon, -1 two weapons, off hand at DEX 19, +1 specialized, +1 target enraged = 11
+  T'Sharr hits Arant for 11: 1d8 = [4] +1 weapon +2 specialized +4 STR 18
+  Arant now 44/68 HP (-11)
+Ulf's turn
+Ulf attacks Lazy guard with Bone Axe (1d8): d20 = 4, needs 6+ (75%), hits AC 6, target AC 4 -> miss
+    THAC0 15, +3 STR, -1 bone, +3 mastery = 10
+Ulf attacks Lazy guard with Bone Axe (1d8): d20 = 11, needs 6+ (75%), hits AC -1, target AC 4 -> HIT
+    THAC0 15, +3 STR, -1 bone, +3 mastery = 10
+  Ulf hits Lazy guard for 10: 1d8 = [1] -1 bone +3 mastery +7 STR 19
+  Lazy guard now 20/30 HP (-10)
+Arant's turn
+Arant attacks T'Sharr with Greenbright +2 (1d6+2): d20 = 1 (natural 1), needs 12+ (45%), hits AC 11, target AC 0 -> miss
+    THAC0 13, +1 STR, +2 weapon, -2 enraged = 12
+Arant attacks T'Sharr with Greenbright +2 (1d6+2): d20 = 19, needs 12+ (45%), hits AC -7, target AC 0 -> HIT
+    THAC0 13, +1 STR, +2 weapon, -2 enraged = 12
+  Arant hits T'Sharr for 7: 1d6 = [3] +2 weapon +1 enraged +1 STR 17
+  T'Sharr now 66/73 HP (-7)
+Lazy guard's turn
+Lazy guard attacks Ulf with Bone Long Sword (1d8): d20 = 1 (natural 1), needs 16+ (25%), hits AC 17, target AC 2 -> miss
+    THAC0 18, +1 STR, -1 bone = 18
+Round 2: Railune 29, Ulf 29, Arant 27, T'Sharr 26, Lazy guard 22
+    Railune 29 = 20 + 8 (0-9 roll) +1 DEX, tie broken by 166 (0-199 roll)
+    Ulf 29 = 20 + 8 (0-9 roll) +1 DEX, tie broken by 125 (0-199 roll)
+    Arant 27 = 20 + 5 (0-9 roll) +2 DEX
+    T'Sharr 26 = 20 + 3 (0-9 roll) +3 DEX
+    Lazy guard 22 = 20 + 0 (0-9 roll) +2 DEX
+Railune's turn
+Railune hides in shadows: d100 = 6, needs 46 or less (36 +10 cloak = 46, in the dark of night) -> hidden
+  Railune moves silently: d100 = 4, needs 40 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Railune attacks Arant BACKSTAB with Wooden Broken Weapon (1d1): d20 = 10, needs 16+ (25%), hits AC 7, target AC 1 -> miss
+    THAC0 18, +2 from behind, +2 backstab, -3 wooden, -1 two weapons, main hand at DEX 16, +1 target enraged = 17
+Railune attacks Arant with Leather Chameleon Gloves (1d2): d20 = 20 (natural 20), only a 20 hits (5%), hits AC 0, target AC -3 -> HIT
+    THAC0 18, -3 two weapons, off hand at DEX 16, +1 target enraged = 20
+  Railune hits Arant for 2: 1d2 = [1] +1 STR 16
+Arant's saving throw vs Cause Blindness or Deafness from Railune (spell): d20 = 10, needs 13 (40% to save) -> failed
+  Arant now 42/68 HP (-2)
+Railune gives Blind to Arant: AC 4 worse; can't cast spells that need sight
+Ulf's turn
+Ulf attacks Lazy guard with Bone Axe (1d8): d20 = 16, needs 6+ (75%), hits AC -6, target AC 4 -> HIT
+    THAC0 15, +3 STR, -1 bone, +3 mastery = 10
+  Ulf hits Lazy guard for 13: 1d8 = [4] -1 bone +3 mastery +7 STR 19
+  Lazy guard now 7/30 HP (-13)
+Arant's turn
+Arant attacks Railune with Greenbright +2 (1d6+2): d20 = 5, needs 13+ (40%), hits AC 7, target AC -1 -> miss
+    THAC0 13, +1 STR, +2 weapon, -2 enraged = 12
+T'Sharr's turn
+T'Sharr attacks Arant with Long Sword (1d8): d20 = 15, needs 10+ (55%), hits AC -4, target AC 1 -> HIT
+    THAC0 15, +2 STR, +1 specialized, +1 target enraged = 11
+  T'Sharr hits Arant for 9: 1d8 = [3] +2 specialized +4 STR 18
+T'Sharr attacks Arant with Obsidian Bloodwrath +1 (1d8+1): d20 = 12, needs 10+ (55%), hits AC -1, target AC 1 -> HIT
+    THAC0 15, +2 STR, +1 weapon, -1 two weapons, off hand at DEX 19, +1 specialized, +1 target enraged = 11
+  T'Sharr hits Arant for 8: 1d8 = [1] +1 weapon +2 specialized +4 STR 18
+  Arant now 33/68 HP (-9)
+  Arant now 25/68 HP (-8)
+Lazy guard's turn
+Lazy guard attacks Ulf with Bone Long Sword (1d8): d20 = 18, needs 16+ (25%), hits AC 0, target AC 2 -> HIT
+    THAC0 18, +1 STR, -1 bone = 18
+  Lazy guard hits Ulf for 5: 1d8 = [5] -1 bone +1 STR 17
+  Ulf now 63/76 HP (-5)
+Ulf's turn
+Round 3: Ulf 30, T'Sharr 28, Lazy guard 28, Railune 26, Arant 20
+    Ulf 30 = 20 + 9 (0-9 roll) +1 DEX
+    T'Sharr 28 = 20 + 5 (0-9 roll) +3 DEX, tie broken by 194 (0-199 roll)
+    Lazy guard 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 144 (0-199 roll)
+    Railune 26 = 20 + 5 (0-9 roll) +1 DEX
+    Arant 20 = 20 + 0 (0-9 roll) +2 DEX -2 Blind
+Ulf attacks Lazy guard with Bone Axe (1d8): d20 = 20 (natural 20), needs 6+ (75%), hits AC -10, target AC 4 -> HIT
+    THAC0 15, +3 STR, -1 bone, +3 mastery = 10
+  Ulf hits Lazy guard for 17: 1d8 = [8] -1 bone +3 mastery +7 STR 19
+Ulf's turn
+  Lazy guard now 0/30 HP (-7)
+Lazy guard is killed
+XP for Lazy guard (worth 120):
+  T'Sharr +44 XP (+4 bonus: Gladiator, STR 18)
+  Ulf +44 XP (+4 bonus: Fighter, STR 19)
+  Railune +22 XP (+2 bonus: Preserver, INT 18; Thief, DEX 16)
+Ulf attacks Arant with Bone Axe (1d8): d20 = 6, needs 8+ (65%), hits AC 3, target AC 1 -> miss
+    THAC0 15, +3 STR, -1 bone, +3 mastery, +1 target enraged = 9
+T'Sharr's turn
+T'Sharr attacks Arant with Long Sword (1d8): d20 = 7, needs 10+ (55%), hits AC 4, target AC 1 -> miss
+    THAC0 15, +2 STR, +1 specialized, +1 target enraged = 11
+T'Sharr attacks Arant with Long Sword (1d8): d20 = 4, needs 10+ (55%), hits AC 7, target AC 1 -> miss
+    THAC0 15, +2 STR, +1 specialized, +1 target enraged = 11
+T'Sharr attacks Arant with Obsidian Bloodwrath +1 (1d8+1): d20 = 4, needs 10+ (55%), hits AC 7, target AC 1 -> miss
+    THAC0 15, +2 STR, +1 weapon, -1 two weapons, off hand at DEX 19, +1 specialized, +1 target enraged = 11
+Railune's turn
+Railune can't hide in shadows: Arant is right beside them
+Railune walks out of Arant's reach: an attack of opportunity (3 more this round)
+Arant attacks Railune with Greenbright +2 (1d6+2): d20 = 8, needs 13+ (40%), hits AC 4, target AC -1 -> miss
+    THAC0 13, +1 STR, +2 weapon, -2 enraged = 12
+Railune attacks Arant with Wooden Broken Weapon (1d1): d20 = 17, needs 20+ (5%), hits AC 4, target AC 1 -> miss
+    THAC0 18, -3 wooden, -1 two weapons, main hand at DEX 16, +1 target enraged = 21
+Railune attacks Arant with Leather Chameleon Gloves (1d2): d20 = 12, needs 19+ (10%), hits AC 8, target AC 1 -> miss
+    THAC0 18, -3 two weapons, off hand at DEX 16, +1 target enraged = 20
+Round 4: Ulf 30, T'Sharr 30, Arant 28, Railune 21
+    Ulf 30 = 20 + 9 (0-9 roll) +1 DEX, tie broken by 144 (0-199 roll)
+    T'Sharr 30 = 20 + 7 (0-9 roll) +3 DEX, tie broken by 62 (0-199 roll)
+    Arant 28 = 20 + 8 (0-9 roll) +2 DEX -2 Blind
+    Railune 21 = 20 + 0 (0-9 roll) +1 DEX
+Ulf attacks Arant with Bone Axe (1d8): d20 = 16, needs 8+ (65%), hits AC -7, target AC 1 -> HIT
+    THAC0 15, +3 STR, -1 bone, +3 mastery, +1 target enraged = 9
+  Ulf hits Arant for 17: 1d8 = [8] -1 bone +3 mastery +7 STR 19
+Ulf's turn
+  Arant now 8/68 HP (-17)
+T'Sharr's turn
+T'Sharr attacks Arant with Long Sword (1d8): d20 = 8, needs 10+ (55%), hits AC 3, target AC 1 -> miss
+    THAC0 15, +2 STR, +1 specialized, +1 target enraged = 11
+T'Sharr attacks Arant with Obsidian Bloodwrath +1 (1d8+1): d20 = 16, needs 10+ (55%), hits AC -5, target AC 1 -> HIT
+    THAC0 15, +2 STR, +1 weapon, -1 two weapons, off hand at DEX 19, +1 specialized, +1 target enraged = 11
+  T'Sharr hits Arant for 8: 1d8 = [1] +1 weapon +2 specialized +4 STR 18
+  Arant now 0/68 HP (-8)
+Blind ends on Arant
+Arant is killed
+XP for Arant (worth 975):
+  T'Sharr +357 XP (+32 bonus: Gladiator, STR 18)
+  Ulf +357 XP (+32 bonus: Fighter, STR 19)
+  Railune +178 XP (+16 bonus: Preserver, INT 18; Thief, DEX 16)
+Message: Railune gains a level
+Railune is now a 5th level Preserver
+    max HP 26 -> 29 (+3)
+Round 5: Ulf 27, T'Sharr 26, Railune 26
+    Ulf 27 = 20 + 6 (0-9 roll) +1 DEX
+    T'Sharr 26 = 20 + 3 (0-9 roll) +3 DEX, tie broken by 70 (0-199 roll)
+    Railune 26 = 20 + 5 (0-9 roll) +1 DEX, tie broken by 2 (0-199 roll)
+Railune's 5th Preserver level: hit points d4 = 1 and 4, the better 4, +2 CON 16, into the total shared by 2 classes
+  Railune now 29/29 HP, was 26/26
+Railune's 6th Thief level: hit points d6 = 2 and 3, the better 3, +2 CON 16, into the total shared by 2 classes
+  Railune now 32/32 HP, was 29/29
+    Railune regains 4 PSP (46 -> 50)
+Message: Railune is 6th level Thief
+Railune is now a 6th level Thief
+    max HP 29 -> 32 (+3)
+Fight over: 5 rounds, 2 kills; the party dealt 95 damage and took 12
+    T'Sharr: 5 of 10 attacks hit, 46 dealt, 1 kill, took 7
+    Ulf: 4 of 6 attacks hit, 47 dealt, 1 kill, took 5
+    Railune: 1 of 4 attacks hit, 2 dealt
