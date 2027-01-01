@@ -50,6 +50,20 @@ These came in after the playtest began. Play them in builds of Recompiled 81ae00
 with `DS_WIDE_STATS=1` set before `go.sh`, and on seeing the squares keep a copy of `$PLAYTEST_WORK/play.out` before the game closes. Say also how
 you moved the view just before the talk (dragged, H, or the party walked off the picture).
 
+## Changed for the second round (1 January 2027, from 09:30 UTC)
+
+The prompt of the second round names both commits. Since fe9fbb406:
+
+- **Raise Dead** is rolled once (your issue 2053). In Shattered Lands the Loader now needs to see the spell cast. Hit points already lost stay lost until that
+  companion's next level, which works them out again. That was decided on purpose: a save doesn't say why a total is low.
+- **Cures on the dead** (2054) give nothing, and the log says so. The spell is used up, as in the original game.
+- **Heal** (2055) shows no dice. **Egrus** (2056) has one line of his own once Draj's army is beaten.
+- **Flashes of daylight in night fights**, which you filmed in part 3, are gone.
+- **With the Loader closed**, a fight could stop for good when the first member attacked an enemy out of reach. To try it: start the game with `go.sh`, get near the
+  enemies, then `kill $(cat $PLAYTEST_WORK/play.pid)`. The game goes on. Click the enemies then, since Tab finds nobody without the Loader.
+- **The map editor** shows names in place of numbers, lets you pick squares on the map, and has ready-made quests, ambushes, shopkeepers and chests.
+- **Helpers**: DSCLOG.EXE and DSCLOG2.EXE changed, so Recompiled must be built afresh.
+
 ## Set up (Linux)
 
 ```sh
