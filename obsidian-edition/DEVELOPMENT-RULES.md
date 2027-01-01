@@ -1841,6 +1841,23 @@ Not changed: the shadows' "light damage" (the shadow's own 1d4+1), the greater s
 manual's already), the Djinn's magic resistance (the manual promises none). Tests:
 tests/test_group4.py.
 
+### Movement by the books
+
+Daaki's pick, 2027-01-01, after a comparison of every creature. `bookmoves.py` has the numbers, each with its book and page.
+
+- **Where the number is.** Shattered Lands: the creature's +1Bh gives a turn its points (57555h), and nothing in play reads the sheet's +28h. Wake: the
+  creature's +13h does (858FBh), and 8527Bh copies the sheet's +22h over it each time an item is readied or an effect ends. So `bookmoves.changed` writes the creature
+  alone in the first game, where sheets are few, and both numbers in the second.
+- **When.** `npckits.object_chunks` calls it last, before `_apart` gives a word to those whose sheet no longer matches the others'. The mod's maps get the same numbers
+  (`npckits.without`); a layout's own sheet can name another (`"move"`), as the House Giants' do.
+- **The party.** The games' creation screens put 15 for a thri-kreen and 12 for the rest (66C01h and 66CA3h, Wake 6E816h and 6E8B8h). `bookmoves.mend` (the pass's
+  `book_moves`) changes the number on a member's sheet that is still the game's, and the creature's by the same amount, so what is worn stays counted. That covers a new
+  character, an old save, the party transfer and whoever joins. It leaves a druid in a beast's shape alone.
+- **`item_moves`** (Wake, 855F3h): Promere's Armor takes 7 in all, and a dwarf's 6 became 255. The sum is never under 1 now.
+- In a saved game, creatures on maps the party has been to keep their old movement.
+
+Tests: `test_bookmoves.py`. Played: [log](../playtest/logs/2027-01-01-book-movement.md).
+
 ### The braxat's acid breath
 
 No creature of the game's has it: it is for one that the mod adds, whose object is given **monster kind 18**
