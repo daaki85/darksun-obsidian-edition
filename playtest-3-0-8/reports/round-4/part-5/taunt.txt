@@ -1,0 +1,2 @@
+Jenna uses Taunting on Jaguar: d20 = 16, needs 19 or less (WIS 20) -> works
+Jaguar's save against paralysis: d20 = 6, needs 9+ -> failed, enraged this fight: 2 worse to hit, AC 1 worse, +1 damage

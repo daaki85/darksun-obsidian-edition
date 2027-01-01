@@ -1,0 +1,66 @@
+Cermak's saving throws worked out again: PPD 13 to 14.
+Gerakis now has a half-giant's movement of 15 squares a round. It was 12.
+K'ratchek now has a thri-kreen's movement of 18 squares a round. It was 15.
+Gerakis's Leg Armor is now counted as worn (it had been counted as held, and gave no AC)
+Gerakis's Chest Armor is now counted as worn (it had been counted as held, and gave no AC)
+Message: NO LINE OF SIGHT
+  >> [Narration] Search through the wardrobe?
+      1. Yes
+      2. No
+      > Yes
+Wardrobe searched: 0-10 = 3, a rat, which bites the searcher (0-4 damage) (search 1 of 6; this wardrobe is empty after 6)
+  The rat's bite: 0-4 = 1 damage
+  Gerakis now 20/54 HP (-1)
+  >> [Narration] Gerakis rummages through the cabinet and finds a rat, which bites him and then runs away.
+  >> [Narration] Search through the wardrobe?
+      1. Yes
+      2. No
+Wardrobe searched: 0-10 = 5, a message carved in the wood: 'Gareth the scribe was here.' (search 2 of 6; this wardrobe is empty after 6)
+      > Yes
+  >> [Narration] Gerakis rummages through the cabinet and finds a message carved in the wood: 'Gareth the scribe was here.'
+  >> [Narration] It's a pile of junk. Look through it?
+      1. Yes
+      2. No
+Junk pile searched: 0-14 = 14, a piece of magic fruit (the party's 1st find of 6 in this junk pile)
+      > Yes
+  >> [Narration] Gerakis finds a piece of magic fruit!
+  >> [Narration] It's a pile of junk. Look through it?
+      1. Yes
+      2. No
+Junk pile searched: 0-14 = 11, a box of worthless trinkets with a gem at the bottom (the party's 2nd find of 6 in this junk pile)
+      > Yes
+  >> [Narration] Gerakis finds a box of worthless trinkets. However, at the bottom of the box is a gem of some value!
+  >> [Narration] It's a pile of junk. Look through it?
+      1. Yes
+      2. No
+Junk pile searched: 0-14 = 3, a scrap of paper: 'Watch out for the...' (the party's 3rd find of 6 in this junk pile)
+      > Yes
+  >> [Narration] Gerakis finds a scrap of paper that says,
+
+'Watch out for the...'
+  >> [Narration] It's a pile of junk. Look through it?
+      1. Yes
+      2. No
+Junk pile searched: 0-14 = 13, some arrows (the party's 4th find of 6 in this junk pile)
+      > Yes
+  >> [Narration] Gerakis locates some arrows!
+  >> [Narration] It's a pile of junk. Look through it?
+      1. Yes
+      2. No
+Junk pile searched: 0-14 = 12, a pile of dung (the party's 5th find of 6 in this junk pile)
+      > Yes
+  >> [Narration] Gerakis finds a pile of dung.
+  >> [Narration] It's a pile of junk. Look through it?
+      1. Yes
+      2. No
+Junk pile searched: 0-14 = 3, a scrap of paper: 'Watch out for the...' (the party's 6th find of 6 in this junk pile)
+      > Yes
+  >> [Narration] Gerakis finds a scrap of paper that says,
+
+'Watch out for the...'
+  >> [Narration] It's a pile of junk. Look through it?
+      1. Yes
+      2. No
+Junk pile searched: 0-14 = 4, nothing: the party has already found all 6 things in this junk pile
+      > Yes
+  >> [Narration] You don't find anything of interest.

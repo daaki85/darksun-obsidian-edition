@@ -1,0 +1,86 @@
+  Earth Elemental now 1/63 HP (-62)
+Round 1: Cermak 31, Cilla 30, K'ratchek 30, Earth Elemental 26, Gerakis 20
+    Cermak 31 = 20 + 9 (0-9 roll) +2 DEX
+    Cilla 30 = 20 + 6 (0-9 roll) +4 DEX, tie broken by 47 (0-199 roll)
+    K'ratchek 30 = 20 + 6 (0-9 roll) +4 DEX, tie broken by 25 (0-199 roll)
+    Earth Elemental 26 = 20 + 6 (0-9 roll)
+    Gerakis 20 = 20 + 0 (0-9 roll)
+Gerakis fights wild: d20 = 10, needs 18 or less (CON 22 -4) -> 1 more melee attack a round and +3 damage, -3 to hit and AC 3 worse (10 at worst) for the fight
+Cermak's turn
+Chosen with Tab: Earth Elemental (1 HP), Wooden Quarterstaff needs 16+ (25%); Leather Sling needs 17+ (20%) - Enter attacks it
+Cermak attacks Earth Elemental with Wooden Quarterstaff (1d6): d20 = 8, needs 16+ (25%), hits AC 9, target AC 1 -> miss
+    THAC0 20, +3 STR = 17
+Cilla's turn
+Cilla hides in shadows: d100 = 47, needs 50 or less (50, out of the sun) -> hidden
+  Cilla moves silently: d100 = 98, needs 57 or less -> heard
+Chosen with Tab: Earth Elemental (1 HP), Bone Long Sword +5 needs 9+ (60%), a backstab 5+ (80%); Leather Sling +5 needs 9+ (60%) - Enter attacks it
+Cilla attacks Earth Elemental with Bone Long Sword +5 (1d8+5): d20 = 1 (natural 1), needs 9+ (60%), hits AC 9, target AC 1 -> miss
+    THAC0 19, +3 STR, +5 weapon, +1 elf = 10
+K'ratchek's turn
+Chosen with Tab: Earth Elemental (1 HP), unarmed needs 14+ (35%), from behind 12+ (45%); Obsidian Chatkcha +5 needs 7+ (70%) - Enter attacks it
+K'ratchek attacks Earth Elemental with a claw (1d4): d20 = 18, needs 14+ (35%), hits AC -3, target AC 1 -> HIT
+    THAC0 18, +3 STR = 15
+  K'ratchek hits Earth Elemental for 8: 1d4 = [1] +7 STR 19
+K'ratchek attacks Earth Elemental with a claw (1d4): d20 = 3, needs 14+ (35%), hits AC 12, target AC 1 -> miss
+    THAC0 18, +3 STR = 15
+K'ratchek attacks Earth Elemental with a claw (1d4): d20 = 3, needs 14+ (35%), hits AC 12, target AC 1 -> miss
+    THAC0 18, +3 STR = 15
+K'ratchek attacks Earth Elemental with a claw (1d4): d20 = 15, needs 14+ (35%), hits AC 0, target AC 1 -> HIT
+    THAC0 18, +3 STR = 15
+  K'ratchek hits Earth Elemental for 10: 1d4 = [3] +7 STR 19
+K'ratchek attacks Earth Elemental with its bite (1d4+1): d20 = 6, needs 14+ (35%), hits AC 9, target AC 1 -> miss
+    THAC0 18, +3 STR = 15
+Earth Elemental's turn
+Earth Elemental attacks K'ratchek: d20 = 8, needs 7+ (70%), hits AC -1, target AC 0 -> HIT
+    THAC0 7 = 7
+  Earth Elemental hits K'ratchek for 37: 4d12 = [11 + 4 + 10 + 12]
+  K'ratchek now 0/19 HP (-12)
+K'ratchek has died
+Gerakis's turn
+Chosen with Tab: Earth Elemental (1 HP), Bone Long Sword +5 needs 9+ (60%), from behind 7+ (70%); Bone Gythka +5 needs 15+ (30%), from behind 13+ (40%); Leather Sling +5 needs 14+ (35%) - Enter attacks it
+Gerakis attacks Earth Elemental with Bone Long Sword +5 (1d8+5): d20 = 11, needs 9+ (60%), hits AC -1, target AC 1 -> HIT
+    THAC0 17, +6 STR, +5 weapon, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting = 10
+Gerakis uses Taunting on Earth Elemental: d20 = 7, needs 15 or less (WIS 15) -> no effect, Earth Elemental has WIS 25
+  Gerakis hits Earth Elemental for 23: 1d12 = [1] +5 weapon +2 specialized +3 Wild Fighting (1d12 instead of 1d8: a large target) +12 STR 24
+  Earth Elemental now 0/63 HP (-1)
+Message: Gerakis gains a level
+Earth Elemental is killed
+Gerakis's 4th Gladiator level: hit points d10 = 2 and 6, the better 6, doubled for a half-giant = 12
+  Gerakis now 39/72 HP, was 21/54
+    Gerakis regains 4 PSP (39 -> 43)
+Message: Cermak is 3rd level Preserver
+Gerakis is now a 4th level Gladiator
+    max HP 54 -> 72 (+18)
+Cermak is now a 3rd level Preserver
+    no hit points: a human who changed class gains them in the new class only once its level passes the old class's
+XP for Earth Elemental (worth 10,000):
+  Gerakis +3,666 XP (+333 bonus: Gladiator, STR 24)
+  Cermak +3,666 XP (+333 bonus: Preserver, INT 18)
+  Cilla +1,222 XP (+111 bonus: Preserver, INT 18; Druid, WIS 18 CHA 16; Thief, DEX 21)
+    Cermak regains 4 PSP (39 -> 43)
+Message: Cilla is 3rd level Druid
+Cilla's 3rd Druid (earth) level: hit points d8 = 1 and 4, the better 4, +2 CON 17, into the total shared by 3 classes
+Cilla is now a 3rd level Druid (earth)
+    max HP unchanged: the game divides the hit point total by the classes, and this level's roll left a fraction, which counts at a later level
+Fight over: 1 round, 1 kill; the party dealt 1 damage and took 12
+    Cermak: 0 of 1 attacks hit
+    Cilla: 0 of 1 attacks hit
+    K'ratchek: 2 of 5 attacks hit, 1 dealt, 1 kill, took 12
+    Gerakis: 1 of 1 attacks hit
+Look: Old Watcher: HP 36/36, AC 0, THAC0 13, 1 attack a round, magic resistance 50%, lawful neutral.
+    Only +1 or better weapons hurt it.
+    Immune to poison, draining.
+    Undead: mind-affecting spells, charms and holds don't work on it.
+  >> [Old Watcher] You killed that earth elemental! For once you big folk have done me a favor. Now get out of my light!
+      1.   Can we get to the Grey Isles?
+      2.   What do you do down here?
+      3.   Who lives on the isles?
+      4.   Is it safe to go back?
+      5. Goodbye.
+      > Is it safe to go back?
+  >> [Old Watcher] Safe? You big folk make enough noise to wake the dead! Watch the east fork. Wall-walkers hunt there in pairs.
+      1.   Can we get to the Grey Isles?
+      2.   What do you do down here?
+      3.   Who lives on the isles?
+      4. Goodbye.
+      > Goodbye.

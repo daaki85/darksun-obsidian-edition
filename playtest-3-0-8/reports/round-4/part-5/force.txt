@@ -1,0 +1,100 @@
+    max HP 19 -> 140 (+121)
+K'ratchek can't cast Project Force there: no line of sight
+K'ratchek can't cast Project Force there: no creature there
+Round 1: Cilla 30, K'ratchek 28, Dark Spider 27, Cermak 25, Gerakis 21
+    Cilla 30 = 20 + 6 (0-9 roll) +4 DEX
+    K'ratchek 28 = 20 + 6 (0-9 roll) +2 DEX
+    Dark Spider 27 = 20 + 7 (0-9 roll)
+    Cermak 25 = 20 + 3 (0-9 roll) +2 DEX
+    Gerakis 21 = 20 + 1 (0-9 roll)
+Gerakis fights wild: d20 = 12, needs 18 or less (CON 22 -4) -> 1 more melee attack a round and +3 damage, -3 to hit and AC 3 worse (10 at worst) for the fight
+Cilla's turn
+Cilla can't hide in shadows: Dark Spider is right beside them
+K'ratchek's turn
+Chosen with Tab: Dark Spider (30 HP), needs 14+ (35%)
+K'ratchek uses Project Force: power check d20 = 19, needs 18 or less -> it fails
+    power score 18 = 20 CON - 2 Project Force
+Message: psionic power check fails
+    K'ratchek spends 5 PSP (100 -> 95)
+Dark Spider's turn
+Dark Spider attacks K'ratchek: d20 = 10, needs 14+ (35%), hits AC 5, target AC 1 -> miss
+    THAC0 15 = 15
+Dark Spider attacks K'ratchek: d20 = 3, needs 14+ (35%), hits AC 12, target AC 1 -> miss
+    THAC0 15 = 15
+Dark Spider attacks K'ratchek: d20 = 16, needs 14+ (35%), hits AC -1, target AC 1 -> HIT
+    THAC0 15 = 15
+  Dark Spider hits K'ratchek for 3: 1d8 = [3]
+  K'ratchek now 137/140 HP (-3)
+K'ratchek's saving throw vs Poison (10 damage) from Dark Spider (paralysis/poison/death): d20 = 19 +1 CON 20 = 20, needs 10 (60% to save) -> saved
+Cermak's turn
+Gerakis's turn
+Round 2: Cermak 28, Dark Spider 25, Cilla 24, K'ratchek 23, Gerakis 22
+    Cermak 28 = 20 + 6 (0-9 roll) +2 DEX
+    Dark Spider 25 = 20 + 5 (0-9 roll)
+    Cilla 24 = 20 + 0 (0-9 roll) +4 DEX
+    K'ratchek 23 = 20 + 1 (0-9 roll) +2 DEX
+    Gerakis 22 = 20 + 2 (0-9 roll)
+Cermak's turn
+Dark Spider's turn
+Dark Spider attacks K'ratchek: d20 = 18, needs 14+ (35%), hits AC -3, target AC 1 -> HIT
+    THAC0 15 = 15
+  Dark Spider hits K'ratchek for 6: 1d6 = [4] +2 weapon
+Dark Spider attacks K'ratchek: d20 = 16, needs 14+ (35%), hits AC -1, target AC 1 -> HIT
+    THAC0 15 = 15
+  Dark Spider hits K'ratchek for 7: 1d6 = [5] +2 weapon
+  K'ratchek now 131/140 HP (-6)
+Dark Spider attacks K'ratchek: d20 = 18, needs 14+ (35%), hits AC -3, target AC 1 -> HIT
+    THAC0 15 = 15
+  Dark Spider hits K'ratchek for 1: 1d8 = [1]
+  K'ratchek now 124/140 HP (-7)
+K'ratchek's saving throw vs Poison (10 damage) from Dark Spider (paralysis/poison/death): d20 = 17 +1 CON 20 = 18, needs 10 (60% to save) -> saved
+  K'ratchek now 123/140 HP (-1)
+Cilla's turn
+Cilla can't hide in shadows: Dark Spider is right beside them
+K'ratchek's turn
+Gerakis's turn
+Round 3: Cilla 32, Cermak 30, Gerakis 29, Dark Spider 26, K'ratchek 22
+    Cilla 32 = 20 + 8 (0-9 roll) +4 DEX
+    Cermak 30 = 20 + 8 (0-9 roll) +2 DEX
+    Gerakis 29 = 20 + 9 (0-9 roll)
+    Dark Spider 26 = 20 + 6 (0-9 roll)
+    K'ratchek 22 = 20 + 0 (0-9 roll) +2 DEX
+Cilla's turn
+Cilla can't hide in shadows: Dark Spider is right beside them
+Cermak's turn
+Gerakis's turn
+Dark Spider attacks K'ratchek: d20 = 13, needs 14+ (35%), hits AC 2, target AC 1 -> miss
+    THAC0 15 = 15
+Dark Spider's turn
+Dark Spider attacks K'ratchek: d20 = 16, needs 14+ (35%), hits AC -1, target AC 1 -> HIT
+    THAC0 15 = 15
+  Dark Spider hits K'ratchek for 4: 1d6 = [2] +2 weapon
+Dark Spider attacks K'ratchek: d20 = 1 (natural 1), needs 14+ (35%), hits AC 14, target AC 1 -> miss
+    THAC0 15 = 15
+  K'ratchek now 119/140 HP (-4)
+K'ratchek's turn
+Round 4: Cermak 29, Dark Spider 29, K'ratchek 28, Cilla 25, Gerakis 22
+    Cermak 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 177 (0-199 roll)
+    Dark Spider 29 = 20 + 9 (0-9 roll), tie broken by 174 (0-199 roll)
+    K'ratchek 28 = 20 + 6 (0-9 roll) +2 DEX
+    Cilla 25 = 20 + 1 (0-9 roll) +4 DEX
+    Gerakis 22 = 20 + 2 (0-9 roll)
+Cermak's turn
+Dark Spider's turn
+Dark Spider attacks K'ratchek: d20 = 9, needs 14+ (35%), hits AC 6, target AC 1 -> miss
+    THAC0 15 = 15
+Dark Spider attacks K'ratchek: d20 = 9, needs 14+ (35%), hits AC 6, target AC 1 -> miss
+    THAC0 15 = 15
+Dark Spider attacks K'ratchek: d20 = 4, needs 14+ (35%), hits AC 11, target AC 1 -> miss
+    THAC0 15 = 15
+K'ratchek's turn
+Chosen with Tab: Dark Spider (30 HP), needs 14+ (35%)
+K'ratchek uses Project Force: power check d20 = 17, needs 18 or less -> it works
+    power score 18 = 20 CON - 2 Project Force
+K'ratchek uses Power Manipulation: d20 = 4, needs 19 or less (INT 24 - 4) -> 3 more damage dice for 5 more PSP
+    K'ratchek spends 15 PSP (95 -> 80)
+Project Force damage: 4d6 = [3 + 3 + 4 + 2] = 12, plus the target's AC (3 of the dice are from Power Manipulation)
+Dark Spider's saving throw vs Project Force from K'ratchek (breath weapon): d20 = 7, needs 13 (40% to save) -> failed: full damage, 14 (12 rolled, AC 2)
+  Dark Spider takes 14 from Project Force, now 16/30 HP
+Cilla's turn
+Cilla can't hide in shadows: Dark Spider is right beside them

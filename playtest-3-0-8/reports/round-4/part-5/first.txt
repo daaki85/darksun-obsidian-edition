@@ -1,0 +1,63 @@
+Cromwell's saving throws worked out again: PPD 12 to 13, RSW 10 to 11, PP 12 to 13, BW 14 to 15, SP 11 to 12.
+Cenna's saving throws worked out again: PPD 7 to 13, RSW 9 to 14, PP 8 to 12, BW 10 to 16, SP 10 to 15. These numbers no longer include a halfling's bonus. The game adds it when they roll against poison, rods, staves, wands and wizard spells.
+Cenna now has a halfling's movement of 6 squares a round. It was 12.
+Look: Semyon: HP 30/30, AC 10, THAC0 18, 1 attack a round.
+  >> [Semyon / The dying prisoner] Hail, comrade! Still in one piece, I see.
+      1.   Why did they tie you up out there?
+      2.   Have you heard anything useful?
+      3.   Seen anything useful?
+      4.   Tell me about the Alliance.
+      5.   Farewell.
+      > Seen anything useful?
+  >> [Semyon / The dying prisoner] A load of weapons went past me on the way in. The guards fussed over one crate like it was full of water! I didn't see where they took it, but it can't be far.
+      1.   Why did they tie you up out there?
+      2.   Have you heard anything useful?
+      3.   Tell me about the Alliance.
+      4.   Farewell.
+      > Farewell.
+  >> [Semyon / The dying prisoner] Hail the Veiled Alliance!
+  >> [Algernon] You must be the ones who escaped from the arena! I've heard of you, my name is Algernon. I've always wanted to meet a member of the Veiled Alliance.
+      1.   I'm not from the Veiled Alliance.
+      2.   Do I know you? 
+      3.   Do you know anything about this area?
+      4. Goodbye.
+      > Do I know you?
+  >> [Algernon] No, but I know you! I've always wanted to do my part for the cause and all that... now's my chance!
+      1.   What are you doing here?
+      2. I'm leaving!
+      > What are you doing here?
+  >> [Algernon] I've waited years to be contacted by the Alliance, but nobody ever came. When I heard about escaped gladiators I picked up my things and ventured out to find you. I am a scribe. My knowledge of magical devices is great -- ask about any item and I will elucidate. Are you interested?
+      1. Yes
+      2. No
+      > Yes
+  >> [Algernon] 
+      1.   Weapons or Armor
+      2.   Fruits
+      3.   Wands
+      4.   Jewelry
+      5.   Clothes
+      6.   Other devices
+      7. None for now.
+      > Weapons or Armor
+  >> [Algernon] You'll have to be more specific about what you're looking for.
+      1.   Swords
+      2.   Magic melee weapons
+      3.   Arena weapons
+      4.   Missile weapons
+      5.   Armor
+      6.   Shields
+      > Armor
+  >> [Algernon] You have magic armor?! Surely you must be great warriors!
+      1.   Inixhide
+      2.   Warden's Arms
+      3.   Warden's Legs
+      4. Nothing
+      > Warden's Arms
+  >> [Algernon] These are Haldren's arm plates. Bandits robbed the caravan that carried them, and the Warden was buried without them.
+      1.   Inixhide
+      2.   Warden's Legs
+      3. Nothing
+      > Warden's Legs
+  >> [Algernon] The Warden's squire ran off to hide these leg plates, and he died for it.
+      1.   Inixhide
+      2. Nothing

@@ -1,0 +1,13 @@
+T[0] 'Learning Elements and Influences' is an appropriate title for this scroll. It discusses strategies and methods for becoming a better player. It was written by Zydeko and Xarax.
+T[0] Ar'Anda returns the scroll to the pile.
+T[0] Thy'rokh cautiously pulls a scroll from the shelf, along with all the others!
+T[0] This is a scroll of web!
+~ Thy'rokh receives One-use Scroll
+T[0] Ar'Anda can read some of the old tongues. The scrolls on the shelf tell of great quakes, long before Galinix. Tremors like the ones of late came before every quake. A spell scroll of Stone Skin lies among the others.
+~ Ar'Anda tries to read languages: d100 = 29, needs 95 or less -> success
+~     read languages 95 = 80 thief level 21 + 17 INT 25 (at most 95)
+T[0] Congratulations! Ar'Anda earns 500 Exp!
+~     Ar'Anda regains 10 PSP (98 -> 108)
+~ XP gained:
+~   Ar'Anda +550 XP (+50 bonus: Thief, DEX 18)
+~ Ar'Anda receives One-use Scroll
