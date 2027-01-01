@@ -1,0 +1,150 @@
+~   Miner now 250/80 HP (+170)
+~ Ar'Anda attacks Miner with Leather Sling (1d4): d20 = 17, needs 4+ (85%), hits AC -4, target AC 9 -> HIT
+~     THAC0 17, +4 DEX = 13
+~   Ar'Anda hits Miner for 2: 1d4 = [2]
+  Miner now 248/80 HP (-2)
+Round 1: Ar'Anda 28, Terrannus 26, Thy'rokh 25, Miner 22, Gerakis 20
+    Ar'Anda 28 = 20 + 4 (0-9 roll) +4 DEX
+    Terrannus 26 = 20 + 4 (0-9 roll) +2 DEX
+    Thy'rokh 25 = 20 + 1 (0-9 roll) +4 DEX
+    Miner 22 = 20 + 2 (0-9 roll)
+    Gerakis 20 = 20 + 0 (0-9 roll)
+Ar'Anda's turn
+Ar'Anda becomes a wyvern (5 left today)
+Chosen with Tab: Miner (248 HP), needs 8+ (65%) - Enter attacks it
+Ar'Anda attacks Miner with its bite (2d8): d20 = 4, needs 8+ (65%), hits AC 13, target AC 9 -> miss
+    THAC0 17 = 17
+Ar'Anda attacks Miner with its sting (1d6): d20 = 19, needs 8+ (65%), hits AC -2, target AC 9 -> HIT
+    THAC0 17 = 17
+  Ar'Anda hits Miner for 2: 1d6 = [2]
+    Poison has 10 charges (at any caster level)
+Miner's saving throw vs Poison from Ar'Anda (paralysis/poison/death): d20 = 13 +4 dwarf CON 18 = 17, needs 10 (75% to save) -> saved
+  Miner now 246/80 HP (-2)
+Terrannus's turn
+Thy'rokh's turn
+Chosen with Tab: Miner (246 HP), Bone Gythka +1 needs 6+ (75%), from behind 4+ (85%); Obsidian Chatchka +1 hits on anything but a 1 (95%) - Enter attacks it
+Thy'rokh attacks Miner with Bone Gythka +1 (2d4+1): d20 = 17, needs 6+ (75%), hits AC -2, target AC 9 -> HIT
+    THAC0 15, +3 STR, +1 weapon, -4 Piercing Strike = 15
+  Thy'rokh hits Miner for 14: 2d4 = [4 + 2] +1 weapon +7 STR 19
+    Thy'rokh's gythka makes Miner's AC worse: AC 10 until the fight ends (1 hit so far)
+Thy'rokh attacks Miner: d20 = 14, hits on anything but a 1 (95%), hits AC -3, target AC 10 -> HIT
+    THAC0 15, +3 STR, +1 off-hand and other = 11
+  Thy'rokh hits Miner for 11: 1d4 = [3] +1 weapon +7 STR 19
+  Miner now 232/80 HP (-14)
+  Miner now 221/80 HP (-11)
+Miner's turn
+Miner attacks Thy'rokh with Stone Pick (1d4+1): d20 = 11, needs 16+ (25%), hits AC 5, target AC 0 -> miss
+    THAC0 13, -2 stone, -1 difficulty = 16
+Miner attacks Thy'rokh with Stone Pick (1d4+1): d20 = 17, needs 16+ (25%), hits AC -1, target AC 0 -> HIT
+    THAC0 13, -2 stone, -1 difficulty = 16
+  Miner hits Thy'rokh for 4: 1d4 = [3] +1 weapon -1 stone +1 STR 16
+  Thy'rokh now 141/75 HP (-4)
+Gerakis's turn
+Gerakis becomes a jaguar, healed 2 HP: d6 = 1, 10% of the 20 lost (5 left today)
+  Gerakis now 147/165 HP (+2)
+Chosen with Tab: Miner (221 HP), needs 4+ (85%), from behind 2+ (95%) - Enter attacks it
+Gerakis attacks Miner with a claw (1d3): d20 = 20 (natural 20), needs 4+ (85%), hits AC -6, target AC 10 -> HIT
+    THAC0 14 = 14
+  Gerakis hits Miner for 2: 1d3 = [2]
+Gerakis attacks Miner with a claw (1d3): d20 = 16, needs 4+ (85%), hits AC -2, target AC 10 -> HIT
+    THAC0 14 = 14
+  Gerakis hits Miner for 3: 1d3 = [3]
+  Miner now 219/80 HP (-2)
+Gerakis attacks Miner with its bite (1d8): d20 = 10, needs 4+ (85%), hits AC 4, target AC 10 -> HIT
+    THAC0 14 = 14
+  Gerakis hits Miner for 8: 1d8 = [8]
+  Miner now 216/80 HP (-3)
+  Miner now 208/80 HP (-8)
+Round 2: Terrannus 31, Miner 29, Ar'Anda 26, Thy'rokh 25, Gerakis 23
+    Terrannus 31 = 20 + 9 (0-9 roll) +2 DEX
+    Miner 29 = 20 + 9 (0-9 roll)
+    Ar'Anda 26 = 20 + 6 (0-9 roll)
+    Thy'rokh 25 = 20 + 1 (0-9 roll) +4 DEX
+    Gerakis 23 = 20 + 3 (0-9 roll)
+Terrannus's turn
+Terrannus becomes a mastyrial (5 left today)
+Chosen with Tab: Miner (208 HP), needs 6+ (75%) - Enter attacks it
+Terrannus attacks Miner with a pincer (1d10): d20 = 4, needs 6+ (75%), hits AC 12, target AC 10 -> miss
+    THAC0 16 = 16
+Terrannus attacks Miner with a pincer (1d10): d20 = 20 (natural 20), needs 6+ (75%), hits AC -4, target AC 10 -> HIT
+    THAC0 16 = 16
+  Terrannus hits Miner for 2: 1d10 = [2]
+Terrannus attacks Miner with its bite (2d6): d20 = 4, needs 6+ (75%), hits AC 12, target AC 10 -> miss
+    THAC0 16 = 16
+  Miner now 206/80 HP (-2)
+Terrannus attacks Miner with its sting (1d6): d20 = 1 (natural 1), needs 6+ (75%), hits AC 15, target AC 10 -> miss
+    THAC0 16 = 16
+Miner's turn
+Miner attacks Thy'rokh with Stone Pick (1d4+1): d20 = 14, needs 16+ (25%), hits AC 2, target AC 0 -> miss
+    THAC0 13, -2 stone, -1 difficulty = 16
+Miner attacks Thy'rokh with Stone Pick (1d4+1): d20 = 8, needs 16+ (25%), hits AC 8, target AC 0 -> miss
+    THAC0 13, -2 stone, -1 difficulty = 16
+Ar'Anda's turn
+Ar'Anda is no longer a wyvern
+Message: Ar'Anda GUARDS
+Thy'rokh's turn
+Thy'rokh becomes a fire drake (5 left today)
+Thy'rokh attacks Miner with a claw (1d10+10): d20 = 12, needs 5+ (80%), hits AC 3, target AC 10 -> HIT
+    THAC0 15 = 15
+  Thy'rokh hits Miner for 16: 1d10 = [6] +10 claw
+Thy'rokh attacks Miner with a claw (1d10+10): d20 = 1 (natural 1), needs 5+ (80%), hits AC 14, target AC 10 -> miss
+    THAC0 15 = 15
+  Miner now 190/80 HP (-16)
+Thy'rokh attacks Miner with its bite (3d8): d20 = 8, needs 5+ (80%), hits AC 7, target AC 10 -> HIT
+    THAC0 15 = 15
+  Thy'rokh hits Miner for 12: 3d8 = [3 + 4 + 5]
+Thy'rokh attacks Miner with its tail (4d8): d20 = 16, needs 5+ (80%), hits AC -1, target AC 10 -> HIT
+    THAC0 15 = 15
+  Thy'rokh hits Miner for 23: 4d8 = [8 + 6 + 7 + 2]
+  Miner now 178/80 HP (-12)
+  Miner now 155/80 HP (-23)
+Gerakis's turn
+Gerakis is no longer a jaguar, healed 5 HP: d6 = 3, 30% of the 18 lost
+  Gerakis now 152/165 HP (+5)
+Message: Gerakis GUARDS
+Round 3: Ar'Anda 33, Thy'rokh 25, Terrannus 24, Miner 23, Gerakis 22
+    Ar'Anda 33 = 20 + 9 (0-9 roll) +4 DEX
+    Thy'rokh 25 = 20 + 5 (0-9 roll)
+    Terrannus 24 = 20 + 4 (0-9 roll)
+    Miner 23 = 20 + 3 (0-9 roll)
+    Gerakis 22 = 20 + 2 (0-9 roll)
+Ar'Anda's turn
+Message: Ar'Anda GUARDS
+Thy'rokh's turn
+Thy'rokh walks out of Miner's reach: an attack of opportunity (3 more this round)
+Miner attacks Thy'rokh with Stone Pick (1d4+1): d20 = 20 (natural 20), needs 19+ (10%), hits AC -4, target AC -3 -> HIT
+    THAC0 13, -2 stone, -1 difficulty = 16
+  Miner hits Thy'rokh for 2: 1d4 = [1] +1 weapon -1 stone +1 STR 16
+  Thy'rokh now 139/75 HP (-2)
+Thy'rokh is no longer a fire drake
+Message: Thy'rokh GUARDS
+Terrannus's turn
+Terrannus is no longer a mastyrial
+  Miner now 1/80 HP (-154)
+Chosen with Tab: Miner (1 HP), hits on anything but a 1 (95%) - Enter attacks it
+Terrannus attacks Miner with Longsword +1 (1d8+1): d20 = 17, hits on anything but a 1 (95%), hits AC -5, target AC 10 -> HIT
+    THAC0 16, +3 STR, +1 weapon = 12
+  Terrannus hits Miner for 14: 1d8 = [6] +1 weapon +7 STR 19
+  Miner now 0/80 HP (-1)
+Miner is killed
+XP for Miner (worth 2,000):
+  Ar'Anda +550 XP (+50 bonus: Druid, WIS 18 CHA 18)
+  Terrannus +550 XP (+50 bonus: Druid, WIS 19 CHA 18)
+  Thy'rokh +500 XP
+  Gerakis +500 XP
+    Terrannus regains 20 PSP (59 -> 79)
+    Thy'rokh regains 40 PSP (61 -> 101)
+Fight over: 3 rounds, 1 kill; the party dealt 94 damage and took 6
+    Ar'Anda: 1 of 2 attacks hit, 2 dealt
+    Thy'rokh: 5 of 6 attacks hit, 76 dealt, took 6
+    Gerakis: 3 of 3 attacks hit, 13 dealt
+    Terrannus: 2 of 5 attacks hit, 3 dealt, 1 kill
+Round 1: Terrannus 29, Thy'rokh 28, Warrior 27, Ar'Anda 26, Warrior 25, Gerakis 20
+    Terrannus 29 = 20 + 7 (0-9 roll) +2 DEX
+    Thy'rokh 28 = 20 + 4 (0-9 roll) +4 DEX
+    Warrior 27 = 20 + 4 (0-9 roll) +3 DEX
+    Ar'Anda 26 = 20 + 2 (0-9 roll) +4 DEX
+    Warrior 25 = 20 + 2 (0-9 roll) +3 DEX
+    Gerakis 20 = 20 + 0 (0-9 roll)
+Terrannus's turn
+Ar'Anda takes Hooded Lantern, Stone Pick, Bone Ring Armor

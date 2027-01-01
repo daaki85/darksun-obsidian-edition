@@ -1,0 +1,13 @@
+T'Sharr takes Wooden Bow, Obsidian Long Sword, Leather Chest Armor, Leather Arm Armor, Wooden Arrows
+T'Sharr takes Wooden Bow, Obsidian Long Sword, Leather Chest Armor
+Ulf takes Leather Arm Armor, Wooden Arrows
+Ulf takes Wooden Bow, Stone Lotulis, Leather Chest Armor, Wooden Arrows
+Ulf takes Wooden Bow
+Seneca takes Stone Lotulis, Hooded Lantern, Leather Chest Armor, Wooden Arrows
+Seneca takes Wooden Bow, Stone Lotulis, Leather Chest Armor
+Railune takes Wooden Arrows
+Seneca attacks Dead Body with Leather Sling (1d4): d20 = 2, needs 12+ (45%), hits AC 15, target AC 5 -> miss
+    THAC0 16, -1 moonlight = 17
+Railune takes Wooden Bow, Obsidian Long Sword, Hooded Lantern, Leather Chest Armor
+No room in the backpacks for: Leather Arm Armor, Wooden Arrows
+The party's backpacks are full: nothing taken.
