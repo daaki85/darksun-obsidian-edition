@@ -6298,7 +6298,8 @@ class LevelPickTests(unittest.TestCase):
             ((10,), (5,), (), True), ((10,), (5,), (0,), True), ((10,), (5,), (0, 1), False),
             ((10,), (6,), (0, 1), True), ((10,), (6,), (0, 1, 2), False), ((10,), (9,), (0, 1, 2), True),
             ((9,), (2,), (), True), ((9,), (2,), (3,), False), ((14,), (3,), (), True),
-            ((9, 4), (4, 4), (), True), ((9, 3), (4, 4), (), False), ((11,), (5,), (), False), ((12,), (5,), (), False),
+            ((9, 4), (4, 4), (), True), ((9, 3), (4, 4), (), False), ((11,), (5,), (), False),
+            # (a psionicist's level: test_skipped_picks.py, the power window there is the helper's)
         ]
         for classes, levels, chosen, asked in cases:
             with self.subTest(classes=classes, levels=levels, chosen=chosen):

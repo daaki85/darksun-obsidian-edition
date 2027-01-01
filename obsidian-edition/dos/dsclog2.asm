@@ -31513,6 +31513,10 @@ psi_count:
         mov al, [cs:psi_due]
         cmp byte [cs:psi_mode], 0
         jne .shown
+        mov al, 0
+        xchg al, [cs:psi_more]          ; (ASK_ON_MAP's: the picks skipped)
+        or al, al
+        jnz .shown
         mov al, 1                       ; (the board's: one pick)
         cmp byte [cs:board_psi], 0
         jne .shown
@@ -31677,6 +31681,7 @@ cr_left    dw 0
 psi_defs   times POWER_COUNT db 0
 psi_n      dw 0
 psi_due    db 0
+psi_more   db 0
 psi_mode   db 0
 psi_isp    db 0
 psi_disc   db 0
@@ -32284,7 +32289,13 @@ lv_weapons:
         inc word [cs:lv_weapon_calls]
         call enemy_level        ; (a ranger with no species enemy: ENEMY_ASK)
         call wp_ask             ; (SI the member, as the game has it)
-        pop bp
+        mov bx, [bp]
+        cmp word [ss:bx + 8], 0x0C
+        jne .back
+        cmp byte [ss:bx - 6], 0         ; (the game's own condition for its pop-up)
+        je .back
+        call psi_level
+.back:  pop bp
         pop ax                  ; the way back, as the overlay manager has left it
         pop dx
         mov bx, sp
@@ -32292,7 +32303,7 @@ lv_weapons:
         mov [ss:bx + 36], dx
         pop es
         popad
-        cmp word [bp + 8], 0x0C
+        or sp, sp                       ; (ZF clear: past the game's own pop-up, PSI_LEVEL's)
         retf 2
 lv_weapon_calls dw 0            ; (for a look in play)
 wp_fills   db 0                 ; (1 while CR_WEAPONS asks: EXIT's picks left get the defaults, WP_FILL)
@@ -32568,8 +32579,9 @@ wp_ask:
         call myrm_polearm
 .ret:   ret
 
-        SHARED_enemy_pick SHEETS_PTR, SHEET_SIZE, SH_CLASS_FLAGS
+        SHARED_enemy_pick SHEETS_PTR, SHEET_SIZE, SH_CLASS_FLAGS, psi_more, PICK_SHOWN
 ; ENEMY_OPEN: the pop-up for member SI (WP_ASK's too, for its weapons). AX not kept.
+psi_open:                               ; (and the game's, for the powers)
 enemy_open:
         push dword [PK_CREATION]        ; (the pop-up sets the sheet being made and its creature: put back)
         push dword [PK_CREATION + 4]
@@ -32591,13 +32603,16 @@ enemy_tick:
         movzx si, byte [es:enemy_req]
         mov byte [es:enemy_req], 0
         pop es
+        mov ax, si
+        shr ax, 3
+        and si, 7
         dec si
         js .ret
         push dword [cs:s_ip]
         push word [cs:s_fl]
         push dword [cs:s_far]
         call scr_keep
-        call enemy_ask
+        call ask_on_map
         call scr_last
         pop dword [cs:s_far]
         pop word [cs:s_fl]

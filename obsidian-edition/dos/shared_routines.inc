@@ -3258,9 +3258,10 @@ enemy_hit:
 ; with a window of its own (ENEMY_ID: specieswindow.py) of ENEMY_KINDS slots, of which a Seeker is offered the evil.
 ; The kind goes on the sheet's +4, over the experience the games copy there. It is asked for at creation's DONE
 ; (ENEMY_NEW), at a level gained as a ranger (ENEMY_LEVEL: so at 2nd level after a change of class) and on the map when the
-; Loader asks (ENEMY_TICK); EXIT leaves it unpicked. %1 the sheets' far pointer, %2 a sheet's size, %3 its class flags.
+; Loader asks (ENEMY_TICK); EXIT leaves it unpicked. %1 the sheets' far pointer, %2 a sheet's size, %3 its class flags,
+; %4 the picks the psionicists' pop-up is to open with (CS:, a byte, 0 the level's), %5 those left in it (DS:).
 ; ENEMY_OPEN, the helper's own, opens the window for member SI. DS the game's; all registers kept.
-%macro SHARED_enemy_pick 3
+%macro SHARED_enemy_pick 5
 LV_ENEMY       equ 2            ; (LV_MODE's)
 ENEMY_KINDS    equ 9
 ENEMY_FIRST    equ 0x8E0        ; (specieswindow.FIRST)
@@ -3363,21 +3364,45 @@ enemy_take:
         pushad
         push es
         mov si, [cs:lv_member]
-        call enemy_sheet
-        movzx edx, ax
-        mov eax, [es:bx + ENEMY_AT]
-        mov ecx, eax
-        shr ecx, 30
-        dec cx
-        jz .ours
-        mov eax, ENEMY_OURS
-.ours:  and eax, ~(ENEMY_MASK << ENEMY_SHIFT)
-        inc dx
-        shl edx, ENEMY_SHIFT
-        or eax, edx
-        mov [es:bx + ENEMY_AT], eax
+        call enemy_mine
+        inc ax
+        shl ax, ENEMY_SHIFT - 16
+        and word [es:bx + ENEMY_AT + 2], ~(ENEMY_MASK << ENEMY_SHIFT - 16)
+        or [es:bx + ENEMY_AT + 2], ax
         pop es
         popad
+        ret
+
+; ENEMY_MINE: ES:BX member SI's sheet, its +4 made ours, empty, if it held the game's (experience). Others kept.
+enemy_mine:
+        call enemy_sheet
+        push ax
+        mov al, [es:bx + ENEMY_AT + 3]
+        shr al, 6
+        dec al
+        pop ax
+        jz enemy_ret
+        mov dword [es:bx + ENEMY_AT], ENEMY_OURS
+        ret
+
+; PSIONIC PICKS SKIPPED at a level up (Daaki, 2027-01-01: the game lost them) come back at the next load. PSI_LEVEL, in
+; place of the level up's call of the psionicists' pop-up, opens it for member SI and adds the picks left on EXIT to
+; PSI_LATER, six bits beside the species enemy. ASK_ON_MAP opens it for AX of them (the Loader's request,
+; speciesenemy.Asking), what is left again kept, or with AX 0 the species enemy's window. DS the game's; AX, BX and ES changed.
+PSI_LATER      equ 0x3F         ; (of the sheet's byte +6: speciesenemy.LATER_SHIFT, LATER_MASK)
+ask_on_map:
+        or al, al
+        jz enemy_ask
+        mov [cs:%4], al
+        call enemy_sheet
+        sub [es:bx + ENEMY_AT + 2], al  ; (the request holds 31, the sheet 63)
+psi_level:
+        call psi_open
+        mov al, [%5]
+        cmp al, 0
+        je enemy_ret
+        call enemy_mine
+        add [es:bx + ENEMY_AT + 2], al
         ret
 
 ; ENEMY_WORDS_OF: AX the tail's segment, SI kind AL's name there, DI the creatures of it. Others kept.
@@ -3408,7 +3433,8 @@ ENEMY_ROOM equ 320
            db 'ENEMY'
 enemy_bits times ENEMY_MOST / 2 db 0
 enemy_off   db 0                ; (the Loader's: 1 with the Options tab's switch off)
-enemy_req   db 0                ; (the Loader's: the member to ask on the map, from 1; 0 once asked)
+enemy_req   db 0                ; (the Loader's: bits 0-2 the member to ask on the map, from 1, bits 3-7 the psionic picks it
+                                ;   skipped, 0 for its species enemy; 0 once asked)
 enemy_asked dw 0                ; (a bit for each member asked, for the Loader, which clears it at a load)
 enemy_words db 'THE UNDEAD', 0, 'ZOMBIES, SKELETONS', 0
             db 'BEINGS OF OTHER PLANES', 0, 'ELEMENTALS, GENIES', 0
