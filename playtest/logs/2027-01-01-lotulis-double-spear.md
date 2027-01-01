@@ -28,7 +28,14 @@ Gerakis with a wooden double spear and his longsword, the specs double spear, gy
 | Gerakis with the lotulis | AC 7, 1 better = 6 |
 | Terrannus with a lotulis | No parry: a Crusader has weapon expertise, and the parry asks for a weapon spec |
 
-Not seen in either game: an arrow shot at somebody who parries. The helper's tests cover it (`tests/test_cahulaks.py`).
+## Dark Sun Recompiled, 1920x1080
+
+| What | Seen |
+| --- | --- |
+| Wake (`ravager-after-ambush`, the soldiers' house) | The extra attack, the twirl, the parry, and the lotulis' last attack on a second soldier |
+| Draxans' arrows at Gerakis with the lotulis | AC 7, as without it: arrows are not parried |
+| Shattered Lands (`fountain-user`, 19 rounds) | The extra attack and the twirl; both weapons' wide item boxes |
+| `dsun.log` | No "no function" in either game |
 
 ## Learned
 
@@ -38,3 +45,8 @@ Not seen in either game: an arrow shot at somebody who parries. The helper's tes
   hand is at (64,92), the fourth portrait at (28,165).
 - **`buildcheck.py` names two differences that are none** here: `label_put` (its `panel_dirty` is a variable) and the tail's `kit_names` (the Loader writes it).
 - `heads.py` prints the helper's three tables in both games: who is too dull for the twirl, who parries, and the round each was twirled at.
+- **Keep the pointer away from the screen's edge in a fight on Recompiled.** At the top edge (y 8 of 1080) the map scrolls all the time, in foes' turns too.
+  Once the game stood for good in an Arena Guard's turn, in the arrow's flight. That code keeps the arrow inside the view, so a view that scrolls away can keep it from its target (read in the
+  code, not proved). It didn't come again in 19 rounds.
+- **`live.py` sets `DISPLAY` from `PT_DISPLAY`** (`paths.py`): a script that runs it and then sends keys with xdotool sends them to display :55 unless `PT_DISPLAY` is set.
+- `placefoe.py THING 1 0 1` and `THING -1 0 1` on Jenna's turn put a foe on each side of her: the extra attack comes at once.
