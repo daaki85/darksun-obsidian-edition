@@ -178,8 +178,17 @@ How: the scripts' random command has a routine of its own in the game; the
 patched game has DSCLOG look in there (`INT D3h`), which records the roll, its
 range, where the running script is (which tells the three searches and their
 damage rolls apart) and the three counts (`dsloader/searches.py`): a haystack search in the slave pens logs
-`0-10 = 7, an old, soiled loincloth (the party's 2nd find of 6 in hay)`, as
-the game's own message says. Verified in play (before the playtest logs).
+`0-10 = 7, an old, soiled loincloth (the party's 2nd find of 6 in this haystack)`, as
+the game's message says. Verified in play (before the playtest logs).
+
+**A count for each place** (`dsloader/pilesearches.py`, always; Daaki's choices, 2027-01-01). The game's script 8 counts each kind
+in one global number (21 junk, 22 hay, 23 wardrobes), and script 57 the sewer temple's eight holes and grates in number 47. In the
+Loader's copy the count is kept in field 86 of the thing used (the item record's byte +0Eh), which a save keeps with it. At each
+search's start a jump to code after the script's end loads the number from the field, and at the count another stores it back. So the
+game's tests, and the log's reading of the numbers, stay as they are, and the rolls keep the positions that tell them apart.
+**The field doesn't start at 0**: it is 2 or 4 in the files' haystacks, 3 in the junk and 1 in the wardrobes, so a count is kept with 16
+added, and under 16 means not searched yet. Two haystacks share an object number, so the object can't tell them apart; the
+field does. Verified: [log](../playtest/logs/2026-12-31-shared-searches.md). Tests: `test_pilesearches`.
 
 Gedron's safe (GPL 71) rolls 0 to 99 at 6162. The record gives position 6165.
 The script adds one and opens the safe on 5 or less, with another 5 for each of

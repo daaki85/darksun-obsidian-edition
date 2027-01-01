@@ -717,6 +717,8 @@ def script_chunks(gpldata: bytes, kalzith: bool = True, semyon: bool = True,
     out.update(manualcheck.script_chunks(chunks, field_types))
     from . import scriptfixes  # the game's own script bugs mended (scriptfixes.py): always
     out.update(scriptfixes.script_chunks(chunks, out))
+    from . import pilesearches  # a count for each pile, wardrobe and hole searched (pilesearches.py): always
+    out.update(pilesearches.script_chunks(chunks, field_types, out))
     from . import camp  # a fire ring asks: the rest, or only a wait (camp.py; the program runs it): always
     out.update(camp.script_chunks("sl"))
     if elves:  # the Elven Caravan after dark (elvenevenings.py; its people and fire in the objects' copy).

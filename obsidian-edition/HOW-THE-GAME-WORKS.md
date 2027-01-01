@@ -899,14 +899,17 @@ works as a fire ring: [its fix](GAME-BUGS.md#in-wake-of-the-ravager)).
 
 Junk piles, haystacks and wardrobes are searched by one of the game's scripts,
 each with a roll of its own: 0 to N, each number as likely. A low roll finds
-nothing, and junk and hay stop giving anything once the party has found 6
-things in them (each kind counts its own finds); wardrobes count every search,
-and after 6 every wardrobe is empty.
+nothing. A junk pile or a haystack stops giving anything once the party has found 6
+things in it. A wardrobe counts every search, and after 6 it is empty.
+
+Each pile and each wardrobe has a count for itself. In the original game all the haystacks
+shared one count, and so did the junk piles and the wardrobes: 6 finds in one haystack left
+every other haystack with nothing. In a game saved before this change, every pile starts again.
 
 | Search | Roll | Finds nothing on | What the rolls find |
 |---|---|---|---|
-| Junk pile | 0-14 | 0-1, or after 6 finds in junk | 2 a scorpion that strikes and is dodged (no damage); 3 a scrap of paper ("Watch out for the..."); 4 a dead rat; 5 stale bread; 6 a piece of a grainpot; 7 a rat's bite (0-4 damage); 8 magic fruit; 9 wood for a club; 10 a drawing of a four-armed statue; 11 trinkets with a gem; 12 dung; 13 arrows; 14 magic fruit |
-| Haystack | 0-10 | 0-2, or after 6 finds in hay | 3 a bone needle; 4 a piece of a pot; 5 a rat's bite (0-4 damage); 6 a table leg for a club; 7 a soiled loincloth; 8 15 ceramic coins; 9 a bug; 10 a small gem |
+| Junk pile | 0-14 | 0-1, or after 6 finds in this pile | 2 a scorpion that strikes and is dodged (no damage); 3 a scrap of paper ("Watch out for the..."); 4 a dead rat; 5 stale bread; 6 a piece of a grainpot; 7 a rat's bite (0-4 damage); 8 magic fruit; 9 wood for a club; 10 a drawing of a four-armed statue; 11 trinkets with a gem; 12 dung; 13 arrows; 14 magic fruit |
+| Haystack | 0-10 | 0-2, or after 6 finds in this haystack | 3 a bone needle; 4 a piece of a pot; 5 a rat's bite (0-4 damage); 6 a table leg for a club; 7 a soiled loincloth; 8 15 ceramic coins; 9 a bug; 10 a small gem |
 | Wardrobe | 0-10 | 0-2 (after 6 searches, empty) | 3 a rat's bite (0-4 damage); 4 a piece of a pot; 5 "Gareth the scribe was here."; 6 magic fruit; 7 a falling pot (0-5 damage); 8 a small gem; 9 a falling pot that misses; 10 "Don't trust Pehtucl." |
 
 The script also has outcomes for the rolls that find nothing: in junk a
@@ -914,6 +917,11 @@ scorpion's bite (0-4 damage) on 0 and a rodent on 1, in hay dung, a skull and a
 mummified rat, in a wardrobe a butterfly, a spider and 15 coins. Its "nothing"
 check comes first, so they never happen: the only scorpion a junk pile gives is
 the one dodged on 2, which does no harm.
+
+**The holes and grates of the sewer temple** are searched in the same way. The party can reach into eight of them: five
+holes and three grates. About 4 searches in 10 find something, and each hole or grate has one find. In the original game the eight
+shared 7 finds, so some could be empty because of the others. A find is one of six, each as likely: a Dagolar
+Slime that attacks (two of the six), a bite for 3 damage, heavy bones, 100 ceramic pieces or a dagger.
 
 How it works: [DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#searching-junk-hay-and-wardrobes).
 
