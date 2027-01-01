@@ -1,0 +1,66 @@
+~ Terrannus attacks Earth Elemental: d20 = 17, needs 11+ (50%), hits AC -4, target AC 2 -> HIT
+~     THAC0 16, +3 STR = 13
+~   Terrannus hits Earth Elemental for 8: 1d1 = [1] +7 STR 19
+Gerakis uses Armor Skill: d20 = 14, needs 13 or less (DEX 15 - 2) -> fails
+Gerakis uses Arena Acting: d20 = 3, needs 13 or less (CHA 14 - 1) -> +3 to hit and damage in round 2
+  Earth Elemental takes none of the 8 damage: a protection or resistance took it
+Round 1: Ar'Anda 33, Thy'rokh 27, Earth Elemental 26, Terrannus 25, Gerakis 21
+    Ar'Anda 33 = 20 + 9 (0-9 roll) +4 DEX
+    Thy'rokh 27 = 20 + 3 (0-9 roll) +4 DEX
+    Earth Elemental 26 = 20 + 6 (0-9 roll)
+    Terrannus 25 = 20 + 3 (0-9 roll) +2 DEX
+    Gerakis 21 = 20 + 1 (0-9 roll)
+Gerakis fights wild: d20 = 19, needs 18 or less (CON 22 -4) -> fails: -3 to hit and AC 3 worse (10 at worst) for the fight
+Ar'Anda's turn
+Ar'Anda hides in shadows: d100 = 9, needs 73 or less (73, not halved in daylight for the Elven Shadow-walker) -> hidden
+  Ar'Anda moves silently: d100 = 69, needs 85 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Thy'rokh's turn
+Earth Elemental's turn
+Earth Elemental attacks Terrannus: d20 = 16, needs 7+ (70%), hits AC -7, target AC 2 -> HIT
+    THAC0 9 = 9
+  Earth Elemental hits Terrannus for 11: 2d10 = [9 + 2]
+  Terrannus now 53/64 HP (-11)
+Terrannus's turn
+Chosen with Tab: Earth Elemental (1 HP), needs 11+ (50%) - Enter attacks it
+Terrannus fights bare-handed in Earth Elemental's reach: an attack of opportunity (4 more this round)
+Earth Elemental attacks Terrannus: d20 = 11, needs 7+ (70%), hits AC -2, target AC 2 -> HIT
+    THAC0 9 = 9
+  Earth Elemental hits Terrannus for 15: 2d10 = [10 + 5]
+Terrannus attacks Earth Elemental: d20 = 4, needs 11+ (50%), hits AC 9, target AC 2 -> miss
+    THAC0 16, +3 STR = 13
+  Terrannus now 38/64 HP (-15)
+Chosen with Tab: Earth Elemental (1 HP), needs 11+ (50%) - Enter attacks it
+Gerakis's turn
+Round 2: Thy'rokh 32, Ar'Anda 31, Terrannus 31, Gerakis 26, Earth Elemental 23
+    Thy'rokh 32 = 20 + 8 (0-9 roll) +4 DEX
+    Ar'Anda 31 = 20 + 7 (0-9 roll) +4 DEX, tie broken by 103 (0-199 roll)
+    Terrannus 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 7 (0-199 roll)
+    Gerakis 26 = 20 + 6 (0-9 roll)
+    Earth Elemental 23 = 20 + 3 (0-9 roll)
+Thy'rokh's turn
+Ar'Anda's turn
+Ar'Anda hides in shadows: d100 = 44, needs 73 or less (73, not halved in daylight for the Elven Shadow-walker) -> hidden
+  Ar'Anda moves silently: d100 = 55, needs 85 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Terrannus's turn
+Chosen with Tab: Earth Elemental (1 HP), needs 11+ (50%) - Enter attacks it
+Terrannus attacks Earth Elemental: d20 = 20 (natural 20), needs 11+ (50%), hits AC -7, target AC 2 -> HIT
+    THAC0 16, +3 STR = 13
+  Terrannus hits Earth Elemental for 8: 1d1 = [1] +7 STR 19
+Gerakis's turn
+Chosen with Tab: Earth Elemental (1 HP), Obsidian Dragonsbane +4 needs 3+ (90%), from behind 2+ (95%); Metal Longsword +1 needs 8+ (65%), from behind 6+ (75%) - Enter attacks it
+Gerakis attacks Earth Elemental with Obsidian Dragonsbane +4 (1d8+4): d20 = 9, needs 3+ (90%), hits AC -4, target AC 2 -> HIT
+    THAC0 14, +6 STR, +4 weapon, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting, +3 Arena Acting = 5
+Gerakis uses Taunting on Earth Elemental: d20 = 20, needs 15 or less (WIS 15) -> fails
+  Gerakis hits Earth Elemental for 28: 1d12 = [7] +4 weapon +2 specialized +3 Arena Acting (1d12 instead of 1d8: a large target) +12 STR 24
+  Earth Elemental now 0/60 HP (-1)
+Earth Elemental is killed
+Ar'Anda's turn
+Ar'Anda can't try to hide again this round
+XP for Earth Elemental (worth 7,000):
+  Ar'Anda +641 XP (+58 bonus: Preserver, INT 18; Psionicist, CON 17 WIS 18; Thief, DEX 21)
+  Terrannus +1,925 XP (+175 bonus: Cleric, WIS 19)
+  Thy'rokh +918 XP (+43 bonus, Fighter: STR 19)
+  Gerakis +1,925 XP (+175 bonus: Gladiator, STR 24)
+Fight over: 2 rounds, 1 kill; the party dealt 1 damage and took 26
+    Terrannus: 1 of 2 attacks hit, 1 dealt, 1 kill, took 26
+    Gerakis: 1 of 1 attacks hit
