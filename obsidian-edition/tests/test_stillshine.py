@@ -28,6 +28,13 @@ class DotsTest(unittest.TestCase):
         picture = icons.encode(still.shone(self.ROWS, still.GREEN, PALETTE, False))
         self.assertIs(still.area_icon(picture, "braxat-shield", PALETTE, False), picture)
 
+    def test_an_icon_in_the_grounds_ripple_gets_a_shine(self):
+        """Every item a player makes magic in the area editor shines (Daaki's ask, 2027-01-01): one copied from the Living Cloak lay still."""
+        rows = [[224 + (x + y) % 16 if x < 4 else 150 + y for x in range(8)] for y in range(8)]
+        self.assertFalse(still.still(rows, False))
+        made = icons.decode(still.area_icon(icons.encode(rows), None, PALETTE, False))
+        self.assertGreaterEqual(sum(lit(made, False)), still.LEAST)
+
     def test_every_named_color_is_an_areas_icon(self):
         self.assertLessEqual(set(still.AREA_COLORS), set(areaitems.ICONS))
 
