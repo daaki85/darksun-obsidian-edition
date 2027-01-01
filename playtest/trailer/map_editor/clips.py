@@ -24,26 +24,56 @@ def pick_piece(d, x0, y0, x1, y1):
     for i in range(1, 26): cmd += ['mousemove',str(int(x+(a-x)*i/25)),str(int(y+(b-y)*i/25)),'sleep','0.02']
     subprocess.Popen(cmd+['sleep','0.1','mouseup','1']); d.px = (a, b); yield 1300
 
-def newmap(d):
-    d.ed.folder('/tmp/film/sl'); yield 2500
-    d.film('newmap')
-    yield from d.say('This is the area editor. Open Area Editor.bat, beside the Loader.', 1)
-    yield from d.say('Every map in the game has a number. This list shows which are free.', 1)
-    yield from d.rest(); yield d.press('Close')
-    yield from d.say('A new map starts as a copy of one of the game\'s maps. Choose File, New map.')
+def source(d, n):
+    """New map, and the game's map N chosen in the list"""
     yield from d.menu('File', 'New map')
     lb = d.kind(tk.Listbox)[0]; rows = [lb.get(i) for i in range(lb.size())]
-    for n in ('3', '8'): yield d.choose(lb, next(i for i, r in enumerate(rows) if r.split()[0] == n)); yield 900
-    yield from d.say('Ours will be a copy of the Silt Sea\'s southern shore.')
-    yield d.choose(lb, next(i for i, r in enumerate(rows) if r.split()[0] == '5')); yield 900
-    yield from d.say('For an empty map, press Start blank. You get this one\'s plain ground with nothing on it.')
-    yield d.over(d.button('Start blank')) + 900; d.shot('blank'); yield from d.rest()
-    yield from d.say('We keep the shore and its cliffs, so we press Choose.'); yield 900
-    yield d.press('Choose'); yield 900; yield d.press('Create'); yield 1200
+    yield d.choose(lb, next(i for i, r in enumerate(rows) if r.split()[0] == n)) + 300
+def blank(d):
+    """a map from nothing: the empty ground, a hill, a camp, plants and people on it"""
+    MAP.unlink(missing_ok=True); d.ed.folder('/tmp/film/sl'); yield 2500; yield d.press('Close'); yield 300
+    d.film('blank'); d.brisk = True
+    yield from d.say('This is the area editor. File, New map begins a map.')
+    yield from source(d, '5')
+    yield from d.say('Press Start blank to begin with nothing but ground.')
+    yield d.press('Start blank'); yield 500; yield d.press('Create'); yield 700; d.shot('blank0')
+    yield from d.say('Here is the blank map: bare ground from edge to edge.')
+    yield from d.pan(90, 70, 50); yield from d.pan(44, 40, 50); d.shot('blank1')
+    yield from d.say('Hold Ctrl and drag to fill a box. We make it a sea of silt.')
+    subprocess.run(['xdotool','keydown','ctrl']); d.skip(1.5); yield from d.drag([(7.3,23.4),(81,57)]); d.skip(1); subprocess.run(['xdotool','keyup','ctrl']); yield 500; d.shot('blank1b')
+    yield from d.say('Draw, Cliffs raises an island. Silt is its low ground.')
+    yield from d.menu('Draw', 'Cliffs'); yield 200; yield d.press('High ground'); yield 200; d.shot('cliffwin'); yield d.press('Pick on the map', nth=1); yield 300; yield d.tap((30, 50)); yield 500; d.shot('cliffwin2'); yield d.press('Draw'); yield 200; d.skip(1.5)
+    yield from d.drag(HILL); d.skip(1); print('HILL', d.ed.status.get(), d.ed.prompt.cget('text')); yield 500; d.shot('blank1c'); yield d.key('<Escape>'); d.shot('blank2'); print(d.ed.status.get())
+    yield from d.say('Copy a piece brings a camp from another map.')
+    yield from d.menu('Draw', 'Copy a piece'); yield 300
+    yield from d.combo(d.kind(ttk.Combobox)[0], '2 '); yield 400
+    yield from pick_piece(d, 39, 18, 48, 31); yield d.press('Take it'); yield 200
+    yield d.tap((46, 40)); yield 700; yield d.key('<Escape>'); d.shot('blank3'); print(d.ed.status.get())
+    yield from d.say('Scatter grows plants where you draw.')
+    yield from scatter(d, [(29,36),(36,32),(40,34),(36,40),(33,46),(44,47),(56,46),(57,36),(50,32)])
+    d.shot('blank4')
+    yield from d.say('Then put some people in.')
+    yield d.press('Objects', d.root); yield from d.find('Villager'); yield d.tap((39, 42)); yield 300
+    yield from d.find('Druid'); yield d.tap((52, 43)); yield 900; d.ed.select(None); d.shot('blank5')
+    yield from d.cut(); kept(d, 'blank')
+HILL = [(26,36),(30,31),(38,29),(50,29),(60,32),(63,38),(60,46),(50,49),(38,49),(29,45),(26,36)]
+def scatter(d, line):
+    from dsloader.areaeditscatter import CELL, ACROSS
+    yield from d.menu('Draw', 'Scatter'); yield 500
+    c = d.top().canvas if hasattr(d.top(),'canvas') else d.kind(tk.Canvas)[-1]; d.shot('scatter')
+    for i in SCATTER: yield d.glide(c.winfo_rootx()+i%ACROSS*CELL+CELL//2, c.winfo_rooty()+i//ACROSS*CELL+CELL//2, 'sleep','0.1','click','1') + 450
+    yield d.press('Many'); yield d.press('Draw'); yield 300; d.skip(2)
+    yield from d.drag(line); d.skip(1); yield 900; yield d.key('<Escape>'); print(d.ed.status.get())
+def newmap(d):
+    MAP.unlink(missing_ok=True); d.ed.folder('/tmp/film/sl'); yield 2500; yield d.press('Close'); yield 300
+    d.film('newmap'); d.brisk = True
+    yield from d.say('You can also start from a copy of a game map. Our quest will use this shore.')
+    yield from source(d, '5')
+    yield d.press('Choose'); yield 500; yield d.press('Create'); yield 700
     yield from d.say('The land comes with it, and the story does not. That part is yours to write.')
-    yield from d.pan(44, 84, 60); yield 600
+    yield from d.pan(44, 84, 60); yield 300
     yield from d.menu('Edit', 'Map name'); yield 300
-    yield from d.say('Name it first. The party\'s Journal will use the name.')
+    yield from d.say('Name it, and the party\'s Journal will use the name.')
     yield from d.fillin(d.entries()[0], 'The Dry Well', 14); yield 500; d.shot('name')
     yield d.press('Apply'); yield 500
     yield from d.cut(); kept(d, 'newmap')
@@ -72,13 +102,7 @@ def land(d):
     yield from d.menu('Draw', 'Cliffs'); yield 300; yield d.press('Crag'); yield 500; yield d.press('Draw'); yield 300
     yield from d.drag([(60,72),(64,70.5),(68,72),(69,75),(65,77),(61,76),(60,72)]); yield 600; yield d.key('<Escape>')
     yield from d.say('Scatter adds plants and stones in clumps, the way the game does.')
-    yield from d.menu('Draw', 'Scatter'); yield 500
-    c = d.top().canvas if hasattr(d.top(),'canvas') else d.kind(tk.Canvas)[-1]; d.shot('scatter')
-    for i in SCATTER: 
-        from dsloader.areaeditscatter import CELL, ACROSS
-        yield d.glide(c.winfo_rootx()+i%ACROSS*CELL+CELL//2, c.winfo_rooty()+i//ACROSS*CELL+CELL//2, 'sleep','0.1','click','1') + 450
-    yield d.press('Many'); yield d.press('Draw'); yield 300; d.skip(2)
-    yield from d.drag([(53,73),(58,73),(60,78),(68,79),(69,83),(62,82),(54,82),(53,73)]); d.skip(1); yield 900; yield d.key('<Escape>'); print(d.ed.status.get())
+    yield from scatter(d, [(53,73),(58,73),(60,78),(68,79),(69,83),(62,82),(54,82),(53,73)])
     yield from d.say('Ground paints single tiles, borrowed from any map. Hold Ctrl to fill a box.')
     cb = d.kind(ttk.Combobox, d.root)[0]; yield from d.combo(cb, '3 '); yield 400
     yield from d.fillin(next(w for w in d.entries(d.root)), '168'); d.ed.brush.set('168'); yield 300

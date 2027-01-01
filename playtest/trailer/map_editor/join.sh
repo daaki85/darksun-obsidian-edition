@@ -3,7 +3,7 @@
 # Check the size it prints (under 20 MB); raise CRF by 1 to make the film about a tenth smaller.
 set -e
 P=/tmp/film/piece; T=/tmp/film; OUT=$1; CRF=$2
-g1="open title newmap-card newmap land-card land person-card person"
+g1="open title blank-card blank blankwalk newmap land-card land person-card person"
 g2="talk-card talk raiders-card raiders chief-card chief"
 g3="treasure-card treasure trigger-card trigger quest-card quest door-card door check-card check"
 g4="play-card play more-card more stock wake end"

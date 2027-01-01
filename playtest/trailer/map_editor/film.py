@@ -10,7 +10,7 @@ def caption(self, w, text, *a, **k): w.words = text; return cap(self, w, text, *
 Menu.caption = caption
 class F(D):
     def __init__(s, root):
-        super().__init__(root); s.marks = []; s.free = 0; s.px = (1000, 400); s.rec = None
+        super().__init__(root); s.marks = []; s.free = 0; s.px = (1000, 400); s.rec = None; s.brisk = False
     # the film
     def film(s, name):
         s.name = name
@@ -32,7 +32,7 @@ class F(D):
     def say(s, text, more=0, least=0):
         """a caption: the one before has its time first, to read it at 13 letters a second and then look at the window"""
         yield from s.rest()
-        s.marks.append(('say', s.now(), text)); s.free = time.time() + max(least, 2.0 + len(text)*0.056) + more
+        s.marks.append(('say', s.now(), text)); s.free = time.time() + max(least, 1.0 + len(text)*0.062 if s.brisk else 2.0 + len(text)*0.056) + more
         yield 250
     def skip(s, factor):
         """from here on the film runs FACTOR times as fast (1: as it was)"""

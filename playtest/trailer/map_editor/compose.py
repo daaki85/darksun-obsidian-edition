@@ -1,16 +1,34 @@
 """compose.py clip NAME... | card NAME...: the tutorial's pieces: each editor clip with its caption strip, and its chapter card.
 Pieces go to /tmp/film/piece/. join.py puts them together with the music."""
-import json, os, subprocess, sys
+import json, os, re, subprocess, sys
 from PIL import Image, ImageDraw, ImageFont
 F = '/tmp/trailer/fonts/'; RAW = '/tmp/film/raw/'; OUT = '/tmp/film/piece/'; os.makedirs(OUT, exist_ok=True)
 SAND, GOLD, DARK = (240, 206, 150), (206, 142, 62), (19, 16, 34)
-CHAPTERS = {'newmap': 'A new map', 'land': 'Build the land', 'person': 'People and quest items', 'talk': 'Talk and quest scripting',
+CHAPTERS = {'blank': 'A new map', 'newmap': 'A new map', 'land': 'Build the land', 'person': 'People and quest items', 'talk': 'Talk and quest scripting',
     'raiders': 'Someone to fight', 'chief': 'Stats, class, powers and gear', 'treasure': 'Treasure', 'trigger': 'Triggers',
     'quest': 'The Journal', 'door': 'A way in', 'check': 'Check, save and test', 'play': 'Play it', 'more': 'More to try', 'stock': 'More to try', 'wake': 'More to try'}
 # (a menu or window not yet drawn again, left out)
-CUTS = {'land': [(47.07, 48.98)], 'chief': [(2.42, 3.82)]}
+CUTS = {'newmap': [(4.27, 4.37), (5.47, 5.64)], 'blank': [(6.27, 6.58)], 'land': [(47.07, 48.98)], 'chief': [(2.42, 3.82)]}
 ENC = ['-r', '30', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '12', '-pix_fmt', 'yuv420p', '-an']
 def font(n, s): return ImageFont.truetype(F+n+'.ttf', s)
+def stills(name):
+    """[(from, to)]: where nothing on a take moves for 0.8 seconds or more"""
+    p = f'{RAW}{name}.still.json'
+    if not os.path.exists(p) or os.path.getmtime(p) < os.path.getmtime(f'{RAW}{name}.mkv'):
+        log = subprocess.run(['ffmpeg', '-hide_banner', '-i', f'{RAW}{name}.mkv', '-vf', 'scale=800:-1,freezedetect=n=0.0005:d=0.8', '-f', 'null', '-'], capture_output=True, text=True).stderr
+        starts, ends = ([float(x) for x in re.findall(rf'freeze_{w}: ([\d.]+)', log)] for w in ('start', 'end')); json.dump(list(zip(starts, ends)), open(p, 'w'))
+    return json.load(open(p))
+def reading(text): return .8 + len(text)/15
+def tighten(name, marks):
+    """waits taken out: under each caption the picture stands still no longer than reading it needs"""
+    marks.sort(key=lambda m: m[1]); _, to = timeline(marks); says = [m for m in marks if m[0] == 'say']; end = next(m[1] for m in marks if m[0] == 'end'); out = []
+    for m, nxt in zip(says, [n[1] for n in says[1:]]+[end]):
+        spare = to(nxt) - to(m[1]) - reading(m[2])
+        rest = [(max(a, m[1]), min(b, nxt)) for a, b in stills(name)]; rest = sorted((r for r in rest if r[1]-r[0] > .7 and abs(to(r[1])-to(r[0])-(r[1]-r[0])) < .01), key=lambda r: r[0]-r[1])
+        level = max((r[1]-r[0] for r in rest), default=0)
+        while level > .8 and sum(max(0, b-a-level) for a, b in rest) < spare: level -= .02  # (the long ones down to one length, never under 0.8)
+        out += [(a+level-.2, b-.2) for a, b in rest if b-a-level > .05]
+    return out
 def strip(text, chapter, path):
     im = Image.new('RGB', (1920, 120), DARK); d = ImageDraw.Draw(im); d.rectangle((0, 0, 1920, 2), fill=(70, 58, 100))
     f = font('AlegreyaSans-500', 24); d.text((960, 24), chapter, font=f, fill=GOLD, anchor='mm')
@@ -40,6 +58,7 @@ def zoomed(marks, to):
 def clip(name):
     marks = json.load(open(RAW+name+'.json'))
     for a, b in CUTS.get(name, ()): marks += [['speed', a, 60], ['speed', b, 1]]
+    for a, b in tighten(name, marks): marks += [['speed', a, 60], ['speed', b, 1]]
     marks.sort(key=lambda m: m[1]); segs, to = timeline(marks); total = to(segs[-1][1]); says = [(to(m[1]), m[2]) for m in marks if m[0] == 'say']
     lines = ['ffconcat version 1.0']
     for i, (t, text) in enumerate(says):
