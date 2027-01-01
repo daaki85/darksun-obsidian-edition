@@ -63,6 +63,7 @@ Releases, newest first (2.20.0 and older in the archive):
 
 - **Docs**: the ranger kits' table listed "any bow from 9th level" among what a Seeker gains. Other rangers can always use one, so it now stands under Costs: the sphere limits
   a Seeker's bows too before 9th level. The creation screen's panel reads the same table. The game is unchanged.
+- **Docs**: Tend Wounds' examples go on past level 9, since its healing keeps growing with the ranger's level.
 
 **The writing of both games after Codex's review** (both games, branch `claude/codex-writing-review`; issues #2069 to #2075, Daaki's card, 2027-01-01)
 

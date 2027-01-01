@@ -179,7 +179,8 @@ with the bow as well, without choosing it. You have it only if you choose the bo
 until ranger level 9.
 
 From ranger level 6 you know **Tend Wounds**. After a fight you make a check against your WIS −2. If it succeeds, each wounded party member
-who is alive gets back 1d3 hit points for every three ranger levels, so 2d3 at level 6 and 3d3 at level 9.
+who is alive gets back 1d3 hit points for every three ranger levels. That is 2d3 at level 6, 3d3 at level 9 and 4d3 at level 12, and it keeps
+growing to 8d3 at level 24.
 
 ## Thief kits
 
