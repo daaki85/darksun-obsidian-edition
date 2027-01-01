@@ -1,6 +1,6 @@
 # Obsidian Edition: Dark Sun Recompiled
 
-Dark Sun Recompiled runs both games without DOSBox and fills a wide screen with them. This page tells how to start with it and what
+Dark Sun Recompiled runs both games in widescreen, without DOSBox. This page tells how to start with it and what
 looks different there. To play in DOSBox instead, see [DOSBox-X or GOG's DOSBox](ENGINES.md).
 
 ## Contents
@@ -18,10 +18,10 @@ looks different there. To play in DOSBox instead, see [DOSBox-X or GOG's DOSBox]
 
 ## The program and the mod
 
-![Shattered Lands in the wide view: a fight in Mikquetzl's temple, with the combat log at the bottom right](docs/recompiled-wide-view.png)
+![Shattered Lands in the wide view: the party at the gate of the opening arena, with the combat log at the bottom right](docs/recompiled-wide-view.png)
 
 [Dark Sun Recompiled](https://github.com/daaki85/darksun-recompiled) contains no part of the games. It builds each one on your
-computer, from your own copy, and from then on that game runs by itself.
+computer, from your copy, and from then on that game runs by itself.
 
 **It's still an alpha.** Not every part of the games has been tried on it ([how
 far](https://github.com/daaki85/darksun-recompiled#status-alpha)), so a game may stop with an error. Keep your DOSBox installation
@@ -60,8 +60,8 @@ py -3-64 -m dsloader launch --dosbox
 On Linux, type `python3` in place of `py -3-64`, here and in these pages' other commands.
 
 **Updating.** Keep your old folder until you have checked the new one. If the program finds an older copy of the mod, choose **New
-version**. It first copies your options, named saves, Journal and own maps from there. If it doesn't ask, [copy them
-yourself](README.md#updating) (step 3). [The program's own
+version**. It first copies your options, named saves, Journal and the maps you made from there. If it doesn't ask, [copy them
+yourself](README.md#updating) (step 3). [Dark Sun Recompiled's
 guide](https://github.com/daaki85/darksun-recompiled/blob/HEAD/docs/PLAYING.md#the-obsidian-edition-that-comes-with-it) has every case.
 
 Update the program and the mod together. The mod needs Dark Sun Recompiled 0.3.0 or later and warns you about an older one. Choose
@@ -70,12 +70,12 @@ Update the program and the mod together. The mod needs Dark Sun Recompiled 0.3.0
 **Your saves** are in one of two places ([the whole list](README.md#where-your-saves-are)):
 
 - **You start through RecompLauncher, or with a data folder (`--data`):** in that folder, under `saves/shatteredlands-obsidian` or
-  `saves/wakeofravager-obsidian`. When the mod starts, it copies saves there that only the game's own folder has.
-- **You start any other way:** in the game's own folder. DOSBox may keep Shattered Lands' saves in a folder called `cloud_saves`
+  `saves/wakeofravager-obsidian`. When the mod starts, it copies saves there that only the game's folder has.
+- **You start any other way:** in the game's folder. DOSBox may keep Shattered Lands' saves in a folder called `cloud_saves`
   instead. Such a save shows here once you [copy it](README.md#where-your-saves-are) to the game's folder.
 
-**Your options** count here too, except DOSBox's own speed, picture and music. In their place Dark Sun Recompiled has [switches of its
-own](#its-switches-on-the-options-tab) and [wide window sizes](LOADER.md#settings-restore-defaults-leaves-alone).
+**Your options** count here too, except the speed, picture and music of DOSBox. In their place Dark Sun Recompiled has [other
+switches](#its-switches-on-the-options-tab) and [widescreen window sizes](LOADER.md#settings-restore-defaults-leaves-alone).
 
 **A game controller** works in both games, with the mod or without: [what each button
 does](https://github.com/daaki85/darksun-recompiled/blob/HEAD/docs/PLAYING.md#with-a-controller). While one is connected, the game
@@ -88,13 +88,13 @@ takes a few seconds.
 
 In the original games somebody who isn't walking or fighting is a still picture. With the mod they move here, in both games:
 
-- **Most people breathe**, your own party too. Now and then they look about, bow their heads or shift their weight, each in their own time.
-- **Beasts and monsters** move in their own way. A wyvern beats its wings, a mastyrial works its pincers, a jaguar swings its tail and a
+- **Most people breathe**, your party too. Now and then they look about, bow their heads or shift their weight, but not all at the same moment.
+- **Beasts and monsters** move as their kind does. A wyvern beats its wings, a mastyrial works its pincers, a jaguar swings its tail and a
   giant snake flicks its tongue.
 - **Skeletons, zombies, golems and earth elementals** don't breathe, so they stand still.
 - **A druid changed into a beast** ([Shapeshift](PLAYER-GUIDE.md#shapeshift)) moves as the beast does.
 
-**A** or **F6** stops all this and starts it again. In DOSBox the figures stand still, and the same save plays in both.
+**F6** stops all this and starts it again. In a fight **A** does the same. In DOSBox the figures stand still, except the arena's crowd and its Announcer. The same save plays in both.
 ([Developer notes](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand).)
 
 ![A moving picture: a wyvern beats its wings, a mastyrial works its pincers, a jaguar swings its tail and a screamer beetle clicks its jaws, while the party breathes](docs/moving-figures-beasts.gif)
@@ -103,16 +103,18 @@ In the original games somebody who isn't walking or fighting is a still picture.
 
 ## The wide view
 
-Dark Sun Recompiled fills a wide screen (16:9). DOSBox shows the games' own squarer picture (4:3). The pictures below put the two side
+Dark Sun Recompiled plays the games in widescreen (16:9), so you see more of the map. This manual calls that picture the wide view.
+DOSBox shows the original, squarer picture (4:3). The pictures below put the two side
 by side. If you'd rather play in 4:3 here too, switch off **Wide view** on the Options tab.
 
-The game underneath is the same. It still works with its own smaller view inside the wide one, so a few things happen only in that part.
+The game underneath is the same. It still works as if you saw only the smaller original picture, and in a few places you notice that: the
+chance to hit, for example, shows only over enemies near the member whose turn it is.
 
 ### The map in the wide view
 
-![The slave pens in Shattered Lands, in the game's own picture and in the wide view](docs/wide-map-sl.png)
+![The slave pens in Shattered Lands, in the original 4:3 picture and in the wide view](docs/wide-map-sl.png)
 
-![Tyr in Wake of the Ravager, in the game's own picture and in the wide view](docs/wide-map-ravager.png)
+![Tyr in Wake of the Ravager, in the original 4:3 picture and in the wide view](docs/wide-map-ravager.png)
 
 - **The map stays where you put it**, in fights too. Your party can walk off the picture, and foes can act where you don't
   see them. **H** brings the map back to the leader.
@@ -136,9 +138,9 @@ original game's dots, on a screen 1080 dots high. You start at 3. At 5 you see l
 
 ### Colours and light
 
-With the mod, the wide view shows both games in far more colours than their own 256.
+With the mod, the wide view shows both games in far more colours than the 256 they were made with.
 
-![The slave pens in Shattered Lands at midnight: without Full color light each brazier lights a small hard-edged ring, and with it a wide, soft pool of orange light](docs/wide-night-light.png)
+![The slave pens in Shattered Lands at midnight: without Full color light each brazier lights a small hard-edged ring, and with it a wide, soft pool of light on the floor and the wall behind it](docs/wide-night-light.png)
 
 - **Night and firelight** are worked out in full colour. A flame's light fades out softly and tints the ground around it.
 - **Lights reach further** than in DOSBox, as far as the *Player's Handbook* says. [The table](PLAYING-WITH-THE-MOD.md#day-and-night) has every
@@ -154,9 +156,9 @@ If you like the old look better, you can turn off **Full color light**, **Richer
 
 ### The inventory and shops in the wide view
 
-![Gerakis in Shattered Lands, in the game's own picture and in the wide view: above, his inventory; below, his gythka's box](docs/wide-inventory-sl.png)
+![Gerakis in Shattered Lands, in the original 4:3 picture and in the wide view: above, his inventory; below, his gythka's box](docs/wide-inventory-sl.png)
 
-![Thy'rokh in Wake of the Ravager, in the game's own picture and in the wide view: above, his inventory; below, his gythka's box](docs/wide-inventory-ravager.png)
+![Thy'rokh in Wake of the Ravager, in the original 4:3 picture and in the wide view: above, his inventory; below, his gythka's box](docs/wide-inventory-ravager.png)
 
 You click in the same places as in the original, but there is room to say more:
 
@@ -164,11 +166,11 @@ You click in the same places as in the original, but there is room to say more:
   [THAC0](PLAYER-GUIDE.md#glossary).
 - **SKILLS** is a column for a thief's skills. Under it stands **READ**, the chance to [read
   languages](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets), which the mod adds.
-- **Magic items shine in new ways**, here and on the figures. A glint runs along weapons and armour. In items with a name of their own
+- **Magic items shine in new ways**, here and on the figures. A glint runs along weapons and armour. In named items
   the colour flickers, ripples, swells or sparks. Rings, gems and potions shine as in DOSBox.
 - **Talk faces and inventory paintings have richer colours**, many more than the game's 256. The drawings are the same.
 
-![Cilla in Shattered Lands and Ar'Anda in Wake of the Ravager, in the game's own picture and with the wide view's SKILLS column](docs/wide-inventory-thief.png)
+![Cilla in Shattered Lands and Ar'Anda in Wake of the Ravager, in the original 4:3 picture and with the wide view's SKILLS column](docs/wide-inventory-thief.png)
 
 - **The item box** opens on a parchment and names each thing it tells: the value, the hands it takes, the material, the damage and who can
   use it. With the mod it also has the full name, the [trait](PLAYER-GUIDE.md#equipment) and what the item's magic does.
@@ -181,55 +183,63 @@ You click in the same places as in the original, but there is room to say more:
 
 ### Making characters in the wide view
 
-![Making a Battle Mage in Shattered Lands, on the game's own board and on the wide one](docs/wide-creation-sl.png)
+![Making a Battle Mage in Shattered Lands, on the original screen and on the wide one](docs/wide-creation-sl.png)
 
-![Making a Mind Warrior in Wake of the Ravager, on the game's own board and on the wide one](docs/wide-creation-ravager.png)
+![Making a Mind Warrior in Wake of the Ravager, on the original screen and on the wide one](docs/wide-creation-ravager.png)
 
 With the mod there is a parchment on the right:
 
 - **It explains your last pick**: the race, the class, the kit, a priest's sphere or a discipline. For more than one class, it tells what
   they give together.
-- **SPELLS, PSIONICS and WEAPONS** below it open the game's own windows for these picks before you click **DONE**. You see a button only
-  if the character has something to pick there. A second click starts those picks over. What you leave out, **DONE** asks you for.
+- **SPELLS, PSIONICS and WEAPONS** below it open the game's windows for these picks before you click **DONE**. You see a button only
+  if the character has something to pick there. A second click starts those picks over. If you skip one, **DONE** asks you for it.
 
 ![Four of the parchment's pages: the thri-kreen, a mul druid and fighter, the sphere of fire, and Wake of the Ravager's half-giant](docs/wide-creation-panels.png)
 
-Without the mod you see the game's own screen in the middle of the window.
+Without the mod you see the original screen in the middle of the window.
 
 ### The other screens in the wide view
 
 - **Conversations** have wider boxes for the speaker's words and your replies.
-- **The mod's own pages** are wide too: [the Journal](PLAYING-WITH-THE-MOD.md#the-journal-in-the-game), [the world
+- **The pages that the mod adds** are wide too: [the Journal](PLAYING-WITH-THE-MOD.md#the-journal-in-the-game), [the world
   map](PLAYING-WITH-THE-MOD.md#the-world-map), [the calendar](PLAYING-WITH-THE-MOD.md#the-merchants-calendar) and the keys.
-- **Looking at a monster in a fight** gives you a wider box. Its hit points, AC, THAC0, magic resistance and alignment have a column of
-  their own, with [its defences and attacks](PLAYING-WITH-THE-MOD.md#looking-at-a-monster) below.
+- **Looking at a monster in a fight** gives you a wider box. Its hit points, AC, THAC0, magic resistance and alignment stand in one
+  column, with [its defences and attacks](PLAYING-WITH-THE-MOD.md#looking-at-a-monster) below.
 - **Every other window**, such as the game menu or USE, stands at its usual size over the darkened map.
 
 ## Its switches on the Options tab
 
-They are in the section **Dark Sun Recompiled**, for both games, and count from the next start. DOSBox doesn't use them. As long as you
-leave a switch alone, the program goes by its own settings file, `dsun.ini`.
+They are in the section **Dark Sun Recompiled**, for both games, and take effect the next time you start the game. DOSBox doesn't use them.
+[The Options tab's table](LOADER.md#the-options-tab-at-a-glance) shows which are on from the start. As long as you
+leave a switch alone, the program follows its settings file, `dsun.ini`.
 
-- **Wide view** (on): the map fills a 16:9 window. Switched off, you see the game's own 4:3 picture, and **Game window** offers its sizes.
-- **Smooth scrolling** (on): the map glides. Switched off, it moves in the game's own small jumps.
-- **Full color light** (on): night, dusk, rooms, torches and lanterns are lit in more than the game's 256 colours, and a flame's light
-  fades out softly. Shadows, dust and hidden figures are soft too. Switched off, all of it looks as it does in DOSBox.
-  Lights then reach only as far as in DOSBox too, which matters [when you attack at night](PLAYER-GUIDE.md#hitting).
-- **Lighter map in Wake of the Ravager** (on): the sequel's ground, walls and objects are lighter and a little warmer, closer to Shattered
-  Lands. People and creatures keep their colours. It needs **Full color light**. Switched off, the map is as dark as in DOSBox.
-- **Richer map colors** (on): lava and fires glow, water gets deeper away from its shore, cliffs look taller, and sand, bricks and paving vary a
-  little in colour. Nothing changes its shape or place. It needs **Full color light**. Switched off, the maps have their old colours.
+- **Wide view**: the map fills a 16:9 window. Switched off, you see the original 4:3 picture, and **Game window** offers its sizes.
+- **Smooth scrolling**: the map glides. Switched off, it moves in small jumps.
+- **Full color light**: night, rooms, torches and lanterns are lit in more than the game's 256 colours. Switched off, all of it looks as it
+  does in DOSBox. Lights then reach only as far as in DOSBox too, which matters [when you attack at night](PLAYER-GUIDE.md#hitting).
+- **Lighter map in Wake of the Ravager**: the ground, walls and objects are lighter, closer to Shattered Lands. People and creatures keep
+  their colours. It needs **Full color light**.
+- **Richer map colors**: lava and fires glow, deep water is darker, cliffs look taller, and sand and stone vary a little in colour. Nothing
+  changes its shape or place. It needs **Full color light**.
+- **Moving shadows**: outdoors, shadows follow the clock. They are long and point left in the morning, short at noon, and long and to the
+  right by evening. One moon casts soft shadows until midnight, and another from 3:00 until dawn. Shadows drawn as part of a picture, such as
+  a wagon's, stay as they are. Switched off, every shadow stays where the games put it. It needs **Full color light** and
+  [**Day and night**](FEATURES.md#day-and-night).
+- **Lifelike light**: walls and shut doors stop the light of torches, fires and the lights you carry. People, trees, tents and pillars throw
+  soft shadows away from it. Uneven ground catches the light, wet ground glints, and lava glows. At night, whoever stands behind a wall is
+  in the dark, which matters [when you attack](PLAYER-GUIDE.md#hitting). Switched off, light goes through walls again.
+  It needs **Full color light** and **Richer map colors**.
 - **Map zoom at the start** (the last one used): 2x, 3x, 4x or 5x. The wheel still zooms while you play.
 - **Wake of the Ravager's map edge** (every frame): how often the outer part of the sequel's map is drawn. If the map runs slowly on your
   computer, choose 20 or 15 times a second.
-- **Show FPS** (off): two numbers in the upper left corner. **FPS** is how many pictures the window shows a second, up to your screen's
-  own rate. **Game** is how many new ones the game made in that second: up to about 70 while the party walks, and few when little moves.
+- **Show FPS** (off): two numbers in the upper left corner. **FPS** is how many pictures the window shows a second, up to as many as
+  your screen can show. **Game** is how many new ones the game made in that second: up to about 70 while the party walks, and few when little moves.
   **F12** switches them on and off while you play, and so does a controller's left stick pressed with RT held. That lasts until you click
   this box again.
 - **MT-32 ROMs** (none): the Roland MT-32 was a music device. If you have its ROM files, **Choose a folder...** plays the music as it did.
   **No ROMs** forgets the folder.
 - **GUS patches** (none): Shattered Lands also came with music for the Gravis UltraSound card, which needs that card's patch files (`.pat`).
-  **Choose a folder...** is for Gravis's own `ULTRASND\MIDI` folder. **Choose a .cfg file...** is for a set made for TiMidity, such as
+  **Choose a folder...** is for the `ULTRASND\MIDI` folder of the original Gravis software. **Choose a .cfg file...** is for a set made for TiMidity, such as
   freepats or eawpats. **No patches** forgets them.
 - **Full log** (off): writes every line to `dsun.log`, for a bug report. The file grows large.
 

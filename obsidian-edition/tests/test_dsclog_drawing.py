@@ -892,7 +892,7 @@ class CopiesTests(unittest.TestCase):
         self.assertEqual(flag("objects_on"), 0)
         self.assertEqual(self.open(scene, "C:/X/SEGOBJEX.GFF"), "D:\\SEGOBJEX.GFF")
         self.assertEqual(flag("objects_on"), 1)
-        self.assertEqual(self.open(scene, "RGN04.GFF"), "D:\\RGN04.GFF")  # (the last entry)
+        self.assertEqual(self.open(scene, "RGN04.GFF"), "D:\\RGN04.GFF")  # (any region the game asks for)
         self.assertEqual(self.open(scene, "GPLDATA.GFF"), "D:\\GPLDATA.GFF")
-        for own in ("C:\\DSUN\\XRGN1C.GFF", "RGN99.GFF", "C:\\DSUN\\GFF", "RGN1C.GF"):
+        for own in ("C:\\DSUN\\XRGN1C.GFF", "RGN099.GFF", "C:\\DSUN\\GFF", "RGN1C.GF"):
             self.assertEqual(self.open(scene, own), own)  # (no copy: the game's own)

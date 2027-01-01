@@ -27,7 +27,7 @@ NO_TALK = frozenset((
     "animated statue", "aurumvorax", "air drake", "black mastyrial", "bulette", "dagolar slime", "dune reaper", "dust devil",
     "earth drake", "erdlu", "evard's tentacle", "fire drake", "fire eel", "giant skeleton", "giant snake", "insect swarm",
     "jaguar", "kank", "magma golem", "mastyrial", "mordenk's sword", "obsidian golem", "rampager", "sand howler",
-    "screamer beetle", "silt horror", "silt spawn", "snappersaw", "soldier kank", "sundew", "tarrasque", "tyrian slime",
+    "screamer beetle", "silt horror", "red horror", "black horror", "razorwing", "silt spawn", "snappersaw", "soldier kank", "sundew", "tarrasque", "tyrian slime",
     "white jaguar", "wood golem", "zombie"))
 
 # The kits (plus: easier). The Swashbuckler has charm and grace, Charisma 13 at least and Fast-talking among its
@@ -102,7 +102,7 @@ def chance(gd, member: int, who: int) -> Chance:
 def told(thief: str, npc: str, found: Chance, d20: int) -> str:
     """The log's line of a roll of D20 against the chance FOUND."""
     return (f"{thief} fast-talks {npc}: d20 = {d20}, needs {found.need} or less ({found.why}) -> "
-            + ("talks the way out" if d20 <= found.need else "not believed"))
+            + ("talks their way out of it" if d20 <= found.need else "not believed"))
 
 
 def talk(gd, member: int, who: int, roll: Callable[[], int] = lambda: random.randint(1, DIE),

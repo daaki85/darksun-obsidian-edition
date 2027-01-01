@@ -10,7 +10,7 @@ from typing import NamedTuple, Optional
 from pathlib import Path
 
 from . import (areaart, areamade, areamap, areanumbers, arearecast, dataitems, gff, gpl, idle, islesart, kalzith,
-               ownfiles, picturelimit)
+               npckits, ownfiles, picturelimit)
 from .files import opened
 
 LAYOUTS = Path(__file__).resolve().parents[1] / "areas"
@@ -806,6 +806,7 @@ def _install(folder, dos, game, other_folder, paths=None):
     chunks = gff.read_gff(raw)
     object_path = dos / (ravager.OBJECTS_COPY if game == "wotr" else icons.OBJECTS_FILE)
     objects = object_data = None
+    undone = {}
     objects_changed = False
     taken, built, weather, music = {}, {}, {}, {}
     casters = 0
@@ -848,6 +849,10 @@ def _install(folder, dos, game, other_folder, paths=None):
                 # An addition of the mod's that is switched off (Tyr's feyrs) can still stand on a map.
                 if game == "sl":
                     objects.update(areaart.books(objects))  # (their pictures have numbers of their own)
+                    # (people without their kits and specs: a map's own sheets say which its people have)
+                    plain = npckits.without(objects, stock.objects)
+                    undone = {key: objects[key] for key in plain}
+                    objects.update(plain)
                 absent = {n for kind, n in stock.objects if kind == "OJFF" and ("OJFF", n) not in objects}
                 objects.update((key, chunk) for key, chunk in stock.objects.items() if key[1] in absent)
             borrowed = areaart.Imports(stock, objects)
@@ -935,6 +940,7 @@ def _install(folder, dos, game, other_folder, paths=None):
     writes = []  # (file, data): the scripts last, and all or none of them (PR #1062: a failed script write
     # once left the new map in place without its doorway)
     if objects_changed:
+        objects.update(undone)
         objects.update(idle.again(objects, game == "wotr"))  # (the maps' own people move while they stand too)
         objects = picturelimit.within(gff.read_gff(object_data), objects, game == "wotr")  # (none too large to be drawn)
         # Dressers rewrite the party banks in place. Packing away the reserved

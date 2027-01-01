@@ -50,7 +50,7 @@ def picture():
 
 class Engines(unittest.TestCase):
     def test_only_the_recompiled_program_has_them(self):
-        names = {idle.SKIP, *idle.PATCH_NAMES, *ravager.RECOMPILED_ONLY}
+        names = {idle.SKIP, *idle.PATCH_NAMES}
         with mock.patch.object(launch, "RECOMPILED_NOW", None), mock.patch.object(launch, "recompiled_program", lambda s: None):
             self.assertTrue(idle.held({}))
             self.assertLessEqual(names, set(ravager.skipped({})))
@@ -60,9 +60,8 @@ class Engines(unittest.TestCase):
 
     def test_a_program_without_the_sequel_leaves_dosbox_its_own_files(self):
         """Dark Sun Recompiled found, or named on the command line, but with no Wake of the Ravager in it: DOSBox-X or
-        GOG's DOSBox starts the game, so nothing that is Dark Sun Recompiled's alone goes in (the click that ends a
-        voice showed a second pointer there, Codex's review of 3.0.1)."""
-        names = {idle.SKIP, *idle.PATCH_NAMES, *ravager.RECOMPILED_ONLY}
+        GOG's DOSBox starts the game, so nothing that is Dark Sun Recompiled's alone goes in (Codex's review of 3.0.1)."""
+        names = {idle.SKIP, *idle.PATCH_NAMES}
         for named in (None, "dsun"):
             for engine in (dosboxx.DOSBOX_X, dosboxx.GOG):
                 with self.subTest(named=named, engine=engine), tempfile.TemporaryDirectory() as folder:
@@ -467,8 +466,8 @@ class Copies(unittest.TestCase):
                         self.assertLess(len(picture), picturelimit.LIMIT[True], (obj, role))
 
     def test_a_half_giant_of_the_party_looks_about_too(self):
-        """One pose a side in the sequel (idlepeople.party_poses), three in Shattered Lands, and the script shows them all."""
-        for wake, obj, poses in ((True, 308, 1), (True, 309, 1), (True, 300, 3), (False, 308, 3)):
+        """One pose a side in the sequel (idlepeople.party_poses), all of them in Shattered Lands, and the script shows them all."""
+        for wake, obj, poses in ((True, 308, 1), (True, 309, 1), (True, 300, idlepeople.POSES), (False, 308, idlepeople.POSES)):
             copy = self.copies[wake, True]
             number = ravdress.party_pictures(copy)[obj] if wake else sprites.picture_ids(obj)[0]
             script = copy["SCMD", number if wake else struct.unpack_from("<H", copy["OJFF", obj], 14)[0]]

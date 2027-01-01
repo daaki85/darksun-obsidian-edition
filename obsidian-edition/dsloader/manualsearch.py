@@ -43,7 +43,7 @@ SYNONYMS: Dict[str, str] = {
     "haggle": "shops",
     "highlight": "what can be used",
     "hotkey": "game's keys",
-    "identify": "identifies|Alagorn",
+    "identify": "identifies|Algernon",
     "import": "taking the party",
     "keyboard": "game's keys",
     "lockpick": "open locks",

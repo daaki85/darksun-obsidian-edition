@@ -4664,9 +4664,24 @@
       "actions": [{"set": "Reached the fall"}, {"message": "The party gains 3,000 experience points!"}, {"xp": 3000}]
     },
     {
+      "rect": [105, 25, 4, 11],
+      "unless": "Reached the fall",
+      "actions": [{"set": "Reached the fall"}, {"message": "The party gains 3,000 experience points!"}, {"xp": 3000}]
+    },
+    {
       "rect": [108, 24, 1, 1],
       "if": "Crawlway open",
       "actions": [
+        {
+          "when": {
+            "unless": "Reached the fall",
+            "actions": [
+              {"set": "Reached the fall"},
+              {"message": "The party gains 3,000 experience points!"},
+              {"xp": 3000}
+            ]
+          }
+        },
         {
           "when": {
             "unless": "Crossed",

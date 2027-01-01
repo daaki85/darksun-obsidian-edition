@@ -20,7 +20,8 @@ LIGHT_REACH equ 60                      ; (the widest radius: the coin's; a cent
 
 ; Put right after WORLD_PROFILES in both tails: Recompiled's wide view reads them there (runtime/wide.c's
 ; light_world, 15 radii then 15 tables), so its pools are the helpers' own.
-%macro LIGHT_SIZE_TABLES 0
+; %1, if given: a macro of the helper's, its code put in the room before DARK_TABLES.
+%macro LIGHT_SIZE_TABLES 0-1
 light_radius db LIGHT_TORCH, LIGHT_LANTERN, LIGHT_COIN, LIGHT_WICK, LIGHT_COAL
 light_level  db LEVEL_TORCH, LEVEL_LANTERN, LEVEL_COIN, LEVEL_WICK, LEVEL_COAL
 ; Kinds 7 and 8, the coin's blue-white light as small as a torch's and a lantern's (the Crystal Sword's, the Light
@@ -32,6 +33,9 @@ light_level  db LEVEL_TORCH, LEVEL_LANTERN, LEVEL_COIN, LEVEL_WICK, LEVEL_COAL
 dark_mark    db 'DARK'
 dark_radius  db LIGHT_COIN
 cool_mark    db 'COOL'
+%if %0
+             %1
+%endif
              times DARK_PAGE*256 - ($ - night_tab) db 0
 dark_tables  times 3*256 db 0
 %endmacro

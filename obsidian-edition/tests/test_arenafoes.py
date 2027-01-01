@@ -37,7 +37,7 @@ def layout_stats():
 
 class FoeTests(unittest.TestCase):
     def test_numbers_are_the_isles(self):
-        """Each creature is as strong in the arena as on the Isles' maps, but for the kank, weaker there."""
+        """Each creature is as strong in the arena as on the Isles' maps, but for the kank and the silt runners, weaker there."""
         maps = layout_stats()
         for foe in arenafoes.FOES:
             with self.subTest(foe=foe.art):
@@ -45,7 +45,9 @@ class FoeTests(unittest.TestCase):
                 full = lambda stats: {**(rules.defaults() if rules else {}), "bonus": 0, **stats}
                 ours = full(foe.stats)
                 placed = [full(s) for s in maps.get(foe.art, ())]
-                if foe.art == "kank":  # (the arena's has no paralyzing bite: that comes at the 5th level)
+                if foe.art in ("silt-runner", "silt-spearman"):  # (a young party's wave; the Isles' are for the 8th level)
+                    self.assertTrue(placed and all(s["level"] > ours["level"] for s in placed))
+                elif foe.art == "kank":  # (the arena's has no paralyzing bite: that comes at the 5th level)
                     self.assertLess(ours["level"], 5)
                     self.assertTrue(all(s["level"] > ours["level"] for s in placed))
                 elif placed:

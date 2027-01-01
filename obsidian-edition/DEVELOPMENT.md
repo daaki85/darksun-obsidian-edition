@@ -166,7 +166,7 @@ them (`launch --ravager`).
 | `README.md`, `FIRST-EVENING.md`, `ENGINES.md`, `RECOMPILED.md`, `LOADER.md`, `PLAYER-GUIDE.md`, `CHARACTERS.md`, `MAGIC.md`, `PLAYING-WITH-THE-MOD.md`, `FEATURES.md`, `OUTFITS.md`, `KITS.md`, `RAVAGER.md`, `WEAPON-SPECS.md`, `ITEMS.md`, `ITEMS-RAVAGER.md`, `PEOPLE.md`, `CREATURES.md`, `DICE-LOG.md` | the player's pages (made into the manual's web pages; `CREATURES.md` by `doccreatures.py`) |
 | `DEVELOPMENT*.md` | these pages (not in the release zip) |
 | `AREA-EDITOR.md`, `GAME-BUGS.md`, `HOW-THE-GAME-WORKS.md` | references for map makers and developers outside the manual |
-| `manual/` | the manual: the player's pages as web pages, made by `manual.py` ([Build](#build)); the Loader's **Help** opens `manual/index.html` |
+| `manual/` | the manual: the player's pages as web pages, made by `manual.py` ([Build](#build)); the Loader's **Help** opens it (`manual.HELP`) |
 | `../PATCH-NOTES.md`, `../patch-notes.html`, `../CHANGELOG.md`, `../CHANGELOG-archive.md`, `../release-notes/` | the repository's root: the patch notes and their web page, the record of every pull request (#94 and older in the archive), and each release's notes |
 | `../.github/workflows/` | `tests.yml` (the tests on Windows at every push and pull request, and again on Linux with both games' files: [Tests](#tests)), `release.yml` ([Making a release](#making-a-release)), `pages.yml` (the online manual: [Build](#build)) and `test-package.yml` (a pull request's test download: the release's zip with DOSBox-X, as a run artifact) and `branch-cleanup.yml` (deletes merged and stale branches); `../.github/scripts/add_dosbox_x.py` is the step both put DOSBox-X in with |
 | `../playtest/` | the in-game test kit: tools that drive the game in DOSBox, saves, logs and [its guide](../playtest/PLAYTESTING.md); outside this folder, so never in the zip |
@@ -214,7 +214,9 @@ python -c "from dsloader import ravager, ravspells; ravager.write_patched('WOTR_
 The web pages are made from Markdown. Edit the Markdown, then run the module:
 
 - **The manual**, `manual/` (`python -m dsloader.manual`): nineteen pages from the Markdown files in
-  `manual.PAGES`. The Loader's **Help** opens `index.html`, made from `README.md`. The editor's
+  `manual.PAGES`. The Loader's **Help** opens the section on the part of its window you are in
+  (`manual.HELP`, `viewer._where`), through a small page, `help-PART.html`, because Windows opens a file's address without its `#part`. Elsewhere it opens
+  `index.html`, made from `README.md`. The editor's
   **F1** opens the local area editor guide. The release notes page stays separate from the manual. Each page has a bar
   of all of them (the spoiler pages marked), the search box (`manualsearch.py` writes every section's
   text and the script that searches it, `manualsearch.js`, into `manual/search.js`) and an index
@@ -293,7 +295,7 @@ DSUN_SL=$G DSUN_EXE=$G/DSUN.EXE DSUN_GPLDATA=$G/GPLDATA.GFF DSUN_OBJECTS=$G/SEGO
 ```
 
 `python ../.github/scripts/run_tests.py`, with the same variables, runs the same tests faster: each file in a
-process of its own, one a core. Read its last line: without the games' files over a thousand tests are skipped,
+process of its own, one a core, each on a screen for itself where Xvfb is installed. Read its last line: without the games' files over a thousand tests are skipped,
 and the run still passes.
 
 Some tests need more, and are skipped without it (each skip says what it needs, which is the list
@@ -637,10 +639,12 @@ These notes follow the [player list](FEATURES.md) in order.
 - [Resting as in AD&D](DEVELOPMENT-RULES.md#resting-as-in-add)
 - [Weapon specialization](DEVELOPMENT-CHARACTERS.md#weapon-specialization)
 - [Kits](DEVELOPMENT-KITS.md)
+- [The people's kits](DEVELOPMENT-KITS.md#the-peoples-kits)
 - [Species enemies](DEVELOPMENT-CHARACTERS.md#species-enemies)
+- [Proficiencies](DEVELOPMENT-CHARACTERS.md#proficiencies)
 - [STORE and RECALL on the creation screen](DEVELOPMENT-CHARACTERS.md#store-and-recall-on-the-creation-screen)
 - [Fuller starting gear](DEVELOPMENT-CHARACTERS.md#fuller-starting-gear)
-- [The game's own party](DEVELOPMENT-CHARACTERS.md#the-games-own-party)
+- [The ready-made party](DEVELOPMENT-CHARACTERS.md#the-ready-made-party)
 - [New wizard spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest)
 - [Nine high-level wizard spells (Wake of the Ravager)](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest)
 - [6th-level priest spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest)
@@ -700,7 +704,7 @@ These notes follow the [player list](FEATURES.md) in order.
 - [The game menu](DEVELOPMENT-SCREENS.md#the-game-menu)
 - [Looting a body: T and Shift+T](DEVELOPMENT-SCREENS.md#looting-a-body-t-and-shiftt)
 - [Selling plain gear: S](DEVELOPMENT-SCREENS.md#selling-plain-gear-s)
-- [M, U and I: open a screen, close it again](DEVELOPMENT-SCREENS.md#m-u-and-i-open-a-screen-close-it-again)
+- [A key opens a screen and closes it again](DEVELOPMENT-SCREENS.md#a-key-opens-a-screen-and-closes-it-again)
 - [Magic items' icons](DEVELOPMENT-CONTENT.md#new-items)
 - [Spells on the ground](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest)
 

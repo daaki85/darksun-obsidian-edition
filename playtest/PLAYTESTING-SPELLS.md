@@ -45,9 +45,17 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
   the spell's line before going on. If none appears, look at the screen: usually a menu left open,
   the wrong spell page, or no Move or slots left. Try Tab + Return at the targeting step before
   clicking a figure. In a fight U opens the USE screen for the one whose turn it is.
+- **On Recompiled at 1920x1080** (logs/2026-12-30-floating-texts.md; the picture's own pixels, the same in both games): the USE screen's icons are at x 1038, 1132,
+  1228, 1324, 1418 and y 340, 438; LEVEL 1146,900; the portraits 510 and 750 by 310 and 620; its arch 1490,895. A cure is cast on a portrait there: the texts over
+  figures come once the screen is closed.
+- **Clicks that do nothing in DOSBox** while the game's pointer moves: the display's pointer is outside the window (`xdotool getmouselocation`).
+  `xdotool mousemove 160 120` before `click.py`.
 - **SPELLS LEFT**: the words and the most are text the Loader writes (`_write_slots`); the casts left are the game's own count, which the helper
   reads as it draws the line (once, about 10 ms after the cast on Dark Sun Recompiled). So the number is right with the Loader stopped too: stop its
   dice log (`kill -STOP`) and cast, to test just that.
+- **More casts for a test**: a wizard's casts left are bytes at `game.SLOTS_LEFT["Wizard"]` + 1Eh a member (22h in Wake) + the spell level. All the icons are crossed
+  out for the rest of a round in which the caster was hit: end the turn and try in the next.
+- **Prayer reaches only those near the click**: aim beside the caster, and read the "gives Prayer to" lines for who has it.
 - **Quick spells** (logs/2026-12-28-priest-spells-in-armour.md): a right-click on the top left icon (24,17) opens the last
   spells cast, x 14, 33, 52, 71 at y 12. To fill it for a test, write six words a member, each the spell's number and 1:
   DS:4AFDh + 1Eh a member, Wake DS:445Eh + 22h a member (there it is the leader's: keys 1-4 choose who leads).
@@ -76,6 +84,7 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
   "does nothing" until one is clicked, and through a portrait even Blood Flow lands on the party.
   Self spells (Minor Spell Turning) cast at the icon's click.
   In Wake of the Ravager Blood Flow closes the screen instead and is aimed at a creature on the map.
+  Its Spike Growth is aimed at two points, like a wall: a click shows its line as a row of dots, the next one casts it.
 - **A cast that leaves the aiming pointer up holds the turn** (logs/2026-12-15-dwarf-halfling-saves.md): after a
   cast, G on that member said "Ester GUARDS" again and again and the turn stayed; `pointer.py walk` first, then G.
   **A foe's race for a saving-throw test**: `foeset.py C race=2 con=17` (the sheet's race is shared by its kind);
@@ -191,7 +200,15 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
   CLERIC or MAGE. Take a picture before pressing it (2026-12-30, [log](logs/2026-12-30-psionic-powers.md)).
 - **A power given in memory**: `setmem.py power=M:P` in Shattered Lands; in the sequel `ravkits.py power M P 2`. Its byte 8 gives
   a rank of 4, which adds 3 to every score the dice log shows and spoils a test of Synaptic Static.
-- **Superior Invisibility takes 15 blows to end** (15 charges, one a blow), and Energy Containment has no end: load again to be rid of it.
+- **Superior Invisibility takes 15 blows to end** (15 charges, one a blow). Energy Containment lasts ten rounds since 2026-12-30, and had no end
+  before it.
+- **The fountain's fight (`fountain-user`) with ranger enemies opens on Jenna's species-enemy window**: answer it (88,50) before the five clicks that
+  let the talk go, or every key after it goes to the window (2026-12-30, [log](logs/2026-12-30-psionic-powers-by-the-book.md)).
+- **A member who was hit can't use a power that round** (YOU WERE HIT): for a test of powers paralyze the foes near by (`foeset.py C eff=34`), or set
+  their THAC0 to 40 for the rounds it takes to set up, and back to 0 when they are meant to hit.
+- **A far call that loads another overlay leaves the overlay manager's stub as its way back** (`CD 3F`, the saved IP, a file offset): a hook that asks
+  who called must know that form too, and a routine reached through its far wrapper has one frame more between it and the caller. An emulator's test
+  that builds the frames by hand misses both; the play found them (2026-12-30).
 - **A caster under a Storm of Vengeance can't aim** (Wake, NO LINE OF SIGHT at every spot tried, 2026-12-29): cast the next spell first, or load again.
 - **Dust Cloud and Wall of Fog block only under their pieces**: the squares under each copy of the
   cloud's picture get bit 80h on the live walk map (DS:0556h); a line of sight crossing one is refused
@@ -288,3 +305,6 @@ file, one spell a turn, and Computer Control does the rest.
   flags=0x200`, and `knownbyte.py M 71 1` (the creation screen marks a ranger's sphere spells known, 01h, as a
   priest's; a member turned ranger in memory has none). One rest gives it its slots, the next has it cast
   ([the log](logs/2026-11-30-ranger-rest-cures.md); the sequel's side: [RESEARCH-RAVAGER.md](RESEARCH-RAVAGER.md)).
+- **Shattered Lands on Recompiled at 1920x1080** (2026-12-30): `loadsave.sh` with the window small (320x240), then `xdotool windowsize W 1930 1113` for the
+  play too: U, a click on the power's picture (1058,358), a click on the target. Q, then E, ends a turn. The aim stays up after a refused target: Escape,
+  then the menu's Walk, puts it away. The wheel zooms the map, and a click on a picture on the Effects screen ends that effect.

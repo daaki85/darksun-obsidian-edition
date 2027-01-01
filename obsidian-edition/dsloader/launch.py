@@ -32,7 +32,7 @@ import time
 from typing import Callable, Dict, Iterable, Iterator, List, Optional, Tuple
 
 from . import (arenafoes, champions, deathrules, dosboxx, earlystart, elvenevenings, enemyspells, folderlock, gamepatch, gff, gpl, icons,
-               itemtables, kalzith, look, messengers, midiout, ownfiles, ownsaves, scenepointer, sfxvolume, speciesenemy, tome, worldgear)
+               itemtables, kalzith, look, messengers, midiout, ownfiles, ownsaves, proficiencies, scenepointer, sfxvolume, speciesenemy, tome, worldgear, sunshade)
 from .files import find_file, temporary_beside, unread
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -294,6 +294,8 @@ GLIDE_SETTING = "recompiled_glide"        # False: DS_WIDE_GLIDE=0, each scroll 
 LIGHT_SETTING = "recompiled_light"        # False: DS_WIDE_LIGHT=0, the night in the game's own 256 colors
 LIFT_SETTING = "recompiled_lift"          # False: DS_WIDE_LIFT=0, the sequel's ground, walls and things as dark as in DOSBox
 RICH_SETTING = "recompiled_rich"          # False: DS_WIDE_RICH=0, the maps in the colors they were drawn in
+SUN_SETTING = "recompiled_sun"            # False: DS_WIDE_SUN=0, every shadow where the games' artists and the helpers put it
+RELIEF_SETTING = "recompiled_relief"      # False: DS_WIDE_RELIEF=0, flat ground, no glow over lava, and light that goes through walls
 ZOOM_SETTING = "recompiled_zoom"          # "2".."5": DS_WIDE_ZOOM, the map's zoom at the start
 ZOOMS = ("2", "3", "4", "5")              # ("": the last one used, which the program remembers)
 RIM_SETTING = "recompiled_rim_hz"         # "20" or "15": DS_RAV_RIM_HZ, Ravager's wide rim redrawn less
@@ -312,7 +314,7 @@ def mt32_roms(settings: dict) -> Optional[str]:
 
 def recompiled_switches_env(settings: dict, env: Dict[str, str]) -> Dict[str, str]:
     """ENV with the Options tab's Dark Sun Recompiled switches: DS_WIDE, DS_WIDE_GLIDE, DS_WIDE_LIGHT, DS_WIDE_LIFT, DS_WIDE_RICH,
-    DS_WIDE_ZOOM, DS_RAV_RIM_HZ, DS_FPS, DS_MT32_ROMS, DS_LOG and DS_GUS_PATCHES, each only when the settings ask it."""
+    DS_WIDE_SUN, DS_WIDE_RELIEF, DS_WIDE_ZOOM, DS_RAV_RIM_HZ, DS_FPS, DS_MT32_ROMS, DS_LOG and DS_GUS_PATCHES, each only when the settings ask it."""
     env = dict(env)
     if settings.get(WIDE_VIEW_SETTING) is False:
         env["DS_WIDE"] = "0"
@@ -324,6 +326,10 @@ def recompiled_switches_env(settings: dict, env: Dict[str, str]) -> Dict[str, st
         env["DS_WIDE_LIFT"] = "0"
     if settings.get(RICH_SETTING) is False:
         env["DS_WIDE_RICH"] = "0"
+    if settings.get(SUN_SETTING) is False:
+        env["DS_WIDE_SUN"] = "0"
+    if settings.get(RELIEF_SETTING) is False:
+        env["DS_WIDE_RELIEF"] = "0"
     if settings.get(ZOOM_SETTING) in ZOOMS:
         env["DS_WIDE_ZOOM"] = settings[ZOOM_SETTING]
     if settings.get(RIM_SETTING) in RIM_RATES:
@@ -371,7 +377,7 @@ def mt32_line(settings: dict) -> str:
     named = settings.get(MT32_SETTING)
     if isinstance(named, str) and named:
         return f"The MT-32 ROMs' folder isn't there any more ({named})."
-    return ("No MT-32 ROMs chosen. Dark Sun Recompiled uses the folder on the mt32roms= line of its own dsun.ini, "
+    return ("No MT-32 ROMs chosen. Dark Sun Recompiled uses the folder on the mt32roms= line of its dsun.ini, "
             "if it has one. Neither program comes with the ROMs, so choose the folder where you keep yours.")
 
 
@@ -1004,6 +1010,8 @@ CONTENT = ("kalzith", "semyon", "vulture", "pens_gear", "magic_arms", "world_gea
 # the new items' parts (worldgear.data_chunks', and the arena's ring, ring.py), all switched by
 # one box: NEW_ITEMS
 ITEM_PARTS, NEW_ITEMS = ("pens_gear", "magic_arms", "world_gear", "world_magic", "arena_ring"), "new_items"
+# (the settings of these on the Options tab: written into the game's copies, so they wait for its next start)
+WAITING = tuple(key for key in CONTENT if key not in ITEM_PARTS) + (NEW_ITEMS,)
 
 
 def content(settings: dict) -> dict:
@@ -1198,7 +1206,7 @@ def _make_copies(game_dir: str, source: str, made_from: tuple, chosen: dict, on:
         except (gamepatch.PatchError, OSError) as e:
             return str(e), None
     begin()  # (a build's own files are all there now: nothing below writes the program again)
-    from . import areas, isles, kraxis, owncolors, paints, shines
+    from . import areas, colors, combatlog, isles, kraxis, owncolors, paints, shines
     pair = None
     objects_ok, new_objects, kalzith_object = False, (), False
     try:
@@ -1309,7 +1317,10 @@ def _make_copies(game_dir: str, source: str, made_from: tuple, chosen: dict, on:
     if objects_ok:
         shines.write(DOS_DIR, os.path.join(DOS_DIR, icons.OBJECTS_FILE), game_dir, False)  # (with the areas' items)
     owncolors.write_home(DOS_DIR, game_dir)
+    sunshade.write("sl", game_dir, DOS_DIR)
     paints.write(DOS_DIR, game_dir)
+    combatlog.write_colors(DOS_DIR)
+    colors.write(DOS_DIR, game_dir, False)
     LEFT_OUT.extend(areas.LEFT_OUT)
     return None, bool(lantern_slot)
 
@@ -1791,8 +1802,8 @@ def no_lock_line(path: str) -> str:
     """Why nothing starts where the saves can be changed and no lock can be made."""
     why = (f"{path} isn't the Loader's own file. Move it away" if os.path.lexists(path) else
            "this account can change the saves there but can't make a new file. Let it write in that folder")
-    return (f"The Loader can't keep a second one from {os.path.dirname(path)}, and two at once would write over each "
-            f"other's saves: {why}, then start the game again.")
+    return (f"The game wasn't started, because the Loader can't stop a second game from using {os.path.dirname(path)}. Two "
+            f"games at once would write over each other's saves. To put this right: {why}, then start the game again.")
 
 
 def _plain_file(path: str) -> bool:
@@ -2073,8 +2084,8 @@ def game_running_line(pid: int) -> str:
 def busy_line(pid: int, what: str) -> str:
     """Why the game can't be started or followed here: another holds it."""
     who = f"{what} (process {pid})" if what and pid else (f"process {pid}" if pid else "another Loader")
-    return (f"The game in this Obsidian Edition folder is already started or followed by {who}. Only one program "
-            "can do that at a time. Close that one, or the game it started, first.")
+    return (f"{who[0].upper()}{who[1:]} has already started the game in this Obsidian Edition folder, or is connected to "
+            "it. Only one program can do that at a time. Close that program, or the game it started, first.")
 
 
 def _other_holder(said: str, locked: bool) -> bool:
@@ -2350,7 +2361,7 @@ UMB_PLUS_COM = "UMBPLUS.COM"  # (dos/umbplus.asm)
 # the Options tab's box for the attacks of opportunity a walk draws (aoo.Count; until 2026-12-19 under hit_hover)
 AOO_COUNT = "aoo_count"
 # The Options tab's switches and their defaults (what a key missing from settings.json means)
-SWITCH_DEFAULTS = {"monster_info": True, "floating_names": True, "starting_gear": True, "rings": "chosen",
+SWITCH_DEFAULTS = {"monster_info": True, "floating_text": "all", "starting_gear": True, "rings": "chosen",
                    "hit_chance": True, "hit_hover": True, AOO_COUNT: True, "night_tint": True, "move_back": True, "quick_save": True, "autosave": True,
                    "cycles": DEFAULT_SPEED, "picture": DEFAULT_PICTURE, midiout.SETTING: midiout.DEFAULT,
                    dosboxx.SETTING: None,  # (none chosen: Dark Sun Recompiled where it is set up, else DOSBox-X when one is found, else GOG's)
@@ -2358,9 +2369,11 @@ SWITCH_DEFAULTS = {"monster_info": True, "floating_names": True, "starting_gear"
                    enemyspells.SETTING: True,  # (the games' own enemies' strongest spells)
                    deathrules.SETTING: True,  # (falling, dying and Raise Dead by the book)
                    speciesenemy.SETTING: True,  # (a ranger's +4 to hit one kind of foe)
+                   proficiencies.SETTING: True,  # (what gladiators, rangers, thieves and fighters learn by level)
                    "sl_interface": True,  # (the sequel drawn with Shattered Lands' screens and icons, ravui)
                    # (Dark Sun Recompiled's section: recompiled_switches_env)
-                   WIDE_VIEW_SETTING: True, GLIDE_SETTING: True, LIGHT_SETTING: True, LIFT_SETTING: True, RICH_SETTING: True,
+                   WIDE_VIEW_SETTING: True, GLIDE_SETTING: True, LIGHT_SETTING: True, LIFT_SETTING: True, RICH_SETTING: True, SUN_SETTING: True,
+                   RELIEF_SETTING: True,
                    ZOOM_SETTING: "", RIM_SETTING: "",
                    FPS_SETTING: False, FULL_LOG_SETTING: False,
                    "new_release": True}  # (newrelease.SETTING, the line that a newer version is out)
@@ -2403,6 +2416,7 @@ def effective_switches(settings: dict) -> Dict[str, object]:
     from . import dicelog, rings
     out["rings"] = rings.mode(settings)  # (an older "all" is the chosen enemy's now)
     out["combat_log_level"] = dicelog.combat_log_level(settings)
+    out["floating_text"] = dicelog.floating_text(settings)
     out["picture"] = picture(settings)  # (as DOSBox is asked for it: plain where the window has no other)
     out[midiout.SETTING] = midiout.setting(settings)
     out[dosboxx.SETTING] = dosboxx.engine(settings)

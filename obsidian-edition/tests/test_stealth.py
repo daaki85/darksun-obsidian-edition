@@ -54,6 +54,16 @@ class StealthTests(unittest.TestCase):
         self.assertEqual(lines[0], "Dag hides in shadows: d100 = 12, needs 12 or less (25, halved in daylight) -> hidden")
         self.assertTrue(lines[1].startswith("  Dag moves silently: d100 = 33, needs 33 or less -> unheard"))
 
+    def test_camouflage(self):
+        """Its check passed, whatever skill it hides with, and only under the open sky."""
+        plain = stealth.hide_chance(self.gd, 0, 0)[0]
+        self.gd.camouflaged = {0}
+        need, why = stealth.hide_chance(self.gd, 0, 0)[:2]
+        self.assertEqual(need, plain + 10)
+        self.assertIn("+10 Camouflage", why)
+        self.region(0x27)  # (a roofed map)
+        self.assertNotIn("Camouflage", stealth.hide_chance(self.gd, 0, 0)[1])
+
     def test_not_halved_by_the_sun(self):
         """A Military Scout, and Cilla (the game's own party's elf, the Elven Shadow-walker: kits.own_race),
         hide with their whole chance in daylight (the Scout with its +10 under the open sky)."""
@@ -438,7 +448,7 @@ class StealthTests(unittest.TestCase):
         self.assertEqual(self.hidden(), 1)
         self.assertEqual(self.log.turn_lines(), [])
         self.assertEqual(self.passes(0), ["Dag's turn", "Dag is still hidden: their next attack this turn is from "
-                                                        "behind (a backstab with a weapon that can)"])
+                                                        "behind (a backstab, if the weapon can do one)"])
         self.assertEqual(self.hidden(), 1)
         self.assertEqual(struct.unpack_from("<H", self.m, HDR + dicelog.TSR_SOUND_REQ)[0], 0xFFFF)
         self.score(0, -1)

@@ -2,9 +2,19 @@
 
 Use `daaki85/darksun-obsidian-edition` for Obsidian Edition mod work, including Wake of the Ravager proposals, comparison images, and playtest reports. The mod's development branch is `obsidian-edition`. Base task branches on `origin/obsidian-edition` and target `obsidian-edition` when opening pull requests. The `main` branch receives releases.
 
-Branches are deleted by the **Branch cleanup** workflow (`.github/workflows/branch-cleanup.yml`): a branch whose pull request is merged (at once), closed unmerged (after two days), or whose tip is already in `obsidian-edition` or `main` (after three days). A branch with an open pull request, or named in the workflow's `KEEP_BRANCHES`, is never touched; one with no pull request and commits of its own is left for the owner. Open a pull request for task work and keep review logs on its branch. Start a new task branch after a merge. The shared `pr-assets` branch below is an exception to the task branch rules.
-
 Follow the repository's [development and playtest instructions](CLAUDE.md).
+
+## Branches
+
+Open a pull request for task work and keep review logs on its branch. Start a new task branch after a merge. The shared `pr-assets` branch ([below](#pull-request-images)) is an exception to the task branch rules.
+
+The **Branch cleanup** workflow (`.github/workflows/branch-cleanup.yml`) runs daily and after every push to `obsidian-edition` or `main`. It deletes a branch:
+
+- once its pull request is merged, if nothing was pushed to it since,
+- two days after its pull request is closed unmerged, if nothing was pushed to it since,
+- three days after its last commit, when `obsidian-edition` or `main` already holds it.
+
+It never touches a branch with an open pull request, a branch named `release`, `release-...` or `release/...`, or one in its `KEEP_BRANCHES`. A branch with no pull request and commits that no base holds is left for the owner.
 
 ## Writing game text
 

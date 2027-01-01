@@ -567,6 +567,7 @@ class Editor:
 
     def check_all(self):
         """Every map of this game together, shipped and staged, with this one as it stands."""
+        self.root.update()  # (the map drawn where Check area or a menu closed: that stayed blank for the whole check)
         paths = areaset.files(self.stock.game)
         try:
             layouts, damaged = areaset.read(paths)
@@ -639,7 +640,9 @@ class Editor:
                                font=("Helvetica", -15)).grid(row=i//columns, column=i%columns, sticky="w", padx=6)
         for line in ("Load any save and take one step. The step brings you here.",
                      "Every other flag of this map starts off.",
-                     "Saves you make during a test are not kept."):
+                     "Your own saves come back when the game closes.",
+                     "Saves you make in the test move to a folder beside the Loader:",
+                     "area-test-saves/made-in-test"):
             self.menu.label(panel, line, GOLD).pack(pady=2)
 
         def start():

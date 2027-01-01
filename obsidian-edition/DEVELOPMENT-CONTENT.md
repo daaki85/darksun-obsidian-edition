@@ -188,6 +188,9 @@ after the `ns_list_` patches):
   its target), and jumped there too when the target had no disease.
   `absorb_no_strength` and `absorb_end` send both ways to the end of
   Strength's case (794ACh: the flags it sets, then the handlers' end).
+- **A missed magic arrow's power** (Wake alone): the shot's word 308h:7 holds the ammunition's spell + 1, which the hit casts and clears. The
+  ammunition routine (5D3BAh) cleared only the plus (308h:9) as it began, so after a miss the next hit cast it: anyone's in the game,
+  a thrown weapon's or a sling's with `plain_arrow`. `ammo_power` clears both there.
 - **Bless and Aid's filter** (7B03Dh, 80F5:249Dh): whether one of the caster's
   side has an enemy within 28 sixteenths, measured from a point given by the
   creature's place (DS:669Dh + 20h a thing: x, then y at +669Fh), but the
@@ -311,12 +314,15 @@ after the `ns_list_` patches):
   STR test (80929h, Diseased) reads the same bitset, so a disease cured at a rest gives STR back
   that rest. Mode 1 (the scripts' rest; never called in DSUN.EXE) still kills the Poisoned
   (its removal, 80808h, comes after the read).
-- **A talk menu of 14 lines or more** (`menu_places`, both games: 0CB9Ah in the menu command 0CB5Bh, the sequel's
-  0F1ECh in 0F1B8h). Each line's place in the script goes in a table of 12 words (27Dh in the scripts' data segment), and
+- **A talk menu of 14 lines or more, and one with no line on** (`menu_command`, both games: 0CB8Bh to 0CC23h in the menu command 0CB5Bh,
+  the sequel's 0F1DDh to 0F275h in 0F1B8h). Each line's place in the script goes in a table of 12 words (27Dh in the scripts' data segment), and
   the words after it (295h on) are the places the running scripts go back to, one a depth. The 13th line's goes over
   depth 0's, which nothing reads, and the 14th's over the outermost script's. The window takes ten lines at most and
   answers only those, so a place past the 12th is no longer written. Found by ElWardoLoco (Preserver Engine)
-  ([log](../playtest/logs/2026-12-24-long-talk-menus.md)). Test: `tests/test_menu_paging.py`.
+  ([log](../playtest/logs/2026-12-24-long-talk-menus.md)). A menu with no line on asked its window for an answer for ever. Now it
+  prints the strings END (what was said waits for its click) and CLOSE, then sets 326h as command 31h does, which ends every running
+  script ([log](../playtest/logs/2026-12-30-stuck-talks.md)). The words DOS relocates stay in their places, so the block jumps over two of them.
+  Test: `tests/test_menu_paging.py`.
 - **A last foe killed by a weapon that casts a spell** (the Obsidian Chatkcha +1's Produce Fire, both games). The
   spell ended with the game's clearing of the dead, before the attack's own end ran their scripts, so the death counted
   for no quest, and the fire's damage gave the kill's experience again. Once a weapon has cast, `dead_held` is set
@@ -470,8 +476,10 @@ in the game ends a charm early except the end of a fight. Byte patches in the pr
   `dos/web_time.asm`. **`area_holds_*`** (760C4h to 76166h; 7F5DBh to 7F6C9h): the four areas that hold (Grease, Web, Solid Fog,
   Entangle) do nothing while no fight is on. Test: `test_web_time.py`.
 
-What a fight's end takes off the party (59D20h, 789D4h; 5E5FAh, 85DE0h): Paralyzed, Stuck and Charmed. Whoever is Out
-Cold gets up with 1 hit point and summoned creatures leave. Every other effect, Bless among them, keeps its time and runs down on the map.
+What a fight's end takes off the party (59D20h, 789D4h; 5E5FAh, 85DE0h): Paralyzed, Stuck and Charmed, and in Wake the
+limits after Raise Dead (41h to 44h). The Loader puts Raise Dead's back ([Weakness](DEVELOPMENT-RULES.md#bleeding-and-raise-dead)). Whoever
+is Out Cold gets up with 1 hit point and summoned creatures leave. Every other effect, Bless among them, keeps its time and runs down on the
+map.
 
 A web's squares, like a cloud's, block sight for spells, slings and bows (80h), so two sides on either side of one can't shoot.
 
@@ -734,6 +742,14 @@ them; 4, warned, he walks home (3Ch to 112, 16). Kurzak meeting the party himsel
 gateway (99, 33) in one play. The case for 4 becomes a jump to code after the script's end that walks him home for any
 number over 3. Verified: [log](../playtest/logs/2026-12-29-legcrusher-in-gate.md). Tests: `WayHomeTests`.
 
+**Kurzak's time after Legcrusher** (`kurzak.with_patience`, `with_blow`; the user's choice, 2026-12-30): his speech sets the call to 4
+and notes the clock (saved long number 4). At 4, script 136 at 17Dh sounds the alarm (GPL 137 at FA5h) once 60 game seconds have
+passed, 120 with the Loader, whether he lives or not. It asks only while flag 497 is clear: the tiles west of Dinos's doorway set it, those
+east of it clear it, so time that ran out by the fountain brings the alarm at the doorway. A full round of a fight takes 60 seconds. The pens'
+script for somebody attacked (137 at 14A7h) sets the one attacked on the party at 14C4h: that command becomes a jump to code after the script's
+end that first does what the speech does, if he is Legcrusher and the call is still at 3. Verified:
+[log](../playtest/logs/2026-12-30-kurzak-alarm-after-legcrusher.md). Tests: `PatienceTests`.
+
 **Kurzak's weapons** (`dsloader/kurzakweapons.py`, always; the user's design, 2026-12-22): his menu (script 141 at
 A98h, copied after the script's end by `pensasks.with_asks`) has one more reply while flag 535 (he has been bribed)
 is set and the party carries a broken weapon. The sale follows the flask's (1765h): the price, a haggle on a d20 under
@@ -759,9 +775,12 @@ with jumps, as above. What to know before a change there:
 - His walk's script (1525h) runs whenever he has no order. Its last case (1591h) clears it with 62h, but went on to a walk to (0, 0), whose end
   ran it again. A 62h must be the last order given.
 - Flag 498, that he leads the party, stays set: the guards raise the alarm at a party that isn't following him (script 137, F1Eh).
-- Two bits of long number 19 are kept: 29, he knows; 30, the gem was asked for. Bit 28 is Semyon's, 31 is free.
+- Two bits of long number 19 are kept: 29, he knows; 30, he has given the gem back (or never had it). Bit 28 is Semyon's, 31 is free.
 - He learns of the death only in the room or from the party (`TELL`, in his two menus and, while he leads, after his one line). The others in the
   pens can't know and keep the game's words (Daaki, 2026-12-30: "can the NPC know what they say?").
+- The gem back: a new one goes to the first member with room, the talker first, and only then his is taken away. With every pack full nothing is
+  touched, bit 30 stays clear and the party can ask again (#1951).
+- **A script's local of kind 14 (`_Script.set`) keeps one bit**: a 2 or an object's number put there reads as 1 (seen in play).
 - A 14h (a routine of another script) inside a talk loses the talk's locals: its menu came back with only the goodbye.
 
 **Leftover items** (`dsloader/leftovers.py`, always; the user's picks, 2026-12-23): items no script of the game asks for. The
@@ -787,16 +806,22 @@ jumps to code after the script's end that clears flag 51, says it and jumps
 back (`busy_once`); it also starts his rounds again (a call to 8 at 3767, as
 the game's door script 147 does), so rounds that stopped walk on.
 
-His rounds pick a corner by their step (word variable 20, 0 to 5, a case each:
-27h), but steps 1 and 5 have none: a pause at the corner he has, its x and y
-left in word variables 2 and 3. Those are every script's, and a run of another
-in between (the door's 147, Kurzak's 141, the escape's 137) leaves other
-numbers there: one save had him making for x −4943. He never arrives, and the
-rounds go on only when he does, so he stood still, busy for good. The game's
-steps never reach 6 and 7 (past 5 is 0), so in the Loader's copy their cases
-are 1's and 5's (`rounds_pauses`): each case's value changed in place, its first
-command a jump to code after the script's end that sets the corner before it
-(0's for 1, 4's for 5) and goes on to the next case. Verified in play (no log kept).
+His rounds go by their step (word variable 20). Steps 0, 2, 3 and 4 have a case each (27h); steps 1 and 5 have none and get
+the switch's "else" (29h at 1020h), the corner 111, 87. So he walks 111,42 - 111,87 - 91,87 - 91,42 - 91,87 - 111,87 and round
+again. With flag 52 set (the way to Dinos asked) the steps go on to 6 (111, 87 again), 7 (he stands there until the party is
+within 4 squares: 1Bh to script 147) and 8 (the door opened, 200 XP). The Loader leaves all of them alone. Until 2026-12-31 it
+gave steps 1 and 5 the cases of 6 and 7 (`rounds_pauses`), on two wrong readings: that the two steps kept whatever another
+script had left in the word variables 2 and 3, and that 6 and 7 are never reached. Arkana (Shattered Lands Enhanced) found the
+first, by way of OpenDS. In play that change made him leave a corner out and wander between the others, and open Dinos's door
+with the party at the other end of the pens.
+
+The change was made for a save said to have him making for x -4943. No cause for such a goal was found: no script of the
+pens writes that number, word variables 2 and 3 read 0 between scripts, and in the kit's saves with him on his rounds his
+goal is always a corner. That save isn't kept, so the number may have been misread. What does leave him standing is a lost
+way: his direction FFh (the walk record's +11h) with the walk order and the walk record's goal still there, which the game
+never plans anew. The save `legcrusher-fountain-user` holds him so. What loses the way isn't known. `stuckwalk.py`
+takes the order back, and his busy line gives him a new one. Verified in play:
+[log](../playtest/logs/2026-12-31-trustee-rounds.md). Tests: `RoundsStepsTests`.
 
 The key picked in his talk (script 146: the roll, "You find a key!", flag 55 and the talk's local 14
 set) changes hands only after the talk's menus return (the call at 94h): the window's two lines, then
@@ -1967,6 +1992,9 @@ party, and only guards near him join the fight; in a fight in the pens he isn't
 on the party's side. Like the pens' defiler's, his commands come after everything of the
 game's, which keeps its place.
 
+His gem: "Where was that gem again?" is in his menu until the game's flag 32, set by script 8 as a grain pot gives the gem up. The arena's
+script 5 hides his own talk of it by the same flag.
+
 The weapon shipment: his answer to "Seen anything useful?"
 sets flag 756 (the game's flags run to 755; the Loader's 756-759 are Semyon's shipment and the champions'). Each pass in
 the pens with it set and flag 757 not, `semyon.ship` puts Thornwall on the
@@ -1978,14 +2006,14 @@ list (the object its +8 names), then flag 757. A Thornwall somewhere already
 (the rack's data had it from 1.2.0 to 2.13.4, so a save from then that has been
 to the pens) sets 757 with none made. Once on the rack it is the game's own,
 kept and saved as any item. Once a party member carries it (any of its three
-item lists, or a bag in one), `semyon.found` sets flag 758, and his menu has "We found what was
+item lists, or a bag in one), `semyon.found` sets flag 758: "Seen anything useful?" goes from his menu for good, and it has "We found what was
 in that crate." (shown with 756 and 758 set, and the reward not paid). It pays each member 250 XP
 (`FOUND_XP`, as much as the game gives for letting him into the Alliance), in the narration's own box (2Ah: the stone sun for
 a portrait, as the game's reward routine and the Tari chief's talk have it, `pensasks.reward`), with the reward's sound (53) just before
 it, once: bit 12 of word 239 (`semyon.PAID`, beside the [leftover items](#the-games-script-bugs)' bits, since all
 808 flags are taken) is set first, and the reply is gone after. A save where he had his word before still pays once.
 The journal's quest is open until he is told, and over once he is dead or the party has left the pens, with the weapon or without it.
-Verified: [log](../playtest/logs/2026-12-30-semyon-thornwall-reward.md). Tests: `test_semyon`, `test_quests`.
+Verified: [log](../playtest/logs/2026-12-30-semyon-thornwall-reward.md), and [the question gone after it](../playtest/logs/2026-12-31-semyon-shipment-talk.md). Tests: `test_semyon`, `test_quests`.
 
 ## What Dinos and the Trustee say about them
 
@@ -2093,7 +2121,7 @@ type's kind (+00h: melee, missile, shield, thrown) and where it is worn (+09h: 1
 arm, 4 feet, 5 a hand, 6 head, 7 neck, 8 cloak, 9 a finger, 10 legs, 11 ammunition, 12 a missile
 weapon: the game's item types, read in the running game), the best melee weapon (its plus) to the
 right hand (not one that takes both hands when the left holds something already), a shield to the
-left or else a second melee weapon (neither beside a two-hander), rings to the two fingers in turn,
+left or else a second melee weapon (neither beside a two-hander, but a half-giant takes a shield there: Legcrusher), rings to the two fingers in turn,
 into slots nothing fills yet. The game itself wasn't seen to put on rings, cloaks, belts, boots or
 amulets; worn here, they count as the party's do (Pehtucl's Templar: his Ring of Protection +1 worn,
 AC 4 to the other Templar's 5 and +1 on saves, though with the Isles on Dirssa has the ring; his Cloak of Protection +1 is in his chest now, as it
@@ -2340,6 +2368,14 @@ Loader's copy has it by then.
   is a thing's index to the routine (DSUN.EXE file 6B121h).
 - `FULL` is said only where the script says nothing itself. `MADE` lists what was only ever dropped, `NOT_HIS` the gifts from
   things the giver doesn't have (the Sage's wand and gem). The zombie's scroll (GPL 51) had no drop at all.
+- **How many of a magic item.** The word at +02h is a pile's number, but a magic item's spell. TAKE (5Ch) and LAY DOWN (2Fh) of 1 count it off that
+  word: the item stays, showing another spell's icon, and 2Fh lays a copy on the floor. Ask for as many as the spell's number and the
+  item itself goes (`ravscripts.abelard_fruit`, `helmine_net`, `scriptfixes.py` for GPL 37 and 125). GIVE (39h) of 1 moves it whole, of
+  more it doesn't (Pehtucl's guavas). [Played](../playtest/logs/2026-12-30-gifts-leave-the-pack.md).
+- **Part of a pile** laid down by 2Fh (file 6A894h, Wake's 7350Eh): both calls that set the two counts had the item's field and the number
+  the wrong way round, so the number's field was set to the count field's own number (52h; Wake's 1). `pile_laid` and `pile_left`, both
+  games. `scriptfixes._guavas_left` gives the guavas left over to the other packs (39h returns how many went in) and lays down new ones
+  (25h), not a pile's part. [Played](../playtest/logs/2026-12-31-ward-wake-leads.md).
 - `UNSEEN` lists the gifts that vanished with every pack full, `MIS_LAID` those that fell as another item. The narrator's line opens a
   box of its own (2Ah): text printed after the scripts' CLEAR and before a new box is never drawn.
 - A place that finds no room in its script (GPL 146, one of two in the Loader's copy) stays as it was.

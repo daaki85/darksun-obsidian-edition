@@ -386,6 +386,8 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
 
 **Quick saves in odd places** ([2026-12-27](logs/2026-12-27-quick-saves-and-old-map-names.md)):
 
+- **A walk box runs its script at every square** the leader steps on inside it, not only on the way in. Test a question on a map with No, then one
+  more step inside the box, then a walk out and back ([log](logs/2026-12-30-questions-once.md)).
 - `startat.py` switches quick saves and autosaves off in `settings.json`: turn both on again before you press F5.
 - Saves that are only in the cloud: [2026-12-27-cloud-only-saves.c](logs/files/2026-12-27-cloud-only-saves.c), built with
   `gcc -shared -fPIC -o cloudoff.so FILE -ldl`, in the Loader's `LD_PRELOAD`, with `CLOUD_OFF` naming a list of the files. For the
@@ -582,8 +584,6 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
   nothing opens; the status line names the guide either way.
 - The kit drives the recompiled program as well (`PT_TARGET=recomp`, `start_recomp.sh`): [the
   recompiled program](RESEARCH-CODE.md#the-recompiled-program-as-the-target).
-  That recipe covers loading in the wide view and [filming idle figures](logs/2026-12-30-idle-figure-review.md)
-  in both games at 4× zoom.
 - **A pause the game shows after the Loader moves items** (T, S's TAKE IT; logs/2026-12-07-loot-sell-pause.md):
   `selltime.py` times the Loader's answers on a shop's screen, `holdprof.py PID SECONDS` (in place of start.sh's dice
   log) times each hold of the item gate with its reads by where they came from, `stallwatch.py` watches the recompiled
@@ -905,7 +905,7 @@ who stands there, the ground and the doors.
 - **See any talk page in the talk box** (both games, [log](logs/2026-12-30-talk-letters.md)): `stagetalk.py` makes the words of a game's own
   script, with a face and replies, into the hex for `startat.py --run`. The party need not find the person.
 - **A talk face on the screen without its person** ([log](logs/2026-12-30-richer-paintings.md)): `--run` of the script that sets it (command 54h),
-  begun at that command. Escape closes the inventory; **I** opens it but doesn't always close it. A `54h` followed by `4Fh` shows the face with a
+  begun at that command. Escape closes the inventory; **I** opens and closes it. A `54h` followed by `4Fh` shows the face with a
   line; one that asks for a reply stays up, so end the run with it ([log](logs/2026-12-30-all-paintings.md)).
 - **An inventory painting of another class**: `sheetbyte.py` on the classes. The race and sex stay as loaded, and a Ranger brings the species
   enemy window at the next step (the same log).
@@ -939,6 +939,8 @@ who stands there, the ground and the doors.
   every click gives the red sign, and a party member in the way is struck instead. A giant's trunk is 25 to 30 pixels above the
   foot, a person's 14 (logs/2026-12-24-playthrough-isles.md). An arrival near a guard opens his talk, and a jump then "did not step".
   Never run it with a talk open: the jump waits and fires when the talk ends.
+- **Fresh people on a map**: a save keeps the people of every map it has been to, with the sheets and gear of that day. Jump (`startat.py`) to an area the save
+  hasn't been to, as `arena-celgor-user`'s pens (`startat.py 0x29 104 25`), or put today's sheets in memory with `npcnow.py` (logs/2026-12-31-npc-kits.md).
 - **A new map's doors, walked** (logs/2026-12-29-editor-doors.md): a save made on a map keeps the triggers it had, so a door
   added there isn't in it. Jump to another map and back (`startat.py`) before you walk to the door. Jump to the square four
   below the door and press Up four times with the window's keys. In the sequel read the place with `startat.py`'s `attach`
@@ -1045,6 +1047,8 @@ who stands there, the ground and the doors.
   class reads the sheet's flags word: `sheetedit.py 0 "flags|=2"` makes the leader a cleric too, and `sheetscore.py 0 wis=20` passes any wisdom check.
   A race is the sheet's byte 18h (`sheetbyte.py 0 0x18 3` an elf; the figure stays), and a thief's skill needs `thief.py 0 18`: the flag alone
   rolls against 0. [Draj's race and class](logs/2026-12-26-draj-race-class.md), whose player takes "race Elf" and "class Thief" among a scene's flags.
+  An unmasking (`reveal`) opened with the eye waits until `pointer.py walk 60 150`; click its boxes through one at a time, for the
+  tool's fast clicks run past them ([the fan book talks](logs/2026-12-30-fan-book-talks.md)).
 - **A map with its flags and hour set**: the area editor's **Test from here** (or `dsloader play --area-test PLAN`,
   areatest.py) sets a layout's flags by name and rolls its encounters, which `startat.py` doesn't. On Linux it
   needs a stand-in `DOSBOX/DOSBox.exe` that runs `dosbox "$@"`. [Test from here](logs/2026-12-22-test-from-here.md)
@@ -1316,7 +1320,7 @@ to check the clear approach to the seat.
   each. After combat, walk south past the broken column to (36,55)
   before heading west. Exit and repeat until another pair appears.
   For the shore, stand at (64,46) in 1 and compare clock 14400
-  with 54000. Step off and back for the eight floaters. Restore
+  with 54000. Step off and back for the four floaters. Restore
   the clock before stopping.
 - **[Tunnel figure motion](logs/2026-12-20-isles-stride.md)**.
   On the return hunt above, frame the fork at camera (424,680).
@@ -1612,6 +1616,8 @@ a roll's whole line shows ([log](logs/2026-12-27-night-natural-attacks.md)). For
   (311, 187), and the last visible line is about y 189. Five replies show at once; a click on the arrow moves five rows, or to the last five. The dice log lists every choice with a
   number, which helps find the one wanted; but once the menu is scrolled (its down arrow, about 313,190) a
   number key counts the lines on screen, not the dice log's numbers (5 picked Goodbye, 2026-12-15).
+- **Where somebody on rounds is going**: 19 bytes an object at (load + 3972h):8A6h: the goal's square x and y, then the order (15 a walk);
+  the way is 28 bytes an object at :366h, the direction at +11h (FFh none). [The Trustee's](logs/2026-12-31-trustee-rounds.md).
 - **Talking to someone who walks** (the Trustee): wait where his rounds pass (his thing from
   `gd.combatants()`, his place at DS:669Dh + 32n), and when he is on screen and near, `pointer.py
   look`: the eye pauses the game, so he stops. A slow press on his figure (about 12 pixels above
@@ -1843,6 +1849,9 @@ a roll's whole line shows ([log](logs/2026-12-27-night-natural-attacks.md)). For
 
 ## Inventory, looting, selling and shops
 
+- **Any words in the inventory's message bar**: write them over the quiver slot's name in memory
+  ([how](logs/2026-12-30-dark-rest-and-long-messages.md#learned)), to see how a long message fits.
+
 - **Wake of the Ravager's inventory**: [its recipes](RESEARCH-RAVAGER-RECORDS.md#its-inventory-items-and-shops); its outfits: [its pictures](RESEARCH-RAVAGER-SCREENS.md#its-grabs-outfits-and-creation-pictures).
 - **The party column's small figures** (logs/2026-11-27-small-party-figures.md): each is frame 0 of the member's walking picture in the Loader's SEGOBJEX (DSCLOG's `SMALL_FIGURE`; the member's picture in the header's `SMALL_PICS`, +1893), so with the Loader attached it is their map figure, outfit and gear; with it detached (0 there) the game's stock figure from start-up. To see a class change, close the inventory and open it again (Escape, I) after the Loader's pass (about 2 s).
 - **The inventory writes nothing it shouldn't** (logs/2026-12-05-lantern-site-clash.md): `nullguard.py` before and after
@@ -1874,6 +1883,9 @@ a roll's whole line shows ([log](logs/2026-12-27-night-natural-attacks.md)). For
   is put on, not against the AC before the edit.
   Or give a member another's whole worn list: swap the two creature records' words at +8 (both games;
   logs/2026-12-22-chitinward-lower-plus.md).
+- **A half-giant Brute and great weapons for a test** ([log](logs/2026-12-30-brute-two-greatweapons.md)): `pens-after-arena`, `kitset.py 0 10 9 3`,
+  `giveobj.py 0 2659 229` (a metal and a bone great axe). Give items with the inventory shut: it loses one given while open. In Wake Gerakis is
+  sheet 3 of `ravager-after-ambush`, the kit byte at +3Dh. The sword pointer on Legcrusher starts a fight beside the party.
 - **Which hand holds what** without opening the screen (logs/2026-11-29-gerakis-gythka-hand.md):
   `itemlists.py` prints each member's lists as (item, slot, type); slot 3 is the right hand (the weapon hand,
   where the inventory's DAM line shows the 1.5x of a gladiator's attacks), 10 the left, 2 the missile. In the
@@ -2008,6 +2020,12 @@ a roll's whole line shows ([log](logs/2026-12-27-night-natural-attacks.md)). For
   `openshop.sh`. In `selling-junk-user` Gerakis (CHA 14) leads, prices as the game's; Cermak (CHA
   18, 7,108) 5% off. **Escape on Kalzith's shop goes back into his talk and says Farewell**; his
   talk after that differs and `openshop.sh` then fails (the eye left up): load the save again.
+- **What a click in a shop buys** (logs/2026-12-30-shop-shelf-order.md): compare the price paid with the thing on the pointer (the item of thing 523),
+  not only the shelf's picture. An open shop knows its goods by their place in the trader's lists, so nothing may put an item before others there,
+  or move them, until it closes. The goods' slot bytes are the shelf's numbers 1, 2, 3 then, not places on the body. In Wake the prices are the
+  mod's only with `ravdice.py` running, and `ravclick.py`'s y is the picture's row on the 240-line screen times 5/6.
+- **The log's line for a purchase** (logs/2026-12-30-log-purchases.md): the shop's flag is up in a talk too, so to know that the shop's
+  screen is up use `sell.shop_in_front`. The log has the clicks through both shops in the small window and how to turn them into the wide one's.
 - **What a trader says after the shop** (logs/2026-12-30-words-after-a-shop.md): look at the talk's box once the shop closes, in DOSBox and on
   Recompiled's wide view. The shop wipes the box, so a script silent after it leaves it empty. The log has the ways to Kel sold out, Wake's
   road traders and the jann's leader from any save.
@@ -2028,6 +2046,9 @@ a roll's whole line shows ([log](logs/2026-12-27-night-natural-attacks.md)). For
   question and the eye up, and prints that it did). If the eye shows red over the
   chest, `pointer.py walk` then `look` again. The chest itself: [Pehtucl's
   chest](ROUTE.md#pehtucls-chest).
+- **Searching junk, hay and wardrobes** ([log](logs/2026-12-31-shared-searches.md)): with the eye, press the pile, then the Look
+  box's green button, then `y`. `gameflags.py n21 n22 n23` reads the counts of the last junk pile,
+  haystack and wardrobe searched (6 ends one). `n47` is the temple's holes: 7 once one has been hit.
 - **The pens' weapon rack** (logs/2026-11-11-semyon-rack.md): `rackcheck.py` shows it (object
   2599), what's in it and where any Thornwall is. In a new game answer Kurzak's greeting first: until then
   it finds no thing of the rack (logs/2026-11-25-ravager-magic-metal.md). A rack the party emptied has contents 9999 (no
@@ -2095,6 +2116,10 @@ tools, and where each is described:
   --recompiled PROGRAM` (`--ravager FOLDER` for the sequel) in a copy of `obsidian-edition`, with `game_dir`, `wotr_dir` and
   `"autosave": false` in its `settings.json`, needs no `pagedice.py`. PROGRAM's folder must hold `build/ds1o` and `build/ds2o` (links do). The first
   start of a copy takes a minute or two before the window comes; wait for `xdotool search --name Recompiled`.
+- **The pages by key** (2026-12-31, [log](logs/2026-12-31-page-keys-and-wasd.md)): J, C, O and K on the map open and close them, with `pagedice.py`
+  running. Its panel takes about 8 seconds to come; a key before that does nothing. Stop `pagedice.py` BEFORE a new Recompiled starts: a left-over one
+  writes the mailbox file, and the program then takes it for an old one and opens no page. In a wide view `loadsave.sh`'s clicks miss:
+  click LOAD SAVED GAME at (960, 588) and LOAD at (1424, 276) of 1920x1080. For a held key use `xdotool keydown` and `keyup`.
 - **A pretend controller** there: `DS_PAD_PLAY="110:start 113:go=940,765 116:a"` in the environment. Its seconds count from the
   window's opening and run on through the title, so put the first step after the load (110 for Shattered Lands, 85 for Wake).
   It is plugged in at its first step: before that the game has no controller. To try one button in many places, give it the same press

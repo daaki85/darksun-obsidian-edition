@@ -197,8 +197,8 @@ def word(g, at):
 
 def put_box(g, ds, load, gm: Game, script: int, col: int, row: int) -> int:
     """A box trigger on the square (COL, ROW) that runs SCRIPT: a record taken from the free list, put at the head of
-    the box list. Returns the record's number. (Squares beside the leader, not under it: a step inside one box runs
-    nothing, and anyone who walks into a box runs it, a passer-by too.)"""
+    the box list. Returns the record's number. (Squares beside the leader, not under it: the script runs at
+    a step, and anyone who walks into a box runs it, a passer-by too.)"""
     off, seg = struct.unpack('<HH', g.read(ds + gm.triggers, 4))
     records = seg * 16 + off
     free_at = (load + gm.heads) * 16 + FREE_HEAD
@@ -215,7 +215,7 @@ def put_box(g, ds, load, gm: Game, script: int, col: int, row: int) -> int:
 
 def take_boxes(g, ds, load, gm: Game) -> int:
     """The tool's boxes of an earlier jump that nobody stepped into, taken off the box list and back on the free list
-    (they stay till the party leaves the area: a step from one into another runs nothing, and eight a try use up the
+    (they stay till the party leaves the area: a step from one into another runs the script again, and eight a try use up the
     free records). Returns how many."""
     off, seg = struct.unpack('<HH', g.read(ds + gm.triggers, 4))
     records = seg * 16 + off

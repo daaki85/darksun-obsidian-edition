@@ -91,6 +91,26 @@ class CureTests(unittest.TestCase):
         self.assertEqual(lines, [self.line + " = [5]"])
         self.assertTrue(any("regains 1 " in s for s in log.hp_changes(1.2)))
 
+    def test_regeneration_after_the_cure(self):
+        """The cure's points are its dice's, the kit's die among them: the last point missing, a moment later, is the
+        CON's (issue 2025)."""
+        log, mem, sheet = self.log, bytearray(game.CREATURE_SIZE), bytearray(game.SHEET_SIZE)
+        mem[game.CREATURE_NAME:game.CREATURE_NAME + 3] = b"Dag"
+        mem[game.CREATURE_ABILITIES + 2] = 22
+        struct.pack_into("<h", sheet, game.SHEET_MAX_HP, 60)
+        log.game.combatants = lambda: {2: 2}
+        log.game.creature = lambda index: bytes(mem)
+        log.game.sheet = lambda index: bytes(sheet)
+
+        def now_at(hp, now):
+            struct.pack_into("<h", mem, 0, hp)
+            return log.hp_changes(now)
+        now_at(54, 0.5)
+        for e in self.pair(face=3):
+            log.describe(e, now=1)
+        self.assertIn("regains 5 HP from Cure Light Wounds", now_at(59, 1.1)[0])
+        self.assertIn("regenerates 1 HP (CON 22)", now_at(60, 1.5)[0])
+
 
 class WakeCureTests(CureTests):
     wake = True

@@ -1231,11 +1231,12 @@ def player_report(moved: List[Moved], months: Optional[int], failed: List[Tuple[
     and its items by name, what came across as the sequel's own, as the Loader's, left behind or a
     money bag (ITEM_NAME: an SL name entry's text)."""
     lines = [f"{months} months have passed since Shattered Lands." if months else "",
-             "From now on, start Wake of the Ravager only from the Loader. The items made for it are in the "
-             "Loader's copy of its files. The Loader also makes each character's sheet bigger, to keep the weapon "
-             "specialization. Started without the Loader after that, the game shows the items as money bags, and "
-             "it can't read the roster or the saves. To undo this, run python -m dsloader.ravager narrow FOLDER. "
-             "It makes the sheets the game's own size again, and the weapon specialization is lost.", ""]
+             "From now on, start Wake of the Ravager only from the Loader. The Loader keeps a copy of Wake's "
+             "files with your party's items in it. It also makes each character's sheet bigger, so that their weapon "
+             "specs and weapon expertise fit in it. If you then start Wake without the Loader, the items show as "
+             "money bags, and it can't read the list of characters or the saves. To undo this, run python -m "
+             "dsloader.ravager narrow FOLDER. The sheets get their original size back, and the characters lose "
+             "their weapon specs and weapon expertise.", ""]
     why = dict(failed)
     total = sum(m.ceramics for m in moved)
     if total:
@@ -1254,10 +1255,10 @@ def player_report(moved: List[Moved], months: Optional[int], failed: List[Tuple[
             name = item_name((m.named or {}).get(old, 0)) or f"object {old}"
             kind = ("left behind (a spell made it, and the spell is over)" if new == LEFT
                     else f"a money bag ({why.get(old, 'no object for it')})" if new == MONEY_BAG
-                    else f"made for the sequel by the Loader, with a plain name ({why[old]})" if is_own(new) and old in why
-                    else "made for the sequel by the Loader" if is_own(new)
-                    else f"the sequel's own plain item, in place of a changed one ({why[old]})" if old in why
-                    else "the sequel's own")
+                    else f"made for Wake by the Loader, with a plain name ({why[old]})" if is_own(new) and old in why
+                    else "made for Wake by the Loader" if is_own(new)
+                    else f"replaced by the same plain item from Wake ({why[old]})" if old in why
+                    else "items that Wake has too")
             kinds.setdefault(kind, []).append(name)
         for kind, names in kinds.items():
             counted = {n: names.count(n) for n in names}

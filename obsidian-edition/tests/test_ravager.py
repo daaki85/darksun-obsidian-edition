@@ -10,7 +10,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import art, dataitems, game, gamepatch, gff, housegazit, icons, idle, itemprices, launch, menuwindow, npcitems, picturelimit, ravager, ravarrows, ravicons, ravobjects, ravportraits, ravscripts, ravspells, sequelicons  # noqa: E402
+from dsloader import art, computercontrol, dataitems, game, gamepatch, gff, housegazit, icons, idle, itemprices, launch, menuwindow, npcitems, npckits, oldclass, picturelimit, psionicbook, ravager, ravarrows, ravicons, ravitems, ravobjects, ravportraits, ravscripts, ravspells, sequelicons  # noqa: E402
 
 WOTR = os.environ.get("DSUN_WOTR")
 
@@ -85,10 +85,11 @@ class TableTests(unittest.TestCase):
         for p in ravager.PATCHES:
             if p.name not in sl or (p.original, p.replacement) != (sl[p.name].original, sl[p.name].replacement):
                 own.add(p.name)
-        self.assertEqual(own - {p.name for p in idle.patches(True)}, {"dual_spells", "view_dam_plus", "list_card_draw", "list_card_open", "list_card_read", "list_card_row", "shape_over", "shape_leave", "shape_hit_use", "shape_hit_bar", "shape_item", "shape_put", "shape_kreen", "shape_poison", "pp_turn", "shape_blast", "mastyrial_class", "resist_class_magic", "resist_class_16",  # (DSCLOG2's own site number)
-                               "purchase_refused", "prayer_side", "strength_of_one_sheet", "strength_of_one_read", "strength_of_one_take", "fight_member_record", "hold_ends", "script_save_sign",
-                               "sunray_saved", "magma_golem_fire",
-                               "suffocating_ends", "cr_thac0_clean", "discipline_own", "discipline_first", "discipline_down", "area_holds_ask", "area_holds_kind_2", "area_holds_which", "area_holds_kind_3", "area_holds_fight", "area_holds_done", "area_holds_state", "web_time", "web_time_entry", "power_on_self", "power_on_self_far", "charm_kept", "charm_asked", "charm_noted", "charmed_defeat", "fight_in_cloud_from", "weapon_cast_mark", "weapon_cast_script", "undead_hurt", "undead_only", "dust_case", "dust_ends", "script_harm_kept", "save_always_closed", "save_needs_room", "body_used", "bodies_kept", "one_reply_keys", "spell_words_frame", "spell_words_stay", "reply_numbers", "reply_number_keys", "look_box_keys", "look_box_hears", "field_escape", "field_escape_key", "field_escape_on", "defeat_keys", "swap_place", "roster_scroll", "reply_kept", "status_feeble", "status_feeble_word", "trip", "fire_ring", "use_sign_own_plus", "timed_events_full", "spell_queue_full", "fight_over_charmed", "end_move_waits", "script_item_page", "rift_target", "rift_target_on", "rift_hp", "summon_four_6", "summon_five_1_3", "summon_five_8", "summon_five_9", "main_hand_first", "free_look_wait", "free_look_view", "light_empty_frame", "light_hover_name", "light_bind", "light_hover_next",
+        self.assertEqual(own - {p.name for p in idle.patches(True) + oldclass.patches(True) + computercontrol.patches(True)}, {"dual_spells", "view_dam_plus", "list_card_draw", "list_card_open", "list_card_read", "list_card_row", "shape_over", "shape_leave", "shape_hit_use", "shape_hit_bar", "shape_item", "shape_put", "shape_kreen", "shape_poison", "pp_turn", "shape_blast", "mastyrial_class", "resist_class_magic", "resist_class_16",  # (DSCLOG2's own site number)
+                               "purchase_refused", "prayer_side", "prayer_side_save", "strength_of_one_sheet", "strength_of_one_read", "strength_of_one_take", "fight_member_record", "hold_ends", "script_save_sign", "spell_key_c",
+                               "sunray_saved", "magma_golem_fire", "target_sides", "target_picked", "target_entranced", "target_sanctuary", "target_level",
+                               "target_saves", "plan_of_thing", "free_strength", "tarr_locals", "tarr_facing", "tarr_turns", "blow_shell", "spell_no_caster", "spikes_slow", "spike_growth_full", "save_list_ten",
+                               "suffocating_ends", "cr_thac0_clean", "discipline_own", "discipline_first", "discipline_down", "area_holds_ask", "area_holds_kind_2", "area_holds_which", "area_holds_kind_3", "area_holds_fight", "area_holds_done", "area_holds_state", "web_time", "web_time_entry", "power_on_self", "power_on_self_far", *({p.name for p in psionicbook.WAKE} & {p.name for p in ravager.PATCHES} - {"psi_graft_jump"}), "charm_kept", "charm_asked", "charm_noted", "charmed_defeat", "fight_in_cloud_from", "weapon_cast_mark", "weapon_cast_script", "undead_hurt", "undead_only", "dust_case", "dust_ends", "script_harm_kept", "save_always_closed", "save_needs_room", "body_used", "bodies_kept", "one_reply_keys", "spell_words_frame", "spell_words_stay", "reply_numbers", "reply_number_keys", "look_box_keys", "look_box_hears", "field_escape", "field_escape_key", "field_escape_on", "defeat_keys", "swap_place", "roster_scroll", "reply_kept", "status_feeble", "status_feeble_word", "trip", "fire_ring", "use_sign_own_plus", "timed_events_full", "spell_queue_full", "fight_over_charmed", "end_move_waits", "script_item_page", "rift_target", "rift_target_on", "rift_hp", "summon_four_6", "summon_five_1_3", "summon_five_8", "summon_five_9", "main_hand_first", "free_look_wait", "free_look_view", "light_empty_frame", "light_hover_name", "light_bind", "light_hover_next",
                                "light_hover_clear_next", "light_drag_own", "light_accept", "light_class",
                                "light_owner_list", "light_owner_check", "light_wear_effect", "light_remove_effect",
                                "light_swap_effect", "light_clear", "light_load", "light_draw", "light_draw_next",
@@ -97,10 +98,10 @@ class TableTests(unittest.TestCase):
                                "ammo_cap", "least_scores", "ammo_turn", "aoo_test", "aoo_post", "aoo_kept", "aoo_round", "aoo_guard_mark", "aoo_shot", "ammo_okay_1", "ammo_okay_2", "ammo_okay_3",
                                *(f"new_okay_{at:x}" for at, _ in ravager.NEW_AS_OKAY), "power_end_live", "power_end_handle",
                                "power_end_owner", "power_end_count",  # (Share Strength's: the sequel's fields)
-                               "pic_full", "pic_place", "pic_count", "pic_fail", "arrows_close", "arrows_lit_on", "arrows_lit_off", "stealth", "bless_from_cell", "order_target_x", "halfling_sling", "halfling_sling_types", "area_over_figures", "label_end", "menu_page_up", "menu_page_down", "menu_places", "menu_frame", "menu_click", "menu_key_esc", "menu_key_tab", "menu_map_button", "menu_map_test", "question_left", "menu_map_answer", "absorb_no_strength", "absorb_end", "rest_cures_first", "npp_save", "aid_hp_time", "aid_hp_time_end", "aid_hp_time_stunned", "aid_hp_time_cold", "aid_hp_time_out", "acid_rounds", "acid_burn", "acid_once", "acid_use", "acid_round", "ns_image", "ns_blow", "use", "window", "window_fail", "box_torch_value", "item_box", "view", "look", "inventory", "weapon", "spell_cast", "scroll", "tick", "panel_flip", "pointer", "centre", "follow_1", "follow_2", "follow_3", "camera_still", "party_spread", "party_gather", "formation_room", "formation_in", "formation_out", "pace_pass", "pace_draw",
+                               "pic_full", "pic_place", "pic_count", "pic_fail", "arrows_close", "arrows_lit_on", "arrows_lit_off", "stealth", "bless_from_cell", "ammo_power", "pile_laid", "pile_left", "order_target_x", "halfling_sling", "halfling_sling_types", "area_over_figures", "label_end", "menu_page_up", "menu_page_down", "menu_command", "menu_frame", "menu_click", "menu_key_esc", "menu_key_tab", "menu_map_button", "menu_map_test", "question_left", "menu_map_answer", "absorb_no_strength", "absorb_end", "rest_cures_first", "npp_save", "aid_hp_time", "aid_hp_time_end", "aid_hp_time_stunned", "aid_hp_time_cold", "aid_hp_time_out", "acid_rounds", "acid_burn", "acid_once", "acid_use", "acid_round", "ns_image", "ns_blow", "use", "window", "window_fail", "box_torch_value", "item_box", "view", "look", "inventory", "weapon", "spell_cast", "scroll", "tick", "panel_flip", "pointer", "centre", "follow_1", "follow_2", "follow_3", "camera_still", "party_spread", "party_gather", "formation_room", "formation_in", "formation_out", "pace_pass", "pace_draw",
                                *(f"night_pass_{n}" for n in range(6)),  # (DSCLOG2's own site number)
                                "cr_thac0_hp", "cr_thac0_hp2", "cr_thac0_psp", "cr_thac0_con", "flip_wait", "save_page", "save_click", "save_exit_answer", "save_exit_left", "save_exit_clear", "save_page_open", "load_down", "load_down_room", "title_leader", "dead_lead", "fallen_no_click", "guard_not_aiming", "wait_not_aiming", "lone_leader", "lone_leader_add", "load_pick", "greq_save", "greq_save_2", "hp_best", "helm_ac", "helm_ac_2", "box_ac", "held_hit", "held_damage", "two_weapons", "off_hand", "roll_max_hp",
-                               "two_handed_other", "held_step_drawn", "two_handed_new", "cahulaks_two", "cahulaks_swing",
+                               "two_handed_other", "held_step_drawn", "two_handed_new", "heavy_other", "cahulaks_two", "cahulaks_swing",
                                "cahulaks_hit", "cahulaks_move", "nauseated_name", "save_penalty_name", "reach", "unseen_target", "second_foe_back", "no_double", "ranger_level", "enlarge_roll", "enlarge_dice", "scroll_learn", "learn_said", "learn_refused", "pick_any", "pick_list", "pick_page", "blur_save", "fire_shield_save", "stinking_cloud_round", "classless_save_level", "chaos_int", "color_spray_level", "cloudkill_save", "cloudkill_kills", "flame_arrow_count", "biofeedback_least", "cast_level_kept", "lower_resistance_manual", "strength_dice", "cell_adjustment_heal", "flesh_armor_roll", "flesh_armor_keep", "flesh_armor_level", "feeblemind_psionics", "rainbow_pattern_damage", "hold_undead_level", "turn_undead_manual", "spell_hit", "spell_hit_immune", "rest_hp", "rest_spells", "class_can_use", "kreen_race", "thief_skill_armour", "thief_skill_armour_out", "cast_armour", "cast_quick_icon", "cast_quick_icon_2", "cast_quick", "cast_use", "cast_use_asked", "cast_use_lit", "cast_use_lit_asked", "item_weapon", "item_skip", "item_armour", "mc_con", "mc_uncon", "rl_score", "rl_hp", "rl_roll_4", "cr_blank_open_disc", "cr_blank_race_disc", "cr_blank_cleric_sphere",
                                "cr_blank_ranger_sphere", "cr_blank_druid_sphere", "cr_blank_psi_disc", "cr_roll_any", "cr_roll_any_loop",
                                "keys_once", "cr_ready", "cr_ready_done", "cr_done_begun", "cr_done_clicks", "cr_done_over", "cr_done_board", "cr_done_ranger", "cr_blank_new_spells", "cr_new_alive", "cr_marked_first", "cr_marked_second", "psi_table", "cr_keep_sphere", "cr_keep_sphere_back", "rl_con", "rl_sum", "priest_thac0", "scholar_thac0", "adnd_slots", "regen_rate", "con_save", "dual_level_menu", "dual_level_view",
@@ -133,9 +134,9 @@ class TableTests(unittest.TestCase):
                             "raise_dead_roll",  # (deathrules.py: Shattered Lands has no roll)
                             "lock_site", "shots_left", "roster_delete", "ac_limit_unset", "gladiator_armour", "ai_wall", "kreen_claws",
                             "berserk_add", "berserk_end", "kill_share", "kill_paid", "kill_living", "mislead_no_effect", "cannot_move_name", "raise_fails_spelling", "ef_charges", "ef_icon", "size_pre", "box_picture_item", "box_picture_object",
-                            "inventory_figure", "inventory_figure_load",
+                            "inventory_figure", "inventory_figure_load", "foe_way", "psp_over_most", "prof_drain", "foe_corners", "foe_corners_count",
                             "creation_portrait", "creation_portrait_open", "small_figure"}
-                         | {"sheet_stride_%x" % at for at in ravager.SHEET_STRIDES}  # (the 48h sheet)
+                         | {"sheet_stride_%x" % at for at in ravager.SHEET_STRIDES if at not in (0x8614D, 0x86199)}  # (the 48h sheet; two in psionicbook's heal)
                          | {"sheet4_%x" % f[0] for f in ravager.SHEET4_FIELDS}  # (the summoned ally's sheet)
                          | {"xp_need_%x" % at for at in ravager.XP_READS}  # (DSCLOG2's own interrupts)
                          | {"item_name_%x" % at for at in ravager.NAME_READS}
@@ -1183,7 +1184,7 @@ class GameFileTests(unittest.TestCase):
             exe = open(os.path.join(d, ravager.PATCHED_EXE), "rb").read()
             orig = open(os.path.join(WOTR, "DSUN.EXE"), "rb").read()
             for p in ravager.PATCHES:
-                if p.name not in idle.PATCH_NAMES | ravager.RECOMPILED_ONLY:  # (Dark Sun Recompiled's alone)
+                if p.name not in idle.PATCH_NAMES:  # (Dark Sun Recompiled's alone)
                     self.assertEqual(exe[p.offset:p.offset + len(p.replacement)], p.replacement, p.name)
             changed = sum(len(p.original) for p in ravager.PATCHES)
             self.assertEqual(sum(a != b for a, b in zip(exe, orig)) <= changed, True)
@@ -1307,7 +1308,7 @@ class GameFileTests(unittest.TestCase):
                              | set(ravobjects.stand_in_picture(own))  # (the Underdark cells' stand-in)
                              | set(ravobjects.cloud_mounds(own))  # (the mounds too large to be drawn)
                              | set(ravobjects.coin_heap_name(own))  # (the coins named Fountain)
-                             | {("ALL ", 2)}  # Great Feyr, also in object 494
+                             | {("ALL ", 2)}  # Great Feyr, also in object 494, and the Skeleton Warrior
                              | set(ravobjects.item_prices(own))  # (the prices out of line)
                              | set(ravobjects.key_names(own))  # (each key its own name)
                              | {k for k in figures if k in own})  # (GFFI: the index)
@@ -1337,6 +1338,8 @@ class GameFileTests(unittest.TestCase):
                     if r.kind == ravager.TYPE_KIND_RECORD and r.number < ravager.GAME_TYPES:
                         self.assertEqual(r.data, types[r.number * 15:(r.number + 1) * 15], (k, r.number))
             for k in sheets:
+                if k[1] in {obj for change in npckits.WAKE for obj in change.objects}:
+                    continue  # (their classes, specs, kits: test_npckits.py)
                 was = {k: weighed.get(k, own[k])}
                 was.update(housegazit.object_chunks(was))  # (Garzak, with a sheet of his own)
                 old, new = dataitems.records(was[k])[0], dataitems.records(objs[k])[0]
@@ -1346,6 +1349,8 @@ class GameFileTests(unittest.TestCase):
                 old = [r._replace(data=ravobjects.key_named(ravobjects.named(r.data))) if r.kind == dataitems.ITEM else r for r in old]
                 if k == ("RDFF", 494):
                     old[0] = old[0]._replace(data=old[0].data.replace(b"Greater Feyr", b"Great Feyr\0\0"))
+                if k in {("RDFF", 406), ("RDFF", 407), ("RDFF", 548)}:
+                    old[0] = old[0]._replace(data=old[0].data.replace(b"SkeletonWarrior", b"Skel. Warrior\0\0"))
                 if k in {("RDFF", 231), ("RDFF", 232), ("RDFF", 233)}:
                     # The zero-XP copies have their own sheet numbers.
                     number = 107 if k[1] == 233 else 106
@@ -2118,10 +2123,33 @@ class GameFileTests(unittest.TestCase):
                                      ravscripts.SEQUEL_LONGEST)
         ops = [(o.code, o.args) for o in gplmod.decode(fixed, types) if o.at > len(code)]
         net = ("n", -ravscripts.HELMINE_NET)
-        self.assertIn((0x5C, [("n", 1), net, ("n", -1), ("n", 9999)]), ops)
+        self.assertIn((0x5C, [("n", 137), net, ("n", -1), ("n", 9999)]), ops)  # (its spell: as many as it counts for)
         self.assertIn((0x14, [("n", 491), ("n", 27)]), ops)
         self.assertTrue(any(c == 0x16 and repr(net) in repr(a) for c, a in ops))  # (the net made)
         self.assertEqual(fixed[0x4EA], 0x64)  # (the jump to it, where the cloak's hand-over was)
+
+    def test_abelard_takes_the_fruit(self):
+        """Abelard (GPL 304) takes a fruit whole, by his menu or one used on him: as many as the word at its +02h says,
+        its spell, which a TAKE counts as a pile's number (#1998)."""
+        from dsloader import gpl as gplmod, scriptfixes
+        scripts, types = gplmod.load_scripts(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        old = scripts["GPL ", 304]
+        mends = [r for r in ravscripts.SCRIPT_DETOURS if r.script == 304]
+        fixed = scriptfixes.repaired(304, old, mends, ravscripts.SEQUEL_LONGEST)
+        ops = [o for o in gplmod.decode(fixed, types) if o.at >= len(old)]
+        self.assertEqual(repr(ops).count("code=92, args=[('var', 130, 3)"), 2)
+        self.assertNotIn("code=92, args=[('n', 1)", repr(ops))
+        for spell in ravscripts.ABELARD_FRUIT.values():
+            self.assertEqual(sum(o.code == 0x16 and o.args == [("n", spell), ("var", 2, 3)] for o in ops), 2)
+        self.assertNotIn("130, 3)", repr(gplmod.decode(old, types)))  # (a local number the script leaves alone)
+        self.assertNotIn("('var', 2, 3)", repr(gplmod.decode(old, types)))
+        objects = gff.read_gff(open(os.path.join(WOTR, "OBJEX.GFF"), "rb").read())
+        asked = {-o.args[1][1] for o in gplmod.decode(scripts["MAS ", 52], types)
+                 if o.code == 0x70 and o.args[0] == ("n", -520)}
+        self.assertEqual(asked, set(ravscripts.ABELARD_FRUIT))
+        for fruit, spell in ravscripts.ABELARD_FRUIT.items():
+            record = ravitems._first_record(objects, fruit)
+            self.assertEqual((struct.unpack_from("<H", record, 2)[0], struct.unpack_from("<H", record, 0x10)[0]), (spell, spell))
 
     def test_quelles(self):
         """Quelles (GPL 109): the weapon she promises is made and handed over (GPL 27 at 491), and what the two have
@@ -2328,8 +2356,8 @@ class GameFileTests(unittest.TestCase):
         self.assertTrue({27, 58, 32, 1} <= marked)  # Fireball, Cone of Cold, Lightning Bolt, Burning Hands
         self.assertNotIn(30, marked)  # Hold Person
         self.assertEqual(ravager.spell_fixed(data, {ravager.DODGE_FIX})[0][places[27][1] + 0x11], 0)
-        p = next(p for p in ravager.PATCHES if p.name == "no_double")
-        self.assertEqual(open(os.path.join(WOTR, "DSUN.EXE"), "rb").read()[p.offset - 0x0A:p.offset + 2],
+        # (the game's doubling, where Energy Containment's own is now: psionicbook, test_psionic_book.py)
+        self.assertEqual(open(os.path.join(WOTR, "DSUN.EXE"), "rb").read()[0x66E59:0x66E65],
                          bytes.fromhex("f746f48600" "7408" "8a46fe" "d0e0"))
 
 
@@ -2362,6 +2390,29 @@ class WakeSlips(unittest.TestCase):
         self.assertEqual(loop[7].args, [("n", gpl.PARTY), ("var", 133, 0)])
         self.assertEqual(loop[9].args, [("n", 1), ("var", 7, ravscripts.TEMPLE_PAID)])
         self.assertEqual(loop[10].args, [("n", 0x75D)])
+
+    def test_temple_guards_raise_one_alarm(self):
+        """Issue 1978: "Intruders!" only while no fight is on, and all else a guard's sight order does as it was."""
+        from pathlib import Path
+        from dsloader import gpl
+        data = (Path(WOTR) / "GPLDATA.GFF").read_bytes()
+        before, fields = gpl.load_scripts(data)
+        fixed, done = ravscripts.script_fixed(data, skip={ravportraits.SKIP})
+        self.assertIn("one_alarm", done)
+        after, _ = gpl.load_scripts(fixed)
+        key = ("GPL ", 245)
+        self.assertEqual(before[key][0x4BB:0x4C8], after[key][0x4BB:0x4C8])  # (the guard turns on the party first)
+        self.assertEqual(before[key][0x4E4:0x4ED], after[key][0x4E4:0x4ED])  # (then the alarm's own work, and the fight)
+        old = {op.at: op for op in gpl.decode(before[key], fields)}
+        ops = {op.at: op for op in gpl.decode(after[key], fields)}
+        self.assertEqual(ops[0x4C8].code, 0x64)
+        start = ops[0x4C8].args[0][1]
+        new = [ops[at] for at in sorted(ops) if at >= start][:8]
+        self.assertEqual(new[0].args, [("expr", [("var", 137, 32), "==", ("n", 0)])])
+        self.assertEqual((new[1].code, new[1].args), (0x3E, [("n", new[6].at)]))
+        said = [old[at] for at in (0x4C8, 0x4CB, 0x4DA, 0x4DF)]
+        self.assertEqual([(op.code, op.args) for op in new[2:6]], [(op.code, op.args) for op in said])
+        self.assertEqual((new[6].code, new[7].args), (0x67, [("n", 0x4E4)]))
 
     def test_awards_too_big_for_a_signed_word(self):
         """The Elder Brain's 100,000 and the giants' village's 200,000, run through the scripts' own commands."""

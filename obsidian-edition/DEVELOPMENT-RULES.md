@@ -49,8 +49,10 @@
   - [The spell records, Stinking Cloud, Chaos and Free Action](#the-spell-records-stinking-cloud-chaos-and-free-action)
   - [Turn Undead, Minute Meteors and Flame Arrow](#turn-undead-minute-meteors-and-flame-arrow)
   - [The saves, and the other spells and psionics](#the-saves-and-the-other-spells-and-psionics)
+  - [Nine psionic powers by the book](#nine-psionic-powers-by-the-book)
   - [The monsters](#the-monsters)
   - [The braxat's acid breath](#the-braxats-acid-breath)
+  - [The attacks of the Isles' creatures](#the-attacks-of-the-isles-creatures)
 
 ## The switches always on
 
@@ -436,6 +438,13 @@ first class's level and primes, the game's way). Checked by the emulator
 menu after CLERIC, DRUID or RANGER, are the kits' ([Where each effect goes](DEVELOPMENT-KITS.md#where-each-effect-goes):
 `PROBE_DUAL_BAN`, `DUAL_SPHERES`, `PROBE_SPHERE` and its `SPHERE_BARRED`).
 
+**The old class rests** (`oldclass.py`, both games, always on). The games ask one routine for a member's level in a class (SL `5D504h`,
+the sequel's `61CACh`): the thief skills, the psionic power check's level, a druid's +2 on saves, the best healer at a rest. It had no
+test for a human's old class. Now places 1 and 2 of a human's sheet count only with a level below place 0's. Without the class it
+returns 0, and 1 for a psionicist, so a resting one's powers work at level 1. `game.class_level` is the same rule, and
+`game.class_asleep` tells it from having no such class. The helpers show the thief skills of anyone with the class, so `stats_head` sends
+six zeros for a resting thief. Tests: `tests/test_oldclass_control.py`, which runs the patched routines in Unicorn.
+
 In Wake of the Ravager (`RULE_DUAL_CLASS` in `RULES_PORTED`) the code is SL's with the sequel's records
 and unsigned jumps: the two portrait menus' test (7926Ch, 7948Bh) and the DUAL window's (94BCCh) are
 `cmp byte [es:bx+1Eh],2`, the primes `cmp byte [es:bx+19h],0Fh` and `...,11h` (94B70h, 94BA5h; the
@@ -495,8 +504,9 @@ The user's choice of 2026-12-29, both games, as the *Player's Handbook* has them
   6B817h (744A4h), which passed over a status above 2 or a side that isn't the party's. The helper now counts the members whose
   status is under 5 and gives AX, a part, and SI, 4 x the rounds - 1: a part is a signed word, so more than 32,767 is paid in
   several rounds. The mark `KILL_MARK` at [BP-2] of the kill's frame tells `kill_living` that a kill pays. The scripts' calls
-  have no mark and keep the old test.
-- **Aid's end** (`SHARED_aid_ends`): as an Extra Hit Points record of Aid's (spell 80; 127 in the sequel) ends, hit points above
+  have no mark and keep the old test. In Shattered Lands a member on side 4, no side, gets nothing (issue 1970): the arena's script puts the
+  party there for the opening's show (81094h) and back on side 1 after it (81100h). No script of the sequel changes a member's side.
+- **Aid's end** (`SHARED_aid_ends`): as an Extra Hit Points record of Aid's (spell 80; 127 in the sequel) or Life Draining's (146; 243) ends, hit points above
   the most, plus what other such records gave, go. It runs before the record is taken off.
 - No interrupt was free for them: both share the site of an effect's end (`NS_SIDE` in Shattered Lands, `BERSERK_END`, 246, in the
   sequel), and the way back tells the kill's call apart. `tests/test_aid_and_kills.py` runs them with the games' own code.
@@ -791,7 +801,7 @@ cahulaks' sites:
 - In SL `PIERCE_SWING` and the table search (`PIERCE_FIND`) are in the tail (`TAIL_GO`); the variables
   and `PIERCE_HIT` in the segment (SL's far block has no room for a byte a combatant).
 
-The dice log's breakdown names the piercing swing's −4 (`piercing attack`, `dicelog.PIERCE_TO_HIT`) when the
+The dice log's breakdown names the piercing swing's −4 (`Piercing Strike`, `dicelog.PIERCE_TO_HIT`) when the
 THAC0 is 4 over the set-up's. Tests: `test_piercing_attack` (`test_cahulaks`, `test_ravtraits`),
 `test_no_piercing`, `test_piercing_line`.
 
@@ -966,6 +976,11 @@ for each other (`ROLL_PASSES`). A failure is status 8, Gone, in both games. The 
 at once (`_lose_hp`); the games' next level works the total out from CON again. Shattered Lands' raised one gets
 four effects of its own (`WEAK`: No Attack, No spell use, Stuck, Mind Bar) with no timer, for Wake's 41h to 44h; a rest or
 Free Action takes them off. They are the game's records, so a save keeps them.
+
+The games' code at a fight's end takes effects off everybody: 41h to 44h in Wake (85DE0h), Stuck in Shattered Lands (789D4h). `Weakness`
+notes the raised members' records on each pass of a fight and writes back those that are gone after it. A record gone for 2 seconds while the
+fight still goes on was cured, and so was one gone after the member was the target of Heal or Free Action: it stays off, and the log says
+that the member can act again.
 
 Verified in play in both games, 2026-12-27 ([log](../playtest/logs/2026-12-27-death-rules.md)).
 
@@ -1421,7 +1436,7 @@ skips the damage and the effect). The stub is the game's unfinished to-hit test.
   spell arrows and magical weapons) came just before. The armed cast's spell at
   its target rolls once, unless an Acid burn is under way (`acid_burning`: the
   burn passes Acid Arrow's 12h through the same routine each round). Missile
-  spells (`th_missiles`: 18, 53, 75, 111, 180, 33) roll as missiles (to-hit kind 2,
+  spells (`th_missiles`: 18, 53, 75, 111, 180, 33, and Ballistic Attack, 141) roll as missiles (to-hit kind 2,
   DEX), touch spells (`th_touches`: 3, 10, 39, 72, 97, 113, 119, 128) as melee
   (kind 1, STR) and only at a creature of another side (creature +1Dh's low 3 bits,
   the side as 809A2h passes it to the cast). THAC0:
@@ -1836,6 +1851,42 @@ Tests: tests/test_manual_group3.py (each site in Unicorn at the game's bytes,
 the patches, `ACID_ROUNDS`, `ACID_ONCE`, `GR_SHADOWED`, Heal's cure,
 `CHILL_UNDEAD`), test_dicelog's `ManualGroup3Tests`. Verified: [log](../playtest/logs/2026-11-09-group-3.md).
 
+### Nine psionic powers by the book
+
+Always on, both games (`psionicbook.py`, Daaki's choice 2026-12-30; the pages are *The Complete Psionics Handbook*'s).
+The code sits in the programs' own bytes: routines of the game's written shorter, and bytes other patches left as NOPs.
+`psionicbook.laid_over` makes one patch of two that share bytes, under the older one's name. The sources:
+`dos/psionic_static.asm` and `dos/psionic_powers.asm`, for the sequel `dos/rav_psionic_static.asm`,
+`rav_psionic_cast.asm` and `rav_psionic_powers.asm`. `test_psionic_book.py` builds them again and compares.
+
+- **Synaptic Static** (p. 91): the user's own score is added to the ability again. The reach is 90 yards, at 12 map units
+  to the yard, with -2 past 20 yards and -5 past 50 on the static's score.
+- **Energy Containment** (p. 52): the save's d20 is doubled against fire, cold and electricity, for whoever has the power
+  alone (all others: [DEX](#fire-cold-and-electricity-dex-instead-of-a-doubled-d20)). Made, no damage; failed, half. Ten rounds, by the
+  spell's record (`energy_containment_time`; the book gives no length for its price, the ten are ours).
+- **Mind Bar** (p. 88): its 75% also meets Domination and Mass Domination, which the test for powers skipped.
+- **Magic resistance** (Player's Handbook, premium, p. 136: "equal to or less than"): the games resisted on a d100 under the
+  number, so 75% was 74 in 100. `resist_equal` makes the compare after the roll "jg" (79BEEh, the sequel's 66EF0h), the one place
+  each game rolls it.
+- **Control Body** (p. 43): -6 to hit for a creature under effect 10 (the sequel's 20) from this power, not from a charm.
+- **Life Draining** (p. 52): the user's wounds first, then extra hit points for an hour, 10 at most. The new effect takes the old
+  one's place, so its amount holds what was over already. The game's own way gives the amounts of all the target's Extra Hit Points
+  after a drain, new ones or not: `drain_adds` asks for it only when this drain gave some. `SHARED_aid_ends` takes them off after the
+  hour, as Aid's. Vampiric Touch shares the routine and stays as it was.
+- **Graft Weapon** (p. 60): +1 damage after Enlarge.
+- **Project Force** (p. 41): the record's save (`project_force_save` and `breath_save_kind`: no kind of Shattered Lands' gave the breath save; the sequel's `project_force_breath`), breath weapon for half.
+  The game adds the AC after the save and before the halving. It asked for the AC as from behind, without DEX and shield; `project_force_front`
+  asks for it as from the front (79D0Dh, the sequel's 83502h). The dice log holds the save's line back for that AC (`_hold_force`), which
+  comes as the next record, so its number is the damage that lands.
+- **Ballistic Attack** (p. 42): rolls to hit by the helpers' `th_missiles`, with the
+  [spells that do](#spells-roll-to-hit).
+- **Inertial Barrier** (p. 46): rolls the attacker's own dice, without pluses, and takes them off missiles, Ballistic
+  Attack, fire, acid, gas and some breath, for anyone within 3 yards of its user. The game's effect is Protection from
+  Normal Missiles' (28, the sequel's 47), so the effect's spell tells the two apart. `BARRIER_SHOT_RETURN` and
+  `BARRIER_BACK` are how the dice log knows its rolls.
+
+Superior Invisibility (15 charges, one a blow) and Detonate stay the game's (Daaki's choice).
+
 ### The monsters
 
 (The research: playtest/logs/2026-11-09-group-4-research.md.)
@@ -1921,3 +1972,31 @@ is data, always on, and DSCLOG has no part in it.
   `GameData.spell_name` ("Acid Breath", the dice log and the words over the fight).
 
 Tests: tests/test_acidbreath.py (with `DSUN_SL`, on the game's files).
+
+### The attacks of the Isles' creatures
+`dsloader/bookpowers.py`: what the 2nd edition books give the floater, the wall-walker, the desert giant, the silt horrors and the
+obsidian golem, each by a monster kind that no creature of the game's has.
+
+| Kind | Who | Properties | What it does |
+| --- | --- | --- | --- |
+| 28 | wall-walker | the old kind 27's and bit 2 | its first claw paralyses for 1d6 rounds, save against paralysis |
+| 29 | floater | bit 3; class 12, 250% from fire | its first tentacle paralyses for 2d6 rounds, the same save |
+| 34 | giant | bit 30 | throws a rock for 2d10 one turn in four |
+| 36 | red and black silt horror | bit 3 | its bite paralyses for 2d6 rounds, the same save |
+| 35 | obsidian golem | kind 23's and bit 8 | smashes its fists one turn in four: 4d8 in a cone, a save against poison halves |
+
+- **One save a round.** A hit's powers come with the first set of natural attacks (7A6BAh), so all of them have a first set of a
+  single blow (`islesrules.FLOATER`, `WALL_WALKER`, `RED_HORROR`, `BLACK_HORROR`). At most four floaters stand in one place (Daaki, 2026-12-31).
+- **Special actions** (5A90Fh): the routine is written shorter, with both tables inside it, to make room for a twelfth.
+  Bit 26 gives the braxat's acid there, bit 30 the rock (it was Hold Person, on no creature) and bit 8 the smash.
+- Powers 172 and 173 were the shadows' cold and paralysis, which `SHADOW_DRAIN` replaces. It only reads their numbers.
+- The arena's floaters, wall-walkers and giants (`arenafoes.py`) keep their old kinds: they come in numbers there, for young parties.
+- `body_of_far` leaves a dead golem of kind 35 as rubble, as it does kind 23.
+- **More hit dice than the page**: with the book's numbers a party of level 8 killed the horrors, the mastyrial and the silt
+  runners in a round or two and lost next to nothing. As with the braxat, more hit points come from more hit dice and a
+  higher CON, with the THAC0, saves and XP of the dice (`islesrules.py`, and the `sheet` and `stats` of the layouts): a
+  tentacle of the white horror 4 dice, the red horror 12, the black one 7, a razorwing 6, the mastyrial and the wood golem 14, the dune reaper 8, the runners 4, 5 and 6.
+- **Not kept**: the smash's round at -4, fire at four times the damage (the byte holds 255%), and the doppelgangers'
+  bite that drains Constitution (no effect of the game's lowers it, and hit points don't follow it in play).
+
+Tests: tests/test_bookpowers.py runs the new routine beside the game's (unicorn, with `DSUN_SL`).

@@ -111,7 +111,13 @@ class SaveModifierTests(unittest.TestCase):
                      (3, item(103, 12, 2), bytes(20)), (4, item(45, 11, 0), bytes(20))]
         self.effects = [(1, 1, 9, 0), (1, 1, 6, 0), (1, 1, 72, 0)]
         self.assertEqual(self.mods(), [(3, "Ring of Protection"), (2, "Cloak of Protection"), (1, "Barkskin"),
-                                       (1, "Blessed"), (1, "Prayer, its caster's side"), (4, "WIS 18")])
+                                       (1, "Blessed"), (1, "Prayer"), (4, "WIS 18")])
+
+    def test_a_summons_under_the_partys_prayer(self):
+        """The party's summons (side 4) is on the party's side (0), a foe (7) isn't (issue 1943)."""
+        for side, seen in ((0, 0), (4, 0), (7, 7), (1, 1)):
+            self.assertEqual(self.data.side_of(bytes(game.CREATURE_SIDE) + bytes([side, 0])), seen)
+        self.assertIsNone(self.data.side_of(b""))
 
     def test_cloak_not_in_metal_armour(self):
         """The cloak doesn't count with metal armour on the chest (PROT_SCAN's P_METAL_ARMOUR)."""

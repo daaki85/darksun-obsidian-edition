@@ -25,8 +25,8 @@ ROUND = 60  # game seconds
 # Critical Wounds, Slay Living, Lend Health...) don't tell what DSCLOG makes them do: those lines
 # by hand, as MAGIC.md has them (the others' lines from the record)
 OWN_LINES = {
-    HEAL_SPELL: {"damage": "", "save": "none", "effect": "every wound healed; disease and blindness cured"},
-    HARM_SPELL: {"damage": "the creature is left 1d4 hit points", "save": "none"},
+    HEAL_SPELL: {"damage": "", "save": "none", "effect": "all hit points restored; disease, blindness and Feeblemind cured"},
+    HARM_SPELL: {"damage": "the creature is left with 1d4 hit points and a disease", "save": "none"},
     THORNS_SPELL: {"damage": "8 + the creature's AC, at least 1 [pointed], in the wall or pushing through",
                    "save": "none"},
     SUNSTROKE_SPELL: {"damage": "1d4 [fire] at the start of each round it holds"},
@@ -130,7 +130,8 @@ def save_text(gd: GameData, spell: int, rec: bytes, damages: bool) -> str:
     if len(rec) > 0x11 and rec[0x11] & CATEGORY_DODGE:
         text += ", DEX defensive adjustment counts (dodging)"
     if damages:
-        text += "; saving stops the damage" if gd.save_negates_damage(spell) else "; saving halves the damage"
+        text += "; saving stops the damage" if gd.save_negates_damage(spell) else \
+            "; saving leaves the damage whole" if gd.save_keeps_damage(spell) else "; saving halves the damage"
     return text
 
 

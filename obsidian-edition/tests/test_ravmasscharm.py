@@ -11,7 +11,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import dicelog, ravlog  # noqa: E402
+from dsloader import deathrules, dicelog, game, ravlog  # noqa: E402
 from test_ravkits import ASM  # noqa: E402
 
 try:
@@ -87,13 +87,18 @@ class Game:
         self.sides = sides
 
     def _side(self, combatant):
-        return self.sides.get(combatant)
+        side = self.sides.get(combatant)
+        return ravlog.RavGameData.side_of(ravlog.RavGameData.__new__(ravlog.RavGameData),
+                                          b"" if side is None else bytes(game.CREATURE_SIDE) + bytes((side,)))
 
     def combatant_name(self, c):
         return {0: "Ar'Anda", 2: "Thy'rokh", 26: "Draxan"}.get(c, f"#{c}")
 
     def barrier(self, spell, target):
         return spell
+
+    def energy_contained(self, combatant, spell):
+        return False, False
 
     def spell_name(self, spell):
         return {MASS_CHARM: "Mass Charm"}.get(spell, "Charm Person")
@@ -104,7 +109,7 @@ class DiceLogTests(unittest.TestCase):
 
     def log(self, sides):
         log = ravlog.RavDiceLog.__new__(ravlog.RavDiceLog)
-        log._stink, log._last_damage = None, None
+        log._stink, log._last_damage, log.deaths = None, None, deathrules.Rules(lambda *_: None)
         log.game = Game(sides)
         log._name = log.game.combatant_name
         return log

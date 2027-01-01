@@ -43,7 +43,8 @@ class ManualPagesTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.made = manual.outputs()
-        cls.pages = {os.path.basename(p): t for p, t in cls.made.items() if p.endswith(".html")}
+        cls.pages = {os.path.basename(p): t for p, t in cls.made.items()
+                     if p.endswith(".html") and not os.path.basename(p).startswith("help-")}  # (HelpPagesTests)
 
     def test_wake_starting_weapons_explain_new_items(self):
         with open(os.path.join(HERE, "WEAPON-SPECS.md"), encoding="utf-8") as f:
@@ -194,7 +195,8 @@ class ManualPagesTests(unittest.TestCase):
         for spell in ("Cure Light Wounds", "Summon Insects", "Protection from Fire", "Symbol of Pain"):
             self.assertIn(spell, priests)
         powers = guide.split('id="psionics"')[1].split('id="equipment"')[0]
-        rows = re.findall(r"<tr><td>(.*?)</td></tr>", powers)
+        # (every row but the one of Flesh Armor's small table, its AC by the roll)
+        rows = [row for row in re.findall(r"<tr><td>(.*?)</td></tr>", powers) if not row.startswith("AC</td>")]
         self.assertEqual(len(rows), game.PSIONIC_COUNT)
         self.assertEqual(len({row.split("</td>")[0] for row in rows}), game.PSIONIC_COUNT)
         for row in rows:
@@ -245,7 +247,7 @@ class ManualPagesTests(unittest.TestCase):
         entries = re.findall(r"<(?:li|p)>(.*?)</(?:li|p)>", body, re.S)
         self.assertTrue(entries)
         # An entry holds for both games unless it names one, and it names it at its end.
-        self.assertIn("What it says holds for both games, unless the entry names one.", " ".join(page.split()))
+        self.assertIn("Everything on it is in both games, unless the entry names one.", " ".join(page.split()))
         self.assertTrue([line for line in entries if "only.</strong>" in line])
         for line in entries:
             self.assertNotIn("<strong>Both games.</strong>", line)
@@ -268,6 +270,16 @@ class HelpButtonTests(unittest.TestCase):
         self.assertIsInstance(value, ast.Attribute)
         self.assertEqual((value.value.id, value.attr), ("manual", "START"))
         self.assertFalse(os.path.exists(os.path.join(HERE, "player-guide.html")))  # (now in manual/)
+
+
+class HelpPagesTests(unittest.TestCase):
+    def test_each_leads_to_a_section_there_is(self):
+        for where, target in manual.HELP.items():
+            with self.subTest(where):
+                page, anchor = target.split("#")
+                self.assertIn(f'id="{anchor}"', read(os.path.join(manual.MANUAL, page)))
+                self.assertIn(f"url={target}", read(manual.help_page(where)))
+        self.assertEqual(manual.help_page("somewhere else"), manual.START)
 
 
 class MarkdownTests(unittest.TestCase):

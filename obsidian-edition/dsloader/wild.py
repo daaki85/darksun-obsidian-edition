@@ -52,8 +52,8 @@ class WildFights:
             self.fighting[member] = passed
             check = f"{who} fights wild: d20 = {d20}, needs {min(con + kits.WILD_CHECK, 19)} or less (CON {con} {kits.WILD_CHECK})"
             if passed:
-                out.append(f"{check} -> 1 more attack a round and +3 damage, -3 to hit and AC 3 worse for the fight")
+                out.append(f"{check} -> 1 more melee attack a round and +3 damage, -3 to hit and AC 3 worse (10 at worst) for the fight")
             else:
-                out.append(f"{check} -> fails: -3 to hit and AC 3 worse for the fight")
+                out.append(f"{check} -> fails: -3 to hit and AC 3 worse (10 at worst) for the fight")
         self._write(gd, tsr_hdr)
         return out

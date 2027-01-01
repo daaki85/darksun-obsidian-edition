@@ -451,8 +451,13 @@ def mend_npc_lists(gd: GameData, who: Callable[[bytes], bool]) -> List[str]:
     people need none: six saves looked at, 2026-12-14.) Only somebody on the map: the game leaves the
     records of the people of an earlier area behind, their lists the numbers of items that are others'
     now (Celgor's, on the giants' isle, came to Cermak's staff, sling and armor: this and mend_lists
-    moved them from list to list for ever, 2026-12-24)."""
+    moved them from list to list for ever, 2026-12-24). Not with a shop open: it numbers its goods 1, 2, 3 in
+    their slot bytes, so they looked worn, and moving them put other goods behind the shelf's pictures
+    and prices (a scroll of 3,000 for a cloak's 24, 2026-12-30)."""
+    from . import sell
     out: List[str] = []
+    if sell.shop_open(gd):
+        return out
     table = gd.creatures(NPCS_SEEN)
     size = game.CREATURE_SIZE
     here = set(gd.combatants().values())
@@ -538,11 +543,11 @@ def attempt(gd: GameData, tried: set, roll: Callable[[], int] = lambda: random.r
     thief = gd.creature_name(leader)
     chance = _skill(gd, leader, "pick pockets")
     if chance is None:
-        if gd.class_level(leader, game.THIEF):  # (a human's old thief class, asleep: issue #568)
+        if gd.class_asleep(leader, game.THIEF):  # (a human's old thief class, asleep: issue #568)
             return Attempt(f"{thief} can't use thief skills until the new class has a higher level than the thief class.", [])
         return Attempt(f"{thief} is no thief.", [])
     if npc in OWN_POCKETS:
-        return Attempt(f"(To pick the {npc}'s pocket, talk to him and choose it from what you can say.)", [])
+        return Attempt(f"(To pick the {npc}'s pocket, talk to him. One of the replies lets you try.)", [])
     key = f"{gd.creature_name(0)}|{gd.region()}|{who}|{npc}"  # (the party's first name: another game's)
     if key in tried:
         return Attempt(f"{npc} keeps a tight hold on their purse now. {thief} won't get another chance.", [])
@@ -550,8 +555,8 @@ def attempt(gd: GameData, tried: set, roll: Callable[[], int] = lambda: random.r
     caught = caught_key(key, thief, level)  # (Thieves as in AD&D, always on)
     if caught in tried:
         text = f"{npc} remembers {thief}, and keeps a tight hold on their purse."
-        return Attempt(text, [f"{text} (Thieves as in AD&D: {thief} was caught, and can try again after "
-                              "gaining a thief level)"])
+        return Attempt(text, [f"{text} ({thief} was caught, and must gain a thief level before trying {npc} "
+                              "again. Another thief can try now.)"])
     # (the gate held before the roll and before the lists are read: the game busy with its
     # lists, the try waits for the next look; the thief's cell and the pocket's items as they are now)
     it = ring.held(gd)
@@ -580,7 +585,7 @@ def attempt(gd: GameData, tried: set, roll: Callable[[], int] = lambda: random.r
             coins = sum(rolls)
             gd.add_money(coins)
             text = f"{taker} lifts {coins} ceramic pieces, all there was in {npc}'s purse."
-            lines.append(f"  coins: {level}d4+{level} (2 to 5 for each of {level} thief levels) = {coins}")
+            lines.append(f"  ceramic pieces: {level}d4+{level} (2 to 5 for each of {level} thief levels) = {coins}")
             lines.append("  " + text)
             return Attempt(text, lines, key, lifted=True)
         else:

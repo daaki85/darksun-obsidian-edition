@@ -9,7 +9,7 @@ from dsloader import game, itempowers, ravager, ravlog, spellarrows  # noqa: E40
 
 FINGER, NECK, CHEST = 7, 1, 2  # (any slot but the hand's, the quiver's, the cloak's and none)
 QUIVER, BOW = 11, 12
-BETTER_RING = "With another", "Only the better ring counts"
+BETTER_RING = "Of two rings", "Only the better one counts"
 
 
 class Data:
@@ -144,7 +144,7 @@ class Ravager(BothGames, unittest.TestCase):
         self.assertEqual(rows(item(77, power=itempowers.RAV_RESTORE, obj=31195), kind(0)),
                          [("Teaches", "Friends")])
         self.assertEqual(rows(item(77, power=itempowers.RAV_RESTORE), kind(0)),
-                         [("Casts", "Psionic Restore: all psionic strength back")])
+                         [("Casts", "Psionic Restore: you get all your psionic strength back")])
 
 
 class Words(unittest.TestCase):
@@ -157,7 +157,7 @@ class Words(unittest.TestCase):
             self.assertTrue((saves + does).isascii())
         for words in (itempowers.UNSEEN, itempowers.UNSEEN_UNDEAD):
             self.assertLess(len(words), itempowers.VALUE)
-        for label in ("Saving throws", "Reading it", "With another", "Drinking it", "In a fight", "While worn", itempowers.AC):
+        for label in ("Saving throws", "Reading it", "Of two rings", "Drinking it", "In a fight", "While worn", itempowers.AC):
             self.assertLess(len(label), itempowers.LABEL)
 
 

@@ -1350,6 +1350,11 @@ game does at a way out (SL GPL 60 at 0A0Eh: the words, then command 38h). The
 rows inside run on yes, and those after `else` on no. In JSON the question is
 the branch's `"ask"`, in place of `if` and `unless`.
 
+On a walked place, the game runs the script at **every square** the leader steps on inside its box (SL caller 20087h), so a No was followed by the same
+question a step later (issue 2007). For a question with no `else`, `areastory.py` lays the box out empty once it is asked (command 6Ah with size 0) and
+puts boxes of one square around it, whose script lays the whole box again: the question comes once a visit (`asks_again`, `Story.round`).
+Of two boxes on a square, the first found wins. A save keeps the boxes as they stand. Each such question takes up to 4 more boxes (`arealimits.py`).
+
 In JSON, a flag condition uses its name as the value of `if` or `unless`.
 Actions run in order. Each is an object with one key, such as
 `{"set":"The watch"}`, `{"leave":true}` or `{"move":[2,61,60]}`.
@@ -2119,6 +2124,9 @@ MONR is a creature table and is left alone.
 On a placement use `"sheet": {"spell set": 1, "psionic set": 2, "psp": 30, "max psp": 30}`.
 SL selects resistance through `monster kind`. Wake has a separate
 `damage resistance class`. Empty sets stay readable on donors.
+
+A sheet takes a `"kit"` (its number on the KIT page, 1 to 3 or more, of its first class) and `"specs"` (weapon kinds, as `["long sword"]`) too:
+[the people's kits](DEVELOPMENT-KITS.md#the-peoples-kits). Raise `"attacks x2"` with a weapon spec.
 SL floaters use psionic set 9 for Psychic Crush. Other book templates
 clear inherited lists. See [book profiles](../reports/grey-isles-stats/README.md)
 for abilities that the shared lists cannot match.

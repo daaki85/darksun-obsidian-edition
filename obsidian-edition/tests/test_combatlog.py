@@ -88,11 +88,26 @@ class LinesTests(unittest.TestCase):
         """Out of a fight, only lines with a roll, and those under them."""
         log = c.Log()
         log.add(["Cilla starts with more gear: Belt, Boots", "Cilla hides in shadows: d100 = 81, needs 25 or "
-                 "less -> seen", "  (her cloak's +10)", "Character creation: STR 3d6 = 12", "Gerakis HP: 1d12 = 7"],
+                 "less -> seen", "  (her cloak's +10)", "Character creation: STR 3d6 = 12", "Gerakis HP: 1d12 = 7",
+                 "Gerakis sells Wooden Club for 1 ceramic piece",
+                 "Cilla sells 2 things for 90 ceramic pieces: Belt 30, Boots 60",
+                 "Cilla buys Guava for 5 ceramic pieces"],
                 rolls_only=True)
         self.assertEqual([line for _, line in log.lines], [
             "Cilla hides in shadows: d100 = 81, needs 25 or less -> seen", "  (her cloak's +10)",
-            "Gerakis HP: 1d12 = 7"])
+            "Gerakis HP: 1d12 = 7", "Gerakis sells Wooden Club for 1 ceramic piece",
+            "Cilla sells 2 things for 90 ceramic pieces: Belt 30, Boots 60", "Cilla buys Guava for 5 ceramic pieces"])
+
+    def test_a_spells_damage_with_what_was_added(self):
+        for line, want in (("Fireball damage: 2d6 = [3 + 5] = 8 (1d6 for each caster level: 2 at caster level 2)", "2d6 = 8"),
+                           ("Fireball damage: 2d6 = [3 + 5] +1 Prayer = 9 (1d6 for each caster level: 2 at caster level 2)", "2d6 = 9"),
+                           ("Cause Serious Wounds damage: 2d8 = [3 + 5] +1 +2 Wilderness Avenger = 11", "2d8 = 11")):
+            self.assertEqual(c.shorten(line, c.SHORT), line.split(":")[0] + ": " + want)
+
+    def test_a_save_rolled_for_the_dead(self):
+        """In Detail alone: nothing came of it."""
+        line = "Pethius's saving throw vs Fireball from Lanthazla (spell): Pethius is already dead -> unaffected"
+        self.assertEqual([c.shorten(line, level) for level in (c.DETAIL, c.SHORT, c.MINIMAL)], [line, None, None])
 
     def test_short(self):
         texts = [line.text for line in self.log.at(c.SHORT, NAMES)]
@@ -100,16 +115,16 @@ class LinesTests(unittest.TestCase):
             "ROUND 1",
             "Defiler's turn",
             "Fireball damage: 9d6 = 32",
-            "Slig fails vs Fireball (11 vs 16+)",
+            "Slig fails to save vs Fireball (rolled 11, needed 16+)",
             "Rampager fails to resist Fireball (MR 25%: 28)",
-            "Rampager saves vs Fireball (14 vs 8+)",
+            "Rampager saves vs Fireball (rolled 14, needed 8+)",
             "Slig takes 18 from Fireball, now 0/18 HP",
             "Slig is killed",
             "Rampager's turn",
             "Rampager hits Defiler for 4 (20 vs 16+)",  # the damage on the attack's line, outcome first
             "Defiler now 14/18 HP (-4)",
             "Defiler misses Rampager (11 vs 20+)",
-            "Defiler saves vs Fear (20)",
+            "Defiler saves vs Fear (rolled 20)",
         ])
 
     def test_least(self):
@@ -155,13 +170,13 @@ class LinesTests(unittest.TestCase):
 
     def test_percent_rolls(self):
         line = "Cilla hides in shadows: d100 = 85, needs 25 or less (50, halved in daylight) -> seen"
-        self.assertEqual(c.shorten(line, c.SHORT), "Cilla hides in shadows: seen (85 vs 25 or less)")
+        self.assertEqual(c.shorten(line, c.SHORT), "Cilla hides in shadows: seen (rolled 85, needed 25 or less)")
         self.assertEqual(c.shorten(line, c.MINIMAL), "Cilla hides in shadows: seen")
         line = ("Cilla moves silently: d100 = 1, needs 57 or less -> unheard: their next attack this turn is "
-                "from behind (a backstab with a weapon that can)")
-        self.assertEqual(c.shorten(line, c.SHORT), "Cilla moves silently: unheard (1 vs 57 or less)")
+                "from behind (a backstab, if the weapon can do one)")
+        self.assertEqual(c.shorten(line, c.SHORT), "Cilla moves silently: unheard (rolled 1, needed 57 or less)")
         line = "Cilla uses Night Vision: d20 = 9, needs 12 or less (WIS 14 - 2) -> sees in the dark this fight"
-        self.assertEqual(c.shorten(line, c.SHORT), "Cilla uses Night Vision: sees in the dark this fight (9 vs 12 or less)")
+        self.assertEqual(c.shorten(line, c.SHORT), "Cilla uses Night Vision: sees in the dark this fight (rolled 9, needed 12 or less)")
         self.assertEqual(c.shorten(line, c.MINIMAL), "Cilla uses Night Vision: sees in the dark this fight")
 
     def test_attack_that_hits_on_anything_but_a_1(self):
@@ -170,13 +185,21 @@ class LinesTests(unittest.TestCase):
         self.assertEqual(c.shorten(line, c.SHORT), "Gerakis hits Slig (7 vs 2+)")
         self.assertEqual(c.shorten(line, c.MINIMAL), "Gerakis hits Slig")
 
+    def test_attack_settled_whatever_the_roll(self):
+        """A helpless target's hit, or a miss for a cloak or winds, gives its reason, not a roll that says otherwise."""
+        line = ("Gerakis attacks Slig from behind with Bone Axe (1d8): d20 = 5, needs 14+ (35%), hits AC 9, "
+                "target AC 0 -> {}")
+        self.assertEqual(c.shorten(line.format("HIT (Paralyzed)"), c.SHORT), "Gerakis hits Slig (Paralyzed, from behind)")
+        self.assertEqual(c.shorten(line.format("miss (Storm of Vengeance)"), c.SHORT),
+                         "Gerakis misses Slig (Storm of Vengeance, from behind)")
+
     def test_save_with_modifiers(self):
         """A save with its modifiers shown is shortened too, to its total against the need."""
         line = ("Mountain Stalker's saving throw vs Fireball from Dag (spell): d20 = 9, doubled against fire = 18, "
                 "needs 16 (25% to save) -> failed: full damage, 12")
-        self.assertEqual(c.shorten(line, c.SHORT), "Mountain Stalker fails vs Fireball (18 vs 16+)")
+        self.assertEqual(c.shorten(line, c.SHORT), "Mountain Stalker fails to save vs Fireball (rolled 18, needed 16+)")
         line = "Dag's saving throw vs Web from Slig (spell): d20 = 13 +2 Blessed = 15, needs 14 (40% to save) -> saved"
-        self.assertEqual(c.shorten(line, c.SHORT), "Dag saves vs Web (15 vs 14+)")
+        self.assertEqual(c.shorten(line, c.SHORT), "Dag saves vs Web (rolled 15, needed 14+)")
         self.assertEqual(c.shorten(line, c.MINIMAL), "Dag saves vs Web")
 
     def test_backstab_in_the_brackets(self):
@@ -264,7 +287,7 @@ class LinesTests(unittest.TestCase):
                      "Guard's saving throw vs Protection from Evil (spell): d20 = 7, needs 13 -> failed"):
             self.assertEqual(c.shorten(line, c.MINIMAL), "Guard fails to save vs Protection from Evil")
         line = "Guard's saving throw vs Fireball from Lex (petrification/polymorph): d20 = 7, needs 13 -> saved"
-        self.assertEqual(c.shorten(line, c.SHORT), "Guard saves vs Fireball (7 vs 13+)")
+        self.assertEqual(c.shorten(line, c.SHORT), "Guard saves vs Fireball (rolled 7, needed 13+)")
 
     def test_history_is_kept_to_its_length(self):
         log = c.Log()
@@ -642,6 +665,31 @@ class StatesTests(unittest.TestCase):
         self.assertEqual(c.struct.unpack_from("<HH", g.mem, HDR + c.TSR_PANEL_TOP),
                          (c.SIZES[c.COLLAPSED].top, c.SIZES[c.COLLAPSED].height))
         self.assertEqual(c.struct.unpack_from("<H", g.mem, HDR + c.TSR_PANEL_NEW)[0], 1)
+
+    def test_full_color_in_recompiled(self):
+        """Once the program has read the colors' file, the picture has the file's numbers and says so; before, the palette's."""
+        import tempfile
+        g = self.game.guest
+        g.mem.extend(bytes(0x100000 - len(g.mem)))
+        g.mem[HDR + c.TSR_PANEL_SEG:HDR + c.TSR_PANEL_SEG + 2] = c.struct.pack("<H", 0x800)
+        g.mem[HDR + c.TSR_FAR_SEG:HDR + c.TSR_FAR_SEG + 2] = c.struct.pack("<H", 0x200)
+        self.panel.update(self.game, HDR, True, 1, "Round 1", NAMES)
+        self.assertEqual(self.panel._ink, c.inks(bytes(768), self.panel.ink_first))
+        self.assertEqual(g.mem[c.COLORS_AT:c.COLORS_AT + 5], bytes(5))
+        g.mem[c.COLORS_AT:c.COLORS_AT + 4] = c.COLORS_READ
+        self.panel.update(self.game, HDR, True, 1, "Round 1", NAMES)
+        self.assertEqual(g.mem[c.COLORS_AT:c.COLORS_AT + 5], b"LOG1\1")
+        size = c.PANEL_W * self.panel.g.height
+        self.assertEqual(bytes(g.mem[0x8000:0x8000 + size]),
+                         c.planar(c.draw(c.render(b"", c.FULL_INKS), None, c.FULL_INKS, "Round 1", [], NAMES, None), c.PANEL_W))
+        with tempfile.TemporaryDirectory() as folder:
+            c.write_colors(folder)
+            with open(c.os.path.join(folder, c.COLORS_FILE), "rb") as f:
+                data = f.read()
+        self.assertEqual(data[:8], c.COLORS_MAGIC)
+        for name, colour in c.COLOURS.items():
+            n = c.FULL_INKS[name]
+            self.assertEqual(tuple(data[8 + 3 * n:11 + 3 * n]), c.rgb(colour))
 
     def test_the_hidden_panel_is_drawn_in_the_next_area_s_palette(self):
         """DSCLOG puts the picture it has back on a new area's first view: it is in that area's colours by then, the

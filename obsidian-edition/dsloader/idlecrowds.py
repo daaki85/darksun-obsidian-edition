@@ -1,5 +1,5 @@
 """Creatures that come in numbers, or that a breath alone doesn't suit, each with a movement of its own as idlebeasts.py's have:
-the silt spawn's arms writhe, the soldier kank's feelers and jaws work, the spider's palps work and its hind part swells, the Sand Howler's
+the soldier kank's feelers and jaws work, the spider's palps work and its hind part swells, the Sand Howler's
 eyes blink one after another; in Wake of the Ravager the verini's tail sways and the mind flayer's tentacles stir."""
 
 import struct
@@ -57,34 +57,6 @@ def ways(sides: Dict[int, Tuple[Point, Callable[[Dots], Sequence[Dots]], Sequenc
         loops[idle.WEST] = loops[idle.EAST]
         return picture, places, loops
     return move
-
-
-# ---- the silt spawn: the body is in the silt; the arms writhe, each at its own time -----------------------------------
-def spawn_toward(dots: Dots) -> List[Dots]:
-    right, left, low = but(box(24, 0, 36, 12), box(24, 0, 24, 8)), box(0, 0, 11, 12), box(30, 12, 37, 20)
-    def pose(r, l, w):
-        return bent(dots, (right, (25, 10), r), (left, (11, 3), l), (low, (35, 20), w))
-    return [pose([(0, 0), (1, 0), (1, 1), (0, 1), (-1, 1)], [(0, 0), (0, 0), (-1, 0), (-1, 0), (-1, 0)], [(0, 0), (0, 0), (-1, 0)]),
-            pose([(0, 0), (1, 0), (1, 0), (0, 0), (0, -1)], [(0, 0), (0, 0), (0, 0), (0, 0), (1, 0)], [(0, 0), (0, 0), (0, -1)]),
-            pose([(0, 0), (0, 0), (-1, 0), (-1, 0), (-1, -1)], [(0, 0), (0, 0), (0, 0), (0, 1), (1, 1)], [(0, 0), (0, 0), (1, 0)])]
-
-
-def spawn_away(dots: Dots) -> List[Dots]:
-    left, right, low = box(2, 0, 11, 12), box(27, 0, 37, 12), box(0, 12, 6, 20)
-    def pose(l, r, w):
-        return bent(dots, (left, (11, 10), l), (right, (27, 3), r), (low, (2, 20), w))
-    return [pose([(0, 0), (-1, 0), (-1, 1), (0, 1), (1, 1)], [(0, 0), (0, 0), (1, 0), (1, 0), (1, 0)], [(0, 0), (0, 0), (1, 0)]),
-            pose([(0, 0), (-1, 0), (-1, 0), (0, 0), (0, -1)], [(0, 0), (0, 0), (0, 0), (0, 0), (-1, 0)], [(0, 0), (0, 0), (0, -1)]),
-            pose([(0, 0), (0, 0), (1, 0), (1, 0), (1, -1)], [(0, 0), (0, 0), (0, 0), (0, 1), (-1, 1)], [(0, 0), (0, 0), (-1, 0)])]
-
-
-def spawn_side(dots: Dots) -> List[Dots]:
-    left, right = box(0, 0, 10, 10), but(box(14, 0, 25, 12), box(14, 7, 21, 12), box(12, 0, 16, 12))
-    def pose(l, r):
-        return bent(dots, (left, (5, 10), l), (right, (17, 3), r))
-    return [pose([(0, 0), (-1, 0), (-1, 0), (0, 0), (1, 0)], [(0, 0), (0, 0), (1, 0), (1, 0), (1, 1)]),
-            pose([(0, 0), (-1, 0), (-1, -1), (0, -1), (0, -1)], [(0, 0), (0, 0), (0, 1), (0, 1), (0, 1)]),
-            pose([(0, 0), (0, 0), (0, 1), (0, 1), (-1, 1)], [(0, 0), (0, 0), (0, 0), (0, 0), (-1, 1)])]
 
 
 # ---- the soldier kank: the feelers sound the air, one and then the other, and the jaws open and shut ------------------
@@ -213,10 +185,6 @@ def flayer_side(dots: Dots) -> List[Dots]:
 
 
 # ---- the rounds, (pose, seconds), and which creature is which ---------------------------------------------------------
-WRITHES = (((0, .4), (1, .35), (2, .35), (1, .3), (0, .3)), ((0, .3), (3, .4), (0, .25), (2, .4), (0, .3)),
-           ((2, .35), (1, .4), (0, .3), (3, .45), (0, .5)), ((0, .9), (1, .5), (0, .45), (3, .4)))
-SPAWN = ways({idle.TOWARD: ((38, 23), spawn_toward, WRITHES), idle.AWAY: ((38, 23), spawn_away, WRITHES),
-              idle.EAST: ((26, 26), spawn_side, WRITHES)})
 SOUNDS = (((0, .8), (1, .35), (2, .35), (1, .3), (0, .5)), ((0, .5), (3, .3), (4, .14), (3, .2), (4, .14), (0, .7)),
           ((2, .4), (0, .2), (1, .3), (0, 1.0)), ((0, 1.9), (3, .4), (0, .4)))
 KANK = ways({idle.TOWARD: ((40, 41), kank_toward, SOUNDS), idle.AWAY: ((40, 44), kank_away, SOUNDS), idle.EAST: ((55, 37), kank_side, SOUNDS)})
@@ -242,7 +210,7 @@ NUMBERED = (
     *(idle.Figure(0, number, VERINI) for number in (2850, 2852, 2853, 2854, 2855, 2858, 2859, 2860, 2861, 2863)),
     *(idle.Figure(0, number, FLAYER) for number in (2884, 2885, 2887, 2888, 2889, 2890, 2891)),
 )
-DRAWN = {"silt-spawn": SPAWN, "kank": KANK}
+DRAWN = {"kank": KANK}
 
 
 def figures(objects: gff.Chunks, wake: bool) -> List[idle.Figure]:

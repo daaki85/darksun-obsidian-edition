@@ -6,7 +6,7 @@ whole, a soft one (a tentacle, a neck) along its length. Dots are (x, y) in the 
 import struct
 from typing import Callable, Dict, FrozenSet, List, NamedTuple, Optional, Sequence, Set, Tuple
 
-from . import art, gff, idle
+from . import art, gff, idle, idlerounds
 
 Point = Tuple[int, int]
 Dots = Dict[Point, int]  # (each drawn dot's colour)
@@ -18,7 +18,7 @@ class Side(NamedTuple):
     the nth pose; a wait is in 96ths of a second (seconds)."""
     size: Point  # (its standing frame's, by which the picture is known)
     poses: Callable[[Dots], Sequence[Dots]]
-    round: Sequence[Tuple[int, int]]
+    round: Sequence  # (or several of them, for chance to pick from)
 
 
 def box(left: int, top: int, right: int, bottom: int) -> Part:
@@ -101,7 +101,10 @@ def own(sides: Dict[int, Side]) -> Callable:
             for pose in side.poses(drawn(rows)):
                 new, places[first + len(frames)] = framed(pose, side.size, places[standing])
                 frames.append(new)
-            loops[slot] = [(begin + pose - 1 if pose else standing, wait) for pose, wait in side.round]
+            several = isinstance(side.round, tuple)
+            rounds = [[(begin + pose - 1 if pose else standing, wait) for pose, wait in one]
+                      for one in (side.round if several else (side.round,))]
+            loops[slot] = idlerounds.Rounds(standing, tuple(rounds), late=True) if several else rounds[0]
         loops[idle.WEST] = loops[idle.EAST]
         return idle.with_frames(picture, frames), places, loops
     return move
@@ -152,31 +155,6 @@ CLICKS = seconds((0, 1.4), (1, .1), (0, .1), (1, .14), (0, .9), (2, .22), (0, .1
                  (3, .25), (0, .8), (4, .3))
 BEETLE = own({idle.TOWARD: Side((27, 27), beetle_toward, CLICKS), idle.AWAY: Side((27, 28), beetle_away, CLICKS),
               idle.EAST: Side((34, 17), beetle_side, CLICKS)})
-
-
-# ---- the Isles' wall-walker: the sting is held ready, curls and settles, and a foreleg shifts -------------------------
-def walker_toward(dots: Dots) -> List[Dots]:
-    curled = moved(dots, (either(box(20, 4, 26, 7), box(22, 8, 25, 8)), -1, 0))
-    raised = moved(dots, up(either(box(8, 0, 26, 3), box(21, 4, 26, 7), box(22, 8, 25, 8))))
-    raised = painted(raised, {(x, 8): None for x in range(22, 26)})
-    return [curled, raised, moved(dots, (box(7, 20, 10, 27), -1, -1))]
-
-
-def walker_away(dots: Dots) -> List[Dots]:
-    tail = box(10, 0, 18, 3)
-    return [moved(dots, (tail, 1, 0)), moved(dots, up(tail)), moved(dots, (box(7, 16, 10, 21), -1, -1))]
-
-
-def walker_side(dots: Dots) -> List[Dots]:
-    curled = moved(dots, (box(12, 4, 17, 7), 1, 0))
-    raised = moved(dots, up(either(box(1, 0, 17, 4), box(12, 5, 17, 7))))
-    raised = painted(raised, {(x, 7): None for x in range(14, 18)})
-    return [curled, raised, moved(dots, up(box(25, 19, 28, 24)))]
-
-
-STING = seconds((0, 1.5), (2, .45), (1, .14), (2, .5), (0, 1.9), (3, .25), (0, 1.1), (1, .16), (0, .2), (1, .3))
-WALKER = own({idle.TOWARD: Side((33, 28), walker_toward, STING), idle.AWAY: Side((33, 22), walker_away, STING),
-              idle.EAST: Side((31, 26), walker_side, STING)})
 
 
 # ---- the Isles' floater: it rises a dot and sinks, whole, and what hangs from it follows ------------------------------
@@ -249,10 +227,12 @@ BRAXAT = own({idle.TOWARD: Side((64, 55), braxat_toward, HEAVES), idle.AWAY: Sid
 
 # ---- Wake of the Ravager's giant snake: the coils lie still; the head sways over them, and the tongue tastes the air --
 def tongue(dots: Dots, *places: Point) -> Dots:
-    return {**dots, **{at: TONGUE for at in places}}
+    """The tongue at PLACES, the fork's two tips last."""
+    return {**dots, **{at: TONGUE for at in places[:-2]}, **{at: TIP for at in places[-2:]}}
 
 
 TONGUE = 188  # (a dark red that is the same in every place of the sequel)
+TIP = 209  # (light, for the dark red is lost on an orange coil; the same in every place too)
 
 
 def snake_toward(dots: Dots) -> List[Dots]:
@@ -276,8 +256,13 @@ def snake_side(dots: Dots) -> List[Dots]:
             tongue(out, (28, 3), (29, 3), (30, 2), (30, 4))]
 
 
-TASTES = seconds((0, 1.3), (3, .16), (0, .1), (3, .2), (0, .8), (1, 1.1), (4, .16), (1, .1), (4, .2), (1, .5), (0, .7),
-                 (2, 1.2))
+# (One flick, or two, or none. The second step of a flick shows it whole: the first is the wide view's glide to it.)
+FLICK = .11
+TASTES = tuple(seconds(*steps) for steps in (
+    ((0, 1.0), (3, FLICK), (3, FLICK), (0, 1.0), (1, .9), (0, .6)),
+    ((1, .8), (4, FLICK), (4, FLICK), (1, .12), (4, FLICK), (4, FLICK), (0, .9)),
+    ((0, 1.2), (2, 1.2), (0, 1.0)),
+    ((0, 1.0), (3, FLICK), (3, FLICK), (0, .12), (3, FLICK), (3, FLICK), (0, 1.0))))
 SNAKE = own({idle.TOWARD: Side((25, 17), snake_toward, TASTES), idle.AWAY: Side((26, 25), snake_away, TASTES),
              idle.EAST: Side((27, 20), snake_side, TASTES)})
 
@@ -442,7 +427,7 @@ NUMBERED = (
     idle.Figure(2109, 0, idle.breathing),  # (the air elemental, which breathes in the sequel by the common rule)
 )
 # Our own, known by their drawing: each map with one gives its picture a number, and so does a player's own map.
-DRAWN = {"floater": FLOATER, "wall-walker": WALKER, "erdlu": ERDLU, "braxat": BRAXAT}
+DRAWN = {"floater": FLOATER, "erdlu": ERDLU, "braxat": BRAXAT}
 
 
 def figures(objects: gff.Chunks, wake: bool, numbered=NUMBERED, drawn=DRAWN) -> List[idle.Figure]:

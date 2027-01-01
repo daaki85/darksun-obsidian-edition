@@ -26,6 +26,7 @@ class Talk:
         self.fields, self.squares, self.made = {}, {}, False
         self.disarm = True
         self.money, self.take_limit, self.near = 0, 32767, 999
+        self.fighting = 0  # (N32: talked to in a fight)
 
     def value(self, t):
         if t[0] == "n":
@@ -82,7 +83,7 @@ class Talk:
         raise AssertionError(op)
 
     def run(self, script, at, *choices, answers=()):
-        self.bank = {10: {}, 5: {}, 1: {}, 6: {}, 2: {}, 7: self.numbers, 9: {37: 1, 38: 2}, 13: self.flags, 14: {}}
+        self.bank = {10: {}, 5: {}, 1: {}, 6: {}, 2: {}, 7: self.numbers, 9: {37: 1, 38: 2, 32: self.fighting}, 13: self.flags, 14: {}}
         self.answers, self.menus = list(answers), []
         replies, stack, switches, tests = list(choices), [], [], []
         for _ in range(1500):
@@ -155,7 +156,7 @@ class Talk:
             elif code == 33:
                 self.xp.append(tuple(map(self.value, a)))
             elif code == 9:  # where a thing stands
-                self.bank[9][33] = self.squares.get(a[0][2], 0)
+                self.bank[9][33] = self.squares.get(a[0][2] if len(a[0]) > 2 else -a[0][1], 0)
             elif code == 37:
                 self.made = True
             elif code == 60:
@@ -491,6 +492,36 @@ class Wake(unittest.TestCase):
         finally:
             code[after] = held
         self.assertEqual(bool(game.bank[14].get(33)), calm)
+
+
+class NoReplyLeft(unittest.TestCase):
+    """The two talks that ran a menu with no line on (playtest/logs/2026-12-30-stuck-talks.md)."""
+
+    @unittest.skipUnless(os.environ.get("DSUN_SL"), "requires Shattered Lands")
+    def test_kalinin_with_everyone_dead(self):
+        code = scripts(os.environ["DSUN_SL"], (208, 210))
+        game = Talk(code, 316, 9)
+        game.fields[32805, 28] = 18
+        game.run(208, 0x9E0, 3655, 1916)  # ("It was a big battle. I tried to save them.", believed)
+        self.assertEqual(game.menus[0], [3655, 3890])
+        self.assertEqual(len(game.xp), 1)
+        game = Talk(code, 316, 9)
+        game.run(208, 0x9E0, 3890)  # ("I killed them like I'm going to kill you!")
+        self.assertIn((210, 993), game.visits)
+
+    @unittest.skipUnless(os.environ.get("DSUN_WOTR"), "requires Wake of the Ravager")
+    def test_asim_drac_in_a_fight(self):
+        code = scripts(os.environ["DSUN_WOTR"], (57,), True)
+        game = Talk(code)
+        game.fighting = 1
+        game.run(57, 1, 1531, 3275, 3450, 4650)
+        self.assertEqual(game.menus[0], [1439, 1505, 1531])
+        self.assertTrue(all(game.menus))
+        self.assertIn(4650, game.menus[1])
+        for reply in (1439, 1505):
+            game = Talk(code)
+            game.fighting = 1
+            game.run(57, 1, reply)
 
 
 class RedEgg(unittest.TestCase):

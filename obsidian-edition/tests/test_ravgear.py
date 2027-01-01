@@ -603,3 +603,16 @@ class MendTests(unittest.TestCase):
                     self.assertFalse(ravgear.lost_charges(neck(number, want or power - 1, power)))
         self.assertFalse(ravgear.lost_charges(neck(1209, 0, 0)))
         self.assertFalse(ravgear.lost_charges(neck(1209, 28, 28, ravager.NECK_TYPE + 1)))
+
+    def test_fruit_spell(self):
+        """A magic fruit that shows another spell than it holds (Abelard's, #1998) gets its spell back; nothing else does."""
+        def item(number, shown, power, kind=ravitems.KEEPSAKE_TYPE):
+            rec = bytearray(ravager.ITEM_SIZE)
+            struct.pack_into("<hH", rec, 0, -number, shown)
+            struct.pack_into("<H", rec, ravitems.ITEM_TYPE, kind)
+            struct.pack_into("<H", rec, ravgear.ITEM_POWER, power)
+            return bytes(rec)
+        self.assertEqual(ravgear.fruit_spell(item(31950, 127, 128)), 128)
+        for other in (item(31950, 128, 128), item(31950, 0, 128), item(31950, 127, 0), item(735, 136, 137),
+                      item(31950, 127, 128, ravitems.KEEPSAKE_TYPE + 1)):
+            self.assertIsNone(ravgear.fruit_spell(other))

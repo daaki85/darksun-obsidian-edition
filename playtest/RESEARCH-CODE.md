@@ -332,16 +332,16 @@ kit's side; `dsloader/dosboxx.py` the configuration and why each line is there).
 The kit drives the recompiled program (Dark Sun Recompiled) too (`PT_TARGET=recomp`, exported for
 every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/build/cmake/dsun`):
 
-- **Filming a standing figure in the wide view** ([both games](logs/2026-12-30-idle-figure-review.md)). With a 330×273
-  window at (0,0), focus it and wait until the menu shows. At absolute screen positions (164,158) for LOAD SAVED GAME,
-  (111,102) for the first row and (242,102) for Load, move the pointer first and hold each click for 0.25 s. Wait for
-  the hourglass to clear and the party to settle. At 4× zoom resize to 1930×1113 and capture the inside with
-  `ffmpeg -f x11grab -video_size 1920x1080 -draw_mouse 0 -framerate 24 -i "${DISPLAY}+5,28" -t 20 -an -c:v libx264rgb -crf 0 idle.mkv`.
-  Keep the walk pointer. Count changes of drawing separately from script steps that hold a pose. Time a brief
-  gesture in the recording itself, since a separate log and the first captured frame can start a second apart.
 - **When `loadsave.sh` leaves the program in the intro** (2026-12-23): its short clicks are missed. Hold them (`xdotool mousedown 1`, 0.25 s,
   `mouseup 1`), and in a menu or the LOAD window put the pointer there first by its place in the window, `xdotool mousemove 5+X 28+Y*6/5`:
   `click.py`'s relative moves alone can leave it where it was. `DS_WIDE=0` keeps the windows where the guide's numbers are.
+- **A fight by itself in a headless run** (`dsun --headless --shots DIR --input ...`, clicks in the game's 320x200; 2026-12-30). `fountain-user`, clock set
+  to noon: `43:click=208,158` closes the ranger's window and `45:click=114,92` its question, `48:key=SPACE` ends the templar's words. Then Q and E end a turn. U opens Use; the spells'
+  icons are at x 175, 194, 213, y 59 and 79, and a click on one closes the page. TAB and RETURN aim and cast (Ester's Curse is 194,59; on Seneca's turn the
+  same icon is Biofeedback). Who goes first is by the dice: read the dice log, and run it again if it was another. Each running game needs a copy of the mod's
+  folder of its own. A missile is in the air for about a twentieth of a second: shots 30 times a second while `flight_step` is called catch it once or twice.
+- **Test colors** (`colortest.py`; 2026-12-30): begin the game without the Loader, which writes its own `COLORS.DAT`. What stays plain in the rainbow is
+  drawn another way. A missile did (copied from page to page a word at a time), and so did the talk's faces (their pictures are in `GPLDATA.GFF`).
 - **The dressed party in a headless run** (`dsun --headless`, `dicelog --pid`; 2026-12-29): the dice log draws Wake's party in outfits and gear only
   when it finds both games, so put `{"game_dir": SL's folder, "wotr_dir": Wake's, "autosave": false, "quick_save": false}` in that mod copy's
   `settings.json`, and give the program the same copy's `dos` folder as `--cd`. Without it the figures stand in their plain pictures, and a
@@ -414,8 +414,8 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   `obsidian-edition/settings.json`: without it the log panel comes up with no letters, date or buttons.
 - **On a busy machine `loadsave.sh`'s clicks come too early** (the intro still runs): grab the window, click the
   title by hand (`xdotool`, the picture starts at (5,28)), then attach the dice log.
-- **A fight in the sequel**: `startat.py` onto the yuan-ti of El's temple (57,60) lands on their trigger, and "Intruders!" comes
-  back at every click. Take `ravager-after-ambush` and `startat.py --rav 0x32 91 13`, a Draxan beside the party.
+- **A fight in the sequel**: `startat.py` onto the yuan-ti of El's temple (57,60) lands on their trigger, and "Intruders!" came
+  back at every click (one a guard; since 2026-12-30 only before the fight). Take `ravager-after-ambush` and `startat.py --rav 0x32 91 13`, a Draxan beside the party.
   Terrannus is dead in `ravager-roost`: what he wears does nothing.
 - **Its sound**: `PT_AUDIO=FILE` records it (49,716 Hz), and since 2026-12-13 it is as loud as DOSBox 0.74,
   sound for sound: [the sounds' recipes](RESEARCH-PICTURES.md#sounds).
@@ -585,6 +585,9 @@ Xvfb its window is 600 wide at (212,146), the buttons 62 apart from y 240 (butto
 Loader's Tk windows take typed text only after `xdotool windowfocus --sync W` and `xdotool type --window W`. **A
 key left down in Xvfb** (by an xdotool run) makes the picker choose its lit button as it opens (a KEYDOWN among
 its first events, a print of them showed): `xdotool keyup Return` before starting it again.
+
+**The wide kit with `startat.py`** (2026-12-30, [the joined 3.0.6 build](logs/2026-12-30-joined-3-0-6.md)): start with `JUMPS=1 sh go.sh`
+and set `PT_TARGET=recomp`. Wait until the title's four lines stand, or the first click is lost. A jump can't step while a window is open.
 
 ### Wake of the Ravager on the recompiled program, beside DOSBox
 

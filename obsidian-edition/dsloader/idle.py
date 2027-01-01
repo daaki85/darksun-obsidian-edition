@@ -52,11 +52,11 @@ SL_STEPPER = (
     (0x2576F, "e9ef01",
      "e9b600"),
     (0x257EF, "8a4c178ac1b400c1e0038b5c156bdb098b9755648b9f536403d88956fa895ef88ac1b4008b5c156bdb093b8757647c178b5e0e6bdb03b872398ec0268a87360cb0008024feb1008ac1b400c1e0038b5c156bdb098b9755648b9f536403d88956fa895ef8",
-     "e813007c078024fec6441700e8d60084c07951e9eb000fb644176b5c15093b875764c3c06c14037437ff760e0ee8aaf459eb15909090907239833eac110074206a4007e80aff7718837c15007cd5e8c5ff7d0de88f00a8087406e87b00e923ffe90f0190"),
+     "e816007c078024fec6441700e8e2007953e8c400e8da00eb4b0fb644176b5c15093b875764c3c06c14037434ff760e0ee8a7f459eb12907239833eac110074206a4007e80aff7718837c15007cd8e8c8ff7d0de89b00a8087406e87500e923ffe90f0190"),
     (0x258B2, "c45ef8268a4702b400a9020075278a4417fec08844178ac88ac1b400c1e0038b5c156bdb098b9755648b9f536403d88956fa895ef8c45ef826f6470201740b268a07884417eb03",
-     "c45ef8268a4702a8027505e80700eb3ae80800eb35fe4417e80700a8010f857a00c30fb64417c1e0036b5c1509c49f536401c3895ef88c46fa268a4702c3e8daffe8deffe95aff"),
+     "e80200eb45c45ef8e83500a8027506fe4417e81900a80174148cd880ec0c8ee889f00faf06d61126226707eb6ec3e825ffc1e003c49f536401c3895ef88c46fa268a470284c0c3"),
     (0x258FC, "8b4401c1e003c41e906603d826806705bf8b053b460a7f180345043b46067c108b45023b460c7f080345063b46087d2c8b44033b460a7f298a4412988b540303d03b56067c1b8b44053b460c7f138a4413988b540503d03b56087c05c746f60200834ef601",
-     "6b440108c41e906601c326806705bf8b058b55028b4d048b5d06e817008b44038b54050fbe4c120fbe5c13e80600804ef601eb313b460a7f1701c83b46067c103b560c7f0b01da3b56087c04c646f602c389f00faf06d61126226707260227886417c39090"),
+     "6b440108c41e906601c326806705bf8b058b55028b4d048b5d06e817008b44038b54050fbe4c120fbe5c13e80600804ef601eb313b460a7f1701c83b46067c103b560c7f0b01da3b56087c04c646f602c365803e990200740426226701260227886417c390"),
 )
 WAKE_STEPPER = (
     (0x29884, "807d1563761d8a4515b4006bc00a660fbfc0668b551d6603d0663b165e14761de94d028a4515b400660fbfc0668b551d6603d0663b165e147603e93302",
@@ -64,11 +64,11 @@ WAKE_STEPPER = (
     (0x298D0, "e92102",
      "e9d200"),
     (0x2996C, "8a4d188ac1b400c1e0038b5d166bdb098b977c658b9f7a6503d88956fa895ef88ac1b4008b5d166bdb093b877e657c178b5e0e6bdb03b8493f8ec0268a87330cb0008025feb1008ac1b400c1e0038b5d166bdb098b977c658b9f7a6503d88956fa895ef8",
-     "e813007c078025fec6451800e8db0084c07951e9f0000fb645186b5d16093b877e65c3c06d15037437ff760e0ee86cee59eb1590909090493f803e37140074206a4007e8eefe7718837d16007cd5e8c5ff7d0de89400a8087406e88000e907ffe9250190"),
+     "e816007c078025fec6451800e8e7007953e8c900e8df00eb4b0fb645186b5d16093b877e65c3c06d15037434ff760e0ee869ee59eb1290493f803e37140074206a4007e8eefe7718837d16007cd8e8c8ff7d0de8a000a8087406e87a00e907ffe9250190"),
     (0x29A34, "c45ef8268a4702b400a9020075278a4518fec08845188ac88ac1b400c1e0038b5d166bdb098b977c658b9f7a6503d88956fa895ef8c45ef826f6470201740b268a07884518eb03",
-     "c45ef8268a4702a8027505e80700eb3ae80800eb35fe4518e80700a8010f858100c30fb64518c1e0036b5d1609c49f7a6501c3895ef88c46fa268a4702c3e8daffe8deffe955ff"),
+     "e80200eb45c45ef8e83500a8027506fe4518e81900a80174148cd880ec0c8ee889f80faf065e1426226707eb75c3e820ffc1e003c49f7a6501c3895ef88c46fa268a470284c0c3"),
     (0x29A7E, "8b4501c1e003c41eb76703d826806705bfc45ef4268b073b460a7f23068b76f407260347043b46067c158e46f6268b47023b460c7f09260347063b46087d2e8b45033b460a7f2b8a4513b4008b550303d03b56067c1c8b45053b460c7f148a4514b4008b550503d03b56087c05c746f20200834ef201",
-     "6b450108c41eb76701c326806705bfc45ef4268b07268b5702268b4f04268b5f06e817008b45038b55050fb64d130fb65d14e80600804ef201eb3b3b460a7f1701c83b46067c103b560c7f0b01da3b56087c04c646f202c389f80faf065e1426226707260227886518c3909090909090909090909090"),
+     "6b450108c41eb76701c326806705bfc45ef4268b07268b5702268b4f04268b5f06e817008b45038b55050fb64d130fb65d14e80600804ef201eb3b3b460a7f1701c83b46067c103b560c7f0b01da3b56087c04c646f202c365803e190300740426226701260227886518c39090909090909090909090"),
 )
 # (what starts the stance of each who isn't going anywhere, every pass of the main loop: playtest/idle/stance.asm)
 SL_STANCE = (
@@ -318,11 +318,12 @@ def jump(to: int, instead: Optional[bytes] = None) -> bytes:
     return bytes((to, instead[1], instead[2] & ~(END | IDLE) | JUMP | THERE)) + instead[3:idlerounds.CHANCE] + b"\0"
 
 
-def onward(to: int, bits: int, last: bool) -> bytes:
+def onward(to: int, bits: int, last: bool, calm: int) -> bytes:
     """A jump from one step of a stance to another, TO or by chance one past it (idlerounds.py): it has the flag of a step that goes on,
-    all but the LAST of the stance, for the games look back over those to see that a figure is in its stance (stance.asm)."""
+    all but the LAST of the stance, for the games look back over those to see that a figure is in its stance (stance.asm). CALM: the bits
+    left to chance in a fight."""
     made = jump(to)
-    return bytes((*made[:2], made[2] | (0 if last else IDLE), *made[3:idlerounds.CHANCE], bits))
+    return bytes((made[0], calm, made[2] | (0 if last else IDLE), *made[3:idlerounds.CHANCE], bits))
 
 
 def stood(made: Sequence[bytes]) -> Dict[int, int]:
@@ -525,7 +526,7 @@ def dressed(picture: bytes, script: bytes, pace: idlepeople.Pace = idlepeople.AL
     the outfits' sources it is the game's own still: made here then, as anybody's."""
     slots, made = struct.unpack_from(f"<{SLOTS}H", script), steps(script)
     stand = [made[slots[slot]][0] for slot in SIDES]
-    for poses in (idlepeople.POSES, idlepeople.LOOK):  # (idlepeople.party_poses)
+    for poses in (idlepeople.POSES, idlepeople.SUDDEN, idlepeople.FEWER, idlepeople.LOOK):  # (idlepeople.party_poses)
         each = 2 + poses
         first = frame_count(picture) - each * len(SIDES)
         if max(stand) < first and all(frame_size(picture, first + each * n + more) == (width, height + more)
@@ -631,26 +632,30 @@ def level(rows: Rows, x: int, off: int) -> Tuple[Rows, int]:
     return [[None] * left + list(row) + [None] * right for row in rows], x + left
 
 
-def scorpion(picture: bytes, script: bytes) -> Tuple[bytes, Dict[int, Point], Loops]:
-    """The mastyrial: the tail leans over, one way and the other, and the claws work. (Its standing frames: 0 toward,
+def scorpion(picture: bytes, script: bytes, alone: bool = True) -> Tuple[bytes, Dict[int, Point], Loops]:
+    """The mastyrial: the tail leans over, one way and the other, and now and then the claws work after it. ALONE: with
+    drawings of the tail alone; Wake's picture has no room for them. (Its standing frames: 0 toward,
     1 away, 2 from the side, 49x53, 49x52 and 58x54 in both games.)"""
     if [frame_size(picture, n) for n in range(3)] != [(49, 53), (49, 52), (58, 54)]:
         raise ValueError("not the mastyrial's own frames")
     e = 2  # the room round them
     toward, away, side = (room(owncolors.restored(art.decode_frame(picture, n)[2]), e) for n in range(3))
-    made = []
+    made, tails = [], []
     for way in (-1, 1):  # the tail back and the claws open, the tail over and the claws shut
         rows = moved(toward, lambda x, y: y < 20 + e and x < 38 + e, lambda x, y: (way * (2 if y < 9 + e else 1), 0))
+        tails.append(rows)
         rows = moved(rows, lambda x, y: x < 13 + e and y > 40 + e, lambda x, y: (0, -1) if way < 0 else (-1, 0))
         made.append(moved(rows, lambda x, y: x > 35 + e and y > 40 + e, lambda x, y: (1, 0) if way < 0 else (0, -1)))
     for way in (-1, 1):
         rows = moved(away, lambda x, y: y < 10 + e, lambda x, y: (way, 0))
+        tails.append(rows)
         rows = moved(rows, lambda x, y: x < 14 + e and y > 8 + e and y < 24 + e, lambda x, y: (-1, 0) if way < 0 else (0, -1))
         made.append(moved(rows, lambda x, y: x > 34 + e and y > 8 + e and y < 24 + e,
                           lambda x, y: (0, -1) if way < 0 else (1, 0)))
     for way in (-1, 1):
         rows = moved(side, lambda x, y: y < 24 + e and x < 24 + e or y < 6 + e and x < 41 + e,
                      lambda x, y: (way * (2 if y < 9 + e else 1), 0))
+        tails.append(rows)
         rows = moved(rows, lambda x, y: x > 45 + e and 11 + e < y < 19 + e, lambda x, y: (0, 1 if way < 0 else 0))
         made.append(moved(rows, lambda x, y: x > 38 + e and y > 40 + e, lambda x, y: (0, 1 if way < 0 else -1)))
     places, first = feet(script, picture), frame_count(picture)
@@ -659,9 +664,20 @@ def scorpion(picture: bytes, script: bytes) -> Tuple[bytes, Dict[int, Point], Lo
         back, over = first + 2 * i, first + 2 * i + 1
         x, y = places[frame]
         places[back] = places[over] = (x + e, y + e)
-        loops[slot] = [(frame, 24), (back, 40), (frame, 24), (over, 40)]
+        if alone:
+            left, right = back + len(made), over + len(made)
+            places[left] = places[right] = (x + e, y + e)
+            loops[slot] = idlerounds.Rounds(frame, (
+                [(frame, 90), (left, 45), (frame, 60), (right, 45)],
+                [(frame, 70), (right, 32), (over, 19), (right, 38), (frame, 80)],
+                [(frame, 60), (left, 40), (frame, 99)],
+                [(frame, 40), (left, 32), (back, 19), (left, 38), (frame, 50), (right, 40), (frame, 60)]), late=True)
+        else:
+            loops[slot] = idlerounds.Rounds(frame, (
+                [(frame, 80), (back, 32), (frame, 99)], [(frame, 60), (over, 32), (frame, 30), (over, 19), (frame, 90)],
+                [(frame, 70), (back, 40), (frame, 40), (over, 40), (frame, 60)], [(frame, 99), (over, 30), (frame, 70)]), late=True)
     loops[WEST] = loops[EAST]
-    return with_frames(picture, made), places, loops
+    return with_frames(picture, made + tails if alone else made), places, loops
 
 
 # How long each drawing of the jaguar's tail is shown as it swings, once round: longest where the tip turns (Shattered
@@ -723,12 +739,12 @@ SCRIPTS = 20000  # (Shattered Lands' scripts are shared by many figures: a movin
 
 def beasts(objects: gff.Chunks, wake: bool) -> List[Figure]:
     """The figures of OBJECTS that move in a way of their own: FIGURES, Draj's jaguar under the numbers its maps give it too, and
-    idlebeasts.py's and idlecrowds.py's."""
-    from . import idlebeasts, idlecrowds, isles
+    idlebeasts.py's, idlecrowds.py's and idledrawn.py's."""
+    from . import idlebeasts, idlecrowds, idledrawn, isles
     drawn = isles.picture("jaguar", "base", wake)
     return [*FIGURES, *(Figure(n, n, jaguar) for (kind, n), data in sorted(objects.items())
                         if kind == "BMP " and data == drawn and n != 8600),
-            *idlebeasts.figures(objects, wake), *idlecrowds.figures(objects, wake)]
+            *idlebeasts.figures(objects, wake), *idlecrowds.figures(objects, wake), *idledrawn.figures(objects, wake)]
 
 
 # Everyone else's breath: the size of a person, whose three standing pictures and walk the rule needs. STILL: those that
@@ -736,7 +752,7 @@ def beasts(objects: gff.Chunks, wake: bool) -> List[Figure]:
 # elementals: some are drawn as living people are, #1712, #1713), and by their pictures (Shattered Lands', Wake's) the
 # outlines of the unseen, which have no name, and what only a map's own numbers or a spell show: a golem, an earth elemental,
 # three of the dead, Mordenkainen's sword and Bigby's fist.
-STILL_NAMES = ("zombie", "skelet", "golem", "earth elem", "court guard")
+STILL_NAMES = ("zombie", "skelet", "skel.", "golem", "earth elem", "court guard")
 STILL = (frozenset((2195, 2197, 2199, 2206, 2403, 2405, 2407, 2409, 2411)), frozenset((2022, 2394, 2536, 2539, 3238, 3954, 3957, 3958, 3959, 4000)))
 PERSON = ((36, 36), (52, 62))  # (Shattered Lands, Wake: the widest and the tallest)
 # The larger ones who breathe (a size that beasts have too): half-giants, giants, slaadi, braxat, erdlus, and people whose
@@ -790,11 +806,21 @@ def people(objects: gff.Chunks, wake: bool) -> List[Figure]:
     return found
 
 
+def has_drawings(figure: Figure) -> bool:
+    """Whether FIGURE stands in drawings made for it (idledrawn.py): it moves whatever it is called, golem or not."""
+    from . import idledrawn
+    return isinstance(figure.move, partial) and figure.move.func is idledrawn.drawn
+
+
 def tries(figure: Figure) -> Sequence[Callable[[bytes, bytes], tuple]]:
     """The ways FIGURE can move, the one with the most drawings first: it has the first whose picture its game can draw. (A
     person without room for the poses has one of them, or breathes all the same.)"""
     if isinstance(figure.move, partial) and figure.move.keywords.get("poses"):
-        return figure.move, *(partial(figure.move, poses=fewer) for fewer in (idlepeople.LOOK, 0))
+        return figure.move, *(partial(figure.move, poses=fewer) for fewer in (idlepeople.SUDDEN, idlepeople.FEWER, idlepeople.LOOK, 0))
+    if figure.move is scorpion:
+        return scorpion, partial(scorpion, alone=False)
+    if has_drawings(figure):
+        return [partial(figure.move, most=most) for most in range(figure.move.keywords["most"], 0, -1)]
     return (figure.move,)
 
 
@@ -813,10 +839,11 @@ def chunks(objects: gff.Chunks, wake: bool, held: bool = False) -> gff.Chunks:
     party = [Figure(number, number, partial(dressed, pace=idlepeople.manner(number, wake)[0])) for number in party_pictures(objects, wake)]
     for figure in (*figures, *others, *party):
         number = figure.wake if wake else figure.sl
-        if not number or ("BMP ", number) not in objects or drawn.get(number) and drawn[number] <= still:
+        held_still = set() if has_drawings(figure) else still
+        if not number or ("BMP ", number) not in objects or drawn.get(number) and drawn[number] <= held_still:
             continue
         users: Dict[int, List[int]] = {}  # (the objects drawn with it, by their script)
-        for obj in () if wake else sorted(drawn.get(number, set()) - still):
+        for obj in () if wake else sorted(drawn.get(number, set()) - held_still):
             users.setdefault(struct.unpack_from("<H", objects["OJFF", obj], 14)[0], []).append(obj)
         if set(users) <= {number}:  # (a script of its own number: all of the sequel's, and ours in both games)
             users = {number: []}

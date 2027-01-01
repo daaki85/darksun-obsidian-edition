@@ -53,6 +53,13 @@ The coil already stays still, a useful anchor for the tiny head movement. In `id
 
 The first single flick survived for only two frames of the 24 fps capture. The tongue is four dark-red pixels against the orange coil. In a second pass, try holding it visibly for 0.18–0.22 s and lightening only the fork tips. Check the palette in daylight and shade. The captured mockup changes the rhythm only.
 
+## How to film a standing figure in the wide view
+
+1. With a 330×273 window at (0,0), focus it and wait until the menu shows. At absolute screen positions (164,158) for LOAD SAVED GAME, (111,102) for the first row and (242,102) for Load, move the pointer first and hold each click for 0.25 s.
+2. Wait for the hourglass to clear and the party to settle. At 4× zoom resize to 1930×1113 and keep the walk pointer.
+3. Capture the inside with `ffmpeg -f x11grab -video_size 1920x1080 -draw_mouse 0 -framerate 24 -i "${DISPLAY}+5,28" -t 20 -an -c:v libx264rgb -crf 0 idle.mkv`.
+4. Count changes of drawing separately from script steps that hold a pose. Time a brief gesture in the recording itself, since a separate log and the first captured frame can start a second apart.
+
 ## What to verify before adopting the changes
 
 1. Watch three fresh starts of each scene for at least 30 seconds at normal play scale. Count consecutive large gestures. Check that neighboring figures with the same art keep independent timing.

@@ -335,7 +335,7 @@ class Sequel:
 
     def marked(self):
         """The things DSCLOG2 draws Alt's rings under: those its RING_TAB marks, with RINGS_ON set."""
-        table = self.guest.read(FAR * 16 + RING_TAB, rings.THINGS)
+        table = self.guest.read(FAR * 16 + RING_TAB, ravlog.RING_THINGS)  # (past them is clicknear.py's list, or foeways.py's)
         return {thing for thing, mark in enumerate(table) if mark} if self.word(rings.TSR_RINGS_ON) else set()
 
     def view_redrawn(self):
@@ -392,6 +392,18 @@ class SwitchTests(unittest.TestCase):
     def start(self, **settings):
         """The sequel's fight with the Loader's dice log on it, SETTINGS as saved (the rest the defaults)."""
         return Sequel(self).start(**settings)
+
+
+class FullColorTests(SwitchTests):
+    def test_recompiled_is_told_of_the_log_s_numbers(self):
+        """The byte after Recompiled's mark is among the sequel's writable places: without it the log's numbers were shown in the
+        palette's colors, bright pink and blue (2026-12-30)."""
+        wotr = self.start()
+        guest = wotr.log.guest
+        with mock.patch.object(combatlog, "takes_colors", return_value=True):
+            self.assertTrue(wotr.log._panel_ranges())
+            guest.write(combatlog.COLORS_AT + len(combatlog.COLORS_READ), b"\1")
+        self.assertEqual(guest.guest.read(combatlog.COLORS_AT + len(combatlog.COLORS_READ), 1), b"\1")
 
 
 class HitChanceTests(SwitchTests):
@@ -631,7 +643,7 @@ class ShowUsableTests(SwitchTests):
         play.hold_alt()
         play.view_redrawn()
         play.hold_alt(False)
-        self.assertEqual(play.guest.read(FAR * 16 + RING_TAB, rings.THINGS), bytes(rings.THINGS))
+        self.assertEqual(play.guest.read(FAR * 16 + RING_TAB, ravlog.RING_THINGS), bytes(ravlog.RING_THINGS))
         self.assertEqual(play.ring_colours(), play.red())  # (the fight's ring's colours again)
         self.assertTrue(play.view_redrawn())  # (and the view without the rings)
         play.tick(labels.NAME_FOR)
@@ -644,7 +656,7 @@ class ShowUsableTests(SwitchTests):
         play.hold_alt()
         play.log.show_usable = False
         play.tick()
-        self.assertEqual(play.guest.read(FAR * 16 + RING_TAB, rings.THINGS), bytes(rings.THINGS))
+        self.assertEqual(play.guest.read(FAR * 16 + RING_TAB, ravlog.RING_THINGS), bytes(ravlog.RING_THINGS))
         play.tick(labels.NAME_FOR)
         self.assertEqual(play.labels(), {})
 

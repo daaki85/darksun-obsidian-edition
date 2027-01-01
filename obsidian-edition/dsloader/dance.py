@@ -54,11 +54,11 @@ class Dances:
                 who = gd.creature_name(member)
                 plural = "s" if rounds != 1 else ""
                 if bonus > 0:
-                    out.append(f"{who} dances: d20 = {d20}, needs {min(dex + kits.DANCE_CHECK, 19)} or less (DEX {dex} {kits.DANCE_CHECK}) -> +1 to hit, "
-                               f"damage and AC for {rounds} round{plural}")
+                    out.append(f"{who} dances: d20 = {d20}, needs {min(dex + kits.DANCE_CHECK, 19)} or less (DEX {dex} {kits.DANCE_CHECK}) -> +1 to hit "
+                               f"and damage, AC 1 better for {rounds} round{plural}")
                 else:
                     out.append(f"{who} dances: d20 = {d20}, needs {min(dex + kits.DANCE_CHECK, 19)} or less (DEX {dex} {kits.DANCE_CHECK}) -> stumbles: "
-                               f"-1 to hit, damage and AC for {rounds} round{plural} (d{kits.DANCE_FAIL_DIE} = {fail})")
+                               f"-1 to hit and damage, AC 1 worse for {rounds} round{plural} (d{kits.DANCE_FAIL_DIE} = {fail})")
             return out
         for member in list(self.left):
             self.left[member] -= 1

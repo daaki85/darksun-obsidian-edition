@@ -12,6 +12,7 @@ what the Loader reads and writes. The other rule changes are on [the rules page]
 - [Weapon specialization](#weapon-specialization)
   - [Weapon specialization in Wake of the Ravager](#weapon-specialization-in-wake-of-the-ravager)
 - [Species enemies](#species-enemies)
+- [Proficiencies](#proficiencies)
 - [Kits](#kits)
 - [Preservers' first spells](#preservers-first-spells)
 - [Psionic powers at creation](#psionic-powers-at-creation)
@@ -20,7 +21,7 @@ what the Loader reads and writes. The other rule changes are on [the rules page]
 - [STORE and RECALL on the creation screen](#store-and-recall-on-the-creation-screen)
 - [New characters and the roster write](#new-characters-and-the-roster-write)
 - [Fuller starting gear](#fuller-starting-gear)
-- [The game's own party](#the-games-own-party)
+- [The ready-made party](#the-ready-made-party)
 - [The leader's CHA at shops](#the-leaders-cha-at-shops)
 - [Buying back magical items](#buying-back-magical-items)
 - [Thief skills from AD&D's table](#thief-skills-from-adds-table)
@@ -262,6 +263,51 @@ each turns up in both games, and a Seeker has four of them (Daaki's pick, 2026-1
 - On Dark Sun Recompiled's wide screen the window is cut out whole, as the weapon window is (`pick_window` in `runtime/wide_creation.c`).
 
 Tests: `tests/test_speciesenemy.py`.
+
+## Proficiencies
+
+([On the Characters page](CHARACTERS.md#proficiencies).) Daaki's plan, 2026-12-31; the books and pages are in `proficiencies.py`. Nothing is kept in a
+save but Meditative Focus: `learned` works out what a character knows from class, level and kits.
+
+- **The rolls are made ahead**. The first round's initiative comes before the Loader could answer, so the Loader rolls the next fight's checks early
+  and writes what they do to `PROF_NEXT`, 16 bytes a member. `prof_round_t`, at a fight's first round, copies them to `PROF_ROWS` and counts the fight in
+  `PROF_FIGHTS`. The Loader then writes the log's lines and rolls again. An arena wave is a fight too: the one before it ends with
+  its Tend Wounds and Rejuvenation, however short the pause.
+- **Taunting** and its save are rolled when the log reads the gladiator's first attack, so they count from the next blow on. `PROF_TAUNT` holds the
+  foe of each gladiator.
+- **Tumbling** has eight rolls ready, one a round, as bits of the row. A roll two rounds old is made anew for the round eight after it. `prof_swing_t` lowers the attacker's chance for that one swing and
+  puts it back at the call's next; the later swings of the same call don't tumble.
+- **The helpers' part** is `SHARED_prof_table`, `SHARED_prof_far` and `SHARED_prof_rear`, all in the tail. The hooks are where the kits' are: to hit after the dark's,
+  damage, `HELD_DAMAGE` (the doubling, of the whole blow after its bonuses), attacks, AC, initiative, the rear's bonus.
+- **A fight goes on through what happens to the Loader** (Codex's review, 2026-12-31). `sync` takes up a new fight before its attacks are told. A saved game read in ends the
+  fight and clears the helper's rows; somebody who joins or leaves doesn't. A Loader that attaches in a fight takes the rows over (`_adopt`).
+- **The THAC0 of both swings of an attack** is worked out before the first, so the taunt it brings counts from the next one; `_rage_counted` keeps the log to the game's number.
+- **Relentless Attack** comes before the off hand's limit of one attack a round and before Haste, as every other extra attack does.
+- **Weakness Identification's −4** counts only in the rounds of double damage, so a failed check costs nothing.
+- **Blind-fighting** halves toward 0: −1 to 0, −3 to −1, magical darkness's −4 to −2.
+- **The Stalker's backstab** uses the thief's code. **A Seeker's bow** is allowed by `PROF_BOWS` (the switch) and the level, in `kit_forbids_one` and `kits.forbids`.
+- The log and `hitchance.predict` add the same numbers from `Proficiencies.to_hit` and `damage`; `test_proficiencies.py` runs the helpers' against them.
+
+Tests: `tests/test_proficiencies.py`.
+
+### The psionicist's proficiencies
+
+`mindskills.py` has them (*The Complete Psionics Handbook* pp. 18-19, *The Will and the Way* pp. 30-31).
+
+- **After a rest** both checks are rolled, once for each member the helper's rest record names (not the dead, nor the stunned, whose focus ends). The games
+  set that member's PSP to the most a few instructions after the record (SL 808AFh, the sequel's 8CF79h), so the rolls wait `REST_QUIET`. Quick saves and the
+  autosave wait for them too. A load in between drops them.
+- **Meditative Focus** lasts through a save as bit 27 of the sheet's +4, beside the ranger's [species enemy](#species-enemies), and counts only with
+  that field's mark. The Loader writes what it adds for each discipline to the row's `PR_FOCUS`; `prof_focus_t` adds it in the power check and `prof_shield_t`
+  in the defence modes.
+- **Harness Subconscious** changes the creature's PSP alone, never the most in the sheet, so nothing lasts past a rest. The games cut the PSP to the most each
+  hour that passes; `psp_over_most` writes that code again so that it leaves what is over. Rejuvenation stops at the most.
+- **With the switch off** `Mind.off` ends the focus and cuts the PSP to the most, also in a save loaded with it off.
+- **Power Manipulation** is rolled ahead into `PR_MANIP`: the dice, with bit 7 for a failed check. `prof_manip_t` takes it when a power of `DAMAGES` works and
+  the caster has 5 PSP more than its cost. `prof_more_t` then adds the dice where that spell's are rolled. Detonate's blast is a spell of its own and rolls once a
+  target, so its dice stay until the next power check. Life Draining rolls in its handler (`prof_drain`).
+
+Tests: `tests/test_mindskills.py`.
 
 ## Kits
 
@@ -617,9 +663,9 @@ gave. `fill_member` gives a thri-kreen (race 8, `THRI_KREEN`) nothing, and
 does one character whatever its status: the game's own party (already Okay)
 gets it through `defaultparty.ready`'s last step, `gear`.
 
-## The game's own party
+## The ready-made party
 
-([In the features page](FEATURES.md#the-games-own-party).)
+([In the features page](FEATURES.md#the-ready-made-party).)
 
 How: the four are objects in `SEGOBJEX.GFF` (32000 to 32003, and 300, 307, 308
 and 313 for their figures), a creature record and a sheet each, already Okay
@@ -651,7 +697,7 @@ Scout's). The Effects screen's lines are `OWN_LINES` (after the kits', in
 `EF_LINES_OF`); the Characters tab's `GameData.kit` adds `kits.OWN_FEATURES`.
 Verified in play (no log kept).
 
-**The sequel's own party** ([in RAVAGER](RAVAGER.md#the-sequels-own-party)). `defaultparty.RAV_PARTY` knows
+**The sequel's ready-made party** ([in RAVAGER](RAVAGER.md#the-sequels-ready-made-party)). `defaultparty.RAV_PARTY` knows
 Gerakis, Thy'rokh, Terrannus and Ar'Anda by name, race and classes together (`rav_who`), and the dice log's
 `own_party` pass (`RavDiceLog._party_pass`) fits them, the bytes it writes made writable for the pass
 (`rav_ranges`). With weapon specialization or kits on, `rav_ready` does a member once, by what its sheet lacks
@@ -749,7 +795,7 @@ whose item lists the shop's list is built from at 8347Ah: the pens' defiler's ma
 +310, four entries, `SOLD_ITEMS` +1868 their items). The Loader (`buyback.py`, every quarter of a second,
 the item gate held before it reads the queue) puts
 each queued item, if the thing's list still starts with it (not one picked up
-since), first in the merchant's last item list (a new one if it has
+since), last in the merchant's last item list (a new one if it has
 none; a backpack cell of its own), marks the entry seen to (its item 0FFFFh:
 one left by a Loader that went away is seen to by the next, and a queue that
 went round more than four times has what it still holds seen to) and zeroes the pointer's thing, as the game
@@ -758,7 +804,7 @@ after); a merchant that isn't a person (none known) has the item freed as the
 game would. Bought back, it costs its price less the CHA discount, at least 60%:
 no less than the shop paid (the same at CHA 25). Checked with the emulator (both
 sites), unit tests (the move) and in the game: a Shield scroll (price 3000) sold
-to the pens' defiler for 1,800 went first in his stock at 3000, and a Cloak (24) sold for
+to the pens' defiler for 1,800 went into his stock at 3000, and a Cloak (24) sold for
 14 was gone, the inventory screen picking things up as before.
 
 ## Thief skills from AD&D's table
@@ -1046,6 +1092,10 @@ together. The Loader's copy adds them:
 - **Once a night**: saved number 197 keeps the night of the last pack, counted from 1 at 18:00. No pack comes while it is
   tonight's, by day, with one still about, or with flag 188 set (the Mistress of the Garden dead), which thins the
   Pyramid's own feyrs too.
+- **Every third night a Great Feyr** (`GREAT_NIGHTS`; Daaki's yes, 2026-12-31): the game's own, object 401, in the pack's place,
+  never as the first pack. It has a hook of its own in the script (`great`). By day it is taken off without a word, as the book has
+  it hide from the day but not die of it. The part that sends a pack moved to the script's end, so the streets' parts keep the
+  places a saved game calls.
 - **Sunlight**: "Common feyrs are slain by direct sunlight." Any still about are taken off as the party arrives by day,
   or as it comes near one.
 - With Day and night off, GPL 340 stays, each part ending at once, as a game saved in Tyr still holds the hooks to it.

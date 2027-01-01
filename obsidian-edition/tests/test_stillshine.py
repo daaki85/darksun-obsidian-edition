@@ -4,7 +4,7 @@ import os
 import struct
 import unittest
 
-from dsloader import areaitems, dataitems, files, gff, icons, ravshine, ravitems, sequelicons, shines, stillshine as still
+from dsloader import areaitems, dataitems, files, gff, icons, kalzith, ravshine, ravitems, sequelicons, shines, stillshine as still
 
 PALETTE = [(i, i, i) for i in range(256)]
 
@@ -72,6 +72,15 @@ class GameTest(unittest.TestCase):
         self.assertNotIn(("BMP ", 2256), made)
         self.assertEqual(ravshine.icon_of({**objects, **made}, 1400), still.OWN[2256])
         self.assertEqual(ravshine.icon_of({**objects, **made}, 1092), 2256)
+
+    def test_celgors_scrolls_shine_as_the_games(self):
+        """They have no record in the file, and lay still beside the game's scrolls (Daaki's film, 2026-12-31)."""
+        objects, palette = self.objects(False)
+        objects = {**objects, **kalzith.object_chunks(objects)}
+        after = {**objects, **still.chunks(objects, palette, False)}
+        self.assertTrue(still.CELGORS)
+        for obj in still.CELGORS:
+            self.assertEqual(ravshine.icon_of(after, obj), still.OWN[2256], obj)
 
 
 if __name__ == "__main__":

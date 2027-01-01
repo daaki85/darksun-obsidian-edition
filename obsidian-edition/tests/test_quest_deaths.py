@@ -83,6 +83,7 @@ LASTING = {
     "Pilot insulted": "only the pilot himself speaks of it, on the next isle",
     "Third measure": "the hunter drank the cure: it counts the doses left",
     "Tribe gathered": "the tribe stays gathered when the shaman dies",
+    "Heard of the egg": "she did tell the story, and Dirssa doesn't know it either way",
     "Saw the lane watch": "the party saw him", "Saw the fire hunter": "the party saw him",
     "Kivssan spoke": "the ghost did speak",
     "Hired": "the captain knows the house hired the party",
@@ -587,7 +588,7 @@ class Outcomes(unittest.TestCase):
     def test_the_cove_closes_without_the_chief(self):
         isle = json.loads((LAYOUTS / "giants-isle.json").read_bytes())
         cleared = [t for t in isle["triggers"] if t.get("unless") == "Cove cleared"]
-        self.assertEqual([t["if"] for t in cleared], [["Cove fight", {"gone": "Spawn"}]])
+        self.assertEqual([t["if"] for t in cleared], [["Cove fight", {"gone": "Horror"}]])
         self.assertIn("Cove cleared", self.person("giants-isle.json", "Giant Chief").deaths)
 
 

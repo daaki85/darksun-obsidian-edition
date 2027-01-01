@@ -6,6 +6,9 @@ them great ones. With Day and night on, the party meets the common feyr in Tyr's
 
 - From 18:00 to 06:00, the first of three streets the party walks (STREETS: before the Pyramid, the
   middle street and the south road) has 1-4 of them at its far end. One pack a night.
+- Every third night one Great Feyr comes in their place (16 hit dice; "great feyrs are the combination of lesser
+  feyrs"; Daaki's yes to the plan of 2026-12-31), never as the first pack. It is the game's own (GREAT). Sunlight does it
+  no harm, but it "seeks to retreat into a hidden lair during daylight hours": by day it is gone, without a word.
 - They end when the Mistress of the Garden is dead (flag 188, which the game sets there, and which thins
   the Pyramid's own feyrs too).
 - "Common feyrs are slain by direct sunlight": any still about by day are gone as the party arrives, or
@@ -30,6 +33,7 @@ STILL = "tyr_feyrs_still"  # (Day and night off: none come, and any about are go
 AREA, SCRIPT = 50, 340
 OBJECT, GREAT = 7000, 401  # its object, and the Great Feyr's it is made from
 NUMBER = 197  # the saved number: the night of the last pack, from 1
+GREAT_NIGHTS = 3  # one night in so many
 SETTLED = 188  # the flag: the Mistress of the Garden is dead
 AT = 0x59A  # the master script's last box, whose command ours run before
 BOX = bytes.fromhex("6a8f4f8f058f038f0100a3008e8f00")
@@ -55,6 +59,7 @@ NEAR = 12  # squares: they come at the party (the Pyramid's use 15)
 AWAY = 999  # the scripts' distance to someone who isn't on the map
 LEADER = ("var", 137, 37)
 EXIT = 0x31
+PACK_ROOM = 294  # (the bytes of the pack's part up to 3.0.6)
 NEAR_PART = 1  # where SCRIPT's part for one of them near starts
 
 # The small figure: 5/9 of the Great Feyr (about 21 x 24 pixels; a man is 22 x 27)
@@ -68,23 +73,28 @@ def _op(code: int, *args) -> bytes:
     return gpl.encode_op((code, [("n", a) if isinstance(a, int) else a for a in args]))
 
 
-def _gone() -> bytes:
+def _gone(who: int = OBJECT) -> bytes:
     """Every one of them off the map."""
-    return _op(0x5E, -OBJECT, 255, 99, 99, 0)
+    return _op(0x5E, -who, 255, 99, 99, 0)
 
 
-def _distance() -> tuple:
-    return ("op", gpl.Op(0, 0x80, [LEADER, ("n", -OBJECT)]))
+def _distance(who: int = OBJECT) -> tuple:
+    return ("op", gpl.Op(0, 0x80, [LEADER, ("n", -who)]))
 
 
-def _about() -> list:
-    return ["(", _distance(), ")", "<", ("n", AWAY)]
+def _about(who: int = OBJECT) -> list:
+    return ["(", _distance(who), ")", "<", ("n", AWAY)]
 
 
 def _tonight() -> list:
     """The night's number: 1 from 18:00 of the first day, 2 from the next 18:00..."""
     hours = 24 + game.CLOCK_START // 3600 - stealth.NIGHT_FROM
     return ["(", "(", "(", CLOCK, "/", ("n", 3600), ")", "+", ("n", hours), ")", "/", ("n", 24), ")"]
+
+
+def _great_night() -> list:
+    """Whether tonight's number is a multiple of GREAT_NIGHTS."""
+    return ["(", *_tonight(), "/", ("n", GREAT_NIGHTS), ")", "*", ("n", GREAT_NIGHTS), "==", *_tonight()]
 
 
 def _day() -> list:
@@ -96,9 +106,9 @@ def _test(*expr) -> bytes:
     return gpl.encode_op((0x18, [("expr", list(expr))]))
 
 
-def _hooks() -> bytes:
+def _hooks(who: int = OBJECT, at: int = NEAR_PART) -> bytes:
     """Near one of them, or one attacked: SCRIPT's part for it."""
-    return _op(0x65, NEAR_PART, SCRIPT, -OBJECT) + _op(0x1B, NEAR_PART, SCRIPT, -OBJECT, NEAR)
+    return _op(0x65, at, SCRIPT, -who) + _op(0x1B, at, SCRIPT, -who, NEAR)
 
 
 def _say(text: str) -> bytes:
@@ -107,10 +117,13 @@ def _say(text: str) -> bytes:
     return _op(0x54, 0) + lines + _op(0x4F, 98, ("var", 134, 2)) + _op(0x4F, 98, ("var", 134, 3))
 
 
-def script(night: bool = True) -> Tuple[bytes, List[int]]:
-    """SCRIPT, and where each street's part of it starts: the part for one of them near (at NEAR_PART), the
-    one that sends a pack, and each street's, which goes on to it with its square. With NIGHT off every
-    part ends at once."""
+def script(night: bool = True) -> Tuple[bytes, List[int], int]:
+    """SCRIPT, where each street's part of it starts, and where the part for a Great Feyr near does. First the part for
+    one of them near (at NEAR_PART), then the streets', which go on to the one that sends a pack, each with its square.
+    With NIGHT off every part ends at once.
+
+    A game saved in Tyr calls the parts where they were: up to 3.0.6 the pack's stood before the streets' (PACK_ROOM
+    bytes). It is at the end now, and only a jump to it there, so the streets' keep their places."""
     from .ravscripts import _code
     out = bytearray((0x19,))
 
@@ -126,22 +139,32 @@ def script(night: bool = True) -> Tuple[bytes, List[int]]:
     near = part(_test(*_day()), "if", _test(*_about()), "if", _gone(), _say(FADING), "endif", "endif",
                 _test(*_about()), "if", _op(0x14, 40, 23), "endif", bytes((EXIT,)))  # (the game's own fight)
     assert near == NEAR_PART
+    held = len(out)
+    out.extend(bytes((EXIT,)) * PACK_ROOM)
+    streets = [part(_op(0x16, x, ("var", 2, 0)), _op(0x16, y, ("var", 2, 1)), _op(0x64, held))
+               for _, (x, y) in STREETS]
+    great = part(_test(*_day()), "if", _test(*_about(GREAT)), "if", _gone(GREAT), "endif", "endif",
+                 _test(*_about(GREAT)), "if", _op(0x14, 40, 23), "endif", bytes((EXIT,)))
+    here = ("var", 130, 0), ("var", 130, 1)
+    some = ("expr", ["(", ("op", gpl.Op(0, 0x52, [("n", 3)])), ")", "+", ("n", 1)])
+    came = _op(0x16, ("expr", _tonight()), ("var", 7, NUMBER))
     pack = part(
         _test(*nighthunters.night_test()), "if",
         _test("(", ("var", 141, SETTLED), "==", ("n", 0), ")", "and",
               "(", ("var", 135, NUMBER), "!=", *_tonight(), ")"), "if",
         _test("(", _distance(), ")", "==", ("n", AWAY)), "if",
-        _op(0x25, -OBJECT, ("expr", ["(", ("op", gpl.Op(0, 0x52, [("n", 3)])), ")", "+", ("n", 1)]),
-            ("var", 130, 0), ("var", 130, 1), 6, 0),
-        _test(("var", 135, NUMBER), "==", ("n", 0)), "if", _say(COMING), "endif",
-        _op(0x16, ("expr", _tonight()), ("var", 7, NUMBER)),
-        _op(0x08, -OBJECT), _op(0x22, 18, -OBJECT, 7, 0), _hooks(),
+        _test(("var", 135, NUMBER), "!=", ("n", 0)), "if", _test(*_great_night()), "if",  # (the first pack is small)
+        _op(0x25, -GREAT, 1, *here, 6, 0), _op(0x08, -GREAT), _op(0x22, 18, -GREAT, 7, 0), _hooks(GREAT, great), came,
+        "endif", "endif",
+        _test(("var", 135, NUMBER), "!=", *_tonight()), "if",
+        _op(0x25, -OBJECT, some, *here, 6, 0), _op(0x08, -OBJECT), _op(0x22, 18, -OBJECT, 7, 0), _hooks(),
+        _test(("var", 135, NUMBER), "==", ("n", 0)), "if", _say(COMING), "endif", came, "endif",
         "endif", "endif", "endif", bytes((EXIT,)))
-    streets = [part(_op(0x16, x, ("var", 2, 0)), _op(0x16, y, ("var", 2, 1)), _op(0x64, pack))
-               for _, (x, y) in STREETS]
+    jump = _op(0x64, pack)
+    out[held:held + len(jump)] = jump
     if not night:
         out[1:] = bytes((EXIT,)) * (len(out) - 1)
-    return bytes(out), streets
+    return bytes(out), streets, great
 
 
 def script_chunks(chunks: gff.Chunks, skip=frozenset()) -> gff.Chunks:
@@ -150,16 +173,18 @@ def script_chunks(chunks: gff.Chunks, skip=frozenset()) -> gff.Chunks:
     from . import scriptfixes
     from .ravscripts import SEQUEL_LONGEST, _code
     night = STILL not in skip
-    code, streets = script(night)
-    gone = _test(*_day(), "and", "(", *_about(), ")") if night else _test(*_about())
+    code, streets, great = script(night)
+    gone, great_gone = (_test(*_day(), "and", "(", *_about(who), ")") if night else _test(*_about(who))
+                        for who in (OBJECT, GREAT))
     boxes = [_op(0x6A, *box, at, SCRIPT, 0) for (box, _), at in zip(STREETS, streets)] if night else []
-    now, places = _code(gone, "if", _gone(), "endif", *([_hooks()] if night else []), *boxes, BOX)
+    now, places = _code(gone, "if", _gone(), "endif", great_gone, "if", _gone(GREAT), "endif",
+                        *([_hooks(), _hooks(GREAT, great)] if night else []), *boxes, BOX)
     key = ("MAS ", AREA)
     master = chunks.get(key, b"")
     if kalzith.ENTRIES not in chunks:
         return {}
     entries = chunks[kalzith.ENTRIES]
-    for at in (NEAR_PART, *streets):  # (a save keeps a part by its entry: without one it is lost at the load)
+    for at in (NEAR_PART, *streets, great):  # (a save keeps a part by its entry: without one it is lost at the load)
         entries = kalzith.with_entry(entries, SCRIPT, at)
     fixed = scriptfixes.repaired(AREA, master, [scriptfixes.Repair(AREA, AT, BOX, now, SKIP, places)], SEQUEL_LONGEST)
     if fixed == master or ("GPL ", SCRIPT) in chunks:

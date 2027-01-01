@@ -77,6 +77,10 @@ can be passed only by night, by day in robes, or by day on a psionicist's word.
   to the party and opens the talk, not the shop ("Show me your goods." opens it from there). He makes Stoneheart from the
   heart, for nothing, and the heart is gone from the pack.
 
+Three talks take their lore, and no numbers, from *The City-State of Draj* (athas.org, 2003, a fan book): the gate guards who
+won't stand at the gate at night (pp. 18-19 and 57; Xicotencatl), the ball game that settles a quarrel (pp. 13-14; the potter)
+and the thorn for a child who lies (p. 12; Cuetzal). The book is set after Tectuktitlay's death, so what it says of the court isn't used.
+
 ## The wizard who can't
 
 One of the three side stories of 2026-12-26 (Daaki's answer: she always stays the leader). Everybody in the Veiled Alliance believes that Chimali
@@ -350,8 +354,8 @@ leave: Tectuktitlay is looking for somebody to blame. House Tsalaxa stays out of
 - **Tectuktitlay** only speaks, and his portrait is a shadow on a curtain (Daaki, 2026-12-23). Once the bowl is done and Maxtlixoco and his priests are gone, the party has 10,000
   experience points and an obsidian golem comes down his stair with two Elite Guards. If the captives are already free the
   party may run instead. The golem has the book's numbers (Terrors of the Desert, Golems, Obsidian: 12 Hit Dice, 96 hit
-  points, AC 4, one blow of 4d10) and, by `monster kind` 23, what the books give all golems: only +1 weapons hurt it, and
-  neither poison nor a charm or hold does. It leaves the Golem's Heart, for the smith in the market.
+  points, AC 4, one blow of 4d10) and, by `monster kind` 35, what the books give all golems: only +1 weapons hurt it, and
+  neither poison nor a charm or hold does. One turn in four it smashes its fists together (4d8 in a cone, a save halves). It leaves the Golem's Heart, for the smith in the market.
 - By day two Moon Priests stand in the hall, by night two Jaguar Warriors. Both let the party by for the word "jaguars".
 
 ## The robes and the obelisk

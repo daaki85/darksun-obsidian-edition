@@ -24,7 +24,7 @@ may name the part it is about (**Fixed: the game**, **Fixed: DSCLOG**) or say
 where the changes came from, in brackets.
 
 Releases, newest first (2.20.0 and older in the archive):
-[3.0.3](#pull-request-1884-merged-2026-12-29) (#1884), [3.0.2](#pull-request-1880-merged-2026-12-28) (#1880), [3.0.1](#pull-request-1855-merged-2026-12-27) (#1855), [3.0.0](#pull-request-1206-merged-2026-12-26) (#1206), [2.21.7](#pull-request-1155-merged-2026-12-19) (#1155), [2.21.6](#pull-request-919-merged-2026-12-18) (#919), [2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
+[3.0.7](#pull-request-2026-merged-2026-12-31) (#2026), [3.0.6](#pull-request-2016-merged-2026-12-30) (#2016), [3.0.5](#pull-request-2005-merged-2026-12-30) (#2005), [3.0.4](#pull-request-1907-merged-2026-12-29) (#1907), [3.0.3](#pull-request-1884-merged-2026-12-29) (#1884), [3.0.2](#pull-request-1880-merged-2026-12-28) (#1880), [3.0.1](#pull-request-1855-merged-2026-12-27) (#1855), [3.0.0](#pull-request-1206-merged-2026-12-26) (#1206), [2.21.7](#pull-request-1155-merged-2026-12-19) (#1155), [2.21.6](#pull-request-919-merged-2026-12-18) (#919), [2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
 (#94), [2.17.0](CHANGELOG-archive.md#pull-request-93-merged-2026-11-11) (#93),
 [2.16.1](CHANGELOG-archive.md#pull-request-91-merged-2026-11-11) (#91), [2.16.0](CHANGELOG-archive.md#pull-request-90-merged-2026-11-11)
 (#90), [2.15.0](CHANGELOG-archive.md#pull-request-89-merged-2026-11-10) (#89),
@@ -59,6 +59,477 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The area editor's item pictures and sheet tabs** (both games, branch `claude/map-editor-tutorial`; found while filming the tutorial, 2027-01-01)
+
+- **Fixed**: **Find picture** offered pictures too big for an item slot, such as Wake's Chains, which showed garbled in the game. It leaves out any over 24 pixels wide or tall.
+- **Fixed**: the tabs of the character sheet were white on pale gray. They are in the editor's colors now.
+
+**A count for each pile you search** (Shattered Lands, branch `claude/shared-pile-searches`; Daaki's report and cards, 2027-01-01)
+
+- **Changed**: each junk pile and haystack has six finds, each wardrobe six searches, and each hole and grate of the sewer temple one find. The original
+  game counts them by kind, so a haystack searched out left every other haystack with nothing ([searching](obsidian-edition/HOW-THE-GAME-WORKS.md#searching-junk-hay-and-wardrobes)).
+- **Changed: the dice log**: a search's line gives the finds in this pile. Merzol's haystack is as it was.
+- **Dev**: `pilesearches.py`, `test_pilesearches.py`. [How it works](obsidian-edition/DEVELOPMENT-INTERNALS.md#searching-junk-hay-and-wardrobes).
+
+**Classes, weapon specs and kits for the people you meet** (both games, branch `claude/npc-kits`; Daaki's cards, 2026-12-31)
+
+- **New**: guards, soldiers, raiders, thieves, templars and defilers have the kits that fit them, and gladiators and stand-out fighters weapon specs, by the party's rules
+  ([the people you meet](obsidian-edition/KITS.md#the-people-you-meet)). Boss fighters have mastery. Assassin, Arcanist and the sequel's Poisoner work for anybody.
+- **Changed**: in Shattered Lands, leaders, soldiers and guards have higher STR, DEX and CON, and more hit points. Legcrusher holds a shield beside the polearm.
+- **Changed after Codex's review**: the Dagolar Guards no longer share the Dag Prisoners' sheet, nor Scar's henchmen half of the Gladiators'; the Veiled Alliance's
+  guards wear the shield (they had none); Elite Guards attack 2 times a round, as level 12 has it; an Arcanist foe has the kit's d3 hit points; no score falls.
+- **Fixed**: people with the wrong class, saves or THAC0 on their sheets, such as Kurzak, Legcrusher, Scar and the Rogue Shaman.
+- **Dev**: `npckits.py`, `test_npckits.py`; `npcnow.py` in the playtest kit. [How it works](obsidian-edition/DEVELOPMENT-KITS.md#the-peoples-kits).
+
+**The Trustee's rounds as the game has them** (Shattered Lands, branch `claude/trustee-rounds-as-the-game`, 2026-12-31)
+
+- **Fixed: the mod**: since 2.5.0 the Loader changed two corners of the Trustee's rounds, on a wrong reading of his script. He left a corner
+  out, wandered between the others, and opened Dinos's door with the party still at the far end of the pens. The rounds are the game's again:
+  he waits by the door until the party comes. Arkana (Shattered Lands Enhanced) found the mistake.
+- **Docs**: the Trustee's row in [the game's bugs](obsidian-edition/GAME-BUGS.md) gave that wrong cause. What leaves him standing is a lost way,
+  which the Loader already mends; what loses it isn't known.
+
+**The other texts read against the same corrections** (both games, branch `claude/plainer-text`; Daaki's ask, 2026-12-31)
+
+- **Docs**: the manual's other pages, 23 in all, had the faults that Daaki pointed out before. "Own" as a shorthand is gone ("the game's own party" is **the ready-made
+  party**, and its sections are named so), and clipped phrases are whole sentences: a spell's target "is blinded unless it saves", a mastyrial's sting "does 30 damage more,
+  unless the target saves against poison". A Kineticist's limits stand in the kit's entry, and the three psionic disciplines are described in sentences, on the creation screen too.
+- **Changed: the USE and spell boxes, the item boxes, the Effects and Options tabs**: the same for the texts that the mod wrote, such as Flesh Armor, the spell arrows, Body Weaponry,
+  Hold Person, the cahulaks and Inertial Barrier. No rule changed.
+- **Fixed**: the report after a party is taken to Wake said "weapon specialization" for every class. It says weapon specs and weapon expertise.
+- **Dev**: `test_manual.py`, `test_itempowers.py` and `itemsweep.py` read the new words.
+
+**The right word for the weapon you chose, in the Loader too** (both games, branch `claude/weapon-terms`; Daaki's card, 2026-12-31)
+
+- **Fixed: the Characters tab**: a Swashbuckler's weapon read "not yet", as if it didn't count. It now reads "weapon of choice".
+- **Fixed: the dice log**: the starting weapon's line said "weapon specialization" for every class. It now says weapon spec, weapon expertise or weapon of choice, by the
+  class and kit. In Wake, Terrannus has weapon expertise with the long sword, where the log said he specializes in it.
+- **Dev**: `specialize.term` and `weaponchoice.chosen_as` give the word. No rule changed.
+- **Dev**: `run_tests.py` gives each test file that is running an Xvfb screen for itself. On the shared one, `test_viewer_settings.py`'s windows sometimes took the
+  keyboard from `test_viewer_large_text.py`'s, and the check failed.
+
+**A new pass over the manual's wording** (both games, branch `claude/clearer-manual`; Daaki's ask, 2026-12-31)
+
+- **Docs**: each class and kit now has the right word for the weapon it chooses, checked in the code: a weapon spec (fighters, gladiators, the Justifier), weapon
+  expertise (other rangers, Battle Mage, Crusader, Mind Warrior) or a weapon of choice (Swashbuckler). WEAPON-SPECS.md opens with the three.
+- **Docs**: clipped phrases became whole sentences, with examples, on the pages about kits, classes, races, fighting, spells, status effects and weapon specs. The creation
+  screen shows the same words for races, classes and kits, and they still fit there.
+- **Fixed: docs**: a thri-kreen Mind Warrior who chose the chatkcha throws it 3 times a round at every level. The attacks table gave 3, 4 and 5, for a case that can't happen. Color Spray, Confusion
+  and Chaos now say what they do.
+- **Dev**: `test_specialize.py` and `test_class_levels.py` read the tables' new wording.
+
+**Regeneration after a Lifebinder's cure** (both games, branch `claude/lifebinder-cure-regeneration`; Codex's issue #2025, 2026-12-31)
+
+- **Fixed: the dice log**: the last point that a high CON regenerated soon after a Lifebinder's cure read as the spell's again. The log had counted the
+  kit's extra die as 1, so it never matched the hit points gained with the cure (`_finish_cure`).
+
+**Keys for the pages, and W, A, S and D to walk** (both games, branch `claude/journal-and-wasd-keys`; Daaki's idea and card, 2026-12-31)
+
+- **New**: on the map **J** opens the Journal, **C** the calendar, **O** the world map and **K** the Keys page, and the same key closes it. **W**, **A**, **S** and
+  **D** walk as the arrow keys do, but not in a fight, where W is Wait. The Keys page lists them.
+- **Changed**: **U** alone opens the spells and psionic powers. C did too. **F6** turns the animations on and off outside a fight, where A now walks.
+- In DOSBox a second tap soon after the page opened, or a key on another keyboard layout such as Dvorak, closes it too (`OwnKey`, `key_state`; Codex's review of #2030).
+- **Dev**: `MAP_KEYS` in both helpers, `gamepatch.spell_key`, `pagescreen.OwnKey`; `tests/test_map_keys.py`. The helpers' test for a fight is one routine now
+  (`PP_FIGHTING`), so DSCLOG grew by 16 bytes. Dark Sun Recompiled needs its lists made again. [Played](playtest/logs/2026-12-31-page-keys-and-wasd.md).
+
+**More faults of the games that ElWardoLoco found** (both games, branch `claude/wards-number-mixups`, 2026-12-31)
+
+- **Changed** (Wake): Spike Growth does 2d4 damage, and slows whoever fails the save by a third, as in the Player's Handbook (Daaki's cards). It did no damage, and the Lowered Movement it gave slowed nobody. The dice log says that a save leaves the damage whole.
+- **Fixed: the game** (Wake): seven places asked about the wrong creature: whom a foe strikes (Sanctuary, entranced), whose turn is lost as a hold ends, whose
+  Strength breaks free, who strikes from inside an Anti-Magic Shell, a bolt with no caster, and the way the dying Tarr turns.
+- **Fixed: the game** (Shattered Lands): the outline as a turn begins asked another creature whether to flash.
+- **Fixed: the game** (both): a save file numbered 11 to 99, put in by hand, was read over other data as the load window opened: Shattered Lands froze, and the sequel quit.
+- **Dev**: Loader patches alone, no helper change; the pieces are in `dos/rav_number_mixups.asm`, checked in `tests/test_ravwardfaults.py`. Both programs change, so Dark Sun Recompiled needs a new lift.
+
+**Half-giant Brutes can hold two great axes or great swords** (both games, branch `claude/brute-two-greatweapons`; Daaki's idea and cards, 2026-12-30)
+
+- **New**: one in each hand, the left one bone or obsidian. The kit's +2 to hit and damage is off meanwhile, and both hands have −3 to hit past the
+  usual −2 and −4. View Character, the chance to hit and the dice log count it.
+- **Changed** (Wake): its first great axe and two-handed swords weigh so little that any half-giant could hold two. Only a Brute can now, as in Shattered Lands.
+- **Dev**: `heavy_other` in both programs (DEVELOPMENT-KITS.md). DSCLOG gained shared lookups in place of repeated code, so it is 16 bytes smaller; Dark Sun Recompiled needs its lists made again.
+
+**The shadows of the arena's bone fence** (branch `claude/bone-wall-shadows`; Daaki's find, 2026-12-31)
+
+- **Fixed: moving shadows on Dark Sun Recompiled** (Shattered Lands): the arena's bone fence and rocks threw the shadow of a solid wall, and the shade drawn into
+  their pictures stayed beside it, as did some at the foot of the gallery. Light now falls between the bones, and the old shade is gone, there and on the other maps outdoors with bone fences, rocks,
+  crystals and cacti. Wake of the Ravager's pictures have no such shade.
+- **Dev**: `sunshade.py`: `THINGS_SHUT` (shut squares with a thing on them, no wall), `SHADES` (the shade in pictures, at the end of `SUNSHADE.DAT`) and
+  `PALES`, `MOVED`, `WALL_ALSO`, `THINGS_ALSO`; `tests/test_sunshade.py`. No helper changes.
+
+**A missed magic arrow, and part of a pile** (branch `claude/wake-leads-from-ward`; found by ElWardoLoco, Preserver Engine)
+
+- **Fixed** (Wake of the Ravager): a magic arrow or bolt that missed left its power ready, and the next thrown weapon or sling stone that hit cast it
+  (in the original game any blow did). `ammo_power`, 30 bytes in place. Shattered Lands keeps no such power.
+- **Fixed** (both games): part of a pile laid down in a talk set the wrong counts (`pile_laid`, `pile_left`). In Wake one of three gems turned down left three and
+  lost the rest of that pack from the list. In Shattered Lands Pehtucl's guavas that the talker had no room for were lost: the others take them now, or they lie
+  on the ground, with a line (`scriptfixes._guavas_left`).
+- **Fixed** (Wake of the Ravager): the mines' sea-blue gem, turned down, fell as a red one. [Played](playtest/logs/2026-12-31-ward-wake-leads.md).
+
+**Celgor's scrolls shine** (branch `claude/all-scrolls-shine`; Daaki's film, 2026-12-31)
+
+- **Fixed** (Shattered Lands): the six scrolls Celgor sells in the slave pens (Shield, Burning Hands, Blur, Cat's Grace, Lightning Bolt and Haste) lay still beside
+  the game's scrolls, bought or not. They shine blue now as the rest do, in older saves too. They are the mod's, with no record in the objects file, so
+  `stillshine.magic_objects` had passed them over; it names them now (`CELGORS`). Wake of the Ravager has none like them.
+
+**I during a load, and a cure of one point** (branch `claude/finds-after-3-0-6`; issues 2010 and 2015, from Codex's playtest of 3.0.5)
+
+- **Fixed: DSCLOG, DSCLOG2** (both games, #2010): I or U pressed while a map loads opens its screen once the map is there, but the same key didn't close it. The
+  helper went by the key it had seen on the map. It now also looks at the window in front, so I closes the inventory and U closes Use however they
+  were opened, by a click too (`MAP_KEY`). A shop is as it was.
+- **Fixed: the combat log** (both games, #2015): a cure that gave exactly 1 HP to someone with a Constitution of 20 or more read "Gerakis regenerates 1 HP (CON 22)".
+  The log now looks for what the cure's dice gave, once a cure (`DiceLog._cured`).
+
+**Harder creatures on the Isles, by the 2nd edition books** (both games; branch `claude/creatures-by-the-book`; Daaki's plan of 2026-12-31)
+- **New**: a white silt horror in the giants' cove, a red one in the Curse Ruins, packs of black ones, razorwings with the
+  Cliff's floaters, a mastyrial on the Far Sands and, in Tyr every third night, a Great Feyr.
+- **Changed**: floaters, wall-walkers and the horrors' bites paralyse, giants throw rocks, the wood golem casts and only magic
+  weapons hurt it, obsidian golems smash their fists, Ssurran leaders and the shaman cast. Silt runners come twelve strong.
+- **Changed**: the three silt horrors, the silt spawn, the razorwing, the wall-walker and the wood and obsidian golems are drawn new after the books'
+  pictures, with 23 to 73 colors each (11 to 29 before) and six pictures to a blow. On Dark Sun Recompiled they go on moving while they stand.
+- **Changed**: the red horror casts no shadow (`shadows.SUNK`): it lies half under the silt, and its shadow fell clear of it.
+
+**At night the street stays dark round a lit house** (branch `claude/street-dark-from-indoors`)
+
+- **Fixed** (both games on Dark Sun Recompiled): from inside a house the street was as bright at night as the room, and from the street the rooms were as dark as the
+  night. Each now keeps its light, wherever the party stands.
+- **Dev**: `nighttint._other_light` and `other_record` (`LIT2`, 12 bytes at FFF10h, written only where the program asks); `tests/test_nighttint.py`.
+
+**Semyon's hints after their quests** (Shattered Lands, branch `claude/semyon-shipment-talk`; Daaki's report)
+
+- **Fixed**: "Seen anything useful?" stayed in Semyon's talk in the slave pens after the quest, and he told of the weapon shipment again. The question
+  goes once a party member has carried Thornwall, in a saved game too.
+- **Fixed**: "Where was that gem again?" stayed too. It goes once the gem has come out of its grain pot (Daaki's choice). [Played](playtest/logs/2026-12-31-semyon-shipment-talk.md).
+
+**The manual's pictures, compared with 3.0.6** (branch `claude/retake-pictures-3-0-6`; Daaki's ask, 2026-12-31)
+
+- **Docs:** every picture and film was opened, and 32 of them taken again: the new light and shadows, the stone pointer on the Journal and the
+  world map, words and Options rows that had changed, and four item icons. Ten that were 4:3 are now Dark Sun Recompiled's wide view.
+- **Dev:** `playtest/logs/2026-12-31-pictures-for-3-0-6.md` has the list.
+
+## Pull request #2026 ([merged 2026-12-31](https://github.com/daaki85/darksun-obsidian-edition/pull/2026))
+
+Obsidian Edition 3.0.7 ([release notes](release-notes/v3.0.7.md)).
+
+- **Fixed: Dark Sun Recompiled** (Recompiled #528, a player's report, 2026-12-30): Shattered Lands' build stopped at "unresolved reference to 'cpu_lar'" when 3.0.5 or
+  3.0.6 was put over the folder of 3.0.1 to 3.0.4. 3.0.7 is 3.0.6 with Recompiled 0.3.7 alpha, and changes nothing in the mod.
+
+## Pull request #2016 ([merged 2026-12-30](https://github.com/daaki85/darksun-obsidian-edition/pull/2016))
+
+Obsidian Edition 3.0.6 ([release notes](release-notes/v3.0.6.md)).
+
+**The manual's pictures of the weapon window** (branch `claude/weapon-window-pictures`; Daaki's question, 2026-12-30)
+
+- **Docs:** `weapon-of-choice.png`, `weapon-picker-options.png` and `creation-weapons.png` taken again. The old ones, of 2026-12-27, had the words
+  three rows lower, close to the buttons, as the window was before 3.0.4. No change to the games.
+
+**Questions asked twice, and two log faults** (branch `claude/last-3-0-5-finds`; issues 2004 and 2007, from Codex's playtest of 3.0.5)
+
+- **Fixed: Draj and the Isles** (Shattered Lands, #2007): the market's grate asked "Do you climb down?" again after No, at the party's next step on it. The game runs
+  a place's script at each step inside it. A question now comes once, and again when the party has left the place and come back. 14 more
+  questions had the fault: Draj's fields, hemp fields, market, pyramid, sewers and villa, and the pilot's chart on the Merchants' Isle.
+- **Fixed: the area editor's maps** (both games): the same for a question ("ask" with no "else") on a map a player makes. A map already in a save needs nothing.
+- **Fixed: the combat log** (Wake of the Ravager, #2004): protections that a creature starts a fight with read "Zontorra gives Blinking to Matthias", and Zontorra had cast
+  nothing. A script's effect has a number where a spell has its caster. The line is "Blinking on Matthias" now. Shattered Lands has no such script.
+- **Fixed: the combat log** (both games): after a rest or a journey, a member with CON 20 or more read "+8" with no reason. It is now "Ulf regenerates 8 HP (CON 20)".
+- **Dev**: `areastory.asks_again` and `Story.round`; `dicelog._regained`. No helper changes.
+  [Played](playtest/logs/2026-12-30-questions-once.md).
+
+**Seven more talks** (Shattered Lands, the Grey Isles and Draj; Daaki's pick, 2026-12-30; from two athas.org fan books)
+
+- **New**: the shaman of the tribe tells where the first ssurrans came from. A party that heard it can ask Dirssa the same question in front of the
+  tribe, a second way to show him up beside the hunting songs.
+- **New**: the ssurran hatchling on its father, Hadra on House Tsalaxa and the silt runners, the old pilot on what lies past the isles, and in Draj
+  Xicotencatl on the gate guards, the potter on the ball game and Cuetzal on lying.
+
+**The Loader: when an option counts, and Help for where you are** (branch `claude/loader-marks-and-help`; Codex's #1974, Daaki's card, 2026-12-30)
+
+- **New**: each option starts with **[Now]** or **[Next start]** (`viewer._mark_options`), and LOADER.md explains the two. A test compares them
+  with the page's Takes effect column.
+- **Changed**: **Help** opens the manual at the part you are in: the Journal, the dice log, or the section of Options that is open and in view.
+- **Dev**: `manual.HELP` and thirteen small pages, `manual/help-*.html`, made by `python -m dsloader.manual`; each leads to its part of the manual.
+
+**Every picture can have more colors** (branch `claude/open-extra-colors`; for the release after 3.0.5)
+
+- **New, nothing to see yet** (both games on Dark Sun Recompiled): figures, monsters, things, spells, icons, windows, faces, the pointer, the story scenes and
+  Wake's films can be painted in more colors than the games' 256. No picture is painted yet, so the games look as they did. DOSBox keeps their 256.
+- **Dev**: `colors.py` writes `COLORS.DAT` (Wake: `COLORS2.DAT`) at each start; `python -m dsloader.colors` with `export` or `import` gives any picture as PNGs and
+  takes it back painted; `playtest/colortest.py` paints everything in test colors; `tests/test_colors.py`.
+
+**Moving shadows** (branch `claude/moving-shadows`; for the release after 3.0.5)
+
+- **New: outdoor shadows follow the clock on Dark Sun Recompiled** (both games): the sun's by day, one moon's in the evening and one's before dawn.
+  An Options switch, **Moving shadows**, turns them off. DOSBox keeps the shadows it had.
+- **Dev**: `sunshade.py` writes `SUNSHADE.DAT` (Wake: `SUNSHAD2.DAT`) at each start and tells the hour at FFFE8h; `tests/test_sunshade.py`.
+
+**Lifelike light** (branch `claude/ground-catches-light`; for the release after 3.0.5)
+
+- **New: walls and shut doors stop the light of torches, fires and carried lights on Dark Sun Recompiled** (both games). At night, whoever stands
+  behind a wall counts as standing in the dark, friend or foe. People, trees, tents and pillars throw soft shadows, uneven ground catches the light,
+  wet ground glints and lava glows. An Options switch, **Lifelike light**, turns it off. DOSBox keeps the light it had.
+- **Dev**: `lit_things(walls=)` asks for a clear line while the program writes `WALL` at FFFD4h (`nighttint.WALLS_AT`); `DS_WIDE_RELIEF=0`.
+
+**Standing figures look to the side with the whole head** (both games on Dark Sun Recompiled, branch `claude/idle-head-turns`; Daaki's cards, 2026-12-30; for the release after 3.0.5)
+
+- **Changed**: now and then a standing figure turns its head, hair, hood or helmet with it, about halfway to one side and back, with a smaller step between; the eyes, the chin and the beard go with it. Before, only the face slid a dot aside. 265 pictures in 35 head shapes have it (`dsloader/facing.py`, `facing.json`); heads that fit none, such as the lizard people's, move as before.
+- **Changed**: nobody begins a head turn in a fight, and a walk ends one at once. The programs' stepper now reads the fight's state, so DSUN.EXE changes in both games and Dark Sun Recompiled needs its lists made again. No helper changes.
+
+**Floating text: what came of a spell, and every blow** (both games, branch `claude/floating-text-results`; Daaki's choice; with Recompiled's
+`claude/floating-text-motion`)
+
+- **New**: "Slow: saved", "Slow: resisted" and "Slow: unaffected" float over a spell's target, effects such as "Paralyzed" as they start, and a
+  spell's healing as a green number.
+- **New**: on Dark Sun Recompiled every miss and every hit shows, in letters larger when zoomed out, rising and fading; a last blow shows all its damage.
+  No helper change: a mark in the label's slot (DEVELOPMENT-SCREENS.md, "Names over figures").
+- **Fixed**: a text could be over before it was seen, when the Loader's pass was long (the first spell after a start).
+- **Fixed**: the texts have the same colors in both games on Dark Sun Recompiled. The sequel's palette has no bright green, so healing's number was
+  grey there; in DOSBox it now takes the palette's nearest green.
+- **Changed**: the combat log, and the names and chances to hit that stand over things, are in full color on Dark Sun Recompiled, the same in both
+  games. In the sequel the log's stone was purple in some areas. The log's numbers there are `LOGCOLOR.DAT`'s (`combatlog.write_colors`).
+- **Changed**: the Loader's box "Names over figures" is a choice of three: none, in short, all. An unticked box reads as none.
+
+**Small log faults, and the map check's blank panel** (both games, branch `claude/small-log-finds`; from Codex's playtest of 3.0.5)
+
+- **Fixed: the combat log**: a cone cast on empty ground (Color Spray, Burning Hands) had no line when the fight ended at the cast. It says
+  "Color Spray affects nobody" then too (`unreached.py`).
+- **Fixed: the combat log**: a spell cast under a Prayer did 1 more damage than its line said. The line now has "+1 Prayer", or -1 for the other side's.
+- **Fixed: the combat log**: a dead member read as failing a saving throw for full damage. The games roll for the dead too, and nothing comes of it, so the
+  line says "is already dead -> unaffected", and only in Detail.
+- **Fixed: the combat log**: on a very slow computer a hit "takes none of the 13 damage", then lost the 13 hit points. With nothing known that stops the
+  weapon, the log waits up to 60 seconds of the same turn, not 15 (`HIT_WAIT_UNKNOWN`).
+- **Fixed: the combat log**: "-1 Prayer, the other side's +2 DEX 16 dodging" is now "-1 Prayer +2 DEX 16 dodging". Spook and Protected vs Evil have
+  what explains them in brackets, for the same reason.
+- **Fixed: the area editor**: Check all maps left a blank rectangle over the map until the last map was checked.
+- [Played in both games](playtest/logs/2026-12-30-small-log-finds.md).
+
+**The combat log tells what you buy** (both games, branch `claude/log-purchases`; Daaki's card, 2026-12-30; for the release after 3.0.5)
+
+- **New**: a line for each purchase beside the one for a sale: "Gerakis buys Leather Cloak for 24 ceramic pieces". The price is what was paid. Prices, goods and money
+  don't change.
+- **Dev**: `purchases.py`, `tests/test_purchases.py`; no helper changes. [Played in both games](playtest/logs/2026-12-30-log-purchases.md).
+
+**Abelard's orange leaves the pack** (both games, branch `claude/gifts-leave-pack`; issue 1998, from Codex)
+
+- **Fixed: the game** (Wake of the Ravager, #1998): a fruit given to Abelard stayed with the party, showing another spell's icon. A script that takes 1 of a
+  magic item counts it off the word that holds the item's spell, as off a pile. He takes the whole fruit now, from his menu or used on him (`abelard_fruit`).
+  A fruit in a saved game that shows another spell than its own is put right (`ravgear.fruit_spell`).
+- **Fixed**: Helmine (Wake) kept both her Nets +1 after giving one. With every pack full, Mehtar and the Warren Chief (Shattered Lands) laid their gift down and kept a copy.
+- **Checked**: every other script that takes a thing from the party or gives one, in both games. [Played](playtest/logs/2026-12-30-gifts-leave-the-pack.md).
+
+**Talks that locked the game** (both games, branch `claude/stuck-talks-repair`; Daaki's choice, after Shattered Lands Enhanced's list of kept bugs)
+
+- **Fixed**: attacking **Asim Drac** in Wake of the Ravager, talking to him in the fight and choosing "I've got some questions." left WHAT DO YOU
+  SAY? with nothing under it, and the game had to be closed. His questions come up now.
+- **Fixed**: **Kalinin** in Shattered Lands did the same once the party had struck both groups of his travellers and everyone was dead. The two
+  replies written for it come up now.
+- **Fixed**: any other talk with no reply left closes, in both games, after a click on the last words (`menu_command`, which takes in
+  `menu_places`). [Played](playtest/logs/2026-12-30-stuck-talks.md).
+
+## Pull request #2005 ([merged 2026-12-30](https://github.com/daaki85/darksun-obsidian-edition/pull/2005))
+
+Obsidian Edition 3.0.5 ([release notes](release-notes/v3.0.5.md)).
+
+**"Your first evening" is now the "Quick start guide"** (the manual; Daaki's card, 2026-12-30)
+
+- **Docs**: the page has a name that says what it is for. Its web address, `first-evening.html`, stays, so links to it still work.
+- **Docs**: the player pages say "widescreen" or name Dark Sun Recompiled where they said "wide" alone, and its page says what the wide view is.
+
+**The log tells the fall before the death** (both games, branch `claude/playtest-log-and-grates`; from Codex's playtest of 3.0.5)
+
+- **Fixed: the combat log**: a member whom the poison of the same blow killed "has died" first and "falls Out Cold, bleeding at -4 HP" after it, and no
+  line told what killed. Now the fall comes first, then "takes 30 more damage, now at -34 HP", then the death (`_fell_first` in `dicelog.py`,
+  `Bleeding.tick` in `deathrules.py`). The death was right: only the lines were wrong. [Played in both games](playtest/logs/2026-12-30-log-order-and-look.md).
+- **Checked, nothing changed**: Look on the grates and the cabinet of Wake's Garden shows an empty picture in the original game too. Both games leave out
+  the picture of a thing with buttons that is wider than 85 or taller than 43 dots.
+
+**A click in a shop buys what it shows** (both games, branch `claude/shop-shelf-order`; found in play, no issue)
+
+- **Fixed: the game's shops**: a click could pay for the thing shown and hand over another: 24 for a scroll worth 3,000, or 1,512 for a staff sling worth 2. An open
+  shop knows its goods by their place in the trader's list, and the mod moved them. A magical item sold went to the front of the list (`buyback.py`; the sequel's
+  `SELL_KEEP` in DSCLOG2). It goes to the end now. In Shattered Lands the mend for gear people wear (`pickpocket.mend_npc_lists`) also took the shop's
+  numbers for places on the body. It waits until the shop is closed. The original games don't have the fault. 3.0.4 does.
+- **Dev**: DSCLOG2 changes, so Recompiled needs its entry list. `tests/test_ravsellkeep.py`. [Played in both games](playtest/logs/2026-12-30-shop-shelf-order.md).
+
+**Experience the party could walk past** (Shattered Lands, branch `claude/tunnel-fall-xp`; from Codex's 3.0.5 playtest, no issue)
+
+- **Fixed**: the 3,000 experience for reaching the fall in the Collapsed Tunnel was paid on column 112 alone, and the way out opens at 108,24. It is paid now
+  where the road comes to the fall, whichever way the party goes on. The crawlway pays a party that hasn't had it, because a save made in the tunnel
+  keeps the map's old triggers. One saved past the tunnel gets it on the way back. Nobody gets it twice.
+- **Checked**: the other experience paid on a square in the Isles and Draj can't be walked past. [Played](playtest/logs/2026-12-30-tunnel-fall-xp.md).
+
+**The party stays put after a load, and surprise in the log** (branch `claude/stand-still-after-load`; issues 1992 and 1993, from Codex)
+
+- **Fixed: the game** (both games, #1993): after a load the party's members walked to other squares by themselves, in Wake of the Ravager's pyramid through a wall of fire. A save
+  doesn't keep the way the leader last walked, which their places follow. The Loader works it out from where they stand (`formation.py`). The original games do it too.
+- **Fixed: the combat log** (Wake of the Ravager, #1992): enemies who surprise the party were missing from the first round's order. They roll nothing: 30 + DEX, and they win ties (`GameData.surprisers`).
+- **Checked**: [both played](playtest/logs/2026-12-30-still-after-a-load.md), the original Wake too.
+
+**An empty page, a plus written twice and a name in one word** (branch `claude/use-window-keys`; issues 1985, 1986, 1987 and 1989, from Codex)
+
+- **Fixed: the game** (both games, #1986): a right-click on an item's open page showed an empty page called UNKNOWN when the item's magic has no text: the
+  Manual of Quickness in Action, the Tome of Understanding, the Storm Ring, El's Drinker, the Belt of Might. It closes the page (`script_item_page`, which did so
+  for things used by a script). Items with a written spell still turn to it.
+- **Fixed: the combat log** (Shattered Lands, #1987): an attack with a weapon whose name has its plus in it wrote it twice, "Bone Gythka +3 +3". No name in Wake of the Ravager has one.
+- **Fixed: a name of the original game** (Wake of the Ravager, #1989): "SkeletonWarrior" is "Skel. Warrior" in the turn box, the Look box and the log. A name has room
+  for 15 letters, so the whole one doesn't fit (`skeleton_warrior`). Those already on the map in a save keep the old name.
+- **Checked** (#1985): U closes the Use window after Tab too since the mend for I (#1975). A test has Tab now.
+  [All four played](playtest/logs/2026-12-30-unknown-page-and-names.md).
+
+**A standing figure's face moves in one piece, and calmer standing figures** (both games on Dark Sun Recompiled, branch `claude/idle-heads-whole`; Ward's report, Codex's review #1982, Daaki's card)
+
+- **Fixed**: as somebody looked aside while standing, the forehead and eyes went a dot to the side and the mouth stayed, worst on half-giants.
+  The breath also pressed some faces together, dwarves' most of all. The head now moves whole, the party's too.
+- **Changed**: people stand still between their movements, never take two deep breaths in a row, and lean to either side, where it was
+  always the right.
+- **Changed**: a mastyrial's tail also moves by itself, and Wake's giant snakes flick the tongue once or twice, with pauses of different lengths and a lighter tip.
+- [Played](playtest/logs/2026-12-30-idle-heads-whole.md). No helper change.
+
+**The old class rests, and Computer Control stays on** (both games, branch `claude/computer-control-stays`; Daaki's cards, 2026-12-30)
+
+- **Fixed: a fault of the original games**: a human's old class went on working after a change of class: thief skills, psionic strength, a druid's
+  bonus against fire and lightning, healing at a rest. The games' "level in a class" routine now leaves it out until the new class's level is higher (`oldclass.py`).
+- **Fixed: a fault of the original games**: Computer Control went off when fear, charm, confusion or berserk ended, and in Wake when any effect did.
+  It stays as the player set it (`computercontrol.py`). [Both played in both games](playtest/logs/2026-12-30-old-class-and-computer-control.md). No helper change.
+- Found by reading the findings of [dark-sun-wake-redux](https://github.com/kibertoad/dark-sun-wake-redux), a rebuild of Wake of the Ravager.
+
+**One "Intruders!" at El's temple** (Wake of the Ravager, branch `claude/one-alarm-at-els-temple`; issue 1978, from Codex)
+
+- **Fixed: a fault of the original game**: on the temple's steps the yuan-ti guards shouted "Intruders!" one after another, and every shout
+  stopped the fight. Now no guard shouts it once a fight is on. The same guards still join, so the fight is as hard as it was
+  (`one_alarm`, script 245). [Played](playtest/logs/2026-12-30-one-alarm-at-els-temple.md), the original game too. Shattered Lands has no such repeat.
+
+**Five Loader faults** (both games, branch `claude/loader-tab-text-faults`; issues 1969, 1971, 1972, 1973 and the first point of 1974, from Codex)
+
+- **Fixed: the area editor**: **Test from here** said that saves made in a test aren't kept. They are, and it now says where: `area-test-saves/made-in-test`.
+- **Fixed: Options**: **Tab** and **Shift+Tab** scroll to the control they reach, and Page Up and Page Down work from it. The same on the Characters tab. A click doesn't scroll.
+- **Fixed: large text**: rows of buttons and options go on in another line where they were cut off, on every tab. "Put a save in a slot..." was cut at the normal size too, in the smallest window. In a low window a log's search box and filters fold under one button, and the characters' cards stand one under another in a narrow pane.
+- **Fixed: Options**: **Lighter map in Wake of the Ravager** and **Richer map colors** are greyed out while **Full color light** is off. Recompiled uses neither without it.
+- **Fixed: Options, Docs**: when **New spells** counts in Wake. Off counts at once; on waits for the next start only if the game was started without them.
+- **Dev**: `theme.Flow` (a row that goes on in another line), `theme.LogHead` (the rows that fold), `ScrollArea.see`; `tests/test_viewer_large_text.py` measures every control at three window and text sizes.
+
+**Ended games in the Loader** (Linux and macOS, branch `claude/ended-games-linux`; from Codex's playtest)
+
+- **Fixed: a game that had ended counted as running** until the program that started it collected it (`<defunct>` in `ps`), so the Loader could take it for the game to connect to. `process.list_processes` leaves such processes out.
+
+**Clearer texts in the Loader** (both games, branch `claude/loader-clearer-texts`; issue 1974, from Codex)
+
+- **Options**: **Full color light** says that lights reach farther at night, and that whoever stands in one is easier to hit. **Species enemies** says how to put off the choice.
+- **Restore defaults** says that it also clears your choice under **What runs the game**, and what the next start uses then.
+- **Fixed: wording** in three lines of talk in Draj, and in two rows of the manual.
+
+**Look's magic resistance** (branch `claude/look-magic-resistance`; issue 1961)
+
+- **Fixed: Look showed a creature's magic resistance without what it wears** (both games): the tunnel's Earth Elemental in Shattered Lands said 25%,
+  but spells met 40%, since it wears an Amulet of Magic Resistance. Look now counts the amulet, and Lower Resistance too. The dice log and
+  Look take the number from the same place (`resistance.py`).
+
+**Project Force's damage and its log line** (branch `claude/project-force-log`; #1976)
+
+- **Fixed: the dice log** (both games): the line for the save left out the target's AC. A roll of 4 against AC 10 read "full damage, 4", but 14 HP
+  were lost. Now it reads "full damage, 14 (4 rolled, AC 10)", or "half damage, 7 of 14" with a save. The HP lost were right.
+- **Changed: the game** (both games): the AC in Project Force's damage counts the target's DEX and shield, as in *The Complete Psionics Handbook*
+  (p. 41; Daaki's choice). The games counted it as from behind, without them (`project_force_front`).
+- [Played](playtest/logs/2026-12-30-project-force.md).
+
+**A strike from a foe's corner, and Tyr's streets by night** (branch `claude/small-finds-3-0-5`; left from the playtests)
+
+- **Fixed: the game** (Wake of the Ravager): told to strike a foe further off, a party member stood still when the four squares straight beside
+  it were taken or barred, though a corner was free and a blow lands from there. The game tries the corners too now, as Shattered Lands does
+  (`foe_corners`, 25F53h). It does so for the party alone; a foe's walk is as it was. [Played](playtest/logs/2026-12-30-small-finds.md).
+- **Fixed: the night** (Wake of the Ravager): by night the whole street in Tyr turned to a room's amber light as the party walked behind a house.
+  The two rows of squares behind each house are street, and were counted as indoors (`ravlog.TYR_BUILDINGS`).
+
+**After Raise Dead, the arena's opening, and the I key** (branch `claude/raise-dead-limits`; issues 1965, 1966, 1970 and 1975)
+
+- **Fixed: Raise Dead's limits ended with a fight** (both games; 1965): whoever was raised can't attack, cast or move in a fight until a rest, Heal
+  or Free Action. But the games' code at a fight's end takes effects off everybody: all four limits in Wake (85DE0h), Stuck in Shattered Lands
+  (789D4h). The Loader now remembers them in a fight and puts them back after it (`deathrules.Weakness`). With the switch "Falling, dying and
+  Raise Dead by the book" off, Wake's end with the fight as in the original.
+- **Fixed: the combat log's advice** (both games; 1966): a character with No Attacks was told to right-click for the attack pointer, or that a foe
+  was out of reach. The line is now "Zontorra can't attack until a rest, Heal or Free Action", and Tab no longer shows such a character a chance
+  to hit or offers Enter.
+- **Fixed: XP for a fight the party only watches** (Shattered Lands; 1970): since 3.0.4 a kill pays every living member, and Celgor's kills in the
+  arena's opening paid too, 2,750 each for the rampager. The original game pays nothing there, because the arena's script puts the party on no
+  side for the show. The patch `kill_living` now asks for a side. Wake has no fight like it.
+  [Played](playtest/logs/2026-12-30-raise-dead-limits.md).
+- **Fixed: DSCLOG, DSCLOG2** (both games; 1975): I didn't close the inventory once another key had been pressed there, such as Escape on an item's
+  box or 2 for the second member. The helper then forgot which key had opened the screen (`MAP_KEY`). Now only a letter makes it forget, because V,
+  E, C and U lead to other screens.
+
+**Magic resistance by the book** (branch `claude/magic-resistance-by-the-book`)
+
+- **Fixed: the game** (both games): a d100 equal to a creature's magic resistance stops the spell, as in the Player's Handbook. It used to take a
+  roll under the number, so 75% stopped 74 in 100 and 100% missed one (`resist_equal`). Mind Bar against Domination goes by the same rule.
+- **Fixed: the dice log**: its line for the roll follows.
+
+**The summary of a lost fight, and fallen allies** (branch `claude/fight-summary-defeats`; two faults from Codex's 3.0.4 playtest, with no issue)
+
+- **Fixed: no summary after a defeat, or one that said "Fight over"** (both games): the Loader looked whether the whole party was down. But the
+  game stands everybody who is Out Cold up with 1 HP just before the defeat window, so a party that ended so looked as if it stood. The Loader
+  now reads the game's own flag for a lost fight (`GameData.party_lost`: DS:116Ah, the sequel's byte 13FBh). The summary comes a second after
+  the last fall, or at once when the window is closed sooner.
+- **Fixed: fallen allies counted as kills** (both games): a summoned elemental, or a helper such as House Gazit's Butler, was a kill in the
+  summary and a name in the XP line. Only a creature that has stood on the foes' side counts now, also when it was charmed later
+  (`PartyTracker.foes`).
+- **Fixed: the Loader's readable log** gives the summary of a lost fight the same look as any other.
+
+**A click ends a voice in DOSBox too** (Wake of the Ravager, branch `claude/voice-click-dosbox`)
+
+- **New**: in DOSBox and DOSBox-X a click now ends the voice of a spoken scene and brings up the text, as on Dark Sun Recompiled since 3.0.1.
+  The longest voice, at the Verini Temple's meeting, is 2 minutes 25 seconds. The patch (`voice_wait`) was left out there because a second
+  arrow showed beside the game's. DSCLOG2 now draws none in that wait (`VOICE_IP`). Shattered Lands has no such voices.
+  [Played](playtest/logs/2026-12-30-voice-click-dosbox.md).
+
+**Prayer's damage in the combat log and the fight's tally** (branch `claude/prayer-damage-tally`; issues 1955 and 1956)
+
+- **Fixed: the logs** (both games): a hit's line now names Prayer's 1 damage, "+1 Prayer" or "-1 Prayer". Both games add it as the blow lands
+  (79C8Ah, the sequel's 83492h), so 18 HP went at a hit "for 17". The line for the spell itself says "to hit, damage and saves".
+- **Fixed: the fight's tally** (both games): a loss a point above the hit's roll was taken as the start of the next hit, and that hit's damage was
+  then nobody's: 33 dealt where the foe lost 40 (`fighttally._hits_land`).
+- **Fixed: "takes none of the damage"** (both games; 1956): two hits rolled 15 and 16 took 16 and 15 HP under Prayer. The first loss was read as the
+  second hit's, so the log said that the first was resisted. The rolls now have Prayer's 1 in them, and each loss finds its hit.
+- **Docs**: the magic page says that Prayer changes damage too.
+
+**Enter on a foe chosen with Tab** (branch `claude/enter-attacks-target`; issues 1946 and 1954)
+
+- **Fixed: DSCLOG** (Shattered Lands): with the computer busy for a moment, Enter on a foe chosen with Tab went to the game, which does nothing
+  with it, and the fighter stood idle. The helper took Tab and Enter only when the map had been drawn within the last tenth of a second. It now
+  asks the game whether a window is up (`SHARED_map_open`). L, M, O, U and I are read the same way now, in both games.
+- **Fixed: the game** (both games): told to strike a foe further off, the game walks to the free square beside it that is nearest in a straight
+  line, and wrote NO PATH FROM HERE if nobody could get to that one. It now takes the nearest square there is a way to (`foeways.py`,
+  `SHARED_foe_ways`).
+- **Fixed: the combat log** (both games): the line that tells why Enter did nothing was sometimes missing after NO PATH FROM HERE, and on a
+  busy computer it could come before a blow that then landed (1954). It now waits until the map's loop has run a few times too (`targeting.PASSES`).
+- **Fixed: both helpers**: M, U and I always close the screen they opened. The map's loop can run once more before that screen comes up, and the
+  helper had then forgotten which key it was (`overhead_next`).
+
+**Algernon, a mastyrial's healing and Hadra's quest** (branch `claude/sage-mastyrial-hadra`; issues 1947 to 1950, from Codex's playtest)
+
+- **Fixed** (Shattered Lands, 1947): Algernon's goodbye offered his only wand and the obelisk gem at every visit after he had given them. It was so in the
+  original game. The first offer is unchanged (`scriptfixes`, GPL 211 at 5F6h).
+- **Fixed** (Shattered Lands, 1948): his list of things to ask about has the items' names: Swiftbite (it said Swift Bite), Dark Flame, Terror Blade, Blackmace, Drake
+  Armor, Shimmer Armor and Grey's Scale (`alagorn.REPLIES`).
+- **Fixed: the logs** (1949): the 3 HP that a mastyrial heals twice a round read "from Poison (30 damage)", or from whatever spell had just been cast. The line now says
+  "Mastyrial regenerates 3 HP". In both games, no healing is put down to a monster's poison.
+- **Docs** (1950): the people page says that **Hadra's brother** ends at Hadra's camp in the Far Sands, as the Journal has it.
+- **Docs**: the manual calls the sage of the Red Sands Plateau Algernon, as he calls himself in the game. It said Alagorn (the code's modules keep that name).
+
+**A press on the combat log, and Prismatic Sphere's name** (branch `claude/log-press-and-sphere`; Recompiled's issue 497, issues 1939 and 1943)
+
+- **Fixed: DSCLOG2** (Wake of the Ravager): on a slow computer a press on the combat log could walk the party there, or spend movement in a fight. The
+  helper kept the press from the game only when the map had been drawn within the last tenth of a second. It now asks the game whether a window
+  is up (`SHARED_map_open`, as F5 since 1915). A press while a saved game loads still changes nothing (908). In Shattered Lands the log
+  kept every press before too.
+- **Fixed: the combat log** (Wake of the Ravager): the magic resistance roll against Prismatic Sphere said Prismatic Wall, whose spell the sphere casts.
+- **Fixed** (Wake of the Ravager, issue 1943): the party's Prayer hindered a creature the party had summoned, on attacks, damage and saves, since the game counts summoned creatures as a separate side. It now helps them, and an enemy's Prayer hinders them. The combat log says the same.
+
+**Kurzak's time after Legcrusher** (Shattered Lands, branch `claude/kurzak-fountain-alarm`; Daaki's find and choice)
+
+- **Changed**: Kurzak sounds the alarm 120 game seconds after Legcrusher's speech, not 60. A round of a fight takes 60, so a party that killed
+  him at the fountain came back to the alarm at Dinos's doorway. [Played](playtest/logs/2026-12-30-kurzak-alarm-after-legcrusher.md).
+- **Fixed**: Legcrusher struck before he spoke never started that time (the original's fault). `kurzak.with_patience`, `with_blow`; scripts
+  only, no helper or program change.
+- **Docs**: the manual said there was no alarm after his attack at the fountain.
+
 **A reward for telling Semyon about Thornwall** (Shattered Lands, branch `claude/semyon-thornwall-reward`; Daaki's ask)
 
 - **New**: once a party member carries Thornwall, telling Semyon in the slave pens pays each member 250 experience points, with the sound of a
@@ -66,6 +537,52 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Changed**: the Journal's quest "The guards' crate" stays open until Semyon has been told.
 - **Fixed**: the words of a reward in the middle of a talk stood under the speaker's portrait. They have the game's stone sun, as its own quests'
   do: Dinos's vulture and the Tari Guardian's skull as well (`pensasks.reward`).
+
+**S keeps the Chitinward** (both games, branch `claude/s-keeps-named-gear`; Daaki's report, "S at a vendor sells the chitenward")
+
+- **Fixed**: the Chitinward has had no plus since 3.0.0, so S in a shop took it for plain gear and offered it. S now keeps everything with a name of
+  its own: also Koeatl's Cloak, the Serpent Ring, Seeker, Dapartea's Helm, the Fine Bow, the Eternal Light Coin and the two Lanterns of Continual
+  Light and Darkness. You can still sell them by hand.
+- Every item of both games was put through S's rule: nothing of metal is offered.
+
+**The manual, shorter** (both games, branch `claude/manual-review-rest`; Daaki's card, "Shorten it for 3.0.5", on Codex's two reviews in #1933)
+
+- **Docs**: repeated rules, old item places, the history of charges and lists that stood on two pages are cut. No number used in a fight went. Wake's
+  gear is told on its items page alone, **Choosing a kit** stands before the kits, and the slot tables end at the highest level of each class.
+- **Docs**: a fighter's second weapon spec (5/2 attacks at 13th level, 7/2 at 21st), who gives Wake's deck, powerstone and Chatchka +1, where the other
+  four bracelet powers are, and how a fighter can have grand mastery with a double spear.
+- **Docs**: the README's wide picture shows the opening arena, no longer a late temple. Five creation pictures have the current words.
+- **Dev**: tests hold the second weapon's attacks and the levels at which the slot columns end. The Loader page no longer quotes the New content note, so its test is gone.
+
+**The manual review for 3.0.5** (both games, branch `claude/manual-review-3-0-5`; Codex's review, #1933, each finding checked against the code first)
+
+- **Docs**: facts put right: when the game saves by itself, resting at Wake's inn, 39 places on Wake's ADD list, 45 quests and deeds in Wake's Journal,
+  what a defiler's scroll sells for, Kurzak's prices (now a rule in place of an old table), which Cahulaks and Chatchka carry a spell, backstabs, the
+  95% limit on thief skills, the Elvenkind gear by night, rangers' weapon specs and the dice log's examples. The whole Raise Dead table is there.
+- **Docs**: the uninstall steps name the files that hold custom items. Spoiler warnings stand before the pictures and lists they are about. The table of
+  where the mod's weapons are in Wake is on the items page, and DOSBox-X's link goes to its downloads.
+
+**The druid's and the ranger's panels on the creation screen** (both games, wide view, branch `claude/manual-review-3-0-5`)
+
+- **Fix**: the rewritten texts were too tall for their panels, which would have dropped their last sentence, on weapons. The races they need are now
+  written shorter ("not dwarf or mul"), and `test_creation_panel_fit` measures the classes too.
+
+**Nine psionic powers by the book** (both games, branch `claude/psionic-powers-by-the-book`; Daaki's choice, from a study of every power against
+*The Complete Psionics Handbook*)
+
+- **Fixed**: Synaptic Static stopped 95 powers in 100 at any distance, because the game dropped the user's score. Now both sides roll their scores,
+  and it reaches 90 yards. It gets weaker past 20 yards and again past 50.
+- **Fixed**: Energy Containment never ended. It lasts ten rounds. A save against fire, cold or electricity rolls a doubled d20: no damage if it's
+  made, half if it fails.
+- **Fixed**: Mind Bar stops Domination and Mass Domination three times in four, as it does other spells on the mind.
+- **Changed**: Life Draining heals your wounds first. What is left over is extra health for an hour, up to 10 above full.
+- **Changed**: Inertial Barrier takes a roll of the attacker's own dice off missiles, fire, acid, gas and some breath weapons, for everyone within
+  3 yards. It stopped every missile before, for its user alone.
+- **Changed**: Control Body's victim fights at -6 to hit, Graft Weapon gives +1 damage too, a save against breath halves Project Force, and Ballistic
+  Attack must roll to hit.
+- **Changed**: the powers' descriptions, the Effects screen and the dice log say all this.
+- **Docs**: Superior Invisibility lasts through 15 blows, not one.
+- **Dev**: `psionicbook.py`, `dos/psionic_*.asm`, `dos/rav_psionic_*.asm`, `tests/test_psionic_book.py`.
 
 **Area editor: a test's save lets the party walk, and buttons stay in sight** (both games, branches `claude/test-from-here-reload` and `claude/area-editor-plain-words`; #1937 and #1938)
 
@@ -75,6 +592,8 @@ Releases, newest first (2.20.0 and older in the archive):
   the buttons stay. **Check all maps** names a file it can't read and checks the others. Wake's map name box says 1 to 15 characters.
 - **Changed**: **Check area** says what each limit is in plain words. Point at a line to see what it counts and its name in the game's files. A map with no
   way in is told how to draw a doorway. Wake's **Rename** button is called **Map name**, as in the menu.
+- **Fixed**: on Linux the names in **Save as** and the editor's other file windows were nearly white on white with Python's newest Tk (9.0), and so was the
+  button under the pointer with every Tk (branch `claude/save-as-file-names`; #1967).
 - **Docs**: the guide opens with the person you'll make. Its first map has a place for Wake's person, says when Pillow is installed and how to get the eye.
 - **Dev**: `editormenu.Page`, the scrolling page that Area scripts had, is shared by the four windows.
 
@@ -85,6 +604,29 @@ Releases, newest first (2.20.0 and older in the archive):
   The page also says how PSP grow. Magic page: a fire cleric's immunity to fire is in Shattered Lands only.
 - **Dev**: `test_class_levels` holds the tables against `tables.py`, `specialize.py` and the two caps.
 
+**The text review for 3.0.5** (both games, branch `claude/text-review-1929`; Codex's review, #1929, of the text a first-time player reads)
+
+- **Fixed**: lines that told the wrong thing. An Elementalist gets new spell levels on time, and has fewer slots. Leaving an enemy's reach gives that enemy the free attack. F9 works in a fight.
+  Heal in Wake leaves 1 to 4 hit points missing. An item report that couldn't be saved no longer says that it was.
+- **Changed**: the logs say what their numbers are (`fails to save vs Fireball (rolled 11, needed 16+)`), and why a helpless target is hit whatever
+  the roll (`-> HIT (Paralyzed)`). A fallen member's line says at how many hit points they die. No rule or number of the games changed.
+- **Docs**: about 200 passages of the manual, the Loader and the creation screen's boxes in clearer words.
+
+**Five faults from the playtest of 3.0.4** (both games, branch `claude/three-playtest-faults`; issues 1915, 1916, 1925, 1930, 1931)
+
+- **Fixed: DSCLOG and DSCLOG2**: on a slow computer F5 could switch the sound effects ("SOUND EFFECTS ON") and make no quick save. The helper took
+  F5 and F9 only when the map had been drawn within the last tenth of a second, and otherwise left them to the game. It now asks the game whether
+  a window is up (`LOOP_ON`, `SHARED_map_open`), so on the map they are always the Loader's, and in a window or a talk always the game's.
+- **Fixed: the combat log**: a sale told nothing when the item was held, or the merchant's question left open, for more than about 3 seconds. The
+  Loader now keeps the item in mind while the shop is open. The panel in the game shows sales too, and one piece is a `ceramic piece`.
+  In Wake of the Ravager a sale to a merchant who pays less than others (Tyr's pay 90%) was never told. S paid the full price there; now it pays what SELL does.
+- **Fixed: the combat log**: damage rolled against a thing whose script turns the attack away (the arena's Announcer, Dagolar's mirror, Wake's iron
+  gate and Elder Brain) stood without a word. Now: `Announcer takes none of the 6 damage: a magical ward blocked the attack`.
+- **Fixed: the combat log**: a second Aid that rolled lower read as damage ("takes 3 from Aid"). Now: `The new Aid gives Finster 5 extra HP in place of
+  8, now 42/37 HP`.
+- 1925, a Look window with 21/10 HP, was Dark Sun Recompiled's and is fixed there.
+- **Dev**: `wards.py`, `itemwatch.PutDown.in_shop`, `sell.shop_open`. [Played](playtest/logs/2026-12-30-five-playtest-faults.md).
+
 **Mirlon after Semyon's rescue and Pehtucl's death** (branch `claude/mirlon-after-pehtucl`; Daaki's report)
 
 - **Fixed** (Shattered Lands): with Pehtucl dead, Mirlon led the party to the empty room and wandered off. He now finds him gone there, with the
@@ -92,6 +634,8 @@ Releases, newest first (2.20.0 and older in the archive):
   Asked whose the gem was, he says that Semyon is back in the pens or dead, as Dinos does, or that he last saw him chained in the arena.
 - **Fixed** (both games): a person whose walk the party has blocked goes on after 4 game seconds, not 30.
 - **Fixed** (Shattered Lands): the gem given to Mirlon in his talk went into Merzol's pack.
+- **Fixed** (Shattered Lands): asked for the gem back by somebody with a full pack, he lost it (#1951). It goes to the next member with room, or
+  stays with him until the party asks again.
 - **Dev**: `mirlon.py`, `stuckwalk.WAY_SHUT`. [Played](playtest/logs/2026-12-30-mirlon-after-pehtucl.md).
 
 **A trader speaks after the shop closes** (both games, branch `claude/empty-talk-after-shop`; Daaki's report)
@@ -109,12 +653,14 @@ Releases, newest first (2.20.0 and older in the archive):
   freed) and twenty-one in Wake of the Ravager (the air drakes' nest, the Jann saved, El destroyed), and the two the mod had added itself
   (Gedron's alliance, the Lava Rift hermit). Small ones to one person for a skill stay silent.
 
-**S keeps the Chitinward** (both games, branch `claude/s-keeps-named-gear`; Daaki's report, "S at a vendor sells the chitenward")
+**Flesh Armor for characters without psionicist levels** (both games, branch `claude/flesh-armor-roll`; Daaki's choice, "Roll the armor by the book")
 
-- **Fixed**: the Chitinward has had no plus since 3.0.0, so S in a shop took it for plain gear and offered it. S now keeps everything with a name of
-  its own: also Koeatl's Cloak, the Serpent Ring, Seeker, Dapartea's Helm, the Fine Bow, the Eternal Light Coin and the two Lanterns of Continual
-  Light and Darkness. You can still sell them by hand.
-- Every item of both games was put through S's rule: nothing of metal is offered.
+- **Fixed**: Flesh Armor makes AC 10 minus the psionicist level, so anyone without that class paid 8 PSP for AC 10. Now their power check picks the armor
+  by the book's table (The Complete Psionics Handbook, p. 60): a 1 gives AC 9, 11 or more AC 3, and the power score itself is 1 better. It stays the
+  same while the power is kept up, and in a saved game. Psionicists keep the old rule.
+- **Changed**: the power's description gives both rules. The Effects screen and the dice log give the AC that was rolled.
+- **Docs**: only Flesh Armor grows with the psionicist level; HOW-THE-GAME-WORKS.md said other characters use every power at level 1.
+- **Dev**: `SHARED_flesh_armor` in both helpers, `tests/test_flesh_armor.py`. [Played](playtest/logs/2026-12-30-flesh-armor.md).
 
 **The arena's Announcer moves in his box** (Shattered Lands, branch `claude/announcer-moves`; Daaki's film, "the announcer doesn't animate, but the others do")
 
@@ -163,15 +709,6 @@ choice, "and paint more")
   manual now use short, plain sentences: about 1,200 passages. No rule changed. The original games' lines are as they were.
 - **Docs**: a journey with Tyr's caravan takes 10 days; two pages said 2.
 
-**Flesh Armor for characters without psionicist levels** (both games, branch `claude/flesh-armor-roll`; Daaki's choice, "Roll the armor by the book")
-
-- **Fixed**: Flesh Armor makes AC 10 minus the psionicist level, so anyone without that class paid 8 PSP for AC 10. Now their power check picks the armor
-  by the book's table (The Complete Psionics Handbook, p. 60): a 1 gives AC 9, 11 or more AC 3, and the power score itself is 1 better. It stays the
-  same while the power is kept up, and in a saved game. Psionicists keep the old rule.
-- **Changed**: the power's description gives both rules. The Effects screen and the dice log give the AC that was rolled.
-- **Docs**: only Flesh Armor grows with the psionicist level; HOW-THE-GAME-WORKS.md said other characters use every power at level 1.
-- **Dev**: `SHARED_flesh_armor` in both helpers, `tests/test_flesh_armor.py`. [Played](playtest/logs/2026-12-30-flesh-armor.md).
-
 **Nine pictures in richer colors, on Dark Sun Recompiled** (both games, branch `claude/richer-paintings`; Daaki's choice, "those nine first")
 
 - **New**: in Recompiled's wide view four of Shattered Lands' talk faces (the old man in a turban, the red-haired woman, the green reptile, the skull) and
@@ -184,6 +721,8 @@ choice, "and paint more")
 
 - **Docs**: Recompiled's wide view no longer moves to the party or to whoever acts out of sight ([Recompiled's
   #486](https://github.com/daaki85/darksun-recompiled/pull/486)). The manual says so, and that **H** brings the map back.
+
+## Pull request #1907 ([merged 2026-12-29](https://github.com/daaki85/darksun-obsidian-edition/pull/1907))
 
 Obsidian Edition 3.0.4 ([release notes](release-notes/v3.0.4.md)).
 
@@ -841,7 +1380,6 @@ Obsidian Edition 3.0.1 ([release notes](release-notes/v3.0.1.md)).
 - **The manual on scrolls above the caster's level.** MAGIC.md said a preserver learns from scrolls "of a level it can cast". The game
   lets it learn any, and the 2nd edition rules do too: the spell waits until its level is reached. The creation playtest's last finds, played again:
   [play log](playtest/logs/2026-12-27-creation-leftovers.md).
-
 
 **Six small finds in Draj and the Grey Isles** (Shattered Lands, branch `codex/draj-isles-small-finds`, the playtests' finds)
 

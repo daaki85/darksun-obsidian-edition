@@ -72,7 +72,7 @@ class Street(Run):
 
 class Nights(unittest.TestCase):
     def setUp(self):
-        self.code, self.streets = tf.script()
+        self.code, self.streets, self.great = tf.script()
 
     def at(self, street=0, **how):
         return Street(self.code, how.pop("hour", 22), self.streets[street], **how)
@@ -95,6 +95,22 @@ class Nights(unittest.TestCase):
             later = self.at(hour=18, day=day + 1, night=night)
             self.assertEqual((len(later.made), later.night), (1, night + 1))
 
+    def test_a_great_one_every_third_night_but_never_first(self):
+        for day in range(1, 13):
+            night = self.at(day=day).night
+            self.assertEqual(self.at(day=day).made[0][0], -tf.OBJECT)  # (none has come yet)
+            for dice in (0, 3):
+                made, = self.at(day=day, night=night - 1 or 99, dice=dice).made
+                self.assertEqual(made[:2], (-tf.GREAT, 1) if night % 3 == 0 else (-tf.OBJECT, dice + 1))
+
+    def test_a_great_one_near_is_a_fight_by_night_and_gone_by_day_without_a_word(self):
+        for hour in range(24):
+            run = Street(self.code, hour, self.great, about=5)
+            self.assertEqual((run.fight, run.gone, run.text), (hour in NIGHTS, int(hour in DAYS), ""), hour)
+
+    def test_the_parts_a_saved_game_calls_stay_where_they_were(self):
+        self.assertEqual((tf.NEAR_PART, self.streets), (1, [480, 493, 506]))  # (3.0.6's)
+
     def test_the_line_is_said_the_first_time_only(self):
         self.assertIn("Golden eyes", self.at().text)
         self.assertEqual(self.at(night=1, day=9).text, "")
@@ -111,7 +127,7 @@ class Nights(unittest.TestCase):
         self.assertEqual(Street(self.code, 12, tf.NEAR_PART).text, "")  # (none about)
 
     def test_day_and_night_off_does_nothing(self):
-        code, streets = tf.script(night=False)
+        code, streets, _ = tf.script(night=False)
         self.assertEqual((len(code), streets), (len(self.code), self.streets))  # (a saved game's places stay good)
         for at in (tf.NEAR_PART, *streets):
             self.assertEqual(code[at], tf.EXIT)
@@ -143,7 +159,7 @@ class GameFile(unittest.TestCase):
             self.assertEqual(set(made), {("MAS ", tf.AREA), ("GPL ", tf.SCRIPT), kalzith.ENTRIES})
             entries = made[kalzith.ENTRIES]  # (a save keeps a hook by its entry)
             places = {e[1] for e in kalzith.ENTRY.iter_unpack(entries) if e[2] == tf.SCRIPT}
-            self.assertEqual(len(places), 1 + len(tf.STREETS))
+            self.assertEqual(len(places), 2 + len(tf.STREETS))
             now = made["MAS ", tf.AREA]
             self.assertEqual(now[:tf.AT], master[:tf.AT])
             ours = [op for op in gpl.decode(now, b"") if op.code == 0x6A and op.args[5] == ("n", tf.SCRIPT)]

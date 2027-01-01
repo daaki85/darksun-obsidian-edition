@@ -17,10 +17,13 @@ its next level); and it can do nothing until it has rested. Shattered Lands has 
 made here, the helplessness of effects of its own. The sequel has both, but its roll is kinder from CON 14 up
 ((CON - 9) x 5 + 70): a roll the book fails is made a failure here. A raising is known by its signs, a dead member up
 again with a point of CON less, so the scripts' own raisings (the sequel's healing font) follow the same rule.
+A fight's end takes that helplessness off too soon, the sequel all four effects (85DE0h), Shattered Lands the Stuck
+among them (789D4h): Weakness puts them back.
 """
 
 import random
 import struct
+import time
 from typing import Callable, Dict, List, NamedTuple, Optional, Set, Tuple
 
 from . import aoo, game, itemgate, kalzith, psiblast, wornpower
@@ -37,6 +40,10 @@ CURES = ("Heal", "Free Action")  # (what frees the raised one before a rest, as 
 # No Attack, No spell use, Stuck and Mind Bar: the sequel's four for its raised ones (41h-44h), in SL's numbers
 WEAK = (33, 50, 51, 32)
 ROLL_PASSES = 20  # passes the sequel's d100 and the raising it belongs to wait for each other
+AFTER_FIGHT = 3.0  # seconds after a fight's end in which the game takes the raised one's effects off (an autosave waits 4) ...
+AFTER_PASSES = 5  # ... and passes, for a slow computer
+LOST_IN_FIGHT = 2.0  # seconds without them in a fight that goes on: something took them off
+CURE_LANDS = 10.0  # seconds after a cure in which they may go
 GONE = 8  # (a creature's status in both games: no raising brings it back)
 INK = (255, 90, 70)  # (the words over a fallen member)
 
@@ -160,6 +167,10 @@ class Bleeding:
         past = self._past_zero(gd, tsr_hdr)
         for member in list(self.below):
             if member not in party or party[member].status != game.OUT_COLD:  # (cured, woken, killed outright)
+                if (member in party and past[member] and self.below[member] >= 0
+                        and party[member].status == kalzith.DEAD_STATUS[1]):
+                    out.append(f"{party[member].name} takes {past[member]} more damage, "
+                               f"now at {-self.below[member] - past[member]} HP")  # (a blow's poison: what killed it)
                 self._forget(member)
         for member, who in party.items():
             if who.status != game.OUT_COLD:
@@ -168,7 +179,7 @@ class Bleeding:
                 self.below[member] = past[member] - self._imagined(gd, tsr_hdr, member)
                 self._beside[member] = set()
                 if 0 <= self.below[member] < DEAD_AT:  # (one that only Psionic Blast put down doesn't bleed)
-                    out.append(f"{who.name} falls, bleeding at {-self.below[member]}: dead at -{DEAD_AT}")
+                    out.append(f"{who.name} falls Out Cold, bleeding at {-self.below[member]} HP (dies at -{DEAD_AT})")
                     self.float(member, f"Bleeding {-self.below[member]}")
             elif past[member]:
                 was = self.below[member]
@@ -176,8 +187,8 @@ class Bleeding:
                 self.bound.discard(member)
                 self._beside[member] = set()
                 if 0 <= self.below[member] < DEAD_AT:
-                    out.append(f"{who.name} falls, bleeding at {-self.below[member]}: dead at -{DEAD_AT}" if was < 0 else
-                               f"{who.name} takes {past[member]} more, bleeding at {-self.below[member]}")
+                    out.append(f"{who.name} falls Out Cold, bleeding at {-self.below[member]} HP (dies at -{DEAD_AT})" if was < 0 else
+                               f"{who.name} takes {past[member]} more damage, bleeding at {-self.below[member]} HP")
                     self.float(member, f"Bleeding {-self.below[member]}")
             out += self._dies(gd, member, who.name)
         turn = gd.whose_turn()
@@ -311,6 +322,11 @@ def _ours(entry: bytes, gd) -> bool:
     return ours(gd, game.Effect(owner, caster, effect), spell, handle)
 
 
+def of_raising(gd, effect: game.Effect, spell: int) -> bool:
+    """Whether a party member's active effect came with a raising, the game's own in the sequel among them."""
+    return effect.owner < game.PARTY_SIZE and gd.spell_name(spell) == RAISE_DEAD and (gd.sequel or effect.id in WEAK)
+
+
 def _effects_at(gd) -> int:
     return (gd.load_seg + game.EFFECTS_SEG) * 16 + game.EFFECTS_OFF
 
@@ -340,10 +356,98 @@ def recover(gd, member: Optional[int] = None) -> bool:
     entries = wornpower.records(gd, base)
     if entries is None:
         return False
-    entries = [entry for entry in entries if not due(entry)]
-    gd.guest.write(base, b"".join(entries))
-    gd.guest.write(gd.ds * 16 + game.EFFECT_COUNT, struct.pack("<H", len(entries)))
+    _write_effects(gd, [entry for entry in entries if not due(entry)])
     return True
+
+
+def _write_effects(gd, entries: List[bytes]) -> None:
+    base, count = _effects_at(gd), gd.ds * 16 + game.EFFECT_COUNT
+    if gd.sequel:
+        gd.guest.allow([(base, game.EFFECTS_MAX * 10), (count, 2)])
+    gd.guest.write(base, b"".join(entries))
+    gd.guest.write(count, struct.pack("<H", len(entries)))
+
+
+class Weakness:
+    """Keeps the raised one helpless past the end of a fight, until a rest or a cure: the game's fight end takes effects
+    of these kinds off whoever has them, whatever they come from."""
+
+    def __init__(self):
+        self.held: Dict[int, List[bytes]] = {}  # member -> its effects' records, as they stood in the fight
+        self._missed: Dict[int, float] = {}  # member -> since when some of them are gone, the fight still on
+        self._cured: Dict[int, float] = {}  # member -> when a cure was cast on it
+        self._over: Optional[Tuple[float, int]] = None  # when the fight ended, and passes since
+
+    def clear(self) -> None:
+        self.__init__()
+
+    def cured(self, member: Optional[int] = None) -> None:
+        """A rest (None: everybody), or a cure cast on MEMBER: what goes now is gone."""
+        now = time.monotonic()
+        for each in range(game.PARTY_SIZE) if member is None else (member,):
+            self._forget(each)
+            self._cured[each] = now
+
+    def _forget(self, member: int) -> None:
+        self.held.pop(member, None)
+        self._missed.pop(member, None)
+
+    @staticmethod
+    def _now(gd, entries: List[bytes]) -> Dict[int, List[bytes]]:
+        found: Dict[int, List[bytes]] = {}
+        for entry in entries:
+            owner, caster, spell, effect = struct.unpack_from("<hhhB", entry)
+            if 0 <= owner and of_raising(gd, game.Effect(owner, caster, effect), spell):
+                found.setdefault(owner, []).append(entry)
+        return found
+
+    def tick(self, gd, party: Dict[int, Member]) -> List[str]:
+        now, fighting = time.monotonic(), gd.in_combat()
+        if not fighting and not self.held:
+            self._over = None
+            return []
+        entries = wornpower.records(gd, _effects_at(gd))
+        if entries is None:
+            return []
+        on = self._now(gd, entries)
+        if fighting:
+            self._over = None
+            return self._fighting(on, party, now)
+        since, passes = self._over or (now, 0)
+        self._over = since, passes + 1
+        able = {member for member in self.held if member in party and party[member].status in game.STATUS_ABLE}
+        if any(set(self.held[member]) - set(on.get(member, ())) for member in able):
+            self._put_back(gd, able)
+        elif now - since >= AFTER_FIGHT and passes >= AFTER_PASSES:
+            self.clear()
+        return []
+
+    def _fighting(self, on: Dict[int, List[bytes]], party: Dict[int, Member], now: float) -> List[str]:
+        out = []
+        for member, records in on.items():
+            if now - self._cured.get(member, -CURE_LANDS) >= CURE_LANDS and len(records) >= len(self.held.get(member, ())):
+                self.held[member] = records
+                self._missed.pop(member, None)
+        for member in list(self.held):
+            if member not in party or party[member].status not in (*game.STATUS_ABLE, game.OUT_COLD):
+                self._forget(member)
+            elif len(on.get(member, ())) < len(self.held[member]) and now - self._missed.setdefault(member, now) >= LOST_IN_FIGHT:
+                self._forget(member)  # (dispelled, or the like: a fight's end takes them a moment before its flag falls)
+                if member not in on:
+                    out.append(f"{party[member].name} can act again")
+        return out
+
+    def _put_back(self, gd, able: Set[int]) -> None:
+        itemgate.hold(gd)
+        entries = wornpower.records(gd, _effects_at(gd))
+        if entries is None:
+            return
+        for member in sorted(able):
+            for record in self.held[member]:
+                if record not in entries and len(entries) < game.EFFECTS_MAX:
+                    at = next((i for i, e in enumerate(entries) if struct.unpack_from("<h", e)[0] > member), len(entries))
+                    entries.insert(at, record)
+        _write_effects(gd, entries)
 
 
 class Raising:
@@ -388,7 +492,7 @@ class Raising:
 
     @staticmethod
     def _roll_line(was: Member, roll: int) -> str:
-        return (f"{was.name}'s resurrection survival: d100 = {roll}, needs {survival(was.con)} or less "
+        return (f"Raising {was.name} from the dead: d100 = {roll}, needs {survival(was.con)} or less "
                 f"(CON {was.con})")
 
     def _gone(self, was: Member, roll: int) -> List[str]:
@@ -409,7 +513,7 @@ class Raising:
             weaken(gd, member, spell)
         lost = self._lose_hp(gd, member, was.con)
         return said + [f"{was.name} is raised with 1 less CON" + (f" and {_points(lost)} less at full health" if lost else "")
-                       + ", and can't act before a rest"]
+                       + ", and can't act until a rest, Heal or Free Action"]
 
     @staticmethod
     def _lose_hp(gd, member: int, con: int) -> int:
@@ -433,11 +537,15 @@ class Rules:
         self.on = True
         self.bleeding = Bleeding(float_)
         self.raising = Raising(rng)
+        self.weakness = Weakness()
+        self.dead: Set[int] = set()  # members dead at the last pass
         self._clock: Optional[int] = None
 
     def clear(self) -> None:
         self.bleeding.clear()
         self.raising.clear()
+        self.weakness.clear()
+        self.dead.clear()
 
     def tick(self, gd, tsr_hdr: Optional[int], loading: bool, spell: Optional[int]) -> List[str]:
         if gd is None or tsr_hdr is None:
@@ -449,7 +557,8 @@ class Rules:
             self.clear()
             return []
         party = members(gd)
-        out = self.raising.tick(gd, party, spell)
+        self.dead = {member for member, who in party.items() if who.status == kalzith.DEAD_STATUS[1]}
+        out = self.raising.tick(gd, party, spell) + self.weakness.tick(gd, party)
         if gd.in_combat():
             out += self.bleeding.tick(gd, tsr_hdr, party)
         else:
@@ -464,10 +573,16 @@ class Rules:
     def cast(self, gd, name: str, caster: Optional[int], target: Optional[int]) -> List[str]:
         """NAME cast by CASTER at TARGET (combatants)."""
         self.bleeding.acted(caster)
-        if name in CURES and not gd.sequel and target is not None and recover(gd, target):
-            return [f"{gd.combatant_name(target)} can act again"]
-        return []
+        if name not in CURES or target is None:
+            return []
+        self.weakness.cured(target)
+        return [f"{gd.combatant_name(target)} can act again"] if not gd.sequel and recover(gd, target) else []
+
+    def keeps(self, gd, effect: game.Effect, spell: int) -> bool:
+        """Whether an effect that comes or goes is no news: the raised one's, which the fight's end takes off and Weakness puts back."""
+        return effect.owner in self.weakness.held and of_raising(gd, effect, spell)
 
     def rested(self, gd) -> None:
+        self.weakness.cured()
         if not gd.sequel:
             recover(gd)

@@ -8,7 +8,8 @@ in a fight (TSR_PANEL_ON) and off after, when DSCLOG has the view drawn again wi
 
 The picture is in the area's own colours: the game's stone (palette.py) matched to the nearest of
 the area's palette (its file's, areapalette.py, or what DSCLOG last read off the screen), among the colours the
-game doesn't animate, and drawn again when that palette changes or the log has new lines. The
+game doesn't animate, and drawn again when that palette changes or the log has new lines. Dark Sun
+Recompiled shows it in full color, the same in both games: there the picture's numbers are COLORS_FILE's. The
 frame is the stone of the game's status box, speckled; the well, where the log's lines go,
 mottled like the game's dialogue window, in darker shades.
 
@@ -22,12 +23,13 @@ indent. Above them the round, who is acting and who is next. See the repository'
 reports/archive/combat-log-design-handoff.md (outside the release).
 """
 
+import os
 import re
 import struct
 from collections import deque
 from typing import Deque, Dict, List, NamedTuple, Optional, Sequence, Tuple, Union
 
-from . import journal, ledger, palette, prismatic, smallfont
+from . import files, gff, journal, ledger, palette, prismatic, smallfont
 
 TSR_HDR_OFF = 20  # DSCLOG's header: where it is in DSCLOG's segment
 TSR_DAC = 238  # ... the offset of DAC in its far block, the palette as DSCLOG last read it (768 values, 0-63)
@@ -78,6 +80,27 @@ POINTER_PLACE = 0x4FC
 OFF_LOG, STANDS_IN = 1, 2  # on the map, though the panel is there in the game's screen; standing in for the hand's point
 TSR_PANEL_TOP = 344  # DSCLOG's header: the panel's top on the screen and its height (two words)
 TSR_KEYS = 348  # ... L pressed on the map with the panel shown, counted
+
+
+# Recompiled's word (its runtime/panel_colors.h; the DOSBox BIOS has other bytes there): COLORS_READ once it has read COLORS_FILE,
+# then a byte of the Loader's: whether the panel's picture has the file's numbers (else the palette's).
+COLORS_AT, COLORS_READ = 0xFFF08, b"LOG1"
+COLORS_FILE, COLORS_MAGIC = "LOGCOLOR.DAT", b"LOGCOL1\0"
+NUMBERS = {c: n for n, c in enumerate(dict.fromkeys(COLOURS.values()))}  # ({colour: its number in the file})
+FULL_INKS = {name: NUMBERS[c] for name, c in COLOURS.items()}
+
+
+def write_colors(folder: str) -> None:
+    """COLORS_FILE in FOLDER, the game's drive D: red, green and blue for each of NUMBERS."""
+    try:
+        gff.write_atomic(os.path.join(folder, COLORS_FILE), COLORS_MAGIC + b"".join(bytes(palette.hex_rgb(c)) for c in NUMBERS))
+    except OSError as e:  # (without it the log has the palette's colors, as in DOSBox)
+        files.without(e)
+
+
+def takes_colors(guest) -> bool:
+    """Whether the program is a Dark Sun Recompiled that shows the log and the standing names in full color."""
+    return guest.read(COLORS_AT, len(COLORS_READ)) == COLORS_READ
 
 
 class Line(NamedTuple):
@@ -132,7 +155,7 @@ HP_MANUAL = re.compile(r"(?:Cell Adjustment: .+ healed \d+ HP|.+ drains \d+ STR 
 
 # The dice log's lines, as they are
 ATTACK = re.compile(r"(?P<who>.+?) attacks (?P<target>.+?)(?: with .+?)?: d20 = (?P<d20>\d+)(?: \(natural \d+\))?, "
-                    r"(?:needs (?P<need>-?\d+)\+|only a 20 hits|(?P<any>hits on anything but a 1))(?: \([^)]*\))?.*-> (?P<result>HIT|miss)(?: \((?P<why>Cloak of Displacement)\))?$")
+                    r"(?:needs (?P<need>-?\d+)\+|only a 20 hits|(?P<any>hits on anything but a 1))(?: \([^)]*\))?.*-> (?P<result>HIT|miss)(?: \((?P<why>[^()]+)\))?$")  # (why: what settled it whatever the roll)
 # (the working opens with a bracket when the whole is multiplied: a backstab's, a helpless target's x2)
 HIT_FOR = re.compile(r"(?P<who>.+?) hits (?P<target>.+?) for (?P<n>\d+): (?P<dice>\(*[0-9d+\-]+)")
 SAVE = re.compile(r"(?P<who>.+?)'s saving throw vs (?P<what>.+?): d20 = (?P<d20>\d+)"
@@ -140,7 +163,7 @@ SAVE = re.compile(r"(?P<who>.+?)'s saving throw vs (?P<what>.+?): d20 = (?P<d20>
                   r"(?:, needs (?P<need>-?\d+))?(?: \([^)]*\))? -> (?P<result>\w+)")
 RESIST = re.compile(r"(?P<who>.+?) magic resistance (?P<pct>\d+)% vs (?P<what>.+?): d100 = (?P<roll>\d+) -> "
                     r"(?P<result>.+)")
-DAMAGE_ROLL = re.compile(r"(?P<what>.+?) damage: (?P<dice>\S+) = (?:\[[^\]]*\](?: [+-]\s?\d+)? = )?(?P<total>\d+)")
+DAMAGE_ROLL = re.compile(r"(?P<what>.+?) damage: (?P<dice>\S+) = (?:\[[^\]]*\][^=]*= )?(?P<total>\d+)")
 PERCENT = re.compile(r"(?P<what>.+?): (?:d100|(?<=uses Night Vision: )d20) = (?P<roll>\d+), needs (?P<need>-?\d+) or less.*-> (?P<result>.+)")
 ROUND = re.compile(r"Round (?P<n>\d+)")
 ROUND_PASSED = re.compile(r"(?P<rounds>Rounds? \d+(?:-\d+)?) (?:go|goes) by at once: (?P<reason>.+)")
@@ -155,7 +178,8 @@ BIRTHDAY = re.compile(r"\d+ \w+ is .+'s birthday: ")  # (aging.birthdays: kept o
 FESTIVAL = re.compile(r"Today is .+, the (?:\w+ day of the festival|first day of the Year of .+|middle of the Year of .+)\.$")  # (tyrcalendar.festival_line: kept too)
 HOURS = re.compile(r"The party (?:traveled|waited|rested) \d+ (?:minute|hour|day)s?\b.*\.$")  # (camp.py: kept too)
 RAISED = re.compile(r".+ is (?:raised with 1 less CON\b.*|gone for good)$")  # (deathrules.py: kept too)
-KEPT = (BIRTHDAY, FESTIVAL, HOURS, RAISED)
+SALE = re.compile(r".+ (?:sells|buys) .+ for [\d,]+ ceramic pieces?\b")  # (itemwatch.py, sell.py, purchases.py: kept too)
+KEPT = (BIRTHDAY, FESTIVAL, HOURS, RAISED, SALE)
 NOT_A_FIGHT_ROLL = ("Character creation",)  # (rolls out of the game: not the panel's)
 
 
@@ -173,8 +197,8 @@ def shorten(line: str, level: str) -> Optional[str]:
         return f"{m.group('who')} {m.group('n')}" + (f" ({said})" if said else "")
     if level == DETAIL:
         return text
-    if line.startswith("    ") or text.startswith("Initiative"):
-        return None
+    if line.startswith("    ") or text.startswith("Initiative") or text.endswith(" is already dead -> unaffected"):
+        return None  # (the last a save rolled for the dead: nothing came of it)
     spray = prismatic.short(text)
     if spray:
         return spray
@@ -194,8 +218,8 @@ def shorten(line: str, level: str) -> Optional[str]:
                 target, how = target[:-len(mark)], f", {said}"
         if level == MINIMAL:
             return f"{m.group('who')} {verb} {target}"
-        if m.group("why"):  # (a miss whatever the roll: a natural 20's too)
-            return f"{m.group('who')} {verb} {target} ({m.group('why')})"
+        if m.group("why"):  # (a miss whatever the roll, a natural 20's too; or a helpless target's hit)
+            return f"{m.group('who')} {verb} {target} ({m.group('why')}{how})"
         return f"{m.group('who')} {verb} {target} ({m.group('d20')} vs {need}+{how})"
     m = SPELL_ATTACK.match(text)
     if m:
@@ -212,9 +236,9 @@ def shorten(line: str, level: str) -> Optional[str]:
         what = ledger.save_source(m.group("what"))[0]  # (its caster and kind dropped; "Protection from Evil" kept)
         if level == MINIMAL:
             return f"{m.group('who')} {'saves' if saved else 'fails to save'} vs {what}"
-        need = f" vs {m.group('need')}+" if m.group("need") else ""
-        return f"{m.group('who')} {'saves' if saved else 'fails'} vs {what} " \
-               f"({m.group('total') or m.group('d20')}{need})"
+        need = f", needed {m.group('need')}+" if m.group("need") else ""
+        return f"{m.group('who')} {'saves' if saved else 'fails to save'} vs {what} " \
+               f"(rolled {m.group('total') or m.group('d20')}{need})"
     m = RESIST.match(text)
     if m:
         resisted = m.group("result").startswith("resisted")
@@ -227,7 +251,7 @@ def shorten(line: str, level: str) -> Optional[str]:
         result = m.group("result").split(":")[0]  # (what it means: the log has it)
         if level == MINIMAL:
             return f"{m.group('what')}: {result}"
-        return f"{m.group('what')}: {result} ({m.group('roll')} vs {m.group('need')} or less)"
+        return f"{m.group('what')}: {result} (rolled {m.group('roll')}, needed {m.group('need')} or less)"
     m = DAMAGE_ROLL.match(text)
     if m:
         return None if level == MINIMAL else f"{m.group('what')} damage: {m.group('dice')} = {m.group('total')}"
@@ -259,7 +283,7 @@ class Log:
     def add(self, lines: Sequence[str], rolls_only: bool = False) -> None:
         """LINES into the log; ROLLS_ONLY (out of a fight), only those with a roll in them (a
         thief's skill, a save, a scroll learned), a birthday, a festival's day, what came
-        of a Raise Dead, and the lines under them."""
+        of a Raise Dead, a sale, and the lines under them."""
         keep = self._keep  # (lines under a line in an earlier batch go with it)
         for line in lines:
             if not line.strip() or line.startswith(NOT_THE_FIGHT):
@@ -846,6 +870,7 @@ class Panel:
         self._on: Optional[bool] = None
         self._palettes: Union[int, bytes] = 0  # (the palette its colours are for: update's SOURCE)
         self._ink: Optional[Dict[str, int]] = None
+        self._full = False  # its numbers are COLORS_FILE's
         self._backgrounds: Dict[str, bytes] = {}  # each size's frame, in the palette last read
         self._shown: Optional[tuple] = None  # what's in the picture now
         self.log = Log()
@@ -872,6 +897,7 @@ class Panel:
         own start (a count from the old one read as L, hiding the panel). The lines, the level, the size, the
         filter and whether it is open stay the player's."""
         self._on, self._palettes, self._ink, self._backgrounds, self._shown = None, 0, None, {}, None
+        self._full = False
         self.date_end = 0
         self.calendar_requested = False
         self._date_held = False
@@ -1023,9 +1049,13 @@ class Panel:
         names = names or {}
         source = area or palettes  # (the palette itself, else how many DSCLOG has read)
         stale = self.stale(area)
-        if (on or stale) and source and source != self._palettes:
+        full = takes_colors(guest) if on or stale else self._full
+        if (on or stale) and source and (source != self._palettes or full != self._full):
             self._dac = area or tsr_dac(guest, tsr_hdr)
-            self._ink = inks(self._dac, self.ink_first)
+            if full:
+                guest.write(COLORS_AT + len(COLORS_READ), b"\1")
+            self._ink = FULL_INKS if full else inks(self._dac, self.ink_first)
+            self._full = full
             self._backgrounds = {}
             self._palettes = source
             self._shown = None

@@ -3488,6 +3488,9 @@
       "group": "Avenue guards",
       "sheet": {
         "name": "Drajian Guard",
+        "kit": 1,
+        "specs": ["lotulis"],
+        "attacks x2": 3,
         "class 1": 9,
         "level 1": 4,
         "hp": 30,
@@ -3689,6 +3692,9 @@
       "face": 90,
       "sheet": {
         "name": "Drajian Guard",
+        "kit": 1,
+        "specs": ["lotulis"],
+        "attacks x2": 3,
         "class 1": 9,
         "level 1": 4,
         "hp": 30,
@@ -3728,6 +3734,9 @@
       "group": "Gate guards",
       "sheet": {
         "name": "Drajian Guard",
+        "kit": 1,
+        "specs": ["lotulis"],
+        "attacks x2": 3,
         "class 1": 9,
         "level 1": 4,
         "hp": 30,
@@ -3813,6 +3822,9 @@
       "face": 90,
       "sheet": {
         "name": "Drajian Guard",
+        "kit": 1,
+        "specs": ["lotulis"],
+        "attacks x2": 3,
         "class 1": 9,
         "level 1": 4,
         "hp": 30,
@@ -3855,6 +3867,9 @@
       "group": "Post guards",
       "sheet": {
         "name": "Drajian Guard",
+        "kit": 1,
+        "specs": ["lotulis"],
+        "attacks x2": 3,
         "class 1": 9,
         "level 1": 4,
         "hp": 30,
@@ -3950,6 +3965,9 @@
       "face": 90,
       "sheet": {
         "name": "Drajian Guard",
+        "kit": 1,
+        "specs": ["lotulis"],
+        "attacks x2": 3,
         "class 1": 9,
         "level 1": 4,
         "hp": 30,
@@ -3989,6 +4007,9 @@
       "group": "Night watch",
       "sheet": {
         "name": "Drajian Guard",
+        "kit": 1,
+        "specs": ["lotulis"],
+        "attacks x2": 3,
         "class 1": 9,
         "level 1": 4,
         "hp": 30,
@@ -4169,6 +4190,9 @@
       "face": 90,
       "sheet": {
         "name": "Drajian Guard",
+        "kit": 1,
+        "specs": ["lotulis"],
+        "attacks x2": 3,
         "class 1": 9,
         "level 1": 4,
         "hp": 30,
@@ -5002,7 +5026,7 @@
           ]
         }
       ],
-      "caught": {"actions": [{"say": "If you're hungry, say so! Don't steal from me!"}]}
+      "caught": {"actions": [{"say": "If you're hungry, ask me! Don't steal from me!"}]}
     },
     {
       "at": [784, 416, 205],
@@ -10061,6 +10085,7 @@
           "id": "new",
           "text": "I offered him three! He says his mother cooked in the old one.",
           "answers": [
+            {"text": "  What will you do about it?", "next": "ball"},
             {"text": "  What's that stone by the west wall?", "next": "stone", "unless": "Obelisk lit"},
             {"text": "  That stone by the west wall is humming.", "next": "hums", "if": "Obelisk lit"},
             {"text": "  Your pots look cheap.", "next": "cheap"},
@@ -10153,6 +10178,16 @@
               "if": "Grain opened",
               "unless": "Basin done"
             },
+            {"text": "  Your pots look cheap.", "next": "cheap"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "ball",
+          "text": "We're having a ball game, and the loser pays for the pot. The ball has thorns in it, so I'm wearing two shirts!",
+          "answers": [
+            {"text": "  What's that stone by the west wall?", "next": "stone", "unless": "Obelisk lit"},
+            {"text": "  That stone by the west wall is humming.", "next": "hums", "if": "Obelisk lit"},
             {"text": "  Your pots look cheap.", "next": "cheap"},
             {"text": "Goodbye."}
           ]
@@ -10254,7 +10289,10 @@
         "base DEX": 18,
         "CON": 18,
         "base CON": 18,
-        "ac": 10
+        "ac": 10,
+        "kit": 1,
+        "specs": ["lotulis"],
+        "attacks x2": 3
       },
       "face": "deserter",
       "talk": [
@@ -10322,6 +10360,9 @@
       "group": "Pen guards",
       "sheet": {
         "name": "Drajian Guard",
+        "kit": 1,
+        "specs": ["lotulis"],
+        "attacks x2": 3,
         "class 1": 9,
         "level 1": 4,
         "hp": 30,
@@ -10454,6 +10495,9 @@
       "face": 90,
       "sheet": {
         "name": "Drajian Guard",
+        "kit": 1,
+        "specs": ["lotulis"],
+        "attacks x2": 3,
         "class 1": 9,
         "level 1": 4,
         "hp": 30,
@@ -10494,6 +10538,9 @@
       "face": 90,
       "sheet": {
         "name": "Drajian Guard",
+        "kit": 1,
+        "specs": ["lotulis"],
+        "attacks x2": 3,
         "class 1": 9,
         "level 1": 4,
         "hp": 30,
@@ -10534,6 +10581,9 @@
       "face": 90,
       "sheet": {
         "name": "Drajian Guard",
+        "kit": 1,
+        "specs": ["lotulis"],
+        "attacks x2": 3,
         "class 1": 9,
         "level 1": 4,
         "hp": 30,
@@ -10571,6 +10621,9 @@
       "group": "Pen watch",
       "sheet": {
         "name": "Drajian Guard",
+        "kit": 1,
+        "specs": ["lotulis"],
+        "attacks x2": 3,
         "class 1": 9,
         "level 1": 4,
         "hp": 30,
@@ -10647,6 +10700,9 @@
       "face": 90,
       "sheet": {
         "name": "Drajian Guard",
+        "kit": 1,
+        "specs": ["lotulis"],
+        "attacks x2": 3,
         "class 1": 9,
         "level 1": 4,
         "hp": 30,
@@ -10922,6 +10978,8 @@
       "group": "Tavern",
       "sheet": {
         "name": "Cuetzal",
+        "kit": 3,
+        "specs": ["lotulis"],
         "class 1": 19,
         "level 1": 2,
         "hp": 9,
@@ -11289,6 +11347,7 @@
       "group": "Knives",
       "sheet": {
         "name": "Hired Knife",
+        "kit": 2,
         "class 1": 17,
         "level 1": 7,
         "hp": 40,
@@ -11316,6 +11375,7 @@
       "group": "Knives",
       "sheet": {
         "name": "Hired Knife",
+        "kit": 2,
         "class 1": 17,
         "level 1": 7,
         "hp": 40,
@@ -11352,6 +11412,7 @@
       "group": "Knives",
       "sheet": {
         "name": "Hired Knife",
+        "kit": 2,
         "class 1": 17,
         "level 1": 7,
         "hp": 40,
@@ -11532,6 +11593,7 @@
               "next": "braxat",
               "unless": ["Heard of braxat", "Braxat gone", "Braxat beaten"]
             },
+            {"text": "  Where are the gate guards?", "next": "gate-guards"},
             {"text": "Goodbye."}
           ]
         },
@@ -11661,6 +11723,55 @@
           "answers": [
             {"text": "  Lead the way.", "next": "in"},
             {"text": "  Who are they?", "next": "whom"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "gate-guards",
+          "text": "Gone home. They won't stand here after dark. A soldier slapped this gate once, on a bet. I found him in the morning.",
+          "answers": [
+            {"text": "  What happened to him?", "next": "corn"},
+            {
+              "text": "  People are falling asleep. We'll stop it.",
+              "next": "stop",
+              "if": "Sickness known",
+              "unless": "Pen hurt"
+            },
+            {
+              "text": "  That woman was hungry.",
+              "next": "hungry",
+              "unless": ["Sickness known", "Pen hurt"],
+              "if": "Fed the hungry"
+            },
+            {
+              "text": "  Do you feed anything but the jaguars?",
+              "next": "braxat",
+              "unless": ["Heard of braxat", "Braxat gone", "Braxat beaten"]
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "corn",
+          "text": "He was dead, with an ear of corn in his mouth. I always knock now.",
+          "answers": [
+            {
+              "text": "  People are falling asleep. We'll stop it.",
+              "next": "stop",
+              "if": "Sickness known",
+              "unless": "Pen hurt"
+            },
+            {
+              "text": "  That woman was hungry.",
+              "next": "hungry",
+              "unless": ["Sickness known", "Pen hurt"],
+              "if": "Fed the hungry"
+            },
+            {
+              "text": "  Do you feed anything but the jaguars?",
+              "next": "braxat",
+              "unless": ["Heard of braxat", "Braxat gone", "Braxat beaten"]
+            },
             {"text": "Goodbye."}
           ]
         }
@@ -11878,7 +11989,10 @@
         "base DEX": 18,
         "CON": 18,
         "base CON": 18,
-        "name": "Drajian Guard"
+        "name": "Drajian Guard",
+        "kit": 1,
+        "specs": ["lotulis"],
+        "attacks x2": 3
       },
       "loot": [1023, 1026]
     },
@@ -11904,7 +12018,10 @@
         "base DEX": 18,
         "CON": 18,
         "base CON": 18,
-        "name": "Drajian Guard"
+        "name": "Drajian Guard",
+        "kit": 1,
+        "specs": ["lotulis"],
+        "attacks x2": 3
       },
       "loot": [1023, 1026]
     },
@@ -11934,7 +12051,10 @@
         "base ac": 10,
         "class flags": 32,
         "award": 420,
-        "name": "Jaguar Warrior"
+        "name": "Jaguar Warrior",
+        "kit": 1,
+        "specs": ["long sword"],
+        "attacks x2": 4
       },
       "gear": {},
       "loot": [1013, 1022, 1023, 1026]
@@ -11965,7 +12085,10 @@
         "base ac": 10,
         "class flags": 32,
         "award": 420,
-        "name": "Jaguar Warrior"
+        "name": "Jaguar Warrior",
+        "kit": 1,
+        "specs": ["long sword"],
+        "attacks x2": 4
       },
       "gear": {},
       "loot": [1013, 1022, 1023, 1026]
@@ -11996,7 +12119,10 @@
         "base ac": 10,
         "class flags": 32,
         "award": 420,
-        "name": "Jaguar Warrior"
+        "name": "Jaguar Warrior",
+        "kit": 1,
+        "specs": ["long sword"],
+        "attacks x2": 4
       },
       "gear": {},
       "loot": [1013, 1022, 1023, 1026]
@@ -12027,7 +12153,10 @@
         "base ac": 10,
         "class flags": 32,
         "award": 420,
-        "name": "Jaguar Warrior"
+        "name": "Jaguar Warrior",
+        "kit": 1,
+        "specs": ["long sword"],
+        "attacks x2": 4
       },
       "gear": {},
       "loot": [1013, 1022, 1023, 1026]
@@ -12036,7 +12165,16 @@
       "at": [384, 928, 272],
       "mood": "peaceful",
       "group": "Last patrol",
-      "sheet": {"award": 2000, "class flags": 32, "ac": 10, "base ac": 10, "name": "Elite Guard"},
+      "sheet": {
+        "award": 2000,
+        "class flags": 32,
+        "ac": 10,
+        "base ac": 10,
+        "name": "Elite Guard",
+        "kit": 1,
+        "specs": ["long sword"],
+        "attacks x2": 4
+      },
       "gear": {},
       "loot": [1014, 1033, 1034, 1035]
     },
@@ -12060,7 +12198,9 @@
         "base WIS": 16,
         "spell set": 7,
         "award": 1400,
-        "name": "Moon Priest"
+        "name": "Moon Priest",
+        "kit": 3,
+        "specs": ["lotulis"]
       }
     },
     {
@@ -12748,7 +12888,8 @@
         "base DEX": 17,
         "dice 1": 1,
         "sides 1": 4,
-        "like": 206
+        "like": 206,
+        "kit": 2
       },
       "face": "citlali",
       "gear": {},
@@ -13244,7 +13385,8 @@
         "base DEX": 17,
         "dice 1": 1,
         "sides 1": 4,
-        "like": 206
+        "like": 206,
+        "kit": 2
       },
       "face": "citlali",
       "gear": {},
@@ -13722,6 +13864,7 @@
       "group": "Silk killer 1",
       "sheet": {
         "name": "Hired Defiler",
+        "kit": 3,
         "class 1": 18,
         "level 1": 9,
         "hp": 45,
@@ -13770,6 +13913,7 @@
       "group": "Silk killer 2",
       "sheet": {
         "name": "Hired Knife",
+        "kit": 2,
         "class 1": 17,
         "level 1": 7,
         "hp": 40,
@@ -13813,6 +13957,7 @@
       "group": "Silk killer 3",
       "sheet": {
         "name": "Hired Knife",
+        "kit": 2,
         "class 1": 17,
         "level 1": 7,
         "hp": 40,
@@ -13857,6 +14002,7 @@
       "group": "Silk killer 4",
       "sheet": {
         "name": "Hired Knife",
+        "kit": 2,
         "class 1": 17,
         "level 1": 7,
         "hp": 40,
@@ -13900,6 +14046,7 @@
       "group": "Silk killer 5",
       "sheet": {
         "name": "Hired Knife",
+        "kit": 2,
         "class 1": 17,
         "level 1": 7,
         "hp": 40,

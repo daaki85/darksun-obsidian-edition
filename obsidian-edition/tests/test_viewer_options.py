@@ -75,6 +75,7 @@ class OptionsTests(unittest.TestCase):
             var.set(False)
         v.combat_log_level.set("detail")
         v.ring_mode.set("off")
+        v.floating_text.set("off")
         v.picture.set("tv")
         v.engine.set("dosbox-x")
         v._show_midi(2)
@@ -98,7 +99,7 @@ class OptionsTests(unittest.TestCase):
             self.assertIn(key, settings, key)
             if default is True:
                 self.assertIs(settings[key], False, key)
-        self.assertEqual((settings["combat_log_level"], settings["rings"]), ("detail", "off"))
+        self.assertEqual((settings["combat_log_level"], settings["rings"], settings["floating_text"]), ("detail", "off", "off"))
         self.assertEqual((settings["picture"], settings["midi_device"]), ("tv", 2))
         asked = viewer.messagebox.askyesno
         viewer.messagebox.askyesno = lambda *a, **k: True
@@ -201,14 +202,16 @@ class OptionsTests(unittest.TestCase):
         v.recompiled_light.set(False)
         v.recompiled_lift.set(False)
         v.recompiled_rich.set(False)
+        v.recompiled_sun.set(False)
+        v.recompiled_relief.set(False)
         v.recompiled_zoom.set("4x")
         v.recompiled_rim.set("20 times a second")
         v.recompiled_fps.set(True)
         v.recompiled_full_log.set(True)
         v._options_changed()
         env = launch.recompiled_env(self.saved())
-        self.assertEqual([env.get(k) for k in ("DS_WIDE", "DS_WIDE_GLIDE", "DS_WIDE_LIGHT", "DS_WIDE_LIFT", "DS_WIDE_RICH", "DS_WIDE_ZOOM", "DS_RAV_RIM_HZ", "DS_FPS", "DS_LOG")],
-                         ["0", "0", "0", "0", "0", "4", "20", f"1 since {self.saved()[launch.FPS_SINCE]}", "full"])
+        self.assertEqual([env.get(k) for k in ("DS_WIDE", "DS_WIDE_GLIDE", "DS_WIDE_LIGHT", "DS_WIDE_LIFT", "DS_WIDE_RICH", "DS_WIDE_SUN", "DS_WIDE_RELIEF", "DS_WIDE_ZOOM", "DS_RAV_RIM_HZ", "DS_FPS", "DS_LOG")],
+                         ["0", "0", "0", "0", "0", "0", "0", "4", "20", f"1 since {self.saved()[launch.FPS_SINCE]}", "full"])
         with unittest.mock.patch.object(viewer.time, "time", lambda: 5.0):
             v.recompiled_glide.set(True)
             v._options_changed()
@@ -330,10 +333,10 @@ class OptionsTests(unittest.TestCase):
         self.assertIn(viewer.RECOMPILED_ENGINE_NOTE, texts)
 
     def test_wide_views_own_controls_greyed_with_it_off(self):
-        """Smooth scrolling, the full color light, the lighter map, the richer colors, the zoom and the map edge do nothing
-        without the wide view: greyed while it is off, back once it is on again."""
+        """Smooth scrolling, the full color light, the lighter map, the richer colors, the moving shadows, the lifelike light, the zoom and the
+        map edge do nothing without the wide view: greyed while it is off, back once it is on again."""
         v = self.viewer
-        self.assertEqual(len(v.wide_controls), 6)
+        self.assertEqual(len(v.wide_controls), 8)
         self.assertFalse(any(w.instate(["disabled"]) for w in v.wide_controls))
         v.recompiled_wide.set(False)
         v._recompiled_wide_chosen()
@@ -688,6 +691,68 @@ class OptionsTests(unittest.TestCase):
         self.viewer.open_guide()
         self.assertIn(os.path.join("manual", "index.html"), self.viewer.status.get())
 
+    def test_marks_are_the_loader_pages(self):
+        """[Now] or [Next start] before each option, as the Loader page's Takes effect has it (#1974)."""
+        from test_optionstable import cells
+        with open(os.path.join(viewer.manual.HERE, "LOADER.md"), encoding="utf-8") as f:
+            page = f.read().split("\n## The Options tab at a glance\n", 1)[1].split("\n### Settings", 1)[0]
+        waits = {}
+        for row in page.splitlines():
+            if row.startswith("| ") and not row.startswith("| Loader label |") and "(a button)" not in row:
+                label, _default, when = cells(row)[:3]
+                waits[label] = when.startswith(("next start", "first visit"))
+
+        def every(widget):
+            for child in widget.winfo_children():
+                yield child
+                yield from every(child)
+        marked = 0
+        for part in self.viewer.sections.values():
+            for control in every(part.body):
+                if control.winfo_class() not in ("TCheckbutton", "TRadiobutton", "TLabel"):
+                    continue
+                text = str(control.cget("text"))
+                if text.startswith("["):
+                    mark, text = text[1:].split("] ", 1)
+                    rows = [label for label in waits if text in label]
+                    if rows:  # (the headings Game speed, Picture and Soundfont file have no row of their name)
+                        self.assertEqual(mark, viewer.NEXT_START if waits[rows[0]] else viewer.NOW, text)
+                        marked += 1
+                elif control.winfo_class() == "TCheckbutton":
+                    self.fail(f"no mark: {text}")
+        self.assertGreater(marked, 35)
+
+    def test_help_opens_at_the_part_the_player_is_in(self):
+        """From the Journal, the dice log and each open section of Options; before a game runs the Dice log's tab has
+        Start here beside it, so the start page (#1974)."""
+        v, opened = self.viewer, []
+        self.root.deiconify()
+        self.root.geometry("1100x800+0+0")
+
+        def at(tab):
+            v.tabs.select(next(t for t in v.tabs.tabs() if v.tabs.tab(t, "text") == tab))
+            for _ in range(6):
+                self.root.update()
+            with unittest.mock.patch.object(viewer.webbrowser, "open", lambda url: opened.append(url) or True):
+                v.open_guide()
+            return opened[-1].rsplit("/", 1)[1]
+        self.assertEqual(at("Dice log"), "index.html")
+        with unittest.mock.patch.object(v, "guest", object()):
+            self.assertEqual(at("Dice log"), "help-dice.html")
+        self.assertEqual(at("Journal"), "help-journal.html")
+        for part in v.sections.values():
+            part.set_open(False)
+        self.assertEqual(at("Options"), "help-options.html")
+        self.assertEqual(set(v.sections) - set(viewer.manual.HELP), set())
+        for key, part in v.sections.items():
+            part.toggle()
+            self.assertEqual(at("Options"), f"help-{key}.html")
+            part.toggle()
+        v.sections["in_game"].toggle()
+        v.sections["developer"].toggle()  # (opened last, below the view: the one in view)
+        v.options_area.canvas.yview_moveto(0)
+        self.assertEqual(at("Options"), "help-in_game.html")
+
     def _ravager_button(self, found):
         """Play Wake of the Ravager pressed with ravager.find_dir answering FOUND: what launch.launch
         was given and the message boxes shown."""
@@ -821,7 +886,7 @@ class OptionsTests(unittest.TestCase):
             with mock.patch.object(mod.messagebox, "askyesno", lambda *a, **kw: asked.append(a[1]) or answers.pop(0)):
                 self.viewer.take_party_to_wotr()
             self.assertEqual((calls, answers), (want, []))
-        self.assertTrue(any("RAVITEMS.GFF. These have such items: Jenna." in text for text in asked))
+        self.assertTrue(any("RAVITEMS.GFF. These characters and saves need it: Jenna." in text for text in asked))
         lost.clear()
         with mock.patch.object(ravtransfer, "same_named_in", side_effect=OSError(2, "No such file")):
             calls.clear()

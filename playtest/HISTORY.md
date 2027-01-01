@@ -113,7 +113,7 @@ every script in the built copy should decode.
   or Reyhan and Space at the region's picture. Every Grey Isles check started that way.
 - 2026-12-21 ([log](logs/2026-12-21-start-here.md)): `startat.py` replaced it. Found on the way: a walk
   trigger fires only on a step into its box from outside (standing in it, or stepping inside it, does
-  nothing), so the tool puts a 1x1 box on each square round the leader; a 3x3 box round him in the busy pens
+  nothing; wrong: a step inside it runs it again, [2026-12-30](logs/2026-12-30-questions-once.md)), so the tool puts a 1x1 box on each square round the leader; a 3x3 box round him in the busy pens
   was set off by a passer-by. The game keeps a script it has run, so a second jump through the same number
   went back to the first place: 64 numbers in turn. The flaky "BAD GPL EXIT" (and once "Memory is running
   low: 0 KB" and a crash) at kalprobe jumps came from rewriting the whole GPLDATA.GFF while the game read it;
@@ -290,6 +290,13 @@ the inventory: Greenbright's green blade, 16 pixels, had 13 of them change over 
 apart (2026-11-18, logs/2026-11-18-item-glows.md).
 
 ## Frame rate measurements
+
+- 2026-12-31, [wide view and lanterns](logs/2026-12-31-night-light-playtest.md). Both helpers matched
+  fresh assemblies. On Wake, `ravtail.py` marked two ranges DIFFERENT. On the first Tyr pass the changes
+  between `ns_cmp_table` and `rav_slots` were the live night coordinates, light count, centres and stamp kind.
+  Those between `rav_xp` and `tail_mid` were in `shape_rows`. Compare the changed bytes with the symbol
+  map before concluding that the game has the wrong helper. On Shattered Lands the live data after
+  `label_put` and the expanded item tables gave the known warnings.
 
 Before 2026-11-08 `framerate.py` averaged the walking speed over the whole run (the waits at a
 target included), so every setting read 64 to 66 map units a second; it counts only while walking

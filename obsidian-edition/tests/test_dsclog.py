@@ -399,11 +399,11 @@ class GameMessageTests(unittest.TestCase):
         mu = Uc(UC_ARCH_X86, UC_MODE_16)
         mu.mem_map(0, 0x100000)
         mu.mem_write(TSR * 16, image)
-        found = re.search(re.escape(bytes.fromhex("80fc400f84")) + b"(..)" + re.escape(bytes.fromhex("80fc4c0f84"))
-                          + b"(..)", image, re.S)
+        # (CMP AH,40h / JE DOS_WRITE / CMP AH,4Ch / JE DOS_QUIT, each JE short or near)
+        found = re.search(rb"\x80\xfc\x40(?:\x0f\x84..|\x74.)\x80\xfc\x4c(?:\x0f\x84(?P<near>..)|\x74(?P<short>.))", image, re.S)
         self.assertIsNotNone(found)
         probe = found.start()
-        quit_at = found.end() + struct.unpack("<h", found.group(2))[0]
+        quit_at = found.end() + int.from_bytes(found["near"] or found["short"], "little", signed=True)
         flag = image.find(bytes.fromhex("2e803e"), quit_at, quit_at + 12)
         self.assertGreater(flag, 0)
         image_flag, = struct.unpack_from("<H", image, flag + 3)
@@ -1790,6 +1790,36 @@ class SpecializeTests(unittest.TestCase):
         self.assertEqual(self.attack(3, self.TWO_HANDED, **glad)[1:3], (13, 5))
         self.assertEqual(self.attack(3, self.AXE, **glad)[1:3], (15, 3))
         self.assertEqual(self.attack(2, self.BOW, missile=True, **glad)[1:3], (15, 3))
+
+    def test_a_brute_with_two_weapons(self):
+        """A Brute's +2 to hit and damage gone while a melee weapon is in each hand (BOTH_ARMED), there with one
+        and a shield, or two in the backpack; a Ravager's +1 stays (party member 3: the sheet's number its own)."""
+        glad = dict(classes=(10, 0, 0), levels=(3, 0, 0), rules=game.RULE_KITS, kit=3, me=3, shield=True)
+        real = self.mu.mem_write
+        things = (self.DS + 0x3972 - 0x4356) * 16 + 0xC36
+        def hands(*held):
+            """The list the shield heads, made HELD: (type, slot), ..."""
+            def write(at, data):
+                real(at, data)
+                if at == self.ITEMS * 16 + 3 * 0x15:
+                    real(things + 8 * 3, struct.pack("<Bh", 1, 3))
+                    for n, (typ, slot) in enumerate(held):
+                        rec = bytearray(0x15)
+                        struct.pack_into("<H", rec, 4, 4 + n if n + 1 < len(held) else 0x270F)
+                        struct.pack_into("<H", rec, 0x0A, typ)
+                        rec[0x11] = slot
+                        real(self.ITEMS * 16 + (3 + n) * 0x15, bytes(rec))
+            return write
+        two = self.TWO_HANDED
+        self.mu.mem_write(self.ITEM_TYPES * 16 + two * 0x14 + 0x0A, bytes([1]))  # (its class: melee)
+        for held, want in ((((two, 3), (two, 10)), (15, 3)), (((two, 3), (self.SHIELD, 10)), (13, 5)),
+                           (((two, 3), (two, 14)), (13, 5)), (((two, 3),), (13, 5))):
+            with self.subTest(held=held):
+                self.mu.mem_write = hands(*held)
+                try:
+                    self.assertEqual(self.attack(3, two, **glad)[1:3], want)
+                finally:
+                    del self.mu.mem_write
 
     def test_fine_bow(self):
         """FINE_HIT (PROBE_ATTACKS): the Spellarcher's Fine Bow (the item at [BP+12h] named
@@ -3541,6 +3571,29 @@ class RuleTests(RingTests):
         finally:
             self.mu.mem_write(TSR * 16 + self.RULES + 100, struct.pack("<H", 0))
 
+    def test_a_brutes_two_weapons(self):
+        """A half-giant Brute with a melee weapon in each hand: 3 worse than AD&D's in both, whatever its DEX;
+        with a shield in the other hand nothing."""
+        from dsloader import kits
+        self.hands()
+        seg, off = struct.unpack("<HH", self.mu.mem_read(GAME_DS * 16 + 0x1665, 4))[::-1]
+        sheets = 0xB800
+        self.mu.mem_write(GAME_DS * 16 + 0x1661, struct.pack("<HH", 0, sheets))
+        self.mu.mem_write(seg * 16 + off + 0x3A + 4, struct.pack("<H", 1))
+        self.mu.mem_write(TSR * 16 + self.RULES + 100, struct.pack("<H", 1))
+        try:
+            self.rules(4)
+            brute = bytearray(game.SHEET_SIZE)
+            brute[0x18], brute[0x21], brute[0x43] = 5, 10, 3
+            self.mu.mem_write(sheets * 16 + 0x47, bytes(brute))
+            self.assertEqual(kits.BRUTE_TWO, 3)
+            self.assertEqual([self.two(adj, 4) for adj in (-3, 0, 1, 2, 5)], [-8, -5, -4, -3, -3])
+            self.assertEqual([self.two(adj, 7) for adj in (-3, 0, 2, 5)], [-10, -7, -5, -3])
+            self.hands(left=(90, 10))
+            self.assertEqual(self.two(0, 4), 0)
+        finally:
+            self.mu.mem_write(TSR * 16 + self.RULES + 100, struct.pack("<H", 0))
+
     def body_armour(self, material):
         """Item 5 (in creature 1's first list, after item 4) worn on the chest: type 70, armour
         (+0Fh 80h) of MATERIAL (5 leather, 4 metal, 40h none)."""
@@ -3782,8 +3835,7 @@ class RuleTests(RingTests):
         show (number 2, at the game's 0348h:25Bh) of RACE: ZF (the game's JE: not two-handed),
         with AX, BX and ES as they were."""
         image = load_image()
-        probe = if_framed(image, bytes.fromhex("2ef706") + struct.pack("<HH", self.RULES, 512))
-        self.assertGreater(probe, 0)
+        probe = vector_table(image)[VEC_TWO_HANDED][1]
         self.mu.mem_write(VEC_TWO_HANDED * 4, struct.pack("<HH", probe, TSR))
         who = (GAME_DS + 0x3931 - 0x4356) & 0xFFFF  # (as the running game has it: DS - 0A25h)
         self.mu.mem_write(who * 16 + 0x25B, struct.pack("<H", 2))
@@ -3804,6 +3856,60 @@ class RuleTests(RingTests):
         self.rules(512)
         self.assertEqual([self.two_handed(r) for r in (5, 1)], [True, False])
         self.assertEqual([self.two_handed(r, flags=0) for r in (5, 1)], [True, True])
+
+    def test_a_brutes_two_greatweapons(self):
+        """The same INT at the weight check's last compare (its JLE after it, 6F3A1h) for the character on show,
+        the other hand's type in DX, the new one's at [BP-6], its box at [BP+8] (7 the right hand's, 0Eh the
+        left's): "not heavy" for what kits.brute_pair allows, else by the weight, for every two kinds and
+        materials; a half-giant's (the test before this one turns anyone else away)."""
+        from dsloader import kits, specialize
+        image = load_image()
+        self.mu.mem_write(VEC_TWO_HANDED * 4, struct.pack("<HH", vector_table(image)[VEC_TWO_HANDED][1], TSR))
+        who = (GAME_DS + 0x3931 - 0x4356) & 0xFFFF
+        self.mu.mem_write(who * 16 + 0x25B, struct.pack("<H", 2))
+        types, sheets = 0xB000, 0xB800
+        self.mu.mem_write(GAME_DS * 16 + 0x1661, struct.pack("<HH", 0, sheets))
+        self.mu.mem_write(GAME_DS * 16 + 0x1669, struct.pack("<HH", 0, types))
+        metal, bone, obsidian = 4, 1, 3
+        weapons = {2: metal, 137: bone, 138: obsidian, 154: metal, 158: bone, 148: obsidian,  # (great axes, great swords)
+                   81: bone, 3: 0}  # (a long sword, a quarterstaff)
+        for t, material in weapons.items():
+            rec = bytearray(0x14)
+            rec[0], rec[8], rec[0x0F] = 1, material, 0x40
+            struct.pack_into("<H", rec, 4, 70)
+            self.mu.mem_write(types * 16 + t * 0x14, bytes(rec))
+        self.mu.mem_write(TSR * 16 + self.RULES + 100, struct.pack("<H", 1))  # (RULES_HI: the kits)
+        try:
+            self.rules(512)
+            seen = 0
+            for kit in (3, 2, 0):  # (a gladiator's: the Brute, the Twin-blade, none)
+                sheet = bytearray(0x47)
+                sheet[0x18], sheet[0x21], sheet[0x24], sheet[0x43] = 5, 10, 5, kit
+                self.mu.mem_write(sheets * 16 + 2 * 0x47, bytes(sheet))
+                for new in weapons:
+                    for other in weapons:
+                        for box in (7, 0x0E):
+                            left, right = (other, new) if box == 7 else (new, other)
+                            want = kits.brute_pair(True, kit == 3, specialize.kind_of(right), specialize.kind_of(left),
+                                                   weapons[left] == metal)
+                            self.mu.mem_write(SS * 16 + BP - 6, struct.pack("<H", new))
+                            self.mu.mem_write(SS * 16 + BP + 8, struct.pack("<H", box))
+                            code = bytes((0xCD, VEC_TWO_HANDED, 0x90, 0x90, 0x90, 0x7E, 0x18))
+                            self.mu.mem_write(CALLER * 16 + 0x600, code)
+                            for name, value in dict(cs=CALLER, ds=GAME_DS, ss=SS, esp=0x700, ebp=BP, eflags=IF | 2,
+                                                    eax=0x1234, ebx=other * 0x14, edx=other, es=types).items():
+                                self.mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
+                            self.mu.emu_start(CALLER * 16 + 0x600, CALLER * 16 + 0x602)
+                            self.assertEqual([self.mu.reg_read(x) for x in (
+                                r.UC_X86_REG_AX, r.UC_X86_REG_BX, r.UC_X86_REG_DX, r.UC_X86_REG_ES, r.UC_X86_REG_SP)],
+                                [0x1234, other * 0x14, other, types, 0x700])
+                            flags = self.mu.reg_read(r.UC_X86_REG_EFLAGS)
+                            fits = bool(flags & 0x40) or bool(flags & 0x80) != bool(flags & 0x800)  # (JLE)
+                            self.assertEqual(fits, want, (kit, new, other, box))
+                            seen += want
+            self.assertEqual(seen, 2 * 6 * 4)  # (any of the six in the right hand, the four others in the left)
+        finally:
+            self.mu.mem_write(TSR * 16 + self.RULES + 100, struct.pack("<H", 0))
 
     def test_half_giants_cahulaks_take_both_hands(self):
         """The cahulaks (type 21: a blade in each hand) take both hands, a half-giant's too; the
@@ -4940,6 +5046,7 @@ class NewSpellTests(RuleTests):
                 mu.mem_write(SS * 16 + BP - 0x12, struct.pack("<h", bonus))
                 mu.mem_write(SS * 16 + BP + 0x16, struct.pack("<H", 1))
                 run("stab_roll", dict(eax=rolled))
+            mu.mem_write(SS * 16 + BP - 4, struct.pack("<H", 0))  # (no Graft Weapon: psionicbook's graft follows here)
             run("enlarge_dice", dict(eax=levels, esi=damage))
             si = mu.reg_read(r.UC_X86_REG_SI)
             mu.mem_write(SS * 16 + BP - 0x14, struct.pack("<h", 0))
@@ -6982,13 +7089,13 @@ class KitTests(unittest.TestCase):
 
     def test_assassin_backstab(self):
         """STAB_TIMES (an INT handler, AX the game's multiplier, [BP-4] the damage, [BP+0Eh] the
-        attacker): an Assassin's (a thief, its second kit) one more; another kit's, a creature not of
-        the party, or the kits off, the game's (kits.backstab_times)."""
+        attacker): an Assassin's (a thief, its second kit) one more, a foe's too; another kit's, or the
+        kits off, the game's (kits.backstab_times)."""
         import re
         from dsloader import kits
-        at = re.search(rb"\x83\x7e\x0e\x03\x77.\x50\x8b\x46\x0e\xe8", self.image, re.S).start()
+        at = re.search(rb"\x50\x8b\x46\x0e\xe8.." + bytes([kits.ASSASSIN]) + rb"\x58\x75", self.image, re.S).start()
         handler = self.image[at:at + 12].hex()
-        for rules, kit, index, want in ((game.RULE_KITS, 2, 2, 4), (game.RULE_KITS, 1, 2, 3), (game.RULE_KITS, 2, 5, 3),
+        for rules, kit, index, want in ((game.RULE_KITS, 2, 2, 4), (game.RULE_KITS, 1, 2, 3), (game.RULE_KITS, 2, 5, 4),
                                         (0, 2, 2, 3)):
             with self.subTest(rules=rules, kit=kit, index=index):
                 self.rules(rules)
@@ -7285,7 +7392,7 @@ class KitTests(unittest.TestCase):
         picked) none, left for the Loader; another kit's, or the kits off, untouched."""
         import re
         from dsloader import kits
-        at = re.search(rb"\x60\x06\xc4\x1e\x61\x16\x6b\xc6\x47\x01\xc3\xe8..\x0d", self.image, re.S).start()
+        at = re.search(rb"\x60\x06\xe8..\xe8..\x0d", self.image, re.S).start()
         self.mu.mem_write(self.DS * 16 + 0x1661, struct.pack("<HH", 0, self.SHEET))
         hdr = TSR * 16 + self.image.find(HDR_SIG)
         self.mu.mem_write(TSR * 16 + 0xFFF0, bytes((0xF4,)))
@@ -8036,14 +8143,13 @@ class KitTests(unittest.TestCase):
                     self.assertEqual(self.mu.reg_read(r.UC_X86_REG_AX), 0x1111)
 
     def test_arc_level(self):
-        """PROBE_SPELL_LEVEL's ARC_LEVEL: an Arcanist's (preserver kit 3, a party member) wizard
+        """PROBE_SPELL_LEVEL's ARC_LEVEL: an Arcanist's (preserver kit 3, a foe's too) wizard
         spells a level higher for their duration and damage, the new wizard spells (196-201) too
-        (kits.arc_level); priest spells, another preserver's and anyone's not in the party as they
-        are."""
+        (kits.arc_level); priest spells and another preserver's as they are."""
         from dsloader import kits
         from dsloader.gamepatch import VEC_SPELL_LEVEL
         self.rules(game.RULE_KITS)
-        for kit, index, kid in ((3, 2, kits.ARCANIST), (1, 2, 0), (0, 2, 0), (3, 5, 0)):
+        for kit, index, kid in ((3, 2, kits.ARCANIST), (1, 2, 0), (0, 2, 0), (3, 5, kits.ARCANIST)):
             self.creature(11, kit, index=index, level=5)
             things = ((self.DS + 0x3972 - 0x4356) & 0xFFFF) * 16 + 0xC36
             self.mu.mem_write(things + 7 * 3, struct.pack("<Bh", 2, index))

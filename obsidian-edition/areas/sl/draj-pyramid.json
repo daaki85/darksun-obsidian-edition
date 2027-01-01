@@ -3216,6 +3216,8 @@
       "group": "Hall priests",
       "sheet": {
         "name": "Moon Priest",
+        "kit": 3,
+        "specs": ["lotulis"],
         "class 1": 19,
         "level 1": 8,
         "hp": 40,
@@ -3282,6 +3284,8 @@
       "face": "moon-priest",
       "sheet": {
         "name": "Moon Priest",
+        "kit": 3,
+        "specs": ["lotulis"],
         "class 1": 19,
         "level 1": 8,
         "hp": 40,
@@ -3387,6 +3391,9 @@
       "group": "Hall watch",
       "sheet": {
         "name": "Jaguar Warrior",
+        "kit": 1,
+        "specs": ["long sword"],
+        "attacks x2": 4,
         "class 1": 9,
         "level 1": 7,
         "hp": 48,
@@ -3448,6 +3455,9 @@
       "face": "jaguar-warrior",
       "sheet": {
         "name": "Jaguar Warrior",
+        "kit": 1,
+        "specs": ["long sword"],
+        "attacks x2": 4,
         "class 1": 9,
         "level 1": 7,
         "hp": 48,
@@ -4117,7 +4127,7 @@
             {"text": "  There was no spell. Our wizard can tell.", "next": "gt-caught", "if": "Wizard here"},
             {"text": "  Then why did Cocoton carry you away?", "next": "gt-kneel"},
             {"text": "  You almost got us killed!", "next": "gt-killed"},
-            {"text": "If you say so. Goodbye."}
+            {"text": "We'll take your word for it. Goodbye."}
           ]
         },
         {
@@ -5116,6 +5126,9 @@
       "group": "Stair guards",
       "sheet": {
         "name": "Jaguar Warrior",
+        "kit": 1,
+        "specs": ["long sword"],
+        "attacks x2": 4,
         "class 1": 9,
         "level 1": 7,
         "hp": 48,
@@ -5244,6 +5257,9 @@
       "face": "jaguar-warrior",
       "sheet": {
         "name": "Jaguar Warrior",
+        "kit": 1,
+        "specs": ["long sword"],
+        "attacks x2": 4,
         "class 1": 9,
         "level 1": 7,
         "hp": 48,
@@ -5280,6 +5296,9 @@
       "face": "jaguar-warrior",
       "sheet": {
         "name": "Jaguar Warrior",
+        "kit": 1,
+        "specs": ["long sword"],
+        "attacks x2": 4,
         "class 1": 9,
         "level 1": 7,
         "hp": 48,
@@ -5316,6 +5335,9 @@
       "face": "jaguar-warrior",
       "sheet": {
         "name": "Jaguar Warrior",
+        "kit": 1,
+        "specs": ["long sword"],
+        "attacks x2": 4,
         "class 1": 9,
         "level 1": 7,
         "hp": 48,
@@ -5351,6 +5373,9 @@
       "group": "Garden guards",
       "sheet": {
         "name": "Jaguar Warrior",
+        "kit": 1,
+        "specs": ["long sword"],
+        "attacks x2": 4,
         "class 1": 9,
         "level 1": 7,
         "hp": 48,
@@ -5459,6 +5484,9 @@
       "face": "jaguar-warrior",
       "sheet": {
         "name": "Jaguar Warrior",
+        "kit": 1,
+        "specs": ["long sword"],
+        "attacks x2": 4,
         "class 1": 9,
         "level 1": 7,
         "hp": 48,
@@ -5492,6 +5520,9 @@
       "group": "Warned guards",
       "sheet": {
         "name": "Jaguar Warrior",
+        "kit": 1,
+        "specs": ["long sword"],
+        "attacks x2": 4,
         "class 1": 9,
         "level 1": 7,
         "hp": 48,
@@ -5523,6 +5554,9 @@
       "group": "Warned guards",
       "sheet": {
         "name": "Jaguar Warrior",
+        "kit": 1,
+        "specs": ["long sword"],
+        "attacks x2": 4,
         "class 1": 9,
         "level 1": 7,
         "hp": 48,
@@ -5869,7 +5903,16 @@
       "at": [992, 784, 272],
       "mood": "peaceful",
       "group": "Basin guards",
-      "sheet": {"name": "Elite Guard", "award": 2000, "class flags": 32, "ac": 10, "base ac": 10},
+      "sheet": {
+        "name": "Elite Guard",
+        "kit": 1,
+        "specs": ["long sword"],
+        "attacks x2": 4,
+        "award": 2000,
+        "class flags": 32,
+        "ac": 10,
+        "base ac": 10
+      },
       "loot": [1014, 1033, 1034, 1035, 31030],
       "gear": {},
       "attacked": {
@@ -5895,6 +5938,9 @@
       "face": "jaguar-warrior",
       "sheet": {
         "name": "Jaguar Warrior",
+        "kit": 1,
+        "specs": ["long sword"],
+        "attacks x2": 4,
         "class 1": 9,
         "level 1": 7,
         "hp": 48,
@@ -5942,6 +5988,8 @@
       "face": "moon-priest",
       "sheet": {
         "name": "Moon Priest",
+        "kit": 3,
+        "specs": ["lotulis"],
         "class 1": 19,
         "level 1": 8,
         "hp": 40,
@@ -5981,6 +6029,8 @@
       "face": "moon-priest",
       "sheet": {
         "name": "Moon Priest",
+        "kit": 3,
+        "specs": ["lotulis"],
         "class 1": 19,
         "level 1": 8,
         "hp": 40,
@@ -6019,6 +6069,8 @@
       "group": "High templar",
       "sheet": {
         "name": "Maxtlixoco",
+        "kit": 3,
+        "specs": ["long sword"],
         "class 1": 19,
         "level 1": 15,
         "hp": 100,
@@ -6166,6 +6218,8 @@
       "group": "Drained templar",
       "sheet": {
         "name": "Maxtlixoco",
+        "kit": 3,
+        "specs": ["long sword"],
         "class 1": 19,
         "level 1": 15,
         "hp": 24,
@@ -6513,7 +6567,16 @@
       "at": [880, 720, 272],
       "mood": "peaceful",
       "group": "Golem",
-      "sheet": {"name": "Elite Guard", "award": 2000, "class flags": 32, "ac": 10, "base ac": 10},
+      "sheet": {
+        "name": "Elite Guard",
+        "kit": 1,
+        "specs": ["long sword"],
+        "attacks x2": 4,
+        "award": 2000,
+        "class flags": 32,
+        "ac": 10,
+        "base ac": 10
+      },
       "loot": [1014, 1033, 1034, 1035],
       "gear": {}
     },
@@ -6521,7 +6584,16 @@
       "at": [944, 736, 272],
       "mood": "peaceful",
       "group": "Golem",
-      "sheet": {"name": "Elite Guard", "award": 2000, "class flags": 32, "ac": 10, "base ac": 10},
+      "sheet": {
+        "name": "Elite Guard",
+        "kit": 1,
+        "specs": ["long sword"],
+        "attacks x2": 4,
+        "award": 2000,
+        "class flags": 32,
+        "ac": 10,
+        "base ac": 10
+      },
       "loot": [1014, 1033, 1034, 1035],
       "gear": {}
     },
@@ -6529,7 +6601,16 @@
       "at": [896, 752, 272],
       "mood": "peaceful",
       "group": "Golem behind",
-      "sheet": {"name": "Elite Guard", "award": 2000, "class flags": 32, "ac": 10, "base ac": 10},
+      "sheet": {
+        "name": "Elite Guard",
+        "kit": 1,
+        "specs": ["long sword"],
+        "attacks x2": 4,
+        "award": 2000,
+        "class flags": 32,
+        "ac": 10,
+        "base ac": 10
+      },
       "loot": [1014, 1033, 1034, 1035],
       "gear": {}
     },
@@ -6537,7 +6618,16 @@
       "at": [960, 688, 272],
       "mood": "peaceful",
       "group": "Golem behind",
-      "sheet": {"name": "Elite Guard", "award": 2000, "class flags": 32, "ac": 10, "base ac": 10},
+      "sheet": {
+        "name": "Elite Guard",
+        "kit": 1,
+        "specs": ["long sword"],
+        "attacks x2": 4,
+        "award": 2000,
+        "class flags": 32,
+        "ac": 10,
+        "base ac": 10
+      },
       "loot": [1014, 1033, 1034, 1035],
       "gear": {}
     },
@@ -6765,6 +6855,8 @@
       "group": "Moon priests",
       "sheet": {
         "name": "Moon Priest",
+        "kit": 3,
+        "specs": ["lotulis"],
         "class 1": 19,
         "level 1": 8,
         "hp": 40,
@@ -6824,6 +6916,8 @@
       "face": "moon-priest",
       "sheet": {
         "name": "Moon Priest",
+        "kit": 3,
+        "specs": ["lotulis"],
         "class 1": 19,
         "level 1": 8,
         "hp": 40,

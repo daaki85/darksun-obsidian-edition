@@ -31,13 +31,13 @@ TALKS = {
     ("tribe-village.json", "Dirssa", None): [
         (more, (), gone) for gone in ((), ("Champion",)) for more in (
             (), ("Saw the pens",), ("Saw the pens", "Young dead"), ("Pens freed",), ("Kept the secret",), ("Tribe gathered", "Kivssan spoke"),
-            ("Kivssan spoke", "Shaman dead"))],
+            ("Tribe gathered", "Kivssan spoke", "Heard of the egg"), ("Kivssan spoke", "Shaman dead"))],
     ("merchants-isle.json", "Daughter", None): [(("Pens freed",), (), ()), (("Pens freed", "Patriarch unmasked"), (), ())],
     ("tsalaxa-outpost.json", "Captain", "Barracks"): [
         (more, (), ()) for more in ((), ("Hired",), ("Hired", "Raid fought"), ("Hired", "Raid fought", "Paid for the raid"),
                                     ("Patriarch unmasked",), ("Patriarch unmasked", "Matriarch dead"))],
     ("giants-isle.json", "Giant Chief", None): [
-        (more, (), gone) for more, gone in (((), ()), (("Cove fight",), ("Spawn",)), (("Giants fought",), ()), (("Giants fought", "Warned"), ()), (("Camp roused",), ()))],
+        (more, (), gone) for more, gone in (((), ()), (("Cove fight",), ("Horror",)), (("Giants fought",), ()), (("Giants fought", "Warned"), ()), (("Camp roused",), ()))],
     ("draj-market.json", "Izel", "Izel"): [
         (more, items, ()) for more in ((), ("Tally",), ("Old master dead",), ("Old pens freed",), ("Met Kurzak",), ("Tally", "Met Kurzak"), ("Basin done",), ("Balint gone",),
                                          ("Izel has letter", "Izel settled"), ("Izel has letter", "Izel settled", "Count dead"), ("Izel has letter", "Izel settled", "Old master dead"),
@@ -234,6 +234,32 @@ class Lists(unittest.TestCase):
     def test_the_shaman_knows_the_party_after_the_secret(self):
         met = [party.flags for party, line, _ in self.screens(self.key("Shaman"), (("Kept the secret",), (), ())) if line["text"].startswith("Our hunters saw you go")]
         self.assertTrue(met and all("Met the shaman" in flags for flags in met))
+
+
+class TheEggStory(unittest.TestCase):
+    """The shaman's story is a second way to show the tribe that its chief is false."""
+
+    def test_the_story_unmasks_dirssa_as_the_song_does(self):
+        talk = areastory.numbered(talk_of("tribe-village.json", "Dirssa", None))
+        for told in (False, True):
+            party = Party(("Tribe gathered", "Kivssan spoke", *(("Heard of the egg",) if told else ())), (), ())
+            asked = "Where did the first ssurrans come from?"
+            self.assertEqual(asked in party.replies(talk, party.greeting(talk)), told)
+        ends = []
+        for reply in ("Sing us one of your hunting songs, Dirssa.", asked):
+            party = Party(("Tribe gathered", "Kivssan spoke", "Heard of the egg"), (), ())
+            ends.append(talk[party.answer(talk, party.greeting(talk), reply)]["actions"])
+        self.assertEqual(ends[0], ends[1][-len(ends[0]):])
+
+    def test_the_shaman_tells_it_before_the_tribe_is_called(self):
+        talk = areastory.numbered(talk_of("tribe-village.json", "Shaman", None))
+        for flags in ((), ("Pens freed", "Met the shaman", "Young home")):
+            party = Party(flags, (), ())
+            line = party.greeting(talk)
+            if not flags:
+                line = party.answer(talk, line, "Who are you?")
+            party.run(talk[party.answer(talk, line, "Where did the first ssurrans come from?")]["actions"])
+            self.assertIn("Heard of the egg", party.flags)
 
 
 if __name__ == "__main__":

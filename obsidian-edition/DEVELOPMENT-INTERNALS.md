@@ -77,8 +77,7 @@ Every roll in the game goes through one function, Borland C++'s `rand()`.
 
    DSCLOG also hooks:
    - DOS's `INT 21h`, to open the Loader's copies of `SEGOBJEX.GFF`,
-     `RESOURCE.GFF`, `GPLDATA.GFF` and some regions' files (its table `copies`: each name once,
-     the copy's `D:\` path made in `COPY_PATH` as the file is opened) (for the [new
+     `RESOURCE.GFF`, `GPLDATA.GFF` and the regions' files (its table `copies`: each name once, `RGN??.GFF` for them all, and a file with no copy is the game's; the copy's `D:\` path made in `COPY_PATH` as the file is opened) (for the [new
      items](FEATURES.md#new-items), [Celgor](FEATURES.md#celgor),
      [Semyon](FEATURES.md#semyon) and [no manual
      check](FEATURES.md#no-manual-check)), and to keep what the game last wrote
@@ -179,8 +178,17 @@ How: the scripts' random command has a routine of its own in the game; the
 patched game has DSCLOG look in there (`INT D3h`), which records the roll, its
 range, where the running script is (which tells the three searches and their
 damage rolls apart) and the three counts (`dsloader/searches.py`): a haystack search in the slave pens logs
-`0-10 = 7, an old, soiled loincloth (the party's 2nd find of 6 in hay)`, as
-the game's own message says. Verified in play (before the playtest logs).
+`0-10 = 7, an old, soiled loincloth (the party's 2nd find of 6 in this haystack)`, as
+the game's message says. Verified in play (before the playtest logs).
+
+**A count for each place** (`dsloader/pilesearches.py`, always; Daaki's choices, 2027-01-01). The game's script 8 counts each kind
+in one global number (21 junk, 22 hay, 23 wardrobes), and script 57 the sewer temple's eight holes and grates in number 47. In the
+Loader's copy the count is kept in field 86 of the thing used (the item record's byte +0Eh), which a save keeps with it. At each
+search's start a jump to code after the script's end loads the number from the field, and at the count another stores it back. So the
+game's tests, and the log's reading of the numbers, stay as they are, and the rolls keep the positions that tell them apart.
+**The field doesn't start at 0**: it is 2 or 4 in the files' haystacks, 3 in the junk and 1 in the wardrobes, so a count is kept with 16
+added, and under 16 means not searched yet. Two haystacks share an object number, so the object can't tell them apart; the
+field does. Verified: [log](../playtest/logs/2026-12-31-shared-searches.md). Tests: `test_pilesearches`.
 
 Gedron's safe (GPL 71) rolls 0 to 99 at 6162. The record gives position 6165.
 The script adds one and opens the safe on 5 or less, with another 5 for each of
@@ -279,7 +287,7 @@ the one place for the sizes; the sections after them name the symbols only.
 | Conventional (0-9FFFh) | 640 KB | DOS and the shell 8 KB; the game the rest: 97 KB free with the map open (the unmodded game's 57 KB) |
 | C000h-C7FFh | 32 KB | the video BIOS (ROM) |
 | C800h-C9FFh | 8 KB | DOSBox's own tables (`DOS_PRIVATE_SEGMENT`, handed out from C800h up: to C8C0h with the game running) |
-| CA00h-EFFFh | 152 KB | upper memory, with `UMBPLUS.COM` (else D000h-EFFFh, 128 KB): DSCLOG 93.4 KB (95,680 bytes with its PSP and its tail, (10h + `KEPT_PARAS` 174Ch) paragraphs, the committed build's), the game's overlay buffer 32.2 KB, the game's music buffer 11.7 KB, the see-through figures' tables 13.8 KB, and the rest free. Measured with `playtest/memaudit.py` in the slave pens with the map open (`pens-after-arena`, the build of that day, its DSCLOG 70,528 bytes): 25,712 bytes free in one piece, between the overlay buffer and the see-through tables, 144 bytes below DSCLOG (above DOSBox's tables) and nothing between DSCLOG and the overlay buffer ([log](../playtest/logs/2026-11-19-merge-2.19-update.md)); `UMB_KEPT`'s spare, below, is today's figure |
+| CA00h-EFFFh | 152 KB | upper memory, with `UMBPLUS.COM` (else D000h-EFFFh, 128 KB): DSCLOG 93.5 KB (95,744 bytes with its PSP and its tail, (10h + `KEPT_PARAS` 1750h) paragraphs, the committed build's), the game's overlay buffer 32.2 KB, the game's music buffer 11.7 KB, the see-through figures' tables 13.8 KB, and the rest free. Measured with `playtest/memaudit.py` in the slave pens with the map open (`pens-after-arena`, the build of that day, its DSCLOG 70,528 bytes): 25,712 bytes free in one piece, between the overlay buffer and the see-through tables, 144 bytes below DSCLOG (above DOSBox's tables) and nothing between DSCLOG and the overlay buffer ([log](../playtest/logs/2026-11-19-merge-2.19-update.md)); `UMB_KEPT`'s spare, below, is today's figure |
 | F000h-FFFFh | 64 KB | the BIOS (ROM) |
 | 1 MB-1 MB+64 KB | 64 KB | the HMA (A20 on): DSCLOG's [far block](#the-far-block), 65,484 bytes, 36 free |
 | above | 31 MB (`memsize=32`) | XMS: the game's memory layer (VMEM) |
@@ -309,7 +317,7 @@ So DSCLOG's needs (`UMB_NEED`, sized for D00Ah-F000h) fit with about 10 KB less 
 ### The limits
 
 Each fails the build when passed (a negative `times`). The figures are the committed `dos/DSCLOG.EXE`'s,
-95,456 bytes: the 32-byte header, the segment's image of 65,168 and the tail's 30,256 (`TAIL_BYTES`).
+95,520 bytes: the 32-byte header, the segment's image of 65,104 and the tail's 30,384 (`TAIL_BYTES`).
 `test_dsclog_room` fails when this page gives another build's (`test_the_page_gives_this_builds_room`,
 which names each figure to write), so a change to the helper brings them level in the same commit.
 What each change took or gave back is in the [CHANGELOG](../CHANGELOG.md) and the memory passes' logs
@@ -317,10 +325,10 @@ What each change took or gave back is in the [CHANGELOG](../CHANGELOG.md) and th
 
 | Limit | Used | Room | Spare |
 |---|---|---|---|
-| [DSCLOG's segment](#dsclogs-segment): `kept_end` (`resident_end` 64,176 + `AFTER_INSTALL` 992) | 65,168 bytes | 65,536 | 368 bytes: 112 past `test_dsclog_room`'s margin of 256 |
+| [DSCLOG's segment](#dsclogs-segment): `kept_end` (`resident_end` 64,112 + `AFTER_INSTALL` 992) | 65,104 bytes | 65,536 | 432 bytes: 176 past `test_dsclog_room`'s margin of 256 |
 | [the far block](#the-far-block): `FAR_END` (its buffers from `FAR_RING`, 10h: 65,484 bytes) | 65,500 | 65,536 | 36 bytes |
-| upper memory as DSCLOG loads, its tail and stack too, with the overlay buffer: `UMB_NEED` (the header's +372; `test_fits_upper_memory` checks it too) | 8,060 paragraphs | 8,182 (`UMB_PLAIN`: D00Ah to F000h, upper memory without `UMBPLUS.COM`, so the helper loads high on any DOSBox) | 122 |
-| upper memory once installed: `UMB_KEPT` (DSCLOG, the overlay buffer, the music buffer and the see-through figures' tables, with their MCBs) | 9,682 paragraphs | 9,718 (`UMB_ROOM`: CA0Ah to F000h, the room the Loader really gives it, DOSBox 0.74 with `UMBPLUS.COM`, measured; DOSBox-X's block, to FBFFh, is bigger) | 36 (about 0.6 KB; `test_dsclog_room` keeps 32): the limit for new code and data, the segment's and the tail's alike. Counted so by Daaki's choice (2026-11-29). On a DOSBox whose upper memory `UMBPLUS.COM` can't move, the music buffer or the see-through tables may find no room: the dice log reports it (`heapcheck.GHOST_LOW_LINE`) |
+| upper memory as DSCLOG loads, its tail and stack too, with the overlay buffer: `UMB_NEED` (the header's +372; `test_fits_upper_memory` checks it too) | 8,064 paragraphs | 8,182 (`UMB_PLAIN`: D00Ah to F000h, upper memory without `UMBPLUS.COM`, so the helper loads high on any DOSBox) | 118 |
+| upper memory once installed: `UMB_KEPT` (DSCLOG, the overlay buffer, the music buffer and the see-through figures' tables, with their MCBs) | 9,686 paragraphs | 9,718 (`UMB_ROOM`: CA0Ah to F000h, the room the Loader really gives it, DOSBox 0.74 with `UMBPLUS.COM`, measured; DOSBox-X's block, to FBFFh, is bigger) | 32 (about 0.5 KB; `test_dsclog_room` keeps 32): the limit for new code and data, the segment's and the tail's alike. Counted so by Daaki's choice (2026-11-29). On a DOSBox whose upper memory `UMBPLUS.COM` can't move, the music buffer or the see-through tables may find no room: the dice log reports it (`heapcheck.GHOST_LOW_LINE`) |
 | DSCLOG's PSP from 5Ch (the FCBs and the command line, of no use once it stays resident): `SQ_MAP` | 130 bytes | 164 (5Ch to FFh) | 34 bytes |
 | the Loader's item names and types: `NAMES_EXTRA` and `TYPES_EXTRA` (`names.EXTRA` and `len(npcitems.TYPES)`, the chunks of the Loader's copy of GPLDATA, `itemtables.py`; `test_names` and `test_header_offsets` check they agree) | 64 names, 50 types | the same | 0: a new one raises both sides' count (the steps, both games: `names.py`'s docstring); it costs no resident memory (the game's tables are as long as the chunks) |
 
@@ -547,8 +555,8 @@ there (every write to DSCLOG2 goes through `ravlog.ReadOnlyGuest`, which drops a
 ported feature names), so it holds code: `SPEC_OF_SHEET`, `FIG_OF` and `GHOST_DRAW` (1,424 bytes; 30
 left as zeros). A field the sequel gains there takes their place: move one of them back out first.
 **Now** (the committed build's figures: `test_dsclog2_room` fails when this page gives another's):
-`IMAGE_END` 63,344, so 2,192 bytes of the segment free, 144 past `MARGIN`; `UMB_NEED` 8,065 paragraphs of the 8,182 (`UMB_PLAIN`) and `UMB_KEPT` 8,348 of the 9,718 (`UMB_ROOM`);
-the tail 64,304 bytes of its own 65,536, so 1,232 free. The segment and the tail's own 64 KB are the nearest limits, then `UMB_NEED`: 117 paragraphs, 1,872 bytes, for both together. A port that needs more of the segment
+`IMAGE_END` 63,440, so 2,096 bytes of the segment free, 48 past `MARGIN`; `UMB_NEED` 8,096 paragraphs of the 8,182 (`UMB_PLAIN`) and `UMB_KEPT` 8,379 of the 9,718 (`UMB_ROOM`);
+the tail 64,704 bytes of its own 65,536, so 832 free. The segment and the tail's own 64 KB are the nearest limits, then `UMB_NEED`: 86 paragraphs, 1,376 bytes, for both together. A port that needs more of the segment
 moves a table or a routine to the tail first.
 
 What the changes since 2026-12-16 took, in bytes (a dash: nothing, or not noted):
@@ -600,6 +608,9 @@ What the changes since 2026-12-16 took, in bytes (a dash: nothing, or not noted)
 | | no effect on Mislead's double (`BERSERK_ADD`'s start) | - | 48 |
 | | Mislead cast again keeps the double (`MISLEAD_AGAIN`) | - | 32 |
 | | the ranger's species enemy: its to hit, its table and its window (`ENEMY_HIT`, `ENEMY_BITS`, `ENEMY_ASK`; DSCLOG 528 and 400) | 640 | 768 |
+| 12-30 | no arrow while a map scene's voice plays (`VOICE_IP`) | 32 | - |
+| 12-31 | the proficiencies (`PROF_*`, SHARED_prof_far), with the file names' matching moved to the tail (`COPY_FIND`) | 80 back | 176 |
+| | the psionicist's (`PR_FOCUS`, `PR_MANIP`, SHARED_prof_focus, SHARED_prof_manip), with `SHAPE_ROW` cut from 192 to 148 bytes | 32 | 16 |
 
 **To make room for a port**: put a table or buffer that only a few routines read in the tail (a
 `section tail` / `section image` pair around it, in place, so the lines round it are untouched) and
@@ -816,8 +827,13 @@ within two seconds of its last text. Only a new record in the party's lists
 counts. In Shattered Lands, GPL 8 leaves the small gem (object 1500) on the
 ground. Its search line names the searcher. The watch recognises this gem
 even outside dialogue, so whoever takes it later gets the receipt.
-The watch ignores purchases when the purse falls, replacements for broken weapons, items made by spells and transfers
-it can match. A stack growing in place or an item gone before the next look
+Replacements for broken weapons, items made by spells and transfers it can match get no line.
+
+A purchase gets its line from `purchases.py`, run on every pass just before the watch. With the shop's screen in front (`sell.shop_in_front`: the
+shop's flag is 1 in a talk too), it reads the thing on the pointer (thing 523's item: `covered.held_item`), then the money. The game takes
+the money first, then hands the thing over. The money down and a new thing on the pointer, or in the packs if it was put down at once, is a
+purchase. The price is what the money fell by. The money it was told by is the watch's too, so a sale in the same second keeps its line.
+A stack growing in place or an item gone before the next look
 cannot be seen this way.
 
 Every place the game deletes an item goes through A0:1CD6h. Its ten callers:
@@ -1070,7 +1086,7 @@ DOSBox-X are not given it.
 *The Dark Sun Recompiled section* (the Options tab, both games; `launch.recompiled_switches_env`, its settings
 `launch.WIDE_VIEW_SETTING` and the rest): the switches only the recompiled program reads, passed as its
 environment: Wide view off `DS_WIDE=0`, Smooth scrolling off `DS_WIDE_GLIDE=0`, Full color light off `DS_WIDE_LIGHT=0`,
-Lighter map in Wake of the Ravager off `DS_WIDE_LIFT=0`, Richer map colors off `DS_WIDE_RICH=0`, Map zoom at the start
+Lighter map in Wake of the Ravager off `DS_WIDE_LIFT=0`, Richer map colors off `DS_WIDE_RICH=0`, Moving shadows off `DS_WIDE_SUN=0`, Lifelike light off `DS_WIDE_RELIEF=0`, Map zoom at the start
 `DS_WIDE_ZOOM` (2-5), Wake of the Ravager's map edge `DS_RAV_RIM_HZ` (20 or 15), Show FPS `DS_FPS=1 since T`
 (T the time its box was last clicked, `launch.FPS_SINCE`: F12's choice in the game goes over it until the next click, and a box
 clicked off again passes `0 since T`), MT-32 ROMs `DS_MT32_ROMS` (a
@@ -1747,7 +1763,7 @@ sheet at `+0x4E`, then its items. The game's own party, which START GAME uses
 when no party has been made (Cermak, Cilla, Gerakis and K'ratchek), is objects
 300, 307, 308 and 313 in `SEGOBJEX.GFF`: a creature record and a sheet each,
 already Okay, with no items. The game gives them their gear as the game
-starts (see [the game's own party](DEVELOPMENT-CHARACTERS.md#the-games-own-party)).
+starts (see [the ready-made party](DEVELOPMENT-CHARACTERS.md#the-ready-made-party)).
 
 **Resting.** The rest is the routine at DSUN.EXE 8066Dh (REST, and a
 script's request 1): each member's slots are refilled in turn there
@@ -1843,7 +1859,6 @@ The addresses are Shattered Lands'. The sequel is likely alike where nothing say
 | The area rectangle's corners swapped wrongly when x1 is past x2 | 59969h (its call at 75C44h) | called it with corners in either order (its one caller passes a place minus and plus a width) |
 | A window list lookup given no window | 2BEF6h | used its other answers (it always answers 1 now) |
 | The script text decoder shifting, not rotating | C50Bh | added scripts with that encoding (the installed ones don't use it) |
-| A menu with no line enabled asked forever | the script menu (B265h, CB5Bh) | let a talk menu run with every line off (only the endgame talk out of story order) |
 | A script context's stubs recursing until 16 contexts overflow | A744h | ran script contexts out of story order |
 | A GIVE to a handle past the item catalog | script 62 at 5749 (decimal: the script is 8,288 bytes long) | made a script give to a bad handle (the original's own case is out of story order) |
 | The sound driver's three paths for a sound of type 4, 6 or 7, behind a test nothing passes (2 entries: the paths and the test), and a balance sent as controller 7 | the start routine 37093h (the test at 371A9h, 373C7h and 374A1h: one word asked whether it is 0, then whether it is 3); the balance routine 37793h (`push 7` at 37842h; its one caller, 37463h, is inside the second path) | made the game play those sounds (none gets past the test, and SSI never shipped them working) |
@@ -1873,6 +1888,8 @@ The addresses are Shattered Lands'. The sequel is likely alike where nothing say
 | Wake: a thing of negative height is sorted wrongly (ElWardoLoco, 2026-12-29) | 26DAEh | placed a thing below the ground (no region has one) |
 | The sound bar shows its number with the sound off (ElWardoLoco, 2026-12-29) | 8B8BEh; Shattered Lands 7FA50h | only looks odd |
 | A load that fails isn't told (ElWardoLoco, 2026-12-29) | 7D8EDh; Shattered Lands 747ABh | changed how a save is read: the reader says itself what it couldn't read |
+| Powers 156 (Altruism, Water of Life) and 157 (a loan of Strength) read their giver's record without asking whether there is one (ElWardoLoco, 2026-12-31) | 79186h | had a script or a trap cast one: today a creature always does |
+| Wake: with no row of effect 22h, a place in front of the effects' table is read (ElWardoLoco, 2026-12-31) | 85A62h | changed how effects are marked: it is read only while the creature has that effect. The same routine's item number -1 (85B40h) is gone with `halfling_sling` |
 | Wake: the draw of a tune never comes to the list's last (ElWardoLoco, 2026-12-27) | 1D6BEh, 1D839h | mended the draw: `areamusic.fights` counts on it to keep other maps' tunes out of a fight |
 | A script's search of the party (1F785h) looks at the pointer's thing only after member 3 (`cmp si,4`), so with no fourth member it never does (OpenDS's known-bugs 3.11, 2026-12-28) | 1F7BEh; the pointer is looked at only while 3972h:0Ah is set, which the routine at 22220h does for pointer 33h alone | made 3972h:0Ah reachable. In play (2026-12-28) it stayed 0 with an item held on the map, in the inventory and in every pointer mode, and Mirlon took his gem off the pointer from a party of three with the game's bytes and with a mend alike ([the play](../playtest/logs/2026-12-28-typed-percent.md)); no call to 22220h was found. A mend was written and tested (PR 1879's first commit, `hand_searched`) and left out |
 | Changing a map thing into another removes the old one before asking for the new: with no record free the old is gone and the script keeps its old number (OpenDS's known-bugs 3.11, 2026-12-28) | the overlay routine 80E4Ch (the removal's call at 80EE1h, the new one's at 80EFCh) | left an area with no free map record and then let a script change a thing there (not seen in play). Swapping the two calls is no small mend: the removal goes by the old thing's draw row (its record's +1, `DS:6694h` + 32 a thing), and adding the new thing first may move it |

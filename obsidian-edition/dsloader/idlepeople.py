@@ -9,25 +9,31 @@ from collections import Counter
 from itertools import product, zip_longest
 from typing import Dict, List, NamedTuple, Optional, Sequence, Set, Tuple
 
+from . import facing
+from .idlebreath import chin
 from .idlerounds import LONGEST, Rounds, held
 from .idlewhole import Places, around, places, together, whole
 
 Rows = List[List[Optional[int]]]
 
-POSES = 3  # (the frames of each side made here: the head one way and the other, and the weight shifted)
-LOOK = 1  # (the first of them alone, for whom all three would make the picture too large to be drawn: picturelimit.py)
+POSES = 6  # (the frames of each side made here: the head one way and the other, the weight shifted so and so, and the head on its way)
+SUDDEN = 4  # (without the head on its way)
+FEWER = 3  # (without the second shift too, for a picture with less room)
+LOOK = 1  # (the first of them alone, for whom more would make the picture too large to be drawn: picturelimit.py)
 MARGIN = 1  # dots of room at the left and the right of them, for what goes aside
-HEAD, SIDE_HEAD, BIG_HEAD = .23, .25, .18  # how much of a person is the head: from the front or behind, from the side; a giant's
-BIG = 36  # (as tall as this is a half-giant or a giant)
+SLOPE = 1  # (dots a row: how fast hair or a neck widens under the EARS, a share of the head down; what is wider there is a shoulder)
+EARS = .6
 HIPS = .40  # how high over the ground the hips are
 BELLY = 11  # (dots over the ground: where the search for the head begins)
 WIDE = 13  # (a stretch of dots as long as this is more than a head)
 THIN = 3  # (dots across: no shaft is thicker)
+BESIDE = 3  # (columns from its middle: as near a shaft the head's dots stay, or it would hang on nothing)
 SHAFT = 6  # (rows: a shorter line is no shaft)
 BLADE = 5  # (dots: how high over a shaft, and how far beside it, its blade goes)
 HIDDEN = 8  # (rows: a hand and an arm before a shaft are no higher)
 STEEP = .1  # (columns a row: a shaft with less of a slant is as good as upright)
 FEET = 4  # (what ends higher than this over the ground hangs)
+WISP = 1  # (columns: hair may stand out this far past that)
 REACH = 8  # (the widest half of a head, or of the body under it, that is followed up)
 
 
@@ -86,25 +92,36 @@ def builds(sides: Sequence[Rows]) -> List[Build]:
     return [one if one.height <= least * 1.12 + 1 else one._replace(top=one.low - least) for one in found]
 
 
-def head(one: Build, side: bool) -> Dict[int, Tuple[int, int]]:
-    """The head's dots, (left, right) by row."""
-    share = BIG_HEAD if one.height >= BIG else SIDE_HEAD if side else HEAD
-    return {y: one.body[y] for y in range(one.top, one.top + round(one.height * share)) if y in one.body}
+def head(rows: Rows, one: Build) -> Set[Tuple[int, int]]:
+    """The head's dots, (column, row), down to its chin (idlebreath.chin), without the shoulders beside it."""
+    found: Set[Tuple[int, int]] = set()
+    left, right, under = 0, len(rows[0]), chin(one.top, one.low + 1)
+    for y in range(one.top, under):
+        middle = one.body.get(y)
+        if not middle:
+            break
+        first, last = next(run for run in runs(rows[y]) if run[0] <= middle[0] and middle[1] <= run[1])
+        first, last = max(first, middle[0] - WISP), min(last, middle[1] + WISP)  # (a blade may touch it)
+        if y - one.top > EARS * (under - one.top):
+            first, last = max(first, left - SLOPE), min(last, right + SLOPE)
+        left, right = first, last
+        found.update((x, y) for x in range(first, last + 1))
+    return found
 
 
 def wider(rows: List[list]) -> List[list]:
     return [[None] * MARGIN + list(row) + [None] * MARGIN for row in rows]
 
 
-def aside(rows: Rows, part: Dict[int, Tuple[int, int]], right: int, down: int = 0) -> Places:
+def aside(rows: Rows, part: Set[Tuple[int, int]], right: int, down: int = 0) -> Places:
     """ROWS, with room round them, and PART of them gone RIGHT and DOWN, and with it, DOWN, a dot on its top that touches
-    nothing else (a feather's tip). Where it leaves a gap inside the figure, the dot that was there stays."""
+    nothing else (a feather's tip). Where it leaves a gap between itself and what stays, the dot that was there stays."""
     dots = places(rows)
     out = wider(dots)
-    goes = {(x, y) for y, (first, last) in part.items() for x in range(first, last + 1)}
+    goes = set(part)
     if down and part:
         drawn = {(x, y) for y, row in enumerate(rows) for x, dot in enumerate(row) if dot is not None}
-        goes |= {at for at in drawn - goes if at[1] < min(part) + 2 and drawn.intersection(around(*at)) <= goes}
+        goes |= {at for at in drawn - goes if at[1] < min(y for _, y in part) + 2 and drawn.intersection(around(*at)) <= goes}
     for x, y in goes:
         out[y][x + MARGIN] = None
     for x, y in goes:
@@ -113,9 +130,10 @@ def aside(rows: Rows, part: Dict[int, Tuple[int, int]], right: int, down: int = 
     out = together(rows, out)  # (before the gaps are filled: a feather's tip, an ear's, would hang on the dot that stays there)
     for x, y in sorted(goes, key=lambda at: at[::-1]):
         at = x + MARGIN
-        if out[y][at] is None and dots[y][x] is not None and (
-                out[y][at - 1] is not None and out[y][at + 1] is not None
-                or 0 < y < len(out) - 1 and out[y - 1][at] is not None and out[y + 1][at] is not None):
+        stays = [(a, b) for a, b in ((x - right, y), (x, y - 1), (x, y + 1)) if (a, b) not in goes and 0 <= b < len(out)
+                 and out[b][a + MARGIN] is not None]
+        if out[y][at] is None and (stays and stays[0] == (x - right, y) and out[y][at + right] is not None
+                                   or stays and 0 < y < len(out) - 1 and out[y - 1][at] is not None and out[y + 1][at] is not None):
             out[y][at] = dots[y][x]
     return out
 
@@ -257,19 +275,19 @@ def leaning(rows: Rows, one: Build, right: int) -> Places:
 
 
 def poses(rows: Rows, one: Build, side: bool) -> List[Places]:
-    """The new frames of one SIDE of a person: the head turned one way and the other (from the side: drawn back, and bowed), and
-    the weight shifted, the way the first of them looks. A shaft that touches the head stays where it is."""
-    face = head(one, side)
+    """The new frames of one SIDE of a person: the head turned one way and the other (from the side:
+    drawn back, and bowed), and the weight shifted, the way the first of them looks and the other. Nobody whose head
+    may lie outside the build we measured turns it. A shaft that touches the head stays where it is."""
+    face = head(rows, one)
     for shaft in shafts(rows, one):
-        for y, (first, last) in list(face.items()):
-            x = shaft.at + shaft.rise * y
-            if abs(x - first) < abs(x - last):
-                first = max(first, round(x) + 2)
-            else:
-                last = min(last, round(x) - 2)
-            face[y] = first, last
+        for y in {y for _, y in face}:
+            x, columns = shaft.at + shaft.rise * y, [x for x, row in face if row == y]
+            left = abs(x - min(columns)) < abs(x - max(columns))
+            face -= {(column, y) for column in columns if (column < x + BESIDE if left else column > x - BESIDE)}
+    if min(one.body) < one.top:  # (the figure goes on over what builds takes for its crown: a slaad's snout, a thri-kreen's head)
+        face = set()
     looks = [aside(rows, face, -1), aside(rows, face, 1, 1)] if side else [aside(rows, face, 1), aside(rows, face, -1)]
-    return [*looks, leaning(rows, one, -1 if side else 1)]
+    return [*looks, *(leaning(rows, one, -way if side else way) for way in (1, -1))]
 
 
 def carrying(pose: Places, rows: Rows, bare: Rows, right: int) -> Places:
@@ -287,16 +305,27 @@ def carrying(pose: Places, rows: Rows, bare: Rows, right: int) -> Places:
     return out
 
 
+def wide_places(rows: Rows) -> Places:
+    """ROWS as they are, with the room at the sides that a pose has."""
+    return wider([list(row) for row in places(rows)])
+
+
 def stirring(sides: Sequence[Rows], side: int, bare: Sequence[Optional[Rows]] = ()) -> List[List[Rows]]:
     """The new frames for each of SIDES, a person's standing frames; the one numbered SIDE is seen from the side. BARE: them without
     what the figure carries, where it carries anything. Someone whose head isn't found stands still in them."""
     bodies = [body or rows for rows, body in zip_longest(sides, bare)]
     try:
-        made = [poses(rows, one, n == side) for n, (rows, one) in enumerate(zip(bodies, builds(bodies)))]
+        found = builds(bodies)
+        made = [[*poses(rows, one, n == side), wide_places(rows), wide_places(rows)] for n, (rows, one) in enumerate(zip(bodies, found))]
+        shape = facing.known(bodies, found) if len(bodies) == 3 else None
+        if shape:
+            for n in range(3):
+                one, other, *halves = facing.looks(bodies, found, shape, n)
+                made[n] = [one, other, *made[n][2:4], *halves]
     except ValueError:
         return [[wider(rows)] * POSES for rows in sides]
-    return [[whole(rows, pose if rows is body else carrying(pose, rows, body, right)) for pose, right in zip(frames, (0, 0, -1 if n == side else 1))]
-            for n, (frames, rows, body) in enumerate(zip(made, sides, bodies))]
+    return [[whole(rows, pose if rows is body else carrying(pose, rows, body, -right if n == side else right))
+             for pose, right in zip(frames, (0, 0, 1, -1, 0, 0))] for n, (frames, rows, body) in enumerate(zip(made, sides, bodies))]
 
 
 class Pace(NamedTuple):
@@ -333,20 +362,23 @@ def manner(picture: int, wake: bool) -> Tuple[Pace, int]:
 
 def party_poses(obj: int, wake: bool) -> int:
     """The poses of a side that the party's figure OBJ has: one for the sequel's half-giants, who may hold a great weapon in each
-    hand. With all three they would not be drawn then."""
-    return LOOK if wake and obj in (308, 309) else POSES
+    hand. With all of them they would not be drawn then."""
+    return LOOK if wake and obj in (308, 309) else SUDDEN if wake and obj == 313 else POSES
 
 
 def rounds(stand: int, half: int, full: int, poses: Sequence[int], own: int, pace: Pace = ALERT) -> Rounds:
-    """The four things a person does: a breath and a smaller one; a look one way and the other, and a breath; the weight shifted
-    a while, the head first, and a smaller breath; a rest, and a breath. Each begins with something else, so that two who set out together part at once,
-    and can begin at its second step as well.
-    OWN: the picture's number, for a pace of its own. With one of the POSES alone it is a look one way, for a moment or longer."""
+    """The four things a person does: a smaller breath, a deep one and a rest; the weight shifted one way and the other, with a stand
+    between; a look one way and a smaller breath; a rest and a look the other way. (Nobody looks about in a fight: Rounds.looks.)
+    So no deep breath follows another at once. Each can begin at its second step too, so that two who set out together part.
+    OWN: the picture's number, for a pace of its own. With one of the POSES alone it is a look one way."""
     breath = [(half, pace.rise), (full, pace.full + own % 17), (half, pace.rise)]
     rest = held(stand, pace.rest + own % 14)
-    one, other, shifted = poses if len(poses) == POSES else (poses[0], stand, poses[0])
+    one, other = (poses[0], poses[1]) if len(poses) >= FEWER else (poses[0], poses[0])
+    shifted, back = (*poses, stand)[2:4] if len(poses) >= FEWER else (stand, stand)
+    on_the_way = [[(half_turned, 14)] for half_turned in poses[4:]] or [[], []]
     return Rounds(stand, (
         [(half, 2 * pace.rise), (stand, 80), *breath, *rest],
-        [*held(one, 110 + own % 50), (stand, 26), (other, 70 + own % 30), *breath],
-        [(stand, 30), (one, 18), (shifted, LONGEST), (shifted, 80 + own % 20), (one, 18), (stand, 60 + own % 30), (half, 2 * pace.rise)],
-        [*held(stand, min(2 * pace.rest + own % 40, 3 * LONGEST)), *breath, (stand, LONGEST)]), late=True)
+        [*held(stand, max(LONGEST, pace.rest)), (shifted, LONGEST), (stand, 80 + own % 19), (back, LONGEST), *held(stand, max(LONGEST, pace.rest))],
+        [*on_the_way[0], *held(one, 119 + own % 50), *on_the_way[0], (stand, 80 + own % 19), (half, 2 * pace.rise), (stand, min(pace.rest, LONGEST))],
+        [*held(stand, min(2 * pace.rest + own % 40, 2 * LONGEST)), *on_the_way[1], *held(other, 119 + own % 40), *on_the_way[1], (stand, 80)]),
+        late=True, looks=True)

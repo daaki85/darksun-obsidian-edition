@@ -139,7 +139,7 @@ items' icons](FEATURES.md#magic-items-icons) and [icons and names](ITEMS.md#icon
   item that still has fewer than three: Shattered Lands' spell scrolls, 15 magic fruits, six psionic rings and two Helms +1, the sequel's one-use
   scrolls, 15 fruits and a potion, and six of the areas' own items (`areaitems.shining`). Scrolls shine blue at the ends of their rods, as the
   sequel's spell scrolls do; psionic rings violet; the rest in the color nearest their own, and a fruit both games have alike in both. Nothing a plain item shows changes: the spell scrolls and the Helm +1, whose pictures plain letters and
-  a plain Helm share, get copies (pictures 2970 and 2971). An area's item shines only if it is magic, so the Old Metal Helm keeps its secret, though it is drawn as Grey's Scale's
+  a plain Helm share, get copies (pictures 2970 and 2971). Celgor's six scrolls have no record in the objects file, so `stillshine.CELGORS` names their objects. An area's item shines only if it is magic, so the Old Metal Helm keeps its secret, though it is drawn as Grey's Scale's
   helm. Doors, walls, traps and the Grappling hook stay still. Tests: `tests/test_stillshine.py`.
 - **No magic item fire by default** (the user's ask, 2026-11-29: an earlier audit found too many of SL's in fire;
   the user: SL's colour wins, but an item SL has from the sequel keeps the sequel's). A survey of the stock
@@ -692,7 +692,7 @@ with the end flag (2), and the routine passes over a figure at rest, so it can't
   foot point than the figure has. The jaguar's third frame from the front named the point the second had been given, so it hung five dots
   low for a moment, once a round. The steps name the true point now (`grounded`).
   With the flag it stands on the step's own point. Facing west the picture is turned round and the point isn't: the step names it from the
-  turned picture's left edge (its width less the point's column), as those with a spear or a staff do (`isles.BEARERS`; `aside` here).
+  turned picture's left edge (its width less the point's column), as those with a spear or a staff do (`isles.PLACED`; `aside` here).
 - **How large a picture may be** (`picturelimit.py`): Wake of the Ravager draws no picture over 37,600 bytes and Shattered Lands none over
   60,000, and neither says so: the figure can be talked to and can't be seen. Each compares the chunk's length as it loads it (`LIMIT`).
   Of a picture of the sequel's over it, the frames its script never comes to are emptied (`lean`): a figure redrawn with its weapon in hand
@@ -728,6 +728,9 @@ new frame a dot of each column is left out at the neck and one is drawn twice at
   the farther it is from the neck or the waist (`HOME`). Over both games' figures, 5,933 thin dots were lost
   before and 147 are now, none of them a face's by eye.
 - **Where the head starts** (`stands`): a raised weapon beside the head doesn't count, or the neck's seam would run through the eyes.
+- **Where it ends** (`chin`): the first 29 in a hundred of a standing figure. Neither the neck's seam nor the turn of the head cuts above
+  that row, except where a fist is held up beside the face. Up to 3.0.4 the turning part was 18 (half-giants) to 25 in a hundred, which ran
+  through many faces: the forehead went aside and the mouth stayed. Rather a row of the chest too many than a row of the face too few.
 - **What the party carries** is moved whole. `Pictures.build` draws the member without it (`Load`: the bare figure, and with what hangs
   on it), the seams bend only that, and each thing is put back on: a weapon or shield up with the hand (`held`), one that stands on
   the ground not at all, a bow, quiver or lantern as the body beside it (`hung`).
@@ -756,12 +759,25 @@ both stood. The game has no chance in a script, so the step routine got one:
   without the flag 1; `turn` and `beats` give a round's steps.
 - **A step is one byte**: a script has 256 of them at most. One without the room gets two rounds, and one with less still a plain loop
   (`TooLong`). Without that, Wake's giants stood still.
-- **What a person does** (`idlepeople.py`): a breath and a smaller one; a look one way and the other; the weight shifted, the head first; a
-  long rest. The new frames are made from the standing one. `build` follows the body up from the belly to find the head, which goes a
-  dot aside; for the shift everything over the hips goes, with whatever hangs or is held there (`leaning`: a hand, a cloth, a shaft with
+- **What a person does** (`idlepeople.py`): a breath and a smaller one; a look one way and the other; the weight shifted one way
+  and the other; a long rest. No round ends and the next begins with a deep breath (Codex's review, #1982). A person has
+  `POSES` new poses a side, or `SUDDEN` or `FEWER` where the picture has no room for them. The new frames are made from the standing one. `build` follows the body up from the belly to find the head, which goes a
+  dot aside whole, down to its `chin` and without the shoulders beside it (`head`); who has a head outside what `build` measured (a slaad's
+  snout, a thri-kreen from the side) doesn't turn it; for the shift everything over the hips goes, with whatever hangs or is held there (`leaning`: a hand, a cloth, a shaft with
   its blade, also where it crosses a leg: `shafts` finds it beside the body, `lower` follows it down to its foot a row at a time). The party needs no such guess: its frames are made
   from the member without gear, and what they carry is put on whole (`carrying`). `EMPTY_HANDED` rest longer, `GIANTS` are slower,
   `ONLY_BREATHE` have no head to turn. A new map's people belong in one of the first two if they are peaceful or huge.
+- **A head that turns** (`facing.py`): a person looks about by turning the head halfway, by a smaller step, hair, hood and helmet with it. The games drew
+  everybody from the front, the side and behind, and a turned head is made of two of those: the front's head with every dot two columns over, the side view's hair
+  behind it, or the back's hair with a little of the side view's cheek. Never further: a whole side view on shoulders seen from the front looked wrong (Daaki,
+  2026-12-30). All of a face goes equally far, a column at a time, or an eye seems to stay behind, and the light stays on its side: a mirrored head put the eyes back
+  where they had been (`turned`). `facing.json` has the 35 head shapes, measured by hand: the first and last column of head and face in each row, no dot of the games. What hangs under the head between the shoulders,
+  a chin or a beard, goes with it: `c` for all heads of a shape, `beards` for one head, known by the digest of its rows (`facing.digest`). A
+  shape is known by the front view's top five rows, and the side and the back must fit too (`unlike`): the lizard people have a man's outline from the front and a snout from the
+  side. Who has no such shape moves the head aside as before. For a new figure's head, add its shape, and look at every figure that has the same outline.
+- **Nobody looks about in a fight**: the head turns in the second half of a stance's rounds (`Rounds.looks`), and a jump's second byte says which bits of its goal
+  are left to chance in a fight (`chosen` in `stepper.asm`). A round begun before the fight is played to its end, so the head turns back and doesn't jump. A walk starts at once, as from any pose.
+  The routine reads the fight's state, not `IN_COMBAT`, which stays up after a load until the party has walked together.
 - **Creatures that come in numbers** (`idlecrowds.py`): as those below, with four rounds each. `bent` bends a soft limb: each dot goes
   by how far along the limb it is. Limbs a dot thick (a spider's legs) break into notches however they are bent: leave them.
 - **Look at them as silhouettes first, and have somebody look who doesn't know which version is which**: that found the bent spears,
@@ -771,7 +787,7 @@ both stood. The game has no chance in a script, so the step routine got one:
 
 ### Creatures with a movement of their own
 
-`idlebeasts.py` has the beetle, the wall-walker, the floater, the erdlu, the braxat, the giant snake and the sequel's two like it, Rybochka, the greater water
+`idlebeasts.py` has the beetle, the floater, the erdlu, the braxat, the giant snake and the sequel's two like it, Rybochka, the greater water
 elemental, both games' fire elemental, and the yuan-ti (whose breath leaves the lower coils alone). Every new frame is the player's own standing
 frame with parts of it moved a dot or two, so nothing of the games is in the code.
 
@@ -786,7 +802,14 @@ frame with parts of it moved a dot or two, so nothing of the games is in the cod
   1.2), so `seconds` makes a longer pause of several steps with the same frame.
 - **Colours the game itself has run** (Shattered Lands' fire, 240 to 248; the sequel's foam) shimmer in the game and not on a sheet.
 
-Played: [log](../playtest/logs/2026-12-26-creature-idle-movements.md). Tests: `tests/test_idlebeasts.py` (the parts that should stay still do, the original
+- **Creatures with drawings for it** (`idledrawn.py`): the eight drawn after the books (`isles.BLOWS`) have six or seven pictures a side, once round a
+  movement that comes back to the standing frame. Each picture stands on its step's foot point (flag 40h). In Shattered Lands all are shown; Wake's
+  picture has room for two to seven of them (`idle.tries`), picked evenly round the movement (`picked`). They move whatever their name is: `STILL_NAMES` holds the other
+  golems still. `balanced` gives a picture room on one side, so that the step's point is right when the picture is turned round to the west.
+- **A blow in six pictures**: the games' own monsters strike in three, each shown for one pass of the main loop. Those eight gather, swing and draw back in six,
+  each for its own time (`isles.BLOWS`, 96ths of a second; the fourth is the shortest: the arm comes down). The fight waits for the blow's end as it does for a short one.
+
+Played: [log](../playtest/logs/2026-12-26-creature-idle-movements.md). Tests: `tests/test_idledrawn.py`; `tests/test_idlebeasts.py` (the parts that should stay still do, the original
 frames are unchanged, no wait over 99).
 
 ## Day and night, and lights
@@ -885,6 +908,14 @@ top bit of a thing's kind byte (`LIT`) says it stands in a light, for the shot r
 **Recompiled's wider light** (2026-12-29): while its wide map draws the *Player's Handbook*'s reaches (p. 118, Table 63) it writes `BOOK` at FFFE4h
 (`nighttint.BOOK_AT`), and `lit_things` and `dark_things` take `worldlights.BOOK` for the radii, with campfires and bonfires told by picture
 (`BOOK_FIRES`; keep it the same as `fire_kind` in Recompiled's `runtime/wide_glow.h`). No mark, as in DOSBox: the helper's `light_sizes.inc`.
+**Walls stop Recompiled's light** (2026-12-30): while they do, the program writes `WALL` at FFFD4h (`nighttint.WALLS_AT`), and `lit_things` gets the
+game's map of ways (`squares.walk_map`). A light then counts for a combatant only if at least two of five places in their square have a clear line
+to it (`worldlights.sees`): a wall or a shut door is C0h there, and a window open to sight is not. A flame on a wall counts from the ground before
+it, as the program draws it (`runtime/wide_walls.c`); keep the two the same. The shadows of things and people are the look alone.
+**Recompiled's moving shadows** (2026-12-30, `sunshade.py`): each start writes `SUNSHADE.DAT` (the sequel's `SUNSHAD2.DAT`) beside the copies, and
+`_tell_hour` the hour at FFFE8h where the program has put `SUN1`. The file says, for each map under the open sky, where its sky is, what ground its
+walls stand on, and which colors are the shade painted beside them (`LIFTS`, SL's seven walled maps); and for all, which pictures cast (`CASTS`).
+A new map's things cast by themselves; a new picture casts once it is listed, and not if shade is drawn in it.
 
 **People's lights** (`npclights.py`). 49 placements (30 in SL, 19 in the sequel), keyed by the region, the
 placement's number in the region's `ETAB` and its stock object, with the light's profile and its square; read from
@@ -920,7 +951,7 @@ Tests: `tests/test_nighttint.py`, `test_daynight.py`, `test_lightart.py`, `test_
   ![The no-speaker frame: Shattered Lands' (left) and the sequel's with the Loader (right)](docs/ravager-no-speaker.png)
   ![The shop's right-hand panel: Shattered Lands' (left) and the sequel's with the Loader (right)](docs/ravager-shop-panel.png)
 
-![Eight of the sequel's monsters, the sequel's figure above and the redraw below: the Umber Hulk, the Mind Flayer, the Yuan-ti, the Giant Snake, the Shambling Mound, the Revenant, the SkeletonWarrior and the Magma Golem, each smaller, darker and more outlined when redrawn](docs/ravager-redraws-1.png)
+![Eight of the sequel's monsters, the sequel's figure above and the redraw below: the Umber Hulk, the Mind Flayer, the Yuan-ti, the Giant Snake, the Shambling Mound, the Revenant, the Skeleton Warrior and the Magma Golem, each smaller, darker and more outlined when redrawn](docs/ravager-redraws-1.png)
 
 ![Eight more: the Intellect Devourer, the Fire Elemental, the Jann, the Ptar, the Snappersaw, the Sundew, the Shadow and the Obsidian Golem, the sequel's figure above and the redraw below](docs/ravager-redraws-2.png)
 
@@ -939,7 +970,7 @@ Outcast) for scale:
 **Moving.** The sequel's figure above and the redraw below, in each facing, standing, walking and
 attacking:
 
-![The SkeletonWarrior, a skeleton in a red cloak with a curved sword: above, the sequel's figure; below, the redraw at Shattered Lands' size, walking and striking in each facing](docs/ravager-skeleton-warrior.gif)
+![The Skeleton Warrior, a skeleton in a red cloak with a curved sword: above, the sequel's figure; below, the redraw at Shattered Lands' size, walking and striking in each facing](docs/ravager-skeleton-warrior.gif)
 
 ![The Umber Hulk, a horned grey beast with green eyes: above, the sequel's big smooth figure; below, the redraw, smaller and outlined, walking and striking in each facing](docs/ravager-umber-hulk.gif)
 

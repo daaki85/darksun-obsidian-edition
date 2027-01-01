@@ -77,8 +77,9 @@ def _head(rows: Rows) -> Tuple[bytes, int]:
 
 def note(rows: Rows) -> None:
     """The frame ROWS kept, if any of its dots has a color of its own; and, for shines, if any shines."""
-    from . import shines
+    from . import colors, shines
     shines.note(rows)
+    colors.note(rows)
     if _frames is None or not any(isinstance(p, Own) and p.own for row in rows for p in row):
         return
     head, width = _head(rows)
@@ -86,7 +87,11 @@ def note(rows: Rows) -> None:
 
 
 def restored(rows: Rows) -> List[List[Optional[int]]]:
-    """ROWS as decoded from a picture, with the own colors note kept of it."""
+    """ROWS as decoded from a picture, with the own colors note kept of it, and the painted ones (colors.Paint)."""
+    from . import colors
+    painted = colors.restored(rows)
+    if painted:
+        return painted
     if not _frames:
         return [list(row) for row in rows]
     head, width = _head(rows)

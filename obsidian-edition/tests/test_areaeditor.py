@@ -922,6 +922,20 @@ class Window(unittest.TestCase):
                 self.press(page.window, "Apply")
                 self.assertEqual(window.layout["items"], {"grey": {"name": "Grey scale", "base": int(base)}})
 
+    def test_find_picture_leaves_out_what_no_slot_takes(self):
+        """Wake's Chains (1017) is 63x43 and showed as noise in the loot window of a map made with it."""
+        import tkinter as tk
+        from dsloader import areaeditpicker
+        window = self.open("sl")
+        page = self.scripts(window)
+        row = tk.Frame(page.body)
+        pictures, every = (areaeditpicker.Items(page, row, True, False, pictures_only=only).values for only in (True, False))
+        chains, leg, staff = {"game": "wotr", "object": 1017}, 1038, 30004
+        self.assertNotIn(chains, pictures)
+        self.assertIn(chains, every)
+        for fits in leg, staff, {"game": "wotr", "object": 615}:
+            self.assertIn(fits, pictures)
+
     def test_another_item_is_not_picked_over_one_not_kept(self):
         import tkinter as tk
         from dsloader import areaeditstory
@@ -1258,6 +1272,22 @@ class Window(unittest.TestCase):
             dialog.open_tab(dialog.placement)
             window.root.update()
             self.assertFalse(dialog.page.scrollbar.winfo_ismapped())
+
+    def test_file_windows_can_be_read(self):
+        """Tk draws its file windows and message boxes on Linux in the theme's colours: pale names on white (#1967)."""
+        from tkinter import ttk
+        for game in self.stocks:
+            window = self.open(game)
+            style = ttk.Style(window.root)
+
+            def bright(name, option, *state):
+                return sum(window.root.winfo_rgb(style.lookup(name, option, state))) / 3 / 65535
+            for name, ground, ink, *state in (
+                    ("Treeview", "background", "foreground"), ("TEntry", "fieldbackground", "foreground"),
+                    ("TEntry", "selectbackground", "selectforeground", "focus"), ("TButton", "background", "foreground"),
+                    ("TButton", "background", "foreground", "active"), ("TMenubutton", "background", "foreground", "active")):
+                with self.subTest(game, style=name, state=state):
+                    self.assertGreater(abs(bright(name, ground, *state) - bright(name, ink, *state)), 0.35)
 
     def test_the_checks_and_keys_keep_their_buttons_on_a_low_screen(self):
         """At 1280x720 Check area hid Close and Check all maps (#1938)."""

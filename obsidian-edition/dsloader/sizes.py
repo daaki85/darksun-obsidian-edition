@@ -1,7 +1,7 @@
 """Creature sizes (AD&D's: T tiny, S small, M man-sized, L large, H huge, G gargantuan), which
 Shattered Lands doesn't keep: people by race, monsters by name (as the game names them), from AD&D's
-and Dark Sun's monster books where they give one. CREATURES.md shows them (doccreatures.py); UNSURE
-are the mod's guesses, for checking. The creature size rule goes by them (below)."""
+and Dark Sun's monster books and the monster pages of both games' manuals where they give one (all checked
+2026-12-31). CREATURES.md shows them (doccreatures.py); UNSURE are the mod's guesses. The creature size rule goes by them (below)."""
 
 from typing import Dict, Optional
 
@@ -9,9 +9,12 @@ from . import game, islesrules
 
 SIZE_NAMES = {"T": "tiny", "S": "small", "M": "man-sized", "L": "large", "H": "huge", "G": "gargantuan"}
 
-# people (the sheet's race, game.RACE_NAMES): Athasian elves are 6.5 to 7.5 feet, half-giants 10 to 12
-RACES: Dict[int, str] = {1: "M", 2: "M", 3: "M", 4: "M", 5: "L", 6: "S", 7: "M", 8: "M"}
-UNSURE_RACES = frozenset((8,))  # (a thri-kreen stands some 7 feet: AD&D's line between M and L)
+# people (the sheet's race, game.RACE_NAMES): Athasian elves are 6.5 to 7.5 feet, half-giants 10 to 12 and
+# huge (Terrors Beyond Tyr, p. 52), thri-kreen 11 feet long and large (the same, p. 110, and Monstrous Manual, p. 342)
+RACES: Dict[int, str] = {1: "M", 2: "M", 3: "M", 4: "M", 5: "H", 6: "S", 7: "M", 8: "L"}
+
+# the tari have a human's race on their sheets: 4 feet (Shattered Lands' manual, p. 52; their warriors and chiefs are M)
+RATMEN = frozenset(("Tari",))
 
 # monsters (and the rest of the game's creatures whose race isn't a people's), by name
 NAMES: Dict[str, str] = {
@@ -28,28 +31,25 @@ NAMES: Dict[str, str] = {
     # spiders and scorpions (both mastyrials are large on purpose: Terrors Beyond Tyr, p.68, has them 5 to 6 feet and
     # 3 feet long, M and S, but the game draws them taller than a half-giant: Daaki's call, 2026-12-22. The Slig above
     # is the book's, p.98: 7 feet)
-    "Dark Spider": "L", "Spider Mage": "L", "Cheee-smak-tunk!": "L", "Churr-te-tunk!": "L",
-    "Click-tunk!": "L", "Mastyrial": "L", "Black Mastyrial": "L", "Alita": "L",
+    # (the spiders are 4 to 6 feet long, M: Shattered Lands' manual, p. 38, Terrors Beyond Tyr, p. 100)
+    "Dark Spider": "M", "Spider Mage": "M", "Cheee-smak-tunk!": "M", "Churr-te-tunk!": "M",
+    "Click-tunk!": "M", "Mastyrial": "L", "Black Mastyrial": "L", "Alita": "L",
     # beasts
     "Bulette": "L", "Rampager": "L", "Silt Horror": "G", "Mountain Stalker": "L", "Otyugh": "L",
-    "Wyvern": "L", "Dune Reaper": "L", "Styr": "L", "Fire Eel": "L", "Screamer Beetle": "L",
-    "Sand Howler": "M", "Xorn": "L", "Strine": "M", "Daggoran": "L", "Dagolar Slime": "M",
+    "Wyvern": "G", "Dune Reaper": "L", "Styr": "L", "Fire Eel": "M", "Screamer Beetle": "S",
+    "Sand Howler": "M", "Xorn": "L", "Strine": "M", "Daggoran": "M", "Dagolar Slime": "M",
     "Tyrian Slime": "M", "Silt Runner": "S",
     # the peoples of the wastes and the deep (race "monster" in the game)
     "Magera": "L", "Ssurran": "M", "Ssovan": "M", "Laussa": "M", "Shaman Follower": "M", "Tribesman": "M",
-    "First Folk": "S", "Undermt Folk": "S", "Outcast": "M", "Drummer": "L", "Slave": "L",
+    "First Folk": "S", "Undermt Folk": "S", "Outcast": "S", "Drummer": "L", "Slave": "L",
     # (the six of one great tusked figure, the game's race 12 and kind 31: large, the user's call; the
     # game has no other non-person creature of these names, so no kind check: tests/test_sizenames.py)
     "Blind One": "L", "Guard": "L", "Slave Leaders": "L", "Magera Guard": "L", "Worker": "L",
 }
 
-# the guesses (no book to go by for the game's own creatures, or the books disagree)
+# the guesses (no book gives one)
 UNSURE = frozenset((
-    "Spider Mage", "Cheee-smak-tunk!", "Churr-te-tunk!", "Click-tunk!", "Alita", "Rampager",
-    "Mountain Stalker", "Styr", "Fire Eel", "Screamer Beetle", "Strine", "Daggoran", "Laussa",
-    "First Folk", "Undermt Folk", "Insect Swarm", "Evard's Tentacle",
-    "Animated Statue", "Dust Devil", "Lesser Air Eleme", "Lesser Water Ele", "Lsr Earth Elem",
-    "Lsr Fire Elem", "Sand Howler", "Wyvern",
+    "Insect Swarm", "Evard's Tentacle", "Animated Statue",
 ))
 
 
@@ -62,17 +62,26 @@ RAV_NAMES: Dict[str, str] = {
     "Air Elemental": "L", "Earth Elemental": "L", "Fire Elemental": "L", "Water Elemental": "L",
     "Gr. Fire Elem": "H", "Grt Air Elem": "H", "Grt Earth Elem": "H", "Grt Fire Elem": "H", "Grtr Water Elem": "H",
     "Beasthead Giant": "H", "Umber Hulk": "L", "Shambling Mound": "L", "Magma Golem": "L", "Obsidian Golem": "L",
-    "Giant Skeleton": "L", "Giant Snake": "L", "Great Feyr": "L", "Psurlon": "L", "Feyr": "S",
+    "Giant Skeleton": "L", "Giant Snake": "M", "Great Feyr": "M", "Psurlon": "L", "Garzak": "L", "Feyr": "S",
     "Female Hlfgnt": "L", "Int. Devourer": "T", "Int.Devourer": "T", "Aurumvorax": "S",
     # (man-sized as the books have them, the table's default made sure: CREATURES.md marks the rest "?")
-    "Yuan-ti": "M", "Mind Flayer": "M", "Mindflayer": "M", "SkeletonWarrior": "M", "Revenant": "M", "Shadow": "M",
+    "Yuan-ti": "M", "Mind Flayer": "M", "Mindflayer": "M", "Skel. Warrior": "M", "Revenant": "M", "Shadow": "M",
+    "Dust devil": "M", "Soulshard": "M", "Sundew": "M", "Lord Warrior": "M", "Prim. Marakian": "M",
+    # (the yuan-ti's leaders, the jann, the verini: the sequel's manual, p. 35; "Guard" is a jann or a verini)
+    **dict.fromkeys(("Jestris", "Senturnis", "Solurnis", "Tantris", "Alhena", "Asim Drac", "Guard", "Jann", "Jerrid", "Masina",
+                     "Treasure Guard", "Brotel", "Elovan", "Farmer", "Fori", "Galinix", "Jakath", "Kell", "Nortemus",
+                     "Prosser", "Rhone", "Silvan", "Speaker", "Talo", "Verini", "Verini Child", "Winter", "Xarax", "Yerath",
+                     "Zydeko", "Aravinda", "VA Member"), "M"),
+    "Scout": "S",  # (a halfling's figure)
+    # (Garzak above is a psurlon, large with the rest to fit the figure. The kartang: the sequel's manual, p. 33;
+    # Ptar's beasthead giants and the Silt Sea's giants: Terrors of the Desert; the snappersaw: Monstrous Manual, p. 291)
+    "Kartang": "L", "Traxiss": "L",
+    **dict.fromkeys(("Ptar", "Ptar's Friend", "Davin", "Gilad", "Velden", "Kiril", "Helmine", "Melantha", "Danya", "Snappersaw"), "H"),
 }
-RAV_UNSURE = frozenset(("Air Drake", "Earth Drake", "Fire Drake", "Gr. Fire Elem", "Grt Air Elem", "Grt Earth Elem",
-                        "Grt Fire Elem", "Grtr Water Elem", "Beasthead Giant", "Giant Snake", "Great Feyr"))
 RAV_SPELLS = {2: "Charm Person", 30: "Hold Person", 136: "Hold Person"}  # (the sequel's numbers: no Charm Person or Mammal)
 RAV_SHILLELAGH_TYPE, RAV_HAMMER_TYPE = 90, 95  # (the sequel's item types: Shillelagh, Spirit hammer)
-# what an older save still calls a creature the Loader has renamed since (icons.mended_names, ravobjects.great_feyr)
-EARLIER = {"Greater Feyr": "Great Feyr", "Wagon Guard": "Magera Guard"}
+# what an older save still calls a creature the Loader has renamed since (icons.mended_names, ravobjects.great_feyr, skeleton_warrior)
+EARLIER = {"Greater Feyr": "Great Feyr", "Wagon Guard": "Magera Guard", "SkeletonWarrior": "Skel. Warrior"}
 TABLE = NAMES  # (the names' table in force: RAV_NAMES while the sequel's dice log is attached)
 
 
@@ -80,6 +89,7 @@ ISLES = {name.replace("-", " ").title(): rules.size for name, rules in islesrule
 # (the names the Isles' layouts give these figures)
 ISLES.update({"Soldier Kank": islesrules.KANK.size, "Giant Herder": islesrules.GIANT.size,
               "Giant Chief": islesrules.GIANT.size, "Runner Leader": islesrules.SILT_LEADER.size,
+              "Runner Guard": islesrules.SILT_LEADER.size,
               "House Giant": RACES[5]})  # (House Tsalaxa's half-giants in Draj, whose sheets say race 12)
 KANKS = frozenset(("Kank", "Soldier Kank"))  # (the thri-kreen's race on their sheets)
 
@@ -94,6 +104,8 @@ def size(name: str, race: int) -> str:
     """A creature's size letter: for peoples (races 1-8) their race's; otherwise its name's in the
     game's table in force (TABLE), else "M" (#1095: a human Guard is M, a race-12 Guard L)."""
     name = EARLIER.get(name, name)
+    if race == game.HUMAN and name in RATMEN:
+        return "S"
     if not 1 <= race <= 8 and name in TABLE:
         return TABLE[name]
     if borrowed(name, race):

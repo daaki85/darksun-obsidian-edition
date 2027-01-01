@@ -277,6 +277,7 @@ class FountainTests(unittest.TestCase):
         at = {o.at: o for o in ops}
         self.assertEqual((at[0xE7D].code, at[0xEDB].args), (sf.JUMP, [("n", 0), ("var", 13, 555)]))
         detour = [o for o in ops if o.at >= at[0xE7D].args[0][1]]
+        detour = detour[:[(o.code, o.args) for o in detour].index((sf.JUMP, [("n", 0xEDB)])) + 1]  # (the guavas' follows)
         self.assertEqual(detour[-1].code, sf.JUMP)
         self.assertEqual(detour[-1].args, [("n", 0xEDB)])
         ordered = lambda o: o.code in (sf.HUNT, sf.NO_ORDERS, sf.SIGHT)
@@ -290,9 +291,29 @@ class FountainTests(unittest.TestCase):
 
     def test_guavas(self):
         """Pehtucl's four guavas are made new (9999), not counted off the first one in his pack."""
-        gives = [[o.args for o in gpl.walk(ops) if o.code == 0x39 and ("n", -31031) in o.args]
+        gives = [[o.args for o in gpl.walk(ops) if o.code == 0x39 and o.at < 0x60F and ("n", -31031) in o.args]
                  for ops in (gpl.decode(self.game[("GPL ", 145)], self.types), self.ops(145))]
         self.assertEqual(gives, [[[("n", 4), ("n", -31031), ("var", 137, 37), ("n", who)]] for who in (-37, 9999)])
+
+    def test_guavas_left(self):
+        """Those the talker has no room for are tried on every member's pack, what each takes counted off, then laid down new
+        with a line; the game's laid them down (2Fh) out of his one guava."""
+        at = {o.at: o for o in self.ops(145)}
+        self.assertEqual((at[0x60F].code, at[0x618].code), (sf.JUMP, sf.ENDIF))
+        ops, left = [o for o in at.values() if o.at >= at[0x60F].args[0][1]], ("var", 0x82, 0)
+        ops = ops[:[(o.code, o.args) for o in ops].index((sf.JUMP, [("n", 0x618)]))]
+        gives = [o.args for o in gpl.walk(ops) if o.code == 0x39]
+        self.assertEqual(gives, [[left, ("n", -31031), ("n", n), ("n", 9999)] for n in range(4)])
+        self.assertEqual([o.args[:2] for o in ops if o.code == 0x25], [[("n", -31031), left]])
+        self.assertFalse([o for o in ops if o.code == 0x2F])
+
+    def test_gifts_laid_down_whole(self):
+        """Mehtar and the Warren Chief lay down (2Fh) as many of the fruit and the helm as the word at +02h says: 1 left
+        them a copy of it."""
+        for script, thing, spell in ((37, 31021, 113), (125, 30019, 7)):
+            laid = [[o.args[0] for o in gpl.walk(ops) if o.code == 0x2F and ("n", -thing) in o.args]
+                    for ops in (gpl.decode(self.game[("GPL ", script)], self.types), self.ops(script))]
+            self.assertEqual(laid, [[("n", 1)], [("n", spell)]])
 
     def test_fountain(self):
         ops = self.ops(137)

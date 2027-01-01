@@ -100,7 +100,7 @@ def race_name(race: int) -> str:
 def size_text(c: Creature) -> str:
     """The size's letter (the intro gives their words), and " ?" for the mod's guess."""
     letter = sizes.size(c.name, c.race)
-    unsure = c.race in sizes.UNSURE_RACES if is_person(c) else c.name in sizes.UNSURE
+    unsure = not is_person(c) and c.name in sizes.UNSURE
     return f"{letter}{' ?' if unsure else ''}"
 
 
@@ -119,7 +119,7 @@ INTRO = """# Creatures
 
 **Spoilers:** this page names every creature in both games, even those met late in the story.
 
-The tables list everybody you can fight in [Shattered Lands](#shattered-lands) and
+The tables list nearly everybody you can meet in [Shattered Lands](#shattered-lands) and
 [Wake of the Ravager](#wake-of-the-ravager), the people in towns too. Each row shows the figure as it stands, its size,
 what it carries and whether [cahulaks](PLAYER-GUIDE.md#cahulaks) can tangle it. The mod's new areas have tables of
 their own: [the Grey Isles](#the-grey-isles) and [the City of Draj](#the-city-of-draj). The people the mod adds to the
@@ -128,14 +128,15 @@ slave pens and the arena are on [the page on people](PEOPLE.md).
 **Size** is T for tiny, S for small, M for man-sized, L for large, H for huge or G for gargantuan. It matters in a
 fight. A creature of size L or more takes [the damage weapons do to large foes](PLAYER-GUIDE.md#size), and Hold Person
 and Charm Person do nothing to it. In Shattered Lands, Charm Person or Mammal doesn't charm large people either. The
-sizes come from AD&D's and Dark Sun's monster books, but the Xorn, the Psurlon and both mastyrials are large here to
-fit their figures. A **?** marks the mod's own guess, for a creature that no book describes.
+sizes come from the monster books of AD&D and Dark Sun and from both games' manuals, but the Xorn, the Psurlon and both
+mastyrials are large here to fit their figures. A **?** marks a guess, for a creature that no book describes.
 
-**Cahulaks** tangle a creature with a hit that does damage, unless it saves against petrification. It then loses its
-next turn. They can't tangle a half-giant, anything of size L or more, anyone Enlarged, or anything that a rope can't
+**Cahulaks** tangle a creature with a hit that does damage, which it can save against
+(petrification). If the creature fails its save, it loses its next turn. They can't tangle a half-giant, anything of size L or more, anyone Enlarged, or anything that a rope can't
 hold.
 
-**Carries** is what each has in a new game with the mod's standard options. A merchant's list is what they sell. Where
+**Carries** is what each has in a new game with the mod's standard options. A merchant's list is the starting stock. The items
+pages have later stock and rewards. Where
 several people share a name, such as the Guards, the list starts with what all of them carry. After **some** comes
 what only one or a few of them have. A number after × is how many, and arrows are counted one by one. The list leaves
 out [a scroll that a defiler may have](FEATURES.md#defilers-scrolls) in a fight, and the
@@ -144,7 +145,7 @@ out [a scroll that a defiler may have](FEATURES.md#defilers-scrolls) in a fight,
 
 ## Shattered Lands
 
-The names are the game's own, and it cuts the long ones short: a "Lsr Fire Elem" is a lesser fire elemental. Where one
+The names are as the game shows them. It cuts the long ones short: a "Lsr Fire Elem" is a lesser fire elemental. Where one
 name belongs to several kinds of creature, the brackets tell you where each is met.
 
 **Alhena** isn't in the tables. She visits the Elven Caravan after the victory, and she has Katura's figure. After his
@@ -239,6 +240,7 @@ def rav_creatures(chunks, mod=None) -> List[RavCreature]:
     without; the sequel's party left out; people first, then by name."""
     from . import dataitems, ravager, ravobjects
     chunks = {**chunks, **ravobjects.great_feyr(chunks)}
+    chunks.update(ravobjects.skeleton_warrior(chunks))
     mod = mod if mod is not None else chunks
     name_at = ravager.creature_field(game.CREATURE_NAME)
     race_at = ravager.sheet_field(game.SHEET_RACE)
@@ -317,13 +319,12 @@ def rav_slugs(rows: List[RavCreature]) -> Dict[int, str]:
 
 def rav_size_text(c: RavCreature) -> str:
     """The size's letter by the sequel's table (sizes.RAV_NAMES: people by race, the rest by name, else
-    man-sized), and " ?" for the mod's guess (sizes.RAV_UNSURE, a thri-kreen, and any name the table lacks)."""
+    man-sized), and " ?" for the mod's guess (any name the table lacks)."""
     from . import sizes
     people = 1 <= c.race <= 8
     if not people and c.name in sizes.RAV_NAMES:
-        return sizes.RAV_NAMES[c.name] + (" ?" if c.name in sizes.RAV_UNSURE else "")
-    letter = sizes.RACES.get(c.race, "M")
-    return letter + (" ?" if (c.race in sizes.UNSURE_RACES if people else True) else "")
+        return sizes.RAV_NAMES[c.name]
+    return sizes.RACES[c.race] if people else "M ?"
 
 
 def rav_tangle(c: RavCreature) -> str:
@@ -357,15 +358,15 @@ def rav_redrawn(c: RavCreature, chunks, mod, data: Optional[dict] = None) -> boo
 
 RAV_INTRO = """## Wake of the Ravager
 
-These are the creatures that [Wake of the Ravager](RAVAGER.md) puts on its maps. The game's own four heroes, Terrannus,
+These are the creatures that [Wake of the Ravager](RAVAGER.md) puts on its maps. The four ready-made characters, Terrannus,
 Thy'rokh, Gerakis and Ar'Anda, aren't among them. A name in two rows is two kinds of creature. A name that is in both
 games is a different creature in each. The game cuts long names short here too: a "Grt Air Elem" is a greater air
 elemental.
 
-**Size** and the cahulaks work as in Shattered Lands. A size with a **?** is the mod's own guess.
+**Size** and the cahulaks work as in Shattered Lands. A size with a **?** is a guess.
 
 **Drawn** tells you whose figure you see. *Redrawn* ones have
-[Shattered Lands' style](RAVAGER.md#shattered-lands-look-in-the-sequel). *The game's* are as the original has them.
+[Shattered Lands' style](RAVAGER.md#shattered-lands-look-in-the-sequel). *The game's* are the original game's figures.
 *The game's (kept)* are originals that already fitted the style.
 
 Some of them turn up late, or only for a while:
@@ -374,8 +375,10 @@ Some of them turn up late, or only for a while:
   Gilad has mentioned her.
 - **El's spirit** is in the Yuan-ti Tunnels. He looks like the Shadow and speaks with El's recorded voice.
 - **Surrakina's hires**, two humans and a dwarf, flee from El's Temple. They leave no loot and give no XP.
+- **Garzak** carries nothing at first. If you gave him the magic tapestry, it is on his body.
+- **The Bit o'Tarrasque** is only a speck in the game's files. For the creature in the fight, see the Tarrasque.
 - **Feyrs** come out in Tyr's streets [at night](PLAYING-WITH-THE-MOD.md#day-and-night), one to four together. The mod
-  made them from the Great Feyr, but small, so cahulaks can tangle them.
+  made them from the Great Feyr, but small, so cahulaks can tangle them. Every third night one Great Feyr comes in their place.
 """
 
 

@@ -44,7 +44,7 @@ _PEOPLE: Dict[int, Tuple[str, ...]] = {  # by name, whatever the race on the she
     MINDS: ("Psurlon", "Psurlon Adept", "Mind Flayer", "Mindflayer", "Prim. Marakian", "Int. Devourer", "Int.Devourer",
             "Great Feyr", "Feyr"),
     LIZARDS: ("Ssurran", "Ssurran Raider", "Ssurran Young", "Ssovan", "Laussa", "Dirssa", "Silt Runner",
-              "Runner Leader", "Yuan-ti", "Kartang", "Giant Snake"),
+              "Runner Leader", "Runner Guard", "Raider Leader", "Yuan-ti", "Kartang", "Giant Snake"),
     SLAVERS: ("Slaver Guard", "Slave Hunter", "Slave Leaders", "Scar", "Scar's henchman", "Low Warren Thug",
               "Warren Chief", "Thief", "Thug", "Mercenary", "Hired Knife"),
     TEMPLARS: ("Templar", "Defiler", "Hired Defiler", "Dagolar", "Balkazar", "Balkazar's Image", "Wyrmias",
@@ -77,7 +77,7 @@ def choices(kit_ids) -> Tuple[int, ...]:
 SHEET_VALUE = 4  # (four bytes)
 OURS_SHIFT, OURS = 30, 1  # (bits 30 and 31: 01 for a value of the mod's)
 ENEMY_SHIFT, ENEMY_MASK = 22, 0x1F  # (bits 22-26: the enemy's kind, 0 none; 0-21 are kept free for weapon
-#                                       proficiencies and 27-29 for a dwarf's focus)
+#                                       proficiencies, 27 is a psionicist's Meditative Focus, mindskills.FOCUS_BIT, and 28-29 are free)
 
 
 def enemy_of(value: int) -> int:
@@ -154,6 +154,7 @@ def to_hit(gd, attacker: Optional[int], target: Optional[int]) -> Optional[Tuple
 MARK = b"ENEMY"  # (the helpers' ENEMY_BITS stand behind it, right after LARGE_BITS)
 ENEMY_BYTES = sizes.MAP_COUNT // 2
 OFF, REQUEST, ASKED = ENEMY_BYTES, ENEMY_BYTES + 1, ENEMY_BYTES + 2  # (after them: ENEMY_OFF, ENEMY_REQ, ENEMY_ASKED)
+PART = ASKED + 2 + 404  # (and ENEMY_WORDS, a fixed room: where the next part of the tail starts)
 
 
 def enemy_table(gd) -> bytes:

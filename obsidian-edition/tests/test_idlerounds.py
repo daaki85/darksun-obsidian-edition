@@ -3,9 +3,10 @@ import random
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import art, idle, idlepeople, idlerounds, idlewhole, isles
+from dsloader import art, idle, idlebreath, idlepeople, idlerounds, idlewhole, isles
 from dsloader.idlerounds import CHANCE, LONGEST, ROOM, Rounds
 
 AT = 40
@@ -93,6 +94,23 @@ class Layout(unittest.TestCase):
             self.assertEqual(sum(w for _, w in loop), ticks)
             self.assertTrue(all(idlerounds.ARRIVED <= w <= LONGEST for _, w in loop))
 
+    def test_nobody_looks_about_in_a_fight(self):
+        """The rounds in which the head turns are the second half, and a jump in a fight goes to none of them."""
+        looks = [[(5, 60), (0, 60)], [(6, 60), (0, 60)]]
+        rest = [[(1, 60), (0, 60)], [(2, 60), (0, 60)]]
+        for most, shown in ((4, {0, 1, 2}), (2, {0, 1})):
+            made = idlerounds.laid(Rounds(0, (*rest, *looks), late=True, looks=True), 40, lambda frame, wait: bytes((frame, wait, 0)),
+                                   lambda to, bits, last, calm: bytes((to, bits, 1, calm)), most)
+            seen = set()
+            for jump in (s for s in made if s[2]):
+                self.assertTrue(any(made[jump[0] - 40 + n][0] in (5, 6) for n in range(32) if n & jump[1] == n), most)
+                for n in (n for n in range(32) if n & jump[1] & jump[3] == n):
+                    at = jump[0] - 40 + n
+                    while not made[at][2]:
+                        seen.add(made[at][0])
+                        at += 1
+            self.assertEqual(seen, shown)
+
     def test_a_script_with_little_room_has_fewer_rounds(self):
         """The longest of them (Wake's giants) stood still for good when their jumps went past step 255."""
         loops = {slot: self.FOUR for slot in range(0, 32, 8)}
@@ -157,10 +175,37 @@ class People(unittest.TestCase):
 
     def test_a_look_turns_the_head_alone(self):
         rows = figure()
-        one, other, _ = idlepeople.stirring([rows] * 3, 1)[0]
+        one, other, *_ = idlepeople.stirring([rows] * 3, 1)[0]
         self.assertEqual((self.gone(rows, one, 1), self.gone(rows, other, 1)), ({(1, 0)}, {(-1, 0)}))
         for colour in (2, 3, 4, 5):
             self.assertEqual(self.gone(rows, one, colour), {(0, 0)})
+
+    def test_a_face_under_long_hair_moves_whole(self):
+        """A half-giant's hair comes down to the shoulders, wider with each row: the eyes went aside without the mouth."""
+        rows = [[None] * 40 for _ in range(44)]
+        for y in range(2, 14):  # (hair, and the face in it: eyes, a mouth, a chin)
+            rows[y][19 - y // 2:21 + y // 2] = [1] * (2 + 2 * (y // 2))
+        for y, colour in ((6, 7), (7, 8), (8, 7), (9, 7), (10, 9), (11, 7)):
+            rows[y][17:23] = [colour] * 6
+        for y in range(14, 27):
+            rows[y][11:29] = [2] * 18
+        for y in range(27, 44):
+            rows[y][13:18] = rows[y][22:27] = [5] * 5
+        for side, sides in enumerate(idlepeople.stirring([rows] * 3, 1)):
+            for pose, way in zip(sides[:2], (-1, 1) if side == 1 else (1, -1)):
+                down = int(side == 1 and way == 1)
+                for colour in (7, 8, 9):
+                    self.assertEqual(self.gone(rows, pose, colour), {(way, down)}, (side, way, colour))
+        half, full = idlebreath.breath(rows, 2, 44)
+        self.assertEqual(half[2:14], rows[2:14])  # (and as the chest rises, the face isn't pressed together)
+        self.assertEqual(full[2:14], rows[2:14])
+
+    def test_a_head_that_goes_on_over_its_place_is_not_turned(self):
+        """A slaad's back is over its belly from the side, and its snout over that: a slice of the back went to and fro."""
+        rows = figure()
+        one = idlepeople.build(rows)
+        looks = idlepeople.poses(rows, one._replace(top=one.top + 6), False)[:2]
+        self.assertEqual([idlewhole.whole(rows, look) for look in looks], [idlepeople.wider(rows)] * 2)
 
     def test_a_shift_takes_the_arms_and_a_shaft_whole_and_leaves_the_legs(self):
         for robe in (False, True):
@@ -218,7 +263,8 @@ class People(unittest.TestCase):
         for name, top, left, right in (("jaguar-warrior", 0, 0, 24), ("shaman", 2, 10, 22)):
             for wake in (False, True):
                 stands = own_figure(name, wake)
-                nod = [row[left + idlepeople.MARGIN:right + idlepeople.MARGIN] for row in idlepeople.stirring(stands, 1)[1][1]]
+                with mock.patch.object(idlepeople.facing, "known", return_value=None):  # (the nod of a head that doesn't turn)
+                    nod = [row[left + idlepeople.MARGIN:right + idlepeople.MARGIN] for row in idlepeople.stirring(stands, 1)[1][1]]
                 self.assertEqual(set(nod[top]), {None}, (name, wake))
                 self.assertLessEqual(set(stands[1][top][left:right]), set(nod[top + 1]), (name, wake))
 

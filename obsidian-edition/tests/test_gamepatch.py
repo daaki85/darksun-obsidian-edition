@@ -71,6 +71,9 @@ class GamePatchTests(unittest.TestCase):
         self.assertEqual(0x79446 + 2 + by["absorb_no_strength"].replacement[1], 0x794AC)
         self.assertEqual(0x7946D + 2 + by["absorb_end"].replacement[1], 0x794AC)
         self.assertEqual(by["bless_from_cell"].replacement, bytes((0x9F,)))
+        # A pile's two counts: the item, the field, then the number as a long (pushed last first)
+        self.assertEqual(by["pile_laid"].replacement, bytes.fromhex("66ff760c6a5256"))
+        self.assertEqual(by["pile_left"].replacement, bytes.fromhex("8b460e2b460c66506a52ff367853"))
         self.assertEqual(by["fire_elemental"].replacement, bytes((15, 14)))
         self.assertEqual(sorted(p.offset for p in gamepatch.PATCHES if p.name.startswith("brave_fear")),
                          [0x5400 + 0x3CB4 * 16 + 0x30 + n * 0x20 + 0x12 for n in (21, 43, 78, 132)])
@@ -591,9 +594,12 @@ class JumpIntoSiteTests(unittest.TestCase):
     # pp_click's and main_hand_first's (5C832h, in a table of words), and cr_ready's (67790h, in a table of words,
     # its far call's kept segment), and timed_events_full's (208E1h, the middle of "cmp word [bp-18h],0"),
     # far_search_time's (1B5E8h, the middle of "shr ax,4"), the XP table's (3FDF1h, in a table of words) and text_at_edge's (15CFFh and
-    # 15D06h, the middles of "shr cx,1" twice), and kill_paid's (58463h, the last byte of "push [bp-18h]"). (Short jumps, the switch tables' targets and the overlays' entries were checked
+    # 15D06h, the middles of "shr cx,1" twice), and kill_paid's (58463h, the last byte of "push [bp-18h]"), and three
+    # in other overlays than the powers' of psionicbook (5C008h, 7E02Ch, 7FBEBh), and old_class_awake's (5BEB9h, the
+    # last byte of "jl -17h"). (Short jumps, the switch tables' targets and the overlays' entries were checked
     # once against a disassembly too: only "path"'s jnz at 60D82h, in code that patch steps over.)
-    NOT_CODE = {0x7BE9, 0x3FDF1, 0x1B5E8, 0x1BFCA, 0x208E1, 0x5C832, 0x6BBCC, 0x67790, 0x89251, 0x15CFF, 0x15D06, 0x58463}
+    NOT_CODE = {0x7BE9, 0x3FDF1, 0x1B5E8, 0x1BFCA, 0x208E1, 0x5C832, 0x6BBCC, 0x67790, 0x89251, 0x15CFF, 0x15D06, 0x58463,
+                0x5C008, 0x7E02C, 0x7FBEB, 0x5BEB9}
 
     @staticmethod
     def target(at: int, code: bytes) -> int:

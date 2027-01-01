@@ -42,6 +42,7 @@ from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Set, Tu
 from . import arms, dataitems, game, gff, icons, itemart, lightart, npcitems, ravitems, ravspells, ring, worldgear
 from .files import opened
 
+WORN = 16  # (a person's list of what they wear, a shield last)
 PACK, NEXT_FLAGS = 4, 2  # (the item lists' first record's header flags: the pack's; each next item's)
 ITEM_CHARGES = 0x0E  # (a word in the sequel's item record, a byte in Shattered Lands')
 ITEM_SPELL, ITEM_VALUE, ITEM_POWER, ITEM_PLUS = 0x02, 0x06, 0x10, 0x16  # (the sequel's item record: words, a byte)
@@ -550,6 +551,15 @@ def lost_charges(item: bytes) -> bool:
     return kind == ravager.NECK_TYPE and charges == power != 0
 
 
+def fruit_spell(item: bytes) -> Optional[int]:
+    """The spell that a saved game's ITEM should show, if it is a magic fruit that shows another than it holds: Abelard
+    took 1 off the word at +02h, as off a pile's count, and left it in the pack (ravscripts' abelard_fruit, #1998)."""
+    number, shown = struct.unpack_from("<hH", item)
+    kind, = struct.unpack_from("<H", item, ravitems.ITEM_TYPE)
+    power, = struct.unpack_from("<H", item, ITEM_POWER)
+    return power if kind == ravitems.KEEPSAKE_TYPE and 31940 <= -number <= 31999 and 0 < shown != power != 0 else None
+
+
 def first_charges(item: bytes, objects: gff.Chunks, sl_objects: Callable[[], gff.Chunks]) -> Optional[int]:
     """The charges that neck item ITEM had when new: its object's in the sequel (OBJECTS) if that has its power, else
     Shattered Lands' (SL_OBJECTS, read when it is needed), whose item a party brought over. None for an item in neither, and
@@ -606,14 +616,14 @@ def item_record(key: str, objects: gff.Chunks, sequel_text: bytes) -> bytes:
     return bytes(item)
 
 
-def with_pack_items(rdff: bytes, items: Sequence[bytes]) -> bytes:
+def with_pack_items(rdff: bytes, items: Sequence[bytes], place: int = PACK) -> bytes:
     """An object's record with ITEMS after the last item of its pack (a person's list of PACK, a
-    container's contents), or as a new pack if it has none."""
+    container's contents), or as a new pack if it has none. PLACE WORN: of what the person wears instead."""
     recs, end = dataitems.records(rdff)
     recs = list(recs)
     for item in items:
         heads = [i for i, r in enumerate(recs) if r.kind == dataitems.ITEM and r.level == dataitems.FIRST
-                 and r.of == 0 and r.flags == PACK]
+                 and r.of == 0 and r.flags == place]
         if heads:
             last = heads[0]
             while True:
@@ -624,7 +634,7 @@ def with_pack_items(rdff: bytes, items: Sequence[bytes]) -> bytes:
                 last = nxt
             recs.append(dataitems.Record(dataitems.NEXT, last, dataitems.ITEM, 0, NEXT_FLAGS, item))
         else:
-            recs.append(dataitems.Record(dataitems.FIRST, 0, dataitems.ITEM, 0, PACK, item))
+            recs.append(dataitems.Record(dataitems.FIRST, 0, dataitems.ITEM, 0, place, item))
     return dataitems.chunk(recs, end)
 
 

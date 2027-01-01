@@ -20,16 +20,16 @@ TEXTS: Dict[int, str] = {
         "An attack may strike an image instead.",
     75: "INVISIBILITY TO UNDEAD:  Hides one creature from undead until it attacks or casts "
         "a spell at an enemy.",
-    155: "FLESH ARMOR:  The skin hardens to AC 10 minus the user's psionicist level. Without such levels "
-         "the power check picks AC 9 to 2. The higher a roll that works, the better.",
+    155: "FLESH ARMOR:  The skin hardens. A psionicist gets AC 10 minus the psionicist level. Others get AC 9 to 2: "
+         "the higher the roll of the power check, the better.",
     164: "EGO WHIP:  The victim can't attack or cast harmful spells for 1 to 4 rounds.",
     166: "INTELLECT FORTRESS:  Helps the psionicist and party members within 1 square resist "
          "psionic attacks. The psionicist pays the PSP cost.",
     197: "CAT'S GRACE:  Raises the target's dexterity by 1 to 6 pts. Maximum dexterity is 24.",
     # (seven lines fill the box: an eighth spills over its bottom edge)
     # (Body Weaponry's or Animal Affinity's dice: "a psionic power's")
-    198: "ERDLU CLAW:  Gives talons. Unarmed attacks do 1d6+1 and hit as a +1 weapon. Psionic claws and blades "
-         "do 1 more. No help to a thri-kreen's bite. Lasts 5 rounds per level.",
+    198: "ERDLU CLAW:  For 5 rounds per level, unarmed attacks do 1d6+1 or more and hit as a +1 weapon. Psionic "
+         "claws and blades do 1 more. A thri-kreen's bite gains nothing.",
     199: "FOGBOLT:  A bolt of fog clings to one creature: -3 to hit and Armor Class 2 worse for "
          "2 to 8 rounds. A saving throw negates it.",
     200: "REFLECTED IMAGE:  An image of the caster moves with it: an attack may strike the "
@@ -41,8 +41,8 @@ TEXTS: Dict[int, str] = {
     # Slay Living's own text says 3 to 17 (the book's 2d8+1): the game does half of 4d8
     137: "SLAY LIVING:  Kills one target. If the target makes its save it suffers 2 to 16 pts of "
          "damage.",
-    203: "HEAL:  Cures all damage, disease and blindness of one target.",
-    204: "HARM:  Leaves one target with only 1 to 4 hit points. No saving throw.",
+    203: "HEAL:  Restores all hit points of one target. Cures disease, blindness and Feeblemind.",
+    204: "HARM:  Leaves one target diseased and with only 1 to 4 hit points. No saving throw.",
     205: "BLADE BARRIER:  Creates a wall of whirling blades. Inflicts 8 to 64 pts of damage on "
          "creatures in or passing through it, unless they save.",
     206: "WALL OF THORNS:  Creates a wall of thorns. Inflicts 8 pts plus the target's AC in damage "
@@ -60,14 +60,14 @@ TEXTS: Dict[int, str] = {
     212: "RESTORE YOUTH:  Takes back 1 year of magical aging per level of caster, never below "
          "the target's true age. The target must survive a system shock.",
     PICK_SPIN: "PICK POCKETS:  Click on a person, and this thief tries to pick their pocket. "
-               "If it fails, the thief tries to slip away unseen. Not in a fight.",
+               "If it fails, the thief tries to slip away unseen. It can't be done in a fight.",
     # (the arrows' too: seven lines fill the box)
-    PICK_SPIN + 2: "CHILL ARROWS:  Uses a 1st-level slot to make 1 arrow. A hit casts Chill Touch (a save stops it). "
-                   "Lasts until shot. 24 to a stack. Not in a fight.",
-    PICK_SPIN + 3: "SHOCKING ARROWS:  Uses a 1st-level slot to make 1 arrow. A hit casts Shocking Grasp, with no save. "
-                   "Lasts until shot. 24 to a stack. Not in a fight.",
-    PICK_SPIN + 4: "VAMPIRIC ARROWS:  Uses a 3rd-level slot to make 1 arrow. A hit casts Vampiric Touch, with no save. "
-                   "Lasts until shot. 24 to a stack. Not in a fight.",
+    PICK_SPIN + 2: "CHILL ARROWS:  Makes 1 arrow from a 1st-level slot, but not in a fight. A hit casts Chill Touch (a save stops it). "
+                   "You can have 24. They last until shot.",
+    PICK_SPIN + 3: "SHOCKING ARROWS:  Makes 1 arrow from a 1st-level slot, but not in a fight. A hit casts Shocking Grasp, with no save. "
+                   "You can have 24. They last until shot.",
+    PICK_SPIN + 4: "VAMPIRIC ARROWS:  Makes 1 arrow from a 3rd-level slot, but not in a fight. A hit casts Vampiric Touch, with no save. "
+                   "You can have 24. They last until shot.",
     PICK_SPIN + 5: "SHAPESHIFT:  The druid becomes a beast for the fight and heals some wounds. This ends the "
                    "turn, except for a Shapeshifter. A weapon made by a spell is lost.",
     PICK_SPIN + 6: "OWN SHAPE:  The druid takes its own shape again and heals some wounds. This ends the turn, except "
@@ -106,16 +106,16 @@ MANUAL_TEXTS: Dict[int, str] = {
          "up to 4 rounds unless it saves.",
     57: "CHAOS:  Affects 1 to 4 creatures plus 1 per caster level: only warriors and the very "
         "clever or dull may save. They stand confused, go berserk or flee.",
-    29: "FLAME ARROW:  One arrow for every 5 levels of caster, each aimed on its own: 1 to 6 pts "
+    29: "FLAME ARROW:  One arrow for every 5 levels of caster, each aimed separately: 1 to 6 pts "
         "of damage plus 4 to 24 pts of fire damage.",
     152: "CELL ADJUSTMENT:  Heals 1 to 4 pts of damage and cures diseases.",
     # (the game's "equivalent to a broadsword": DSCLOG's NS_FIST and SIZE_DICE make it one, the Arms and
     # Equipment Guide's 2d4 slashing, 1d6+1 against a large target)
-    151: "BODY WEAPONRY:  One arm becomes a blade like a broadsword: unarmed attacks cut for 2d4, or 1d6+1 "
-         "against large creatures. No use while holding a weapon.",
+    151: "BODY WEAPONRY:  With no weapon in hand, one arm becomes a blade like a broadsword. It cuts for "
+         "2d4, or 1d6+1 against large creatures.",
     # (the claws cut: DSCLOG's NS_FIST makes them slashing, the Complete Psionics Handbook's animal attack)
-    145: "ANIMAL AFFINITY:  The psionicist briefly grows claws: unarmed attacks cut for 1 to 10 pts of "
-         "damage. No use while holding a weapon.",
+    145: "ANIMAL AFFINITY:  The psionicist briefly grows claws. With no weapon in hand, they cut for 1 to "
+         "10 pts of damage.",
     # (the Player's Handbook's spells' weapons, p.205 and p.207: DSCLOG's SPELL_BLADES)
     86: "FLAME BLADE:  A blade of fire in an empty hand, used like a sword: 5 to 8 pts of fire damage, "
         "7 to 10 against undead.",
@@ -134,8 +134,22 @@ MANUAL_TEXTS: Dict[int, str] = {
          "fail their save take 1 point and flee in fear for 2 rounds per level.",
     # (what the game does, and the Complete Psionics Handbook's: the maker uses no other power, anyone
     # else in it must beat the static)
-    171: "SYNAPTIC STATIC:  Others nearby must beat the psionicist in a contest to use psionics. The "
-         "psionicist can use no other power while it lasts.",
+    171: "SYNAPTIC STATIC:  Anyone within 90 yards, friends too, must beat the psionicist in a contest to use "
+         "psionics. The psionicist can use no other power.",
+    # (psionicbook: these powers by the Complete Psionics Handbook)
+    141: "PROJECT FORCE:  This ranged psychokinetic \"punch\" does 1 to 6 pts of damage, plus the AC of the "
+         "targeted creature. A save halves it.",
+    142: "BALLISTIC ATTACK:  Hurls a small object at one creature. It must roll to hit, and does 1 to 6 pts of "
+         "damage.",
+    144: "INERTIAL BARRIER:  All within 3 yards take less damage from missiles, fire, acid, gas and some "
+         "breath weapons: a second roll of the dice is taken off.",
+    146: "ENERGY CONTAINMENT:  For 10 rounds a save stops all damage from fire, cold and electricity, with the "
+         "roll doubled. A failed save halves it.",
+    147: "LIFE DRAINING:  Drains up to 6 hit points from another creature and heals the psionicist. Points left "
+         "over stay for an hour, up to 10 above full health.",
+    156: "GRAFT WEAPON:  Makes the weapon in the psionicist's hand part of the body: +1 to hit and +1 damage.",
+    168: "MIND BAR:  Stops 3 in 4 spells and powers on the psionicist's mind, such as charm, feeblemind and "
+         "domination.",
 }
 
 # Creature size as in AD&D (game.RULE_SIZE): the person spells don't take on a large target. And the
@@ -143,13 +157,13 @@ MANUAL_TEXTS: Dict[int, str] = {
 # thri-kreen is never held or charmed by them (no save: the shot is spent, the dice log says why)
 SIZE_TEXTS: Dict[int, str] = {
     31: "HOLD PERSON:  May paralyze up to 4 targets of the humanoid races (human, dwarf, mul, etc.) "
-        "no bigger than man-sized: not thri-kreen or half-giants.",
+        "no bigger than man-sized. It does not work on thri-kreen or half-giants.",
     87: "HOLD PERSON:  Holds humans, demi-humans or humanoids up to man-sized (not thri-kreen or "
         "half-giants) unable to move. Lasts longer as the caster rises in level.",
-    3: "CHARM PERSON:  Changes the target's allegiance in combat. Only character types (human, "
-       "dwarf, etc.) up to man-sized: not thri-kreen or half-giants.",
-    83: "CHARM PERSON OR MAMMAL:  Changes target's allegiance in combat. Works on mammals, and on "
-        "people up to man-sized. Not on half-giants or thri-kreen.",
+    3: "CHARM PERSON:  Changes the target's allegiance in combat. Works on people up to "
+       "man-sized, but not on thri-kreen or half-giants.",
+    83: "CHARM PERSON OR MAMMAL:  Changes target's allegiance in combat. Works on mammals and on "
+        "people up to man-sized, but not on half-giants or thri-kreen.",
 }
 
 

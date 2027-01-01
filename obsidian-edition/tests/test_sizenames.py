@@ -44,7 +44,7 @@ class TuskedNamesTests(unittest.TestCase):
                 sheet = actor.get("sheet", {})
                 if sheet.get("name") == "House Giant":
                     found += 1
-                    self.assertEqual(sizes.size("House Giant", sheet["race"]), "L")
+                    self.assertEqual(sizes.size("House Giant", sheet["race"]), "H")
         self.assertEqual(found, 9)
 
     @unittest.skipUnless(os.environ.get("DSUN_OBJECTS"), "needs the game's SEGOBJEX.GFF (DSUN_OBJECTS)")

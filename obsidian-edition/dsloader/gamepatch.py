@@ -311,6 +311,8 @@ SHAPE_HIT_SITE, SHAPE_ITEM_SITE, SHAPE_PUT_SITE, SHAPE_KREEN_SITE, SHAPE_BLAST_S
 SHAPE_OVER_SITE = NS_IMAGE + 24  # ... and is itself again as the fight ends)
 PICK_NEXT_SITE = NS_IMAGE + 169  # (CHOOSE A SPELL's LEVEL button: the next page with a spell left, DSCLOG's PICK_NEXT)
 FLESH_ROLL_SITE, FLESH_KEEP_SITE, FLESH_LEVEL_SITE = NS_IMAGE + 170, NS_IMAGE + 171, NS_IMAGE + 172  # (Flesh Armor by the power check, DSCLOG's FLESH ARMOR)
+FOE_WAY_SITE = NS_IMAGE + 173  # (the square beside a foe to walk to, DSCLOG's FOE_WAY: foeways.py)
+MANIP_DICE_SITE = NS_IMAGE + 174  # (a spell's damage dice counted, DSCLOG's MANIP_DICE: mindskills.py)
 DUAL_GEAR_SITE = NS_IMAGE + 168  # (DUAL gave a character not yet played its new gear: the Loader's waited for, DSCLOG's DUAL_GEAR)
 LOAD_SITE = NS_IMAGE + 167  # (the save and load window's row shown as chosen: LOAD in use or not for it, DSCLOG's LOAD_PICK)
 CAST_LIST_SITE = NS_IMAGE + 156  # (the computer's casting: the area editor's creatures with spells of their own, DSCLOG's OWN SPELLS)
@@ -425,19 +427,85 @@ RECORDS_TABLE = ((0x680FA, 0x96), (0x6813B, 0x96), (0x6814D, 0x86), (0x68198, 0x
 RECORDS_MOST = 120
 
 
-def menu_places(offset: int, segment: bytes) -> "Patch":
-    """The talk menu's store of a line's place in the script, at OFFSET, left out past the table's 12 words
-    (the patch's comment in PATCHES); SEGMENT is the word of the scripts' data segment, relocated by DOS and
-    so left where it stands. The place is in ax and the line's number at [bp-1]; both are read again after."""
-    return Patch("menu_places", offset,
-                 bytes.fromhex("508a46ff98d1e0ba") + segment + bytes.fromhex("8bd88ec2582689877d02"),
-                 bytes.fromhex("0fb65eff"      # movzx bx,byte [bp-1]
-                               "80fb0c"        # cmp bl,12
-                               "68") + segment  # push the segment
-                 + bytes.fromhex("07"          # pop es
-                                 "7307"        # jnb the end (the flags are the compare's still)
-                                 "01db"        # add bx,bx
-                                 "2689877d02"))  # mov es:[bx+27Dh],ax
+def menu_command(at: int, was: str, *, skip: int, text: int, value: int, peek: int, step: int, enter: int, show: int,
+                 stop: int, scripts: int, screens: int, end: int, close: int) -> "Patch":
+    """The talk menu command's lines and answer, from its first line (AT, 99h bytes: the patch's comment in PATCHES).
+    WAS: the game's bytes. The routines called: SKIP a comma of the script, TEXT its next words, VALUE its next
+    number, PEEK its next byte, STEP past it, ENTER a place of the script (a call), SHOW the end of the print
+    command (the window, then the text's far address pushed: it prints and returns), STOP the command that ends every running script (31h).
+    SCRIPTS and SCREENS are the scripts' data segment and the talk window's stub, relocated by DOS: each of
+    their words stays where it stood. END and CLOSE: the strings that wait for a click and close the talk."""
+    out = bytearray()
+    word = lambda n: (n & 0xFFFF).to_bytes(2, "little")
+
+    def code(text_: str):
+        out.extend(bytes.fromhex(text_))
+
+    def near(op: int, target: int):
+        out.append(op)
+        out.extend(word(target - (at + len(out) + 2)))
+
+    def short(op: int, to: int):  # (TO: from AT)
+        out.append(op)
+        out.append((to - (len(out) + 1)) & 0xFF)
+
+    stored, stuck, add, next_, ask, say, answer = 0x2F, 0x3D, 0x53, 0x59, 0x71, 0x83, 0x8B
+    near(0xE8, skip)
+    near(0xE8, text)
+    code("5250")                 # push dx / push ax: the line's words
+    near(0xE8, value)            # its place in the script
+    code("50")                   # push ax
+    near(0xE8, value)            # is it on? (al)
+    code("59 0fb65eff 9090")     # pop cx: the place / movzx bx,byte [bp-1]: the line's number
+    code("68")
+    out.extend(word(scripts))    # push the scripts' segment
+    code("07 268887f902")        # pop es / mov es:[bx+2F9h],al
+    code("80fb0c")               # cmp bl,12: the table's words
+    short(0x73, stored)          # jnb: no place kept
+    code("01db 90 ba")           # add bx,bx / (mov dx, only to hold the relocated word)
+    out.extend(word(scripts))
+    code("26898f7d02")           # mov es:[bx+27Dh],cx
+    code("3c01")                 # stored: cmp al,1
+    short(0x75, next_)
+    code("fe46ff ff76ff")        # inc byte [bp-1] / push word [bp-1]: the line's number in the window (its low byte)
+    short(0xEB, add)
+    out.extend(word(scripts))    # (a relocated word, never run)
+    code("3846ff")               # stuck: cmp [bp-1],al: any line on? (al 0)
+    short(0x75, 0x6E)            # jne: ask as ever
+    code("b8")
+    out.extend(word(end))
+    near(0xE8, at + say)
+    code("b8")
+    out.extend(word(close))
+    near(0xE8, at + say)
+    code("c94d")                 # leave / dec bp
+    near(0xE9, stop)
+    code("9a4800")               # add: call the window's "add a line"
+    out.extend(word(screens))
+    code("58")                   # pop ax
+    code("83c404 9090")          # next: add sp,4
+    near(0xE8, skip)
+    near(0xE8, peek)
+    code("2c4a")                 # sub al,4Ah: the menu's end?
+    short(0x74, stuck)
+    code("807eff18")             # cmp byte [bp-1],24
+    short(0x7E, 0)
+    near(0xE8, step)
+    code("9a2500")               # ask: call the window's "wait for an answer"
+    out.extend(word(screens))
+    code("0fb6d8 4b 3a5eff")     # movzx bx,al / dec bx / cmp bl,[bp-1]
+    short(0x73, ask)             # jnb: no line, ask again
+    code("01db")
+    short(0xEB, answer)
+    code("6a73 1e50")            # say: push 115, the speaker's window / push ds / push ax
+    near(0xE9, show)
+    code("90")
+    code("68")                   # answer: push the scripts' segment
+    out.extend(word(scripts))
+    code("07 26ffb77d02")        # pop es / push word es:[bx+27Dh]
+    near(0xE8, enter)
+    code("9090")
+    return Patch("menu_command", at, bytes.fromhex(was), bytes(out))
 
 
 def title_leader(at: int, window: int, leader: int) -> "Patch":
@@ -691,6 +759,13 @@ def menu_key(at: int, ask: int, menu: int, table: int, tab: int, end: int) -> Tu
               + bytes.fromhex("ff5e1e")),
         Patch("menu_key_tab", table, struct.pack("<H", tab), struct.pack("<H", end)),
     )
+
+
+def spell_key(at: int, screen: int, end: int) -> "Patch":
+    """C opens the spells no more: it is the calendar's key on the map (DSCLOG's MAP_KEYS), and U alone the spells'
+    (Daaki, 2026-12-31). AT: C's place, the first, in the table of what the letters do on the map and its screens. It held
+    SCREEN, which opens the four screens, and is END now, the routine's end."""
+    return Patch("spell_key_c", at, struct.pack("<H", screen), struct.pack("<H", end))
 
 
 def menu_map_button(at: int, call: bytes, off: bytes) -> "Patch":
@@ -1095,6 +1170,11 @@ PATCHES = (
     # ... Bless and Aid leave out those of the caster's side with an enemy within 28 sixteenths, but
     # the routine (7B03Dh) measured from (x, x) of where each stands: its first push the y (+669Fh)
     Patch("bless_from_cell", 0x7B086, bytes((0x9D,)), bytes((0x9F,))),
+    # Part of a pile laid down by a script (2Fh, 6A894h): the item's field (52h, how many) and the number the wrong way
+    # round in both calls that set them (6A981h the ones on the ground, 6A9B3h the ones left), as the sequel's
+    # pile_laid. Of Pehtucl's guavas (their number is a spell's) four asked for made field 4, the type, 52h
+    Patch("pile_laid", 0x6A981, bytes.fromhex("666a52" "ff760c" "56"), bytes.fromhex("66ff760c" "6a52" "56")),
+    Patch("pile_left", 0x6A9B3, bytes.fromhex("666a52" "8b460e" "2b460c" "50" "ff367853"), bytes.fromhex("8b460e" "2b460c" "6650" "6a52" "ff367853")),
     # ... the fire elementals' resistance classes (the monster kinds' table, 3E45h:00A8h + the
     # kind) were the wrong way round: the fire elemental (kind 32) hurt by +1 weapons (class 14) and
     # the lesser one (33) only by +2 and by fire (13). The fire elemental now class 15, which the
@@ -1236,9 +1316,18 @@ PATCHES = (
     # written over the outermost script's, the next over the one below's, so the talk went astray when it
     # came back there, or at once when its own was hit (Alagorn's list of magic weapons, with enough of them in
     # the packs). The window shows and answers ten lines at most, so a line past the 12th needs no place:
-    # it isn't written now. The segment's word (CBA2h, relocated) stays where it was
-    # (ElWardoLoco found it, 2026-12-24)
-    menu_places(0xCB9A, bytes.fromhex("8137")),
+    # it isn't written now (ElWardoLoco found it, 2026-12-24).
+    # A menu with none of its lines on stood there for ever: WHAT DO YOU SAY? with nothing to click, and the game had
+    # to be closed. Now what was said waits for its click, the talk closes and its scripts end, as at any talk's end
+    # (END, CLOSE and command 31h). Two talks reached it, both mended in the scripts too: Kalinin (scriptfixes)
+    # and Asim Drac (ravscripts). A kept bug of the original that Shattered Lands Enhanced lists; the user's pick, 2026-12-30
+    menu_command(0xCB8B, (
+        "e856cde8cc098956fc8946fae8c505508a46ff98d1e0ba81378bd88ec2582689877d028a46ff98ba81375052e8a505075b26"
+        "8887f9028a46ff98ba81378bd88ec22680bff90201751566ff76fa8a46fffec0509a4800514283c406fe46ffe8f8cce82afa"
+        "3c4a7406807eff187e92e8fcf99a25005142b400488bd00bd27cf28a46ff983bc27eea8bdad1e3b881378ec026ffb77d02e8"
+        "b2cd59"),
+        skip=0x98E4, text=0xD55D, value=0xD15F, peek=0xC619, step=0xC5F8, enter=0x99D5, show=0xB29A,
+        stop=0xAB89, scripts=0x3781, screens=0x4251, end=0x1F1D, close=0x1F11),
     # ... and an archer's pointer showed "can't shoot" (ICON 6006) after a shot that killed, with
     # shots left: the weapon attack routine (5883Ah) counts a combatant's attacks this round in a
     # byte (+181h of the round's tables, 37BDh) and makes it 63h (99) once all are made, and lets
@@ -1473,6 +1562,18 @@ PATCHES = (
     Patch("ironskin_per_level", 0x4302D, bytes.fromhex("02"), bytes.fromhex("01")),
     # Psychic Crush (160): a save stops all its 1d8, as the Complete Psionics Handbook (p.76) has it, not half
     Patch("psychic_crush_negates", 0x43382, bytes.fromhex("40"), bytes.fromhex("c0")),
+    # Magic resistance (79BC5h: 1d100, then the target's number from 7A4A1h): a roll equal to the number resists too, as the
+    # Player's Handbook has it (premium, p. 136), so 75% is 75 in 100, not 74, and 100% all. "jge" (no) made "jg"
+    Patch("resist_equal", 0x79BEE, bytes.fromhex("7d"), bytes.fromhex("7f")),
+    # Project Force (140): a save against breath weapon halves its harm (p. 41), where a save against spell
+    # stopped it all: its kind of save made 2, which no spell has, and that kind's place in the game's table (DS:1E75h)
+    # the breath save, 4, for 1 (the breath's own kind, 6, gets no save at all: 79AE2h). Energy Containment (145): 10 rounds (its time's dice, 10 of 1 already, x a round), not for ever
+    Patch("project_force_save", 0x41F70 + 140 * 32 + 0x1F, bytes.fromhex("c0"), bytes.fromhex("41")),
+    Patch("breath_save_kind", 0x4A7D9, bytes.fromhex("0100"), bytes.fromhex("0400")),
+    Patch("energy_containment_time", 0x41F70 + 145 * 32 + 7, bytes.fromhex("f1d8"), bytes.fromhex("3c00")),
+    # ... and it asks for the target's AC (4E0:7Fh, 58DD3h) as from the front, where it was from behind (its last argument),
+    # without DEX and shield: the book adds the armor class whole (Daaki's choice, 2026-12-30). "push 1" made "push 0"
+    Patch("project_force_front", 0x79D0D, bytes.fromhex("01"), bytes.fromhex("00")),
     # Entangle (73): the plants hold a creature that fails its save for 1 turn (10 rounds), the Player's
     # Handbook's (p.200), not 1 round: its time's dice 1d1 made 10d1
     Patch("entangle_turn", 0x42894, bytes.fromhex("11"), bytes.fromhex("1a")),
@@ -1565,9 +1666,17 @@ PATCHES = (
                         "1e5d1603d8268b07"),
           bytes.fromhex("8b36bc334674f24e6bc615c41e5d1603d8268b070bc07d02f7d8eb1c9090909090909090909090909090909090909090"
                         "9090909090909090")),
-    # Nor has a thing that only a script uses (objects 30029 to 30999: the Staff of Parting, the Elder's Bowl) a spell of its own. A click
-    # on its page went to the spell whose number stands in its record, 0: UNKNOWN again. It closes the page too now.
-    Patch("script_item_page", 0x8B3B8, bytes.fromhex("81ff17797e03e93d07"), bytes.fromhex("81ff17797e00e93d07")),
+    # Nor has a thing that only a script uses (objects 30029 to 30999: the Staff of Parting, the Elder's Bowl) a spell with a page. A
+    # click on its page went to the spell whose number stands in its record (+2, one past it), 0: UNKNOWN again. So did one on the page of
+    # a thing whose power has no text (a ring's or a weapon's, 0 there too, and the Tome of Understanding's and the Manual of Quickness
+    # in Action's, 0B1h and 0B2h; issue 1986). The page only closes now where +2 is 0 or 0ADh to 0C4h, as with no power (+0Fh) at all.
+    # ES:BX is the item already, and AL its +2.
+    Patch("script_item_page", 0x8B394, bytes.fromhex(
+        "8bc66bc015c41e5d1603d826807f0f0074098a46fdb40050e9490781ff4d757d03e9460781ff17797e03e93d07eb"
+        "e3"),
+        bytes.fromhex(
+        "26807f0f007416fec83cac72083cc4720c3cff7408fec0b40050e94707e94a079090909090909090909090909090"
+        "90")),
     # ... and closing the page over CHOOSE A SPELL (creation, a new level) wrote LEVEL and EXIT in the other windows' blue (colour set 4, where this window
     # has 6). The set now goes by CHOOSE A SPELL's window (selector 418h:0, nothing while it is shut); the page's
     # own pointer (438h:0) is reached from there, 2F0h on. The redraw it calls passes over an empty pointer itself.
@@ -1651,7 +1760,7 @@ PATCHES = (
     Patch("shadow_drain", 0x7A9AB, bytes.fromhex("8b76088a460a"), _site(DRAIN_SITE, 6)),
     # The braxat's acid breath (acidbreath.py; none of the game's creatures has kind 18, bit 26 is its alone, and
     # nothing names power 193 or picture 2Bh): the kind keeps its class (11, +1 weapons) and the breath's bit; the
-    # special actions' table (48F30h: 11 bits, then 11 powers) gives that bit power 193, not Fireball; the record is
+    # special actions' table (bookpowers.ACTIONS) gives that bit power 193, not Fireball; the record is
     # the Styr's breath (185: the same cone, target choice and save for half) with a green flash (8010), acid's splash
     # (8200) and sound (50h), picture 2Bh, acid (40h) and 2d10; the picture's entry is the fire breath's (28h), keyed
     # to 193, its object the green one.
@@ -1664,7 +1773,6 @@ PATCHES = (
     Patch("mastyrial_shape", _kind(10), struct.pack("<I", 0x10080020), struct.pack("<I", 1 << 14)),
     Patch("mastyrial_shape_class", KINDS_FILE + 0xA8 + 10, bytes((2,)), bytes((3,))),
     Patch("braxat_kind", _kind(acidbreath.KIND), struct.pack("<I", 0x3C000400), struct.pack("<I", 0x04000400)),
-    Patch("special_action_acid", 0x48F30 + 11, bytes((27,)), bytes((acidbreath.POWER,))),
     Patch("acid_breath", 0x41F70 + acidbreath.POWER * 32,
           bytes.fromhex("061c000010000001000c000001ffff4dff00404cffff622bff000200001104a1"),
           bytes.fromhex("061400001000000100280000064a1f50ff0040490820622bff00400000110a81")),
@@ -1713,6 +1821,8 @@ PATCHES = (
     Patch("flesh_armor_roll", 0x5D6F1, bytes.fromhex("8a46ff"), _site(FLESH_ROLL_SITE, 3)),
     Patch("flesh_armor_keep", 0x5CE2D, bytes.fromhex("8bc7058a00"), _site(FLESH_KEEP_SITE, 5)),
     Patch("flesh_armor_level", 0x7C650, bytes.fromhex("8bd0b80a00"), _site(FLESH_LEVEL_SITE, 5)),
+    # the walk to strike a foe: how far each free square beside it is, the shut-in ones out of reach (issue 1946)
+    Patch("foe_way", 0x22409, bytes.fromhex("8946f8"), _site(FOE_WAY_SITE, 3)),
     # Biofeedback (psionic, effect 4): the game takes 2 off each blow (and any crushing, edged or
     # pointed damage) already, in its damage adjustments (79BF9h), but left none of a blow of 2 or
     # less: at least 1, as the manual's, at its "sub si,2" (79C83h: DSCLOG's BIO_SITE)
@@ -1820,7 +1930,9 @@ PATCHES = (
     # charmed and the fallen too, and the dead's go to the others (the user's choice, 2026-12-29, as the book). DSCLOG's
     # KILL_SHARE, by NS_SIDE's site, counts the living and gives a part and how often to pay it round (a part is a signed
     # word: the 42,500 of two foes was a loss for one member alone). KILL_MARK in the frame tells the award, whose other
-    # callers are the scripts', that a kill pays: then only a creature's being alive (its status under 5) counts.
+    # callers are the scripts', that a kill pays: then a member has a part while alive (its status under 5), unless on no
+    # side (4): the arena's script (81094h) puts the party there for the opening's show, and whoever only watches a
+    # fight gets nothing from it, as in the original game (issue 1970).
     # (the relocated segments of both far calls stay in their places: the first call is jumped over)
     Patch("kill_share", 0x592CE, bytes.fromhex("8bc26bc03a8b1e651603d8268b47048946fe"),
           bytes.fromhex("268b4704" "6bc047" "c4366116" "03f0")  # ES:SI the foe's sheet
@@ -1835,9 +1947,9 @@ PATCHES = (
                                                 "268a471d98a90100767c"),
           bytes.fromhex("6b46fc3a" "c41e6516" "03d8" "268b471c" # AX the creature's status, and its side
                         "8b5e00" "36817ffe") + KILL_MARK        # mov bx,[bp] / cmp word ss:[bx-2],KILL_MARK
-          + bytes.fromhex("7407" "80e401" "3c03" "eb04"         # / je / and ah,1 / cmp al,3 (the scripts': as it was)
-                          "b401" "3c05"                         # / mov ah,1 / cmp al,5 (a kill's)
-                          "1ac0" "9090" "22c4" "767c")),        # / sbb al,al / and al,ah / jbe 6B8EBh: none
+          + bytes.fromhex("7407" "80e401" "3c03" "eb05"         # / je / and ah,1 / cmp al,3 (the scripts': as it was)
+                          "80e403" "3c05"                       # / and ah,3 / cmp al,5 (a kill's)
+                          "1ac0" "90" "22c4" "767c")),          # / sbb al,al / and al,ah / jbe 6B8EBh: none
     # ... and the computer's casting gave a spell's two points both the chosen cell's middle, so its
     # walls were a single point: the four pushes (DSCLOG's NS_WALL: a wall across the line of fire)
     Patch("ai_wall", 0x5A38C, bytes.fromhex("8b46fcc1e004050800508b46fec1e004050800508b46fcc1e00405080050"
@@ -2112,6 +2224,9 @@ PATCHES = (
     # two-handed" for a half-giant with the rule on)
     Patch("two_handed_other", 0x6F33F, bytes.fromhex("26f6470f40"), _interrupt(VEC_TWO_HANDED, 5)),
     Patch("two_handed_new", 0x6F3CC, bytes.fromhex("26f6470f40"), _interrupt(VEC_TWO_HANDED, 5)),
+    # ... and of the same routine's "Cannot use two heavy weapons", "cmp word es:[bx+4],1Eh", the other hand's
+    # weight (DSCLOG answers "not heavy" for the two greatweapons a half-giant Brute may hold: kits.brute_pair)
+    Patch("heavy_other", 0x6F3A1, bytes.fromhex("26837f041e"), _interrupt(VEC_TWO_HANDED, 5)),
     # a spell's description read in (RESOURCE.GFF's SPIN chunk) for its box: "add sp,0Ch" after the
     # read (DSCLOG makes Flaming Sphere's Cat's Grace's with that rule)
     # the two routines that load a GFF chunk (type, number): their stack check "cmp [9Ch],sp"
@@ -2248,6 +2363,7 @@ PATCHES = (
     Patch("page_free_none", 0x248F4, bytes.fromhex("7409"), bytes.fromhex("7418")),
     *big_menu(0x61B20, 0x61B46, 0x580, 0x98, 0x616C3, 0x46F, 0x61AAB, 0x61A57, 0x61ABF, MENU_WORD),
     *menu_key(0x71669, 0x716DF, 0x712D5, 0x71C69, 0x14FB, 0x1DD0),
+    spell_key(0x71BE3, 0x19D5, 0x1DD0),
     menu_map_button(0x61B05, bytes.fromhex("666a016a019a7e03"), bytes.fromhex("666a006a019add07")),
     # Exit's or Saves' question left for the menu: closing it had drawn the map's button under the menu's corner again.
     # Both end in the same code, written twice (61794h, 61867h): the menu's window drawn, then its buttons. The second is now
@@ -2556,6 +2672,13 @@ PATCHES = (
     Patch("purchase_refused", 0x838C1, bytes.fromhex(
         "8bc1f7eb660fb7c0bac0028ec26626290657039a6b0078051e68e12e9a7000780583c40456900ee8b70059eb"), bytes.fromhex(
         "6650560ee8da0059bac0028ec266587428eb119a6b0078051e68e12eeb1300780583c404662629065703ebe7")),
+    # Two of ElWardoLoco's. A save file numbered 11 to 99, put in by hand, was read into a place past the list's ten
+    # (743E2h), over the window's own words and what lies after them: such a file is passed over now ("jl" on a number
+    # below 0 made "jae" on the list's length)
+    Patch("save_list_ten", 0x744B9, bytes.fromhex("0bf67c3a"), bytes.fromhex("3bf7733a")),
+    # ... and whether the outline flashes round the one whose turn begins (57797h, not under Computer Control) was asked
+    # of the record with that creature's thing number, not of its own record ([di])
+    Patch("turn_outline", 0x57797, bytes.fromhex("8bc6"), bytes.fromhex("8b05")),
     Patch("stack_price_one", 0x83BE5, bytes.fromhex("742c"), bytes.fromhex("7428")),
     Patch("stack_price_line", 0x83C0B, bytes.fromhex("508bc15af7ea8bc8511e68f82e"),
           bytes.fromhex("f7e1eb048bc131d2") + _site(PRICE_LINE, 3) + bytes.fromhex("eb0d")),
@@ -3064,8 +3187,9 @@ MENU_PATCHES = frozenset(p.name for p in PATCHES if p.name.startswith(
     ("menu_corner", "menu_frame", "menu_click", "menu_button_", "menu_map_")))
 
 
-from . import idle, speciesenemy  # noqa: E402  (their patches are made with Patch)
-PATCHES += idle.patches(False) + speciesenemy.patches(False)
+from . import bookpowers, computercontrol, idle, mindskills, oldclass, psionicbook, speciesenemy  # noqa: E402  (their patches are made with Patch)
+PATCHES = psionicbook.laid_over(PATCHES + idle.patches(False) + speciesenemy.patches(False) + mindskills.patches(False) + oldclass.patches(False)
+                                + computercontrol.patches(False) + bookpowers.patches(Patch, acidbreath.POWER), psionicbook.SL)
 
 
 class PatchError(Exception):
@@ -3084,7 +3208,8 @@ SPELLS_MANUAL = ("bestow_curse_save", "bestow_curse_until_removed", "remove_curs
                  "bless_keeps_curse",
                  "flaming_sphere_negates", "grease_time", "grease_rounds", "solid_fog_time",
                  "solid_fog_rounds", "spell_turning_time", "spell_turning_rounds", "cause_fear_time",
-                 "quicksand_no_save", "psychic_crush_negates", "entangle_turn", "pebble_damage", "ironskin_charges", "ironskin_per_level",
+                 "quicksand_no_save", "psychic_crush_negates", "project_force_save", "breath_save_kind",
+                 "energy_containment_time", "entangle_turn", "pebble_damage", "ironskin_charges", "ironskin_per_level",
                  "stinking_cloud_dice", "stinking_cloud_round", "chaos_int",
                  "classless_save_level", "color_spray_level", "hold_undead_level", "hold_undead_three",
                  "free_action_stuck", "free_action_loop", "free_action_word", "remove_paralysis_word",

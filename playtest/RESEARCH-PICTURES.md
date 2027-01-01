@@ -222,6 +222,26 @@ lights, an icon's shimmer, the Loader's window in the container, video for a tra
 
 ## Frame rate and cycles (framerate.py)
 
+**Wide view on Recompiled** ([hour of walking, both games](logs/2026-12-31-night-light-playtest.md)).
+Read both counts on F12. The window can show the pointer and camera again without a new game picture.
+For timings take a timestamp after each `game_present` in `runtime/host.c`, with `pictures`, `g_game_pictures`,
+`showing_wide` and `wide_zoom_get()` (12 means 3×). Take differences within the walk only. Near the end of
+`redraw` in `runtime/wide.c` record the elapsed time, the part around `light_world`, the number of sources at
+`shed_lights`, and the time in `cast_sun` since the previous draw. The lighting time is already in the redraw.
+`DS_WIDE_LIGHT=0` also drops moving shadows and relief. For the separate checks set only `DS_WIDE_SUN=0`
+or only `DS_WIDE_RELIEF=0`. Check `sun.on` and `sheet->has_relief` in play. With moving shadows off,
+`sun.minute` stays at zero. Read the game's clock instead.
+
+- Teaquetzl from `selling-junk-celgor`, `startat.py 0x0B 22 33`. Walk north and south at x 360, reversing at
+  y 552 and 744. The two wall torches are in reach of the wide view by night. In Tyr from
+  `ravager-after-ambush` walk at x 1240, reversing at y 1240 and 1448. Use held arrow keys, release before
+  reversing and allow for another step. Read the leader's feet as `startat.py` does. In Tyr the leader is
+  member 2, so give that member the single lantern (`lightprobe.py 0 0 2 0`). In Teaquetzl use `2 0 0 0`.
+  For the four together use `2 2 2 2`. Those light the picture alone. Disable both kinds of save first.
+- After setting the time allow about 20 s for a new hour, check the picture, then measure. Keep any
+  screenshot outside the walk. A test across sunset can start the clock at 17:59:16, walk 15 s, then
+  measure another 65 s. Check for the actual quarter change before attributing a hitch to it.
+
 `python3 framerate.py 20` walks the party back and forth (screen 40,104 to 280,104, a click every
 3 s) for 20 s, out of a fight, and prints: the frames shown a second (DSCLOG's flip_count); those
 steady pace left undrawn (pace_skipped); the steps run and lost (pace_ran, pace_lost: steady pace on
@@ -739,7 +759,7 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
     `teleport.py 1576 744 1416 640`, `walkto.py 1576 760`, the look pointer and a slow press on him (176,72), **Talk is
     the look box's first diamond (200,101)**; the pointer parked at (170,170). `route.py` from the save's spot walks
     into an Arena Guard's fight.
-  - `ravager-save-pages.png`: a second F5 can reach the game instead of the dice log ("SOUND EFFECTS ON", no save);
+  - `ravager-save-pages.png`: up to 3.0.4 an F5 could reach the game instead of the dice log ("SOUND EFFECTS ON", no save: #1915);
     close any window and press it again. The grab made exact: every second column, rows `int(r*2.4)`.
   - `whirlwind.gif`: the arena's second wave ("Yell something back?", No). `camera.py` alone doesn't redraw: use
     `scroll.py` to bring the foes into view before aiming. Window grabs tear now and then: drop those whose slab
@@ -892,6 +912,25 @@ Wake's the Loader draws stand-ins for the great axe, two-handed sword, lotulis, 
 - `xp-next.png`: View Character's lower panel, 690x246 from (888,600), Cilla of `pens-after-arena` picked.
 - `celgor-shop.png`, 1932x540: two whole grabs box-scaled to 960x540, 12 apart. `selling-junk-celgor`, `gameflags.py 760=0 761=0 762=0` in memory (he
   hasn't met the party then), a look at Celgor, Talk, the first answer twice, "Show us what you have".
+
+### Retakes of 2026-12-30
+
+- `wide-inventory-sl.png` and `wide-inventory-ravager.png`, the lower wide half only (the gythka's new words): the picture without the frame box-scaled
+  to 959x541, at (733,619). A right-click opens the parchment and the next one closes it. It stays open when the pointer moves off, so move the pointer to
+  the lower right corner before the grab. Gerakis's hands are swapped first. If the dice log joins after the load, close and open the inventory once,
+  or the small figures are the old ones.
+- `wide-item-box.png`: `giveobj.py 0` with the items' RDFF numbers (Cahulaks +2 in 2293, Chatkcha 2646, Ring of Protection +1 5218, Cloak of Displacement
+  4700, Veiled Robe +2 2582, Boots of Speed 2668), a right-click on each. Chunk 2293 holds six items and the Cahulaks may not be the first. Each
+  parchment is 926x786 from (976,110) of the whole window, box-scaled to 390x333 and put three to a row, 4 apart.
+- Two games at once need two dice logs, and the Loader's lock allows only one in a mod folder: end the first game's log before the second starts.
+
+- `weapon-of-choice.png`, `weapon-picker-options.png`, `creation-weapons.png` ([the log](logs/2026-12-30-weapon-window-pictures.md)). The WEAPONS button
+  (1735,988) opens the window before DONE, so no power has to be picked. EXIT there is at (1310,918), then EXIT at (760,504) in YOU HAVE MORE, and the
+  same character can take another class. The gladiator's is the window alone, 1070x910 from (425,85). The two others keep the 2nd and 3rd of every three
+  dots of 1080x921 from (420,81).
+- **When a window's layout changes, take its pictures again in the same pull request.** The weapon window's words moved up on 2026-12-29 and its three
+  pictures stayed as they were until Daaki asked. To tell whether a picture is old, set it beside a grab cut the same way: rows counted in the
+  picture alone say nothing of the game.
 
 ## Research with pictures, not for the docs
 
@@ -1071,3 +1110,25 @@ All on Dark Sun Recompiled at 1920x1080 (window 1930x1113, the grab cropped at 5
 - `wide-rich-map.png`: parts of the richer maps' own pictures: the lava of Shattered Lands' volcano and the pond near Humbleton, `DS_WIDE_RICH=0` on the left.
 - `species-enemy.png`: a whole grab of the window at half size.
 - `widedice.py` and Shattered Lands' dice log can't both run from one mod folder: stop one before the other.
+
+## Retakes of 2026-12-31
+
+All wide, on Dark Sun Recompiled with the window at 1930x1113 and the picture at (5,28); positions are the picture's.
+
+- **The stone pointer on the Journal and the world map** needs the program's page mailbox: start it with `DS_CALENDAR=DIR/calendar`, a file holding `?`, and
+  give the dice log the same folder (`pagescreen._session`, `pagescreen._pid`, as `pagedice.py` does). Without it the pages open in a Tk window, with the
+  system's white arrow. `widedice.py` alone sets only the sheets.
+- **The Journal's place** after a load: `gameflags.py n198=LOW n199=HIGH`, the last entry's id cut into two signed 16-bit numbers. `n178=4 n175=2 n189=16384`
+  opens three quests of the Isles.
+- **The world map film**: `pens-after-scar`, `startat.py 7 60 50`, `teleport.py 1000 1000 840 890` (the arrival square is shut in), `startat.py 8 64 60`,
+  `startat.py 10 64 12`, `gameclock.py 6`.
+- **`wide-tyr-day-night`**: `lightprobe.py 3 0 0 0` only before the night half. By day a real coin adds nothing, but the probe's does. `ravclock.py` 12 and 23.
+- **`wide-arena-night-fight`**: `arena-celgor-user`, `gameclock.py 23`, out through the gap in the bones, the pointer at the bottom edge for a second so
+  the platform is in view, then a click on it. A round fought with Tab and Return, G when a member can't reach.
+- **`wide-night-light`**: `gameclock.py 0`, the wheel down until the room's right wall shows, once with `DS_WIDE_LIGHT=0`.
+- **`combat-log-detail`**: the + at (1874,728) gives the 12 lines with their tabs.
+- **`backstab-see-through.gif`**: `ravager-after-ambush`, START GAME from the title, Ar'Anda's turn: Tab and Return.
+- **`magic-glint.gif`**: `pens-after-arena`, `setitem.py 15 63`, `itemplus.py` on 15, 18, 20 and 21, a look at the inventory, then the map.
+- A change of the wheel's zoom stays for the next start: set it back. The pictures are at the program's
+  normal zoom (`zoom=3` in `dsun.ini` beside the program); at 2.5 the figures and labels come out too small.
+- **The arena with the mended shadows**: `gameclock.py 23` in the middle of a fight turns it to night, and the shadows follow at the next step of the map.

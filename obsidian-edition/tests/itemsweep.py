@@ -94,7 +94,7 @@ def wanted(games, rec, typ, name):
     out = []
     if plus > 0 and kind in RINGS[sequel]:
         out += [("AC bonus", str(plus)), ("Saving throws", f"+{plus}")]
-        out += [("With another", "Only the better ring")] if kind == RINGS[sequel][0] else []
+        out += [("Of two rings", "Only the better one")] if kind == RINGS[sequel][0] else []
     if plus > 0 and kind in UNARMORED[sequel]:
         out.append(("AC counts", "Only without armor"))
     if plus > 0 and kind == ROBE[sequel]:
@@ -121,7 +121,7 @@ def wanted(games, rec, typ, name):
     if first <= power < first + 6:
         return out + ([(("STR", "DEX", "CON", "INT", "WIS", "CHA")[power - first], str(charges))] if charges else [])
     if power == (0x146 if sequel else 249):
-        return out + [(None, "all psionic strength back")]
+        return out + [(None, "all your psionic strength back")]
     if sequel and power == 0x147:
         return out + ([("Movement", "")] if charges else [])
     if sequel and typ[9] == 0 and power in (317, 318):

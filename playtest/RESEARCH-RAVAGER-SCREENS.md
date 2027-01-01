@@ -86,7 +86,7 @@ once a second while the view stands still, and a new DARK has the view drawn aga
 the last area's DARK gave pink specks beside the walls until the party walked). `ravtone.py warm|neutral [FLAG]` swaps the tone
 in guest memory (a test edit: WS_GAIN at header + 5F8Bh, WS_DAC_SUM at + 5FD1h in the 2026-11-22 build:
 check the listing) for a same-view comparison. Same-view toggle: write the
-header's +1872, press C then Escape (the left half redrawn). The header (signature `DSCLOGR1`) has
+header's +1872, press U then Escape (the left half redrawn). The header (signature `DSCLOGR1`) has
 wall_shadows at +1872, the passes drawn at +1874, DARK's builds at +1876 (DSCLOG2's own, past DSCLOG's
 header; +148 to +152 were theirs before the port's fields took them): find it in guest memory to check it ran. `RAV_LOADER=1 sh ravstart.sh FOLDER`
 loads it; rebuild with `nasm -f bin -I dos/ -o dos/DSCLOG2.EXE dos/dsclog2.asm`.

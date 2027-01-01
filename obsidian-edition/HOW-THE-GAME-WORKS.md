@@ -99,6 +99,8 @@ highest score acts first; a second roll, 0-199, decides between equal scores
 to 10 (or by one, if it's 10 or less already) so they act later in the round.
 It doesn't end the turn: the character keeps the Move and attacks they have left.
 
+In Wake of the Ravager some enemies surprise the party. In the first round they don't roll: each has 30 + the DEX adjustment, and wins any tie.
+
 ## Moving in a fight
 
 From the game's code, and walked in the game square by square:
@@ -147,12 +149,12 @@ hot keys, unless this page says otherwise. Letters work the same with Shift or C
 
 | Key | What the game does |
 |---|---|
-| **A**, **F6** | animations on and off (a message says which); on Dark Sun Recompiled the beasts' and people's [moving while they stand](RECOMPILED.md#figures-that-move-while-they-stand) too |
-| **C**, **U** | the Cast Spells / Use Psionics screen |
+| **F6**; **A** in a fight | animations on and off (a message says which); on Dark Sun Recompiled the beasts' and people's [moving while they stand](RECOMPILED.md#figures-that-move-while-they-stand) too |
+| **C**, **U** | the Cast Spells / Use Psionics screen (with the Loader, **U** alone; **C** opens the calendar) |
 | **E** | the Effects screen |
 | **I** | the inventory |
 | **V** | the View Character screen |
-| **O** | the overhead map (with the Loader, **M** is its key and **O** does nothing on the map) |
+| **O** | the overhead map (with the Loader, **M** is its key and **O** opens the world map) |
 | **G** | in a fight: the member on Guard |
 | **W** | in a fight: the member Waits |
 | **Q** | in a fight: opens the member's END MOVE menu (GUARD, WAIT, END TURN); the manual says that it ends the turn |
@@ -172,7 +174,8 @@ hot keys, unless this page says otherwise. Letters work the same with Shift or C
 | **S**, **T**, **M**, **?** | in the game's tables too, but they do nothing. They seem to be keys for the game's developers, and nothing in play switches them on |
 
 The other letters (**B**, **D**, **F**, **J**, **K**, **L**, **R**, **X**, **Z**) do nothing in the
-game. The mod uses **L** (the combat log) and **R** (the squares in reach) on the map; it uses **T** only with a
+game. The mod uses **L** (the combat log), **R** (the squares in reach), **J** (the Journal) and **K** (the Keys page) on the map, and
+outside a fight **W**, **A**, **S** and **D** walk there as the arrows do. It uses **T** only with a
 body's window open, and **S** only in a shop. **M** (in place of **O**), **U** and **I** open and close screens, as
 [the features page](FEATURES.md#always-on) tells. **Tab**, **Shift+Tab** and **Enter** choose and attack an enemy in
 a fight, so the menu has moved from Tab to **Esc**. **F5** and **F9** are for quick saves.
@@ -562,7 +565,7 @@ does. "Save" means the petrification/polymorph save, unless another one is named
 change](FEATURES.md#spells-saved-against-with-the-spell-save) it is the spell save). Durations are
 in rounds, and a turn is ten rounds. The dice log shows each spell as it works: its dice for damage
 or healing, the save, and each effect that begins or ends. If the log shows more than that, the row
-says so ("the log: ...").
+lists it after "the log:".
 
 For the mod's rules see [spell effects](MAGIC.md#spell-effects) and [psionic powers](PLAYER-GUIDE.md#psionics).
 
@@ -596,7 +599,7 @@ For the mod's rules see [spell effects](MAGIC.md#spell-effects) and [psionic pow
 | Dispel Magic | removes spells | rolls a d100 for each effect. The effect ends on a roll of no more than 50 + 5 x the dispeller's level − 5 x the effect's caster level. (If the target has several effects of one kind, their levels are added.) It can't end Biofeedback, Diseased, Feeblemind, Synaptic Static, Mind Bar, Poisoned, Graft Weapon, No spell use or Stuck, nor the mod's Friends and a stinkpot's Nauseated. With the manual's spells it can't end Cursed either: only Remove Curse does. The log: each d100 |
 | Magical Vestments | AC 5, 1 better per 3 levels above 5; 5 rounds a level | the same |
 | Negative Plane Protection | stops one draining attack by undead | the game's own never worked; the patched game: a save against paralysis/poison/death stops one, and the undead takes 2d6 |
-| Prayer | +1 to hit and saves for friends, −1 for foes; 1 round a level | the same; the log: the effect, and each save's ±1 |
+| Prayer | +1 to hit, damage and saves for friends, −1 for foes; 1 round a level | the same; the log: the effect, and the ±1 of each attack, hit and save |
 | Protection from Fire | +3 on saves, half damage | as Resist Fire, lasting 1 turn a level; the log: as Resist Fire |
 | Remove Curse | ends Bestow Curse; unreadies cursed items | ends Cursed (Bestow Curse's or Curse's), and puts a lowered STR back to the score (the game's own ended no curse); the log: the curse's end and the STR change |
 | Remove Paralysis | ends paralysis and slow | ends Paralyzed and Slowed |
@@ -620,7 +623,7 @@ For the mod's rules see [spell effects](MAGIC.md#spell-effects) and [psionic pow
 | Cause Critical Wounds | 6–27 | 3d9 in the game; 3d8+3 with the patched game |
 | Conjure Elemental (four) | 1 turn a level | summons one for 10 + 1 a level rounds |
 | Cure Critical Wounds | heals 6–27 | heals 3d8+3 |
-| Deflection | small missiles miss | missile attacks miss it |
+| Deflection | small missiles miss | missile attacks miss it, and breath weapons do nothing to it |
 | Dispel Evil | AC −7 against summoned evil creatures, which save when hit | AC −7 against evil; no save for the creature |
 | Flame Strike | 6d8; save for half | the same, fire |
 | Insect Plague | 1 a round, blocks sight, no spellcasting | each round in the cloud: no spells for a round, and on a failed save 1 damage and Afraid, 2 rounds a level (seen in DOSBox) |
@@ -695,12 +698,13 @@ their own:
   −1 (Lend Health) to −7 (Mind Blank). A 1 always works and a 20 always fails;
   a failure says "psionic power check fails" and costs half the PSP. The game
   also keeps a number for each power a character knows, and adds anything
-  above 1 to the score, but no code was found that raises it. Near someone
-  else's **Synaptic Static**, the user first rolls a d20 against that number
-  (the game reads the ability for it and drops it, so it's 1 for most
-  characters): over it, "psionics disrupted by static". Otherwise the Static's
-  keeper rolls a d20 at or under their own Synaptic Static score, and no lower
-  than the user's, to disrupt it. The log shows each of these rolls.
+  above 1 to the score, but no code was found that raises it. Within 90
+  yards of someone else's **Synaptic Static**, friend or foe, the user first
+  rolls a d20 against the score of the power: over it, "psionics disrupted by
+  static". Otherwise the Static's keeper rolls a d20 at or under their own
+  Synaptic Static score, and no lower than the user's, to disrupt it. That score
+  is 2 lower past 20 yards and 5 lower past 50 (*The Complete Psionics
+  Handbook*, p. 91). The log shows each of these rolls.
 - **Detonate** (the daggorans use it too): besides 1d10 from the blast, it picks
   the most fragile item that the target wears. Each item has a fragility number,
   and the lowest is the most fragile: a cloak has 3, a bone helm or leather
@@ -719,9 +723,12 @@ their own:
   resists it. **With the Loader**, a party member defends
   with its best defence mode, as the manual says ([psionics](PLAYER-GUIDE.md#psionics)).
 - **Mind Bar** adds 75% magic resistance against mind-affecting spells:
-  charms, holds, Scare, Confusion, Chaos, Feeblemind, Minor Malison. The log's
+  charms, holds, Scare, Confusion, Chaos, Feeblemind, Minor Malison, and
+  against Domination and Mass Domination. The log's
   magic resistance line counts it, and Lower Resistance halving the result
   (with the manual's spells: 30% + 1% a caster level off instead).
+- **Magic resistance** is a d100 against the creature's number. The games stop the spell on a roll
+  under it. **With the Loader** a roll equal to it stops the spell too, as in AD&D.
 - **Body Weaponry** makes unarmed attacks 2d4; **Animal Affinity** at least
   1d10. Only the first of a creature's natural attacks: a thri-kreen's four
   claws, not its bite. **With the Loader**, Body Weaponry's arm is the
@@ -740,13 +747,13 @@ also logs the power check and the PSP spent; for a power that allows a save, the
 |---|---|---|---|
 | Detonate | 1d10 to everyone within 10'; may turn an item to ash | 1d10 to the target only, no save; then destroys its worn item that breaks most easily on a d20 under 15 less its plus (above) | the blast's damage and the item check |
 | Disintegrate | save vs death or turned to ash | save vs paralysis/poison/death (the same save) or 10,000 damage | the save and the damage |
-| Project Force | 1d6 plus the target's AC | 1d6 plus the target's AC (less against a good AC), no save | the 1d6 and the HP lost (with the AC in it) |
-| Ballistic Attack | 1d6 on a successful hit | 1d6, no attack roll, no save | the damage |
-| Control Body | the target fights for you at −6 to hit | Charmed for 5 rounds on a failed save vs paralysis/poison/death: it joins your side under the computer's control, with no −6 | the save and the charm |
-| Inertial Barrier | halves damage from breath, missiles, gas, acid, ice storms | missile attacks miss its user outright; nothing else | "missile attacks miss it" |
+| Project Force | 1d6 plus the target's AC | 1d6 plus the target's AC, DEX and shield counted (less against a good AC), half on a save vs breath weapon | the 1d6, the save, the damage with the AC in it and the HP lost |
+| Ballistic Attack | 1d6 on a successful hit | 1d6 on a successful roll to hit | the roll to hit and the damage |
+| Control Body | the target fights for you at −6 to hit | on a failed save vs paralysis/poison/death it joins your side for 5 rounds, under the computer's control, at −6 to hit | the save, the charm and the −6 |
+| Inertial Barrier | halves damage from breath, missiles, gas, acid, ice storms | missiles, Ballistic Attack, fire, acid, gas and some breath lose a roll of their own damage dice, without pluses. It guards everyone within 3 yards of its user. It doesn't stop Magic Missile, Project Force, plain heat or cold, light or a gaze | the dice taken off |
 | Animal Affinity | claws, 1d10 | unarmed attacks at least 1d10 | the effect |
-| Energy Containment | no damage from electricity, cold, fire, heat, sound | no damage that is only fire, cold, electricity or magic | the effect |
-| Life Draining | drains up to 6 HP as extra HP for an hour | 1d6 damage, the same as extra HP for the user | the drain roll and the HP |
+| Energy Containment | no damage from electricity, cold, fire, heat, sound | for 10 rounds, a save against fire, cold or electricity rolls a doubled d20: no damage if it's made, half if it fails | the save and the damage |
+| Life Draining | drains up to 6 HP as extra HP for an hour | 1d6 damage. It heals the user first, and the rest is extra HP for an hour, up to 10 above full health | the drain roll and the HP |
 | Absorb Disease | takes the target's disease to cure it | takes the disease (the mod's fix: the game also gave 1d6 STR) | the effect |
 | Adrenalin Control | STR + 1 to 6 | STR + 1d6, at most 24 (with the manual's spells not added to Strength's: the bigger counts) | the 1d6 and the STR |
 | Biofeedback | damage −2 and AC −1 | AC −1, and 2 off each blow and any other crushing, edged or pointed damage, leaving 0 of a blow of 2 or less (with the manual's spells at least 1) | "AC −1", and `-2 Biofeedback` on a hit's line |
@@ -755,18 +762,18 @@ also logs the power check and the PSP spent; for a power that allows a save, the
 | Displacement | attacks miss the image; AC −2 | AC −2 | the effect |
 | Enhanced Strength | STR up to 24, cost twice the points | STR 24 (a higher one kept), cost (24 − STR) × 2 | the effect and the PSP |
 | Flesh Armor | armour by level, no penalties | AC 10 − psionicist level at best; without psionicist levels it did nothing, and now the power check picks it by the book: 1 AC 9, 2 AC 8, 3-4 AC 7, 5-6 AC 6, 7-8 AC 5, 9-10 AC 4, 11+ AC 3, and 1 better on the power score itself | the effect with its AC, and the AC the check gave |
-| Graft Weapon | +1 to hit, can't switch weapons | +1 to hit; stops picking pockets, locks and climbing | the effect |
+| Graft Weapon | +1 to hit, can't switch weapons | +1 to hit and +1 damage; stops picking pockets, locks and climbing | the effect, and both bonuses |
 | Lend Health | gives HP, within both maximums | gives the target's missing HP, keeping the user at 5 or more | the HP both ways |
 | Share Strength | gives STR at 2 for 1 | target + a, user − 2a (a up to 24 − its STR and (the user's STR − 3) / 2) | the effects (not the amount) |
 | Domination | controls the target; combat only | Charmed for 5 rounds on a failed save vs petrification/polymorph (vs spells with [the mod's rule](FEATURES.md#spells-saved-against-with-the-spell-save)); combat only | the save and the charm |
 | Mass Domination | up to 5 creatures | up to five creatures, each aimed at in turn, for one PSP cost (by the first one's level); each saves as against Domination or is Charmed for 10 rounds | each save and charm |
 | Psychic Crush | up to 6 damage | 1d8, half on a save vs paralysis/poison/death (with the Loader a save takes it all, as the Complete Psionics Handbook); psionic defence first | the defence, save and damage |
-| Superior Invisibility | unseen; ends if it attacks | Invisible; attacking or casting at an enemy ends it | the effect |
+| Superior Invisibility | unseen; ends if it attacks | Invisible through 15 blows of its user's | the effect |
 | Ego Whip | stunned 1d4 rounds | can't attack or cast harmful spells for 1d4 rounds; psionic defence, no save | the defence and the effect |
 | Id Insinuation | paralyzed 1d4 rounds; combat only | Paralyzed 1d4 rounds; psionic defence, no save; combat only | the defence and the effect |
 | Psionic Blast | believes it has lost 80% of its HP | psionic defence first; then, on a failed save vs paralysis/poison/death, the target really loses HP down to a fifth of its maximum. With the Loader, a party member gets the HP back when the fight ends, and wakes if unconscious. Until then, a blow that would kill them only knocks them out | the defence, save, HP lost and given back |
-| Mind Bar | 75% resistance to mind spells | the same | the resistance roll |
-| Synaptic Static | no one nearby can use psionics | its keeper can't; anyone else must beat the static (above) | the contest |
+| Mind Bar | 75% resistance to mind spells | the same, and to Domination and Mass Domination | the resistance roll |
+| Synaptic Static | no one nearby can use psionics | its keeper can't use another; anyone else within 90 yards must beat the static (above) | the contest |
 | Tower of Iron Will, Intellect Fortress, Mental Barrier, Mind Blank, Thought Shield | defences against psionic attacks; Mind Blank always on, at no cost | defence modes (above), which you must put up beforehand. At rank 1 they score 4, 3, 2, 1 and 1, so Mind Blank and Thought Shield never beat the WIS − 7 that everyone has. With the Loader, the game picks the best one by its power score, and Intellect Fortress also guards the party members beside its owner ([features](FEATURES.md#psionic-defence-modes)) | the defence rolls, and the mode used |
 
 What each power costs to use and to keep up is in the game's own table, given
@@ -892,14 +899,17 @@ works as a fire ring: [its fix](GAME-BUGS.md#in-wake-of-the-ravager)).
 
 Junk piles, haystacks and wardrobes are searched by one of the game's scripts,
 each with a roll of its own: 0 to N, each number as likely. A low roll finds
-nothing, and junk and hay stop giving anything once the party has found 6
-things in them (each kind counts its own finds); wardrobes count every search,
-and after 6 every wardrobe is empty.
+nothing. A junk pile or a haystack stops giving anything once the party has found 6
+things in it. A wardrobe counts every search, and after 6 it is empty.
+
+Each pile and each wardrobe has a count for itself. In the original game all the haystacks
+shared one count, and so did the junk piles and the wardrobes: 6 finds in one haystack left
+every other haystack with nothing. In a game saved before this change, every pile starts again.
 
 | Search | Roll | Finds nothing on | What the rolls find |
 |---|---|---|---|
-| Junk pile | 0-14 | 0-1, or after 6 finds in junk | 2 a scorpion that strikes and is dodged (no damage); 3 a scrap of paper ("Watch out for the..."); 4 a dead rat; 5 stale bread; 6 a piece of a grainpot; 7 a rat's bite (0-4 damage); 8 magic fruit; 9 wood for a club; 10 a drawing of a four-armed statue; 11 trinkets with a gem; 12 dung; 13 arrows; 14 magic fruit |
-| Haystack | 0-10 | 0-2, or after 6 finds in hay | 3 a bone needle; 4 a piece of a pot; 5 a rat's bite (0-4 damage); 6 a table leg for a club; 7 a soiled loincloth; 8 15 ceramic coins; 9 a bug; 10 a small gem |
+| Junk pile | 0-14 | 0-1, or after 6 finds in this pile | 2 a scorpion that strikes and is dodged (no damage); 3 a scrap of paper ("Watch out for the..."); 4 a dead rat; 5 stale bread; 6 a piece of a grainpot; 7 a rat's bite (0-4 damage); 8 magic fruit; 9 wood for a club; 10 a drawing of a four-armed statue; 11 trinkets with a gem; 12 dung; 13 arrows; 14 magic fruit |
+| Haystack | 0-10 | 0-2, or after 6 finds in this haystack | 3 a bone needle; 4 a piece of a pot; 5 a rat's bite (0-4 damage); 6 a table leg for a club; 7 a soiled loincloth; 8 15 ceramic coins; 9 a bug; 10 a small gem |
 | Wardrobe | 0-10 | 0-2 (after 6 searches, empty) | 3 a rat's bite (0-4 damage); 4 a piece of a pot; 5 "Gareth the scribe was here."; 6 magic fruit; 7 a falling pot (0-5 damage); 8 a small gem; 9 a falling pot that misses; 10 "Don't trust Pehtucl." |
 
 The script also has outcomes for the rolls that find nothing: in junk a
@@ -907,6 +917,11 @@ scorpion's bite (0-4 damage) on 0 and a rodent on 1, in hay dung, a skull and a
 mummified rat, in a wardrobe a butterfly, a spider and 15 coins. Its "nothing"
 check comes first, so they never happen: the only scorpion a junk pile gives is
 the one dodged on 2, which does no harm.
+
+**The holes and grates of the sewer temple** are searched in the same way. The party can reach into eight of them: five
+holes and three grates. About 4 searches in 10 find something, and each hole or grate has one find. In the original game the eight
+shared 7 finds, so some could be empty because of the others. A find is one of six, each as likely: a Dagolar
+Slime that attacks (two of the six), a bite for 3 damage, heavy bones, 100 ceramic pieces or a dagger.
 
 How it works: [DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#searching-junk-hay-and-wardrobes).
 

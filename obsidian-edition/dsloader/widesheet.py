@@ -128,28 +128,28 @@ TRAITS = {
                game.RULE_WEAPON_TRAITS),
     "cahulaks": ("TANGLE", "One more attack a round, for the same damage. That attack is at -4 to hit and the others at -2. "
                  "A man-sized or smaller foe that takes damage must save against petrification or lose its next turn.",
-                 "Low DEX makes both penalties worse. Rangers and Twin-blades in light armour have none, nor do "
-                 "Justifiers in any armour. Half-giants, large monsters and Enlarged or bodiless creatures can't "
+                 "Low DEX makes both penalties worse. Rangers and Twin-blades have none in light armour, "
+                 "and Justifiers have none in any armour. Half-giants, large monsters and Enlarged or bodiless creatures can't "
                  "be tangled.", game.RULE_WEAPON_TRAITS),
-    "staff sling": ("STINKPOTS", "Throws stinkpots for 1D3 damage to a foe of any size. A foe that is hit saves against "
-                    "poison or is nauseated: -2 to hit for 1D3+1 rounds.",
+    "staff sling": ("STINKPOTS", "Throws stinkpots for 1D3 damage to a foe of any size. A foe that is hit must save against "
+                    "poison or be nauseated, with -2 to hit for 1D3+1 rounds.",
                     "Undead, and anything immune to poison, are never nauseated.", game.RULE_WEAPON_TRAITS),
-    "polearm": ("REACH", "Attacks a foe beside you or two squares away. The two squares can be straight, or two across "
-                "and one along, but not two diagonally.",
+    "polearm": ("REACH", "Attacks a foe beside you or two squares away. The two squares can be straight ahead, or two "
+                "ahead and one to the side, but not two diagonally.",
                 "It works only with no other weapon in hand. A shield is fine, and so is a bow in the missile slot. "
-                "It reaches over a creature in between, but not through a wall. Foes with polearms have it too.", 0),
+                "It reaches over a creature in between, but not through a wall. Foes with polearms can do the same.", 0),
     "lotulis": ("SECOND FOE", "If you specialize in the lotulis and attack two or more times in a round, the last attack goes "
                 "to a second foe beside you, if there is one.",
-                "The second foe must be on the first one's side, standing and next to you. The attack is against its "
-                "own AC.", 0),
+                "The second foe must be on the first one's side, standing and next to you. That attack is "
+                "rolled against the second foe's AC.", 0),
     "double spear": ("SECOND FOE", "If you specialize in the double spear and attack two or more times in a round, the last "
                      "attack goes to a second foe beside you, if there is one, for 1 less damage.",
-                     "The second foe must be on the first one's side, standing and next to you. The attack is against "
-                     "its own AC. Gladiators only.", 0),
+                     "The second foe must be on the first one's side, standing and next to you. That attack is "
+                     "rolled against the second foe's AC. Only gladiators can use it.", 0),
     "trikal": ("TRIP", "Attacks from two squares away, like a polearm. If you specialize in the trikal and damage a "
                "man-sized or smaller foe, it must save against paralysis or trip and lose its next turn.",
-               "The reach works for anyone who holds it. Half-giants, large monsters and Enlarged or bodiless "
-               "creatures can't be tripped. Gladiators only.", 0),
+               "You can reach two squares only with no other weapon in hand. Half-giants, large monsters and Enlarged or bodiless "
+               "creatures can't be tripped. Only gladiators can use it.", 0),
 }
 # What each item is, a line under its rows (Daaki's ask, 2026-12-06), in our own words: the Athasian
 # weapons from the Dark Sun weapons guide he gave (https://www.geocities.ws/danach.geo/guide_1.html), the
@@ -157,7 +157,7 @@ TRAITS = {
 # Guide; the spells' weapons from their spells. Blurbs only: the numbers stay the mod's (TRAITS).
 BLURBS = {
     "gythka": "A thri-kreen polearm with wicked blades at either end; its thick shaft serves as a staff too.",
-    "cahulaks": "Two four-bladed heads of carved mekillot bone tied to the ends of a long rope, one in each hand.",
+    "cahulaks": "A long rope with a four-bladed head tied to each end. You hold one head in each hand.",
     "lotulis": "Barbed crescent blades on both ends of a long shaft: a weapon even a half-giant is wary of.",
     "double spear": "A spear with a second spearhead on its butt end.",
     "trikal": "A six-foot shaft topped by three blades over sharp serrations, its other end weighted.",
@@ -169,15 +169,15 @@ BLURBS = {
     "two-handed sword": "A long sword lengthened to five or six feet and swung with both hands for great damage.",
     "dagger": "A short, pointed, double-edged blade, one of the oldest weapons and the last one a fighter lets "
               "go of.",
-    "club": "A stout length of wood, narrow at the grip and heavy at the end: anyone can find one and swing it.",
+    "club": "A stout length of wood, narrow at the grip and heavy at the end. The oldest weapon there is.",
     "mace": "The club's descendant: a short haft with a heavy head, flanged, spiked or knobbed, for crushing "
             "through armor.",
     "axe": "A single-edged blade on a stout four-foot haft, held in one hand and swung with the whole body's "
            "weight.",
     "great axe": "A battle axe made big enough for both hands; its long haft puts great force behind every blow.",
-    "pick": "A heavy piercing fluke on a haft: a miner's tool turned weapon, made to punch through armor.",
-    "quarterstaff": "A plain length of hardwood, six to nine feet long, held in both hands: the humblest weapon, "
-                    "and anyone can use it.",
+    "pick": "A miner's pick turned weapon, with a heavy point made to punch through armor.",
+    "quarterstaff": "The humblest of weapons: a plain length of hardwood, six to nine feet long, held in both "
+                    "hands.",
     "polearm": "A blade or hook on a long shaft held in both hands, striking from beyond a sword's reach.",
     "bow": "A bent stave and a string, striking from far beyond the reach of claws and blades.",
     "sling": "A strap with a pouch, whirled overhead to hurl a stone: cheap, quiet and easy to make.",
@@ -203,8 +203,8 @@ BLURBS = {
                   "plates.",
     "scale": "Leather covered in overlapping scales of erdlu or crodlu hide, or rarely metal, like a scaled "
              "beast's skin.",
-    "chain": "Interlocking metal rings over quilted padding: the commonest metal armor in the markets, and a "
-             "heavy one.",
+    "chain": "Interlocking metal rings over quilted padding. It is heavy, but no metal armor is easier to "
+             "find in the markets.",
     "plate": "Shaped metal plates over chain, held by buckles and straps: rare relics, cruel to wear in the "
              "sun.",
     "drake": "The hide of a drake, rare and splendid; the templars of every city-state put its wearer to death.",
@@ -225,8 +225,8 @@ BLURBS = {
     "smoking mirror": "A dagger of black obsidian, polished like a mirror. Cowards who look into it see something "
                       "dark looking back.",
     "arachnida cloak": "A black cloak of spider silk with a red spider on its back. No web or snare will hold to it.",
-    "manual": "A slim book of drills, each page a figure in motion. Whoever works through it moves faster, and its ink "
-              "fades.",
+    "manual": "A slim book of drills, each page a figure in motion. Whoever works through it becomes more agile, "
+              "and its ink fades.",
     "maca": "A flat wooden club with obsidian blades set along both edges. Draj's soldiers carry it to war.",
     "stoneheart": "A golem's heart on a bone handle. Eleven chisels broke before it looked like a mace.",
     "moonlight": "Tectuktitlay calls himself Master of the Two Moons. He held this blade up to both of them, and it "
@@ -245,16 +245,15 @@ BLURBS = {
     "wand": "A slender wand of bone, ivory or wood about a foot long, tipped with metal or stone; each use spends "
             "a charge.",
     "rod": "A metal, wood or bone rod about three feet long, plain or carved. Most hold charges. Each use spends one.",
-    "scroll": "A spell written in its own magic cipher; read aloud, its magic is cast and the writing is gone.",
-    "spell scroll": "A spell written in its own magic cipher. A preserver can learn it from the scroll, and then the "
+    "scroll": "A spell written in magic signs; read aloud, its magic is cast and the writing is gone.",
+    "spell scroll": "A spell written in magic signs. A preserver can learn it from the scroll, and then the "
                     "writing is gone.",
     "psionic": "A psionic item: a psionicist poured a mental power into it, and something of a mind lives on "
                "inside.",
     "lyre": "A small harp, plucked by hand; a magic one works its power when it is played.",
     "deck": "A pack of stiff parchment cards, each with a picture; drawing a card lets its magic loose.",
     "orb": "A sphere like a crystal ball, kept in a stand so it won't roll; many great relics are orbs.",
-    "torch": "A stick wrapped in pitch-soaked rag, carried in the off hand; it burns about an hour, lighting all "
-             "around.",
+    "torch": "A stick wrapped in pitch-soaked rag. It burns for about an hour and lights all around.",
     "lantern": "An oil flame in thick glass under a metal cap, carried by a handle on top; it lights all around.",
     "light lantern": "Behind the glass there is no flame, only a Continual Light spell. It needs no oil and shines "
                      "as white as day.",
@@ -275,7 +274,7 @@ BLURBS = {
     "wind potion": "A sealed flask holding a captive wind; it presses at the stopper, eager to be free.",
     "skull": "A bleached skull, old and dry.",
     "crystal heart": "A heart of clear crystal, a lost spirit's keepsake, cold to the touch.",
-    "journal": "A book written by hand: its owner's own notes and records.",
+    "journal": "A book written by hand, full of its owner's notes.",
     "key": "A key to the locks of the slave pens.",
     "bag": "A small sack or pouch of cloth, leather or burlap; a magic one looks just like any other.",
     "crown": "A crown of precious metal and fine stones, made for a ruler's head; few dare wear one openly.",
@@ -295,7 +294,7 @@ BLURBS = {
     "air drake hide": "The hide of an air drake, light and tough: prized in the markets, and by armorers.",
     "fire drake hide": "The hide of a fire drake, tough and proof against heat: prized in the markets.",
     "feyr teeth": "Teeth of slain feyrs, the beasts born of fear: grim trophies that some collectors prize.",
-    "voucher": "A mine's stamped voucher for ore delivered, as good as coin to those who honor it.",
+    "voucher": "A mine's stamped voucher for ore delivered. Some traders take it in place of ceramic pieces.",
     "ore": "A chunk of ore hacked from a mine; on metal-poor Athas, worth the hauling.",
     "giant skull": "The great skull of a giant, bleached by sun and sand: a curiosity some collectors prize.",
     "rav key": "A key to some lock, worn smooth by its owner's hand.",
@@ -345,7 +344,7 @@ BLURBS = {
     "metal rod": "A rod of metal, hot from the coals, ready for the smith's anvil.",
     "sword blank": "A sword's rough blank, not yet forged or edged.",
     "bellows": "A smith's bellows, to blow the coals white-hot.",
-    "diary": "Someone's own writings, kept close; they may tell more than the writer meant.",
+    "diary": "Somebody's private diary. It may tell more than the writer meant.",
     "bowl": "A carved bowl, kept with care.",
     "jar": "A clay jar with a stopper.",
     "water pot": "A clay pot for carrying water, empty now.",
@@ -363,7 +362,7 @@ BLURBS = {
     "golem heart": "A lump of obsidian out of Tectuktitlay's golem. It hums, and it gets louder when somebody shouts.",
     "tally cord": "A salt hauler's cord, with a knot tied for every load. The last knot is only half tied.",
     "halfling cure": "An old brew of the halfling healers. It takes a whole flower to brew one small pot.",
-    "halfling bloom": "The halfling healers' own flower. Only one grows at a time, and this one is wrapped in wet moss.",
+    "halfling bloom": "The flower that halfling healers use. Only one grows at a time, and this one is wrapped in wet moss.",
     "old metal helm": "A plain metal helm from the black ruins. Whoever had it last hid in a tomb with it, and died there.",
     "living coal": "A coal from a fire that never goes out. It glows brighter with the lid on the jar.",
     "black earth": "Black earth from the Druid's grove. Even at noon it's cool and damp.",

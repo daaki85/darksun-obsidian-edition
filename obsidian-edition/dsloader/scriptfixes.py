@@ -11,6 +11,8 @@ as it is).
   portcullis guard no longer fights back when attacked.
 - The Lava Rifts: the ranger's re-armed sight trigger points at the hermit's handler (endless
   hermit talk, and a second Iron Necklace).
+- Kalinin, when the party struck both groups of his travellers, asked what happened and left no reply to
+  give, so the game had to be closed; now the two written for the dead come up.
 - Gedron: once the extract is delivered, Linara's talk ends with no menu, so Jasmine's spellbook
   can't come up.
 - Checks of the active member's race or sex, or a ranger's flag, read from its combat record,
@@ -51,6 +53,7 @@ as it is).
   Each way back into the pens shut it once more, for good: it was drawn open, and the button did
   nothing. Now it shuts once and stays as the button leaves it; a save where it is shut so has it
   open again.
+- Alagorn's goodbye offered his wand and the obelisk gem at every visit after he had given them; now he only says goodbye.
 
 ElWardoLoco (Preserver Engine) found these:
 - Gedron's Mayor and the Lava Rift hermit announce 4,000 XP without paying it.
@@ -228,6 +231,27 @@ def _ambush() -> Tuple[bytes, bytes]:
 
 
 _AMBUSH_WAS, _AMBUSH_NOW = _ambush()
+
+
+def _guavas_left() -> Tuple[bytes, Tuple[int, ...]]:
+    """What Pehtucl does with the guavas the talker had no room for (his script's own number 0 counts them): each other
+    pack takes what it can, and any still left are laid at the talker's feet, new ones, with a line of the narrator's."""
+    left, guava, new = ("var", 0x82, 0), ("n", -31031), ("n", 9999)
+    any_left = gpl.encode_op((TEST, [("expr", [left, ">", ("n", 0)])]))
+    parts: list = []
+    for member in range(4):  # (things 0 to 3 of the map: the party. The talker's full pack takes none again)
+        given = ("op", gpl.Op(0, 0x39, [left, guava, ("n", member), new]))
+        parts += [any_left, (IF, f"none {member}"), gpl.encode_op((0x16, [("expr", ["(", left, "-", given, ")"]), ("var", 2, 0)])),
+                  ("label", f"none {member}"), bytes((ENDIF,))]
+    parts += [any_left, (IF, "done"), bytes((0x2A,)),
+              say("Your packs are full, so the guavas you can't carry stay on the ground. ", ("var", 0x86, 2), ("var", 0x86, 3)),
+              gpl.encode_op((0x09, [ACTOR])),  # (where the talker stands, for the DROP)
+              gpl.encode_op((0x25, [guava, left, ("var", 0x89, 0x21), ("var", 0x89, 0x22), ("n", 6), ("n", 0)])),
+              ("label", "done"), bytes((ENDIF,))]
+    return flow(*parts)
+
+
+_GUAVAS_NOW, _GUAVAS_AT = _guavas_left()
 
 # GPL 137 at FB5h: a guard (or Pehtucl) attacked within the fountain's room (x 54-80, y over 73)
 # doesn't raise the alarm, "the roar of the fountain masks his voice"; the ambush is at its south
@@ -558,6 +582,10 @@ MORE_ANSWERS = (
     _answers(189, 0x1902, (13, 0), "Dominy: caravans at the well", 19),
     _new_ruler(),
     _answers(208, 0xCEB, (16, 1), "Kalinin: missing women", 17),
+    # Both groups of his travellers struck by the party and all dead: the only opening of his that turned no reply on, so
+    # the talk stood there for ever (played 2026-12-30). SSI's two replies for the dead, as the opening after it has.
+    _after(208, 0xC87, bytes.fromhex("4f00739205afa30f441a30f0e197765c883465e595fa0060"), _flag(15) + _flag(16),
+           "Kalinin: what happened to everyone"),
     _answers(214, 0xA86, (11, 1), "Demothi: the wagon train", 15),
     _answers(216, 0x48A, (4, 1), "Slave: offer help after seeing the whip", 6),
 )
@@ -752,6 +780,9 @@ REPAIRS = SLIPS + SLAVERS_LEAD + (_gate_stays_shut(),) + _heard_awards() + RESTO
     # Don't offer the question that sends him looking for an Alliance contact.
     Repair(5, 0xBF0, _flag(20), gpl.encode_op((0x16, [
         ("expr", [("var", 141, 29), "==", ("n", 0)]), ("var", 14, 20)])), "Semyon: already a member"),
+    # Global 728: he has given his wand and the obelisk gem. His farewell offered both again all the same (issue 1947)
+    Repair(211, 0x5F6, bytes.fromhex("130681"), bytes((JUMP,)) + bytes.fromhex("05f9"),
+           "Alagorn: his wand and the obelisk gem aren't offered again"),
     Repair(41, 0x1D, bytes.fromhex("66090900c8"), bytes.fromhex("6600010029"),
            "Darkhold: the wyvern scene's creature keeps its look text"),
     Repair(195, 0x2B, bytes.fromhex("650909"), bytes.fromhex("65033b"),
@@ -920,6 +951,14 @@ REPAIRS = SLIPS + SLAVERS_LEAD + (_gate_stays_shut(),) + _heard_awards() + RESTO
     # count, so its box showed Dust Cloud where it still poisons. The four are new ones either way: from no one (9999) now
     Repair(145, 0x5EE, bytes.fromhex("398f049179378925910025"), bytes.fromhex("398f04917937892590270f"),
            "Pehtucl's four guavas: none in his own pack changed"),
+    # What didn't fit in the talker's pack he laid down himself (2Fh: the 4 less those given), taken off one guava as off a
+    # pile: one fell, of another item's type, or none. Now the others' packs are tried, and what is left are new ones
+    Repair(145, 0x60F, bytes.fromhex("2f8200917937910025"), _GUAVAS_NOW, "Pehtucl's guavas that don't fit in the first pack",
+           relocate=_GUAVAS_AT),
+    # With every pack full, Mehtar and the Warren Chief lay their gift down themselves (2Fh), 1 of it. That is counted off the
+    # same word, so they kept the thing and a copy lay on the floor. As many as the word says is the thing itself
+    Repair(37, 0x7F0, bytes.fromhex("2f8f0191792d8927"), bytes.fromhex("2f8f7191792d8927"), "the whole fruit laid down"),
+    Repair(125, 0xEFB, bytes.fromhex("2f8f01917543910007"), bytes.fromhex("2f8f07917543910007"), "the whole helm laid down"),
     Repair(137, 0xFB5, _FOUNTAIN_WAS, _FOUNTAIN_NOW,
            "the fountain's roar masks a guard's yell in the passage before it too"),
     # Balkazar's summoning in the temple (GPL 162 at 4Fh): for each vrock he dismisses, the script finds
