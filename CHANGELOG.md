@@ -71,6 +71,8 @@ Releases, newest first (2.20.0 and older in the archive):
 
 - **Fixed: the combat log**: "Merzol's last attack with the double spear goes to Cilla" told of a Gladiator's. The game numbers people anew as they move, and the log
   looked the number up a moment later. It now names whoever struck just before, in the same attack.
+- **Fixed: the combat log** (Wake of the Ravager): a dead Clk'whrr stood in a round's order in place of Meggyn (Codex's playtest). The sequel's helper gives the
+  roll without the name, and the log took whoever had the same tie-break number first, a dead member's old one too. The living come first now.
 
 **Creature sizes checked against the 2nd edition books** (both games, #2042; Daaki's cards, 2026-12-31)
 
