@@ -42,6 +42,10 @@ These came in after the playtest began. Play them in builds of Recompiled 81ae00
   sword again. That is also why the log showed no specialization for his short sword.
 - **The combat log**: the line about a last attack with a double spear or lotulis names the person who struck.
 
+**If you see scrambled purple squares on the map again** (Scar's talk, part 1): I walked to that talk twice and the map was clean both times. Please play
+with `DS_WIDE_STATS=1` set before `go.sh`, and on seeing the squares keep a copy of `$PLAYTEST_WORK/play.out` before the game closes. Say also how
+you moved the view just before the talk (dragged, H, or the party walked off the picture).
+
 ## Set up (Linux)
 
 ```sh
