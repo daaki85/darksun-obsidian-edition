@@ -712,7 +712,7 @@ class HelperTests(unittest.TestCase):
             self.assertEqual((a.cpu.mem_read(a.label("prof_tried") + 1, 1)[0], a.cpu.mem_read(a.label("prof_at") + 1, 1)[0]), (3, 3))
             self.assertEqual(struct.unpack("<H", a.cpu.mem_read(a.label("prof_by") + 2, 2))[0], 6)
             a.frame(0x0A, 12)  # (tumbled from at the end of a call: another's THAC0 is its own)
-            a.cpu.mem_write(a.label("prof_tum"), b"\1")
+            a.cpu.mem_write(a.label("prof_worse"), b"\4\0")
             a.frame(-a.at["swing"], 1)
             a.frame(-a.at["made"], 1)
             self.assertEqual(swing(), 12)
