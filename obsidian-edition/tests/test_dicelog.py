@@ -3958,7 +3958,7 @@ class NewLinesTests(unittest.TestCase):
         roll = entry(kind=dicelog.KIND_SCRIPT, raw=(10 << 8) + 10)
         roll.extra = 2116
         self.assertEqual(log.describe(roll),
-                         ["Dag searches the haystack: 0-10 = 10, a small gem (the party's 1st find of 6 in hay)"])
+                         ["Dag searches the haystack: 0-10 = 10, a small gem (the party's 1st find of 6 in this haystack)"])
         self.assertEqual(log._items_pass(11), [])
         gem = struct.pack("<h", -1500) + bytes(game.ITEM_SIZE - 2)
         items.append(game.ItemSeen(7, 1, "Daaki", None, "Gem", 60, gem, b""))

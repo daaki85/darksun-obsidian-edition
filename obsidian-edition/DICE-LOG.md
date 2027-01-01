@@ -155,7 +155,7 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 | `    X's Bone Long Sword BREAKS: rolled 0 on 0-7, then 0 on 0-19 (1 in 160 after each hit)` | Both rolls came up zero. Replace the weapon. |
 | `  Rampager's acid on Gerakis's Leather Chest Armor: d20 = 12, needs 10 (AD&D's rule: 10 for leather; the game's rule: destroyed without a roll) -> safe` (or `-> CORRODED`) | A 10 or more saves the armour. Without the mod's rule the game would destroy it with no roll. |
 | `  Detonate's blast on Cilla's Bone Helm: d20 = 7, breaks it under 15 (15) -> DESTROYED` | A roll under 15 destroys the item. |
-| `Dag searches the haystack: 0-10 = 10, a small gem (the party's 2nd find of 6 in hay)` | What Dag found, and how many finds the party has had in hay. It lies on the ground until somebody takes it. |
+| `Dag searches the haystack: 0-10 = 10, a small gem (the party's 2nd find of 6 in this haystack)` | What Dag found, and how many finds the party has had in this haystack. It lies on the ground until somebody takes it. |
 | `Dag bashes the safe: d100 = 15, needs 15 or less -> opens` | Strength helps to break open the safe in Gedron. In Wake the safe always holds, so nothing is rolled. |
 
 ## Inventory and shops
