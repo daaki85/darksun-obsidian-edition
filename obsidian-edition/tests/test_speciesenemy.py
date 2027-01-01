@@ -336,6 +336,27 @@ class AskingTests(unittest.TestCase):
         gd.give(1, s.VERMIN)
         self.assertEqual(self.look(ask, gd, 1, False, 4)[0], [])
 
+    def skip(self, gd, member, picks):
+        gd.put(member, s.SHEET_VALUE, struct.pack("<I", s.with_enemy(0, 0) | picks << s.LATER_SHIFT))
+
+    def request(self, gd):
+        value = gd.guest.read(self.AT + s.REQUEST, 1)[0]
+        gd.guest.write(self.AT + s.REQUEST, b"\0")
+        return (value & 7, value >> 3) if value else None
+
+    def test_skipped_psionic_picks_once_a_load(self):
+        for enemies in (True, False):  # (whatever the species enemies' switch says)
+            gd, ask = Party(*[(n, 1, [game.PSIONICIST]) for n in "ABC"], ("D", 1, [game.FIGHTER])), s.Asking()
+            look = lambda load, now: (ask.look(gd, load, self.AT, True, now, enemies=enemies), self.request(gd))[1]
+            self.skip(gd, 1, 2)
+            self.skip(gd, 2, 40)
+            self.skip(gd, 3, 3)  # (no psionicist now)
+            self.assertEqual([look(1, now) for now in (0, 1, 2, 3, 4, 5)], [None, (2, 2), None, (3, 31), None, None])
+            self.skip(gd, 0, 1)  # (skipped since the load)
+            self.assertEqual([look(1, now) for now in (6, 7, 8)], [None] * 3)
+            self.skip(gd, 1, 0)
+            self.assertEqual([look(2, now) for now in (9, 10, 11, 12)], [None, (1, 1), None, (3, 31)])
+
     def test_a_helper_without_the_table_is_let_be(self):
         gd, ask = fight(), s.Asking()
         gd.guest.wrote.clear()

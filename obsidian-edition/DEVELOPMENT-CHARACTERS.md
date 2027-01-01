@@ -264,12 +264,12 @@ none, since Wake has about 200 Draxans, and neither are slimes and golems.
 - **Which creature is of which kind**: `speciesenemy.NAMES`, by the creature's name, then `RACES`, by its race. A member of the
   party counts by race alone. A new creature that belongs to a kind needs its name there.
 - **Where the choice is kept**: the four bytes at +4 of the ranger's sheet. Bits 22-26 hold the kind; bit 30 set and bit 31 clear
-  mark the value as ours. Bits 0-21 are kept free for weapon proficiencies, and 27-29 for later (a psionicist's Meditative Focus
-  has 27).
+  mark the value as ours. Bits 16-21 count a psionicist's [skipped picks](#psionic-picks-skipped-at-a-level-up). Bits 0-15 are kept free
+  for weapon proficiencies, and 27-29 for later (a psionicist's Meditative Focus has 27).
 - **What keeps the choice safe**: the games use those bytes for what a monster is worth, and copy a member's experience there
   when that is the bigger number, which it never is with bit 30 set. The game's class change cleared them, so the patch
   `enemy_kept_in_dual` keeps them. When a member falls charmed to the foes' side, the game pays the party the low 16 bits as
-  experience: `SHARED_kill_share` pays nothing for it, which will matter once bits 0-21 are used.
+  experience: `SHARED_kill_share` pays nothing for it, which will matter once bits 0-15 are used.
 - **The to hit**: `SHARED_enemy_hit`, called from the night's (`NIGHT_HIT`), so every attack gets it. It reads `ENEMY_BITS`, half a byte a
   combatant with a bit for each member, which the Loader keeps (`Enemies`). `hitchance.predict` counts the same 4 for the chance shown.
 - **The window**: `SHARED_enemy_pick`, the weapon window's code in a mode of its own (`LV_ENEMY`), with window 3090, buttons from 0x8E0
@@ -284,6 +284,20 @@ none, since Wake has about 200 Draxans, and neither are slimes and golems.
 - On Dark Sun Recompiled's wide screen the window is cut out whole, as the weapon window is (`pick_window` in `runtime/wide_creation.c`).
 
 Tests: `tests/test_speciesenemy.py`.
+
+### Psionic picks skipped at a level up
+
+Both games lost the picks left on EXIT at a level up. They now come back at the next load (Daaki, 2027-01-01).
+
+- **Counting them**: the level up's own call of the pop-up is passed over (`PROBE_LV_PICK`'s way on, `LV_WEAPONS`' flags), and
+  `SHARED_enemy_pick`'s `PSI_LEVEL` opens it instead. What is left in its count goes to bits 16-21 of the sheet's +4 (`PSI_LATER`).
+- **Asking again**: `speciesenemy.Asking` notes who has some at the first look at the map after a load, and asks each once, by
+  `ENEMY_REQ` with the number of picks in bits 3-7 (31 at most, the rest at the load after). `ASK_ON_MAP` takes them off the sheet and opens
+  the pop-up with that many (`PSI_SEED`; the sequel's `PSI_MORE`, read by `PSI_COUNT`). Picks left again go back on the sheet.
+- The Options tab's switch for species enemies doesn't touch it. A human whose psionicist class sleeps isn't asked until it wakes.
+- Picks skipped before this change aren't known: no save has them.
+
+Tests: `tests/test_skipped_picks.py`.
 
 ## Proficiencies
 

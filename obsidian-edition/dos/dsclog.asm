@@ -5867,6 +5867,7 @@ LV_SHEETS   equ 0x1661          ; DS: the sheets (far, 47h bytes each) and creat
 LV_PARTY    equ 4
 LV_PSI_CALL equ 0x87AB0 - 0x87A9D  ; the psionicists' pop-up's far call's address, less the INT's
 LV_SPELL_CALL equ 0x87AA3 - 0x87A9D ; the preservers' CHOOSE A SPELL's (620:5Ch), as that
+LV_PSI_DONE equ 0x87AB5 - 0x87AA8  ; (past that call, from the compare before it)
 LV_THIEF    equ 17
 probe_lv_pick:
         sti
@@ -5893,6 +5894,10 @@ probe_lv_pick:
         call lv_shinobi
         je .frame
 .other: add ax, 7               ; ... and to its target for any other class
+        cmp word [bp + 8], 0x0C
+        jne .frame
+        mov byte [cs:lv_class], 0x0C
+        add ax, LV_PSI_DONE     ; (past the psionicist's pop-up: PSI_LEVEL's)
 .frame: push word [ss:bx + 36]
         push ax
         push bp
@@ -5903,6 +5908,10 @@ probe_lv_pick:
         jne .scholar_done
         call lv_scholar
 .scholar_done:
+        cmp byte [cs:lv_class], 0x0C
+        jne .psi_done
+        call psi_level
+.psi_done:
         jmp ovr_back             ; (the way back as the overlay manager left it)
 
 ; Character SI (DS the game's) asked for weapon kinds while it has fewer than it is due
@@ -6302,17 +6311,18 @@ pk_take:
         popa
         ret
 
-        SHARED_enemy_pick LV_SHEETS, 0x47, 0x12
+        SHARED_enemy_pick LV_SHEETS, 0x47, 0x12, psi_seed, PSI_LEFT
 enemy_open:                     ; (ENEMY_ASK's: the pop-up)
         cmp byte [cs:showing], 0
-        jne .ret
+        jne enemy_ret
+psi_open:                       ; (and the game's, for the powers)
         mov byte [cs:showing], 1
         call pick_far
         push si
         call far [cs:lv_psi]
         add sp, 2
         mov byte [cs:showing], 0
-.ret:   ret
+        ret
 ; PICK_FAR: LV_PSI the psionicists' pop-up's far address, from its stub. AX not kept.
 pick_far:
         mov ax, ds
@@ -6328,12 +6338,15 @@ enemy_tick:
         movzx si, byte [es:enemy_req]
         mov byte [es:enemy_req], 0
         pop es
+        mov ax, si
+        shr ax, 3
+        and si, 7
         dec si
         js .ret
         push dword [cs:s_resume]
         push word [cs:s_resume_fl]
         call scr_keep
-        call enemy_ask
+        call ask_on_map
         call scr_back
         pop word [cs:s_resume_fl]
         pop dword [cs:s_resume]
@@ -6341,7 +6354,7 @@ enemy_tick:
 
 lv_psi    dd 0                  ; the psionicists' pop-up (620:57h, as fixed up)
 lv_spell  dd 0                  ; the preservers' CHOOSE A SPELL (620:5Ch, as fixed up)
-lv_class  db 0                  ; 0Bh while PROBE_LV_PICK has a preserver gone up a level
+lv_class  db 0                  ; 0Bh while PROBE_LV_PICK has a preserver gone up a level, 0Ch a psionicist
 lv_op_call dd 0                 ; 140:71Ah, a button's state (0 in use, 1 out of use)
 lv_label_call dd 0              ; 140:7FAh, a button's text
 lv_lines_call dd 0              ; 85CC9h, the window's two lines (as PK_HOVER finds it)
@@ -23434,13 +23447,8 @@ psi_ask:
 .shown: mov [si + PSI_SHOWN], al
         mov [cs:psi_seed], cl
         mov byte [cs:psi_mode], 1
-        mov byte [cs:showing], 1
-        call pick_far
-        push si
-        call far [cs:lv_psi]
-        add sp, 2
+        call psi_open
         mov byte [cs:psi_mode], 0
-        mov byte [cs:showing], 0
         movzx cx, byte [PSI_LEFT]       ; (picks left unmade: the game's)
         cmp byte [cs:psi_seed], 0
         je .left

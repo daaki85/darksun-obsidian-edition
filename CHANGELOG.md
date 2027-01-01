@@ -85,6 +85,13 @@ Releases, newest first (2.20.0 and older in the archive):
   Close-quarter Fighting is 2 easier, and it works only with daggers. A Military Scout backstabs under the open sky, and never learns Close-quarter Fighting.
   A Swashbuckler whose weapon of choice is the dagger parries with it: AC 1 better against melee attacks while holding one.
 - **Dev**: DSCLOG's text swap keeps only the room its one message needs, and the held target's code stands in the header's room.
+
+**Flesh Armor by the book's roll for psionicists too** (both games, branch `claude/flesh-armor-psionicists`; Daaki's card, 2027-01-01)
+
+- **Changed**: a psionicist's Flesh Armor gives AC 9 to AC 2 by the roll of the power check, as everyone else's does (The Complete Psionics Handbook p. 60). It was AC 10 minus the
+  psionicist level. The better armor still counts (The Will and the Way p. 46).
+- **Dev**: the helpers' `FLESH_LEVEL` reads the level only where the effect's record holds no roll.
+
 **Gerakis's double spear, and Thornwall with it** (both games, branch `claude/gerakis-double-spear`; Daaki's ask, 2027-01-01)
 
 - **Changed**: in a new game the ready-made Gerakis has a double spear in his right hand and its weapon spec, in place of the bone gythka and the gythka's. The long sword stays in his left. Games

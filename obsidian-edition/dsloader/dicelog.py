@@ -2054,12 +2054,13 @@ class DiceLog:
         return lines
 
     def _species_pass(self, now: float) -> List[str]:
-        """A ranger's species enemy asked for on the map, and the line for one chosen (speciesenemy.Asking)."""
+        """A ranger's species enemy asked for on the map, the line for one chosen, and a psionicist's skipped picks
+        (speciesenemy.Asking)."""
         if self.game is None or self.tsr_hdr is None:
             return []
-        ready = self.species.on and self._map_up() and not self.game.in_combat() and self._trip is None
+        ready = self._map_up() and not self.game.in_combat() and self._trip is None
         return self._in_panel(self.asking.look(self.game, self._party_changed_at, speciesenemy.place(self.guest, self.tsr_hdr),
-                                            ready, now, getattr(self.guest, "allow", lambda ranges: None)))
+                                            ready, now, getattr(self.guest, "allow", lambda ranges: None), self.species.on))
 
     def _menu_word(self) -> int:
         """Where the word of the menu's clicks is in memory."""
@@ -4247,7 +4248,7 @@ class DiceLog:
                 rule += f", at {game.CONTROL_BODY_TO_HIT} to hit"
             if barrier:
                 name, rule = "Inertial Barrier", game.BARRIER_RULE
-            if eid == game.EFFECT_FLESH_ARMOR:  # (on its user alone: the level or the power check has set it)
+            if eid == game.EFFECT_FLESH_ARMOR:  # (on its user alone: the power check has set it)
                 creature = self.game.combatant_creature(owners[0])
                 strength = self.game.flesh_armor_strength(creature) if creature is not None else None
                 rule = rule if strength is None else f"AC {10 - strength}, unless the armor is better"
@@ -6622,11 +6623,9 @@ class DiceLog:
             if bonus:  # (Meditative Focus's is the only one there is)
                 steps.append(f"{signed(bonus)} {proficiencies.FOCUS}")
             out.append(f"    power score {score} = " + " ".join(steps).replace(" +", " + ").replace(" -", " - "))
-        user = self.game.combatant_creature(who) if power == game.FLESH_ARMOR_POWER and works else None
-        if user is not None and not self.game.class_level(user, game.PSIONICIST):
+        if power == game.FLESH_ARMOR_POWER and works:
             better = ", 1 better for rolling the power score itself" if roll == score else ""
-            out.append(f"    {name} gives AC {10 - game.flesh_armor_roll(roll, score)} by the roll "
-                       f"(no psionicist levels){better}")
+            out.append(f"    {name} gives AC {10 - game.flesh_armor_roll(roll, score)} by the roll{better}")
         return out
 
     def _psionic_defence(self, e: Entry, roll: int, defence: int, second: bool) -> List[str]:

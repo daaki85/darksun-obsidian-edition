@@ -622,6 +622,7 @@ DSUN.EXE, and `gamekeys.py dis START` disassembles a key's handler. What matters
   instead, one click on an icon (125, 62) takes it.
 - **A new spell's pick is played for each class that learns it.** A spell written into a save skips CHOOSE A SPELL, so a page that
   never offers it goes unseen ([Mislead](logs/2026-12-28-mislead.md)).
+- **`passto.sh` stands still on a member beside a wall** (the fountain yard's): its clicks can't open the END menu. `toturn.sh N` goes on.
 - **A turn with nothing in reach stalls `toturn.sh`**: its E opened the Effects screen in the slave pens' ambush, and the turns
   stopped there. Close the screen with Escape and end the turn by hand ([log](logs/2026-11-26-sl-saves-scout.md)).
 
