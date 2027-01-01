@@ -251,7 +251,7 @@ character can use those weapons even if the new class or its kit forbids them. T
 
 A ranger's expertise with the bow stands last in both lists.
 
-![The Effects screen: Gerakis made a 9th-level fighter for the picture, WILD FIGHTING, GRAND MASTER OF LONG SWORD and SPECIALIZED IN GYTHKA](docs/effects-weapons.png)
+![The Effects screen: Gerakis made a 9th-level fighter for the picture, WILD FIGHTING, GRAND MASTER OF LONG SWORD and SPECIALIZED IN DOUBLE SPEAR](docs/effects-weapons.png)
 
 *Gerakis was made a 9th-level fighter for this picture. In your game a fighter picks a second weapon spec at 13th level.*
 
