@@ -12,7 +12,7 @@ from dsloader import searches
 class SearchTests(unittest.TestCase):
     def test_haystack_find(self):
         self.assertEqual(searches.describe(7, 10, 2116, (0, 1, 0)),
-                         ["Haystack searched: 0-10 = 7, an old, soiled loincloth (the party's 2nd find of 6 in hay)"])
+                         ["Haystack searched: 0-10 = 7, an old, soiled loincloth (the party's 2nd find of 6 in this haystack)"])
 
     def test_low_roll_finds_nothing(self):
         self.assertEqual(searches.describe(2, 10, 2116, (0, 0, 0)),
@@ -23,14 +23,14 @@ class SearchTests(unittest.TestCase):
     def test_six_finds_and_no_more(self):
         """Junk and hay count finds; at 6 every search finds nothing, whatever the roll."""
         line = searches.describe(13, 14, 544, (6, 0, 0))[0]
-        self.assertTrue(line.startswith("Junk pile searched: 0-14 = 13, nothing: the party has already found 6 things in junk"))
-        self.assertIn("some arrows (the party's 6th find of 6 in junk)", searches.describe(13, 14, 544, (5, 0, 0))[0])
-        self.assertIn("nothing: the party has already found 6 things in hay", searches.describe(10, 10, 2116, (0, 7, 0))[0])
+        self.assertTrue(line.startswith("Junk pile searched: 0-14 = 13, nothing: the party has already found 6 things in this junk pile"))
+        self.assertIn("some arrows (the party's 6th find of 6 in this junk pile)", searches.describe(13, 14, 544, (5, 0, 0))[0])
+        self.assertIn("nothing: the party has already found 6 things in this haystack", searches.describe(10, 10, 2116, (0, 7, 0))[0])
 
     def test_wardrobe_counts_searches(self):
         """Wardrobes count every search, before the roll: the count is this search's number."""
         self.assertEqual(searches.describe(8, 10, 2946, (0, 0, 3)),
-                         ["Wardrobe searched: 0-10 = 8, a small gem (the 3rd wardrobe search of 6; after that they are empty)"])
+                         ["Wardrobe searched: 0-10 = 8, a small gem (the 3rd search of 6 of this wardrobe; after that it is empty)"])
         self.assertEqual(searches.describe(0, 10, 2946, (0, 0, 6)),
                          ["Wardrobe searched: 0-10 = 0, nothing (0-2 finds nothing)"])  # (6 or not: it rolls)
 

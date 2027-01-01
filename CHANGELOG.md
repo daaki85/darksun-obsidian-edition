@@ -78,6 +78,13 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Dev**: `proficiencies.py`, `mindskills.py`; `profset.py`, `profcheck.py`, `proffight.sh` and `ravproffight.sh` in the playtest kit. Dark Sun Recompiled needs its lists
   made again. Played: [the classes](playtest/logs/2026-12-31-class-proficiencies.md), [the psionicist](playtest/logs/2026-12-31-psionicist-proficiencies.md).
 
+**A count for each pile you search** (Shattered Lands, branch `claude/shared-pile-searches`; Daaki's report and cards, 2027-01-01)
+
+- **Changed**: each junk pile and haystack has six finds, each wardrobe six searches, and each hole and grate of the sewer temple one find. The original
+  game counts them by kind, so a haystack searched out left every other haystack with nothing ([searching](obsidian-edition/HOW-THE-GAME-WORKS.md#searching-junk-hay-and-wardrobes)).
+- **Changed: the dice log**: a search's line gives the finds in this pile. Merzol's haystack is as it was.
+- **Dev**: `pilesearches.py`, `test_pilesearches.py`. [How it works](obsidian-edition/DEVELOPMENT-INTERNALS.md#searching-junk-hay-and-wardrobes).
+
 **Classes, weapon specs and kits for the people you meet** (both games, branch `claude/npc-kits`; Daaki's cards, 2026-12-31)
 
 - **New**: guards, soldiers, raiders, thieves, templars and defilers have the kits that fit them, and gladiators and stand-out fighters weapon specs, by the party's rules

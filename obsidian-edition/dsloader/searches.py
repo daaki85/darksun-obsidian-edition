@@ -1,10 +1,10 @@
 """Searching junk piles, haystacks and wardrobes: the dice log's lines for the rolls.
 
 All three are routines of the game's script 8. Each rolls the scripts' random command (0 to N,
-each as likely) and finds nothing on a low roll; junk and hay find nothing either once the
-party has found 6 things in them (the scripts' variables 135,21 and 135,22, counting finds
-only), and wardrobes are empty after 6 searches (135,23, counting every search, before the
-roll). Some outcomes roll damage the same way (a rat's bite 0-4, a falling pot 0-5).
+each as likely) and finds nothing on a low roll; a junk pile or haystack finds nothing either once
+the party has found 6 things in it (the scripts' variables 135,21 and 135,22, counting finds
+only), and a wardrobe is empty after 6 searches (135,23, counting every search, before the
+roll). The game counts for each kind; the Loader's copy for each pile (pilesearches.py). Some outcomes roll damage the same way (a rat's bite 0-4, a falling pot 0-5).
 
 DSCLOG's PROBE_SCRIPT_RAND records each random command: the result, N, the script's position
 (past the command: what tells the searches apart) and the three counts at the time.
@@ -18,6 +18,7 @@ FINDS_MOST = 6
 
 class Search(NamedTuple):
     name: str  # as the line starts
+    place: str  # what was searched
     most: int  # N: the roll is 0 to N
     nothing_below: int  # a roll under it finds nothing
     count: int  # which of COUNTS_AT
@@ -25,7 +26,7 @@ class Search(NamedTuple):
     outcomes: Dict[int, str]
 
 
-JUNK = Search("Junk pile searched", 14, 2, 0, True, {
+JUNK = Search("Junk pile searched", "junk pile", 14, 2, 0, True, {
     0: "a scorpion bite (0-4 damage)", 1: "a small rodent, narrowly escaped",
     2: "a scorpion bite, dodged", 3: "a scrap of paper: 'Watch out for the...'", 4: "a dead rat",
     5: "a piece of stale, moldy bread", 6: "a piece of a broken grainpot (left on the ground)",
@@ -35,12 +36,12 @@ JUNK = Search("Junk pile searched", 14, 2, 0, True, {
     10: "a drawing of a four-armed statue crushing adventurers",
     11: "a box of worthless trinkets with a gem at the bottom", 12: "a pile of dung",
     13: "some arrows", 14: "a piece of magic fruit"})
-HAY = Search("Haystack searched", 10, 3, 1, True, {
+HAY = Search("Haystack searched", "haystack", 10, 3, 1, True, {
     0: "a pile of dung", 1: "a human skull", 2: "a mummified rat", 3: "a crudely made bone needle",
     4: "a piece of a pot (left on the ground)", 5: "a rat, which bites the searcher (0-4 damage)",
     6: "an old table leg that will do as a club (left on the ground)", 7: "an old, soiled loincloth",
     8: "a handful of ceramic coins (+15)", 9: "a small bug, which crawls away", 10: "a small gem"})
-WARDROBE = Search("Wardrobe searched", 10, 3, 2, False, {
+WARDROBE = Search("Wardrobe searched", "wardrobe", 10, 3, 2, False, {
     0: "a butterfly, which flies off", 1: "a little spider", 2: "a handful of ceramic coins (+15)",
     3: "a rat, which bites the searcher (0-4 damage)", 4: "a piece of a pot (left on the ground)",
     5: "a message carved in the wood: 'Gareth the scribe was here.'",
@@ -68,18 +69,17 @@ def describe(result: int, most: int, position: int, counts: Tuple[Optional[int],
         roll = f"0-{most} = {result}"
         count = counts[search.count] if search.count < len(counts) else None
         if search.counts_finds and count is not None and count >= FINDS_MOST:
-            kind = "junk" if search is JUNK else "hay"
-            return [f"{search.name}: {roll}, nothing: the party has already found {FINDS_MOST} "
-                    f"things in {kind} (after that, every search finds nothing)"]
+            return [f"{search.name}: {roll}, nothing: the party has already found {FINDS_MOST} things in this "
+                    f"{search.place} (after that, every search of it finds nothing)"]
         if result < search.nothing_below:
             return [f"{search.name}: {roll}, nothing (0-{search.nothing_below - 1} finds nothing)"]
         found = search.outcomes.get(result, "something")
         if count is None:
             note = ""
         elif search.counts_finds:
-            note = f" (the party's {_ordinal(count + 1)} find of {FINDS_MOST} in {'junk' if search is JUNK else 'hay'})"
+            note = f" (the party's {_ordinal(count + 1)} find of {FINDS_MOST} in this {search.place})"
         else:
-            note = f" (the {_ordinal(count)} wardrobe search of {FINDS_MOST}; after that they are empty)"
+            note = f" (the {_ordinal(count)} search of {FINDS_MOST} of this {search.place}; after that it is empty)"
         name = f"{searcher} searches the haystack" if search is HAY and searcher else search.name
         return [f"{name}: {roll}, {found}{note}"]
     damage = DAMAGE.get(position)
