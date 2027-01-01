@@ -648,6 +648,9 @@ Each was visited for a picture of the mod that changed. Squares are (column, row
   and Use again nearby, then answer Yes to enter the Garden. [Camera positions, screenshots and placement checks](logs/2026-11-28-ravager-pyramid-furniture.md)
 - **Cosmos gates and relics.** Use the Cosmic scepter on each gate in the western layout. For the Cup of Life, aim at the head of the statue at map (583, 422).
   For the Lyre of the Winds, approach from the west and aim at (509, 451). [Gate and ritual playtest](logs/2026-11-28-ravager-cosmos.md)
+- **The last battle and the ending.** The Tarrasque is on side 9, so `ravfight.py fight` (side 7) passes it by. Stand at (92, 23) for the ruby's statue,
+  (101, 23) for the hammer's, (102, 29) for the cup's and (92, 29) for the lyre's. Then put the walk arrow back: the look pointer pauses the game and
+  the film waits. [From the gate to the credits](logs/2027-01-01-tarrasque-death.md)
 - **Kovar and Jumah in the Crypt.** Jump to (15, 70) for the captive. Promise to free him in return for following your lead. The empty wall plates come from
   Limbo object 1017. At (109, 66), Jumah can see the key beside his table. Flag 29 is his cooperation state. [Rescue, key and sarcophagus
   checks](logs/2026-11-28-ravager-crypt-shackles.md)
