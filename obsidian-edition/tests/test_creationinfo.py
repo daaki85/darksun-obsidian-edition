@@ -76,6 +76,10 @@ class CreationInfo(unittest.TestCase):
         self.assertIn("No shield, and no armour except magic robes", multi["multi 2,3"]["uses"])
         self.assertNotIn("multi 3,7", multi)  # (no fighter/ranger)
         self.assertNotIn("multi 1,2", multi)  # (no cleric/druid)
+        self.assertEqual(multi["multi 1,7"]["text"], "A cleric's spells of its sphere; a ranger's THAC0, weapon "
+                         "expertise, hiding and skill with two weapons.")
+        self.assertEqual(multi["multi 7,8"]["text"], "A ranger's THAC0, weapon expertise and skill with two weapons; "
+                         "a thief's skills and backstab.")
         index = creationinfo.index()
         self.assertIn("multi 1,8\ntitle Cleric/Thief\n", index)
         self.assertIn("limits wield", index.split("multi 1,8\n")[1].split("end")[0])

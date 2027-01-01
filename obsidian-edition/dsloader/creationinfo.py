@@ -242,12 +242,25 @@ def _limits(key: str, title: str) -> Optional[str]:
 
 
 SCORES = ("STR", "DEX", "CON", "INT", "WIS", "CHA")
+# What a class brings to a combination (the panel's "What you get"); a thief's skills have a ranger's hiding in them
+BRINGS = {"cleric": "a cleric's spells of its sphere", "druid": "a druid's spells",
+          "fighter": "a fighter's THAC0 and weapon specs", "preserver": "a preserver's spells",
+          "psionicist": "a psionicist's powers", "thief": "a thief's skills and backstab",
+          "ranger": "a ranger's THAC0, weapon expertise, hiding and skill with two weapons"}
+RANGER_THIEF = "a ranger's THAC0, weapon expertise and skill with two weapons"
+
+
+def brings(classes: List[str]) -> str:
+    """What a combination of CLASSES (their names, lower case) gives: each class's abilities, as one sentence."""
+    text = "; ".join(RANGER_THIEF if c == "ranger" and "thief" in classes else BRINGS[c] for c in classes)
+    return text[0].upper() + text[1:] + "."
 
 
 def multiclasses(characters: Optional[str] = None) -> List[Tuple[str, Dict[str, str]]]:
     """[("multi 3,8", {title, text, uses, need}), ...]: each combination of classes, from CHARACTERS.md's
-    "What each combination gives and allows" table (the panel's subject when several classes and
-    no kit are chosen); its needs every class's prime scores and the races it is open to."""
+    table of them, "More than one class" (the panel's subject when several classes and no kit are
+    chosen); its text is what each class BRINGS, its needs every class's prime scores and the races
+    it is open to."""
     with open(characters or os.path.join(HERE, "CHARACTERS.md"), encoding="utf-8") as f:
         g = f.read().splitlines()
     number = {name.lower(): cls for cls, name in game.CREATION_CLASS_NAMES.items()}
@@ -255,12 +268,13 @@ def multiclasses(characters: Optional[str] = None) -> List[Tuple[str, Dict[str, 
                               if p.startswith("*") and "\u00b7" in p).strip("*").split("\u00b7")[1])
               for cls, name in game.CREATION_CLASS_NAMES.items()}
     out = []
-    for title, gives, uses, races in _table(g, "| Classes | What it gives |"):
-        classes = sorted(number[c] for c in title.split("/"))
+    for title, uses, races in _table(g, "| Classes | What it may use |"):
+        names = title.split("/")
+        classes = sorted(number[c] for c in names)
         scores = [sc for sc in SCORES if any(sc in primes[c] for c in classes)]
         out.append(("multi " + ",".join(str(c) for c in classes), {
-            "title": "/".join(n.capitalize() for n in title.split("/")),
-            "text": plain(gives), "uses": plain(uses), "need": plain(", ".join(scores) + "; " + races)}))
+            "title": "/".join(n.capitalize() for n in names),
+            "text": brings(names), "uses": plain(uses), "need": plain(", ".join(scores) + "; " + races)}))
     return out
 
 
