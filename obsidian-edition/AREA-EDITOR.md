@@ -658,6 +658,8 @@ Use **Apply** and save the map. The editor asks before it clears boxes you haven
   the Grey Isles is 1033 with material 4, AC 3, bonus 2 and power 88.
 * **Find base** searches the installed game's items by name or number.
   **Find picture** also searches the other installed game and the mod's items.
+  It leaves out pictures over 24 pixels wide or tall, which show garbled in
+  an item slot. Keep to that size when you type a number.
 * Picture accepts a local item number, an Isles picture or an item from
   the other installed game such as **sl/1033**. Borrowing the icon
   leaves the rules local. Worn look applies to walking and combat.

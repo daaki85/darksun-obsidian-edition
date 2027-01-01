@@ -932,7 +932,10 @@ class StoryDialog:
             window, body = self.menu.dialog(self.window, "Base item" if field == "base" else "Stock picture")
             lists = tk.Frame(body, bg=NIGHT)
             lists.pack()
-            source, ids = self.items(lists, stock_only=True, local=field == "base")
+            source, ids = self.items(lists, stock_only=True, local=field == "base",
+                                     pictures_only=field == "icon")
+            if field == "icon":
+                self.menu.label(body, "Pictures too big for an item slot are left out.").pack()
 
             def select(event=None):
                 if not source.curselection():
@@ -965,9 +968,10 @@ class StoryDialog:
         except self.errors as error:
             messagebox.showerror("Check the script", str(error), parent=self.window)
 
-    def items(self, parent, stock_only=False, local=False):
-        """An item list, and what each of its rows is. STOCK_ONLY: none of the maps' own items; LOCAL: this game's alone."""
-        box = areaeditpicker.Items(self, parent, stock_only, local)
+    def items(self, parent, stock_only=False, local=False, pictures_only=False):
+        """An item list, and what each of its rows is. STOCK_ONLY: none of the maps' own items; LOCAL: this game's alone;
+        PICTURES_ONLY: only those whose picture fits an item slot."""
+        box = areaeditpicker.Items(self, parent, stock_only, local, pictures_only)
         return box, box.shown
 
     def item(self, n):

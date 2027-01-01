@@ -1253,3 +1253,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-31](2026-12-31-joined-3-0-8.md) | The joined 3.0.8 build: Scar, Merzol, Arant by day and night, Wake's opening ambush, a psionicist's rest in Wake |
 | [2027-01-01](2027-01-01-strong-draw-every-arrow.md) | Strong Draw rolled for every arrow, both games: the THAC0, hits and damage of 33 shots against the game's |
 | [2026-12-31](2026-12-31-shared-searches.md) | The slave pens' junk, haystacks and wardrobes: one count for each kind in the original game, then a count for each pile, and for each of the temple's holes |
+| [2027-01-01](2027-01-01-map-editor-tutorial.md) | The map editor tutorial film: a village, its quest and a raiders' camp made in the editor and played on Recompiled |

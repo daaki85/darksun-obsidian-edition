@@ -10,6 +10,7 @@ from . import areaitems, dataitems, gff, regionmap as art
 from .editormenu import AMBER, INK, NIGHT, WELL
 
 SIZE = 26  # pixels a row
+SLOT = 24  # the widest and tallest picture a pack or a loot window takes (Balk's Staff): a larger one shows garbled
 ERRORS = (OSError, ValueError, KeyError, IndexError, struct.error, gff.GffError)
 
 
@@ -32,10 +33,20 @@ class Shown(list):
         return {"item": areaitems.adopt(self.data, value.key, value.spec)} if isinstance(value, Elsewhere) else value
 
 
+def fits(stock, n):
+    """Whether item N's picture goes in an item slot. One that can't be read stays in the list."""
+    try:
+        picture = stock.objects["BMP ", struct.unpack_from("<H", stock.objects["OJFF", n], 12)[0]]
+        return max(struct.unpack_from("<HH", picture, struct.unpack_from("<I", picture, 6)[0])) <= SLOT
+    except (KeyError, struct.error):
+        return True
+
+
 class Items(ttk.Treeview):
     """Rows as a Tk list box has them, by their place (curselection)."""
 
-    def __init__(self, page, parent, stock_only, local):
+    def __init__(self, page, parent, stock_only, local, pictures_only=False):
+        self.pictures_only = pictures_only
         self.page, self.stock = page, page.stock
         self.values, self.photos, self.due, self.sight = [], {}, {}, None
         self.shown = Shown(page.data)
@@ -95,7 +106,8 @@ class Items(ttk.Treeview):
         for kind, n in stock.objects:
             if kind == "RDFF":
                 records, _ = dataitems.records(stock.objects[kind, n])
-                if records and records[0].kind == dataitems.ITEM:
+                if records and records[0].kind == dataitems.ITEM and (
+                        not self.pictures_only or fits(stock, n)):
                     self.values.append(n if stock is self.stock else {"game": stock.game, "object": n})
 
     def include_made(self):
