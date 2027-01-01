@@ -7,7 +7,7 @@ kits. A check is a d20 at or under an ability score with a change, and a natural
 The Loader rolls the checks of the next fight ahead, while the last one's still count, and leaves what the made ones do in
 the helper's PROF_NEXT, a row for each member. As a fight's first round begins, the helper makes them its PROF_ROWS (so
 the first round's initiative has them) and counts a fight in PROF_FIGHTS; the Loader then says the rolls and rolls the
-next ones. Taunting and the save against it are rolled as the first foe is attacked, a Seeker's Tend Wounds after a fight.
+next ones. Taunting and the save against it are rolled as the first foe is attacked, Tend Wounds (a Seeker's, a Rescuer's) after a fight.
 The rows are described in dos/shared_routines.inc (PROFICIENCIES THAT CLASSES LEARN), and what each one does to an attack
 is its PROF_*_T routines'; the dice log's parts of it are Fight's, here.
 
@@ -47,7 +47,7 @@ GLADIATOR_LEARNS = ((3, TAUNTING), (5, ARMOR), (7, ACTING), (9, WEAKNESS), (12, 
                     (21, RELENTLESS))
 RANGER_LEARNS = ((3, ALERTNESS), (5, CAMOUFLAGE), (7, HUNTING), (9, DRAW), (12, BLIND), (15, SEASONED), (18, OFF_HAND))
 STALKER_LEARNS = ((7, BACKSTAB),)
-SEEKER_LEARNS = ((6, WOUNDS),)
+TENDER_LEARNS = ((6, WOUNDS),)  # (a Seeker and a Rescuer)
 THIEF_LEARNS = ((1, TUMBLING), (12, BLIND))
 FIGHTER_LEARNS = ((12, BLIND),)
 PSIONICIST_LEARNS = ((3, FOCUS), (5, REJUVENATION), (7, HARNESS), (9, MANIPULATION))  # (a Mind Warrior not the last)
@@ -109,7 +109,7 @@ def learned(classes: Dict[int, int], kids: Sequence[int]) -> Dict[str, int]:
                           (classes.get(game.THIEF, 0), THIEF_LEARNS), (classes.get(FIGHTER, 0), FIGHTER_LEARNS),
                           (classes.get(game.PSIONICIST, 0), PSIONICIST_LEARNS),
                           (ranger if kits.STALKER in kids else 0, STALKER_LEARNS),
-                          (ranger if kits.SEEKER in kids else 0, SEEKER_LEARNS)):
+                          (ranger if {kits.SEEKER, kits.RESCUER} & set(kids) else 0, TENDER_LEARNS)):
         for at, what in learns:
             if level >= at:
                 out.setdefault(what, at)
@@ -553,7 +553,7 @@ class Proficiencies:
         return out
 
     def _ends(self, gd, allow) -> List[str]:
-        """The fight is over: a Seeker tends the party's wounds, a psionicist gets PSP back."""
+        """The fight is over: a Seeker or a Rescuer tends the party's wounds, a psionicist gets PSP back."""
         self.now, self.enraged = None, {}
         self._look_at = 0.0
         out: List[str] = []

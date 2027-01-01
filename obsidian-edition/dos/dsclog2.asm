@@ -2261,6 +2261,60 @@ prof_swing_w:
         SHARED_prof_focus
         SHARED_prof_manip 0xEB, 311, CREATURES_PTR, CREATURE_SIZE
         SHARED_prof_far 0x14, 0x16, 0x0C, 0x0E, FIGHTERS_SEG, FIGHTERS_OFF, ITEMS_PTR, ITEM_SIZE, ITEM_SLOT, {byte [FIRST_ROUND]}
+heads_more_w:
+        push gs
+        call seg_gs
+        test word [gs:rules_hi], RULE_HI_CAHULAKS
+        jz .pop                 ; (CF clear)
+        call heads_more_t
+.pop:   pop gs
+        ret
+heads_swing_w:
+        push gs
+        call seg_gs
+        test word [gs:rules_hi], RULE_HI_CAHULAKS
+        jz .pop                 ; (CF clear)
+        call heads_swing_t
+.pop:   pop gs
+        ret
+heads_turn_w:
+        push gs
+        call seg_gs
+        call heads_turn_t
+        pop gs
+        ret
+        SHARED_heads_far 0x16, 0x0C, 0x0A, FIGHTERS_SEG, FIGHTERS_OFF, 400, DISTANCE_SEG
+heads_side_t:
+        call heads_creature
+        jc .ret
+        imul bx, ax, CREATURE_SIZE
+        les ax, [CREATURES_PTR]
+        add bx, ax
+        cmp word [es:bx], 0
+        jle .no
+        cmp byte [es:bx + CREATURE_STATUS], 1
+        jne .no
+        push cx
+        mov cl, [es:bx + CREATURE_SIDE]
+        mov ax, 1
+        cmp cl, 15
+        ja .own
+        shl ax, cl
+        test ax, SIDE_FRIENDS
+        jnz .friend
+        test ax, SIDE_FOES
+        mov ax, 2
+        jnz .side
+.own:   movzx ax, cl
+        or ah, 1
+        jmp .side
+.friend:
+        mov ax, 1
+.side:  pop cx
+        clc
+.ret:   ret
+.no:    stc
+        ret
         SHARED_prof_rear 0x19, 0x21, 0x1E, byte, TYPES_PTR, TYPE_SIZE, byte, 2
 ; COPY_FIND (PROBE_DOS_OPEN's, by TAIL_CALL): DS:DX the path a file is opened by. Each of COPIES' names (its length
 ; first, a ? any letter) is matched against the path's end, where it starts the path or follows a \, : or /. CF set:
@@ -6716,6 +6770,7 @@ LC_SHEET_MOST_PSP equ 0x0C
 LC_SHEET_RACE equ 0x12
 LC_SHEET_CLASS equ 0x1B
 LC_SHEET_LEVEL equ 0x1E
+LC_MOST     equ 40              ; (the ADD list's places: the sequel's)
         SHARED_list_card
 ; CR_SMALL_DRAW: the small figure drawn again, as after a race's click (6B05Fh-6B07Fh): its box's backdrop put
 ; back (the words at 111Ch) and the figure drawn (the overlay's 5D0h:2Ah, SMALL_FIG's outfit). Called as CR_DRAW.
@@ -21129,7 +21184,8 @@ cah_swing:
         mov word [cs:cah_who], -1   ; (once)
         inc word [cs:cah_off]
 .pop:   pop ax
-.out:   call pierce_swing               ; (the gythka's piercing attack, and a pierced target's AC: every swing)
+.out:   call heads_swing                ; (a lotulis' parry, a double spear's twirl: every swing)
+        call pierce_swing               ; (the gythka's piercing attack, and a pierced target's AC: every swing)
         iret
 ; SPELL_BLADES (CAH_SWING's, the call's first swing with an item; DSCLOG's): the spells' weapons as the
 ; Player's Handbook has them. The Flameblade (type 47) does 2 more to an undead target (p.205); the Spiritual
@@ -21522,62 +21578,19 @@ sf_swing:
         mov eax, [ss:si + 36]       ; (the INT's way back: the combat overlay's CS, and its IP)
         add ax, SF_AC_GAP
         mov [cs:sf_ac_at], eax
-        cmp word [bp + 0x12], NO_ITEM
-        jae .done
-        mov bx, [bp + 0x14]
-        cmp bx, KIND_TYPES
-        jae .done
-        movzx ax, byte [cs:bx + kind_of_type]
-        sub ax, LOTULIS_KIND
-        cmp ax, 1
-        ja .done                    ; AX 0 the lotulis, 1 the double spear
-        mov cx, [bp - 0x0A]
-        dec cx
-        jle .done                   ; (one swing)
-        cmp cx, [bp - 0x16]
-        jne .done                   ; (not the round's last)
-        push ax
-        call spec_of
-        pop ax
-        cmp dl, SPEC_SPECIAL
-        jb .done
-        mov [cs:mn_frame + 6], ax
-        mov ax, [TARGET]
-        mov [cs:mn_frame + 4], ax
-        call sf_side
+        push word heads_turn_w
+        call tail_call              ; (the tail's: SI the foe, and MN_FRAME's +0Ah and +0Ch)
         jc .done
-        mov di, ax                  ; DI the first target's side
-        mov ax, ds
-        add ax, DISTANCE_SEG
-        mov [cs:sf_distance + 2], ax
-        xor si, si
-.each:  cmp si, [TARGET]
-        je .next
-        cmp si, [bp + 0x18]
-        je .next
-        mov ax, si
-        call sf_side
-        jc .next
-        cmp ax, di
-        jne .next
-        push di
-        push si
-        push si
-        push word [bp + 0x18]
-        call far [cs:sf_distance]
-        add sp, 4
-        pop si
-        pop di
-        cmp ax, 1
-        je .found
-.next:  inc si
-        cmp si, TANGLE_MOST
-        jb .each
-        jmp .done
-.found: mov ax, [TARGET]
+        cmp si, [TARGET]
+        jne .turn
+        mov [cs:sf_target], si      ; (the first foe fell and this is another: its AC the game's)
+        mov ax, [bp + 0x0C]
+        mov [cs:sf_ac], ax
+        jmp .rec
+.turn:
+        mov ax, [TARGET]
         mov [cs:sf_target], ax
         mov [TARGET], si
-        mov [cs:mn_frame], si
         mov ax, [bp + 0x0C]
         mov [cs:sf_ac], ax
         movzx ax, byte [bp + 0x20]  ; (the attack's behind flag)
@@ -21601,6 +21614,8 @@ sf_swing:
         mov [ss:bx + 38], cx
         mov ax, [cs:sf_ac_got]
         mov [bp + 0x0C], ax
+.rec:   mov ax, [TARGET]
+        mov [cs:mn_frame], ax
         mov ax, [bp + 0x18]
         mov [cs:mn_frame + 2], ax
         mov ax, MN_SECOND
@@ -21609,38 +21624,21 @@ sf_swing:
 .done:  pop es
         popad
 .ret:   ret
+; HEADS_SWING: a lotulis' parry and a double spear's twirl (THE DOUBLE SPEAR'S EXTRA ATTACK AND TWIRL). All kept.
+heads_swing:
+        push word heads_swing_w
+        call tail_call
+        jnc .ret
+        pusha
+        mov ax, MN_TWIRL
+        call mn_rec
+        popa
+.ret:   ret
 ; SF_SIDE: AX combatant AX's side (1 the game's friends, 2 its foes, else 100h + its own group), CF if
 ; it is no creature or isn't standing and Okay. BX, ES changed.
 sf_side:
-        call fighter_creature
-        jc .ret
-        imul bx, ax, CREATURE_SIZE
-        les ax, [CREATURES_PTR]
-        add bx, ax
-        cmp word [es:bx], 0
-        jle .no
-        cmp byte [es:bx + CREATURE_STATUS], 1
-        jne .no
-        push cx
-        mov cl, [es:bx + CREATURE_SIDE]
-        mov ax, 1
-        cmp cl, 15
-        ja .own
-        shl ax, cl
-        test ax, SIDE_FRIENDS
-        jnz .friend
-        test ax, SIDE_FOES
-        mov ax, 2
-        jnz .side
-.own:   movzx ax, cl
-        or ah, 1
-        jmp .side
-.friend:
-        mov ax, 1
-.side:  pop cx
-        clc
-.ret:   ret
-.no:    stc
+        push word heads_side_t
+        call tail_call
         ret
 ; SF_BACK: the first target and its AC put back after a swing at a second foe. All kept.
 sf_back:
@@ -21678,7 +21676,9 @@ sf_site:
         je .game
         cmp ax, 1                   ; (an attack of opportunity's character: one swing, AOO_ONE)
         jmp short .flags
-.game:  cmp ax, [bp - 0x0A]
+.game:  push word heads_more_w       ; (a double spear specialist's one more)
+        call tail_call
+        cmp ax, [bp - 0x0A]
 .flags: pushf
         pop ax                      ; (the compare's flags)
         mov bx, sp
@@ -22758,6 +22758,7 @@ rbox_tall dw 1050, 2036, 2075, 2078, 2087, 2236, 2238, 2239, 2308, 2312, 2313, 2
           dw 22446, 22492, 22508, 22534, 22558, 22574, 22576, 22672, 22678, 22680, 22682, 22684, 22686 ; (Shattered
           dw 22688, 22690, 22692, 22694, 22696, 22698, 22700, 22702, 22704, 22706, 22708, 22710, 22712 ;   Lands' magic
           dw 22714, 22716, 22718, 22720, 22722, 22724 ;   weapons, brought by a party)
+          dw 22762                            ; (Thornwall's double spear)
 RBOX_TALL_COUNT equ ($ - rbox_tall) / 2
 section image
 box_pic_s:                          ; (its site's stub: BOX_PICS the tail's)
@@ -22836,12 +22837,10 @@ sz_count  dw 0                      ; (the box lines given their large dice, for
 rav_large:
         db 35, 3, 6, 0          ; Crystal sword, two-handed 1d10: the two-handed sword's 3d6
         db 38, 0, 0, 0          ; Darts 1d2: the same on any size
-        db 39, 1, 8, 0          ; Double Spear 1d6: the spear's 1d8
         db 43, 1, 3, 0          ; Darts 1d4: 1d3 (the dart one die down)
         db 47, 0, 0, 0          ; Flameblade 1d4+4: the spell's, any size
         db 48, 1, 4, 0          ; Axe 1d6: the hand axe's 1d4
         db 59, 0, 0, 0          ; Javelin: the same on any size
-        db 61, 2, 6, 0          ; Lotulis 2d4: the bardiche's 2d6 (Dark Sun's lotulis does more to the large)
         db 79, 1, 4, -1         ; Pick 1d4+1: the horseman's pick's 1d4
         db 81, 2, 6, 0          ; Promere hammer, two-handed 1d10: the halberd's 2d6
         db 89, 1, 6, 1          ; Toothed Club 1d8+2: the morning star's 1d6+1, its +2 kept
@@ -22895,6 +22894,7 @@ section tailz
 large_bits times LARGE_MOST / 8 + 1 db 0
         SHARED_enemy_bits               ; (the Loader's: ENEMY_HIT)
         SHARED_prof_table               ; (the Loader's: PROFICIENCIES THAT CLASSES LEARN)
+        SHARED_heads_table 0x35EF       ; (the Loader's: THE DOUBLE SPEAR'S EXTRA ATTACK AND TWIRL)
 untangled_bits times LARGE_MOST / 8 + 1 db 0  ; (UNTANGLED: cahulaks.Untangled's, the shapeless and those spared by name)
 section image
 large_hits   dw 0               ; (hits on large targets, for a look in play)
@@ -25489,7 +25489,7 @@ cp_addr:                                ; DI: pixel CX, DX's (in mode X its plan
 ; interrupt's: IP, CS, flags, SS, SP, BP, DS, ES) in TICKS, as DSCLOG's, for the Loader's freeze report.
 ; Interrupts stay off.
 TICK_EVERY equ 32
-TICK_SLOTS equ 16
+TICK_SLOTS equ 8
 TICK_SIZE  equ 16
         times -(TICK_SIZE != 16) db 0   ; (a negative count: the "shl bx,4" below takes a slot as 16 bytes)
 probe_tick:

@@ -534,7 +534,7 @@ fix). With all 300 taken, four sites (`gamepatch` "pic_full", "pic_place", "pic_
   when its picture's read failed: it holds the new number but the old place, and would otherwise be
   read from the wrong place later.
 
-`pf_count` counts the slots reused and `pf_failed` those let go after a failed read, for the tests
+`pf_count` counts the slots reused, for the tests
 (`test_dsclog`'s `PictureSlotTests`) and playtests (`playtest/slotcount.py`; the log is
 `playtest/logs/2026-11-09-picture-slot-reuse.md`).
 

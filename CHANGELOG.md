@@ -65,6 +65,10 @@ Releases, newest first (2.20.0 and older in the archive):
   already begun keep what they have.
 - **Changed**: Thornwall, on the slave pens' weapon rack once Semyon has told of the shipment, is a double spear +1 with an icon of its own. It was a bone polearm +1: a saved game that has the
   polearm keeps it, gets no second Thornwall, and Semyon and Alagorn know either. Alagorn's story and the item's text fit both.
+**A Rescuer learns Tend Wounds** (both games, branch `claude/rescuer-tend-wounds`; Daaki, 2027-01-01)
+
+- **Changed**: a Rescuer knows Tend Wounds from ranger level 6, by the Seeker's rule: a check against WIS -2 after a fight, then 1d3 hit points for every three ranger levels to each wounded
+  member. Its cleric levels and its cures' 1 more a die don't count for it. In a party with a Seeker too, each makes a check, and the second heals what is left.
 
 **The Seeker's bow is a cost in the manual** (branch `claude/seeker-bow-manual`; Daaki, 2027-01-01)
 
