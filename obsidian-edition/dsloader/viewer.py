@@ -2501,7 +2501,7 @@ class Viewer:
         pick = choose.add(ttk.Frame(choose), 12, fill=True)
         ttk.Label(pick, text="Only entries with:").pack(side="left")
         self.journal_wanted = tk.StringVar()
-        ttk.Entry(pick, textvariable=self.journal_wanted, width=9).pack(side="left", padx=(4, 0), fill="x", expand=True)
+        ttk.Entry(pick, textvariable=self.journal_wanted, width=8).pack(side="left", padx=(4, 0), fill="x", expand=True)
         self.journal_wanted.trace_add("write", lambda *_a: self._journal_tick())
         self.journal_count = tk.StringVar()
         choose.add(ttk.Label(choose, textvariable=self.journal_count), 8)
