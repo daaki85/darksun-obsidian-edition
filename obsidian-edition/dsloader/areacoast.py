@@ -400,7 +400,9 @@ def draw(stock, layout, shape, squares, use=None):
             new.shut[y][x] = False
     changed = [(x, y) for x, y in squares if any(
         getattr(new, name)[y][x] != getattr(old, name)[y][x] for name in ("kind", "rock", "wall", "shut"))]
-    if not own(layout):
+    if not changed:
+        raise ValueError("This is high ground already. For a cliff here, choose Draw, Cliffs and pick the low ground on the map.")
+    if not own(layout) or "fill" in layout:  # (a blank map has no silt: the kit's own would show at the cliff's foot)
         layout.setdefault("recast", {})[str(arearecast.key(stock.game, KIT))] = {
             "kit": KIT, "ramp": list(use.ramp), "land": use.land, "low": use.low}
     numbers = {}
