@@ -733,6 +733,8 @@ Read from the game's code and held by unit tests, but not yet seen in play. Take
   pockets](DEVELOPMENT-CHARACTERS.md#picking-pockets)): a known race, not seen.
 - An item deleted at 67401h (675B4h) when a new class can't use a piece and the pack is full ([the
   item watch](DEVELOPMENT-INTERNALS.md#the-item-watch)).
+- A weapon that breaks: the check and its rolls are read from the game's code ([what the dice log can't
+  tell](DEVELOPMENT-INTERNALS.md#how-the-dice-log-works)).
 - The arena's 1000th trip ([the champions' bout](DEVELOPMENT-CONTENT.md#the-champions-bout)): as
   its script reads; the 5000th was played with the count set in memory.
 
