@@ -35,6 +35,24 @@ class DotsTest(unittest.TestCase):
         made = icons.decode(still.area_icon(icons.encode(rows), None, PALETTE, False))
         self.assertGreaterEqual(sum(lit(made, False)), still.LEAST)
 
+    def test_the_makers_choice_of_color_or_none(self):
+        """A player chooses an item's shine in the map editor (Daaki's ask, 2027-01-01)."""
+        palette = [(i, 255 - i, i // 2) for i in range(256)]
+        shining = {sequel: still.shone(self.ROWS, still.GREEN, palette, sequel) for sequel in (False, True)}
+        ripple = [[224 + (x + y) % 16 if x < 4 else 150 + y for x in range(8)] for y in range(8)]
+        for sequel in (False, True):
+            for rows in (self.ROWS, shining[sequel], ripple):
+                for color, chosen in enumerate(still.SHINES):
+                    picture = still.area_icon(icons.encode(rows), None, palette, sequel, chosen)
+                    made = (sequelicons if sequel else icons).decode(picture)
+                    with self.subTest(sequel=sequel, chosen=chosen):
+                        if chosen == "none":
+                            self.assertFalse({p for row in made for p in row} & (ravshine.CYCLED if sequel else ravshine.SL_CYCLED))
+                            continue
+                        counts = lit(made, sequel)
+                        self.assertEqual([i for i, n in enumerate(counts) if n], [color])
+                        self.assertGreaterEqual(counts[color], still.LEAST)
+
     def test_every_named_color_is_an_areas_icon(self):
         self.assertLessEqual(set(still.AREA_COLORS), set(areaitems.ICONS))
 

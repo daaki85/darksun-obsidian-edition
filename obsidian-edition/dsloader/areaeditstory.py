@@ -394,6 +394,9 @@ def role(actor):
 
 
 # The items page's rules chosen by name. A power is the stock's (areanames.powers), a class a bit.
+# The boxes of an item's shine (areaitems): what the layout says and its words
+SHINES = {"shine": {"": "As the picture", "fire": "Fire", "green": "Green", "violet": "Violet", "blue": "Blue", "none": "No shine"},
+          "moves": {"": "By kind of item", "glint": "Running glint", "color": "Color's movement"}}
 RULE_NAMES = {"material": areanames.MATERIALS, "slot": areanames.SLOTS, "power": {}, "classes": {}}
 PLAIN = SAMPLE, HEALER, {"actions": [{"message": "You search."}]}  # what a choice on the Placement page starts with
 STONE = "#6d6590"  # the other maps' part of the story memory's bar
@@ -880,10 +883,10 @@ class StoryDialog:
         panel.pack(side="left", padx=10)
         controls, loaded = {}, {}
         kinds = ["type"] if self.stock.game == "sl" else []  # (the mod's own kinds of item are Shattered Lands')
-        fields = ["key", "base", "name", "icon", "worn", "edit", "quest", *kinds, *areaitems.INSTANCE, *areaitems.RULES]
+        fields = ["key", "base", "name", "icon", "worn", "edit", "quest", *kinds, *areaitems.INSTANCE, *areaitems.RULES, *SHINES]
         for i, key in enumerate(fields):
             hint = {"key": "script key", "base": "base item", "name": "name", "edit": "edit stock",
-                    "quest": "quest", "icon": "picture", "worn": "worn look", "type": "mod's kind"}.get(key)
+                    "quest": "quest", "icon": "picture", "worn": "worn look", "type": "mod's kind", "shine": "shine", "moves": "shine moves"}.get(key)
             if not hint and key in RULE_NAMES:
                 hint = "used by" if key == "classes" else key
             if not hint:
@@ -900,6 +903,8 @@ class StoryDialog:
             elif key in RULE_NAMES:
                 control = areaeditnames.Pick(panel, areanames.powers(self.stock) if key == "power" else RULE_NAMES[key],
                                              blank=areanames.ASIS)
+            elif key in SHINES:
+                control = areaeditnames.Pick(panel, {k: v for k, v in SHINES[key].items() if k}, blank=SHINES[key][""])
             elif key in choices:
                 control = ttk.Combobox(panel, width=13, values=choices[key],
                                        state="normal" if key == "icon" else "readonly")
@@ -938,7 +943,7 @@ class StoryDialog:
                     control.set("yes" if spec.get(k) else "no")
                 elif k in ("icon", "worn", "type"):
                     control.set(item_id(spec.get(k) or "base"))
-                elif k in RULE_NAMES:
+                elif k in RULE_NAMES or k in SHINES:
                     control.set(spec.get(k, ""))
                 else:
                     control.delete(0, "end")
@@ -988,6 +993,7 @@ class StoryDialog:
             for field in (*areaitems.INSTANCE, *areaitems.RULES):
                 if values[field]:
                     spec[field] = int(values[field])
+            spec.update({field: values[field] for field in SHINES if values[field]})
             for field in ("quest", "edit"):
                 if values[field] == "yes":
                     spec[field] = True

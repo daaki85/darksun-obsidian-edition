@@ -23,6 +23,9 @@ RULES = {"weight": (4, 65535), "material": (8, 15), "slot": (9, 12), "sides": (1
 # 0 for none: Resist Fire, Shattered Lands' 87, is 88; 250 to 255 add "charges" to STR, DEX, CON, INT, WIS, CHA). SL keeps it in the byte at 0Fh and the word at 2
 # (worldgear.head_item); Wake in the words at 2 and 10h (ravgear.ITEM_SPELL, ITEM_POWER).
 INSTANCE = {"value": (6, 65535), "charges": (14, 255), "bonus": (20, 127), "power": (15, 255)}
+# "shine": a magic item's color (stillshine.SHINES), its picture's own or the nearest without it. "moves": how that moves
+# on Recompiled, a glint running along it or its color's movement (shines.OWN_WAYS); by its kind without it (shines.way_of).
+MOVES = ("glint", "color")
 # A new item's object is OBJECT_FIRST + its slot (4600..4899 are unused in both stock object and resource picture
 # tables). In Shattered Lands an item whose type the layout changes takes type TYPE_FIRST + its slot, and every new
 # item the name SL_NAME_FIRST + its slot (finish). The party transfer reads them back (sl_made).
@@ -134,10 +137,12 @@ def shining(imports, picture, spec, record):
     from . import art, ravitems, stillshine
     rav = imports.stock.game == "wotr"
     if not (ravitems.sequel_magic if rav else ravitems.sl_magic)(record):
+        if spec.get("shine", "none") != "none" or "moves" in spec:
+            raise ValueError("Only a magic item shines. Give it a bonus above 0 or a power, or leave its shine boxes alone.")
         return picture
     source, key = (imports.stock.resources, ("PAL ", 1000)) if rav else (imports.stock.scripts, ("PAL ", art.PORTRAIT_PALETTE))
     palette = art.palette_colours(source[key]) if key in source else []
-    return stillshine.area_icon(picture, spec.get("icon"), palette, rav)
+    return stillshine.area_icon(picture, spec.get("icon"), palette, rav, spec.get("shine"))
 
 
 def elsewhere(game, data):
@@ -190,7 +195,7 @@ def edited_type(typ, spec, rav):
 
 def prepare(imports, layout):
     """Allocate before resolving references. Per-layout copies are discarded on failure."""
-    from . import areas, areastory, ravtransfer
+    from . import areas, areastory, ravtransfer, stillshine
     definitions = layout["items"]
     if not isinstance(definitions, dict):
         raise ValueError("Expected named item definitions")
@@ -201,7 +206,7 @@ def prepare(imports, layout):
     for key, spec in definitions.items():
         if not re.fullmatch(r"[a-z][a-z0-9_-]{0,30}", key):
             raise ValueError("Use a short lowercase item key without spaces")
-        areastory.keys(spec, "base name edit icon worn quest shared of type " + " ".join((*RULES, *INSTANCE)))
+        areastory.keys(spec, "base name edit icon worn quest shared of type shine moves " + " ".join((*RULES, *INSTANCE)))
         loader_type = spec.get("type")
         if loader_type is not None:
             if loader_type not in LOADER_TYPES:
@@ -211,6 +216,9 @@ def prepare(imports, layout):
         for option in ("edit", "quest", "shared"):
             if type(spec.get(option, False)) is not bool:
                 raise ValueError(f"{option} must be true or false")
+        for option, known in ("shine", stillshine.SHINES), ("moves", MOVES):
+            if spec.get(option, known[0]) not in known:
+                raise ValueError(f"{option} must be one of {', '.join(known)}")
         base = areas.number(spec["base"], 1, 32767)
         areastory.item(stock.objects, base)
         name = areastory.words(spec["name"], 15 if rav else 24)
@@ -250,6 +258,7 @@ def prepare(imports, layout):
                for tag in ("BMP ", "CBMP", "SCMD", "OJFF", "RDFF")):
             raise ValueError(f"Item picture number {number} is occupied")
         imports.item_ids[key] = obj
+        shine = {option: spec[option] for option in ("shine", "moves") if option in spec}  # (for the figures, and shines.write)
         record = bytearray(areastory.item(imports.objects, base))
         put(record, 0, (-obj) & 65535)
         for field, (at, _) in INSTANCE.items():
@@ -272,7 +281,7 @@ def prepare(imports, layout):
         if loader_type is not None:
             kind = LOADER_TYPES[loader_type]
             put(record, 10, kind)
-            imports.inventory[str(obj)] = dict(name=name, worn=None, base=kind, slot=slot)
+            imports.inventory[str(obj)] = dict(name=name, worn=None, base=kind, slot=slot, **shine)
             oj = bytearray(imports.objects["OJFF", base])
             put(oj, 12, picture)
             imports.chunks["OJFF", obj] = bytes(oj)
@@ -292,7 +301,7 @@ def prepare(imports, layout):
             slot_class = typ[5 if rav else 9]
             if slot_class != (1 if worn in WORN[:2] else 5):
                 raise ValueError("Choose a chest or hand item matching the worn layer")
-        imports.inventory[str(obj)] = dict(name=name, worn=worn, base=kind, slot=slot)
+        imports.inventory[str(obj)] = dict(name=name, worn=worn, base=kind, slot=slot, **shine)
         if spec.get("icon") in SHELLS:
             imports.inventory[str(obj)]["shell"] = True
         if shared:

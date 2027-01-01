@@ -603,12 +603,12 @@ def worn(gd: GameData, member: int, chunks=None, inventory=None) -> Tuple[Dict[s
     glow = (lambda item: item_glow(chunks, item)) if chunks is not None else (lambda item: sg.FIRE_GLOW)
     from . import areaitems
     items, layers = areaitems.dressed(gd._worn(member), inventory or {}, game.ITEM_SLOT)
-    gear, armour = worn_gear(items, read, glow, which)
+    gear, armour = worn_gear(items, read, glow, which, made=inventory)
     return {**gear, **layers}, armour
 
 
 def worn_gear(items, read: Callable, glow: Callable, special: Callable = lambda item: None,
-              sequel: bool = False) \
+              sequel: bool = False, made: Optional[Dict] = None) \
         -> Tuple[Dict[str, Tuple[int, ...]], Tuple[int, ...]]:
     """ITEMS (GameData._worn's: index, item, type record) as spritegear takes them, the rule both games'
     figures share (ravdress.worn the sequel's): ({place: (Shattered Lands type, material[, name], glow)},
@@ -616,7 +616,8 @@ def worn_gear(items, read: Callable, glow: Callable, special: Callable = lambda 
     GLOW(item): the glow of a magic one (spritegear.GLOWS); SPECIAL(item): the name of one of the Loader's
     weapons spritegear colours as its icon (spritegear.BLADE_COLOURS), else None. A magic thing (a plus, a
     power, one of MAGIC_TYPES or a spell's weapon) is MAGIC in a hand (its edge glints) and its armour type
-    has MAGIC_ARMOUR and GLOW_SHIFT's bits; the quiver without arrows is left out."""
+    has MAGIC_ARMOUR and GLOW_SHIFT's bits; the quiver without arrows is left out. MADE: the areas' items
+    (areaitems.active), whose maker may have chosen the shine."""
     from . import lightart, lightslot, ravitems
     from .quiver import count
     from .robes import VEILED_PLUS
@@ -644,8 +645,11 @@ def worn_gear(items, read: Callable, glow: Callable, special: Callable = lambda 
         kind, material = mapped
         if name == "ammo" and kind == 62 and not count(item):
             continue
+        chosen = (made or {}).get(str(picture), {})
         magic = _magic(item, kind) or kind in sg.SPELL_WEAPONS  # (Shillelagh's no plus, but a spell's)
-        shine = glow(item) + (len(sg.GLOWS) if shines.has_story(picture, sequel) else 0) if magic else sg.FIRE_GLOW
+        magic = magic and chosen.get("shine") != "none"
+        story = chosen["moves"] == "color" if "moves" in chosen else shines.has_story(picture, sequel)
+        shine = glow(item) + (len(sg.GLOWS) if story else 0) if magic else sg.FIRE_GLOW
         if name in ARMOUR_SLOTS:
             if kind == game.ROBE_TYPE and VEILED_PLUS <= item[game.ITEM_PLUS] < 128:
                 kind |= sg.VEILED_DYE

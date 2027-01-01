@@ -49,6 +49,7 @@ class WayTests(unittest.TestCase):
         from dsloader import ravitems
         ours = shines.story(True)
         assert ravitems.own_object(30006) in ours and 675 in ours and 4692 in ours
+        assert shines.way_of(4800, 2, 0, False, "color") == FIRE and shines.way_of(4800, 75, 0, False, "glint") == GLINT  # (a map's maker chose)
         assert shines.way_of(31201, 77, 3, True) == GLINT and shines.way_of(31300, 77, 0, True) is None  # a rod, a scroll
 
     def test_every_name_is_an_icon(self):

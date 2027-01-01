@@ -124,9 +124,12 @@ def has_story(obj: int, sequel: bool) -> bool:
     return obj in _stories[sequel]
 
 
-def way_of(obj: int, kind: int, run: int, sequel: bool) -> Optional[int]:
-    """How the item of object OBJ and type KIND shines in RUN; None: as the game has it."""
-    if has_story(obj, sequel):
+def way_of(obj: int, kind: int, run: int, sequel: bool, moves: Optional[str] = None) -> Optional[int]:
+    """How the item of object OBJ and type KIND shines in RUN; None: as the game has it. MOVES: what the map's maker
+    chose for it (areaitems.MOVES)."""
+    if moves == "glint":
+        return GLINT
+    if moves or has_story(obj, sequel):
         return OWN_WAYS[run]
     return None if kind in SMALL[sequel] and not (sequel and obj in RODS) else GLINT
 
@@ -310,12 +313,12 @@ def surface(rows, palette, run: Sequence[int]) -> List[Tuple[int, int]]:
     return out if len(out) - len(lit) >= max(12, len(shown) // 6) else sorted(lit.union(any_bright))
 
 
-def icon(rows, obj: int, kind: int, palette, sequel: bool) -> bytes:
+def icon(rows, obj: int, kind: int, palette, sequel: bool, moves: Optional[str] = None) -> bytes:
     """The record of the icon ROWS of an item (object OBJ, type KIND), b"" if it keeps the game's shine or has none."""
     runs = RUNS[sequel]
     counts = [sum(p in run for row in rows for p in row if p is not None) for run in runs]
     run = max(range(len(runs)), key=counts.__getitem__)
-    way = way_of(obj, kind, run, sequel)
+    way = way_of(obj, kind, run, sequel, moves)
     if way is None or not counts[run]:
         return b""
     cells = surface(rows, palette, runs[run])
@@ -355,19 +358,21 @@ def magic_items(chunks: gff.Chunks, sequel: bool) -> Dict[int, int]:
 def write(folder: str, copy: str, game_dir: str, sequel: bool) -> int:
     """FOLDER's file written anew for the icons in COPY, the Loader's copy of the objects of the game in GAME_DIR; how many. A
     game file that can't be read: none, the icons as the game has them."""
-    from . import icons, ravshine, sequelicons
+    from . import areaitems, icons, ravshine, sequelicons
     out: Dict[int, bytes] = {}
     decode = sequelicons.decode if sequel else icons.decode
     try:
         palette = _palette(game_dir, sequel)
         with files.opened(copy) as f:
             chunks = gff.read_gff(f.read())
+        made = areaitems.active(copy, "wotr" if sequel else "sl")
         for obj, kind in magic_items(chunks, sequel).items():
             number = ravshine.icon_of(chunks, obj)
             if number is None or number in out:
                 continue
             try:
-                record = icon(decode(chunks["BMP ", number]), obj, kind, palette, sequel)
+                record = icon(decode(chunks["BMP ", number]), obj, kind, palette, sequel,
+                              made.get(str(obj), {}).get("moves"))
             except (ValueError, IndexError, struct.error):
                 continue
             if record:
