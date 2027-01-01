@@ -11,7 +11,7 @@ What Codex needs beside the repositories, 31 December 2026. The prompt says what
 
 ## Which build
 
-**For the third round (the parts nobody has played) use the two commits in [`round-3/README.md`](round-3/README.md), not the branches below.**
+**For the fourth round use [`round-4/README.md`](round-4/README.md), not the branches below.** The third round's build is in [`round-3/README.md`](round-3/README.md).
 
 Take the newest one when you begin, beside each other:
 
