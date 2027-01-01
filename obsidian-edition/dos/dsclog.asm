@@ -2781,7 +2781,7 @@ probe_look:
 ; loop's PROBE_SCROLL doesn't run there, and the game reads INT 16h only from its own keyboard
 ; interrupt), and the call is as the mouse driver's own: interrupts off, on the interrupted stack.
 TICK_EVERY equ 32
-TICK_SLOTS equ 16
+TICK_SLOTS equ 8
 TICK_SIZE  equ 16
         times -(TICK_SIZE != 16) db 0   ; (a negative count: the "shl bx,4" below takes a slot as 16 bytes)
 probe_tick:
@@ -7566,8 +7566,7 @@ pd_best     dw 0                        ; (the score to beat, its cost, its mode
 pd_cost     dw 0
 pd_who      dw 0
 pd_only     db 0                        ; (PD_TRY: the one mode an ally lends, 0 any)
-pd_tried    dw 0                        ; (counts for a look in play: defences worked out, modes taken)
-pd_taken    dw 0
+pd_taken    dw 0                        ; (a count for a look in play: modes taken)
 psi_defend:
         call if_frame           ; (it calls the game: interrupts as the caller had them)
         pusha
@@ -7577,8 +7576,7 @@ psi_defend:
         jl .party
         add word [ss:si + 18], PD_MONSTER
         jmp .out
-.party: inc word [cs:pd_tried]
-        mov [cs:pd_best], di
+.party: mov [cs:pd_best], di
         mov word [cs:pd_cost], 0
         mov word [cs:pd_who], PD_NONE
         mov byte [cs:pd_only], 0
@@ -16063,6 +16061,7 @@ box_tall dw 2383, 2311, 2157, 2143, 2287, 2254, 2384, 1494, 2392, 2255, 2334, 11
                                         ;   great axes, the game's +3 first: icons.BOX_TALL)
          dw 315, 319, 322, 637, 1172, 1186, 1496, 1614, 2047, 2139 ; (the game's other things carried:
                                         ;   every item's picture taller than 16 shrunk, 2026-11-29)
+         dw 2763                        ; (Thornwall's double spear)
 BOX_TALL_COUNT equ ($ - box_tall) / 2
 
 ; PIC_REUSE: the game's picture cache (DSUN.EXE 25FA6h, a WALL or BMP chunk's slot) has 300 slots,
@@ -16276,12 +16275,10 @@ pic_fail:
         mov word [es:bx], CACHE_STALE
         and byte [es:bx + 0x0E], ~2
         mov byte [cs:pf_reuse], 0
-        inc word [cs:pf_failed]
         pop bx
         pop es
 .out:   mov ax, 0xFFFF
         iret
-pf_failed  dw 0                         ; reused slots let go after a failed read (for the tests)
 PF_USED_WORDS equ (CACHE_MOST + 15) / 16
 pf_used    times PF_USED_WORDS dw 0     ; the slots a wall or a thing names
 pf_place   dd 0
@@ -16303,6 +16300,7 @@ pf_reuse   db 0
 ;   +39h, a d20): it loses its next turn, as Whirlwind's sweep (SWEPT_NOW, FAR_SWEPT). Recorded
 ;   (MN_TANGLE). A Twin-blade or Battle Dancer in light armour, and a ranger, take no penalty (PROBE_TWO's).
 CAHULAKS     equ TH_CAHULAKS
+CAHULAKS_KIND equ 12            ; (kind_of_type's cahulaks, any material: its kind + 1)
 METAL_CAHULAKS equ 115 + 31         ; (EXTRA_TYPES' 32nd: the metal ones, the champions' mul's)
 OBSIDIAN_CAHULAKS equ 115 + 32      ; (... 33rd: the obsidian ones, an earth or fire cleric-warrior's start; air clerics may use them too)
 CT_SKIP      equ 0x5963E - 0x5962A  ; (595ECh's "no two weapons" way, from after the site's number)
@@ -16327,6 +16325,14 @@ cah_more:                           ; AX the attacks a round (halves) with item 
 item_is_cahulaks:                   ; ZF if item AX (its number) is of the cahulaks' type. DS the
         call tail_go
         dw item_is_cahulaks_far
+        ret
+type_is_cahulaks:                   ; ZF if the attack's weapon type [BP+14h] is the cahulaks', any material
+        push bx
+        mov bx, [bp + 0x14]
+        cmp bx, KIND_TYPES - 1
+        ja .ret
+        cmp byte [cs:bx + kind_of_type], CAHULAKS_KIND
+.ret:   pop bx
         ret
 two_cahulaks:                       ; ZF if item [BP+0Ah] (595ECh's) is the cahulaks
         push ax
@@ -16367,13 +16373,9 @@ cah_swing:
         cmp word [bp + 0x16], 1
         jg .out
         call sf_swing           ; (a lotulis or double spear specialist's last swing: a second foe)
-        cmp word [bp + 0x14], CAHULAKS
-        je .cah
-        cmp word [bp + 0x14], METAL_CAHULAKS
-        je .cah
-        cmp word [bp + 0x14], OBSIDIAN_CAHULAKS
+        call type_is_cahulaks
         jne .out
-.cah:   push ax
+        push ax
         mov ax, [bp + 0x18]
         cmp ax, [cs:cah_who]
         jne .pop
@@ -16387,7 +16389,8 @@ cah_swing:
         add [bp + 0x0A], ax
         mov word [cs:cah_who], -1   ; (once)
 .pop:   pop ax
-.out:   call pierce_swing       ; (the gythka's piercing attack, and a pierced target's AC: every swing)
+.out:   call heads_swing        ; (a lotulis' parry, a double spear's twirl: every swing)
+        call pierce_swing       ; (the gythka's piercing attack, and a pierced target's AC: every swing)
         iret
 
 ; CAH_HIT ("mov byte [bp-15h],0", 58B54h; 4 bytes: a weapon's hit has done damage): the cahulaks'
@@ -16404,11 +16407,7 @@ cah_hit:
         jg .out
         call pierce_hit             ; (the gythka's piercing swing: a wound)
         mov word [cs:tg_how], MN_TANGLE << 8 | TANGLE_SAVE
-        cmp word [bp + 0x14], CAHULAKS
-        je .cah
-        cmp word [bp + 0x14], METAL_CAHULAKS
-        je .cah
-        cmp word [bp + 0x14], OBSIDIAN_CAHULAKS
+        call type_is_cahulaks
         je .cah
         cmp word [bp + 0x14], TRIKAL
         jne .out
@@ -16493,85 +16492,43 @@ cah_hit:
 ; STAB_ROLL). Recorded (MN_SECOND).
 DISTANCE_SEG equ 0x1A0A
 SIDE_BITS    equ 7
-sf_swing:                           ; (CAH_SWING's: an item, in melee)
-        mov ax, [bp + 0x14]
-        cmp ax, KIND_TYPES
-        jae .ret
-        xchg ax, bx
-        mov bl, [cs:bx + kind_of_type]
-        xchg ax, bx
-        sub al, LOTULIS_KIND
-        cmp al, 1
-        ja .ret                     ; AX 0 the lotulis, 1 the double spear
-        cbw
+sf_swing:                           ; (CAH_SWING's, in melee)
         pushad
         push es
-        mov cx, [bp - 8]
-        dec cx
-        jle .done                   ; (one swing)
-        cmp cx, [bp - 0x14]
-        jne .done                   ; (not the round's last)
-        push ax
-        call spec_of
-        pop ax
-        cmp dl, SPEC_SPECIAL
-        jb .done
-        mov [cs:mn_frame + 6], ax
-        mov ax, [TARGET]
-        mov [cs:mn_frame + 4], ax
-        call sf_side
+        call tail_go                ; (the tail's: SI the foe, and MN_FRAME's +0Ah and +0Ch)
+        dw heads_turn_far
         jc .done
-        mov di, ax                  ; DI the first target's side (the distance routine keeps it)
-        mov ax, ds
-        sub ax, DGROUP_SEG - DISTANCE_SEG
-        mov [cs:sf_distance + 2], ax
-        xor si, si
-.each:  mov ax, si
-        cmp ax, [TARGET]
-        je .next
-        call sf_side
-        jc .next
-        cmp ax, di
-        jne .next
-        push si
-        push word [bp + 0x0E]
-        call far [cs:sf_distance]   ; (SI and DI kept, as the game's routines keep them)
-        add sp, 4
-        dec ax
-        jz .found
-.next:  inc si
-        cmp si, MAP_COUNT
-        jb .each
-        jmp .done
-.found: mov ax, [TARGET]
+        mov ax, [bp + 0x0C]
+        mov [cs:sf_ac], ax
+        mov ax, [TARGET]
         mov [cs:sf_target], ax
         mov [TARGET], si
         mov [cs:mn_frame], si
-        mov ax, [bp + 0x0C]
-        mov [cs:sf_ac], ax
+        cmp ax, si
+        je .rec                     ; (the first foe fell and this is another: its AC the game's)
         call thorns_ac              ; (SI the foe: EAX its AC)
         mov [bp + 0x0C], ax
-        mov ax, [bp + 0x0E]
+.rec:   mov ax, [bp + 0x0E]
         mov [cs:mn_frame + 2], ax
         mov ax, MN_SECOND
         call mn_rec
 .done:  pop es
         popad
-.ret:   ret
+        ret
 ; SF_SIDE: AX combatant AX's side, CF if it is no creature or isn't standing and Okay. BX, ES changed.
 sf_side:
-        call combatant_creature
-        jc .ret
-        imul bx, ax, 0x3A
-        les ax, [CREATURES]
-        add bx, ax
-        mov al, [es:bx + 0x1D]
-        and ax, SIDE_BITS
-        cmp byte [es:bx + 0x1C], 1
-        jne .no
-        cmp word [es:bx], 0
-        jg .ret                     ; (CF clear: 0 taken from it)
-.no:    stc
+        call tail_go
+        dw heads_side_far
+        ret
+; HEADS_SWING (CAH_SWING's): a lotulis' parry and a double spear's twirl. All registers kept.
+heads_swing:
+        call tail_go
+        dw heads_swing_far
+        jnc .ret
+        pusha
+        mov ax, MN_TWIRL
+        call mn_rec
+        popa
 .ret:   ret
 ; SF_BACK: the first target and its AC put back after a swing at a second foe (all kept).
 sf_back:
@@ -18115,7 +18072,9 @@ aoo_swing:
         je .game
         cmp ax, 1
         jmp short .flags
-.game:  cmp ax, [bp - 8]
+.game:  call tail_go                    ; (a double spear specialist's one more)
+        dw heads_more_far
+        cmp ax, [bp - 8]
 .flags: pushf                           ; (the compare's flags into the INT's frame: IRET keeps IF on)
         pop ax
         mov bp, sp                      ; ([BP] AX, +2 BP, +4 the INT's IP, CS, flags)
@@ -28704,6 +28663,7 @@ click_near times CLICK_NEAR_BYTES db 0  ; (then, the Loader's: the small things 
 large_bits times MAP_BITS + 1 db 0      ; (the Loader's: a bit a combatant large or bigger, SIZE, +1842)
         SHARED_enemy_bits               ; (the Loader's: ENEMY_HIT)
         SHARED_prof_table               ; (the Loader's: PROFICIENCIES THAT CLASSES LEARN)
+        SHARED_heads_table 0x2BA5       ; (the Loader's: THE DOUBLE SPEAR'S EXTRA ATTACK AND TWIRL)
 way_text   times WAY_SIZE db 0            ; (the Loader's: WAY_SAY's words, none once said; right before SAVE_TEXT)
 save_text  times SAVE_FILE + SAVE_NAME db 0 ; (the Loader's: SAVE_TICK's file and name, +1888)
 ; SELL_BOX (S on a shop's screen: SELL_ASK), right after SAVE_TEXT (the Loader finds it from +1888):
@@ -29145,6 +29105,7 @@ LC_SHEET_MOST_PSP equ 0x0C
 LC_SHEET_RACE equ 0x18
 LC_SHEET_CLASS equ 0x21
 LC_SHEET_LEVEL equ 0x24
+LC_MOST     equ 30              ; (the ADD list's places: the saved characters, gamepatch.CHARACTERS, and a new one)
         SHARED_list_card
 
 ; CREATION_PORTRAIT_FAR: (TAIL_CALL: DS the game's) AX the picture for the creation screen's figure
@@ -31556,11 +31517,10 @@ item_is_cahulaks_t:
         les ax, [0x165D]
         add bx, ax
         pop ax
-        cmp word [es:bx + 0x0A], CAHULAKS
-        je .kind
-        cmp word [es:bx + 0x0A], METAL_CAHULAKS
-        je .kind
-        cmp word [es:bx + 0x0A], OBSIDIAN_CAHULAKS
+        mov bx, [es:bx + 0x0A]
+        cmp bx, KIND_TYPES - 1
+        ja .kind
+        cmp byte [gs:bx + kind_of_type], CAHULAKS_KIND
 .kind:  pop bx
         pop es
         ret
@@ -31843,6 +31803,22 @@ av_heal_t:
         PROF_FAR prof_focus, prof_shield, prof_more, prof_round, prof_hit, prof_damage, prof_double, prof_attacks, prof_off, prof_ac, prof_init
         PROF_FAR prof_stab, prof_swing, prof_rear
         SHARED_prof_far 0x12, 0x14, 0x0A, 0x0C, THINGS_SEG, THINGS, ITEMS, 0x15, 0x11, {word [0x55A]}
+        PROF_FAR heads_more, heads_turn, heads_side, heads_swing
+        SHARED_heads_far 0x14, 0x0A, 8, THINGS_SEG, THINGS, MAP_COUNT, DISTANCE_SEG - DGROUP_SEG
+heads_side_t:
+        call heads_creature
+        jc .ret
+        imul bx, ax, CREATURE_SIZE
+        les ax, [CREATURES]
+        add bx, ax
+        mov al, [es:bx + 0x1D]
+        and ax, SIDE_BITS
+        cmp byte [es:bx + 0x1C], 1
+        jne .no
+        cmp word [es:bx], 0
+        jg .ret                         ; (CF clear: 0 taken from it)
+.no:    stc
+.ret:   ret
         SHARED_prof_rear 0x1A, 0x24, 0x20, word, TYPES_PTR, TYPE_SIZE, word, 4
 ; COPY_FIND_FAR (PROBE_DOS_OPEN's, through TAIL_GO): DS:DX the path a file is opened by. Each of COPIES' names (its
 ; length first, a ? any letter) is matched against the path's end, where it starts the path or follows a \, : or /.
@@ -32460,12 +32436,8 @@ kit_forbids_one_far:              ; (KIT_FORBIDS_ONE, through TAIL_GO: AL the ki
         jne .type
         test word [gs:rules], RULE_HALF_GIANT
         jz .type
-        cmp dx, TH_CAHULAKS
+        call kf_cahulaks
         je .type                ; (a blade in each hand: both hands, a half-giant's too)
-        cmp dx, 115 + 31        ; (the metal ones: METAL_CAHULAKS)
-        je .type
-        cmp dx, 115 + 32        ; (the obsidian ones: OBSIDIAN_CAHULAKS)
-        je .type
         inc ch
 .type:  seg_near kit_class_far     ; (the class's sphere, a Seeker's ranger's or a Grove Warden's
         dec al                          ;   druid's: its class less 1, mod 4)

@@ -409,7 +409,139 @@ class CahulaksTests(tg.SiteTests):
             self.assertEqual(self.last_arrow(member, 2, 0, False), (True, False))  # (a person's turn stays)
         self.assertEqual(self.last_arrow(5, 2, 0, False), (False, True))  # (a monster: the game's way)
 
+    skill = specialize.SPECIAL
+
+    def tail(self, name, data=None, size=1, at=0):
+        """The tail's variable NAME + AT: written with DATA, else SIZE bytes read."""
+        from test_nighttint import tail_labels
+        seg, = struct.unpack("<H", self.mu.mem_read(self.hdr + 1834, 2))
+        place = seg * 16 + tail_labels(None)[name] + at
+        if data is None:
+            return bytes(self.mu.mem_read(place, size))
+        self.mu.mem_write(place, data)
+        return data
+
+    def stack(self, at, value=None):
+        if value is None:
+            return struct.unpack("<h", self.mu.mem_read(SS * 16 + BP + at, 2))[0]
+        self.mu.mem_write(SS * 16 + BP + at, struct.pack("<h", value))
+        return value
+
+    def a_round(self, kind, attacks, hits=(), ac=5, item=0, next_target=None):
+        """A round of ATTACKS with KIND as the game's attack routine makes it (58B54h on): a call ends on a hit, and the
+        game calls again while swings are left, its numbers fresh. HITS the swings that hit; NEXT_TARGET the foe chosen
+        after a hit. Each swing's (target, AC, damage of 5 left)."""
+        out, made = [], 0
+        while made < 20:
+            first = made
+            self.tail("prof_skill", bytes((self.skill,)))
+            self.frame(m14=made, mA=first, m8=attacks, p14=kind, p16=1, p12=item, pE=6, p10=self.SHEET, pC=ac, pA=12, p18=6)
+            self.stack(-0x12, 0)
+            more = lambda: (self.where("aoo_swing", (), eax=made), self.mu.reg_read(r.UC_X86_REG_EFLAGS))[1] & 0x40 == 0
+            hit = False
+            while more() and not hit:
+                self.assertEqual(self.where("cahulaks_swing", ()), "end")
+                target, = struct.unpack("<H", self.mu.mem_read(GAME_DS * 16 + 0x494A, 2))
+                self.stack(-4, 5)
+                self.where("stab_roll", ())
+                out.append((target, self.stack(0x0C), self.stack(-4)))
+                hit = made in hits
+                made += 1
+                self.stack(-0x14, made)
+            if made >= self.stack(-8):
+                self.where("ammo_turn", (), eax=made)
+                break
+            if next_target is not None:
+                self.mu.mem_write(GAME_DS * 16 + 0x494A, struct.pack("<H", next_target))
+        return out
+
+    def two_foes(self):
+        """Combatant 20 the target and 2 a second foe beside, of AC 3; 30 a foe farther off, 1 a friend beside."""
+        self.rules_hi(RULE)
+        self.manual(False)
+        self.word("aoo_one", 0)
+        self.mu.mem_write(TSR * 16 + self.sym["ac_seen"] + 2, bytes((3,)))
+        self.target(thing=20, creature=9)
+        self.mu.mem_write(CREATURES * 16 + 9 * 0x3A + 0x1C, bytes((1, 1)))
+        for thing, creature, side in ((1, 10, 0), (2, 11, 1), (30, 12, 1)):
+            self.foe(thing, creature, side=side)
+        self.distance_stub(1, 2, 20)
+        self.specialist(1 + specialize.KINDS.index("lotulis"), 1 + specialize.KINDS.index("double spear"))
+        self.tail("hd_dull", b"\xff" * 6)
+        self.tail("hd_parry", bytes(6))
+        self.tail("hd_seen", bytes(48))
+
+    def test_extra_attack(self):
+        """A double spear specialist: every ordinary attack at the first foe, then one more at the second, for 1 less,
+        whichever swings hit; none against a lone foe, without the spec or as an attack of opportunity. The lotulis only
+        turns its last one."""
+        self.two_foes()
+        for attacks in (1, 2, 3):
+            for hits in ((), (attacks - 1,), (0,), range(5)):
+                with self.subTest(attacks=attacks, hits=hits):
+                    self.assertEqual(self.a_round(self.DOUBLE_SPEAR, attacks, hits), [(20, 5, 5)] * attacks + [(2, 3, 4)])
+                    self.assertEqual(self.entry(), (14, 14, 2, 6, 20, 1))
+                    self.assertEqual(self.word("sf_target"), -1)
+        self.assertEqual(self.a_round(self.LOTULIS, 2), [(20, 5, 5), (2, 3, 5)])
+        self.assertEqual(self.a_round(self.LOTULIS, 1), [(20, 5, 5)])
+        self.assertEqual(self.a_round(self.TRIKAL, 2), [(20, 5, 5)] * 2)
+        self.assertEqual(self.a_round(self.DOUBLE_SPEAR, 2, item=-1), [(20, 5, 5)] * 2)  # (fists: the type left over)
+        self.skill = specialize.PLAIN
+        self.assertEqual(self.a_round(self.DOUBLE_SPEAR, 2), [(20, 5, 5)] * 2)
+        self.skill = specialize.SPECIAL
+        self.distance_stub(1, 20)
+        self.assertEqual(self.a_round(self.DOUBLE_SPEAR, 2, range(5)), [(20, 5, 5)] * 2)  # (alone)
+
+    def test_extra_attack_after_a_kill(self):
+        """The first foe falls to the last ordinary attack: the one more stays, at the foe chosen next, whose AC is the
+        game's; with nobody left beside, none."""
+        self.two_foes()
+        fell = CREATURES * 16 + 9 * 0x3A
+        real = self.where
+
+        def where(name, *args, **regs):  # (the blow lands as its damage is rolled)
+            got = real(name, *args, **regs)
+            if name == "stab_roll" and self.stack(-0x14) == 1:
+                self.mu.mem_write(fell, struct.pack("<h", 0))
+            return got
+        self.where = where
+        self.assertEqual(self.a_round(self.DOUBLE_SPEAR, 2, (1,), next_target=2), [(20, 5, 5)] * 2 + [(2, 5, 4)])
+        self.target(thing=20, creature=9)
+        self.mu.mem_write(CREATURES * 16 + 9 * 0x3A + 0x1C, bytes((1, 1)))
+        self.distance_stub(1, 20)
+        self.assertEqual(self.a_round(self.DOUBLE_SPEAR, 2, (1,)), [(20, 5, 5)] * 2)
+
+    def test_parry(self):
+        """HD_PARRY: AC 1 better against each melee attack, once, a second foe's too; none against a missile."""
+        self.two_foes()
+        self.tail("hd_parry", struct.pack("<Q", 1 << 9 | 1 << 11)[:6])
+        self.assertEqual(self.a_round(81, 3), [(20, 4, 5)] * 3)
+        self.assertEqual(self.a_round(self.DOUBLE_SPEAR, 2), [(20, 4, 5)] * 2 + [(2, 2, 4)])
+        self.frame(m14=0, mA=0, m8=1, p14=0, p16=5, p12=0, pE=6, p10=self.SHEET, pC=5, pA=12, p18=6)
+        self.where("cahulaks_swing", ())
+        self.assertEqual(self.stack(0x0C), 5)
+
+    def test_twirl(self):
+        """A double spear's first melee swing at a foe confuses it, once: recorded (14, 20: the foe, the wielder, the foe's
+        creature, the round); not a dull one, nor with another weapon."""
+        self.two_foes()
+        self.tail("hd_dull", struct.pack("<Q", 1 << 11)[:6])
+        self.tail("prof_round", bytes((3,)))
+        self.a_round(81, 2)
+        self.assertEqual(self.tail("hd_seen", size=48), bytes(48))
+        seq = self.seq()
+        self.a_round(self.DOUBLE_SPEAR, 1)
+        self.assertEqual(self.seq(), seq + 2)  # (the twirl, the second foe)
+        self.assertEqual(self.tail("hd_seen", size=48), bytes(9) + bytes((3,)) + bytes(38))
+        self.a_round(self.DOUBLE_SPEAR, 1)
+        self.assertEqual(self.seq(), seq + 3)
+        self.tail("hd_seen", bytes(48))
+        self.frame(m14=0, mA=0, m8=1, p14=self.DOUBLE_SPEAR, p16=1, p12=0, pE=6, p10=self.SHEET, pC=5, pA=12, p18=6)
+        self.where("cahulaks_swing", ())
+        self.assertEqual(self.entry(), (14, 20, 20, 6, 9, 3))
+
     def swing_at(self, kind, index=1, swings=2, ac=5):
+        self.tail("prof_skill", bytes((self.skill,)))  # (PROF_ATTACKS_T's, as the attack is set up)
         self.frame(m4=99, m14=index, m8=swings, p14=kind, p16=1, p12=0, pE=6, p10=self.SHEET, pC=ac, pA=12, p18=6)
         self.assertEqual(self.where("cahulaks_swing", ()), "end")
         target, = struct.unpack("<H", self.mu.mem_read(GAME_DS * 16 + 0x494A, 2))
@@ -425,9 +557,11 @@ class CahulaksTests(tg.SiteTests):
         at least 1). Any other swing, weapon, spec or no foe beside: as it was."""
         self.rules_hi(RULE)
         self.manual(False)
+        self.tail("prof_round", bytes(1))
         self.mu.mem_write(TSR * 16 + self.sym["ac_seen"] + 2, bytes((3,)))
         self.target(thing=20, creature=9)
         self.mu.mem_write(CREATURES * 16 + 9 * 0x3A + 0x1C, bytes((1, 1)))
+        self.tail("prof_round", bytes(1))   # (no twirl: test_twirl's)
         self.foe(1, 10, side=0)              # (beside, but the attacker's own side)
         self.foe(2, 11, side=1)              # (beside, on the target's: the second foe)
         self.foe(30, 12, side=1)             # (on its side, not beside)
@@ -444,7 +578,10 @@ class CahulaksTests(tg.SiteTests):
         self.assertEqual(struct.unpack("<H", self.mu.mem_read(GAME_DS * 16 + 0x494A, 2))[0], 20)
         self.assertEqual(struct.unpack("<h", self.mu.mem_read(SS * 16 + BP + 0x0C, 2))[0], 5)
         self.assertEqual(self.word("sf_target"), -1)
-        # the double spear: the same foe, and 1 less (at least 1)
+        # the double spear's one more: the same foe, and 1 less (at least 1)
+        self.word("aoo_one", 0)
+        self.tail("hd_base", struct.pack("<H", 2))
+        self.assertEqual(self.swing_at(self.DOUBLE_SPEAR, index=1, swings=3), (20, 5))
         self.assertEqual(self.swing_at(self.DOUBLE_SPEAR, index=2, swings=3), (2, 3))
         self.assertEqual(self.entry(), (14, 14, 2, 6, 20, 1))
         for rolled, want in ((5, 4), (1, 1)):
@@ -461,9 +598,9 @@ class CahulaksTests(tg.SiteTests):
         for change in (dict(index=0), dict(swings=1, index=0), dict(kind=81), dict(kind=self.TRIKAL),
                        dict(kind=game.METAL_TWOHAND_SWORD_TYPE), dict(kind=200)):
             self.assertEqual(self.swing_at(**dict(dict(kind=self.LOTULIS), **change)), (20, 5), change)
-        self.specialist(1 + specialize.KINDS.index("trikal"))
+        self.skill = specialize.PLAIN
         self.assertEqual(self.swing_at(self.LOTULIS), (20, 5))  # (not its specialist)
-        self.specialist(lotulis)
+        self.skill = specialize.SPECIAL
         self.distance_stub(1, 20)
         self.assertEqual(self.swing_at(self.LOTULIS), (20, 5))  # (no foe beside)
         self.foe(2, 11, side=1, status=2)
