@@ -1,0 +1,243 @@
+~   Terrannus now 130/130 HP, was 1/64
+~   Gerakis now 165/165 HP (+22)
+~ Thy'rokh attacks Draxan with Obsidian Chatchka +1 (1d6+3): d20 = 2, needs 8+ (65%), hits AC 8, target AC 2 -> miss
+~     THAC0 15, +4 DEX, +1 weapon = 10
+~ Thy'rokh attacks Draxan with Obsidian Chatchka +1 (1d6+3): d20 = 20 (natural 20), needs 8+ (65%), hits AC -10, target AC 2 -> HIT
+~     THAC0 15, +4 DEX, +1 weapon = 10
+~   Thy'rokh hits Draxan for 6: 1d6 = [3] +3 weapon
+~   Draxan now 64/70 HP (-6)
+Gerakis uses Armor Skill: d20 = 14, needs 13 or less (DEX 15 - 2) -> fails
+Gerakis uses Arena Acting: d20 = 19, needs 13 or less (CHA 14 - 1) -> fails
+Round 1: Thy'rokh 33, Ar'Anda 32, Draxan 31, Draxan 31, Templar 29, Terrannus 28, Kalaobuta 26, Tyrian Soldier 24, Gerakis 23, Draxan 23, Draxan 22, Tyrian Soldier 21, Draxan 21, Tyrian Soldier 20
+    Thy'rokh 33 = 20 + 9 (0-9 roll) +4 DEX
+    Ar'Anda 32 = 20 + 8 (0-9 roll) +4 DEX
+    Draxan 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 168 (0-199 roll)
+    Draxan 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 144 (0-199 roll)
+    Templar 29 = 20 + 7 (0-9 roll) +2 DEX
+    Terrannus 28 = 20 + 6 (0-9 roll) +2 DEX
+    Kalaobuta 26 = 20 + 4 (0-9 roll) +2 DEX
+    Tyrian Soldier 24 = 20 + 4 (0-9 roll)
+    Gerakis 23 = 20 + 3 (0-9 roll), tie broken by 164 (0-199 roll)
+    Draxan 23 = 20 + 1 (0-9 roll) +2 DEX, tie broken by 162 (0-199 roll)
+    Draxan 22 = 20 + 1 (0-9 roll) +1 DEX
+    Tyrian Soldier 21 = 20 + 1 (0-9 roll), tie broken by 166 (0-199 roll)
+    Draxan 21 = 20 + 1 (0-9 roll), tie broken by 137 (0-199 roll)
+    Tyrian Soldier 20 = 20 + 0 (0-9 roll)
+Gerakis fights wild: d20 = 6, needs 18 or less (CON 22 -4) -> 1 more melee attack a round and +3 damage, -3 to hit and AC 3 worse (10 at worst) for the fight
+Thy'rokh's turn
+Ar'Anda's turn
+Ar'Anda hides in shadows: d100 = 70, needs 78 or less (78, out of the sun) -> hidden
+  Ar'Anda moves silently: d100 = 94, needs 90 or less -> heard
+Draxan's turn
+Draxan attacks Terrannus with Longsword (1d8): d20 = 18, needs 7+ (70%), hits AC -9, target AC 2 -> HIT
+    THAC0 13, +4 STR = 9
+  Draxan hits Terrannus for 12: 1d8 = [2] +10 STR 22
+Draxan attacks Terrannus with Longsword (1d8): d20 = 20 (natural 20), needs 7+ (70%), hits AC -11, target AC 2 -> HIT
+    THAC0 13, +4 STR = 9
+  Draxan hits Terrannus for 12: 1d8 = [2] +10 STR 22
+  Terrannus now 118/130 HP (-12)
+  Terrannus now 106/130 HP (-12)
+Draxan's turn
+Draxan attacks Terrannus with Longsword (1d8): d20 = 7, needs 7+ (70%), hits AC 2, target AC 2 -> HIT
+    THAC0 13, +4 STR = 9
+  Draxan hits Terrannus for 13: 1d8 = [3] +10 STR 22
+Draxan attacks Terrannus with Longsword (1d8): d20 = 2, needs 7+ (70%), hits AC 7, target AC 2 -> miss
+    THAC0 13, +4 STR = 9
+  Terrannus now 93/130 HP (-13)
+Templar's turn
+Templar attacks Gerakis with Bone Mace +1 (1d6+2): d20 = 7, hits on anything but a 1 (95%), hits AC 3, target AC 8 -> HIT
+    THAC0 12, +1 STR, +1 weapon = 10
+  Templar hits Gerakis for 8: 1d6 = [6] +1 weapon +1 STR 17
+  Gerakis now 157/165 HP (-8)
+Terrannus's turn
+Terrannus becomes a wyvern, healed 18 HP: d6 = 5, 50% of the 37 lost (2 left today)
+  Terrannus now 111/130 HP (+18)
+Kalaobuta's turn
+Kalaobuta attacks Ar'Anda with Wooden Toothed Club +2 (1d8+4): d20 = 13, needs 5+ (80%), hits AC -4, target AC 4 -> HIT
+    THAC0 12, +1 STR, +2 weapon = 9
+  Kalaobuta hits Ar'Anda for 13: 1d8 = [8] +4 weapon +1 STR 17
+Shocking Grasp damage: 1d8 = [1] +6 = 7 (1d8 + 1 for each caster level: 6 at caster level 6)
+  Ar'Anda now 35/48 HP (-13)
+  Ar'Anda takes 7 from Shocking Grasp, now 28/48 HP
+Tyrian Soldier's turn
+Gerakis's turn
+Draxan's turn
+Draxan attacks Ar'Anda with Bone Polearm (1d10): d20 = 6, needs 6+ (75%), hits AC 4, target AC 4 -> HIT
+    THAC0 13, +4 STR, -1 bone = 10
+  Draxan hits Ar'Anda for 15: 1d10 = [6] -1 bone +10 STR 22
+Draxan attacks Ar'Anda with Bone Polearm (1d10): d20 = 9, needs 6+ (75%), hits AC 1, target AC 4 -> HIT
+    THAC0 13, +4 STR, -1 bone = 10
+  Draxan hits Ar'Anda for 13: 1d10 = [4] -1 bone +10 STR 22
+  Ar'Anda now 13/48 HP (-15)
+  Ar'Anda now 0/48 HP (-13)
+Draxan's turn
+Ar'Anda falls Out Cold, bleeding at 0 HP (dies at -10)
+Draxan attacks Gerakis with Longsword +1 (1d8+1): d20 = 14, hits on anything but a 1 (95%), hits AC -9, target AC 8 -> HIT
+    THAC0 12, +1 weapon, +6 Crusader (a warrior's THAC0) = 5
+  Draxan hits Gerakis for 4: 1d12 = [2] +1 weapon (1d12 instead of 1d8: a large target) +1 STR 16
+Draxan attacks Gerakis with Longsword +1 (1d8+1): d20 = 13, hits on anything but a 1 (95%), hits AC -8, target AC 8 -> HIT
+    THAC0 12, +1 weapon, +6 Crusader (a warrior's THAC0) = 5
+  Draxan hits Gerakis for 11: 1d12 = [9] +1 weapon (1d12 instead of 1d8: a large target) +1 STR 16
+  Gerakis now 153/165 HP (-4)
+Draxan attacks Gerakis with Longsword +1 (1d8+1): d20 = 14, hits on anything but a 1 (95%), hits AC -9, target AC 8 -> HIT
+    THAC0 12, +1 weapon, +6 Crusader (a warrior's THAC0) = 5
+  Draxan hits Gerakis for 9: 1d12 = [7] +1 weapon (1d12 instead of 1d8: a large target) +1 STR 16
+  Gerakis now 142/165 HP (-11)
+  Gerakis now 133/165 HP (-9)
+Tyrian Soldier's turn
+Draxan's turn
+Draxan attacks Gerakis with Axe (1d8): d20 = 3, needs 6+ (75%), hits AC 11, target AC 8 -> miss
+    THAC0 14 = 14
+Tyrian Soldier's turn
+Round 2: Draxan 32, Draxan 31, Draxan 30, Thy'rokh 29, Draxan 28, Draxan 27, Gerakis 25, Terrannus 25, Tyrian Soldier 24, Templar 24, Tyrian Soldier 23, Tyrian Soldier 23, Kalaobuta 22
+    Draxan 32 = 20 + 9 (0-9 roll) +3 DEX
+    Draxan 31 = 20 + 8 (0-9 roll) +3 DEX
+    Draxan 30 = 20 + 9 (0-9 roll) +1 DEX
+    Thy'rokh 29 = 20 + 5 (0-9 roll) +4 DEX
+    Draxan 28 = 20 + 8 (0-9 roll)
+    Draxan 27 = 20 + 4 (0-9 roll) +3 DEX
+    Gerakis 25 = 20 + 5 (0-9 roll), tie broken by 188 (0-199 roll)
+    Terrannus 25 = 20 + 5 (0-9 roll), tie broken by 86 (0-199 roll)
+    Tyrian Soldier 24 = 20 + 1 (0-9 roll) +3 DEX, tie broken by 136 (0-199 roll)
+    Templar 24 = 20 + 2 (0-9 roll) +2 DEX, tie broken by 77 (0-199 roll)
+    Tyrian Soldier 23 = 20 + 0 (0-9 roll) +3 DEX, tie broken by 116 (0-199 roll)
+    Tyrian Soldier 23 = 20 + 0 (0-9 roll) +3 DEX, tie broken by 113 (0-199 roll)
+    Kalaobuta 22 = 20 + 0 (0-9 roll) +2 DEX
+Ar'Anda bleeds, now at -1
+Draxan's turn
+Draxan attacks Terrannus with Longsword (1d8): d20 = 9, needs 7+ (70%), hits AC 1, target AC 3 -> HIT
+    THAC0 13, +3 STR = 10
+  Draxan hits Terrannus for 14: 1d8 = [6] +8 STR 20
+Draxan attacks Terrannus with Longsword (1d8): d20 = 18, needs 7+ (70%), hits AC -8, target AC 3 -> HIT
+    THAC0 13, +3 STR = 10
+  Draxan hits Terrannus for 10: 1d8 = [2] +8 STR 20
+  Terrannus now 97/130 HP (-14)
+  Terrannus now 87/130 HP (-10)
+Draxan's turn
+Draxan attacks Thy'rokh with Bone Polearm (1d10): d20 = 17, needs 13+ (40%), hits AC -6, target AC -2 -> HIT
+    THAC0 13, +3 STR, -1 bone = 11
+  Draxan hits Thy'rokh for 15: 2d6 = [2 + 6] -1 bone (2d6 instead of 1d10: a large target) +8 STR 20
+Draxan attacks Thy'rokh with Bone Polearm (1d10): d20 = 3, needs 13+ (40%), hits AC 8, target AC -2 -> miss
+    THAC0 13, +3 STR, -1 bone = 11
+  Thy'rokh now 60/75 HP (-15)
+Draxan's turn
+Draxan walks out of Gerakis's reach: an attack of opportunity (3 more this round)
+Gerakis attacks Draxan with Obsidian Dragonsbane +4 (1d8+4): d20 = 9, needs 6+ (75%), hits AC -1, target AC 2 -> HIT
+    THAC0 14, +6 STR, +4 weapon, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting = 8
+Gerakis uses Taunting on Draxan: d20 = 16, needs 15 or less (WIS 15) -> fails
+  Gerakis hits Draxan for 28: 1d8 = [7] +4 weapon +2 specialized +3 Wild Fighting +12 STR 24
+  Draxan now 32/60 HP (-28)
+Draxan attacks Gerakis with Longsword +1 (1d8+1): d20 = 2, hits on anything but a 1 (95%), hits AC 3, target AC 8 -> HIT
+    THAC0 12, +1 weapon, +6 Crusader (a warrior's THAC0) = 5
+  Draxan hits Gerakis for 10: 1d12 = [8] +1 weapon (1d12 instead of 1d8: a large target) +1 STR 16
+Draxan attacks Gerakis with Longsword +1 (1d8+1): d20 = 20 (natural 20), hits on anything but a 1 (95%), hits AC -15, target AC 8 -> HIT
+    THAC0 12, +1 weapon, +6 Crusader (a warrior's THAC0) = 5
+  Draxan hits Gerakis for 7: 1d12 = [5] +1 weapon (1d12 instead of 1d8: a large target) +1 STR 16
+  Gerakis now 123/165 HP (-10)
+  Gerakis now 116/165 HP (-7)
+Thy'rokh's turn
+Draxan's turn
+Draxan walks out of Gerakis's reach: an attack of opportunity (2 more this round)
+Gerakis attacks Draxan with Obsidian Dragonsbane +4 (1d8+4): d20 = 14, hits on anything but a 1 (95%), hits AC -6, target AC 7 -> HIT
+    THAC0 14, +6 STR, +4 weapon, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting = 8
+  Gerakis hits Draxan for 25: 1d8 = [4] +4 weapon +2 specialized +3 Wild Fighting +12 STR 24
+  Draxan now 35/60 HP (-25)
+Draxan attacks Gerakis with Axe (1d8): d20 = 4, needs 6+ (75%), hits AC 10, target AC 8 -> miss
+    THAC0 14 = 14
+Draxan's turn
+Draxan attacks Terrannus with Longsword (1d8): d20 = 9, needs 7+ (70%), hits AC 1, target AC 3 -> HIT
+    THAC0 13, +3 STR = 10
+  Draxan hits Terrannus for 12: 1d8 = [4] +8 STR 20
+Draxan attacks Terrannus with Longsword (1d8): d20 = 11, needs 7+ (70%), hits AC -1, target AC 3 -> HIT
+    THAC0 13, +3 STR = 10
+  Draxan hits Terrannus for 10: 1d8 = [2] +8 STR 20
+  Terrannus now 75/130 HP (-12)
+  Terrannus now 65/130 HP (-10)
+Terrannus's turn
+  Terrannus now 130/130 HP (+65)
+Terrannus is no longer a wyvern
+Tyrian Soldier's turn
+Tyrian Soldier attacks Thy'rokh with Axe (1d8): d20 = 9, needs 5+ (80%), hits AC -6, target AC -2 -> HIT
+    THAC0 6, +3 STR = 3
+  Tyrian Soldier hits Thy'rokh for 11: 1d10 = [3] (1d10 instead of 1d8: a large target) +8 STR 20
+Tyrian Soldier attacks Thy'rokh with Axe (1d8): d20 = 20 (natural 20), needs 5+ (80%), hits AC -17, target AC -2 -> HIT
+    THAC0 6, +3 STR = 3
+  Tyrian Soldier hits Thy'rokh for 10: 1d10 = [2] (1d10 instead of 1d8: a large target) +8 STR 20
+  Thy'rokh now 49/75 HP (-11)
+Tyrian Soldier attacks Thy'rokh with Axe (1d8): d20 = 9, needs 5+ (80%), hits AC -6, target AC -2 -> HIT
+    THAC0 6, +3 STR = 3
+  Tyrian Soldier hits Thy'rokh for 12: 1d10 = [4] (1d10 instead of 1d8: a large target) +8 STR 20
+  Thy'rokh now 39/75 HP (-10)
+Tyrian Soldier attacks Thy'rokh with Axe (1d8): d20 = 4, needs 5+ (80%), hits AC -1, target AC -2 -> miss
+    THAC0 6, +3 STR = 3
+  Thy'rokh now 27/75 HP (-12)
+Templar's turn
+Templar attacks Gerakis with Bone Mace +1 (1d6+2): d20 = 16, hits on anything but a 1 (95%), hits AC -6, target AC 8 -> HIT
+    THAC0 12, +1 STR, +1 weapon = 10
+  Templar hits Gerakis for 6: 1d6 = [4] +1 weapon +1 STR 17
+  Gerakis now 110/165 HP (-6)
+Tyrian Soldier's turn
+Tyrian Soldier attacks Thy'rokh with Axe (1d8): d20 = 7, needs 5+ (80%), hits AC -4, target AC -2 -> HIT
+    THAC0 6, +3 STR = 3
+  Tyrian Soldier hits Thy'rokh for 9: 1d10 = [1] (1d10 instead of 1d8: a large target) +8 STR 20
+Tyrian Soldier attacks Thy'rokh with Axe (1d8): d20 = 14, needs 5+ (80%), hits AC -11, target AC -2 -> HIT
+    THAC0 6, +3 STR = 3
+  Tyrian Soldier hits Thy'rokh for 11: 1d10 = [3] (1d10 instead of 1d8: a large target) +8 STR 20
+  Thy'rokh now 18/75 HP (-9)
+Tyrian Soldier attacks Thy'rokh with Axe (1d8): d20 = 16, needs 5+ (80%), hits AC -13, target AC -2 -> HIT
+    THAC0 6, +3 STR = 3
+  Tyrian Soldier hits Thy'rokh for 14: 1d10 = [6] (1d10 instead of 1d8: a large target) +8 STR 20
+  Thy'rokh now 7/75 HP (-11)
+  Thy'rokh now 0/75 HP (-7)
+Tyrian Soldier attacks Terrannus with Axe (1d8): d20 = 15, hits on anything but a 1 (95%), hits AC -12, target AC 2 -> HIT
+    THAC0 6, +3 STR = 3
+  Tyrian Soldier hits Terrannus for 16: 1d8 = [8] +8 STR 20
+Thy'rokh falls Out Cold, bleeding at -7 HP (dies at -10)
+  Terrannus now 114/130 HP (-16)
+Kalaobuta's turn
+Kalaobuta attacks Gerakis with Wooden Toothed Club +2 (1d8+4): d20 = 2, hits on anything but a 1 (95%), hits AC 7, target AC 8 -> HIT
+    THAC0 12, +1 STR, +2 weapon = 9
+  Kalaobuta hits Gerakis for 11: 1d6 = [5] +5 weapon (1d6 instead of 1d8: a large target) +1 STR 17
+Shocking Grasp damage: 1d8 = [1] +6 = 7 (1d8 + 1 for each caster level: 6 at caster level 6)
+  Gerakis now 99/165 HP (-11)
+  Gerakis takes 7 from Shocking Grasp, now 92/165 HP
+Round 3: Tyrian Soldier 30, Gerakis 29, Templar 29, Tyrian Soldier 29, Terrannus 28, Tyrian Soldier 26, Draxan 26, Draxan 24, Draxan 24, Draxan 24, Kalaobuta 23, Draxan 23
+    Tyrian Soldier 30 = 20 + 7 (0-9 roll) +3 DEX
+    Gerakis 29 = 20 + 9 (0-9 roll), tie broken by 192 (0-199 roll)
+    Templar 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 116 (0-199 roll)
+    Tyrian Soldier 29 = 20 + 6 (0-9 roll) +3 DEX, tie broken by 65 (0-199 roll)
+    Terrannus 28 = 20 + 6 (0-9 roll) +2 DEX
+    Tyrian Soldier 26 = 20 + 3 (0-9 roll) +3 DEX, tie broken by 144 (0-199 roll)
+    Draxan 26 = 20 + 6 (0-9 roll), tie broken by 30 (0-199 roll)
+    Draxan 24 = 20 + 3 (0-9 roll) +1 DEX, tie broken by 172 (0-199 roll)
+    Draxan 24 = 20 + 1 (0-9 roll) +3 DEX, tie broken by 126 (0-199 roll)
+    Draxan 24 = 20 + 1 (0-9 roll) +3 DEX, tie broken by 121 (0-199 roll)
+    Kalaobuta 23 = 20 + 1 (0-9 roll) +2 DEX, tie broken by 198 (0-199 roll)
+    Draxan 23 = 20 + 0 (0-9 roll) +3 DEX, tie broken by 81 (0-199 roll)
+Ar'Anda bleeds, now at -2
+Thy'rokh bleeds, now at -8
+Tyrian Soldier's turn
+Tyrian Soldier attacks Gerakis with Axe (1d8): d20 = 8, hits on anything but a 1 (95%), hits AC -5, target AC 8 -> HIT
+    THAC0 6, +3 STR = 3
+  Tyrian Soldier hits Gerakis for 13: 1d10 = [5] (1d10 instead of 1d8: a large target) +8 STR 20
+Tyrian Soldier attacks Gerakis with Axe (1d8): d20 = 17, hits on anything but a 1 (95%), hits AC -14, target AC 8 -> HIT
+    THAC0 6, +3 STR = 3
+  Tyrian Soldier hits Gerakis for 17: 1d10 = [9] (1d10 instead of 1d8: a large target) +8 STR 20
+  Gerakis now 79/165 HP (-13)
+Tyrian Soldier attacks Gerakis with Axe (1d8): d20 = 3, hits on anything but a 1 (95%), hits AC 0, target AC 8 -> HIT
+    THAC0 6, +3 STR = 3
+  Tyrian Soldier hits Gerakis for 12: 1d10 = [4] (1d10 instead of 1d8: a large target) +8 STR 20
+  Gerakis now 62/165 HP (-17)
+Tyrian Soldier attacks Gerakis with Axe (1d8): d20 = 6, hits on anything but a 1 (95%), hits AC -3, target AC 8 -> HIT
+    THAC0 6, +3 STR = 3
+  Tyrian Soldier hits Gerakis for 14: 1d10 = [6] (1d10 instead of 1d8: a large target) +8 STR 20
+  Gerakis now 50/165 HP (-12)
+  Gerakis now 36/165 HP (-14)
+Gerakis's turn
+Templar's turn
+Templar attacks Gerakis with Bone Mace +1 (1d6+2): d20 = 11, hits on anything but a 1 (95%), hits AC -1, target AC 8 -> HIT
+    THAC0 12, +1 STR, +1 weapon = 10
+  Templar hits Gerakis for 8: 1d6 = [6] +1 weapon +1 STR 17
+  Gerakis now 28/165 HP (-8)
+Tyrian Soldier's turn
+Terrannus's turn

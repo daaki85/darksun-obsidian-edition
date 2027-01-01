@@ -1,0 +1,7 @@
+Gerakis now has a half-giant's movement of 15 squares a round. It was 12.
+K'ratchek now has a thri-kreen's movement of 18 squares a round. It was 15.
+Cermak now has a dwarf's movement of 6 squares a round. It was 12.
+Cilla now has a halfling's movement of 6 squares a round. It was 12.
+Gerakis's Leg Armor is now counted as worn (it had been counted as held, and gave no AC)
+Gerakis's Chest Armor is now counted as worn (it had been counted as held, and gave no AC)
+Quick save: "Quick - 15 Macro, 08:21" (the QUICK page, slot 1)

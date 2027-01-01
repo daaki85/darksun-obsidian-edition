@@ -1,0 +1,249 @@
+Cilla is now a 7th level Druid (earth)
+Cermak is now a 7th level Preserver
+    max HP unchanged: the game divides the hit point total by the classes, and this level's roll left a fraction, which counts at a later level
+  Gerakis now 54/54 HP (+33)
+  K'ratchek now 19/19 HP (+7)
+  Cermak now 45/45 HP (+25)
+Round 1: K'ratchek 31, Arena Guard 30, Legcrusher 29, Dune Reaper 27, Guard 27, Cermak 27, Arena Guard 27, Gerakis 25, Cilla 24, Arena Guard 23, Templar 21, Guard 21
+    K'ratchek 31 = 20 + 7 (0-9 roll) +4 DEX
+    Arena Guard 30 = 20 + 8 (0-9 roll) +2 DEX
+    Legcrusher 29 = 20 + 9 (0-9 roll)
+    Dune Reaper 27 = 20 + 7 (0-9 roll), tie broken by 192 (0-199 roll)
+    Guard 27 = 20 + 7 (0-9 roll), tie broken by 130 (0-199 roll)
+    Cermak 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 103 (0-199 roll)
+    Arena Guard 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 72 (0-199 roll)
+    Gerakis 25 = 20 + 5 (0-9 roll)
+    Cilla 24 = 20 + 0 (0-9 roll) +4 DEX
+    Arena Guard 23 = 20 + 1 (0-9 roll) +2 DEX
+    Templar 21 = 20 + 1 (0-9 roll), tie broken by 93 (0-199 roll)
+    Guard 21 = 20 + 1 (0-9 roll), tie broken by 12 (0-199 roll)
+Gerakis fights wild: d20 = 8, needs 18 or less (CON 22 -4) -> 1 more melee attack a round and +3 damage, -3 to hit and AC 3 worse (10 at worst) for the fight
+K'ratchek's turn
+Arena Guard's turn
+Legcrusher attacks Cilla with Wooden Club (1d6): d20 = 14, needs 12+ (45%), hits AC 3, target AC 5 -> HIT
+    THAC0 18, +3 STR, -2 two weapons, main hand at DEX 15 = 17
+  Legcrusher hits Cilla for 9: 1d6 = [1] +8 STR 20
+Legcrusher's turn
+Legcrusher attacks Cilla with Wooden Club (1d6): d20 = 16, needs 12+ (45%), hits AC 1, target AC 5 -> HIT
+    THAC0 18, +3 STR, -2 two weapons, main hand at DEX 15 = 17
+  Legcrusher hits Cilla for 14: 1d6 = [6] +8 STR 20
+  Cilla now 6/15 HP (-9)
+  Cilla now 0/15 HP (-6)
+Cilla falls Out Cold, bleeding at -8 HP (dies at -10)
+Legcrusher attacks Gerakis with Wooden Club (1d6): d20 = 10, needs 10+ (55%), hits AC 9, target AC 9 -> HIT
+    THAC0 18, +3 STR, -4 two weapons, off hand at DEX 15 = 19
+  Legcrusher hits Gerakis for 10: 1d3 = [2] (1d3 instead of 1d6: a large target) +8 STR 20
+  Gerakis now 44/54 HP (-10)
+Dune Reaper's turn
+Dune Reaper attacks K'ratchek: d20 = 2, needs 13+ (40%), hits AC 11, target AC 0 -> miss
+    THAC0 13 = 13
+Dune Reaper attacks K'ratchek: d20 = 7, needs 13+ (40%), hits AC 6, target AC 0 -> miss
+    THAC0 13 = 13
+Dune Reaper attacks K'ratchek: d20 = 10, needs 13+ (40%), hits AC 3, target AC 0 -> miss
+    THAC0 13 = 13
+Dune Reaper attacks K'ratchek: d20 = 8, needs 13+ (40%), hits AC 5, target AC 0 -> miss
+    THAC0 13 = 13
+Dune Reaper attacks K'ratchek: d20 = 19, needs 13+ (40%), hits AC -6, target AC 0 -> HIT
+    THAC0 13 = 13
+  Dune Reaper hits K'ratchek for 8: 2d6 = [2 + 6]
+  K'ratchek now 11/19 HP (-8)
+Cermak's turn
+Paralyzed on Scar's henchman: loses its turns, can't move, fails every saving throw
+Paralyzed on Mirlon: loses its turns, can't move, fails every saving throw
+Paralyzed on Arena Guard: loses its turns, can't move, fails every saving throw
+Paralyzed on Gilal: loses its turns, can't move, fails every saving throw
+Paralyzed on Gladiator: loses its turns, can't move, fails every saving throw
+Paralyzed on Arena Guard: loses its turns, can't move, fails every saving throw
+Paralyzed on Arena Guard: loses its turns, can't move, fails every saving throw
+Paralyzed on Arena Guard: loses its turns, can't move, fails every saving throw
+Paralyzed on Guard: loses its turns, can't move, fails every saving throw
+Paralyzed on Templar: loses its turns, can't move, fails every saving throw
+Paralyzed on Scar's henchman: loses its turns, can't move, fails every saving throw
+Paralyzed on Scar's henchman: loses its turns, can't move, fails every saving throw
+Paralyzed on Scar: loses its turns, can't move, fails every saving throw
+Paralyzed on Arena Guard: loses its turns, can't move, fails every saving throw
+Paralyzed on Merzol: loses its turns, can't move, fails every saving throw
+Paralyzed on Gladiator: loses its turns, can't move, fails every saving throw
+Paralyzed on Gladiator: loses its turns, can't move, fails every saving throw
+Paralyzed on Arena Guard: loses its turns, can't move, fails every saving throw
+Paralyzed on Templar: loses its turns, can't move, fails every saving throw
+Paralyzed on Arena Guard: loses its turns, can't move, fails every saving throw
+Paralyzed on Guard: loses its turns, can't move, fails every saving throw
+Paralyzed on Legcrusher: loses its turns, can't move, fails every saving throw
+Paralyzed on Arena Guard: loses its turns, can't move, fails every saving throw
+Paralyzed on Zombie: loses its turns, can't move, fails every saving throw
+Paralyzed on Arena Guard: loses its turns, can't move, fails every saving throw
+Paralyzed on Dinos: loses its turns, can't move, fails every saving throw
+Paralyzed on Trustee: loses its turns, can't move, fails every saving throw
+Paralyzed on Dune Reaper: loses its turns, can't move, fails every saving throw
+Paralyzed on Kurzak: loses its turns, can't move, fails every saving throw
+    Haste lasts 10 rounds (caster level 7: 1 for each caster level = 7 + 3)
+Cermak gives Hasted to Gerakis: double movement and attacks; ends Slow
+Gerakis's system shock (Haste's aging): d100 = 73, needs 99 or less (CON 22) -> survives
+  Gerakis ages 1 year (Haste): now 35.
+Cermak gives Hasted to K'ratchek: double movement and attacks; ends Slow
+K'ratchek's system shock (Haste's aging): d100 = 52, needs 99 or less (CON 19) -> survives
+  K'ratchek ages 1 year (Haste): now 7.
+Cermak gives Hasted to Cilla: double movement and attacks; ends Slow
+Cilla's system shock (Haste's aging): d100 = 47, needs 97 or less (CON 17) -> survives
+  Cilla ages 1 year (Haste): now 36.
+Hasted on Cermak: double movement and attacks; ends Slow
+Cermak's system shock (Haste's aging): d100 = 37, needs 99 or less (CON 19) -> survives
+  Cermak ages 1 year (Haste): now 33.
+Gerakis's turn
+Gerakis is now a 7th level Druid (earth)
+Gerakis becomes a wyvern, healed 6 HP: d6 = 6, 60% of the 10 lost (2 left today)
+  Gerakis now 50/54 HP (+6)
+Round 2: Arena Guard 30, Cermak 29, K'ratchek 28, Templar 27, Gerakis 25, Dune Reaper 25, Arena Guard 24, Arena Guard 22, Guard 21, Legcrusher 21, Guard 21
+    Arena Guard 30 = 20 + 8 (0-9 roll) +2 DEX
+    Cermak 29 = 20 + 5 (0-9 roll) +2 DEX +2 Hasted
+    K'ratchek 28 = 20 + 2 (0-9 roll) +4 DEX +2 Hasted
+    Templar 27 = 20 + 7 (0-9 roll)
+    Gerakis 25 = 20 + 3 (0-9 roll) +2 Hasted, tie broken by 121 (0-199 roll)
+    Dune Reaper 25 = 20 + 5 (0-9 roll), tie broken by 67 (0-199 roll)
+    Arena Guard 24 = 20 + 2 (0-9 roll) +2 DEX
+    Arena Guard 22 = 20 + 0 (0-9 roll) +2 DEX
+    Guard 21 = 20 + 1 (0-9 roll), tie broken by 198 (0-199 roll)
+    Legcrusher 21 = 20 + 1 (0-9 roll), tie broken by 137 (0-199 roll)
+    Guard 21 = 20 + 1 (0-9 roll), tie broken by 89 (0-199 roll)
+Gerakis binds Cilla's wounds: Cilla stays at -8
+Cermak's turn
+K'ratchek's turn
+Gerakis's turn
+Gerakis is no longer a wyvern, healed 0 HP: d6 = 1, 10% of the 4 lost
+Round 3: Arena Guard 31, Guard 29, Arena Guard 28, K'ratchek 27, Guard 27, Cermak 25, Arena Guard 23, Legcrusher 22, Gerakis 22, Dune Reaper 21, Templar 20
+    Arena Guard 31 = 20 + 9 (0-9 roll) +2 DEX
+    Guard 29 = 20 + 9 (0-9 roll)
+    Arena Guard 28 = 20 + 6 (0-9 roll) +2 DEX
+    K'ratchek 27 = 20 + 1 (0-9 roll) +4 DEX +2 Hasted, tie broken by 153 (0-199 roll)
+    Guard 27 = 20 + 7 (0-9 roll), tie broken by 78 (0-199 roll)
+    Cermak 25 = 20 + 1 (0-9 roll) +2 DEX +2 Hasted
+    Arena Guard 23 = 20 + 1 (0-9 roll) +2 DEX
+    Legcrusher 22 = 20 + 2 (0-9 roll), tie broken by 172 (0-199 roll)
+    Gerakis 22 = 20 + 0 (0-9 roll) +2 Hasted, tie broken by 170 (0-199 roll)
+    Dune Reaper 21 = 20 + 1 (0-9 roll)
+    Templar 20 = 20 + 0 (0-9 roll)
+K'ratchek's turn
+Cermak's turn
+Gerakis's turn
+Round 4: Arena Guard 30, K'ratchek 29, Arena Guard 29, Templar 27, Guard 26, Gerakis 26, Arena Guard 26, Cermak 25, Guard 25, Legcrusher 21, Dune Reaper 20
+    Arena Guard 30 = 20 + 8 (0-9 roll) +2 DEX
+    K'ratchek 29 = 20 + 3 (0-9 roll) +4 DEX +2 Hasted, tie broken by 102 (0-199 roll)
+    Arena Guard 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 77 (0-199 roll)
+    Templar 27 = 20 + 7 (0-9 roll)
+    Guard 26 = 20 + 6 (0-9 roll), tie broken by 39 (0-199 roll)
+    Gerakis 26 = 20 + 4 (0-9 roll) +2 Hasted, tie broken by 36 (0-199 roll)
+    Arena Guard 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 2 (0-199 roll)
+    Cermak 25 = 20 + 1 (0-9 roll) +2 DEX +2 Hasted, tie broken by 112 (0-199 roll)
+    Guard 25 = 20 + 5 (0-9 roll), tie broken by 73 (0-199 roll)
+    Legcrusher 21 = 20 + 1 (0-9 roll)
+    Dune Reaper 20 = 20 + 0 (0-9 roll)
+K'ratchek's turn
+Gerakis's turn
+Cermak's turn
+Round 5: K'ratchek 33, Cermak 30, Templar 29, Arena Guard 28, Arena Guard 26, Arena Guard 26, Gerakis 25, Guard 25, Legcrusher 24, Dune Reaper 21, Guard 20
+    K'ratchek 33 = 20 + 7 (0-9 roll) +4 DEX +2 Hasted
+    Cermak 30 = 20 + 6 (0-9 roll) +2 DEX +2 Hasted
+    Templar 29 = 20 + 9 (0-9 roll)
+    Arena Guard 28 = 20 + 6 (0-9 roll) +2 DEX
+    Arena Guard 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 191 (0-199 roll)
+    Arena Guard 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 22 (0-199 roll)
+    Gerakis 25 = 20 + 3 (0-9 roll) +2 Hasted, tie broken by 185 (0-199 roll)
+    Guard 25 = 20 + 5 (0-9 roll), tie broken by 24 (0-199 roll)
+    Legcrusher 24 = 20 + 4 (0-9 roll)
+    Dune Reaper 21 = 20 + 1 (0-9 roll)
+    Guard 20 = 20 + 0 (0-9 roll)
+K'ratchek's turn
+Cermak's turn
+Gerakis's turn
+Round 6: Arena Guard 30, Cermak 29, Guard 28, Guard 27, K'ratchek 27, Gerakis 25, Templar 24, Dune Reaper 24, Arena Guard 23, Legcrusher 23, Arena Guard 22
+    Arena Guard 30 = 20 + 8 (0-9 roll) +2 DEX
+    Cermak 29 = 20 + 5 (0-9 roll) +2 DEX +2 Hasted
+    Guard 28 = 20 + 8 (0-9 roll)
+    Guard 27 = 20 + 7 (0-9 roll), tie broken by 76 (0-199 roll)
+    K'ratchek 27 = 20 + 1 (0-9 roll) +4 DEX +2 Hasted, tie broken by 47 (0-199 roll)
+    Gerakis 25 = 20 + 3 (0-9 roll) +2 Hasted
+    Templar 24 = 20 + 4 (0-9 roll), tie broken by 60 (0-199 roll)
+    Dune Reaper 24 = 20 + 4 (0-9 roll), tie broken by 48 (0-199 roll)
+    Arena Guard 23 = 20 + 1 (0-9 roll) +2 DEX, tie broken by 16 (0-199 roll)
+    Legcrusher 23 = 20 + 3 (0-9 roll), tie broken by 15 (0-199 roll)
+    Arena Guard 22 = 20 + 0 (0-9 roll) +2 DEX
+Cermak's turn
+K'ratchek's turn
+Gerakis's turn
+Round 7: Arena Guard 30, Gerakis 30, K'ratchek 29, Dune Reaper 29, Arena Guard 29, Arena Guard 28, Legcrusher 27, Cermak 27, Templar 25, Guard 21, Guard 20
+    Arena Guard 30 = 20 + 8 (0-9 roll) +2 DEX, tie broken by 151 (0-199 roll)
+    Gerakis 30 = 20 + 8 (0-9 roll) +2 Hasted, tie broken by 27 (0-199 roll)
+    K'ratchek 29 = 20 + 3 (0-9 roll) +4 DEX +2 Hasted, tie broken by 123 (0-199 roll)
+    Dune Reaper 29 = 20 + 9 (0-9 roll), tie broken by 120 (0-199 roll)
+    Arena Guard 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 66 (0-199 roll)
+    Arena Guard 28 = 20 + 6 (0-9 roll) +2 DEX
+    Legcrusher 27 = 20 + 7 (0-9 roll), tie broken by 153 (0-199 roll)
+    Cermak 27 = 20 + 3 (0-9 roll) +2 DEX +2 Hasted, tie broken by 144 (0-199 roll)
+    Templar 25 = 20 + 5 (0-9 roll)
+    Guard 21 = 20 + 1 (0-9 roll)
+    Guard 20 = 20 + 0 (0-9 roll)
+  Gerakis regenerates 1 HP (CON 22), now 51/54 HP
+K'ratchek's turn
+Cermak's turn
+Round 8: K'ratchek 33, Gerakis 30, Arena Guard 30, Dune Reaper 29, Arena Guard 29, Legcrusher 27, Cermak 27, Guard 27, Guard 25, Arena Guard 24, Templar 21
+    K'ratchek 33 = 20 + 7 (0-9 roll) +4 DEX +2 Hasted
+    Gerakis 30 = 20 + 8 (0-9 roll) +2 Hasted, tie broken by 86 (0-199 roll)
+    Arena Guard 30 = 20 + 8 (0-9 roll) +2 DEX, tie broken by 10 (0-199 roll)
+    Dune Reaper 29 = 20 + 9 (0-9 roll), tie broken by 175 (0-199 roll)
+    Arena Guard 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 124 (0-199 roll)
+    Legcrusher 27 = 20 + 7 (0-9 roll), tie broken by 54 (0-199 roll)
+    Cermak 27 = 20 + 3 (0-9 roll) +2 DEX +2 Hasted, tie broken by 47 (0-199 roll)
+    Guard 27 = 20 + 7 (0-9 roll), tie broken by 42 (0-199 roll)
+    Guard 25 = 20 + 5 (0-9 roll)
+    Arena Guard 24 = 20 + 2 (0-9 roll) +2 DEX
+    Templar 21 = 20 + 1 (0-9 roll)
+K'ratchek's turn
+Gerakis's turn
+Cermak's turn
+Round 9: K'ratchek 35, Gerakis 31, Templar 29, Dune Reaper 29, Arena Guard 29, Arena Guard 27, Guard 24, Guard 24, Cermak 24, Legcrusher 23, Arena Guard 22
+    K'ratchek 35 = 20 + 9 (0-9 roll) +4 DEX +2 Hasted
+    Gerakis 31 = 20 + 9 (0-9 roll) +2 Hasted
+    Templar 29 = 20 + 9 (0-9 roll), tie broken by 190 (0-199 roll)
+    Dune Reaper 29 = 20 + 9 (0-9 roll), tie broken by 62 (0-199 roll)
+    Arena Guard 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 60 (0-199 roll)
+    Arena Guard 27 = 20 + 5 (0-9 roll) +2 DEX
+    Guard 24 = 20 + 4 (0-9 roll), tie broken by 109 (0-199 roll)
+    Guard 24 = 20 + 4 (0-9 roll), tie broken by 81 (0-199 roll)
+    Cermak 24 = 20 + 0 (0-9 roll) +2 DEX +2 Hasted, tie broken by 45 (0-199 roll)
+    Legcrusher 23 = 20 + 3 (0-9 roll)
+    Arena Guard 22 = 20 + 0 (0-9 roll) +2 DEX
+K'ratchek's turn
+Gerakis's turn
+Cermak's turn
+Round 10: K'ratchek 35, Arena Guard 30, Arena Guard 28, Arena Guard 28, Guard 28, Templar 27, Cermak 25, Legcrusher 24, Gerakis 23, Guard 22, Dune Reaper 21
+    K'ratchek 35 = 20 + 9 (0-9 roll) +4 DEX +2 Hasted
+    Arena Guard 30 = 20 + 8 (0-9 roll) +2 DEX
+    Arena Guard 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 195 (0-199 roll)
+    Arena Guard 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 176 (0-199 roll)
+    Guard 28 = 20 + 8 (0-9 roll), tie broken by 54 (0-199 roll)
+    Templar 27 = 20 + 7 (0-9 roll)
+    Cermak 25 = 20 + 1 (0-9 roll) +2 DEX +2 Hasted
+    Legcrusher 24 = 20 + 4 (0-9 roll)
+    Gerakis 23 = 20 + 1 (0-9 roll) +2 Hasted
+    Guard 22 = 20 + 2 (0-9 roll)
+    Dune Reaper 21 = 20 + 1 (0-9 roll)
+K'ratchek's turn
+Cermak's turn
+Gerakis's turn
+Hasted ends on Gerakis, K'ratchek, Cermak, Cilla
+Round 11: K'ratchek 32, Cermak 28, Gerakis 27, Templar 27, Arena Guard 26, Guard 26, Arena Guard 25, Arena Guard 24, Legcrusher 24, Dune Reaper 22, Guard 21
+    K'ratchek 32 = 20 + 8 (0-9 roll) +4 DEX
+    Cermak 28 = 20 + 6 (0-9 roll) +2 DEX
+    Gerakis 27 = 20 + 7 (0-9 roll), tie broken by 199 (0-199 roll)
+    Templar 27 = 20 + 7 (0-9 roll), tie broken by 155 (0-199 roll)
+    Arena Guard 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 141 (0-199 roll)
+    Guard 26 = 20 + 6 (0-9 roll), tie broken by 5 (0-199 roll)
+    Arena Guard 25 = 20 + 3 (0-9 roll) +2 DEX
+    Arena Guard 24 = 20 + 2 (0-9 roll) +2 DEX, tie broken by 158 (0-199 roll)
+    Legcrusher 24 = 20 + 4 (0-9 roll), tie broken by 98 (0-199 roll)
+    Dune Reaper 22 = 20 + 2 (0-9 roll)
+    Guard 21 = 20 + 1 (0-9 roll)
+K'ratchek's turn
+Cermak's turn
+Gerakis's turn

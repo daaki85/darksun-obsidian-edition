@@ -1,0 +1,9 @@
+Tezral now has a half-giant's movement of 15 squares a round. It was 12.
+Rick th'Untamed now has a dwarf's movement of 6 squares a round. It was 12.
+Bzz'klkd'ng now has a thri-kreen's movement of 18 squares a round. It was 15.
+Quick save: "Quick - 24 Macro, 09:11" (the QUICK page, slot 2)
+area 0xe fight False turn 0 screen 1 mode 1
+0/0 Tezral hp144 side1 at 31,36 move15 pts150
+1/1 Sarthana hp32 side1 at 32,36 move12 pts120
+2/2 Rick th'Untamed hp101 side1 at 31,37 move6 pts60
+3/3 Bzz'klkd'ng hp66 side1 at 33,38 move18 pts180

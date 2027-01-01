@@ -1,0 +1,5 @@
+area 0x29 fight False turn 0 screen 1 mode 1
+0/0 Gerakis hp21 side1 at 104,21 move15 pts150
+1/1 K'ratchek hp12 side1 at 105,20 move18 pts180
+2/2 Cermak hp20 side1 at 105,22 move6 pts0
+3/3 Cilla hp15 side1 at 106,21 move6 pts60

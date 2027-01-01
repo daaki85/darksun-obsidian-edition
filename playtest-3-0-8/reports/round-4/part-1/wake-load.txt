@@ -1,0 +1,14 @@
+~ Thy'rokh specializes in the gythka.
+~ Thy'rokh has a Grove Warden's AC: 1 better for every 3 druid levels.
+~ Gerakis specializes in the long sword and the gythka and the trikal.
+~ Gerakis uses Wild Fighting when a fight starts.
+~ Notaku stocks 5 of the mod's new items (no room for 5 more)
+~ Ar'Anda now has a halfling's movement of 6 squares a round. It was 12.
+~ Terrannus now has a dwarf's movement of 6 squares a round. It was 12.
+~ Thy'rokh now has a thri-kreen's movement of 18 squares a round. It was 15.
+~ Gerakis now has a half-giant's movement of 15 squares a round. It was 12.
+~ Ar'Anda's saving throws worked out again: PP 11 to 9.
+~ Terrannus's saving throws worked out again: PPD 8 to 7, RSW 12 to 11, PP 11 to 10, BW 14 to 13, SP 13 to 12.
+~ Thy'rokh's saving throws worked out again: PPD 8 to 7, RSW 12 to 11, PP 11 to 10, SP 13 to 12.
+~ Gerakis's saving throws worked out again: PPD 11 to 10, BW 13 to 12.
+~ Quick save: "Quick - 15 Octavus, 08:04" (the QUICK page, slot 1)

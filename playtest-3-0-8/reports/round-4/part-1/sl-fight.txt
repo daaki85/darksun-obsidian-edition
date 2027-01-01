@@ -1,0 +1,333 @@
+Gerakis now has a half-giant's movement of 15 squares a round. It was 12.
+K'ratchek now has a thri-kreen's movement of 18 squares a round. It was 15.
+Cermak now has a dwarf's movement of 6 squares a round. It was 12.
+Cilla now has a halfling's movement of 6 squares a round. It was 12.
+Gerakis's Leg Armor is now counted as worn (it had been counted as held, and gave no AC)
+Gerakis's Chest Armor is now counted as worn (it had been counted as held, and gave no AC)
+Quick save: "Quick - 15 Macro, 08:21" (the QUICK page, slot 1)
+Round 1: Shadow 29, Renegade 28, Cilla 28, Gerakis 27, Shadow 27, Shadow 25, K'ratchek 24, Shadow 24, Mastyrial 24, Cermak 22, Dark Spider 20, Dark Spider 20, Shadow 20
+    Shadow 29 = 20 + 9 (0-9 roll)
+    Renegade 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 117 (0-199 roll)
+    Cilla 28 = 20 + 4 (0-9 roll) +4 DEX, tie broken by 22 (0-199 roll)
+    Gerakis 27 = 20 + 7 (0-9 roll), tie broken by 49 (0-199 roll)
+    Shadow 27 = 20 + 7 (0-9 roll), tie broken by 35 (0-199 roll)
+    Shadow 25 = 20 + 5 (0-9 roll)
+    K'ratchek 24 = 20 + 0 (0-9 roll) +4 DEX, tie broken by 187 (0-199 roll)
+    Shadow 24 = 20 + 4 (0-9 roll), tie broken by 140 (0-199 roll)
+    Mastyrial 24 = 20 + 4 (0-9 roll), tie broken by 52 (0-199 roll)
+    Cermak 22 = 20 + 0 (0-9 roll) +2 DEX
+    Dark Spider 20 = 20 + 0 (0-9 roll), tie broken by 156 (0-199 roll)
+    Dark Spider 20 = 20 + 0 (0-9 roll), tie broken by 98 (0-199 roll)
+    Shadow 20 = 20 + 0 (0-9 roll), tie broken by 52 (0-199 roll)
+Gerakis fights wild: d20 = 19, needs 18 or less (CON 22 -4) -> fails: -3 to hit and AC 3 worse (10 at worst) for the fight
+Shadow's turn
+Renegade's turn
+Renegade attacks Shadow with Leather Sling (1d4): d20 = 14, needs 5+ (80%), hits AC -2, target AC 7 -> HIT
+    THAC0 15, +1 halfling, +2 DEX = 12
+  Renegade hits Shadow for 4: 1d4 = [4]
+Cilla's turn
+Cilla hides in shadows: d100 = 79, needs 27 or less (55, halved in daylight) -> seen
+  Shadow takes none of the 4 damage: only +1 or better weapons hurt it
+Chosen with Tab: Dark Spider (30 HP), Bone Long Sword needs 15+ (30%); Leather Sling needs 12+ (45%) - Enter attacks it
+Cilla attacks Dark Spider with Bone Long Sword (1d8): d20 = 6, needs 15+ (30%), hits AC 11, target AC 2 -> miss
+    THAC0 19, +3 STR, -1 bone = 17
+Gerakis's turn
+Chosen with Tab: Dark Spider (30 HP), Bone Long Sword needs 14+ (35%), from behind 12+ (45%); Bone Gythka needs 20+ (5%), from behind 18+ (15%); Leather Sling needs 18+ (15%) - Enter attacks it
+Gerakis attacks Dark Spider with Bone Long Sword (1d8): d20 = 6, needs 14+ (35%), hits AC 10, target AC 2 -> miss
+    THAC0 17, +6 STR, -1 bone, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting = 16
+Gerakis uses Taunting on Dark Spider: d20 = 11, needs 15 or less (WIS 15) -> works
+Dark Spider's save against paralysis: d20 = 17, needs 11+ -> saved, no effect
+Gerakis attacks Dark Spider with Bone Gythka (2d4): d20 = 6, needs 20+ (5%), hits AC 16, target AC 2 -> miss
+    THAC0 17, +6 STR, -1 bone, -4 two weapons, off hand at DEX 15, +1 specialized, -3 Wild Fighting, -4 Piercing Strike = 22
+Shadow's turn
+Shadow's turn
+K'ratchek's turn
+Chosen with Tab: Dark Spider (30 HP), unarmed needs 13+ (40%), from behind 11+ (50%); Obsidian Chatkcha needs 11+ (50%) - Enter attacks it
+K'ratchek attacks Dark Spider with a claw (1d4): d20 = 1 (natural 1), needs 13+ (40%), hits AC 14, target AC 2 -> miss
+    THAC0 18, +3 STR = 15
+K'ratchek attacks Dark Spider with a claw (1d4): d20 = 16, needs 13+ (40%), hits AC -1, target AC 2 -> HIT
+    THAC0 18, +3 STR = 15
+  K'ratchek hits Dark Spider for 11: 1d4 = [4] +7 STR 19
+K'ratchek attacks Dark Spider with a claw (1d4): d20 = 20 (natural 20), needs 13+ (40%), hits AC -5, target AC 2 -> HIT
+    THAC0 18, +3 STR = 15
+  K'ratchek hits Dark Spider for 11: 1d4 = [4] +7 STR 19
+  Dark Spider now 19/30 HP (-11)
+Chosen with Tab: Dark Spider (30 HP), needs 13+ (40%) - Enter attacks it
+  Dark Spider now 8/30 HP (-11)
+K'ratchek attacks Dark Spider with a claw (1d4): d20 = 15, needs 13+ (40%), hits AC 0, target AC 2 -> HIT
+    THAC0 18, +3 STR = 15
+  K'ratchek hits Dark Spider for 9: 1d4 = [2] +7 STR 19
+  Dark Spider now 0/30 HP (-8)
+Dark Spider is killed
+XP for Dark Spider (worth 975):
+  Gerakis +267 XP (+24 bonus: Gladiator, STR 24)
+  K'ratchek +86 XP (+5 bonus, Fighter and Psionicist: STR 19; CON 19 WIS 19)
+  Cermak +133 XP (+12 bonus: Preserver, INT 18; Gladiator, STR 19)
+  Cilla +89 XP (+8 bonus: Preserver, INT 18; Druid, WIS 18 CHA 16; Thief, DEX 21)
+K'ratchek can't reach Dark Spider this turn
+Chosen with Tab: Shadow (18 HP), needs 8+ (65%) - Enter attacks it
+Shadow's turn
+Cermak's turn
+Chosen with Tab: Dark Spider (30 HP), Wooden Quarterstaff needs 15+ (30%), from behind 13+ (40%); Leather Sling needs 16+ (25%) - Enter attacks it
+Dark Spider's turn
+Shadow's turn
+Round 2: Cilla 33, Cermak 29, Dark Spider 28, Gerakis 28, Shadow 28, Dark Spider 26, Shadow 26, Renegade 25, Shadow 25, Shadow 25, Shadow 24, K'ratchek 24, Dark Spider 21
+    Cilla 33 = 20 + 9 (0-9 roll) +4 DEX
+    Cermak 29 = 20 + 7 (0-9 roll) +2 DEX
+    Dark Spider 28 = 20 + 8 (0-9 roll), tie broken by 177 (0-199 roll)
+    Gerakis 28 = 20 + 8 (0-9 roll), tie broken by 165 (0-199 roll)
+    Shadow 28 = 20 + 8 (0-9 roll), tie broken by 15 (0-199 roll)
+    Dark Spider 26 = 20 + 6 (0-9 roll), tie broken by 169 (0-199 roll)
+    Shadow 26 = 20 + 6 (0-9 roll), tie broken by 33 (0-199 roll)
+    Renegade 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 102 (0-199 roll)
+    Shadow 25 = 20 + 5 (0-9 roll), tie broken by 59 (0-199 roll)
+    Shadow 25 = 20 + 5 (0-9 roll), tie broken by 42 (0-199 roll)
+    Shadow 24 = 20 + 4 (0-9 roll), tie broken by 83 (0-199 roll)
+    K'ratchek 24 = 20 + 0 (0-9 roll) +4 DEX, tie broken by 28 (0-199 roll)
+    Dark Spider 21 = 20 + 1 (0-9 roll)
+Cilla's turn
+Cilla hides in shadows: d100 = 46, needs 27 or less (55, halved in daylight) -> seen
+Chosen with Tab: Dark Spider (30 HP), Bone Long Sword needs 15+ (30%); Leather Sling needs 12+ (45%) - Enter attacks it
+Dark Spider, on Guard, strikes Cilla as it steps into reach
+Dark Spider attacks Cilla: d20 = 5, needs 10+ (55%), hits AC 10, target AC 5 -> miss
+    THAC0 15 = 15
+Dark Spider attacks Cilla: d20 = 16, needs 10+ (55%), hits AC -1, target AC 5 -> HIT
+    THAC0 15 = 15
+  Dark Spider hits Cilla for 4: 1d6 = [2] +2 weapon
+Dark Spider attacks Cilla: d20 = 8, needs 10+ (55%), hits AC 7, target AC 5 -> miss
+    THAC0 15 = 15
+  Cilla now 11/15 HP (-4)
+Cilla attacks Dark Spider with Bone Long Sword (1d8): d20 = 13, needs 15+ (30%), hits AC 4, target AC 2 -> miss
+    THAC0 19, +3 STR, -1 bone = 17
+Cermak's turn
+Chosen with Tab: Dark Spider (30 HP), Wooden Quarterstaff needs 15+ (30%); Leather Sling needs 16+ (25%) - Enter attacks it
+Cermak attacks Dark Spider with Wooden Quarterstaff (1d6): d20 = 10, needs 15+ (30%), hits AC 7, target AC 2 -> miss
+    THAC0 20, +3 STR = 17
+Cermak uses Taunting on Dark Spider: d20 = 5, needs 17 or less (WIS 17) -> works
+Dark Spider's save against paralysis: d20 = 6, needs 11+ -> failed, enraged this fight: 2 worse to hit, AC 1 worse, +1 damage
+Dark Spider's turn
+Dark Spider attacks Gerakis: d20 = 5, needs 6+ (75%), hits AC 10, target AC 9 -> miss
+    THAC0 15 = 15
+Dark Spider attacks Gerakis: d20 = 8, needs 6+ (75%), hits AC 7, target AC 9 -> HIT
+    THAC0 15 = 15
+  Dark Spider hits Gerakis for 5: 1d6 = [3] +2 weapon
+Dark Spider attacks Gerakis: d20 = 11, needs 6+ (75%), hits AC 4, target AC 9 -> HIT
+    THAC0 15 = 15
+  Dark Spider hits Gerakis for 1: 1d8 = [1]
+  Gerakis now 16/54 HP (-5)
+Gerakis's saving throw vs Poison (10 damage) from Dark Spider (paralysis/poison/death): d20 = 16 +2 CON 22 = 18, needs 13 (50% to save) -> saved
+  Gerakis now 15/54 HP (-1)
+Gerakis's turn
+Chosen with Tab: Dark Spider (30 HP), Bone Long Sword needs 14+ (35%); Bone Gythka needs 20+ (5%) - Enter attacks it
+Gerakis attacks Dark Spider with Bone Long Sword (1d8): d20 = 16, needs 14+ (35%), hits AC 0, target AC 2 -> HIT
+    THAC0 17, +6 STR, -1 bone, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting = 16
+  Gerakis hits Dark Spider for 18: 1d8 = [5] -1 bone +2 specialized +12 STR 24
+Gerakis attacks Dark Spider with Bone Long Sword (1d8): d20 = 4, needs 14+ (35%), hits AC 12, target AC 2 -> miss
+    THAC0 17, +6 STR, -1 bone, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting = 16
+  Dark Spider now 12/30 HP (-18)
+Gerakis attacks Dark Spider with Bone Gythka (2d4): d20 = 6, needs 20+ (5%), hits AC 16, target AC 2 -> miss
+    THAC0 17, +6 STR, -1 bone, -4 two weapons, off hand at DEX 15, +1 specialized, -3 Wild Fighting, -4 Piercing Strike = 22
+Shadow's turn
+Shadow attacks K'ratchek: d20 = 18, needs 17+ (20%), hits AC -1, target AC 0 -> HIT
+    THAC0 17 = 17
+  Shadow hits K'ratchek for 3: 1d4 = [2] +1 weapon
+Shadow drains 1 STR from K'ratchek: Weakened for 2d4 = 4 turns (no save)
+    K'ratchek's STR 19 -> 18
+Shadow gives Weakened to K'ratchek: STR - the amount, at least 3
+  K'ratchek now 9/19 HP (-3)
+Shadow's turn
+  Dark Spider now 1/30 HP (-11)
+  Dark Spider now 1/30 HP (-29)
+  Dark Spider now 1/30 HP (-29)
+  Mastyrial now 1/60 HP (-59)
+  Mastyrial now 1/60 HP (-59)
+  Shadow now 1/18 HP (-17)
+  Shadow now 1/18 HP (-17)
+  Shadow now 1/18 HP (-17)
+  Shadow now 1/18 HP (-17)
+  Shadow now 1/18 HP (-17)
+Shadow attacks Renegade: d20 = 12, needs 12+ (45%), hits AC 5, target AC 5 -> HIT
+    THAC0 17 = 17
+  Shadow hits Renegade for 4: 1d4 = [3] +1 weapon
+Shadow drains 1 STR from Renegade: Weakened for 2d4 = 4 turns (no save)
+Shadow gives Weakened to Renegade: STR - the amount, at least 3
+  Renegade now 43/47 HP (-4)
+Renegade's turn
+Renegade attacks Shadow with Leather Sling (1d4): d20 = 19, needs 5+ (80%), hits AC -7, target AC 7 -> HIT
+    THAC0 15, +1 halfling, +2 DEX = 12
+  Renegade hits Shadow for 2: 1d4 = [2]
+Shadow's turn
+Shadow attacks K'ratchek: d20 = 18, needs 17+ (20%), hits AC -1, target AC 0 -> HIT
+    THAC0 17 = 17
+  Shadow hits K'ratchek for 5: 1d4 = [4] +1 weapon
+Shadow drains 1 STR from K'ratchek: Weakened for 2d4 = 8 turns (no save)
+    K'ratchek's STR 18 -> 17
+Shadow gives Weakened to K'ratchek: STR - the amount, at least 3
+  K'ratchek now 4/19 HP (-5)
+Shadow's turn
+Shadow attacks K'ratchek: d20 = 9, needs 17+ (20%), hits AC 8, target AC 0 -> miss
+    THAC0 17 = 17
+  Shadow takes none of the 2 damage: only +1 or better weapons hurt it
+Shadow's turn
+Shadow attacks Renegade: d20 = 3, needs 12+ (45%), hits AC 14, target AC 5 -> miss
+    THAC0 17 = 17
+K'ratchek's turn
+Chosen with Tab: Shadow (1 HP), needs 10+ (55%) - Enter attacks it
+K'ratchek attacks Shadow with a claw (1d4): d20 = 10, needs 10+ (55%), hits AC 7, target AC 7 -> HIT
+    THAC0 18, +1 STR = 17
+  K'ratchek hits Shadow for 3: 1d4 = [2] +1 STR 17
+K'ratchek attacks Shadow with a claw (1d4): d20 = 8, needs 10+ (55%), hits AC 9, target AC 7 -> miss
+    THAC0 18, +1 STR = 17
+K'ratchek attacks Shadow with a claw (1d4): d20 = 13, needs 10+ (55%), hits AC 4, target AC 7 -> HIT
+    THAC0 18, +1 STR = 17
+  K'ratchek hits Shadow for 4: 1d4 = [3] +1 STR 17
+K'ratchek attacks Shadow with a claw (1d4): d20 = 11, needs 10+ (55%), hits AC 6, target AC 7 -> HIT
+    THAC0 18, +1 STR = 17
+  K'ratchek hits Shadow for 4: 1d4 = [3] +1 STR 17
+K'ratchek attacks Shadow with its bite (1d4+1): d20 = 11, needs 10+ (55%), hits AC 6, target AC 7 -> HIT
+    THAC0 18, +1 STR = 17
+  K'ratchek hits Shadow for 6: 1d4 = [4] +1 bite +1 STR 17
+Dark Spider's turn
+Dark Spider attacks Cermak: d20 = 11, needs 11+ (50%), hits AC 6, target AC 6 -> HIT
+    THAC0 15, -2 enraged = 17
+  Dark Spider hits Cermak for 6: 1d6 = [3] +2 weapon +1 enraged
+Dark Spider attacks Cermak: d20 = 1 (natural 1), needs 11+ (50%), hits AC 16, target AC 6 -> miss
+    THAC0 15, -2 enraged = 17
+  Cermak now 14/45 HP (-6)
+Dark Spider attacks Cermak: d20 = 18, needs 11+ (50%), hits AC -1, target AC 6 -> HIT
+    THAC0 15, -2 enraged = 17
+  Dark Spider hits Cermak for 5: 1d8 = [4] +1 enraged
+Cermak's saving throw vs Poison (10 damage) from Dark Spider (paralysis/poison/death): d20 = 6 +5 dwarf CON 19 = 11, needs 13 (65% to save) -> failed
+  Cermak now 9/45 HP (-5)
+  Cermak takes 9 from Poison (10 damage), now 0/45 HP
+  Shadow takes none of the 17 damage: only +1 or better weapons hurt it
+Cermak falls Out Cold, bleeding at -1 HP (dies at -10)
+Round 3: Cilla 32, Gerakis 29, Shadow 26, Shadow 25, Shadow 25, K'ratchek 25, Renegade 25, Shadow 25, Dark Spider 23, Dark Spider 22, Dark Spider 22, Shadow 20
+    Cilla 32 = 20 + 8 (0-9 roll) +4 DEX
+    Gerakis 29 = 20 + 9 (0-9 roll)
+    Shadow 26 = 20 + 6 (0-9 roll)
+    Shadow 25 = 20 + 5 (0-9 roll), tie broken by 144 (0-199 roll)
+    Shadow 25 = 20 + 5 (0-9 roll), tie broken by 106 (0-199 roll)
+    K'ratchek 25 = 20 + 1 (0-9 roll) +4 DEX, tie broken by 93 (0-199 roll)
+    Renegade 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 24 (0-199 roll)
+    Shadow 25 = 20 + 5 (0-9 roll), tie broken by 3 (0-199 roll)
+    Dark Spider 23 = 20 + 3 (0-9 roll)
+    Dark Spider 22 = 20 + 2 (0-9 roll), tie broken by 163 (0-199 roll)
+    Dark Spider 22 = 20 + 2 (0-9 roll), tie broken by 125 (0-199 roll)
+    Shadow 20 = 20 + 0 (0-9 roll)
+Cermak bleeds, now at -2
+Cilla's turn
+Cilla can't hide in shadows: Dark Spider is right beside them
+Chosen with Tab: Dark Spider (1 HP), needs 15+ (30%) - Enter attacks it
+Cilla attacks Dark Spider with Bone Long Sword (1d8): d20 = 5, needs 15+ (30%), hits AC 12, target AC 2 -> miss
+    THAC0 19, +3 STR, -1 bone = 17
+Gerakis's turn
+Chosen with Tab: Dark Spider (1 HP), Bone Long Sword needs 14+ (35%); Bone Gythka needs 20+ (5%) - Enter attacks it
+Gerakis attacks Dark Spider with Bone Long Sword (1d8): d20 = 18, needs 14+ (35%), hits AC -2, target AC 2 -> HIT
+    THAC0 17, +6 STR, -1 bone, -2 two weapons, main hand at DEX 15, +1 specialized, -3 Wild Fighting = 16
+  Gerakis hits Dark Spider for 15: 1d8 = [2] -1 bone +2 specialized +12 STR 24
+  Dark Spider now 0/30 HP (-1)
+Dark Spider is killed
+XP for Dark Spider (worth 975):
+  Gerakis +267 XP (+24 bonus: Gladiator, STR 24)
+  K'ratchek +86 XP (+5 bonus, Fighter and Psionicist: STR 19; CON 19 WIS 19)
+  Cermak +133 XP (+12 bonus: Preserver, INT 18; Gladiator, STR 19)
+  Cilla +89 XP (+8 bonus: Preserver, INT 18; Druid, WIS 18 CHA 16; Thief, DEX 21)
+  Shadow now 0/18 HP (-1)
+  Shadow now 0/18 HP (-1)
+  Shadow now 0/18 HP (-1)
+  Shadow now 0/18 HP (-1)
+  Shadow now 0/18 HP (-1)
+Shadow is killed
+Shadow is killed
+Shadow is killed
+Shadow is killed
+Shadow is killed
+Chosen with Tab: Dark Spider (1 HP), Bone Long Sword needs 14+ (35%), from behind 12+ (45%); Bone Gythka needs 20+ (5%), from behind 18+ (15%); Leather Sling needs 18+ (15%) - Enter attacks it
+Gerakis attacks Dark Spider with Bone Gythka (2d4): d20 = 6, needs 20+ (5%), hits AC 16, target AC 2 -> miss
+    THAC0 17, +6 STR, -1 bone, -4 two weapons, off hand at DEX 15, +1 specialized, -3 Wild Fighting, -4 Piercing Strike = 22
+Shadow's turn
+  Gerakis now 54/54 HP (+39)
+  K'ratchek now 19/19 HP (+15)
+  Cilla now 15/15 HP (+4)
+Shadow attacks K'ratchek: d20 = 4, needs 17+ (20%), hits AC 13, target AC 0 -> miss
+    THAC0 17 = 17
+Shadow's turn
+Shadow attacks Renegade: d20 = 6, needs 12+ (45%), hits AC 11, target AC 5 -> miss
+    THAC0 17 = 17
+Shadow attacks Renegade: d20 = 17, needs 12+ (45%), hits AC 0, target AC 5 -> HIT
+    THAC0 17 = 17
+  Shadow hits Renegade for 3: 1d4 = [2] +1 weapon
+Shadow's turn
+Shadow drains 1 STR from Renegade: Weakened for 2d4 = 5 turns (no save)
+Shadow gives Weakened to Renegade: STR - the amount, at least 3
+  Renegade now 40/47 HP (-3)
+K'ratchek's turn
+Chosen with Tab: Dark Spider (1 HP), unarmed needs 14+ (35%); Obsidian Chatkcha needs 10+ (55%) - Enter attacks it
+K'ratchek can't reach Dark Spider this turn. To shoot, right-click until you have the attack pointer
+Chosen with Tab: Dark Spider (1 HP), needs 15+ (30%), from behind 13+ (40%) - Enter attacks it
+K'ratchek attacks Dark Spider with a claw (1d4): d20 = 3, needs 15+ (30%), hits AC 14, target AC 2 -> miss
+    THAC0 18, +1 STR = 17
+K'ratchek attacks Dark Spider with a claw (1d4): d20 = 7, needs 15+ (30%), hits AC 10, target AC 2 -> miss
+    THAC0 18, +1 STR = 17
+Chosen with Tab: Dark Spider (1 HP), unarmed needs 14+ (35%); Obsidian Chatkcha needs 10+ (55%) - Enter attacks it
+K'ratchek attacks Dark Spider with a claw (1d4): d20 = 20 (natural 20), needs 15+ (30%), hits AC -3, target AC 2 -> HIT
+    THAC0 18, +1 STR = 17
+  K'ratchek hits Dark Spider for 3: 1d4 = [2] +1 STR 17
+  Dark Spider now 0/30 HP (-1)
+Dark Spider is killed
+XP for Dark Spider (worth 975):
+  Gerakis +267 XP (+24 bonus: Gladiator, STR 24)
+  K'ratchek +86 XP (+5 bonus, Fighter and Psionicist: STR 19; CON 19 WIS 19)
+  Cermak +133 XP (+12 bonus: Preserver, INT 18; Gladiator, STR 19)
+  Cilla +89 XP (+8 bonus: Preserver, INT 18; Druid, WIS 18 CHA 16; Thief, DEX 21)
+K'ratchek attacks Dark Spider with a claw (1d4): d20 = 13, needs 14+ (35%), hits AC 3, target AC 2 -> miss
+    THAC0 18, +1 STR, +1 target enraged = 16
+K'ratchek attacks Dark Spider with its bite (1d4+1): d20 = 1 (natural 1), needs 14+ (35%), hits AC 15, target AC 2 -> miss
+    THAC0 18, +1 STR, +1 target enraged = 16
+Renegade's turn
+Shadow's turn
+Shadow attacks K'ratchek: d20 = 16, needs 17+ (20%), hits AC 1, target AC 0 -> miss
+    THAC0 17 = 17
+Dark Spider's turn
+Dark Spider attacks K'ratchek: d20 = 6, needs 17+ (20%), hits AC 11, target AC 0 -> miss
+    THAC0 15, -2 enraged = 17
+Dark Spider attacks K'ratchek: d20 = 4, needs 17+ (20%), hits AC 13, target AC 0 -> miss
+    THAC0 15, -2 enraged = 17
+Dark Spider attacks K'ratchek: d20 = 1 (natural 1), needs 17+ (20%), hits AC 16, target AC 0 -> miss
+    THAC0 15, -2 enraged = 17
+Shadow's turn
+Cilla's turn
+Cilla hides in shadows: d100 = 33, needs 27 or less (55, halved in daylight) -> seen
+Round 4: Cilla 33, Renegade 31, Gerakis 28, K'ratchek 26, Dark Spider 25
+    Cilla 33 = 20 + 9 (0-9 roll) +4 DEX
+    Renegade 31 = 20 + 9 (0-9 roll) +2 DEX
+    Gerakis 28 = 20 + 8 (0-9 roll)
+    K'ratchek 26 = 20 + 2 (0-9 roll) +4 DEX
+    Dark Spider 25 = 20 + 5 (0-9 roll)
+Cermak bleeds, now at -3
+Cilla's turn
+Cilla hides in shadows: d100 = 81, needs 27 or less (55, halved in daylight) -> seen
+Chosen with Tab: Dark Spider (1 HP), Bone Long Sword needs 14+ (35%); Leather Sling needs 11+ (50%) - Enter attacks it
+Cilla attacks Dark Spider with Bone Long Sword (1d8): d20 = 17, needs 14+ (35%), hits AC -1, target AC 2 -> HIT
+    THAC0 19, +3 STR, -1 bone, +1 target enraged = 16
+  Cilla hits Dark Spider for 8: 1d8 = [1] -1 bone (raised to the minimum of 1) +7 STR 19
+  Dark Spider now 0/30 HP (-1)
+Dark Spider is killed
+  Cermak now 1/45 HP (+1)
+    Cermak regains 4 PSP (39 -> 43)
+Weakened ends on Renegade, Renegade
+XP for Dark Spider (worth 975):
+  Gerakis +267 XP (+24 bonus: Gladiator, STR 24)
+  K'ratchek +86 XP (+5 bonus, Fighter and Psionicist: STR 19; CON 19 WIS 19)
+  Cermak +133 XP (+12 bonus: Preserver, INT 18; Gladiator, STR 19)
+  Cilla +89 XP (+8 bonus: Preserver, INT 18; Druid, WIS 18 CHA 16; Thief, DEX 21)
+Round 5: Gerakis 27, K'ratchek 25, Cilla 24
+    Gerakis 27 = 20 + 7 (0-9 roll)
+    K'ratchek 25 = 20 + 1 (0-9 roll) +4 DEX
+    Cilla 24 = 20 + 0 (0-9 roll) +4 DEX
+Fight over: 5 rounds, 9 kills; the party dealt 51 damage and took 38
+    Cilla: 1 of 4 attacks hit, 1 dealt, 1 kill, took 4
+    Gerakis: 2 of 7 attacks hit, 19 dealt, 1 kill, took 6
+    K'ratchek: 8 of 14 attacks hit, 31 dealt, 2 kills, took 8
+    Cermak: 0 of 1 attacks hit, took 20

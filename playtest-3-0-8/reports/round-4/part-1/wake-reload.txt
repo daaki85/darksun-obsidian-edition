@@ -1,0 +1,5 @@
+area 0x32 fight False turn 2 screen 1 mode 1
+0/0 Ar'Anda hp48 side0 at 77,85 move6 pts12
+1/1 Terrannus hp1 side0 at 75,85 move6 pts60
+2/2 Thy'rokh hp75 side0 at 75,83 move18 pts180
+3/3 Gerakis hp143 side0 at 76,85 move15 pts0
