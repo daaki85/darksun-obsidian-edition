@@ -1,0 +1,557 @@
+~ Thy'rokh attacks Ar'Anda with Bone Gythka +1 (2d4+1): d20 = 19, needs 8+ (65%), hits AC -7, target AC 4 -> HIT
+~     THAC0 15, +3 STR, +1 weapon, +3 mastery, -4 Piercing Strike = 12
+~   Thy'rokh hits Ar'Anda for 19: 2d4 = [4 + 4] +1 weapon +3 mastery +7 STR 19
+~     Thy'rokh's gythka makes Ar'Anda's AC worse: AC 5 until the fight ends (1 hit so far)
+~ Thy'rokh attacks Ar'Anda with its bite (1d4+1): d20 = 18, needs 6+ (75%), hits AC -7, target AC 5 -> HIT
+~     THAC0 15, +3 STR, +1 off-hand and other = 11
+~   Thy'rokh hits Ar'Anda for 10: 1d4 = [2] +1 bite +7 STR 19
+~   Ar'Anda now 30/49 HP (-19)
+  Ar'Anda now 20/49 HP (-10)
+Gerakis uses Armor Skill: d20 = 9, needs 13 or less (DEX 15 - 2) -> AC 1 better this fight
+Gerakis uses Arena Acting: d20 = 1, needs 13 or less (CHA 14 - 1) -> +3 to hit and damage in round 2
+Round 1: Ar'Anda 31, Guard 30, Thy'rokh 28, Gerakis 25, Terrannus 25
+    Ar'Anda 31 = 20 + 7 (0-9 roll) +4 DEX
+    Guard 30 = 20 + 8 (0-9 roll) +2 DEX
+    Thy'rokh 28 = 20 + 4 (0-9 roll) +4 DEX
+    Gerakis 25 = 20 + 5 (0-9 roll), tie broken by 102 (0-199 roll)
+    Terrannus 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 46 (0-199 roll)
+Gerakis fights wild: d20 = 5, needs 18 or less (CON 22 -4) -> 1 more melee attack a round and +3 damage, -3 to hit and AC 3 worse (10 at worst) for the fight
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Guard's turn
+    Paralyzing attack lasts 6 rounds (dice 2d4 = [3 + 3])
+Gerakis's saving throw vs Paralyzing attack from Guard (paralysis/poison/death): d20 = 9 +2 CON 22 = 11, needs 10 (65% to save) -> saved
+Thy'rokh's turn
+Gerakis's turn
+Terrannus's turn
+Round 2: Ar'Anda 30, Terrannus 26, Thy'rokh 24, Gerakis 24, Guard 22
+    Ar'Anda 30 = 20 + 6 (0-9 roll) +4 DEX
+    Terrannus 26 = 20 + 4 (0-9 roll) +2 DEX
+    Thy'rokh 24 = 20 + 0 (0-9 roll) +4 DEX, tie broken by 118 (0-199 roll)
+    Gerakis 24 = 20 + 4 (0-9 roll), tie broken by 1 (0-199 roll)
+    Guard 22 = 20 + 0 (0-9 roll) +2 DEX
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Terrannus's turn
+Thy'rokh's turn
+Gerakis's turn
+Guard's turn
+    Paralyzing attack lasts 6 rounds (dice 2d4 = [4 + 2])
+Gerakis's saving throw vs Paralyzing attack from Guard (paralysis/poison/death): d20 = 13 +2 CON 22 = 15, needs 10 (65% to save) -> saved
+Round 3: Terrannus 31, Guard 31, Ar'Anda 27, Thy'rokh 24, Gerakis 21
+    Terrannus 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 96 (0-199 roll)
+    Guard 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 88 (0-199 roll)
+    Ar'Anda 27 = 20 + 3 (0-9 roll) +4 DEX
+    Thy'rokh 24 = 20 + 0 (0-9 roll) +4 DEX
+    Gerakis 21 = 20 + 1 (0-9 roll)
+Terrannus's turn
+Guard's turn
+    Paralyzing attack lasts 5 rounds (dice 2d4 = [4 + 1])
+Gerakis's saving throw vs Paralyzing attack from Guard (paralysis/poison/death): d20 = 6 +2 CON 22 = 8, needs 10 (65% to save) -> failed
+Guard gives Paralyzed to Gerakis: loses its turns, can't move, fails every saving throw
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Thy'rokh's turn
+Round 4: Thy'rokh 32, Guard 29, Terrannus 26, Ar'Anda 24, Gerakis 20
+    Thy'rokh 32 = 20 + 8 (0-9 roll) +4 DEX
+    Guard 29 = 20 + 7 (0-9 roll) +2 DEX
+    Terrannus 26 = 20 + 4 (0-9 roll) +2 DEX
+    Ar'Anda 24 = 20 + 0 (0-9 roll) +4 DEX
+    Gerakis 20 = 20 + 0 (0-9 roll)
+Thy'rokh's turn
+Guard's turn
+    Paralyzing attack lasts 4 rounds (dice 2d4 = [2 + 2])
+Terrannus's turn
+Dice: 1d4 = [4] = 4
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Round 5: Ar'Anda 32, Thy'rokh 29, Guard 26, Terrannus 22, Gerakis 20
+    Ar'Anda 32 = 20 + 8 (0-9 roll) +4 DEX
+    Thy'rokh 29 = 20 + 5 (0-9 roll) +4 DEX
+    Guard 26 = 20 + 4 (0-9 roll) +2 DEX
+    Terrannus 22 = 20 + 0 (0-9 roll) +2 DEX
+    Gerakis 20 = 20 + 0 (0-9 roll)
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Thy'rokh's turn
+Guard's turn
+    Paralyzing attack lasts 4 rounds (dice 2d4 = [3 + 1])
+Guard gives Paralyzed to Gerakis, in place of the one it had: loses its turns, can't move, fails every saving throw
+Terrannus's turn
+Dice: 1d4 = [4] = 4
+Round 6: Guard 31, Terrannus 30, Gerakis 29, Ar'Anda 27, Thy'rokh 26
+    Guard 31 = 20 + 9 (0-9 roll) +2 DEX
+    Terrannus 30 = 20 + 8 (0-9 roll) +2 DEX
+    Gerakis 29 = 20 + 9 (0-9 roll)
+    Ar'Anda 27 = 20 + 3 (0-9 roll) +4 DEX
+    Thy'rokh 26 = 20 + 2 (0-9 roll) +4 DEX
+Guard's turn
+Guard gives Paralyzed to Gerakis, in place of the one it had: loses its turns, can't move, fails every saving throw
+    Paralyzing attack lasts 4 rounds (dice 2d4 = [3 + 1])
+Terrannus's turn
+Dice: 1d4 = [4] = 4
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Thy'rokh's turn
+Round 7: Thy'rokh 32, Guard 31, Gerakis 28, Ar'Anda 27, Terrannus 27
+    Thy'rokh 32 = 20 + 8 (0-9 roll) +4 DEX
+    Guard 31 = 20 + 9 (0-9 roll) +2 DEX
+    Gerakis 28 = 20 + 8 (0-9 roll)
+    Ar'Anda 27 = 20 + 3 (0-9 roll) +4 DEX, tie broken by 152 (0-199 roll)
+    Terrannus 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 131 (0-199 roll)
+Thy'rokh's turn
+Guard's turn
+Guard gives Paralyzed to Gerakis, in place of the one it had: loses its turns, can't move, fails every saving throw
+    Paralyzing attack lasts 5 rounds (dice 2d4 = [4 + 1])
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Dice: 1d4 = [2] = 2
+Terrannus's turn
+Round 8: Thy'rokh 32, Terrannus 27, Guard 26, Ar'Anda 24, Gerakis 23
+    Thy'rokh 32 = 20 + 8 (0-9 roll) +4 DEX
+    Terrannus 27 = 20 + 5 (0-9 roll) +2 DEX
+    Guard 26 = 20 + 4 (0-9 roll) +2 DEX
+    Ar'Anda 24 = 20 + 0 (0-9 roll) +4 DEX
+    Gerakis 23 = 20 + 3 (0-9 roll)
+Thy'rokh's turn
+Terrannus's turn
+Guard's turn
+Guard gives Paralyzed to Gerakis, in place of the one it had: loses its turns, can't move, fails every saving throw
+    Paralyzing attack lasts 5 rounds (dice 2d4 = [4 + 1])
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Dice: 1d4 = [3] = 3
+Round 9: Thy'rokh 28, Gerakis 28, Ar'Anda 28, Terrannus 25, Guard 23
+    Thy'rokh 28 = 20 + 4 (0-9 roll) +4 DEX, tie broken by 129 (0-199 roll)
+    Gerakis 28 = 20 + 8 (0-9 roll), tie broken by 71 (0-199 roll)
+    Ar'Anda 28 = 20 + 4 (0-9 roll) +4 DEX, tie broken by 21 (0-199 roll)
+    Terrannus 25 = 20 + 3 (0-9 roll) +2 DEX
+    Guard 23 = 20 + 1 (0-9 roll) +2 DEX
+Thy'rokh's turn
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Terrannus's turn
+Paralyzed on Psurlon: loses its turns, can't move, fails every saving throw
+Guard's turn
+Guard gives Paralyzed to Gerakis, in place of the one it had: loses its turns, can't move, fails every saving throw
+    Paralyzing attack lasts 5 rounds (dice 2d4 = [2 + 3])
+Dice: 1d4 = [2] = 2
+Round 10: Thy'rokh 33, Ar'Anda 32, Gerakis 29, Terrannus 23, Guard 22
+    Thy'rokh 33 = 20 + 9 (0-9 roll) +4 DEX
+    Ar'Anda 32 = 20 + 8 (0-9 roll) +4 DEX
+    Gerakis 29 = 20 + 9 (0-9 roll)
+    Terrannus 23 = 20 + 1 (0-9 roll) +2 DEX
+    Guard 22 = 20 + 0 (0-9 roll) +2 DEX
+Thy'rokh's turn
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Terrannus's turn
+Guard's turn
+    Paralyzing attack lasts 5 rounds (dice 2d4 = [1 + 4])
+Guard gives Paralyzed to Gerakis, in place of the one it had: loses its turns, can't move, fails every saving throw
+Terrannus's turn
+Dice: 1d4 = [2] = 2
+Round 11: Terrannus 30, Guard 29, Ar'Anda 28, Thy'rokh 27, Gerakis 24
+    Terrannus 30 = 20 + 8 (0-9 roll) +2 DEX
+    Guard 29 = 20 + 7 (0-9 roll) +2 DEX
+    Ar'Anda 28 = 20 + 4 (0-9 roll) +4 DEX
+    Thy'rokh 27 = 20 + 3 (0-9 roll) +4 DEX
+    Gerakis 24 = 20 + 4 (0-9 roll)
+Terrannus's turn
+Guard's turn
+    Paralyzing attack lasts 3 rounds (dice 2d4 = [2 + 1])
+Guard gives Paralyzed to Gerakis, in place of the one it had: loses its turns, can't move, fails every saving throw
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Dice: 1d4 = [3] = 3
+Thy'rokh's turn
+Round 12: Terrannus 31, Ar'Anda 29, Thy'rokh 27, Guard 26, Gerakis 26
+    Terrannus 31 = 20 + 9 (0-9 roll) +2 DEX
+    Ar'Anda 29 = 20 + 5 (0-9 roll) +4 DEX
+    Thy'rokh 27 = 20 + 3 (0-9 roll) +4 DEX
+    Guard 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 178 (0-199 roll)
+    Gerakis 26 = 20 + 6 (0-9 roll), tie broken by 79 (0-199 roll)
+Terrannus's turn
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Thy'rokh's turn
+Paralyzed ends on Psurlon
+Guard's turn
+    Paralyzing attack lasts 5 rounds (dice 2d4 = [1 + 4])
+Guard gives Paralyzed to Gerakis, in place of the one it had: loses its turns, can't move, fails every saving throw
+Round 13: Guard 31, Terrannus 27, Thy'rokh 27, Gerakis 26, Ar'Anda 25
+    Guard 31 = 20 + 9 (0-9 roll) +2 DEX
+    Terrannus 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 103 (0-199 roll)
+    Thy'rokh 27 = 20 + 3 (0-9 roll) +4 DEX, tie broken by 94 (0-199 roll)
+    Gerakis 26 = 20 + 6 (0-9 roll)
+    Ar'Anda 25 = 20 + 1 (0-9 roll) +4 DEX
+Guard's turn
+Paralyzed on Guard: loses its turns, can't move, fails every saving throw
+    Paralyzing attack lasts 6 rounds (dice 2d4 = [4 + 2])
+Dice: 1d4 = [4] = 4
+Guard gives Paralyzed to Gerakis, in place of the one it had: loses its turns, can't move, fails every saving throw
+Terrannus's turn
+Dice: 1d4 = [4] = 4
+Thy'rokh's turn
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Round 14: Guard 31, Terrannus 28, Ar'Anda 27, Thy'rokh 27, Gerakis 22
+    Guard 31 = 20 + 9 (0-9 roll) +2 DEX
+    Terrannus 28 = 20 + 6 (0-9 roll) +2 DEX
+    Ar'Anda 27 = 20 + 3 (0-9 roll) +4 DEX, tie broken by 56 (0-199 roll)
+    Thy'rokh 27 = 20 + 3 (0-9 roll) +4 DEX, tie broken by 4 (0-199 roll)
+    Gerakis 22 = 20 + 2 (0-9 roll)
+Terrannus's turn
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Thy'rokh's turn
+Round 15: Ar'Anda 33, Thy'rokh 32, Terrannus 30, Guard 27, Gerakis 25
+    Ar'Anda 33 = 20 + 9 (0-9 roll) +4 DEX
+    Thy'rokh 32 = 20 + 8 (0-9 roll) +4 DEX
+    Terrannus 30 = 20 + 8 (0-9 roll) +2 DEX
+    Guard 27 = 20 + 5 (0-9 roll) +2 DEX
+    Gerakis 25 = 20 + 5 (0-9 roll)
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Thy'rokh's turn
+Terrannus's turn
+Round 16: Terrannus 28, Ar'Anda 28, Thy'rokh 25, Guard 25, Gerakis 21
+    Terrannus 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 172 (0-199 roll)
+    Ar'Anda 28 = 20 + 4 (0-9 roll) +4 DEX, tie broken by 46 (0-199 roll)
+    Thy'rokh 25 = 20 + 1 (0-9 roll) +4 DEX, tie broken by 47 (0-199 roll)
+    Guard 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 27 (0-199 roll)
+    Gerakis 21 = 20 + 1 (0-9 roll)
+Terrannus's turn
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Thy'rokh's turn
+Round 17: Ar'Anda 29, Thy'rokh 27, Guard 24, Gerakis 23, Terrannus 22
+    Ar'Anda 29 = 20 + 5 (0-9 roll) +4 DEX
+    Thy'rokh 27 = 20 + 3 (0-9 roll) +4 DEX
+    Guard 24 = 20 + 2 (0-9 roll) +2 DEX
+    Gerakis 23 = 20 + 3 (0-9 roll)
+    Terrannus 22 = 20 + 0 (0-9 roll) +2 DEX
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Thy'rokh's turn
+Terrannus's turn
+Round 18: Terrannus 31, Guard 31, Ar'Anda 28, Thy'rokh 27, Gerakis 26
+    Terrannus 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 192 (0-199 roll)
+    Guard 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 62 (0-199 roll)
+    Ar'Anda 28 = 20 + 4 (0-9 roll) +4 DEX
+    Thy'rokh 27 = 20 + 3 (0-9 roll) +4 DEX
+    Gerakis 26 = 20 + 6 (0-9 roll)
+Terrannus's turn
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Thy'rokh's turn
+Paralyzed ends on Gerakis
+Round 19: Thy'rokh 30, Gerakis 27, Terrannus 27, Ar'Anda 24, Guard 22
+    Thy'rokh 30 = 20 + 6 (0-9 roll) +4 DEX
+    Gerakis 27 = 20 + 7 (0-9 roll), tie broken by 133 (0-199 roll)
+    Terrannus 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 118 (0-199 roll)
+    Ar'Anda 24 = 20 + 0 (0-9 roll) +4 DEX
+    Guard 22 = 20 + 0 (0-9 roll) +2 DEX
+Thy'rokh's turn
+Gerakis's turn
+Paralyzed ends on Guard
+Terrannus's turn
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Guard's turn
+    Paralyzing attack lasts 4 rounds (dice 2d4 = [1 + 3])
+Gerakis's saving throw vs Paralyzing attack from Guard (paralysis/poison/death): d20 = 7 +2 CON 22 = 9, needs 10 (65% to save) -> failed
+Guard gives Paralyzed to Gerakis: loses its turns, can't move, fails every saving throw
+Round 20: Ar'Anda 32, Guard 30, Thy'rokh 29, Terrannus 23, Gerakis 23
+    Ar'Anda 32 = 20 + 8 (0-9 roll) +4 DEX
+    Guard 30 = 20 + 8 (0-9 roll) +2 DEX
+    Thy'rokh 29 = 20 + 5 (0-9 roll) +4 DEX
+    Terrannus 23 = 20 + 1 (0-9 roll) +2 DEX, tie broken by 73 (0-199 roll)
+    Gerakis 23 = 20 + 3 (0-9 roll), tie broken by 50 (0-199 roll)
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Paralyzed on Guard: loses its turns, can't move, fails every saving throw
+Thy'rokh's turn
+Terrannus's turn
+Round 21: Thy'rokh 30, Ar'Anda 29, Gerakis 28, Terrannus 26, Guard 22
+    Thy'rokh 30 = 20 + 6 (0-9 roll) +4 DEX
+    Ar'Anda 29 = 20 + 5 (0-9 roll) +4 DEX
+    Gerakis 28 = 20 + 8 (0-9 roll)
+    Terrannus 26 = 20 + 4 (0-9 roll) +2 DEX
+    Guard 22 = 20 + 0 (0-9 roll) +2 DEX
+Thy'rokh's turn
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Terrannus's turn
+Round 22: Ar'Anda 29, Thy'rokh 29, Terrannus 27, Gerakis 24, Guard 24
+    Ar'Anda 29 = 20 + 5 (0-9 roll) +4 DEX, tie broken by 104 (0-199 roll)
+    Thy'rokh 29 = 20 + 5 (0-9 roll) +4 DEX, tie broken by 55 (0-199 roll)
+    Terrannus 27 = 20 + 5 (0-9 roll) +2 DEX
+    Gerakis 24 = 20 + 4 (0-9 roll), tie broken by 190 (0-199 roll)
+    Guard 24 = 20 + 2 (0-9 roll) +2 DEX, tie broken by 121 (0-199 roll)
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Thy'rokh's turn
+Terrannus's turn
+Paralyzed ends on Gerakis
+Round 23: Thy'rokh 32, Guard 30, Terrannus 26, Ar'Anda 25, Gerakis 21
+    Thy'rokh 32 = 20 + 8 (0-9 roll) +4 DEX
+    Guard 30 = 20 + 8 (0-9 roll) +2 DEX
+    Terrannus 26 = 20 + 4 (0-9 roll) +2 DEX
+    Ar'Anda 25 = 20 + 1 (0-9 roll) +4 DEX
+    Gerakis 21 = 20 + 1 (0-9 roll)
+Thy'rokh's turn
+Terrannus's turn
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Gerakis's turn
+Paralyzed ends on Guard
+Round 24: Thy'rokh 33, Ar'Anda 32, Gerakis 27, Guard 25, Terrannus 23
+    Thy'rokh 33 = 20 + 9 (0-9 roll) +4 DEX
+    Ar'Anda 32 = 20 + 8 (0-9 roll) +4 DEX
+    Gerakis 27 = 20 + 7 (0-9 roll)
+    Guard 25 = 20 + 3 (0-9 roll) +2 DEX
+    Terrannus 23 = 20 + 1 (0-9 roll) +2 DEX
+Thy'rokh's turn
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Gerakis's turn
+Guard's turn
+    Paralyzing attack lasts 5 rounds (dice 2d4 = [1 + 4])
+Gerakis's saving throw vs Paralyzing attack from Guard (paralysis/poison/death): d20 = 16 +2 CON 22 = 18, needs 10 (65% to save) -> saved
+Terrannus's turn
+Round 25: Ar'Anda 32, Thy'rokh 30, Terrannus 29, Guard 23, Gerakis 22
+    Ar'Anda 32 = 20 + 8 (0-9 roll) +4 DEX
+    Thy'rokh 30 = 20 + 6 (0-9 roll) +4 DEX
+    Terrannus 29 = 20 + 7 (0-9 roll) +2 DEX
+    Guard 23 = 20 + 1 (0-9 roll) +2 DEX
+    Gerakis 22 = 20 + 2 (0-9 roll)
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Thy'rokh's turn
+Terrannus's turn
+Guard's turn
+    Paralyzing attack lasts 7 rounds (dice 2d4 = [3 + 4])
+Gerakis's saving throw vs Paralyzing attack from Guard (paralysis/poison/death): d20 = 17 +2 CON 22 = 19, needs 10 (65% to save) -> saved
+Gerakis's turn
+Round 26: Ar'Anda 33, Thy'rokh 32, Terrannus 29, Guard 23, Gerakis 22
+    Ar'Anda 33 = 20 + 9 (0-9 roll) +4 DEX
+    Thy'rokh 32 = 20 + 8 (0-9 roll) +4 DEX
+    Terrannus 29 = 20 + 7 (0-9 roll) +2 DEX
+    Guard 23 = 20 + 1 (0-9 roll) +2 DEX
+    Gerakis 22 = 20 + 2 (0-9 roll)
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Thy'rokh's turn
+Terrannus's turn
+Guard's turn
+    Paralyzing attack lasts 4 rounds (dice 2d4 = [1 + 3])
+Gerakis's saving throw vs Paralyzing attack from Guard (paralysis/poison/death): d20 = 13 +2 CON 22 = 15, needs 10 (65% to save) -> saved
+Gerakis's turn
+Round 27: Thy'rokh 31, Ar'Anda 29, Terrannus 25, Gerakis 25, Guard 23
+    Thy'rokh 31 = 20 + 7 (0-9 roll) +4 DEX
+    Ar'Anda 29 = 20 + 5 (0-9 roll) +4 DEX
+    Terrannus 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 153 (0-199 roll)
+    Gerakis 25 = 20 + 5 (0-9 roll), tie broken by 33 (0-199 roll)
+    Guard 23 = 20 + 1 (0-9 roll) +2 DEX
+Thy'rokh's turn
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Terrannus's turn
+Gerakis's turn
+Guard's turn
+    Paralyzing attack lasts 4 rounds (dice 2d4 = [3 + 1])
+Gerakis's saving throw vs Paralyzing attack from Guard (paralysis/poison/death): d20 = 20 (natural 20) -> saved
+Round 28: Ar'Anda 32, Guard 31, Gerakis 27, Thy'rokh 26, Terrannus 22
+    Ar'Anda 32 = 20 + 8 (0-9 roll) +4 DEX
+    Guard 31 = 20 + 9 (0-9 roll) +2 DEX
+    Gerakis 27 = 20 + 7 (0-9 roll)
+    Thy'rokh 26 = 20 + 2 (0-9 roll) +4 DEX
+    Terrannus 22 = 20 + 0 (0-9 roll) +2 DEX
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Guard's turn
+    Paralyzing attack lasts 5 rounds (dice 2d4 = [2 + 3])
+Gerakis's saving throw vs Paralyzing attack from Guard (paralysis/poison/death): d20 = 14 +2 CON 22 = 16, needs 10 (65% to save) -> saved
+Gerakis's turn
+Thy'rokh's turn
+Terrannus's turn
+Round 29: Thy'rokh 30, Terrannus 29, Guard 26, Ar'Anda 26, Gerakis 21
+    Thy'rokh 30 = 20 + 6 (0-9 roll) +4 DEX
+    Terrannus 29 = 20 + 7 (0-9 roll) +2 DEX
+    Guard 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 155 (0-199 roll)
+    Ar'Anda 26 = 20 + 2 (0-9 roll) +4 DEX, tie broken by 120 (0-199 roll)
+    Gerakis 21 = 20 + 1 (0-9 roll)
+Thy'rokh's turn
+Terrannus's turn
+Guard's turn
+    Paralyzing attack lasts 3 rounds (dice 2d4 = [1 + 2])
+Gerakis's saving throw vs Paralyzing attack from Guard (paralysis/poison/death): d20 = 14 +2 CON 22 = 16, needs 10 (65% to save) -> saved
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Gerakis's turn
+Round 30: Thy'rokh 32, Ar'Anda 31, Terrannus 30, Guard 30, Gerakis 23
+    Thy'rokh 32 = 20 + 8 (0-9 roll) +4 DEX
+    Ar'Anda 31 = 20 + 7 (0-9 roll) +4 DEX
+    Terrannus 30 = 20 + 8 (0-9 roll) +2 DEX, tie broken by 132 (0-199 roll)
+    Guard 30 = 20 + 8 (0-9 roll) +2 DEX, tie broken by 92 (0-199 roll)
+    Gerakis 23 = 20 + 3 (0-9 roll)
+Thy'rokh's turn
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Terrannus's turn
+Guard's turn
+    Paralyzing attack lasts 8 rounds (dice 2d4 = [4 + 4])
+Gerakis's saving throw vs Paralyzing attack from Guard (paralysis/poison/death): d20 = 13 +2 CON 22 = 15, needs 10 (65% to save) -> saved
+Gerakis's turn
+Round 31: Ar'Anda 32, Thy'rokh 30, Guard 25, Terrannus 22, Gerakis 21
+    Ar'Anda 32 = 20 + 8 (0-9 roll) +4 DEX
+    Thy'rokh 30 = 20 + 6 (0-9 roll) +4 DEX
+    Guard 25 = 20 + 3 (0-9 roll) +2 DEX
+    Terrannus 22 = 20 + 0 (0-9 roll) +2 DEX
+    Gerakis 21 = 20 + 1 (0-9 roll)
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Thy'rokh's turn
+Guard's turn
+    Paralyzing attack lasts 3 rounds (dice 2d4 = [1 + 2])
+Gerakis's saving throw vs Paralyzing attack from Guard (paralysis/poison/death): d20 = 10 +2 CON 22 = 12, needs 10 (65% to save) -> saved
+Terrannus's turn
+Gerakis's turn
+Round 32: Thy'rokh 33, Ar'Anda 33, Terrannus 31, Guard 25, Gerakis 21
+    Thy'rokh 33 = 20 + 9 (0-9 roll) +4 DEX, tie broken by 160 (0-199 roll)
+    Ar'Anda 33 = 20 + 9 (0-9 roll) +4 DEX, tie broken by 11 (0-199 roll)
+    Terrannus 31 = 20 + 9 (0-9 roll) +2 DEX
+    Guard 25 = 20 + 3 (0-9 roll) +2 DEX
+    Gerakis 21 = 20 + 1 (0-9 roll)
+Thy'rokh's turn
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Terrannus's turn
+Guard's turn
+Guard gives Paralyzed to Gerakis: loses its turns, can't move, fails every saving throw
+    Paralyzing attack lasts 6 rounds (dice 2d4 = [4 + 2])
+Gerakis's saving throw vs Paralyzing attack from Guard (paralysis/poison/death): d20 = 3 +2 CON 22 = 5, needs 10 (65% to save) -> failed
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Round 33: Ar'Anda 33, Guard 30, Thy'rokh 29, Gerakis 24, Terrannus 22
+    Ar'Anda 33 = 20 + 9 (0-9 roll) +4 DEX
+    Guard 30 = 20 + 8 (0-9 roll) +2 DEX
+    Thy'rokh 29 = 20 + 5 (0-9 roll) +4 DEX
+    Gerakis 24 = 20 + 4 (0-9 roll)
+    Terrannus 22 = 20 + 0 (0-9 roll) +2 DEX
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Paralyzed on Guard: loses its turns, can't move, fails every saving throw
+Thy'rokh's turn
+Terrannus's turn
+Round 34: Thy'rokh 32, Gerakis 29, Terrannus 27, Ar'Anda 25, Guard 22
+    Thy'rokh 32 = 20 + 8 (0-9 roll) +4 DEX
+    Gerakis 29 = 20 + 9 (0-9 roll)
+    Terrannus 27 = 20 + 5 (0-9 roll) +2 DEX
+    Ar'Anda 25 = 20 + 1 (0-9 roll) +4 DEX
+    Guard 22 = 20 + 0 (0-9 roll) +2 DEX
+Thy'rokh's turn
+Terrannus's turn
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Round 35: Terrannus 31, Guard 29, Gerakis 29, Ar'Anda 29, Thy'rokh 26
+    Terrannus 31 = 20 + 9 (0-9 roll) +2 DEX
+    Guard 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 71 (0-199 roll)
+    Gerakis 29 = 20 + 9 (0-9 roll), tie broken by 63 (0-199 roll)
+    Ar'Anda 29 = 20 + 5 (0-9 roll) +4 DEX, tie broken by 57 (0-199 roll)
+    Thy'rokh 26 = 20 + 2 (0-9 roll) +4 DEX
+Terrannus's turn
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Thy'rokh's turn
+Round 36: Ar'Anda 33, Thy'rokh 32, Gerakis 24, Guard 23, Terrannus 23
+    Ar'Anda 33 = 20 + 9 (0-9 roll) +4 DEX
+    Thy'rokh 32 = 20 + 8 (0-9 roll) +4 DEX
+    Gerakis 24 = 20 + 4 (0-9 roll)
+    Guard 23 = 20 + 1 (0-9 roll) +2 DEX, tie broken by 158 (0-199 roll)
+    Terrannus 23 = 20 + 1 (0-9 roll) +2 DEX, tie broken by 56 (0-199 roll)
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Thy'rokh's turn
+Terrannus's turn
+Round 37: Ar'Anda 32, Guard 28, Thy'rokh 25, Gerakis 23, Terrannus 23
+    Ar'Anda 32 = 20 + 8 (0-9 roll) +4 DEX
+    Guard 28 = 20 + 6 (0-9 roll) +2 DEX
+    Thy'rokh 25 = 20 + 1 (0-9 roll) +4 DEX
+    Gerakis 23 = 20 + 3 (0-9 roll), tie broken by 155 (0-199 roll)
+    Terrannus 23 = 20 + 1 (0-9 roll) +2 DEX, tie broken by 64 (0-199 roll)
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Thy'rokh's turn
+Terrannus's turn
+Paralyzed ends on Gerakis
+Round 38: Terrannus 30, Guard 30, Ar'Anda 28, Thy'rokh 28, Gerakis 20
+    Terrannus 30 = 20 + 8 (0-9 roll) +2 DEX, tie broken by 179 (0-199 roll)
+    Guard 30 = 20 + 8 (0-9 roll) +2 DEX, tie broken by 131 (0-199 roll)
+    Ar'Anda 28 = 20 + 4 (0-9 roll) +4 DEX, tie broken by 64 (0-199 roll)
+    Thy'rokh 28 = 20 + 4 (0-9 roll) +4 DEX, tie broken by 47 (0-199 roll)
+    Gerakis 20 = 20 + 0 (0-9 roll)
+Terrannus's turn
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Thy'rokh's turn
+Gerakis's turn
+Paralyzed ends on Guard
+Round 39: Thy'rokh 30, Ar'Anda 30, Guard 28, Terrannus 24, Gerakis 24
+    Thy'rokh 30 = 20 + 6 (0-9 roll) +4 DEX, tie broken by 51 (0-199 roll)
+    Ar'Anda 30 = 20 + 6 (0-9 roll) +4 DEX, tie broken by 21 (0-199 roll)
+    Guard 28 = 20 + 6 (0-9 roll) +2 DEX
+    Terrannus 24 = 20 + 2 (0-9 roll) +2 DEX, tie broken by 169 (0-199 roll)
+    Gerakis 24 = 20 + 4 (0-9 roll), tie broken by 149 (0-199 roll)
+Thy'rokh's turn
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Guard's turn
+    Paralyzing attack lasts 4 rounds (dice 2d4 = [3 + 1])
+Gerakis's saving throw vs Paralyzing attack from Guard (paralysis/poison/death): d20 = 5 +2 CON 22 = 7, needs 10 (65% to save) -> failed
+Guard gives Paralyzed to Gerakis: loses its turns, can't move, fails every saving throw
+Terrannus's turn
+Paralyzed on Guard: loses its turns, can't move, fails every saving throw
+Round 40: Thy'rokh 32, Terrannus 29, Guard 27, Ar'Anda 26, Gerakis 21
+    Thy'rokh 32 = 20 + 8 (0-9 roll) +4 DEX
+    Terrannus 29 = 20 + 7 (0-9 roll) +2 DEX
+    Guard 27 = 20 + 5 (0-9 roll) +2 DEX
+    Ar'Anda 26 = 20 + 2 (0-9 roll) +4 DEX
+    Gerakis 21 = 20 + 1 (0-9 roll)
+Thy'rokh's turn
+Terrannus's turn
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Round 41: Terrannus 30, Ar'Anda 30, Thy'rokh 28, Guard 27, Gerakis 23
+    Terrannus 30 = 20 + 8 (0-9 roll) +2 DEX, tie broken by 125 (0-199 roll)
+    Ar'Anda 30 = 20 + 6 (0-9 roll) +4 DEX, tie broken by 81 (0-199 roll)
+    Thy'rokh 28 = 20 + 4 (0-9 roll) +4 DEX
+    Guard 27 = 20 + 5 (0-9 roll) +2 DEX
+    Gerakis 23 = 20 + 3 (0-9 roll)
+Terrannus's turn
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Thy'rokh's turn
+Round 42: Thy'rokh 32, Guard 28, Gerakis 27, Ar'Anda 26, Terrannus 25
+    Thy'rokh 32 = 20 + 8 (0-9 roll) +4 DEX
+    Guard 28 = 20 + 6 (0-9 roll) +2 DEX
+    Gerakis 27 = 20 + 7 (0-9 roll)
+    Ar'Anda 26 = 20 + 2 (0-9 roll) +4 DEX
+    Terrannus 25 = 20 + 3 (0-9 roll) +2 DEX
+Thy'rokh's turn
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Terrannus's turn
+Paralyzed ends on Gerakis
+Round 43: Thy'rokh 32, Ar'Anda 31, Guard 27, Terrannus 24, Gerakis 20
+    Thy'rokh 32 = 20 + 8 (0-9 roll) +4 DEX
+    Ar'Anda 31 = 20 + 7 (0-9 roll) +4 DEX
+    Guard 27 = 20 + 5 (0-9 roll) +2 DEX
+    Terrannus 24 = 20 + 2 (0-9 roll) +2 DEX
+    Gerakis 20 = 20 + 0 (0-9 roll)
+Thy'rokh's turn
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Guard is right beside them
+Terrannus's turn
+Gerakis's turn

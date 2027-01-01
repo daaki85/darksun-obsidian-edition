@@ -1,0 +1,76 @@
+~ Quick save: "Quick - 15 Octavus, 08:20" (the QUICK page, slot 1)
+~ Meggyn gives Cannot Use Psionics to Clk'whrr
+~ Meggyn gives No Attacks to Clk'whrr
+~ Meggyn gives Can't Cast to Clk'whrr
+~ Meggyn gives Stuck to Clk'whrr: can't move (Free Action prevents it; some creatures are immune)
+~   Clk'whrr now 1/54 HP (+1)
+~     Clk'whrr's CON 20 -> 19
+~ Raising Clk'whrr from the dead: d100 = 32, needs 100 or less (CON 20) -> survives
+~ Clk'whrr is raised with 1 less CON, and can't act until a rest, Heal or Free Action
+~ Quick save: "Quick - 15 Octavus, 08:20" (the QUICK page, slot 2)
+~   Clk'whrr now 1/54 HP (+1)
+~     Clk'whrr's CON 20 -> 19
+~ Meggyn gives Cannot Use Psionics to Clk'whrr
+~ Meggyn gives No Attacks to Clk'whrr
+~ Meggyn gives Can't Cast to Clk'whrr
+~ Meggyn gives Stuck to Clk'whrr: can't move (Free Action prevents it; some creatures are immune)
+~ Raising Clk'whrr from the dead: d100 = 61, needs 100 or less (CON 20) -> survives
+~ Clk'whrr is raised with 1 less CON, and can't act until a rest, Heal or Free Action
+~   Clk'whrr now 1/54 HP (+1)
+~     Clk'whrr's CON 20 -> 19
+~ Meggyn gives Cannot Use Psionics to Clk'whrr
+~ Meggyn gives No Attacks to Clk'whrr
+~ Meggyn gives Can't Cast to Clk'whrr
+~ Meggyn gives Stuck to Clk'whrr: can't move (Free Action prevents it; some creatures are immune)
+~ Raising Clk'whrr from the dead: d100 = 17, needs 100 or less (CON 20) -> survives
+~ Clk'whrr is raised with 1 less CON, and can't act until a rest, Heal or Free Action
+~ Quick save: "Quick - 15 Octavus, 08:20" (the QUICK page, slot 3)
+~   Clk'whrr now 1/54 HP (+1)
+~ Meggyn gives Cannot Use Psionics to Clk'whrr
+~ Meggyn gives No Attacks to Clk'whrr
+~ Meggyn gives Can't Cast to Clk'whrr
+~ Meggyn gives Stuck to Clk'whrr: can't move (Free Action prevents it; some creatures are immune)
+~     Clk'whrr's CON 20 -> 19
+~ Raising Clk'whrr from the dead: d100 = 71, needs 100 or less (CON 20) -> survives
+~ Clk'whrr is raised with 1 less CON, and can't act until a rest, Heal or Free Action
+~ Quick save: "Quick - 15 Octavus, 08:20" (the QUICK page, slot 4)
+~   Clk'whrr now 1/54 HP (+1)
+~     Clk'whrr's CON 20 -> 19
+~ Meggyn gives Cannot Use Psionics to Clk'whrr
+~ Meggyn gives No Attacks to Clk'whrr
+~ Meggyn gives Can't Cast to Clk'whrr
+~ Meggyn gives Stuck to Clk'whrr: can't move (Free Action prevents it; some creatures are immune)
+~ Raising Clk'whrr from the dead: d100 = 10, needs 100 or less (CON 20) -> survives
+~ Clk'whrr is raised with 1 less CON, and can't act until a rest, Heal or Free Action
+~ Meggyn gives Cannot Use Psionics to Clk'whrr
+~ Meggyn gives No Attacks to Clk'whrr
+~ Meggyn gives Can't Cast to Clk'whrr
+~ Meggyn gives Stuck to Clk'whrr: can't move (Free Action prevents it; some creatures are immune)
+~   Clk'whrr now 1/54 HP (+1)
+~     Clk'whrr's CON 20 -> 19
+~ Raising Clk'whrr from the dead: d100 = 88, needs 100 or less (CON 20) -> survives
+~ Clk'whrr is raised with 1 less CON, and can't act until a rest, Heal or Free Action
+Round 1: Zontorra 29, Meggyn 28, Borzak 27, Miner 22
+  Clk'whrr now 1/54 HP (+1)
+    Clk'whrr's CON 20 -> 19
+Meggyn gives Cannot Use Psionics to Clk'whrr
+Meggyn gives No Attacks to Clk'whrr
+Meggyn gives Can't Cast to Clk'whrr
+Meggyn gives Stuck to Clk'whrr: can't move (Free Action prevents it; some creatures are immune)
+Raising Clk'whrr from the dead: d100 = 65, needs 100 or less (CON 20) -> survives
+Clk'whrr is raised with 1 less CON, and can't act until a rest, Heal or Free Action
+Miner is killed
+  Clk'whrr +262 XP (+12 bonus, Psionicist: CON 19 WIS 21)
+Fight over: 1 round, 1 kill; the party dealt 1 damage and took 0
+Round 1: Meggyn 27, Zontorra 26, Miner 24, Borzak 23
+Meggyn gives Cannot Use Psionics to Clk'whrr
+Meggyn gives No Attacks to Clk'whrr
+Meggyn gives Can't Cast to Clk'whrr
+Meggyn gives Stuck to Clk'whrr: can't move (Free Action prevents it; some creatures are immune)
+  Clk'whrr now 1/54 HP (+1)
+    Clk'whrr's CON 20 -> 19
+Raising Clk'whrr from the dead: d100 = 48, needs 100 or less (CON 20) -> survives
+Clk'whrr is raised with 1 less CON, and can't act until a rest, Heal or Free Action
+Miner is killed
+  Clk'whrr +262 XP (+12 bonus, Psionicist: CON 19 WIS 21)
+Fight over: 1 round, 1 kill; the party dealt 1 damage and took 0
