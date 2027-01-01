@@ -14,6 +14,9 @@ its needed number and every hit's damage against the hit points the game took of
 | Arrows | Never caught | Never caught |
 | A Swashbuckler who chose the dagger | 32 attacks, none wrong: `AC 4, 1 better as Lex parries with the dagger = 3` | 10 attacks, none wrong: the same line, and with a tumble too |
 
+On Dark Sun Recompiled at 1920x1080, with this build's entry lists: 51 attacks in Shattered Lands and 18 in Wake, none wrong, nothing missing in the
+program's log. A sling stone at a Swashbuckler meets AC 5, a blow in melee AC 4: the dagger parries melee attacks alone.
+
 The slave pens and the soldiers' house are both under a roof, so Close-quarter Fighting is rolled there.
 
 ## Learned
@@ -24,3 +27,7 @@ The slave pens and the soldiers' house are both under a roof, so Close-quarter F
   who stand back shoot.
 - Remaking a ranger (Jenna) leaves the species enemy window open: EXIT at 210,158, then the box's EXIT at 124,93, before the fight.
 - Gerakis wears heavy armour, so he can't juggle or tumble. Another party member is the better target.
+- **On Recompiled** `loadsave.sh` clicked too early while other work slowed the computer: the title's film was still running, and the clicks opened CREATE
+  CHARACTERS. Run nothing beside it, or click the film away by hand and look before each step. `ravload_recomp.sh` needs `$WORK/rav`, so give a work
+  folder of its own a link to it.
+- In the wide view `ravfight.py begin` doesn't start the fight: right-click a foe for the sword, then click it.
