@@ -24,23 +24,56 @@ def pick_piece(d, x0, y0, x1, y1):
     for i in range(1, 26): cmd += ['mousemove',str(int(x+(a-x)*i/25)),str(int(y+(b-y)*i/25)),'sleep','0.02']
     subprocess.Popen(cmd+['sleep','0.1','mouseup','1']); d.px = (a, b); yield 1300
 
-def newmap(d):
-    d.ed.folder('/tmp/film/sl'); yield 2500
-    d.film('newmap')
-    yield from d.say('This is the area editor. Open Area Editor.bat, beside the Loader.', 1)
-    yield from d.say('Every map in the game has a number. This list shows which are free.', 1)
-    yield from d.rest(); yield d.press('Close')
-    yield from d.say('A new map starts as a copy of one of the game\'s maps. Choose File, New map.')
+def source(d, n):
+    """New map, and the game's map N chosen in the list"""
     yield from d.menu('File', 'New map')
     lb = d.kind(tk.Listbox)[0]; rows = [lb.get(i) for i in range(lb.size())]
-    for n in ('3', '8'): yield d.choose(lb, next(i for i, r in enumerate(rows) if r.split()[0] == n)); yield 900
-    yield from d.say('Ours will be a copy of the Silt Sea\'s southern shore.')
-    yield d.choose(lb, next(i for i, r in enumerate(rows) if r.split()[0] == '5')); yield 1200
-    yield d.press('Choose'); yield 900; yield d.press('Create'); yield 1200
+    yield d.choose(lb, next(i for i, r in enumerate(rows) if r.split()[0] == n)) + 300
+def blank(d):
+    """a map from nothing: the empty ground, a hill, a camp, plants and people on it"""
+    MAP.unlink(missing_ok=True); d.ed.folder('/tmp/film/sl'); yield 2500; yield d.press('Close'); yield 300
+    d.film('blank'); d.brisk = True
+    yield from d.say('This is the area editor. File, New map begins a map.')
+    yield from source(d, '5')
+    yield from d.say('Press Start blank to begin with nothing but ground.')
+    yield d.press('Start blank'); yield 500; yield d.press('Create'); yield 700; d.shot('blank0')
+    yield from d.say('Here is the blank map: bare ground from edge to edge.')
+    yield from d.pan(90, 70, 50); yield from d.pan(44, 40, 50); d.shot('blank1')
+    yield from d.say('Hold Ctrl and drag to fill a box. We make it a sea of silt.')
+    subprocess.run(['xdotool','keydown','ctrl']); d.skip(1.5); yield from d.drag([(7.3,23.4),(81,57)]); d.skip(1); subprocess.run(['xdotool','keyup','ctrl']); yield 500; d.shot('blank1b')
+    yield from d.say('Draw, Cliffs raises an island. Silt is its low ground.')
+    yield from d.menu('Draw', 'Cliffs'); yield 200; yield d.press('High ground'); yield 200; d.shot('cliffwin'); yield d.press('Pick on the map', nth=1); yield 300; yield d.tap((30, 50)); yield 500; d.shot('cliffwin2'); yield d.press('Draw'); yield 200; d.skip(1.5)
+    yield from d.drag(HILL); d.skip(1); print('HILL', d.ed.status.get(), d.ed.prompt.cget('text')); yield 500; d.shot('blank1c'); yield d.key('<Escape>'); d.shot('blank2'); print(d.ed.status.get())
+    yield from d.say('Copy a piece brings a camp from another map.')
+    yield from d.menu('Draw', 'Copy a piece'); yield 300
+    yield from d.combo(d.kind(ttk.Combobox)[0], '2 '); yield 400
+    yield from pick_piece(d, 39, 18, 48, 31); yield d.press('Take it'); yield 200
+    yield d.tap((46, 40)); yield 700; yield d.key('<Escape>'); d.shot('blank3'); print(d.ed.status.get())
+    yield from d.say('Scatter grows plants where you draw.')
+    yield from scatter(d, [(29,36),(36,32),(40,34),(36,40),(33,46),(44,47),(56,46),(57,36),(50,32)])
+    d.shot('blank4')
+    yield from d.say('Then put some people in.')
+    yield d.press('Objects', d.root); yield from d.find('Villager'); yield d.tap((39, 42)); yield 300
+    yield from d.find('Druid'); yield d.tap((52, 43)); yield 900; d.ed.select(None); d.shot('blank5')
+    yield from d.cut(); kept(d, 'blank')
+HILL = [(26,36),(30,31),(38,29),(50,29),(60,32),(63,38),(60,46),(50,49),(38,49),(29,45),(26,36)]
+def scatter(d, line):
+    from dsloader.areaeditscatter import CELL, ACROSS
+    yield from d.menu('Draw', 'Scatter'); yield 500
+    c = d.top().canvas if hasattr(d.top(),'canvas') else d.kind(tk.Canvas)[-1]; d.shot('scatter')
+    for i in SCATTER: yield d.glide(c.winfo_rootx()+i%ACROSS*CELL+CELL//2, c.winfo_rooty()+i//ACROSS*CELL+CELL//2, 'sleep','0.1','click','1') + 450
+    yield d.press('Many'); yield d.press('Draw'); yield 300; d.skip(2)
+    yield from d.drag(line); d.skip(1); yield 900; yield d.key('<Escape>'); print(d.ed.status.get())
+def newmap(d):
+    MAP.unlink(missing_ok=True); d.ed.folder('/tmp/film/sl'); yield 2500; yield d.press('Close'); yield 300
+    d.film('newmap'); d.brisk = True
+    yield from d.say('You can also start from a copy of a game map. Our quest will use this shore.')
+    yield from source(d, '5')
+    yield d.press('Choose'); yield 500; yield d.press('Create'); yield 700
     yield from d.say('The land comes with it, and the story does not. That part is yours to write.')
-    yield from d.pan(44, 84, 60); yield 600
+    yield from d.pan(44, 84, 60); yield 300
     yield from d.menu('Edit', 'Map name'); yield 300
-    yield from d.say('Name it first. The party\'s Journal will use the name.')
+    yield from d.say('Name it, and the party\'s Journal will use the name.')
     yield from d.fillin(d.entries()[0], 'The Dry Well', 14); yield 500; d.shot('name')
     yield d.press('Apply'); yield 500
     yield from d.cut(); kept(d, 'newmap')
@@ -69,13 +102,7 @@ def land(d):
     yield from d.menu('Draw', 'Cliffs'); yield 300; yield d.press('Crag'); yield 500; yield d.press('Draw'); yield 300
     yield from d.drag([(60,72),(64,70.5),(68,72),(69,75),(65,77),(61,76),(60,72)]); yield 600; yield d.key('<Escape>')
     yield from d.say('Scatter adds plants and stones in clumps, the way the game does.')
-    yield from d.menu('Draw', 'Scatter'); yield 500
-    c = d.top().canvas if hasattr(d.top(),'canvas') else d.kind(tk.Canvas)[-1]; d.shot('scatter')
-    for i in SCATTER: 
-        from dsloader.areaeditscatter import CELL, ACROSS
-        yield d.glide(c.winfo_rootx()+i%ACROSS*CELL+CELL//2, c.winfo_rooty()+i//ACROSS*CELL+CELL//2, 'sleep','0.1','click','1') + 450
-    yield d.press('Many'); yield d.press('Draw'); yield 300
-    yield from d.drag([(53,73),(58,73),(60,78),(68,79),(69,83),(62,82),(54,82),(53,73)]); yield 700; yield d.key('<Escape>'); print(d.ed.status.get())
+    yield from scatter(d, [(53,73),(58,73),(60,78),(68,79),(69,83),(62,82),(54,82),(53,73)])
     yield from d.say('Ground paints single tiles, borrowed from any map. Hold Ctrl to fill a box.')
     cb = d.kind(ttk.Combobox, d.root)[0]; yield from d.combo(cb, '3 '); yield 400
     yield from d.fillin(next(w for w in d.entries(d.root)), '168'); d.ed.brush.set('168'); yield 300
@@ -193,18 +220,20 @@ def raiders(d):
     yield from d.say('The lizard men came with the copied map. Click one, and Delete takes it away.')
     for i, m in enumerate(SSURRAN):
         yield d.tap((m[0], m[1]-.9)); print('del', d.ed.stock.names.get(abs(d.ed.placed[d.ed.selected][4])))
-        if not i: d.skip(3)
+        if not i: yield from d.rest(); d.skip(3)
         yield d.press('Delete', d.root)
     d.skip(1); yield 300
     yield from d.say('Every quest needs trouble. Put the chief and two of his men by the torches.')
     yield from d.find('Defiler'); yield 400; yield d.tap(CHIEF); yield 500
+    yield from d.say('Two slave hunters will stand with him.')
     yield from d.find('Slave Hunter')
     for m in MEN: yield d.tap(m); yield 400
     for n, m in enumerate(MEN):
+        if n: d.skip(1.6)
         yield d.tap((m[0], m[1]-.9)) if n == 0 else d.tap((m[0], m[1]-.9)); print('man', d.ed.placed[d.ed.selected])
         yield d.press('Scripts'); yield 300; yield d.press('Attack on sight'); yield 400
         if not n: yield from d.say('Attack on sight makes a foe. A group name makes them fight together.')
-        if n: yield from d.say('The second man joins the same group.')
+        if n: d.skip(1); yield from d.say('The second man joins the same group.')
         yield from d.fillin(d.entries()[0], 'Raiders', 16)
         if not n:
             yield from d.combo(next(c for c in d.kind(ttk.Combobox) if 'Torch' in c['values']), 'Torch')
@@ -241,10 +270,11 @@ def chief(d):
     yield d.press('Spells of its own'); yield 700
     a, b = d.kind(tk.Listbox); rows = [a.get(i) for i in range(a.size())]; print(len(rows), rows[:80])
     for w in ('Magic Missile', 'Mirror Image', 'Stinking Cloud', 'Lightning Bolt'):
+        if w == 'Mirror Image': d.skip(2)
         i = next((i for i, r in enumerate(rows) if w.lower() in r.lower()), None)
         if i is None: print('no spell', w); continue
         yield d.choose(a, i); yield 200; yield d.press('Add'); yield 200
-    d.shot('spells'); yield 900; yield d.press('Keep spells'); yield 400
+    d.skip(1); d.shot('spells'); yield 1500; yield d.press('Keep spells'); yield 400
     yield from tab(d, nb, 3)
     yield from d.say('Gear is what he wears and holds. Find lists what goes in each place. He drops it when he falls.')
     d.shot('gear0'); print('gear', sheets[0].gear.keys())
@@ -268,7 +298,7 @@ def talk(d):
     c = d.kind(tk.Canvas)[0]; yield d.glide(c.winfo_rootx()+OFF, c.winfo_rooty()+45, 'sleep', '0.2', 'click', '1') + 800; print(d.title())
     t = d.text(); yield from d.say('Line is their words. Answer is a reply, and where it leads.')
     d.zoom(1.9, t, .7, .4); yield from d.fillin(t, TALK1, 30); yield from d.say('Under them go the steps. set and if use flags, which remember what has happened.')
-    d.skip(5); yield from d.fillin_more(t, TALK2, 75); d.skip(1); t.see('1.0'); yield 800; d.shot('talk')
+    yield from d.rest(); d.skip(5); yield from d.fillin_more(t, TALK2, 75); d.skip(1); t.see('1.0'); yield 800; d.shot('talk')
     yield from d.say('The list beside it follows each answer, so you can see nothing is left hanging.')
     yield d.over(d.kind(tk.Listbox)[0]); yield 900; d.zoom()
     yield from d.say('You don\'t have to know the words. Click a line and press Add.')
@@ -300,17 +330,20 @@ def treasure(d):
     yield from d.say('Next, treasure. Find a chest and set it down behind the chief.')
     yield from d.find('1564'); yield 400; yield d.tap(CHEST); yield 700
     yield from d.say('You can make the treasure too. On Items, start from a long sword.')
-    yield d.press('Scripts'); yield 500; yield d.press('Items'); yield 400; yield d.press('New'); yield 300
+    yield d.press('Scripts'); yield 500; yield d.press('Items'); yield 400; yield d.press('New'); yield 300; d.skip(1.5)
     yield from d.fillin(field(d, page(d), 'script key'), 'dustfang', 14)
     yield d.press('Find base'); yield 800; yield from d.additem('Long Sword', 'Choose'); yield 400
-    yield from d.fillin(field(d, page(d), 'name'), 'Dustfang', 14)
+    yield from d.fillin(field(d, page(d), 'name'), 'Dustfang', 14); d.skip(1)
     yield from d.say('Give it a bonus of 2. Anything left blank stays as it was on the long sword.')
     yield from d.fillin(field(d, page(d), 'bonus'), '2', 10); yield 500; d.shot('sword')
     yield d.press('Keep item'); yield 700
     yield d.press('Placement'); yield 500; d.shot('chest0')
     yield d.press('Choose loot'); yield 600
     yield from d.say('Choose loot fills the chest. Double-click an item, or press Add item.')
-    for w, n in (('Dustfang', 0), ('Gem', 1), ('Gem', 4)): yield from d.additem(w, n=n); yield 300
+    for w, n in (('Dustfang', 0), ('Gem', 1), ('Gem', 4)):
+        yield from d.additem(w, n=n); yield 300
+        if not n: d.skip(2)
+    d.skip(1); yield 900
     d.shot('loot')
     yield from d.say('A chest can also be locked, for a thief or a key, and trapped.')
     c = next(c for c in d.kind(ttk.Combobox) if 'skill open locks' in c['values']); d.reveal(c)
@@ -371,8 +404,9 @@ def check(d):
     yield d.press('Close'); yield 300
     yield from d.say('So make the trigger longer, and check again.')
     yield from d.menu('Story', 'Triggers'); yield 300; yield d.press('On the map'); yield 900
+    yield from d.say('On the map lets you drag the new box in place of typing numbers.')
     yield from on_map(d, (30, 79), (31, 95)); d.shot('onmap'); yield from d.rest(); yield d.press('Done'); yield 700; print(d.entries()[0].get()); yield d.press('Apply'); yield 500
-    yield d.press('Check area'); yield 1400; print([l.get(0,'end') for l in d.kind(tk.Listbox)]); d.shot('check2'); yield from d.rest(); yield d.press('Close'); yield 300
+    yield from d.say('Nothing is left to mend.'); yield d.press('Check area'); yield 1400; print([l.get(0,'end') for l in d.kind(tk.Listbox)]); d.shot('check2'); yield from d.rest(); yield d.press('Close'); yield 300
     yield from d.say('Save it. The Loader will build the map into the game from now on.')
     yield d.press('Save'); yield 900; print(d.ed.status.get())
     yield from d.say('To try it at once, press Test from here and click where to start.')
@@ -383,7 +417,7 @@ def more(d):
     yield from opened(d, 'check', (46, 84)); d.ed.select(None)
     d.film('more')
     yield from d.say('There is more to try. Ready-made sets up a whole quest from a few boxes.')
-    yield from d.find('Druid'); yield 300; yield d.tap((45, 91)); yield 500
+    d.skip(1.6); yield from d.find('Druid'); yield 300; yield d.tap((45, 91)); yield 500; d.skip(1)
     yield d.press('Scripts'); yield 300; yield d.press('Ready-made'); yield 900
     yield d.press('Find', nth=0); yield 800; yield from d.additem('Long Sword', 'Choose'); yield 900
     yield from d.say('Choose what was stolen, and the words are there to change.'); d.shot('ready'); yield 900; yield from d.rest()
@@ -391,10 +425,12 @@ def more(d):
     yield from d.say('It writes the talk and makes the flags and the Journal entry.'); d.shot('made'); yield from d.rest()
     yield d.press('Apply'); yield 500
     yield from d.say('Merchant gives anyone a shop.')
-    yield from d.find('Merchant'); yield 300; yield d.tap((48, 89)); yield 500
+    d.skip(1.6); yield from d.find('Merchant'); yield 300; yield d.tap((48, 89)); yield 500; d.skip(1)
     yield d.press('Scripts'); yield 300; yield d.press('Merchant'); yield 400
     yield from d.say('Add what they sell, and set a price if you want one.')
-    for w in ('Shield', 'Chatkcha'): yield from d.additem(w)
+    for w in ('Shield', 'Chatkcha'):
+        yield from d.additem(w); d.skip(1.8)
+    d.skip(1); yield 600
     d.shot('shop'); yield from d.rest()
     yield d.press('Healer'); yield 300
     yield from d.say('Healer writes a healer\'s talk for you, ready to change.')

@@ -524,7 +524,7 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   canvas (at 3x and 1920x1080, window x 480 to 1440), so a foe in the rim gets no hover label.
   - A blinking foe beside the member whose turn it is, with the pointer on it, is the hardest case for a label to stay whole. Count cut frames from a 30 fps
     x11grab recording by cropping the label's box frame by frame. A bright-pixel count is fooled by pale walls and damage numbers: look at the frames.
-  - On `ravload_recomp.sh` the dice log isn't attached: start `python3 -m dsloader dicelog --pid PID` from `obsidian-edition/`, or no label shows.
+  - On `ravload_recomp.sh` the dice log isn't attached, and a fight without it can freeze at the first member's strike (the helper's list `FOE_WAYS` is unwritten, 2027-01-01): start `python3 -m dsloader dicelog --pid PID` from `obsidian-edition/`, or no label shows.
   - A `DSUN` outside the program's repository needs `DSUN_BUILD` (its `build/ds1o` or `build/ds2o`).
   - In a Ravager fight the middle-button drag does not move the camera.
 
