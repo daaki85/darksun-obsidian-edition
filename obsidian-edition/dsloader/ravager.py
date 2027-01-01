@@ -2602,6 +2602,17 @@ PATCHES: Tuple[Patch, ...] = (
         "8bc76bc031c41ec91903d8268a471fb4008bd883fb07773dd1e32effa7c10966680000ffff6a025757"), bytes.fromhex(
         "2e8e06e901266b84340c31c41ec91901c3260fb65f1f80e307d1e32effa7c109906aff6a006a025757")),
     Patch("tarr_turns", 0x8A183, bytes.fromhex("1c061c061c06"), bytes.fromhex("1e061e061e06")),
+    # The Tarrasque's death scene (89D95h) has 33 pictures with 400 ms after each, and the game's delay is over in about
+    # 15 (dos/rav_scene_wait.asm): the first 14 were gone before one was seen. Its three waits are 4 ticks of the BIOS
+    # clock now, about a quarter of a second, by the second way to wait that scene_wait adds
+    Patch("scene_wait", 0x64FA, bytes.fromhex(
+        "558bec83ec0456e8bbff8bf033d28b5e0633c950528b160639a10439e8c0f45b5903c813da895efe894efceb1c3bde731683"
+        "7efe0177087223837efc00721d836efc00835efe018bf3e879ff8bd833d23b56fe72d875053b46fc72d15e8be55dcb"), bytes.fromhex(
+        "5589e583ec04568b5e0684ff7836e8b4ff89c6a10439f7660601f083d2008956fe8946fceb0c39f37306836efe01722989de"
+        "e890ff89c3837efe0077e93b46fc72e4eb1580e77f6a4007268b0e6c0026a16c0029c839d872f65ec9cb9090909090")),
+    Patch("tarr_pictures", 0x89ED4, bytes.fromhex("689001"), bytes.fromhex("680480")),
+    Patch("tarr_pictures2", 0x89FD8, bytes.fromhex("689001"), bytes.fromhex("680480")),
+    Patch("tarr_pictures3", 0x8A050, bytes.fromhex("689001"), bytes.fromhex("680480")),
     # ... a blow asks whether its attacker is in an Anti-Magic Shell by the attacker's thing, as it asks of the target
     Patch("blow_shell", 0x5CF2F, bytes((0x0E,)), bytes((0x18,))),
     # ... Acid Arrow, Pebble to Boulder, Magic Stone, Condense and power 115h with no creature behind them (a trap, a
