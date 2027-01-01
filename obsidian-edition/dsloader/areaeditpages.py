@@ -3,7 +3,7 @@ import copy
 import tkinter as tk
 from tkinter import ttk
 
-from . import arealights, areaquests, areas, areastory
+from . import areaeditmaps, areaeditnames, arealights, areanames, areaquests, areas, areastory
 from .areaeditsteps import writes
 from .editormenu import GOLD, INK, NIGHT, WELL
 
@@ -378,21 +378,37 @@ def shift_name(dialog, people):
     return dialog.item(people) if people else "Nobody yet"
 
 
+def who_and_where(dialog, node, make):
+    """The two rows of a shift's form: its map, and its people on that map by MAKE(parent, {object: name})."""
+    here = node.get("area", dialog.data["area"])
+    maps = {n: areaeditmaps.name(dialog.stock.game, n) or f"Map {n}" for n in sorted({*dialog.editor.numbers(), here})}
+    made = {}
+
+    def area(parent):
+        box = made["area"] = areaeditnames.Pick(parent, maps, here, 30)
+        box.bind("<<ComboboxSelected>>", lambda e: made["people"].offer(areanames.people(dialog.stock, int(box.get()))))
+        return box
+
+    def people(parent):
+        made["people"] = make(parent, areanames.people(dialog.stock, here))
+        return made["people"]
+    return [("On map", area), ("Who", people)]
+
+
 def dismissed(dialog, node):
     """Some of the game's own people who leave their map for good once a test holds: a shift with no hours."""
     people = node["object"] if isinstance(node["object"], list) else [node["object"]]
-    fields = form(dialog, [
-        ("Object numbers", entry(dialog, " ".join(map(str, people)), 40)),
-        ("On area", entry(dialog, node.get("area", dialog.data["area"]), 5))])
+    fields = form(dialog, who_and_where(dialog, node, lambda p, names: areaeditnames.Ticks(
+        dialog.menu, p, "Who leaves", names, " ".join(map(str, filter(None, people))), 50, blank="Nobody")))
     read_tests = tests_box(dialog, node)
     dialog.menu.label(dialog.body, "They leave the map for good once the tests hold.").pack()
 
     def store():
-        numbers, area = (field.get() for field in fields)
+        area, numbers = (field.get() for field in fields)
         numbers = [areas.number(int(n), 1, 32767) for n in numbers.split()]
         tests = read_tests()
         if not numbers or not tests:
-            raise ValueError("Write the people's object numbers, and a test for when they go")
+            raise ValueError("Choose the people, and write a test for when they go")
         for key in ("if", "unless"):
             node.pop(key, None)
         node.update(object=numbers, area=int(area), **tests)
@@ -413,8 +429,8 @@ def hours_page(dialog, index=0):
             raise ValueError("Add a flag on the Quest flags page first. Each needs its own.")
         return {"object": 0, "hours": [6, 18], "flag": flag}
     node = record_page(dialog, "The game's own people by the hour", rows, index, hours_page,
-                       lambda row: f"{shift_name(dialog, row['object'])}, area "
-                                   f"{row.get('area', data['area'])}", new)
+                       lambda row: f"{shift_name(dialog, row['object'])}, map "
+                                   f"{areaeditmaps.label(dialog.stock.game, row.get('area', data['area']))}", new)
     if not data["shifts"]:
         del data["shifts"]
     if node is None:
@@ -424,22 +440,23 @@ def hours_page(dialog, index=0):
         dismissed(dialog, node)
         return
     fields = form(dialog, [
-        ("Object number", entry(dialog, node["object"] or "", 8)),
-        ("On area", entry(dialog, node.get("area", data["area"]), 5)),
+        *who_and_where(dialog, node, lambda p, names: areaeditnames.Pick(p, names, node["object"] or "", 30, "Choose who")),
         ("There from hour, until hour", entry(dialog, " ".join(map(str, node["hours"])), 8)),
         ("Flag kept for this", lambda p: choice(p, list(data.get("flags", {})), node["flag"])),
         ("Counter of those alive", lambda p: choice(p, ["", *data.get("counters", {})], node.get("left", ""))),
         ("Other hours: squares", entry(dialog, squares_text(node.get("away", [])), 40)),
         ("Their hours: squares", entry(dialog, squares_text(node.get("at", [])), 40))])
-    dialog.menu.label(dialog.body, "What's here on the map shows a person's number. Everyone with it moves together.").pack()
+    dialog.menu.label(dialog.body, "Everyone of the same kind on that map moves together.").pack()
     dialog.menu.label(dialog.body, "No squares for other hours: off the map. None for their hours: where they stand now.").pack()
     dialog.menu.label(dialog.body, "With a counter, those of a group the party has killed don't come back with the rest.").pack()
 
     def store():
-        obj, area, hours, flag, left, away, at = (field.get() for field in fields)
+        area, obj, hours, flag, left, away, at = (field.get() for field in fields)
         hours = list(map(int, hours.split()))
         if len(hours) != 2:
             raise ValueError("Write the hours as 6 18")
+        if not obj:
+            raise ValueError("Choose who keeps these hours")
         node.update(object=areas.number(int(obj), 1, 32767), area=int(area), hours=hours, flag=flag)
         put(node, "left", left)
         put(node, "away", squares(away))

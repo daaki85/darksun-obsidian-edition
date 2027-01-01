@@ -166,6 +166,15 @@ class Pages(unittest.TestCase):
                     child.destroy()
                 self.window.root.destroy()
 
+    def choose(self, page, area, person):
+        """Pick the map and the person on the Hours page, as its lists have them by name."""
+        where, who = [w for w in self.widgets(page, "Pick")][:2]
+        where.set(area)
+        where.event_generate("<<ComboboxSelected>>")
+        page.window.update()
+        self.assertIn(str(person), who.rows)
+        who.set(person)
+
     def test_a_visit_and_hours(self):
         flags = {"Roll": 197, "Seen": {"number": 178, "bit": 0}, "Away": {"number": 178, "bit": 1}}
         page = self.open({"version": 1, "game": "sl", "source": 2, "area": 12, "name": "Test", "flags": flags,
@@ -187,8 +196,9 @@ class Pages(unittest.TestCase):
         self.assertEqual(page.data["encounter"], [{"visit": "Roll", "group": "Band", "chance": 100, "appeared": "Seen"}])
 
         self.press(page, "New")
+        self.choose(page, 4, 267)
         entries = self.widgets(page, "Entry")
-        for entry, words in zip(entries, ("267", "4", "6 18", "91 28")):
+        for entry, words in zip(entries, ("6 18", "91 28")):
             entry.delete(0, "end")
             entry.insert(0, words)
         next(w for w in self.widgets(page, "Combobox") if "Alive" in w["values"]).set("Alive")
@@ -243,9 +253,7 @@ class Pages(unittest.TestCase):
         self.assertEqual([row.get("if") for row in page.data["encounter"]], [{"hour": [18, 6]}, None])
         page.switch(lambda: areaeditpages.hours_page(page))
         self.press(page, "New")
-        number = self.widgets(page, "Entry")[0]
-        number.delete(0, "end")
-        number.insert(0, "267")
+        self.choose(page, 4, 267)
         self.press(page, "New")
         self.assertEqual([row["object"] for row in page.data["shifts"]], [267, 0])
 

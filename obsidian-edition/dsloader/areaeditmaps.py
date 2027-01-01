@@ -4,7 +4,6 @@ import tkinter as tk
 from PIL import Image, ImageTk
 
 from . import areapiece, areas, ravlog
-from .areaeditstory import StoryDialog
 from .editormenu import GOLD, NIGHT, WELL
 
 # Shattered Lands' maps have numbers alone. These are the places' names as players know them.
@@ -41,6 +40,7 @@ def number(text):
 
 def pick(menu, root, stock, title, prompt, numbers, first, errors):
     """The number of the map chosen from NUMBERS, or None."""
+    from .areaeditstory import StoryDialog  # (it has the pages that name maps)
     window, body = menu.dialog(root, title)
     menu.label(body, prompt, GOLD).grid(row=0, column=0, columnspan=2, pady=(0, 8))
     side = tk.Frame(body, bg=NIGHT)

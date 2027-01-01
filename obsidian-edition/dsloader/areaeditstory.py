@@ -1,11 +1,13 @@
 """Tk script pages and their line-oriented editing format. JSON keeps structured values."""
 import contextlib
 import copy
+import functools
 import re
+import struct
 import tkinter as tk
 from tkinter import messagebox, ttk
 
-from . import areaeditmedia, areaeditpages, areaeditpicker, areaeditstock, areaitems, areasheet, isles, islesart, areaart, areas, areastory, dataitems, gpl, ssiart
+from . import areaeditmaps, areaeditmedia, areaeditnames, areanames, areaeditpages, areaeditpicker, areaeditstock, areaitems, areasheet, areasounds, isles, islesart, areaart, areas, areastory, dataitems, gpl, ssiart
 from .areaeditsteps import Steps, keys, writes
 from .areas import anchor
 from .editormenu import Page, NIGHT, WELL, INK, GOLD, AMBER
@@ -391,6 +393,8 @@ def role(actor):
         (key for key in ("rest", "use", "switch", "door", "water") if key in actor), "loot")
 
 
+# The items page's rules chosen by name. A power is the stock's (areanames.powers), a class a bit.
+RULE_NAMES = {"material": areanames.MATERIALS, "slot": areanames.SLOTS, "power": {}, "classes": {}}
 PLAIN = SAMPLE, HEALER, {"actions": [{"message": "You search."}]}  # what a choice on the Placement page starts with
 STONE = "#6d6590"  # the other maps' part of the story memory's bar
 
@@ -436,6 +440,47 @@ def saying(box, words):
             yield
         finally:
             del box.get
+
+
+def numbers_named(page, row):
+    """What the numbers in a script's line ROW stand for, such as `62 is The Dry Well`: maps, items, sounds and faces."""
+    words = row.split()
+    key = words[0].lower() if words else ""
+    if key == "when":
+        words = words[1:]
+        key = words[0].lower() if words else ""
+    rest = " ".join(words[1:])
+    found = []
+
+    def area(n):
+        here = page.data.get("name") if int(n) == page.data["area"] else None  # (this map may not be saved yet)
+        found.append((n, here or areaeditmaps.name(page.stock.game, int(n)) or "a map with no name"))
+
+    def thing(text):
+        _, _, name = page.item(parse_item(text)).partition("   ")
+        if not text.startswith("gift "):
+            found.append((text, name))
+    try:
+        if key == "move":
+            area(words[1])
+        elif key == "send":
+            area(rest.rpartition(" to ")[2].split()[0])
+        elif key in ("give", "take"):
+            thing(rest)
+        elif key in ("offer", "scatter"):
+            for text in rest.split(","):
+                thing(text.strip())
+        elif key in ("if", "unless") and words[1].lower() == "has":
+            thing(" ".join(words[2:]))
+        elif key in ("if", "unless") and words[1].lower() == "quantity":
+            thing(words[2])
+        elif key == "sound":
+            found.append((words[1], page.heard.get(int(words[1]), ["in no script or spell"])[0]))
+        elif key == "voice" and words[1].isdigit():
+            found.append((words[1], page.faces.get(int(words[1]), "a face never used")))
+    except (ValueError, KeyError, IndexError, OSError, TypeError):
+        pass  # (a line half written, or a number nothing has: Check area says so)
+    return "   ".join(f"{n} is {name}" for n, name in found)
 
 
 class StoryDialog:
@@ -488,6 +533,14 @@ class StoryDialog:
         self.open_tab(named[page])
         if drawn:
             self.switch(lambda: self.triggers(len(self.data["triggers"]) - 1))
+
+    @functools.cached_property
+    def heard(self):
+        return areasounds.heard(self.stock)
+
+    @functools.cached_property
+    def faces(self):
+        return {n: who for n, who, _ in areaeditmedia.face_rows(self.stock)}
 
     def button(self, bar, label, command):
         button = self.menu.button(bar, label, command)
@@ -826,8 +879,10 @@ class StoryDialog:
         kinds = ["type"] if self.stock.game == "sl" else []  # (the mod's own kinds of item are Shattered Lands')
         fields = ["key", "base", "name", "icon", "worn", "edit", "quest", *kinds, *areaitems.INSTANCE, *areaitems.RULES]
         for i, key in enumerate(fields):
-            hint = {"key": "script key", "base": "stock item #", "name": "name", "edit": "edit stock",
+            hint = {"key": "script key", "base": "base item", "name": "name", "edit": "edit stock",
                     "quest": "quest", "icon": "picture", "worn": "worn look", "type": "mod's kind"}.get(key)
+            if not hint and key in RULE_NAMES:
+                hint = "used by" if key == "classes" else key
             if not hint:
                 low, high = areaitems.limits(key, self.stock.game == "wotr")
                 hint = f"{key} {low}..{high}"
@@ -836,13 +891,42 @@ class StoryDialog:
             choices = {"edit": ("no", "yes"), "quest": ("no", "yes"),
                        "worn": ("base", *areaitems.WORN), "icon": ("base", *areaitems.ICONS),
                        "type": ("base", *areaitems.LOADER_TYPES)}
-            if key in choices:
+            if key == "classes":
+                control = areaeditnames.Flags(self.menu, panel, "Classes that can use it", areanames.CLASS_BITS,
+                                              blank=areanames.ASIS, every="Every class")
+            elif key in RULE_NAMES:
+                control = areaeditnames.Pick(panel, areanames.powers(self.stock) if key == "power" else RULE_NAMES[key],
+                                             blank=areanames.ASIS)
+            elif key in choices:
                 control = ttk.Combobox(panel, width=13, values=choices[key],
                                        state="normal" if key == "icon" else "readonly")
             else:
                 control = self.menu.entry(panel, 13)
             control.grid(row=row, column=col*2+1, pady=3, padx=3)
             controls[key] = control
+
+        def named(event=None):
+            """Say which items the base and picture numbers are, and what the base has where a rule is left to it."""
+            words = []
+            for key, title in ("base", "Base item"), ("icon", "Picture"):
+                value = controls[key].get().strip()
+                if value and value != "base" and value not in areaitems.ICONS:
+                    try:
+                        words.append(f"{title}: {self.item(parse_item(value)).partition('   ')[2]}")
+                    except (ValueError, KeyError, OSError):
+                        words.append(f"{title}: no such item")
+            try:
+                rules = areanames.item_rules(self.stock, int(controls["base"].get()))
+            except (ValueError, KeyError, IndexError, struct.error):
+                rules = {}
+            for key in RULE_NAMES:
+                box = controls[key]
+                box.blank = areanames.ASIS
+                if key in rules:
+                    box.blank = f"As the base: {box.caption_of(rules[key])}"
+                box.start = rules.get(key, "")
+                box.offer(box.names)
+            self.menu.caption(about, ".   ".join(words) or " ")
 
         def load(key=""):
             spec = definitions.get(key, {})
@@ -851,9 +935,12 @@ class StoryDialog:
                     control.set("yes" if spec.get(k) else "no")
                 elif k in ("icon", "worn", "type"):
                     control.set(item_id(spec.get(k) or "base"))
+                elif k in RULE_NAMES:
+                    control.set(spec.get(k, ""))
                 else:
                     control.delete(0, "end")
                     control.insert(0, key if k == "key" else spec.get(k, ""))
+            named()
             loaded.update({k: c.get() for k, c in controls.items()})
             self.opened = self.known = self.typed()
 
@@ -920,7 +1007,12 @@ class StoryDialog:
                 self.flush = None
                 self.switch(self.definitions)
 
+        about = self.menu.label(self.body, " ")
+        about.pack()
         load()
+        for key in "base", "icon":
+            controls[key].bind("<KeyRelease>", named)
+        controls["icon"].bind("<<ComboboxSelected>>", named)
         box.bind("<<ListboxSelect>>", pick)
         self.menu.label(self.body, "A rule left blank stays as it is in the base item. Picture also accepts a "
                                    "local number, sl/123 or wotr/123.").pack()
@@ -948,6 +1040,7 @@ class StoryDialog:
                     controls[field].insert(0, ref)
                     if not controls["name"].get():
                         controls["name"].insert(0, self.stock.names.get(ref, ""))
+                named()
                 window.destroy()
 
             source.bind("<Double-Button-1>", select)
@@ -1333,6 +1426,8 @@ class StoryDialog:
                      if acting else
                      "if chance 25   /   if member Ranger   /   if has 1234   /   if purse 50   /   if hour 6 18"):
             tk.Label(self.body, text=line, bg=NIGHT, fg=INK).pack()
+        named = tk.Label(self.body, text=" ", bg=NIGHT, fg=GOLD, font=("Helvetica", -14), wraplength=900)
+        named.pack()
         bar = self.row()
         text = tk.Text(bar, width=45 if talk else 55, height=12, wrap="word", bg=WELL, fg=GOLD, insertbackground=INK)
         scroll = ttk.Scrollbar(bar, command=text.yview)
@@ -1360,7 +1455,22 @@ class StoryDialog:
         def add_sound(n):
             text.insert("insert lineend", f"\nsound {n}")
             text.focus_set()
+
+        def add_map():
+            n = areaeditmaps.pick(self.menu, self.window, self.stock, "Maps", "Where the party goes",
+                                  sorted({*self.editor.neighbours(), self.data["area"]}), self.data["area"], self.errors)
+            if n is not None:
+                text.insert("insert lineend", f"\nmove {n} ")
+                text.mark_set("insert", "insert lineend")
+                text.focus_set()
+                name_line()
         self.button(bar, "Sounds", lambda: areaeditmedia.sounds(self, add_sound))
+        self.button(bar, "Maps", add_map)
+        def name_line(event=None):
+            """Over the box, the names of the numbers in the line the cursor is on."""
+            named.configure(text=numbers_named(self, text.get("insert linestart", "insert lineend")) or " ")
+        for event in "<KeyRelease>", "<ButtonRelease-1>", "<FocusIn>":
+            text.bind(event, name_line, add="+")
         writes(text, self.undo, self.redo, refresh if talk else lambda: None)
         return text
 

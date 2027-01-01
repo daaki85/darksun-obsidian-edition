@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Names in place of numbers in the area editor** (both games, branch `claude/map-editor-names`; Daaki's ask, 2027-01-01)
+
+- **Changed**: the character sheet picks race, sex, class, kit, alignment and side by name, and class flags by ticks. The flags follow the classes until other ones are ticked.
+- **New**: each slot on the sheet's Gear tab has **Find**, which lists what goes in that slot, and shows its item by name.
+- **Changed**: on **Items**, material, slot, power and the classes that can use an item go by name, with what the base item has. On **Hours**, people and maps do.
+- **New**: over a script, the names of the numbers in the line the cursor is on, and a **Maps** button for `move`.
+- **Dev**: `areanames.py` (what each number means), `areaeditnames.py` (the lists). Layout files are as they were, and a number without a name is shown and kept.
+
 **The area editor's item pictures and sheet tabs** (both games, branch `claude/map-editor-tutorial`; found while filming the tutorial, 2027-01-01)
 
 - **Fixed**: **Find picture** offered pictures too big for an item slot, such as Wake's Chains, which showed garbled in the game. It leaves out any over 24 pixels wide or tall.

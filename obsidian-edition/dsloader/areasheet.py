@@ -247,7 +247,7 @@ def derived(values):
 def dialog(editor, actor, chunk):
     import tkinter as tk
     from tkinter import messagebox, ttk
-    from . import areacasts, areaeditspells, editormenu
+    from . import areacasts, areaeditnames, areaeditspells, areanames, editormenu
     records, _ = dataitems.records(chunk)
     rav = editor.stock.game == "wotr"
     lent = {k: v for k, v in actor.get("sheet", {}).items() if k in ("like", "specs")}
@@ -268,6 +268,9 @@ def dialog(editor, actor, chunk):
     except (OSError, ValueError, IndexError, KeyError, struct.error):
         # A different executable must not prevent editing the other fields.
         pass
+    names = {"race": areanames.races(editor.stock.game), "sex": areanames.SEXES, "alignment": areanames.ALIGNMENTS,
+             "side": areanames.SIDES[editor.stock.game], **{f"class {i}": areanames.CLASSES for i in range(1, 4)},
+             **{key: {0: "None"} for key in KITS}}
     details, spells = {}, list(actor.get("spells", []))
     for title in ("Abilities", "Combat", "Magic"):
         pane = tk.Frame(tabs, bg=editormenu.NIGHT)
@@ -278,8 +281,9 @@ def dialog(editor, actor, chunk):
         for i, key in enumerate(keys):
             col, row = divmod(i, 12)
             f = FIELDS.get(key)
-            hint = f"{f.low}..{maximum(key, rav)}" if f else "1..15 letters"
-            menu.label(pane, f"{key}  {hint}").grid(row=row, column=col*2, sticky="w", padx=6, pady=3)
+            named = key in names or key in (defence, "spell set", "psionic set", "class flags")
+            hint = "" if named else f"  {f.low}..{maximum(key, rav)}" if f else "  1..15 letters"
+            menu.label(pane, key + hint).grid(row=row, column=col*2, sticky="w", padx=6, pady=3)
             value = actor.get("sheet", {}).get(key, original[key])
             if key in (defence, "spell set", "psionic set"):
                 options = list(range(maximum(key, rav)+1))
@@ -287,6 +291,10 @@ def dialog(editor, actor, chunk):
                     options = [i for i in options if not i or lists[key][i]]
                 box = boxes[key] = ttk.Combobox(pane, width=8, state="readonly", values=options)
                 box.set(value)
+            elif key in names:
+                box = boxes[key] = areaeditnames.Pick(pane, names[key], value)
+            elif key == "class flags":
+                box = boxes[key] = areaeditnames.Flags(menu, pane, "Class flags", areanames.CLASS_BITS, value)
             else:
                 box = boxes[key] = menu.entry(pane, 15 if not f else 10)
                 box.insert(0, value)
@@ -306,15 +314,14 @@ def dialog(editor, actor, chunk):
     hostile = actor.get("mood") == "hostile"
     menu.label(pane, "Drops on defeat" if hostile else "Appearance only. No loot or gifts.").grid(
         row=0, column=0, columnspan=4, pady=8)
-    menu.label(pane, "Enter an item number or @key. Leave empty for none.").grid(row=1, column=0, columnspan=4)
     gear = {}
     for slot, name in enumerate(game.EQUIP_SLOTS):
         col, row = divmod(slot, 7)
-        menu.label(pane, f"{slot}  {name}").grid(row=row+2, column=col*2, padx=8, pady=4, sticky="w")
-        entry = gear[str(slot)] = menu.entry(pane, 22)
-        entry.grid(row=row+2, column=col*2+1, padx=4)
-        if str(slot) in actor.get("gear", {}):
-            entry.insert(0, areaeditstory.item_id(actor["gear"][str(slot)]))
+        menu.label(pane, GEAR_WORDS.get(slot, name)).grid(row=row+2, column=col*2, padx=8, pady=4, sticky="w")
+        worn = actor.get("gear", {}).get(str(slot))
+        box = gear[str(slot)] = areaeditnames.Item(editor, pane, window, name.capitalize(), "" if worn is None else
+                                                   areaeditstory.item_id(worn), EQUIPMENT[slot])
+        box.grid(row=row+2, column=col*2+1, padx=4)
 
     baseline = [menu.label(body, " ") for _ in range(2)]
     for label in baseline:
@@ -334,11 +341,18 @@ def dialog(editor, actor, chunk):
             spells[:] = picked
             refresh()
 
+    last = classes(original)
+
     def refresh(*_):
-        try:
-            group = tuple(int(boxes[f"class {i}"].get()) for i in range(1, 4))
-        except ValueError:
-            group = ()
+        nonlocal last
+        group = tuple(int(boxes[f"class {i}"].get()) for i in range(1, 4))
+        # The flags go with the classes, as the game's people have them, until somebody ticks others.
+        if group != last and int(boxes["class flags"].get()) == areanames.class_flags(last):
+            boxes["class flags"].set(areanames.class_flags(group))
+        last = group
+        values = {**original, "race": int(boxes["race"].get()), **{f"class {i+1}": n for i, n in enumerate(group)}}
+        for i, key in enumerate(KITS):
+            boxes[key].offer(areanames.kits(values, i))
         boxes["spell set"].configure(values=[0, *sorted(editor.stock.spell_sets.get(group, {}))])
         for key, widget in details.items():
             group = lists.get(key, {}).get(int(boxes[key].get()))
@@ -387,6 +401,7 @@ def dialog(editor, actor, chunk):
     menu.show(window)
 
 
+GEAR_WORDS = {3: "right hand", 4: "finger, first", 11: "finger, second"}
 # Equipment class in IT1R or ALL 4 by the inventory slot byte.
 EQUIPMENT = (3, 11, 12, 5, 9, 2, 10, 6, 7, 1, 5, 9, 8, 4)
 

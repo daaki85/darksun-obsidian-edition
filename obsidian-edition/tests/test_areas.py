@@ -943,7 +943,7 @@ class AreaChecks:
         import struct
         import tkinter as tk
         from types import SimpleNamespace
-        from dsloader import areaart, dataitems, editor, game, isles
+        from dsloader import areaart, areaeditnames, dataitems, editor, game, isles
         window = self.editor_window()
         window.switch("Objects")
         window.art_source("isles")
@@ -961,6 +961,9 @@ class AreaChecks:
         entries = [w for w in widgets(dialog) if isinstance(w, tk.Entry)]
         for w, text in zip(entries, ("Harbour master", "99", "47", "-2", "13", "4",
                                      "2", "6", "3", "575", "1")):
+            if isinstance(w, areaeditnames.Pick):
+                w.set(text)
+                continue
             w.delete(0, "end")
             w.insert(0, text)
         next(w for w in widgets(dialog) if isinstance(w, tk.Button) and w["text"] == "Apply").invoke()

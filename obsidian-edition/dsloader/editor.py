@@ -12,7 +12,7 @@ from tkinter import colorchooser, filedialog, messagebox, ttk
 
 from PIL import Image, ImageTk
 
-from . import areaart, areacheck, areaeditmaps, areaeditpages, areaeditrecovery, arealimits, areapiece, arearenumber, areas, areaset, areastory, areatest, gff, isles, islesart, launch, layoutfile, ownfiles, ssiart, terrain, regionmap as art
+from . import areaart, areacheck, areaeditmaps, areaeditnames, areaeditpages, areaeditrecovery, arealimits, areanames, areapiece, arearenumber, areas, areaset, areastory, areatest, gff, isles, islesart, launch, layoutfile, ownfiles, ssiart, terrain, regionmap as art
 from .areaeditstory import StoryDialog
 from .areaeditcliff import Cliffs
 from .areaeditcompare import Compare
@@ -2055,12 +2055,15 @@ class Editor:
                   "xp": "XP value", "side": "Side"}
         inputs = {}
         for i, (key, label) in enumerate(labels.items()):
-            if key in isles.LIMITS:
+            if key in isles.LIMITS and key != "side":
                 low, high = isles.LIMITS[key]
                 label += f"  ({low} to {high})"
             self.menu.label(panel, label).grid(row=i, column=0, padx=8, pady=3, sticky="w")
-            widget = inputs[key] = self.menu.entry(panel, 18)
-            widget.insert(0, str(values[key]))
+            if key == "side":
+                widget = inputs[key] = areaeditnames.Pick(panel, areanames.SIDES[self.stock.game], values[key], 18)
+            else:
+                widget = inputs[key] = self.menu.entry(panel, 18)
+                widget.insert(0, str(values[key]))
             widget.grid(row=i, column=1, padx=8)
         row = len(labels)
         self.menu.label(panel, "Pixel x, y, height, flags").grid(row=row, column=0, padx=8, sticky="w")
