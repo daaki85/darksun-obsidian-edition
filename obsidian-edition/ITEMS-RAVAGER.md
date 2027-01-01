@@ -150,7 +150,7 @@ These are the [rules for classes and kits](ITEMS.md#magic-weapons-by-class) in S
 
 | Icon | Material | Item | Bonus / power | Where |
 |---|---|---|---|---|
-| ![](docs/items/wotr-promeres-armor.png) | Metal | Promere's Armor | +3, but your movement is 3 less while you wear it. With the [arm and leg pieces](#arm-and-leg-armour-in-the-sequel) on too, a human's 12 becomes 5. The Boots give you 6 back | the chest north-east of the earth drakes in the Underdark, with its arm and leg pieces *(story)* |
+| ![](docs/items/wotr-promeres-armor.png) | Metal | Promere's Armor | +3, but your movement is 3 less while you wear it. With the [arm and leg pieces](#arm-and-leg-armour-in-the-sequel) on too, a human's 12 becomes 5, and a dwarf or halfling has 1 left. The Boots give you 6 back | the chest north-east of the earth drakes in the Underdark, with its arm and leg pieces *(story)* |
 | ![](docs/items/wotr-scale-armor-plus1.png) | Metal | Scale Armor +1 | +1; protects like chain armour; STR +1 while you wear it | carried by **Tantris**, the yuan-ti's leader in El's temple, with its arm and leg pieces |
 | ![](docs/items/wardens-chest.png) | Metal | ***Warden's Chest*** | plate +1, AC 4 better; gives you Resist Fire while you wear it ([the Warden's Plate](ITEMS.md#the-wardens-plate)) | carried by the **Templar** who breaks the bridge in the volcano's core |
 | ![](docs/items/wotr-chitinward-chest-plus1.png) | none (chitin) | ***Chitinward*** | for a thri-kreen only ([the Chitinward](ITEMS.md#the-chitinward)): +1, AC 2 better; gives you Free Action while you wear it | carried by **Gamemaster Yiss**, the mind flayers' arena master in the Underdark. You have to kill him for his piece of the tri-key |

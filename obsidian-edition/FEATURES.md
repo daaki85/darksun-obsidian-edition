@@ -71,12 +71,13 @@ This is the list of what the mod adds or changes, in eight tables. Each line lin
 | <a id="polearm-reach"></a>**Polearm reach** | [A polearm reaches two squares](PLAYER-GUIDE.md#polearm-reach) if you hold no other weapon | One square | both | no |
 | <a id="cahulaks"></a>**Cahulaks** | [They give an extra attack](PLAYER-GUIDE.md#cahulaks), and a hit can tangle the enemy | – | both | no |
 | <a id="gythka"></a>**Gythka** | [The first attack each round](PLAYER-GUIDE.md#gythka) can make the enemy's AC worse for the rest of the fight | – | both | no |
-| <a id="lotulis-and-double-spear"></a>**Lotulis and double spear** | With the weapon spec, [the last attack of a round](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal) goes to a second enemy beside you | – | both | no |
+| <a id="lotulis-and-double-spear"></a>**Lotulis and double spear** | With the weapon spec, [you attack a second enemy beside you](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal). The double spear gives one more attack for it, and the lotulis makes your AC better in melee. A double spear's twirl also gives enemies −1 to hit and damage at first | The sequel's did less damage: a lotulis 2d4, a double spear 1d6 | both | no |
 | <a id="trikal"></a>**Trikal** | With the weapon spec, [a hit can trip an enemy](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal), who loses a turn | – | both | no |
 | <a id="staff-sling-stinkpots"></a>**Staff sling stinkpots** | [Pots of burning sulphur](PLAYER-GUIDE.md#stinkpots) make an enemy nauseated, with −2 to hit | – | both | no |
 | <a id="helms-give-ac-1"></a>**Helms give AC 1** | [A helm](PLAYER-GUIDE.md#armour) makes your AC 1 better | Helms did nothing | both | yes |
 | <a id="rings-and-cloaks-of-protection"></a>**Rings and cloaks of protection** | [Two rings](PLAYER-GUIDE.md#protection) don't add up: only the better one counts | – | both | no |
 | <a id="items-saving-against-acid"></a>**Items saving against acid** | [Each piece of gear gets a saving throw](PLAYER-GUIDE.md#acid) when acid hits you | Plain armour was always destroyed | both | no |
+| <a id="movement-by-the-books"></a>**Movement by the books** | Creatures and people move as far in a round as the books say, and so do [your dwarves, halflings, half-giants and thri-kreen](CHARACTERS.md#races) | Everybody in the party moved 12 but a thri-kreen, who moved 15 | both | no |
 | <a id="wyverns-in-flight"></a>**Wyverns in flight** | Wyverns fly 24 squares in a round | 6 squares | Shattered Lands | no |
 
 ## Characters

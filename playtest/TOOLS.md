@@ -81,6 +81,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `groundfill.sh CYCLES [FIRST_TYPE]` | fill the ground with items (2026-11-09, the picture-cache test). |
 | `groundfilm.py OUT [X Y] [SHOTS] [STEP]` | film the map view, to see whether still ground moves. |
 | `guard_start.sh` | the watchdog. Every 20 s: GONE if DOSBox has quit; |
+| `heads.py` | the double spear's and the lotulis' tables in the running game's helper (twoheads.py): who is too dull for the twirl, who parries, the round each creature saw the twirl in. |
 | `healparty.py` | each party member's hit points to their sheet's most (memory only: never save after) |
 | `heirsave.py IN.SAV OUT.SAV OBJ...` | a copy of a Shattered Lands save whose party's items, first to last (member 0's lists first), are given object OBJ's own item record in turn (the Loader's copy of SEGOBJEX.GFF's, so its own items too: Hayneedle... |
 | `helpervars.py [--sl] NAME...` | the words at the named labels of the running helper's segment (DSCLOG2's, in the sequel at $WORK/rav.pid; |

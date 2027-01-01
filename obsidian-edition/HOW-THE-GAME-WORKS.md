@@ -734,7 +734,8 @@ always rolls. (The mod: [the best does](GAME-BUGS.md#thief-skills).)
 
 - hide in shadows and move silently in fights ([backstabs](FEATURES.md#hiding-in-shadows-to-backstab));
 - move silently when a pocket isn't picked ([Picking pockets](FEATURES.md#picking-pockets));
-- read languages when a [Shinobi](KITS.md#thief-kits) reads a scroll, and when a thief reads [old
+- read languages when a [Shinobi](KITS.md#thief-kits) reads a scroll or, in the sequel, a spellbook, when [any thief from level
+  21](MAGIC.md#a-thiefs-illusions-in-wake) reads a spellbook there, and when a thief reads [old
   writing](FEATURES.md#reading-old-writing): a book in Shattered Lands and two texts in the sequel.
 
 The scripts also make 3 ability checks (a d20 under the ability): CHA twice and STR once. The Loader's developer tools list every check with the

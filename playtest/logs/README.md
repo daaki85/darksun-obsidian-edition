@@ -1064,9 +1064,12 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2027-01-01](2027-01-01-ready-made-people.md) | The area editor's ready-made people, all six kinds played in both games |
 | [2027-01-01](2027-01-01-pictures-for-the-docs-review.md) | The documentation review's pictures: 16 taken again or new, 43 taken out, and the Brute's page on the creation board |
 | [2027-01-01](2027-01-01-writing-review-lines.md) | The lines from Codex's writing review: the Druid, the dyer, the potter and the tally chest |
+| [2027-01-01](2027-01-01-ravager-thief-spellbooks.md) | Spellbooks read by a thief of 21st level and a Shinobi in Wake of the Ravager: the icon refused both, mended, and a Shinobi's scrolls in Shattered Lands |
 | [2027-01-01](2027-01-01-prime-bonus-and-cats-grace.md) | The prime requisites' 10% looks at the sheet's scores, not at what Cat's Grace makes of them, in both games |
 | [2027-01-01](2027-01-01-rescuer-tend-wounds.md) | A Rescuer's Tend Wounds after a fight, both games |
 | [2027-01-01](2027-01-01-gerakis-double-spear.md) | Gerakis's double spear in a new game and a fight, and Thornwall a double spear +1 on the slave pens' rack |
+| [2027-01-01](2027-01-01-book-movement.md) | Creatures, people and the party move by the books, in fights of both games |
+| [2027-01-01](2027-01-01-lotulis-double-spear.md) | The lotulis and the double spear apart: the book's dice, the extra attack, the twirl and the parry, both games |
 
 ## files/
 

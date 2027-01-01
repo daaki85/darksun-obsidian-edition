@@ -138,13 +138,13 @@ TRAITS = {
                 "ahead and one to the side, but not two diagonally.",
                 "It works only with no other weapon in hand. A shield is fine, and so is a bow in the missile slot. "
                 "It reaches over a creature in between, but not through a wall. Foes with polearms can do the same.", 0),
-    "lotulis": ("SECOND FOE", "This needs a weapon spec in the lotulis and at least two attacks in a round. The last "
-                              "attack goes to a second foe beside you, if there is one.",
+    "lotulis": ("SECOND FOE", "With a weapon spec in the lotulis, your AC is 1 better against melee attacks. With two "
+                              "or more attacks a round, your last goes to a second foe beside you.",
                 "The second foe must be on the first one's side, standing and next to you. That attack is "
                 "rolled against the second foe's AC.", 0),
-    "double spear": ("SECOND FOE", "This needs a weapon spec in the double spear and at least two attacks in a "
-                                   "round. The last attack goes to a second foe beside you, if there is one. It does "
-                                   "1 less damage.",
+    "double spear": ("TWIRL", "An intelligent foe you attack is at -1 to hit and damage for 2 rounds, once a fight. "
+                              "With a weapon spec in the double spear, you get one more attack a round. It goes to a "
+                              "second foe beside you, for 1 less damage.",
                      "The second foe must be on the first one's side, standing and next to you. That attack is "
                      "rolled against the second foe's AC. Only gladiators can use it.", 0),
     "trikal": ("TRIP", "Attacks from two squares away, like a polearm. If you specialize in the trikal and damage a "
@@ -278,7 +278,7 @@ BLURBS = {
     "gem": "A cut stone, faceted or polished smooth; its worth lies in its size, color, clearness and cutting.",
     "tome": "A magic book that looks like any other work of lore; once studied it is gone, and its reader is "
             "changed.",
-    "spellbook": "A book of spells in a wizard's hand; another wizard can learn a spell from it.",
+    "spellbook": "A book of spells in a wizard's hand. Other wizards can learn a spell from it, and so can a few thieves.",
     "fruit": "On Athas, potions are put in the juice of fruit. The fruit keeps for a century.",
     "potion": "A small flask of magic brewed by a wizard or priest: drunk, it works its one power and is gone.",
     "thieves' tools": "A satchel of picks and probes. Some of them are worn thin.",

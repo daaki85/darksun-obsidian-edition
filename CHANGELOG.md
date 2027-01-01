@@ -66,16 +66,58 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Changed**: Wake of the Ravager's ready-made Gerakis has the double spear's weapon spec in place of the gythka's in a new game. He carried no gythka there.
 - **Changed**: Thornwall, on the slave pens' weapon rack once Semyon has told of the shipment, is a double spear +1 with an icon of its own. It was a bone polearm +1: a saved game that has the
   polearm keeps it, gets no second Thornwall, and Semyon and Alagorn know either. Alagorn's story and the item's text fit both.
+**The lotulis and the double spear are two different weapons** (both games, branch `claude/lotulis-double-spear`; Daaki's cards, 2027-01-01)
+
+- **Changed**: a double spear specialist keeps every attack and has one more on a second enemy beside them, for 1 less damage. Before, the round's last attack went there.
+- **New**: an intelligent creature attacked with a double spear has -1 to hit and damage that round and the next, once a fight.
+- **New**: a lotulis specialist's AC is 1 better against melee attacks. Foes have all three traits too.
+- **Changed: Wake of the Ravager**: the lotulis does 1d10 (1d12 to a large target) and the double spear 1d8, as in *The Complete Gladiator's Handbook* and in Shattered Lands. They did 2d4 and 1d6.
+- **Dev**: the code is shared by both helpers, with two tables the Loader keeps (`twoheads.py`). Room for it in Shattered Lands' helper: 30 places of the roster's cards instead of 40, 8 of
+  the frozen turns, and less for the species enemies' words.
+
+**A magic item's shine is chosen in the map editor** (both games, branch `claude/editor-item-shine-choice`; Daaki's ask, 2027-01-01)
+- **Boxes**: **shine** and **shine moves** on the Items page. The color is fire, green, violet, blue, gold, red or silver, or no shine. It
+  moves as a running glint or as its color does. Left alone, an item shines as before.
+- **Gold, red and silver** are Dark Sun Recompiled's (`shines.MORE`, in the last runs of its file). The games cycle four colors, so DOSBox
+  shows gold and red as fire, and silver as blue.
+- **Mixed shines**: two items with the same picture and a different choice blended on Recompiled, which knows a picture by its
+  numbers. Each choice's picture now differs by a dot or two of the shimmer (`shines.apart`).
+- **Layouts**: `shine` and `moves` in an item, which only a magic one may have.
+
+**Every item made magic in the map editor shines** (Shattered Lands, branch `claude/editor-items-shine`; Daaki's question, 2027-01-01)
+
+- **Fixed**: copies of the Living Cloak, El's Drinker, a wand, a necklace and a few more lay still when given a bonus or a power, since the ground's ripple colours in their
+  pictures counted as a shine (`stillshine.still`).
+- **Docs**: the map editor's guide tells which items shine.
+
 **A Rescuer learns Tend Wounds** (both games, branch `claude/rescuer-tend-wounds`; Daaki, 2027-01-01)
 
 - **Changed**: a Rescuer knows Tend Wounds from ranger level 6, by the Seeker's rule: a check against WIS -2 after a fight, then 1d3 hit points for every three ranger levels to each wounded
   member. Its cleric levels and its cures' 1 more a die don't count for it. In a party with a Seeker too, each makes a check, and the second heals what is left.
+
+**Movement by the books** (both games, branch `claude/book-movement-rates`; Daaki's card, 2027-01-01)
+
+- **Changed**: creatures and people move as far in a round as the 2e books say. Shattered Lands: dark spiders and their kin 15, Tari 9, Sligs 12, the Black Mastyrial 12, the
+  halfling Renegades and Visionary 6, Wild Muls 12, the pens' half-giant Guards 15, the Shadow Prince 18, four of the arena's champions, the House Giants 15, erdlus 12. Wake of the
+  Ravager: earth and water elementals 6, fire ones 12, yellow musk zombies 6, all Air Drakes 30, and the humans who had 15 have 12.
+- **Changed: the party**, in old saves too: dwarves and halflings 6, half-giants 15, thri-kreen 18. The notes on the creation screen give it.
+- **Fixed: the game** (Wake): nineteen creatures had two numbers, so an effect's end changed their speed in the middle of a fight. All of Promere's Armor
+  leaves a dwarf or halfling a movement of 1, not 255.
+- **Dev**: `bookmoves.py`, `test_bookmoves.py`; `item_moves` ([how it works](obsidian-edition/DEVELOPMENT-RULES.md#movement-by-the-books)).
 
 **The Seeker's bow is a cost in the manual** (branch `claude/seeker-bow-manual`; Daaki, 2027-01-01)
 
 - **Docs**: the ranger kits' table listed "any bow from 9th level" among what a Seeker gains. Other rangers can always use one, so it now stands under Costs: the sphere limits
   a Seeker's bows too before 9th level. The creation screen's panel reads the same table. The game is unchanged.
 - **Docs**: Tend Wounds' examples go on past level 9, since its healing keeps growing with the ranger's level.
+
+**Thieves learn from spellbooks in Wake** (Wake of the Ravager, branch `claude/thief-spellbooks`; Daaki's question, 2027-01-01)
+
+- **Fixed**: a thief from level 21 and a Shinobi can learn from a spellbook. A click on its spell's icon did nothing for them.
+- **Fixed**: a thief without the kit is no longer told that a spell isn't a Shinobi's, on screen or in the dice log. A failed reading speaks of the book, not a scroll.
+- **Changed**: a spellbook's description in the wide view names thieves as well as wizards.
+- **Docs**: the manual names both kinds of thief, and tells where your chance to read stands in 4:3 and in the wide view.
+- **Dev**: `BOOK_USE` (site 48 at 75BE6h), `LEARN_NO_ROGUE`.
 
 **The writing of both games after Codex's review** (both games, branch `claude/codex-writing-review`; issues #2069 to #2075, Daaki's card, 2027-01-01)
 
@@ -85,6 +127,14 @@ Releases, newest first (2.20.0 and older in the archive):
   asked where to look for a cure the party carries; Tionaca speaks of a broken golem only when it is broken. The ssurrans say how to reach their young.
 - **Fixed: the Loader**: the Start here panel leaves out F5 and F9 when quick saves are off, and the autosave's option tells of the minute after another autosave. American spelling in its labels.
 - **Dev**: a search's `shut`, another line in place of the closed one while its condition holds ([the area format](obsidian-edition/DEVELOPMENT-AREAS.md)).
+
+**Dev: a note for every feature** (branch `claude/developer-feature-notes`, left over from the review of the manual for 3.0.8)
+
+- "Feature notes" in DEVELOPMENT.md is in the order of the players' list again, in the same eight groups. Twenty features had no link in it and
+  have one now. `test_doclinks` fails when a feature on the list has none.
+- DEVELOPMENT-MODULES.md sends `ravgear`, `ravui`, `ravfigures` and `ravportraits` to DEVELOPMENT-WAKE.md, which says what the code does where it read
+  like orders.
+- The playtest guide links the review of the idle figures, and its water list has two more vessels to try.
 
 ## Pull request #2067 ([merged 2027-01-01](https://github.com/daaki85/darksun-obsidian-edition/pull/2067))
 

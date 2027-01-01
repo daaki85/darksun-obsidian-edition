@@ -6199,8 +6199,9 @@ spell_level:
                                         ; (the messages: the tail's, TAIL_SEG, pushed as the far text)
 learn_failed_text db 'YOU FAIL TO LEARN THE SPELL', 0
 learn_full_text   db 'TOO MANY SPELLS OF THAT LEVEL', 0
-learn_unread_text db 'YOU CAN NOT READ THE SCROLL', 0
+learn_unread_text db 'YOU CAN NOT READ THE BOOK', 0
 learn_not_its_text db 'THAT IS NOT A SHINOBI SPELL', 0
+learn_no_rogue_text db 'YOU CAN NOT LEARN THAT SPELL', 0
 section image
 lm_ip dw 0
 lm_cs dw 0
@@ -6242,6 +6243,9 @@ learn_refused:
         je .said
         mov word [cs:lm_text], learn_not_its_text   ; (not a Shinobi's spell: THE SHINOBI'S SPELLS)
         cmp byte [cs:learn_msg], LEARN_NOT_ITS
+        je .said
+        mov word [cs:lm_text], learn_no_rogue_text  ; (nor one of a thief's)
+        cmp byte [cs:learn_msg], LEARN_NO_ROGUE
         jne .game
 .said:  mov byte [cs:learn_msg], 0
         push word [cs:tail_seg]
@@ -7049,7 +7053,7 @@ site_table:
         dw amulet_mr                        ; 45 SITE_AMULET_MR (a target's magic resistance tested)
         dw weapon_cast                      ; 46 SITE_WEAPON_CAST (a weapon's spell cast on a hit)
         dw join_ready                       ; 47 SITE_JOIN_READY (a member joined: its worn items readied)
-        dw tome_read                        ; 48 SITE_TOME (the Tome of Understanding read: +1 WIS)
+        dw tome_read                        ; 48 SITE_TOME (the Tome of Understanding read: +1 WIS; 75BE6h: BOOK_USE, who learns from a spellbook)
         dw plain_arrow                      ; 49 SITE_PLAIN_ARROW (a spell arrow shot by a non-preserver: no spell)
         dw new_sheet                        ; 50 SITE_NEW_SHEET (a character made: its sheet's last 6 bytes cleared)
         dw spec_damage                      ; 51 SITE_SPEC_DAMAGE (a weapon's damage bonus: weapon specialization's)
@@ -10356,6 +10360,7 @@ SH_CAST_MOST  equ 11                ; (its casting level at most: a Seeker's, ki
 SH_READ_SKILL equ 7                 ; (read languages: the thief tables' eighth skill)
 LEARN_UNREAD  equ 3                 ; (a Shinobi: the scroll not read: SL's)
 LEARN_NOT_ITS equ 4                 ; (a Shinobi: not one of its spells: SL's)
+LEARN_NO_ROGUE equ 5                ; (a thief past 20th with no such kit: the same)
 ; its spells (kits.SHINOBI_SPELLS as the sequel numbers them: kits.rav_shinobi_spells): 1st level Gaze
 ; Reflection, Charm Person, Shield, Color Spray, Wall of Fog, Fogbolt, Reflected Image, Spook, Friends (the
 ; last four the new spells, with their rule); 2nd Invisibility, Mirror Image, Blur, Detect Invisible, Fog
@@ -11216,8 +11221,12 @@ sh_not_its_t:                           ; (SH_NOT_ITS, the tail's: TAIL_CALL, GS
         mov byte [gs:learn_chance], 0
         mov byte [gs:learn_read], 0
         mov byte [gs:learn_read_chance], 0
-        mov byte [gs:learn_result], LEARN_NOT_ITS
-        mov byte [gs:learn_msg], LEARN_NOT_ITS
+        mov al, LEARN_NOT_ITS
+        cmp byte [gs:sh_kind], SHK_ROGUE
+        jne .kind
+        inc ax                          ; (LEARN_NO_ROGUE)
+.kind:  mov [gs:learn_result], al
+        mov [gs:learn_msg], al
         inc word [gs:learn_seq]
         inc word [gs:sh_scrolls]
         pop ax
@@ -12590,7 +12599,26 @@ TM_CRE_WIS  equ 0x1D
 TM_NAME     equ 0x21
 TM_USE      equ 0x99B44 - 0x999D0
 TM_SHOW     equ 0x99B67 - 0x999D0
-tome_read:
+; BOOK_USE (the same site at 75BE6h, "test es:[bx+0Ch],ax"; 4 bytes, told apart by its NOP): as the inventory opens an
+; item's box, whether its type's classes (+0Ch) have one of the sheet's (AX), so that the spell's icon takes a click
+; (SL's SCROLL_USE). A spellbook the game teaches from (type 77, objects 31000-31199 and 31400-31499, 999D0h; not a
+; one-use scroll, which is cast) takes it for a Shinobi and a thief past 20th too (SH_READER). [BP-6] the item.
+BOOK_TYPE   equ 77
+tome_read:                              ; (TOME_SITE_T, the tail's: TAIL_SITE)
+        push word tome_site_t
+        jmp tail_site
+section tail
+tome_site_t:
+        push bp
+        mov bp, sp
+        push bx
+        push ds
+        lds bx, [bp + 2]
+        cmp byte [bx], 0x90             ; (75BE6h's: the NOP after the site's number)
+        pop ds
+        pop bx
+        pop bp
+        je book_use_t
         cmp di, MN_OBJECT
         jne .not_manual
         cmp word [bp - 4], MN_POWER
@@ -12605,14 +12633,48 @@ tome_read:
 .tome:  pushad
         push es
         push fs
-        push word tome_read_t
-        call tail_call                  ; (AX: what the INT's way back moves by)
+        call tome_read_t                ; (AX: what the INT's way back moves by)
         mov si, sp
         add [ss:si + 36], ax            ; (the INT's IP, above FS, ES and PUSHAD's 32 bytes)
         pop fs
         pop es
         popad
         iret
+book_use_t:
+        pushad
+        push es
+        push gs
+        call seg_gs
+        test [es:bx + 0x0C], ax
+        jnz .set                        ; (allowed, as the game has it)
+        sub bx, [ITEM_TYPES_PTR]
+        cmp bx, BOOK_TYPE * TYPE_SIZE
+        jne .no
+        imul di, [bp - 6], ITEM_SIZE
+        les bx, [ITEMS_PTR]
+        mov ax, [es:bx + di]
+        neg ax                          ; (its object)
+        sub ax, 31000
+        cmp ax, 199
+        jbe .who
+        sub ax, 31400 - 31000
+        cmp ax, 99
+        ja .no
+.who:   push word sh_reader
+        call seg_call
+        sbb ax, ax                      ; (ZF clear for one who learns from it)
+        jmp .set
+.no:    xor ax, ax
+.set:   mov di, sp                      ; (ZF into the INT's flags, above GS, ES and PUSHAD's 32 bytes)
+        lahf
+        and word [ss:di + 40], ~0x40
+        and ah, 0x40
+        or [ss:di + 40], ah
+        pop gs
+        pop es
+        popad
+        iret
+section image
 section tail
 tome_read_t:                            ; (TOME_READ's reading, the tail's: TAIL_CALL, GS the segment)
         push gs

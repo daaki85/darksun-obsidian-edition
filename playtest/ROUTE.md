@@ -273,6 +273,7 @@ chest), with the area and the square. Areas ending in h are in hex; the others a
 | The fields of Draj (38) | the canals, and a stone well at (24, 82) | untried |
 | Draj's old pens (41) | a pool round a fountain, (62-74, 81-93) | seen on the map's picture only |
 | Draj's market (46) | a roofed well before the obsidian smith's door, its stones at (31, 65) and (34, 65) | gives a drink when used (`areaart.at_home`): not seen in a play yet ([log](logs/2026-12-22-draj-maps.md)) |
+| Draj's market (46) | a clay pot by two barrels, just west of (83, 90) | untried ([log](logs/2026-12-30-idle-figure-review.md)) |
 | Draj's villa (47) | the fountain in the court's pool (44, 46) | as the market's well |
 | Draj's pyramid (48) | the bowl in the Crystal Garden (65, 48) | it drinks from people |
 | The Isles | a spring on the druids' isle (25) at (63, 49), troughs on the giants' isle (37) at (32, 48) and in the outpost's hold (24) at (77, 66), a small dark pot in the curse ruins' burial court (12) | scenery so far ([outer isles](logs/2026-12-22-outer-isles-relief.md), [Act 2 maps](logs/2026-12-22-act-2-map-relief.md), [the pot](logs/2026-12-22-isles-item-moves.md)) |
@@ -296,6 +297,7 @@ the jars are scenery. Places to rest without water: the safe fire at (38, 72) in
 | The Mines 3 | a kettle of soup in the kitchen; the crates hold poisons and spices, the laboratory's safe a vial of greenish gas | no water ([kitchen](logs/2026-11-27-ravager-mine-kitchen-and-chests.md), [laboratory](logs/2026-11-27-ravager-mine-worktables-and-forge.md)) |
 | The Yuan-ti's northeast storeroom | barrels, jars and sacks | untried ([log](logs/2026-11-27-ravager-mine-and-tunnel-shelves.md)) |
 | Both volcano levels and the Alliance's rooms | a grey jug on the narrow counters, painted into picture 3486 | untried ([log](logs/2026-11-27-ravager-silver-furniture.md)) |
+| The Roost in Tyr (32h) | a round vessel against a room's upper wall, near (100, 78) | untried ([log](logs/2026-12-30-idle-figure-review.md)) |
 
 **Looked at, with none found**: Tyr's Templar quarter and Shadow Square, the Veiled Alliance's headquarters (33h), El's temple (37h) and Ikibod's
 workroom, the Crypt's north end, the Mines 3 throne room, the Volcano Core (3Fh: the orange channels are lava) and the landing of area 68 at (33, 43).

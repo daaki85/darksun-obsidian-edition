@@ -870,7 +870,7 @@ chances out the same way.
 
 Neither game's own scripts roll read languages. These do:
 
-- **A Shinobi's scroll**: the Loader's roll in Shattered Lands (`game.thief_skill_parts`, the header's `+362`), DSCLOG2's
+- **A Shinobi's scroll**, and a spellbook read by a thief past 20th in the sequel: the Loader's roll in Shattered Lands (`game.thief_skill_parts`, the header's `+362`), DSCLOG2's
   `SH_READ_LANG` in the sequel (`RL_INT`, its table `rl_int_table` in the tail).
 - **A thief at old writing**: the Loader's script changes add the game's own skill check (`do_action 3`, skill 7:
   `scriptfixes.read_languages_test`) in three places. They are GPL 56's slime book in Shattered Lands

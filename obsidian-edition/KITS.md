@@ -224,7 +224,7 @@ From thief level 6 you learn one spell from [the Shinobi's list](#kits-spell-slo
 more than a level 11 preserver, until you reach thief level 21 in Wake of the Ravager.
 
 A scroll of one of these spells, or a spellbook in Wake, can teach it to you sooner. You must first pass a Read Languages roll, and then the usual
-roll to learn a spell. If either fails, it is used up. The [Effects screen](#the-kits-in-play) shows your chance to read a scroll. You can't learn any other spell. You still need a slot of the spell's level to cast it.
+roll to learn a spell. If either fails, it is used up. [READ LANG.](#the-kits-in-play) is your chance to read it. You can't learn any other spell. You still need a slot of the spell's level to cast it.
 
 You can use only the dagger, short sword, quarterstaff, chatkcha, sling, staff sling, bow and darts. You start with a bone
 short sword in place of the long sword, and with a cloak if fuller starting gear is on. If you were a warrior or a cleric
@@ -574,8 +574,9 @@ dice log shows each change. [Starting weapons](WEAPON-SPECS.md#starting-weapons)
 ## The kits in play
 
 The **Effects** screen and the Loader's **Characters** tab name your kit, and long names are cut short. When the Effects screen
-has more lines than fit, click **MORE: CLICK HERE** for the next page. **READ LANG.** there is a thief's chance to read a
-scroll. In Dark Sun Recompiled's wide view it is in the inventory, under **Skills → READ**. The [dice log](DICE-LOG.md) shows
+has more lines than fit, click **MORE: CLICK HERE** for the next page. **READ LANG.** there is a thief's chance to read [old
+writing](FEATURES.md#reading-old-writing), and a Shinobi's to read a scroll or spellbook. In Wake it is also [any thief's from level
+21](MAGIC.md#a-thiefs-illusions-in-wake) to read a spellbook. In Dark Sun Recompiled's wide view it is in the inventory, under **Skills → READ**. The [dice log](DICE-LOG.md) shows
 what a kit adds to each roll.
 
 ![The Effects screen, a page at a time: a Twin-blade gladiator with four weapon specs, KIT: TWIN-BLADE, SPECIALIZED IN, the long sword and club, MORE: CLICK HERE; then SPECIALIZED IN again, the dagger and short sword](docs/effects-pages.png)

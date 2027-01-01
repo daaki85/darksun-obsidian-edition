@@ -9,7 +9,8 @@ FIRST = 9  # the table's first INT (a preserver's least; below it, as 9)
 # the chance (%) and the most spells a level (None: all), INT 9 to 25 (DSCLOG's INT_CHANCE, INT_MOST)
 CHANCE = (35, 40, 45, 50, 55, 60, 65, 70, 75, 85, 95, 96, 97, 98, 99, 100, 100)
 MOST = (6, 7, 7, 7, 9, 9, 11, 11, 14, 18, None, None, None, None, None, None, None)
-LEARNT, FAILED, FULL, UNREAD, NOT_ITS = 0, 1, 2, 3, 4  # DSCLOG's LEARN_RESULT (the last two a Shinobi's)
+# DSCLOG's LEARN_RESULT (the last three a Shinobi's or a thief's: NO_ROGUE a thief of 21st level on in Wake of the Ravager)
+LEARNT, FAILED, FULL, UNREAD, NOT_ITS, NO_ROGUE = 0, 1, 2, 3, 4, 5
 
 ORDINALS = {1: "1st", 2: "2nd", 3: "3rd"}
 
@@ -37,6 +38,8 @@ def line(who: str, spell: str, intelligence: int, rate: int, roll: int, result: 
     first, then INT's d100 (none when RATE is 0: the rule for INT off)."""
     if result == NOT_ITS:
         return f"{who} can't learn {spell} from the scroll: not one of a Shinobi's spells (the scroll is kept)"
+    if result == NO_ROGUE:
+        return f"{who} can't learn {spell} from the scroll: not one of a thief's spells (the scroll is kept)"
     if read:
         reads = (f"{who} reads the scroll of {spell}: read languages d100 = {read}, needs {read_rate} or less -> ")
         if result == UNREAD:

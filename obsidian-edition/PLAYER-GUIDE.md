@@ -468,7 +468,9 @@ Only a spell can do better: with Find Traps on you, you always find the trap, an
   A thief who fails must gain a thief level before trying that lock again, but another thief can try at once.
   Anyone else can bash the chest open, but that sets off a trap that is still in it. Your best trap finder may avoid it,
   and always does with the spell Find Traps on them.
-- **Reading languages** is for old writing, and for a Shinobi with a scroll. Effects shows your chance.
+- **Reading languages** is for old writing, and for learning a spell from a scroll, or from a spellbook in Wake. A [Shinobi](KITS.md#shinobi)
+  can do that in both games, and [any thief from level 21](MAGIC.md#a-thiefs-illusions-in-wake) in Wake. Your chance is on the Effects screen at 4:3, and in the
+  inventory under **Skills → READ** in Dark Sun Recompiled's wide view.
 - **A belt** adds 5 to opening locks and picking pockets. [Boots and cloaks](#hiding-in-shadows) help with moving silently and hiding.
 
 **Picking pockets**
@@ -575,11 +577,16 @@ Enemies with a gythka do the same to you.
 
 ### Lotulis, double spear and trikal
 
-These weapons can do something extra if you are [specialized](WEAPON-SPECS.md) in them. Weapon expertise isn't enough.
+These weapons can do something extra. Apart from the double spear's twirl, you must be [specialized](WEAPON-SPECS.md) in them, and weapon expertise isn't enough.
 
-- **Lotulis and double spear**: if you have two or more attacks in a round, the last one goes to a second enemy beside you, if there is one.
-  The double spear does 1 less damage to that enemy, but at least 1.
+- **Lotulis**: your AC is 1 better against melee attacks while you hold it. If you have two or more attacks in a round, the last one goes to a second
+  enemy beside you, if there is one.
+- **Double spear**: you make one more attack each round on a second enemy beside you, if there is one. It does 1 less damage, but at least 1.
+- **The double spear's twirl**: anybody who attacks with a double spear twirls it. An intelligent enemy attacked with it has −1 to hit and damage in that
+  round and the next. This works once in a fight on each enemy, and never on animals or mindless creatures.
 - **Trikal**: a hit that does damage can trip a target of human size or smaller. The target must save against paralysis or lose its next turn.
+
+Enemies with these weapons can do the same to you.
 
 ### Stinkpots
 

@@ -43,3 +43,33 @@ drawn with **On the map**, and **Ready-made**. The new map, the land, the door a
   (`.__tk__messagebox` under the Scripts window) and clicks it with the real pointer. Press Apply with xdotool, never `invoke()`: the box
   would hold the film's own steps.
 - A list that shows names gives back numbers (`areaeditnames.Pick`): ask Tk (`c.tk.call(c, 'get')`) for the words that show.
+
+## Filmed a third time, for 3.0.8: the blank map and the pace
+
+Every editor chapter was filmed again on the release's editor, and the game's shots were put together again, because the user asked how fast or
+slow some sections were. New map now shows **Start blank** too.
+
+- **Slower**: a caption stays 2 seconds and 0.056 more for each letter (it was 1.3 and 0.045), and the film waits longer after a press. In the
+  game's shots the talk, the messages, the loot and the reward stay 1 to 2.5 seconds longer.
+- **Faster**: what repeats runs 1.5 to 5 times as fast after it was shown once: drawing the scattered plants, deleting the other lizard men,
+  the second raider, the spells after the first, the later loot, the sword's fields, finding the people in More to try.
+- **`pace.py`** lists each caption's letters a second. 14 is the most that reads easily.
+- **Look at every chapter on a sheet of stills.** Two held a closed menu's dark box or an empty Scripts page for over a second while a window
+  was being made: `CUTS` in `compose.py` takes such stretches out.
+
+## The New map chapter again: a blank map built and walked on
+
+The user's word on the third film: the New map section is slow and hangs on still pictures, and the film doesn't show the blank map. It was right:
+of 12:09, nothing moved for 5:46 in all, in stretches of 2 to 7 seconds.
+
+- **New map now starts with a blank map**: Start blank, the empty ground, a box of silt painted with Ctrl, an island drawn with Cliffs, a camp
+  copied from the Silt Sea's north, plants, two people, and the party walking there in the game. The copied shore the quest uses comes after it.
+- **`compose.py` takes the waits out by itself** (`tighten`): it finds where a take stands still and cuts that down while the caption still has
+  0.8 seconds and a fifteenth more for each letter. The title moves now, with the party walking behind it.
+
+Found on the way, both in Draw, Cliffs on a blank map started from a Silt Sea map:
+
+- The foot of each cliff shows slivers of silt on the plain ground, because those rock pictures have silt painted into them.
+- With silt painted first, High ground says it is drawn, and nothing shows until the silt is picked as the low ground.
+
+Both are mended for 3.0.8 in pull request 2062: the plain ground shows at the cliff's foot, and the editor asks for the low ground.

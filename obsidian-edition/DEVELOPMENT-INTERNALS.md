@@ -498,8 +498,8 @@ names. So the gap holds code, `SPEC_OF_SHEET`, `FIG_OF` and `GHOST_DRAW` (1,424 
 there takes their place: move one of them out first.
 
 **Now** (the committed build's figures: `test_dsclog2_room` fails when this page gives another's):
-`IMAGE_END` 63,280, so 2,256 bytes of the segment free, 208 past `MARGIN`; `UMB_NEED` 8,115 paragraphs of the 8,182 (`UMB_PLAIN`) and `UMB_KEPT` 8,398 of the 9,718 (`UMB_ROOM`);
-the tail 65,168 bytes of its own 65,536, so 368 free. The segment and the tail's own 64 KB are the nearest limits, then `UMB_NEED`: 67 paragraphs, 1,072 bytes, for both together. A port that needs more of the segment
+`IMAGE_END` 63,248, so 2,288 bytes of the segment free, 240 past `MARGIN`; `UMB_NEED` 8,125 paragraphs of the 8,182 (`UMB_PLAIN`) and `UMB_KEPT` 8,408 of the 9,718 (`UMB_ROOM`);
+the tail 65,360 bytes of its own 65,536, so 176 free. The segment and the tail's own 64 KB are the nearest limits, then `UMB_NEED`: 57 paragraphs, 912 bytes, for both together. A port that needs more of the segment
 moves a table or a routine to the tail first.
 
 **To make room for a port**: put a table or buffer that only a few routines read in the tail (a
@@ -1552,7 +1552,7 @@ parties, plus the in-game View Character screens.
 | creature | `+0x02` | s16 | Current PSP | `game.CREATURE_PSP` | ≤ max PSP everywhere |
 | creature | `+0x06` | u16 | Entity ID (`0x80nn` for the party) |  | same value in the sheet at `+0x10` |
 | creature | `+0x1a` | s8 | Base AC, before armour and DEX |  | 10 for humanoids, 5 for the thri-kreen; the AC the game shows is worked out from this |
-| creature | `+0x1b` | u8 | Movement |  | 12, 15 for the thri-kreen; each round of a fight gives Move × 10 movement points |
+| creature | `+0x1b` | u8 | Movement |  | 12, 15 for the thri-kreen (the mod: [by the books](DEVELOPMENT-RULES.md#movement-by-the-books)); each round of a fight gives Move × 10 movement points |
 | creature | `+0x1f` | u8 | THAC0 | `game.CREATURE_THAC0` | matches the AD&D warrior table at levels 3, 4, 7 and 8 |
 | creature | `+0x22` | u8 ×6 | STR DEX CON INT WIS CHA | `game.CREATURE_ABILITIES` | same as the sheet |
 | creature | `+0x28` | str 18 | Name | `game.CREATURE_NAME` | |
