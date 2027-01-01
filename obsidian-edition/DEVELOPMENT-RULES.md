@@ -110,32 +110,31 @@ psionicist, preserver and druid. What its classes can't use (`restrict.usable`) 
 (`weaponchoice.class_gear`). This comes after `finish_new` has changed the starting long sword into the weapon spec's weapon, so a
 fighter/psionicist's sword becomes its club rather than going.
 
-In Wake of the Ravager (the port, `dsloader/ravager.py`; `RULE_RESTRICT` in `RULES_PORTED`): DSCLOG2's
-`CU_SITE` (site 19, `class_can_use`: 775FDh, `mov [bp-1],al`, the end of the sequel's equip test, its
-answer a byte) runs `CLASS_FORBIDS` with the sequel's offsets (a type's flags +0, material +4, armour
-+0Bh 80h, classes +0Ch; a sheet's class bits +10h, race +12h, classes +1Bh, levels +1Eh) and the sequel's
-`KIND_OF_TYPE`; `BELT_SITE` (site 20, `thief_skill_armour`: 8C7C5h, `mov ax,si / pop di`, the thief
-skill routine 8C647h's end; its jump to the "pop di", 8C6C3h, sent to the same epilogue at 87443h in
-the image, `thief_skill_armour_out`) gives 0 for a thief in armour that isn't light (`THIEF_HEAVY`, its
-`ARMOUR_WORN` reading the item lists as `MELEE_IN` does); `THIEF_REAR`, called from `MISSILE_REAR`
-(5C99Fh), takes the backstab back (the byte `[bp-21h]`, THAC0 `[bp-1Eh]`). The mod's bracers, robes
-and Cloak of Protection (the sequel's types 102-145, in OBJEX2.GFF) aren't armour to the limits
-(`ARMOUR_TYPE`), as in SL. With the kits `CU_SITE` asks the kit's own gear and its limits as SL's
-`PROBE_CAN_USE` does (`KIT_ALLOWS`, `KIT_FORBIDS`, the Spellarcher's `ARROWS_FORBID`: [Kits in Wake
-of the Ravager](DEVELOPMENT-KITS.md#kits-in-wake-of-the-ravager)). SL's `SPECIALIZED_BACK` is
-DSCLOG2's too: a ranger's bow, and a dual-classed human's weapon specs once the new class's level
-passes the old (`tests/test_ravrestrict.py`'s `test_dual_classed_specs_back` against
-`restrict.allowed`). `CAST_ARMOUR` (site 21, `cast_armour`: 84F6Eh, `mov
-ax,1`, the "yes" of the casting case, 84EE7h, of the sequel's "can this creature do it", 84E94h, which
-reads the effect bits through 608h:25h: Can't Cast 68 is `test byte [bp-8],10h` there, never asked by
-number) is `PROBE_NO_CAST`: for a multiclass preserver in armour, a helm too, or a human who changed
-class to or from preserver, it answers 1 (priest spells alone), else 2 (the routine's own no is 0). The five places that ask (the
-quick spells' icons, 59EA3h and 5A570h, a click on one, 5A174h, the USE screen's CAST, 973ABh, and its lit
-picture, 97A56h) add the spell's list to it (`ravager.ARMOUR_CASTS`; the icons' "is it a wizard's" is
-an `NS_CMP`, so the mod's new spells count right). The dice log's `no_spells` follows it. A new character's gear its classes can't
-use is left behind as SL's is (`weaponchoice.class_gear`, from `RavDiceLog._gear_pass` after the
-kit's own step, `ravkitstart.kit_gear`). [Played](../playtest/logs/2026-11-22-ravager-class-restrictions.md):
-the equip test, the thief skills, casting in armour and the backstab in a fight.
+**In Wake of the Ravager** (the port, `dsloader/ravager.py`; `RULE_RESTRICT` in `RULES_PORTED`) DSCLOG2 does the same at the sequel's addresses:
+
+- **What a class can use**: `CU_SITE` (site 19, `class_can_use`: 775FDh, `mov [bp-1],al`, the end of the sequel's equip test, its answer a
+  byte) runs `CLASS_FORBIDS` with the sequel's offsets and `KIND_OF_TYPE`. A type has its flags at +0, material +4, armour +0Bh (80h) and
+  classes +0Ch. A sheet has its class bits at +10h, race +12h, classes +1Bh and levels +1Eh.
+- **Kits**: `CU_SITE` also asks the kit's own gear and its limits, as SL's `PROBE_CAN_USE` does (`KIT_ALLOWS`, `KIT_FORBIDS`, the Spellarcher's
+  `ARROWS_FORBID`: [Kits in Wake of the Ravager](DEVELOPMENT-KITS.md#kits-in-wake-of-the-ravager)).
+- **Thief skills in armour**: `BELT_SITE` (site 20, `thief_skill_armour`: 8C7C5h, `mov ax,si / pop di`, the end of the thief skill routine
+  8C647h) gives 0 for a thief in armour that isn't light (`THIEF_HEAVY`, whose `ARMOUR_WORN` reads the item lists as `MELEE_IN` does). The
+  routine's jump to the `pop di` (8C6C3h) is sent to the same epilogue at 87443h in the image (`thief_skill_armour_out`).
+- **Backstabs in armour**: `THIEF_REAR`, called from `MISSILE_REAR` (5C99Fh), takes the backstab back (the byte `[bp-21h]`, THAC0 `[bp-1Eh]`).
+- **What isn't armour to the limits** (`ARMOUR_TYPE`): the mod's bracers, robes and Cloak of Protection, as in SL. They are the sequel's types
+  102-145, in OBJEX2.GFF.
+- **Weapons the character has made its own**: `SPECIALIZED_BACK` is DSCLOG2's too, for a ranger's bow, and for a dual-classed human's weapon specs
+  once the new class's level passes the old (`tests/test_ravrestrict.py`'s `test_dual_classed_specs_back` against `restrict.allowed`).
+- **Casting in armour**: `CAST_ARMOUR` (site 21, `cast_armour`: 84F6Eh) is `PROBE_NO_CAST`. Its site is the `mov ax,1`, the "yes" of the casting case
+  (84EE7h) in the sequel's "can this creature do it" (84E94h). That routine reads the effect bits through 608h:25h, so Can't Cast, 68, is
+  `test byte [bp-8],10h` there and never asked by number. For a multiclass preserver in armour or a helm, or a human who changed class to or from
+  preserver, it answers 1 (priest spells alone), else 2 (the routine's own no is 0). Five places ask and add the spell's list to it
+  (`ravager.ARMOUR_CASTS`): the quick spells' icons (59EA3h, 5A570h), a click on one (5A174h), and the USE screen's CAST (973ABh) and its lit
+  picture (97A56h). The icons' "is it a wizard's" is an `NS_CMP`, so the mod's new spells count right. The dice log's `no_spells` follows it.
+- **A new character's gear** that its classes can't use is left behind as in SL (`weaponchoice.class_gear`, from `RavDiceLog._gear_pass`
+  after the kit's step, `ravkitstart.kit_gear`).
+
+[Played](../playtest/logs/2026-11-22-ravager-class-restrictions.md): the equip test, the thief skills, casting in armour and the backstab in a fight.
 
 The sequel marked clubs, bows and slings as having no material. That caused
 `SPHERE_ALLOWS` to reject them before the material test could match.
@@ -331,71 +330,74 @@ Lands' tables (`WIZARD_SLOTS`, `PRIEST_SLOTS`) end at 12th, the level its XP cap
 
 ([In the features page](FEATURES.md#con-as-in-add).)
 
-Regeneration: the game's routine (227E5h, called often; it acts once more than
-300 seconds of game time, the clock at 3781:35Bh, have passed since the last,
-DS:1654h) gives each party member a psionic strength point for each 300
-seconds and, with CON 20 or more, a hit point for each 300 too, at any CON,
-dropping what is left over. DSCLOG's `REGEN_SITE` (228BFh, after its
-`div ebx`) with `RULE_HI_CON` (`game.RULE_CON`) adds the seconds to the
-member's own count (`REGEN_SECS`, the remainder kept) and gives a hit point
-for each (26 − CON) × 600 seconds: AD&D's one an hour at 20 to one every 10
-minutes at 25. The psionic points are left as they are.
+The rule is `RULE_HI_CON` (`game.RULE_CON`). It has two parts.
 
-Dwarves' and halflings' saves: the save modifiers (79D3Ch) add, to the
-paralysis/poison/death save alone and whatever its cause, a dwarf's or
-halfling's CON × 2 / 7 (79F3Dh) and then the saving throw's CON adjustment
-(5EA91h, the table at DS:810h by CON); the level up takes the same CON × 2 / 7
-off a warrior's five saves (above). Dark Sun's rule (*Dark Sun Campaign
-Setting*, Tables 9 and 11) is a bonus by CON, +1 at 4-6, +2 at 7-10, +3 at
-11-14, +4 at 15-18, +5 at 19-21 and a dwarf's +6 at 22 and up, for every
-class, against rods, staves and wands, wizard spells and poison: found by the
-Preserver Engine's team (`DwarfSaveBonusByGroup`). DSCLOG's `RACE_SAVE` (site
-`RACE_SAVE_SITE`, gamepatch `race_save`, 79F3Dh, the 41 bytes up to the CON
-adjustment's call) with the rule adds it to SI when the save is rod, staff and
-wand (2), the spell's kinds word (`[BP-4]`) has poison (bit 0), or the spell
-is a wizard's (0-68, the new 196-201), and marks it given (`race_given`);
-then goes on at the CON adjustment's call (79F66h) for save 1, past it
-(79F6Fh) for the rest, by the INT frame's return address. `CON_SAVE` (5EAA1h)
-gives CON's adjustment as the table has it unless the bonus was given (then
-0). Without the rule, the game's CON × 2 / 7 on save 1 alone. The Loader's
-saves (`GameData.save_modifiers`, `saves_now`: `game.race_bonus`,
-`race_save_counts`) do the same. [Played](../playtest/logs/2026-12-15-dwarf-halfling-saves.md); the sites are
-checked by the emulator (`test_dwarves_poison_saves`, `test_race_saves`).
+**Regeneration.**
 
-In Wake of the Ravager (`RULE_CON` in `RULES_PORTED`) both routines are SL's: regeneration at 264BFh
-(the last time DS:19B8h, the creatures' +1Bh CON, 31h bytes a creature) and CON's save adjustment at
-1D35Bh (DS:880h by CON), added with a dwarf's or halfling's CON x 2 / 7 by the save modifiers (83606h,
-the race's at 83A56h) and by the second saving-throw routine's modifiers (8DFC4h, at 8E067h: a save with
-no spell). DSCLOG2's `REGEN_SITE` (site 35, `regen_rate`, 26599h), `RACE_SAVE` (site 177, `race_save`,
-83A56h: the sheet's race +12h, the creature's CON +1Bh, DI the modifier; the sequel's wizard spells 0-72h
-and 320-337 but its priests' 326 and 327), `RACE_POISON` (site 178, `race_poison`, 8E067h: no spell, so its
-paralysis/poison/death save taken as against poison, as the game did, and its rod/staff/wand save) and
-`CON_SAVE` (site 36, `con_save`, 1D36Bh) do what DSCLOG's do, each with the rule; `race_bonus` is
-`shared_routines.inc`'s.
+- The game's routine (227E5h) is called often, and acts once more than 300 seconds of game time (the clock at 3781:35Bh) have passed since the
+  last (DS:1654h). It gives each party member a psionic strength point for each 300 seconds. With CON 20 or more it gives a hit point for each
+  300 too, at any CON. It drops what is left over.
+- DSCLOG's `REGEN_SITE` (228BFh, after its `div ebx`) adds the seconds to the member's own count (`REGEN_SECS`, the remainder kept), and gives
+  a hit point for each (26 − CON) × 600 seconds. That is AD&D's one an hour at 20 to one every 10 minutes at 25. The psionic points are left as they are.
+
+**Dwarves' and halflings' saves.**
+
+- The game's save modifiers (79D3Ch) add a dwarf's or halfling's CON × 2 / 7 (79F3Dh) to the paralysis/poison/death save alone, whatever its
+  cause. Then they add the saving throw's CON adjustment (5EA91h, the table at DS:810h by CON). The level up takes the same CON × 2 / 7
+  off a warrior's five saves.
+- Dark Sun's rule (*Dark Sun Campaign Setting*, Tables 9 and 11) is a bonus by CON for every class, against rods, staves and wands, wizard
+  spells and poison: +1 at 4-6, +2 at 7-10, +3 at 11-14, +4 at 15-18, +5 at 19-21 and a dwarf's +6 at 22 and up. (Found by the
+  Preserver Engine's team: `DwarfSaveBonusByGroup`.)
+- DSCLOG's `RACE_SAVE` (site `RACE_SAVE_SITE`, gamepatch `race_save`, 79F3Dh, the 41 bytes up to the CON adjustment's call) adds that bonus to SI in
+  three cases: the save is rod, staff and wand (2), the spell's kinds word (`[BP-4]`) has poison (bit 0), or the spell is a wizard's (0-68, the
+  new 196-201). It marks the bonus given (`race_given`). Then it goes on at the CON adjustment's call (79F66h) for save 1, or past it
+  (79F6Fh) for the rest, by the INT frame's return address.
+- `CON_SAVE` (5EAA1h) gives CON's adjustment as the table has it, or 0 when the bonus was given.
+- Without the rule, the game's CON × 2 / 7 counts on save 1 alone.
+- The Loader's saves (`GameData.save_modifiers`, `saves_now`: `game.race_bonus`, `race_save_counts`) do the same.
+
+[Played](../playtest/logs/2026-12-15-dwarf-halfling-saves.md). The emulator checks the sites (`test_dwarves_poison_saves`, `test_race_saves`).
+
+**In Wake of the Ravager** (`RULE_CON` in `RULES_PORTED`) the routines are SL's at other addresses. Regeneration is at 264BFh
+(the last time DS:19B8h, the creatures' CON +1Bh, 31h bytes a creature) and CON's save adjustment at 1D35Bh (DS:880h by CON). It is added,
+with a dwarf's or halfling's CON x 2 / 7, by the save modifiers (83606h, the race's at 83A56h) and by those of a second saving throw routine, for a save with no spell (8DFC4h, at 8E067h).
+DSCLOG2's sites do what DSCLOG's do, each with the rule:
+
+| Site | Number, patch | Where | What is the sequel's own |
+|---|---|---|---|
+| `REGEN_SITE` | 35, `regen_rate` | 26599h | |
+| `CON_SAVE` | 36, `con_save` | 1D36Bh | |
+| `RACE_SAVE` | 177, `race_save` | 83A56h | the sheet's race +12h, the creature's CON +1Bh, DI the modifier; the wizard spells are 0-72h and 320-337, but not its priests' 326 and 327 |
+| `RACE_POISON` | 178, `race_poison` | 8E067h | there is no spell, so its paralysis/poison/death save counts as against poison, as the game did, and so does its rod/staff/wand save |
+
+`race_bonus` is `shared_routines.inc`'s.
 
 ## Dual-classing as the manual has it
 
 ([In the features page](FEATURES.md#dual-classing-as-the-manual-has-it).)
 
-DUAL is on the two portrait menus (70CE4h and 70F03h) for a human (+18h 1) whose
-sheet's first level (+24h) is 2 or more, and the DUAL window (866C7h) greys each
-class 1-17 by 86E94h(member SI, class DI): human; the current class's (the
-sheet's +21h) one prime requisite on the creature (+22h + the ability the
-game's table gives: 338:0180h + row x 3, the row from 338:00CAh + class x 2) 15
-or more (86EFCh); the new class's 17 or more (86F31h); the third class slot
-(+23h) empty; the level 2 or more again (86F58h); no group the character
-already has; a ranger good, a druid true neutral. The game's table has one
-ability a class (a ranger's, druid's and psionicist's WIS).
+The game offers DUAL on the two portrait menus (70CE4h and 70F03h) to a human (+18h 1) whose sheet's first level (+24h) is 2 or more. The DUAL
+window (866C7h) then greys each class 1-17 that 86E94h(member SI, class DI) refuses. It asks for:
 
-`RULE_HI_DUAL` (`game.RULE_DUAL_CLASS`, always on) is DSCLOG's; the five compares are
-sites in every game's copy: `DUAL_LEVEL` (`dual_level_menu`, `dual_level_view`, `dual_level_window`:
-the game's `cmp byte [es:bx+24h],2`, 3 with the rule) and `DUAL_PRIMES` (`dual_old_prime`,
-`dual_new_prime`: with the rule every prime requisite of the class,
-`DUAL_PRIMES_OF`'s bits, the manual's as `tracker.PRIME_REQUISITES` has them,
-the old class at 15 or more, the new at 17 or more, on the creature's scores
-as the game reads them). Each sets the flags for the game's own jump after it.
-The old class is the sheet's first, as the game's (a second change checks the
-first class's level and primes, the game's way). Checked by the emulator
+- a human, with the third class slot (+23h) empty and the level 2 or more again (86F58h);
+- 15 or more in the one prime requisite of the current class (the sheet's +21h; 86EFCh), read on the creature (+22h + the ability that the
+  game's table gives: 338:0180h + row x 3, the row from 338:00CAh + class x 2);
+- 17 or more in the new class's (86F31h);
+- no group that the character already has;
+- a good alignment for a ranger, and true neutral for a druid.
+
+The game's table has one ability a class (a ranger's, druid's and psionicist's WIS).
+
+`RULE_HI_DUAL` (`game.RULE_DUAL_CLASS`, always on) is DSCLOG's. The five compares are sites in every game's copy, and each sets the flags for
+the game's own jump after it:
+
+- `DUAL_LEVEL` (`dual_level_menu`, `dual_level_view`, `dual_level_window`) is the game's `cmp byte [es:bx+24h],2`, 3 with the rule.
+- `DUAL_PRIMES` (`dual_old_prime`, `dual_new_prime`) asks with the rule for every prime requisite of the class: the old class's at 15 or more, the
+  new one's at 17 or more, on the creature's scores as the game reads them. `DUAL_PRIMES_OF` has their bits, the manual's as
+  `tracker.PRIME_REQUISITES` has them.
+
+The old class is the sheet's first, as the game has it, so a second change checks the
+first class's level and primes. Checked by the emulator
 (`test_group4`'s `test_dual_level`, `test_dual_primes`). The classes a kit bars, and the sphere
 menu after CLERIC, DRUID or RANGER, are the kits' ([Where each effect goes](DEVELOPMENT-KITS.md#where-each-effect-goes):
 `PROBE_DUAL_BAN`, `DUAL_SPHERES`, `PROBE_SPHERE` and its `SPHERE_BARRED`).
@@ -407,20 +409,21 @@ returns 0, and 1 for a psionicist, so a resting one's powers work at level 1. `g
 `game.class_asleep` tells it from having no such class. The helpers show the thief skills of anyone with the class, so `stats_head` sends
 six zeros for a resting thief. Tests: `tests/test_oldclass_control.py`, which runs the patched routines in Unicorn.
 
-In Wake of the Ravager (`RULE_DUAL_CLASS` in `RULES_PORTED`) the code is SL's with the sequel's records
-and unsigned jumps: the two portrait menus' test (7926Ch, 7948Bh) and the DUAL window's (94BCCh) are
-`cmp byte [es:bx+1Eh],2`, the primes `cmp byte [es:bx+19h],0Fh` and `...,11h` (94B70h, 94BA5h; the
-creature's scores from +19h, the class map 360h:9Dh). DSCLOG2's `DUAL_LEVEL` (site 37) and
-`DUAL_PRIMES` (sites 38 and 39) do what DSCLOG's do with the rule, the game's compare without;
-`DUAL_PRIMES_OF` gives the sequel's classes 18 and 19 a wizard's INT and a priest's WIS. Of the kits'
-parts DSCLOG2 has the KIT menu the change ends with (`DUAL_KIT`, site 76, a barred kit left off by
-`DK_BANNED`: [Kits in Wake of the Ravager](DEVELOPMENT-KITS.md#kits-in-wake-of-the-ravager)), then
-`DK_SECOND` (an Elementalist's second sphere) and `WP_ASK` (SL's `LV_CHECK`: a new warrior's weapon
-picks). `DUAL_BAN` (site 89, "or al,al / je" at 943D5h after the class test, SL's `PROBE_DUAL_BAN`)
-greys the classes a kit bars, its `DUAL_SPHERES` making the sphere menu's texts (DS:2B4Bh) WATER ONLY
-for a Healer; `DUAL_SPHERE` (site 103, "cmp ax,1" at 94880h, SL's `PROBE_SPHERE`) makes a Healer's
-answer water and a barred sphere's class no change (948AAh). Tests: `tests/test_ravkits.py`'s
-`test_dual_ban` and `test_dual_sphere`.
+**In Wake of the Ravager** (`RULE_DUAL_CLASS` in `RULES_PORTED`) the code is SL's with the sequel's records
+and unsigned jumps. The two portrait menus' test (7926Ch, 7948Bh) and the DUAL window's (94BCCh) are
+`cmp byte [es:bx+1Eh],2`. The primes' are `cmp byte [es:bx+19h],0Fh` and `...,11h` (94B70h, 94BA5h; the
+creature's scores from +19h, the class map 360h:9Dh). DSCLOG2's sites:
+
+- `DUAL_LEVEL` (site 37) and `DUAL_PRIMES` (38 and 39) do what DSCLOG's do. `DUAL_PRIMES_OF` gives the sequel's classes 18 and 19 a wizard's INT
+  and a priest's WIS.
+- `DUAL_KIT` (76) is the KIT menu that the change ends with. `DK_BANNED` leaves a barred kit off it ([Kits in Wake of the
+  Ravager](DEVELOPMENT-KITS.md#kits-in-wake-of-the-ravager)). `DK_SECOND` (an Elementalist's second sphere) and `WP_ASK` (SL's `LV_CHECK`: a
+  new warrior's weapon picks) follow it.
+- `DUAL_BAN` (89, "or al,al / je" at 943D5h after the class test, SL's `PROBE_DUAL_BAN`) greys the classes a kit bars. Its `DUAL_SPHERES` makes the
+  sphere menu's texts (DS:2B4Bh) WATER ONLY for a Healer.
+- `DUAL_SPHERE` (103, "cmp ax,1" at 94880h, SL's `PROBE_SPHERE`) makes a Healer's answer water, and a barred sphere's class no change (948AAh).
+
+Tests: `tests/test_ravkits.py`'s `test_dual_ban` and `test_dual_sphere`.
 
 ## Ages and magical aging
 
@@ -764,22 +767,17 @@ half-giant (the sheet's race 5):
   Person or Mammal (82, only on a person: race 1-8) on a large target give the sum
   `SAVE_MOST` (110), a save made whatever the roll; the dice log says "too big for"
   the spell (`sizes.spared`).
-- `SIZE_PRE` (72A8Ah, the "push word [bp+12h]" in 7286Fh, the routine writing a
-  weapon's lines for the item box, the inventory and the Look box, its damage line
-  made at SS:[BP-2Eh] and about to be drawn; the push made in the handler, the
-  interrupt's frame moved down a word) makes Shillelagh's line, the game's 2D4, 1D6+1,
-  everywhere; and for the item box ([BP-6], its creature, 0) adds the large dice,
-  worked out from the line as `SIZE_DICE` does (`SL_CHANGE`): `1D8-1/1D12-1` (the
-  box's spare row is the "Hit -1" or charges one). `BOX_FIT` then makes it fit before
-  the box's INFO button: the box's text starts at 28 (or under a picture taller than
-  16 at its height + 12), a row 7 down, and the fourth row (y 46 on) shares its row
-  with the button (x 73: ten characters of 6 from the text's 13), so a line too long
-  there is cut to the game's own line, its first dice (`2D4+1`: a shorter form of both,
-  `2D4/1D10+1`, would misstate the small dice). The line is made before the
-  game's draw so that it can be shortened. The inventory and View
-  Character keep the game's lines: their rows are full, and a click to switch them
-  found no way to have the game redraw the panel cleanly
-  ([log](../playtest/logs/2026-11-10-creature-size.md)).
+- `SIZE_PRE` (72A8Ah) changes the damage line of a weapon. Its site is the "push word [bp+12h]" in 7286Fh, the routine that writes a weapon's lines
+  for the item box, the inventory and the Look box. The line is at SS:[BP-2Eh] and about to be drawn. The handler makes the push, the interrupt's
+  frame moved down a word.
+  - Shillelagh's line, the game's 2D4, is made 1D6+1 everywhere.
+  - In the item box ([BP-6], its creature, is 0) the large dice are added, worked out from the line as `SIZE_DICE` does (`SL_CHANGE`):
+    `1D8-1/1D12-1`. The box's spare row is the "Hit -1" or charges one.
+  - `BOX_FIT` then makes it fit before the box's INFO button. The box's text starts at 28, or under a picture taller than 16 at its height + 12, a row
+    every 7 down. The fourth row (y 46 on) shares its row with the button (x 73: ten characters of 6 from the text's 13). A line too long there is
+    cut to the game's own, its first dice. (A shorter form of both, `2D4/1D10+1` for `2D4+1`, would misstate the small dice.)
+  - The inventory and View Character keep the game's lines. Their rows are full, and no way was found to have the game redraw the panel cleanly after
+    a click to switch them ([log](../playtest/logs/2026-11-10-creature-size.md)).
 
 ### Wake of the Ravager's weapons
 
@@ -999,19 +997,17 @@ The rule is **Weapon traits**, the cahulaks' switch (`RULE_CAHULAKS`, `RULE_HI_C
   still points there. The game's attack, the item box, the inventory and View Character all read that
   record, and grand mastery's `NEXT_DIE` steps the 3 to a 4.
 - **The hit.** `CAH_HIT` (58B54h, the cahulaks' site: a weapon hit that did damage, `[BP+14h]` the
-  type, `[BP+18h]` the thrower, DS:494Ah the target) goes on to `STINK_HIT` for type 0. A target
-  still standing (its creature's HP above 0) is spared if undead (5B8:A2h, 7BE20h, the game's own
-  test) or if it takes none of the poison damage kind (5B8:66h, 7B492h: the share of damage kind 1 by
-  its kind's resistance rules; its effects' bits, which only fire, cold and electricity read, given
-  as zeros, `stink_none`). Otherwise the game's saving throw (5B8:2Fh, 79A71h: target, thrower,
-  power 176, level 0) as against a monster's poisoned hit: record 176's +1Fh is 21h,
-  paralysis/poison/death, and its damage kinds (100h) don't double the d20; every modifier the game
-  gives that save counts, and a held or Out Cold target fails before rolling. A failure adds
-  Nauseated (75) through 598:3Eh (76442h: target, thrower, spell 22, effect 75, (1d3 + 1) x 60
-  seconds, 0). The spell is Stinking Cloud's: an effect filed under a spell of 8Ah or more with a
-  party member as its caster clears a bit in the psionic powers' table as it ends (76883h), and no
-  compare of an effect's spell with 22 turns up in the game's code. The calls are made in a frame the overlay
-  manager can fix up (`OVR_BACK`), as `SHADOW_DRAIN`'s.
+  type, `[BP+18h]` the thrower, DS:494Ah the target) goes on to `STINK_HIT` for type 0.
+  - **Spared**: a target with no HP left, an undead (5B8:A2h, 7BE20h, the game's own test), and one that takes none of the poison damage kind
+    (5B8:66h, 7B492h: the share of damage kind 1 by its kind's resistance rules). Its effects' bits, which only fire, cold and electricity read, are
+    given as zeros (`stink_none`).
+  - **The save**: the game's saving throw (5B8:2Fh, 79A71h: target, thrower, power 176, level 0), as against a monster's poisoned hit. Record
+    176's +1Fh is 21h, paralysis/poison/death, and its damage kinds (100h) don't double the d20. Every modifier the game gives that save counts,
+    and a held or Out Cold target fails before rolling.
+  - **Failed**: 598:3Eh (76442h: target, thrower, spell 22, effect 75, (1d3 + 1) x 60 seconds, 0) adds Nauseated (75). The spell is Stinking
+    Cloud's on purpose. An effect filed under a spell of 8Ah or more, with a party member as its caster, clears a bit in the psionic powers' table as
+    it ends (76883h), and no compare of an effect's spell with 22 turns up in the game's code.
+  - The calls are made in a frame the overlay manager can fix up (`OVR_BACK`), as `SHADOW_DRAIN`'s.
 - **Nauseated (75).** The effects' bits (598:25h, 76944h) are 10 bytes, effects 0-79. `NS_HIT`
   (7C430h) takes 2 off a nauseated attacker's to-hit sum whatever the rules (only the rule puts the
   effect on). The game's table of effects' names and icons (selector 3E0h, 1BCh bytes) ends at 74,
@@ -1049,19 +1045,24 @@ the projectile, the missile flag), and so do DSCLOG and the dice log.
 `REACH_SITE` (2211Fh, the routine's end, "mov ax,[bp-16h]"; 3 bytes: the INT and the site's number)
 does the MOV, then, with the rule, makes a result of 2 a 1 when all three hold:
 
-- **The caller is a melee test**, told by the way back (`REACH_CALLER`): resident ones by segment
-  (the CS less the game's DS, so wherever the game is loaded) and IP, `reach_rets`: the pointer's
-  shape (1587:2B7Ah, after 1D7E5h: the sword at 1 or less, else the missile test); the attack
-  pointer's click (1587:0AC5h, after 1B730h: the distance into DS:496Ch, then 1DFF2h with it); the
-  walk arrow's click on a foe (1587:04B8h, after 1B123h: 1 or less attacks at once, else a path and
-  action 13h); the walk to attack arriving (1587:1C36h, after 1C8A1h, and 1A0A:3071h, after 2250Eh);
-  the step switch's case 19 (1A0A:14A2h, after 2093Eh). The computer's attack choice is in overlay
-  612Eh (56CC0h on, its CS wherever the overlay manager loads it): its target's distance against its
-  weapon's range (0DA7h, after 57A62h; at 57C54h a range at least the distance attacks, through
-  58019h with that distance) and the target 57F44h found in range (1229h, after 57EE4h). Those two are
+- **The caller is a melee test**, told by the way back (`REACH_CALLER`). Resident callers are known by segment (the CS less the game's DS, so wherever
+  the game is loaded) and IP, `reach_rets`:
+
+  | Return address | After | What asks |
+  |---|---|---|
+  | 1587:2B7Ah | 1D7E5h | the pointer's shape: the sword at 1 or less, else the missile test |
+  | 1587:0AC5h | 1B730h | the attack pointer's click: the distance into DS:496Ch, then 1DFF2h with it |
+  | 1587:04B8h | 1B123h | the walk arrow's click on a foe: 1 or less attacks at once, else a path and action 13h |
+  | 1587:1C36h, 1A0A:3071h | 1C8A1h, 2250Eh | the walk to attack arriving |
+  | 1A0A:14A2h | 2093Eh | the step switch's case 19 |
+
+  The computer's attack choice is in overlay 612Eh (56CC0h on, its CS wherever the overlay manager loads it). It asks at 0DA7h (after 57A62h) for its
+  target's distance against its weapon's range: at 57C54h a range at least the distance attacks, through 58019h with that distance. It asks at 1229h
+  (after 57EE4h) for the target that 57F44h found in range. Those two are
   told by the IP and the code around it, read through the way back: `9A A5 2B` (a far call to 2BA5h)
-  before and `83 C4 04 89 46 F6` ("add sp,4 / mov [bp-0Ah],ax") after. The other callers keep 2:
-  2013Ch (an ambush), 20924h, 209AFh, 209C5h, 209E3h in the step switch, 56E1Fh and 59FBEh in the
+  before and `83 C4 04 89 46 F6` ("add sp,4 / mov [bp-0Ah],ax") after.
+
+  The other callers keep 2: 2013Ch (an ambush), 20924h, 209AFh, 209C5h and 209E3h in the step switch, 56E1Fh and 59FBEh in the
   overlay, 7AEC6h (a spell).
 - **The attacker's hands hold a polearm and no other weapon** (`REACH_HANDS`): its creature
   (`COMBATANT_CREATURE`), its three item lists (+08h, +0Ah, +0Ch), each item's slot (+11h): in the
@@ -1175,33 +1176,29 @@ casting level at the same site (`SH_PLACE_LEVEL`). Played:
 
 ([In the features page](FEATURES.md#preservers-int).)
 
-When a scroll's icon is clicked in its box, the game's routine (DSUN.EXE
-8B690h) asks whether the character on show may learn the scroll's spell
-(500:39h: only whether it already knows it; then 8B6D3h's `or ax,ax`), and if
-so teaches it (500:43h sets the low four bits of its byte in the known spells'
-table), uses the scroll up and says YOU LEARN THE SPELL
-(`push ds / push 33F1h`, 8B712h); if not, YOU ALREADY KNOW THIS SPELL
-(`push ds / push 3405h`, 8B719h) and the scroll is kept. Each spell's level is
-a byte of the game's table of spells at the load segment + 3FB9h, 19Ch + 7 a
+**The game's way.** When a scroll's icon is clicked in its box, the game's routine (DSUN.EXE 8B690h) asks whether the character on show may
+learn the scroll's spell (500:39h, then 8B6D3h's `or ax,ax`). It asks only whether the character already knows it:
+
+- If not, it teaches the spell (500:43h sets the low four bits of its byte in the known spells' table), uses the scroll up and says
+  YOU LEARN THE SPELL (`push ds / push 33F1h`, 8B712h).
+- If so, it says YOU ALREADY KNOW THIS SPELL (`push ds / push 3405h`, 8B719h) and keeps the scroll.
+
+Each spell's level is a byte of the game's table of spells at the load segment + 3FB9h, 19Ch + 7 a
 spell (`SPELL_LEVELS`; `GameData.spell_level`).
 
-How (`RULE_HI_INT`, the second rules word's 4: `game.RULE_INT_LEARN`):
-`PROBE_SCROLL_LEARN` (`INT A9h`) goes on to `INT_LEARN` for a preserver (the
-class among its sheet's) and a wizard spell. Its INT is the creature record's
-(`+25h`), its row of `INT_CHANCE` and `INT_MOST` (`intlearn.py`); `LEVEL_FULL`
-counts the wizard spells of the scroll's level it knows. Full: AX 0 (the game
-refuses, the scroll kept), and `PROBE_LEARN_REFUSED` (`INT 91h`, new, 8B719h)
-pushes TOO MANY SPELLS OF THAT LEVEL in place of the game's message. Else a
-d100 of DSCLOG's own (`D100`: a generator stirred by the BIOS's timer
-ticks); over the chance, the game teaches the spell and uses the scroll up,
-and `PROBE_LEARN_SAID` (`INT 92h`, new, 8B712h) takes it back (the four bits
-cleared) and pushes YOU FAIL TO LEARN THE SPELL. Each try is told to the
-Loader in DSCLOG's header (`+272`: a count, then the member, spell, INT,
-chance, d100 or spells known, result; `DiceLog._learn_lines`). At a level up
-(and a new preserver's picks), `PROBE_PICK_LIST` drops the game's list's
-spells of a full level, and `PROBE_PICK_ANY` (`PICK_INT_ANY`) doesn't open
-CHOOSE A SPELL when no unknown wizard spell is left at a level on offer that
-isn't full (never above 5th: the new priest spells are of 6th).
+**The rule** (`RULE_HI_INT`, the second rules word's 4: `game.RULE_INT_LEARN`). `PROBE_SCROLL_LEARN` (`INT A9h`) goes on to `INT_LEARN` for a
+preserver (the class among its sheet's) and a wizard spell. Its INT is the creature record's (`+25h`), which picks its row of `INT_CHANCE` and
+`INT_MOST` (`intlearn.py`). `LEVEL_FULL` counts the wizard spells of the scroll's level it knows.
+
+- **The level is full**: AX 0, so the game refuses and keeps the scroll. `PROBE_LEARN_REFUSED` (`INT 91h`, 8B719h) pushes TOO MANY SPELLS OF
+  THAT LEVEL in place of the game's message.
+- **Otherwise** DSCLOG rolls a d100 (`D100`: a generator stirred by the BIOS's timer ticks). Over the chance, the game teaches the spell and uses the
+  scroll up, and `PROBE_LEARN_SAID` (`INT 92h`, 8B712h) takes it back (the four bits cleared) and pushes YOU FAIL TO LEARN THE SPELL.
+- **The log**: each try is told to the Loader in DSCLOG's header (`+272`: a count, then the member, spell, INT, chance, d100 or spells known,
+  result; `DiceLog._learn_lines`).
+- **At a level up**, and for a new preserver's picks, `PROBE_PICK_LIST` drops the game's list's spells of a full level. `PROBE_PICK_ANY`
+  (`PICK_INT_ANY`) doesn't open CHOOSE A SPELL when no unknown wizard spell is left at a level on offer that isn't full. (That is never above 5th:
+  the new priest spells are of 6th.)
 
 No page of CHOOSE A SPELL is empty while another has a spell (both games). `PICK_PAGE_HAS` says whether a level has a spell to offer: for a
 preserver one unknown at a level that isn't full, for a Shinobi one of its own.
@@ -1210,17 +1207,16 @@ button (`PICK_NEXT`, a `VEC_CR_SPELLS` site at 85BEDh, `sar dx,1 / mov
 [4AECh],al`) goes to the next one up, round from the highest to the lowest. If
 only one page has any, LEVEL stays on it.
 
-A Shinobi (kits): the same check whether the character on show may learn its
-spell (8B6D3h, `or ax,ax` before the jump to CANNOT LEARN FROM THIS ITEM) goes
-to `SHINOBI_READ` (from `PROBE_SCROLL_LEARN`): not one of its spells, no (`THAT IS
-NOT A SHINOBI SPELL`, the scroll kept); else a d100 against its
-read languages, which the Loader keeps for each party member in the header
-(`+362`, with STATS: `game.thief_skills_now`'s skill 7, armour and effects
-counted), and above it the game teaches the spell and uses the scroll up, and
-`PROBE_LEARN_SAID` takes it back (`YOU CAN NOT READ THE SCROLL`); read,
-`INT_LEARN`'s d100 against INT's chance with the rule for INT (no most a
-level). The try goes to the Loader as a preserver's (`+272`), with the read
-roll and chance at `+366` (`intlearn.line`).
+**A Shinobi reading a scroll.** The same check (8B6D3h, `or ax,ax` before the jump to CANNOT LEARN FROM THIS ITEM) goes to `SHINOBI_READ`, from
+`PROBE_SCROLL_LEARN`:
+
+1. Not one of the kit's spells: no (`THAT IS NOT A SHINOBI SPELL`), and the scroll is kept.
+2. A d100 against read languages. The Loader keeps each party member's chance in the header (`+362`, with STATS: `game.thief_skills_now`'s skill 7,
+   armour and effects counted). Above it, the game teaches the spell and uses the scroll up, and `PROBE_LEARN_SAID` takes it back (`YOU CAN NOT
+   READ THE SCROLL`).
+3. Read: `INT_LEARN`'s d100 against INT's chance, with the rule for INT. There is no most a level.
+
+The try goes to the Loader as a preserver's (`+272`), with the read roll and chance at `+366` (`intlearn.line`).
 
 The box's spell icon is a button only for a character whose class the item type
 allows: as the inventory opens the box, the game tests the type's class mask
@@ -1232,45 +1228,45 @@ never click it. `SCROLL_USE` (`INT 98h` and its site number, in place of `test
 The Tome of Understanding and the Manual of Quickness in Action are scrolls to the
 game, so it passes those two (their spell byte, in the item's record) for anyone.
 
-What the box's handler says (4D0:2Ah, 8B810h: YOU LEARN THE SPELL, a Shinobi's
-answers, the tome's) is written, on the inventory screen, to its line under
-the paper doll, but nothing written there while the handler runs reaches the
-screen: the game's own messages were never seen. `BOX_SAID` (`INT 98h` and its site number in
-place of the `add sp,4` after it, 8B815h) keeps the text, and for 5 seconds
-`LINE_SAID` (after the inventory's writes to its line, 580h:5Ch: 6E125h,
-891A4h, 89222h, 89552h, 8968Bh, 8A940h) and `LINE_CLEARED` (after its clears,
-528h:2Ah: 6C9BFh, 701C2h, 89595h) write it there again (580h:5Ch on the window
-at `DS:11A4h`, through its stub segment 4272h, in a frame the overlay manager
-can fix up). Those run as the pointer moves, so 2 ticks after the message
-`BOX_NUDGE` (from the timer's `PROBE_TICK`) tells the game's mouse handler
-(`MOUSE_EVENT`, as the driver would) that the pointer moved, with the driver's
-buttons and place (INT 33h, 03h): the line shows the message with the mouse
-still. As the game's own messages there, it stays till the pointer is on
-something else. Not redrawing the window (118h:618h) afterwards matters: that
-draws it blank.
+**The message under the paper doll.** What the box's handler says (4D0:2Ah, 8B810h: YOU LEARN THE SPELL, a Shinobi's answers, the tome's) is written,
+on the inventory screen, to its line under the paper doll. But nothing written there while the handler runs reaches the screen, so the game's
+messages were never seen. Three parts show it:
 
-In Wake of the Ravager the scroll's routine is rewritten (around 999C0h): a scroll is an item whose
-entity (+0) is 7918h-79DFh (wizard) or 7AA8h-7B0Bh, its spell the power (+10h) less 1; the reader's
-known wizard spells are a bitset, 15 bytes a member at selector 320h:39Ch (bit n spell n), the reader
-at 370h:0B44h; known, YOU ALREADY KNOW THIS SPELL (99A86h); else the bit set, the scroll used up
-(5F8h:43h) and YOU LEARN THE SPELL (99A7Fh). A spell's level: the game's table at DS:0656h, the first
-spell of each level, a row of 11 for wizard spells then priest (`ravlog.SPELL_STARTS`; SL's 7-byte
-table isn't there). DSCLOG2's `SCROLL_LEARN` (`INT EDh` for the "or ax,ax" at 99A2Fh), `LEARN_SAID`
-(`INT EEh`, 99A7Fh) and `LEARN_REFUSED` (`INT EFh`, 99A86h) do SL's for a wizard (class 11 or the
-sequel's 18) with `RULE_HI_INT`, the d100 from the game's seed, the try told at +272 as DSCLOG's.
+- `BOX_SAID` (`INT 98h` and its site number in place of the `add sp,4` after it, 8B815h) keeps the text.
+- For 5 seconds `LINE_SAID` and `LINE_CLEARED` write it there again (580h:5Ch on the window at `DS:11A4h`, through its stub segment 4272h, in a frame the
+  overlay manager can fix up). `LINE_SAID` comes after the inventory's writes to its line (580h:5Ch: 6E125h, 891A4h, 89222h, 89552h, 8968Bh,
+  8A940h), and `LINE_CLEARED` after its clears (528h:2Ah: 6C9BFh, 701C2h, 89595h).
+- Those run only as the pointer moves. So 2 ticks after the message `BOX_NUDGE` (from the timer's `PROBE_TICK`) tells the game's mouse handler
+  (`MOUSE_EVENT`, as the driver would) that the pointer moved, with the driver's buttons and place (INT 33h, 03h).
 
-At a level up the sequel's preserver (class 11 alone: 957ABh calls 688h:66h, 93160h, only for a level
-never reached before, the sheet's +39h) asks its list routine (94C7Ch: the unknown spells of one level,
-at 370h:7) at each level from its class level down, and opens CHOOSE A SPELL (93378h), which shows one
-spell level a page (DS:43ECh, LEVEL pages through them) from the highest it casts (698h:39h). DSCLOG2's
-`PICK_ANY` (`INT F0h`, "mov [bp-2],ax / or ax,ax" at 9317Fh, SL's 85580h) gives the highest level it
-casts with room (a spell not known and fewer known than INT's most), or 0 and no window; `PICK_PAGE`
-(`INT F2h`, "mov [43ECh],al" at 93487h, the sequel's own need) opens the window on that level;
-`PICK_LIST` (`INT F1h`, "mov di,ax" at 93246h, SL's 8563Fh) empties a page whose level is full. The LEVEL
-button's site (`PICK_TOP`) goes to the next level with a spell left, as SL's `PICK_NEXT`, for a thief's and a
-Shinobi's pages too; Rift, on no page, doesn't count. (The
-game's own count from the class level past spell level 10 reads the priest rows: with the rule it
-stops at the highest spell level.) Played: [scrolls](../playtest/logs/2026-11-21-ravager-int.md), [the
+The message then stays till the pointer is on something else, as any there. Don't redraw the window (118h:618h) afterwards: that draws it blank.
+
+**In Wake of the Ravager** the scroll's routine is rewritten (around 999C0h):
+
+- A scroll is an item whose entity (+0) is 7918h-79DFh (wizard) or 7AA8h-7B0Bh. Its spell is the power (+10h) less 1.
+- The reader's known wizard spells are a bitset, 15 bytes a member at selector 320h:39Ch (bit n spell n). The reader is at 370h:0B44h.
+- A known spell gives YOU ALREADY KNOW THIS SPELL (99A86h). Otherwise the bit is set, the scroll used up
+  (5F8h:43h), and YOU LEARN THE SPELL shows (99A7Fh).
+- A spell's level comes from the table at DS:0656h, the first spell of each level, a row of 11 for wizard spells, then priest
+  (`ravlog.SPELL_STARTS`; SL's 7-byte table isn't there).
+- DSCLOG2's `SCROLL_LEARN` (`INT EDh` for the "or ax,ax" at 99A2Fh), `LEARN_SAID` (`INT EEh`, 99A7Fh) and `LEARN_REFUSED` (`INT EFh`, 99A86h) do
+  what SL's do, for a wizard (class 11 or the sequel's 18) with `RULE_HI_INT`. The d100 comes from the game's seed, and the try is told at +272 as
+  DSCLOG's.
+
+At a level up the sequel's preserver (class 11 alone) gets its picks from 688h:66h (93160h, called at 957ABh, only for a level
+never reached before, the sheet's +39h). It asks its list routine (94C7Ch: the unknown spells of one level,
+at 370h:7) at each level from its class level down. Then it opens CHOOSE A SPELL (93378h), which shows one
+spell level a page (DS:43ECh, LEVEL pages through them) from the highest it casts (698h:39h). DSCLOG2's sites:
+
+- `PICK_ANY` (`INT F0h`, "mov [bp-2],ax / or ax,ax" at 9317Fh, SL's 85580h) gives the highest level it
+  casts with room (a spell not known, and fewer known than INT's most), or 0 and no window.
+- `PICK_PAGE` (`INT F2h`, "mov [43ECh],al" at 93487h) opens the window on that level, as SL's `PROBE_PICK_LEVEL`.
+- `PICK_LIST` (`INT F1h`, "mov di,ax" at 93246h, SL's 8563Fh) empties a page whose level is full.
+- `PICK_TOP`, the LEVEL button's, goes to the next level with a spell left, as SL's `PICK_NEXT`, for a thief's and a
+  Shinobi's pages too. Rift, on no page, doesn't count.
+
+The game's own count from the class level reads the priest rows past spell level 10. With the rule it
+stops at the highest spell level. Played: [scrolls](../playtest/logs/2026-11-21-ravager-int.md), [the
 level up](../playtest/logs/2026-11-21-ravager-int-levelup.md).
 
 ## Spells saved against with the spell save
@@ -1332,35 +1328,26 @@ caster level routine, 97DC5h). Played: [the test log](../playtest/logs/2026-11-2
 ([In the features page](FEATURES.md#spells-roll-to-hit).) Always on (`spell_to_hit`,
 [above](#the-switches-always-on)): `gamepatch.SPELL_TO_HIT`'s two patches.
 
-The routine applying a spell to one target (7A085h, called from the spell's
-damage and effect routine 78C19h at 78D38h) makes its immunity checks, then
-keeps the spell in `[bp-6]` (7A15Ah) and looks it up in a table of six (7A1A7h:
-8, 12h, 35h, 4Bh, 6Fh, B4h): Magic Missile goes to Shield's test, the other
-five call a stub at the spell overlay's start (78BA0h, `mov ax,1`), and a 0
-there would make the spell do nothing (7A0BEh: the routine answers 1, 78D42h
-skips the damage and the effect). The stub is the game's unfinished to-hit test.
+The game has a place for the roll and never finished it. The routine that applies a spell to one target (7A085h, called from the spell's
+damage and effect routine 78C19h at 78D38h) makes its immunity checks, keeps the spell in `[bp-6]` (7A15Ah), and looks it up in a table of six
+(7A1A7h: 8, 12h, 35h, 4Bh, 6Fh, B4h). Magic Missile goes to Shield's test. The other five call a stub at the spell overlay's start (78BA0h,
+`mov ax,1`). A 0 there makes the spell do nothing (7A0BEh: the routine answers 1, and 78D42h skips the damage and the effect).
 
-- `spell_hit` (7A15Ah, `mov [bp-6],si`): DSCLOG's `SPELL_HIT_SITE` (`th_hit`).
-  `CAST_SITE` (772AAh, every cast, 598:89h) arms one roll for its spell and
-  target (`th_cast`), unless `ARROW_LEVEL` (58BE6h, a weapon's spell on a hit:
-  spell arrows and magical weapons) came just before. The armed cast's spell at
-  its target rolls once, unless an Acid burn is under way (`acid_burning`: the
-  burn passes Acid Arrow's 12h through the same routine each round). Missile
-  spells (`th_missiles`: 18, 53, 75, 111, 180, 33, and Ballistic Attack, 141) roll as missiles (to-hit kind 2,
-  DEX), touch spells (`th_touches`: 3, 10, 39, 72, 97, 113, 119, 128) as melee
-  (kind 1, STR) and only at a creature of another side (creature +1Dh's low 3 bits,
-  the side as 809A2h passes it to the cast). THAC0:
-  the caster's creature +1Fh (Acid Arrow: 21 less the cast's level, 772A5h's
-  `[bp+0Ch]`, 1 more for a Scholar, `KIT_SCHOLAR`, as its +1Fh has it); less 5B8:EDh (7C3E9h: target, attacker, no weapon, kind; effects,
-  STR or DEX) and, for a combatant of 4 or more, `[11AEh]` - 1 (as 5837Ch); the
-  AC is 4E0:7Fh (58DD3h: target, attacker, 0), the weapon attack's. The d20 is
-  the game's rand() (`blow_rand`); 20 hits, 1 misses. The calls are in a frame
-  the overlay manager can fix up (as `NS_BLOW`'s), and the way back never
-  changes: a miss sets `th_miss` and writes Acid Arrow's 12h into the game's
-  `[bp-6]`, so the dispatch reaches the stub (for the table's missiles the
-  same handler; touch spells and Minute Meteors aren't in the table). Minute
-  Meteors (33, `TH_METEORS`) adds its own +2 to the adjustments (the frame's
-  +0Eh; the dice log names it apart).
+- `spell_hit` (7A15Ah, `mov [bp-6],si`) is DSCLOG's `SPELL_HIT_SITE` (`th_hit`), which rolls.
+  - **When**: `CAST_SITE` (772AAh, every cast, 598:89h) arms one roll for its spell and target (`th_cast`), unless `ARROW_LEVEL` (58BE6h, a
+    weapon's spell on a hit: spell arrows and magical weapons) came just before. The armed spell at its target rolls once. An Acid burn under way
+    (`acid_burning`) doesn't roll, as it passes Acid Arrow's 12h through the same routine each round.
+  - **Missile spells** (`th_missiles`: 18, 53, 75, 111, 180, 33, and Ballistic Attack, 141) roll as missiles (to-hit kind 2, DEX).
+  - **Touch spells** (`th_touches`: 3, 10, 39, 72, 97, 113, 119, 128) roll as melee (kind 1, STR), and only at a creature of another side
+    (creature +1Dh's low 3 bits, the side as 809A2h passes it to the cast).
+  - **THAC0** is the caster's creature +1Fh. For Acid Arrow it is 21 less the cast's level (772A5h's `[bp+0Ch]`), and 1 more for a Scholar
+    (`KIT_SCHOLAR`), as its +1Fh has it. 5B8:EDh takes off the effects and STR or DEX (7C3E9h: target, attacker, no weapon, kind), and for a
+    combatant of 4 or more `[11AEh]` - 1 comes off too (as 5837Ch). Minute Meteors (33, `TH_METEORS`) adds its own +2 to the adjustments (the
+    frame's +0Eh; the dice log names it apart).
+  - **AC** is 4E0:7Fh (58DD3h: target, attacker, 0), the weapon attack's. The d20 is the game's rand() (`blow_rand`): 20 hits, 1 misses.
+  - **A miss** sets `th_miss` and writes Acid Arrow's 12h into the game's `[bp-6]`, so the dispatch reaches the stub, and the way back never
+    changes. (For the table's missiles that is the same handler. Touch spells and Minute Meteors aren't in the table.)
+  - The calls are in a frame the overlay manager can fix up, as `NS_BLOW`'s.
 - `spell_hit_stub` (78BA3h, the stub's `mov ax,1`): `SPELL_STUB_SITE`
   (`th_stub`): 0 once after a miss, else 1. The stub keeps its `push bp / mov
   bp,sp`, so its own way back stays in the BP chain.
@@ -1432,42 +1419,42 @@ Tests: `tests/test_enemyspells.py`. [Played in both games](../playtest/logs/2026
 
 ([In the features page](FEATURES.md#resting-as-in-add).)
 
-The game's rest, 8066Dh(mode [BP+6], hours [BP+8]) (overlay 5E8h; its one caller 62C2Ch, a fire
-ring, mode 0; mode 1, a full restore, is the scripts' request 1 elsewhere): "NO RESTING DURING
-COMBAT" (the fight's word, 2B8h:19h); pass 1 (806BCh) refills each member's slots (530:93h) and
-keeps the best Okay cleric's and druid's levels (5B8:B1h, 5B8:B6h); pass 2 (80758h) takes the
-effects' bitset (76944h), casts the free cures (809A2h -> 5B8:20h, 78BA8h, the game's cast: Cure
-Disease, Remove Curse, Remove Paralysis from 5th level, Neutralize Poison a druid's from 7th; now
-before the bitset: `rest_cures_first`, [the fix](DEVELOPMENT-CONTENT.md#the-games-spells)), takes
-Acid off, then for an Okay member HP = the sheet's most (808AFh), PSP = the most (808F3h), STR from
-the sheet unless Diseased, and kills the Poisoned (1000 damage, 80963h); then 8 x 3600 seconds on
-the clock (5A8:57h).
+**The game's rest** is 8066Dh(mode [BP+6], hours [BP+8]), in overlay 5E8h. Its one caller, 62C2Ch, is a fire ring, with mode 0. Mode 1, a full
+restore, is the scripts' request 1 elsewhere.
+
+1. In a fight (2B8h:19h) it only says "NO RESTING DURING COMBAT".
+2. Pass 1 (806BCh) refills each member's slots (530:93h), and keeps the best Okay cleric's and druid's levels (5B8:B1h, 5B8:B6h).
+3. Pass 2 (80758h), for each member:
+   - casts the free cures (809A2h -> 5B8:20h, 78BA8h, the game's cast): Cure Disease, Remove Curse and Remove Paralysis from 5th level, and a
+     druid's Neutralize Poison from 7th;
+   - takes the effects' bitset (76944h). The game did that before the cures; `rest_cures_first` casts them first ([the
+     fix](DEVELOPMENT-CONTENT.md#the-games-spells));
+   - takes Acid off;
+   - gives an Okay member the sheet's most HP (808AFh), the most PSP (808F3h), and STR from the sheet unless Diseased;
+   - kills the Poisoned (1000 damage, 80963h).
+4. It puts 8 x 3600 seconds on the clock (5A8:57h).
 
 `RULE_HI_REST` (`game.RULE_REST`, always on) is DSCLOG's; both sites are in every game's copy,
 each the game's own instruction in mode 1:
 
-- `REST_PRE` (`rest_spells`, 80675h, `mov word [bp-10h],0`: the rest's first move, before any slot
-  fills; not 806A0h's far call, whose segment word the overlay manager writes): with the rule, mode 0
-  and no fight (`PP_FIGHTING`; the rest's own test comes after), `RP_PASS` in a frame the overlay
-  manager can fix up (as `TURN_SITE`'s: the casts load the spells' overlay over the rest's): each
-  member's priest level, the better of 5B8:B1h and B6h, or its casting level as a ranger where that is
-  more (`RP_RANGER`: the ranger class's level, 13-16, less 7, a Seeker's 5, a Justifier's 9, as
-  `PROBE_RANGER_CAST`; not a human's earlier class while it sleeps; a ranger never raises `rp_best`,
-  the free cures' test), for those who can cast (`RP_ABLE`: status Okay
-  or New, none of Feeblemind, No spell use, Paralyzed, Charmed); then Neutralize Poison (118) on the
-  Poisoned (35), Cure Blindness (94) on the Blind (8), Cure Disease (96) on the Diseased (13) only
-  with no cleric or druid of `FREE_CURES` (5th) or more, Cell Adjustment (151) on the Diseased, then
-  `RP_WOUNDS`: the member (Okay to Out Cold) with the most hit points missing after the night's
-  natural healing (`RP_WORST`), the biggest cure of `RP_CURES` (Cure Light 71, Serious 112,
-  Critical 127, Heal 202: for 4, 10, 16 and 30 or more missing) of no more than that someone can cast
-  (`RP_CHOOSE`), else the smallest, else Cell Adjustment; at most `RP_MOST_CASTS` (24). A priest
-  casts what it knows (the game's known byte, 3800h:0168h + 8Ah a member; Heal by `NS_PRIEST_KNOWS`
-  with the new spells on) with a slot of the spell's level left (DS:4B11h + 1Eh a member + the level,
-  taken: pass 1 fills them again); a psionicist Cell Adjustment if its power byte (37F0h:0077h + 22h
-  a member + 13) has bits 3-7 and it has 5 PSP (taken off: pass 2 fills them again). Each cast is the
-  game's 5B8:20h with 809A2h's arguments (target, caster, spell, 0, far &[BP-2], 0, 0, 0, 8, 63h, the
-  level, the caster's side), as the free cures: the spells' own dice and kits, the dice log's spell
-  lines.
+- `REST_PRE` (`rest_spells`, 80675h, `mov word [bp-10h],0`) is the rest's first move, before any slot fills. (Not 806A0h's far call, whose
+  segment word the overlay manager writes.) With the rule, mode 0 and no fight (`PP_FIGHTING`; the rest's own test comes after), it runs `RP_PASS` in a
+  frame the overlay manager can fix up, as `TURN_SITE`'s, because the casts load the spells' overlay over the rest's.
+  1. **Each member's priest level** is the better of 5B8:B1h and B6h, or its casting level as a ranger where that is more (`RP_RANGER`: the ranger
+     class's level, 13-16, less 7, a Seeker's 5, a Justifier's 9, as `PROBE_RANGER_CAST`; not a human's earlier class while it sleeps). A ranger
+     never raises `rp_best`, the free cures' test. Only those who can cast count (`RP_ABLE`: status Okay or New, none of Feeblemind, No spell use,
+     Paralyzed, Charmed).
+  2. **The conditions**: Neutralize Poison (118) on the Poisoned (35), Cure Blindness (94) on the Blind (8), Cure Disease (96) on the
+     Diseased (13) only with no cleric or druid of `FREE_CURES` (5th) or more, and Cell Adjustment (151) on the Diseased.
+  3. **The wounds** (`RP_WOUNDS`), at most `RP_MOST_CASTS` (24) casts: the member, Okay to Out Cold, with the most hit points missing after the night's
+     natural healing (`RP_WORST`) gets the biggest cure of `RP_CURES` that is no more than that and that someone can cast (`RP_CHOOSE`): Cure Light 71,
+     Serious 112, Critical 127 and Heal 202, for 4, 10, 16 and 30 or more missing. Else the smallest, else Cell Adjustment.
+
+  A priest casts what it knows (the game's known byte, 3800h:0168h + 8Ah a member; Heal by `NS_PRIEST_KNOWS`
+  with the new spells on) with a slot of the spell's level left (DS:4B11h + 1Eh a member + the level). A psionicist casts Cell Adjustment if its power
+  byte (37F0h:0077h + 22h a member + 13) has bits 3-7 and it has 5 PSP. Both are taken; pass 1 then fills the slots again, and pass 2 the PSP. Each
+  cast is the game's 5B8:20h with 809A2h's arguments (target, caster, spell, 0, far &[BP-2], 0, 0, 0, 8, 63h, the
+  level, the caster's side), as the free cures. So it has its spell's dice, its caster's kit and a spell's line in the dice log.
 - `REST_HP` (`rest_hp`, 808AFh, `mov [es:bx],ax`: ES:BX the creature, AX the sheet's most): with the
   rule and mode 0, HP + `REST_NATURAL` (3) + CON's hit point bonus (`REST_CON`: the game's table,
   40B1h:0052h + CON, at most 25, as `CON_SHARE` reads it; a warrior's if one of the classes' groups,
@@ -1492,26 +1479,35 @@ says what was done with each.
 
 ### The spell records, Stinking Cloud, Chaos and Free Action
 
-The spell records (spell s at file 41F70h + 20h x s: +4 the duration's dice,
-count low and sides high, +5 that a caster level, +7 the unit, 60 a round, -1
-charges or -9999 until removed; +12h's 80h a save negating the damage;
-+1Ch..+1Eh the damage's dice; +1Fh the save, bit 0 one allowed), changed in the
-Loader's copy of DSUN.EXE: Bestow Curse and Blood Flow allow a save, Bestow
-Curse lasts until removed (+7 -9999), a save
-negates Flaming Sphere, Grease holds for the round (0d0 of unit 0 before: the hold ended at the clock's next step), Solid Fog's and Minor Spell Turning's times, Cause
-Fear's, Quicksand no save, Ironskin a blow a caster level (its level divisor,
-shared with the damage formula, made 1), Turn Pebble to Boulder 3d6+8 (each
-patch named for it in `gamepatch.py`). Remove Curse's handler (79545h) ends
-Cursed: its STR test made shorter, then a jump into the end of Dispel Magic's
-loop over the effects (793C0h), which ends effect AL and leaves for the
-handler's end (`remove_curse_ends_curse`; the sequel's the same at 66311h into
-6615Dh). Dispel Magic leaves Cursed alone: its loop's table of the ten effects
-it skips (CS:0D6Eh, file 7990Eh) sent each through ten words to one skip, so the
-dispatch is made a plain jump there and the first of those words an eleventh
-key, 12 (`dispel_skips_curse_*`; the sequel's at 660A5h, 660BAh, 66B75h, Cursed
-22). Bless leaves it too: the clashes' switch (78480h, CS:0647h) sent Blessed to
-"Cursed ended, Blessed not added"; its word is the switch's no-clash 7864Ch
-(`bless_keeps_curse`; the sequel's word at 8274Ah). Then three sites:
+Spell s's record is at file 41F70h + 20h x s:
+
+| Offset | What |
+|---|---|
+| +4, +5 | the duration's dice, count low and sides high, and the same a caster level |
+| +7 | its unit: 60 a round, -1 charges, -9999 until removed |
+| +12h | 80h: a save negates the damage |
+| +1Ch to +1Eh | the damage's dice |
+| +1Fh | the save, bit 0 one allowed |
+
+The Loader's copy of DSUN.EXE changes these records (each patch is named for its spell in `gamepatch.py`):
+
+- Bestow Curse and Blood Flow allow a save, and Quicksand none. A save negates Flaming Sphere.
+- Bestow Curse lasts until removed (+7 -9999). Solid Fog, Minor Spell Turning and Cause Fear have the manual's times.
+- Grease holds for the round (it was 0d0 of unit 0, so the hold ended at the clock's next step).
+- Ironskin stops a blow a caster level (its level divisor, shared with the damage formula, made 1).
+- Turn Pebble to Boulder does 3d6+8.
+
+**Who ends Cursed:**
+
+- **Remove Curse** does. Its handler (79545h) has its STR test made shorter, then a jump into the end of Dispel Magic's loop over the effects
+  (793C0h), which ends effect AL and leaves for the handler's end (`remove_curse_ends_curse`; the sequel's the same at 66311h into 6615Dh).
+- **Dispel Magic** doesn't. Its loop has a table of the ten effects it skips (CS:0D6Eh, file 7990Eh), each sent through its word to one skip. The
+  dispatch is made a plain jump there, and the first of the ten words an eleventh key, 12 (`dispel_skips_curse_*`; the sequel's at 660A5h, 660BAh, 66B75h,
+  Cursed 22).
+- **Bless** doesn't. The clashes' switch (78480h, CS:0647h) sent Blessed to "Cursed ended, Blessed not added". Its word is now the switch's no-clash
+  7864Ch (`bless_keeps_curse`; the sequel's word at 8274Ah).
+
+Three more spells have sites:
 
 - **Stinking Cloud**: the record's dice made 1d4 and DSCLOG's `STINK_SITE`
   (76D73h, in the time's routine, which rolls the dice with no bonus) adds the
@@ -1519,13 +1515,10 @@ key, 12 (`dispel_skips_curse_*`; the sequel's at 660A5h, 660BAh, 66B75h, Cursed
 - **Chaos**: `CHAOS_SITE` over the save modifiers' "sub si,100" (79F80h), the
   -100 for anyone not a warrior, skipped for a creature of INT 21 or more, or 4
   or less.
-- **Free Action**: its handler (79406h), shared with Remove Paralysis and
-  Protection from Paralysis (the spells' table at 79936h, their words at
-  +4Ch), removes Slowed, then Paralyzed unless the creature is Poisoned; it is
-  made a loop over the effects to remove pushed on the stack, through its own
-  two far calls (their segment words, which the overlay manager fixes up, kept
-  where they were), and Free Action's word points at a start that takes Stuck
-  off first (`free_action_stuck`, `free_action_loop` and the three words).
+- **Free Action** shares its handler (79406h) with Remove Paralysis and Protection from Paralysis (the spells' table at 79936h, their words at
+  +4Ch). It removes Slowed, then Paralyzed unless the creature is Poisoned. It is made a loop over the effects to remove, pushed on the stack,
+  through its own two far calls. (Their segment words, which the overlay manager fixes up, stay where they were.) Free Action's word points at a
+  start that takes Stuck off first (`free_action_stuck`, `free_action_loop` and the three words).
 
 Hold Undead's level, Color Spray's and a classless creature's level for its
 saves (`HOLD_HD_SITE`, `SPRAY_SITE`, `HD_SAVE_SITE`) are with the game's own

@@ -205,22 +205,21 @@ twin:
 - **Spell slots.** Battle Mage (−1 wizard), Crusader (−1 priest), Seeker and
   Justifier (their priest tables, `SEEKER_SLOTS`, by ranger level, in place of the game's),
   Elementalist (a level behind, `PROBE_SLOT_LEVEL`; but at least 1 at a spell level its own cleric
-  level reaches, 2 × the spell level − 1, `PROBE_SLOTS`). Where: `PROBE_SLOTS` (`INT B6h`, new: the
+  level reaches, 2 × the spell level − 1, `PROBE_SLOTS`). Where: `PROBE_SLOTS` (`INT B6h`: the
   end of the game's slot routine, `mov ax,[bp-2]` at DSUN.EXE 5E255h) and `PROBE_SLOT_LEVEL` (`INT
-  B5h`, new: where it takes a class's level, `mov al,es:[bx+24h]` at 5E1F6h);
+  B5h`: where it takes a class's level, `mov al,es:[bx+24h]` at 5E1F6h);
   `GameData.max_spell_slots` with `kits.slots` and `kits.slot_level`.
-- **A power's PSP.** Mind Bender, Kineticist, Titan Mind (psychometabolism 2 less, telepathy 2
-  more), Wasteland Seer (every power 2 less under the open sky, 1 more under a roof: a party
-  member's `KIT_OUTDOORS` bit; `PSI_KIT` gives `KIT_SEER_ROOF` for the roof) (by discipline: powers
-  0-5 psychokinesis, 6-19 psychometabolism, 20-33 telepathy, the defence modes among them; never
-  below 1). Where: the powers' table (8 bytes a power, at the load segment + 3FB9h: `+1` the cost to
-  use, `+2` to keep up, 63h for none; `+5` FEh for a defence mode). `PROBE_PSP_USE` (`INT B4h`, new:
-  where the routine using a power has its cost in DI, its table's or worked out for Enhanced
-  Strength and Domination, DSUN.EXE 5CBE7h), `PROBE_PSP_TABLE` (`INT B3h`, new: the table's cost
-  read in the check whether a power can be used, 5CAA3h, and for the half a failed power costs,
-  5CCA2h), `PSP_HOVER` (site `PSP_HOVER_SITE`, 890A1h: the USE screen's line under the pointer, the
-  kit's cost for the character on show), `PROBE_PSP_DEFENCE` (`INT B2h`, new: a defence mode's cost taken off, 5D820h);
-  `kits.psp_cost`. Monsters' powers (5A773h) are left alone.
+- **A power's PSP**, never below 1, but a cost of 0 stays 0 (`kits.psp_cost`). Monsters' powers (5A773h) are left alone.
+  - Who: Mind Bender (telepathy 2 less, psychokinesis 2 more), Kineticist (the other way about), Titan Mind (psychometabolism 2 less, telepathy 2
+    more), and Wasteland Seer (every power 2 less under the open sky, 1
+    more under a roof: a party member's `KIT_OUTDOORS` bit; `PSI_KIT` gives `KIT_SEER_ROOF` for the roof).
+  - The disciplines: powers 0-5 are psychokinesis, 6-19 psychometabolism, and 20-33 telepathy, the defence modes among them.
+  - The powers' table has 8 bytes a power, at the load segment + 3FB9h: `+1` the cost to use, `+2` to keep up (63h for none), `+5` FEh for a defence
+    mode.
+  - `PROBE_PSP_USE` (`INT B4h`, 5CBE7h): the routine using a power has its cost in DI, its table's, or worked out for Enhanced Strength and Domination.
+  - `PROBE_PSP_TABLE` (`INT B3h`): the table's cost, read in the check whether a power can be used (5CAA3h) and for the half a failed power costs (5CCA2h).
+  - `PSP_HOVER` (site `PSP_HOVER_SITE`, 890A1h): the USE screen's line under the pointer, the kit's cost for the character on show.
+  - `PROBE_PSP_DEFENCE` (`INT B2h`, 5D820h): a defence mode's cost taken off.
 - **A cure's healing.**
   - Healer and Rescuer: +1 a die of Cure Light, Serious and Critical Wounds (spells 71, 112, 127), and 1 more from Cell
     Adjustment (`CELL_PLUS`).
@@ -281,7 +280,7 @@ twin:
   - *A scroll*: see [Preservers' INT](DEVELOPMENT-RULES.md#preservers-int). *Armour*: the game has no armour rule for a single
     class's spells (the multiclass preserver's is the class restrictions'), so it casts in the light armour it may wear.
 - **A power's PSP to keep it up.** Mind Bender, Kineticist, Titan Mind, Wasteland Seer (as the cost
-  to use it; 63h, none, left alone). Where: `PROBE_PSP_KEEP` (`INT B0h`, new: the table's `+2` read
+  to use it; 63h, none, left alone). Where: `PROBE_PSP_KEEP` (`INT B0h`: the table's `+2` read
   where the round's cost is taken, 5CE49h, the combatant in SI) and `PROBE_PSP_KEEP_DX` (`INT AEh`,
   new: the check whether a power can be kept up, 5CB02h, the combatant in DX). The monsters' cost
   lookups (5D4DAh, 5D4EFh) are left alone.
@@ -292,18 +291,18 @@ twin:
 - **Casting though hit.** Battle Mage. Where: a hit's damage marks its creature hit this round (`mov
   byte es:[si+0AFh],1`, 58733h, in the routine taking damage off; cleared at a round's start,
   57621h), and a marked character can't choose a spell on the USE screen (892F3h, 55898h) and has a
-  queued one dropped (8991Bh): `PROBE_HIT_ROUND` (`INT ADh`, new) doesn't mark a Battle Mage.
+  queued one dropped (8991Bh): `PROBE_HIT_ROUND` (`INT ADh`) doesn't mark a Battle Mage.
 - **A wizard spell cast a level higher.** Arcanist (its preserver spells' duration and damage, the
   new wizard spells too; not the spell levels it may cast; anybody's sheet, a defiler's too). Where: `PROBE_SPELL_LEVEL`'s `ARC_LEVEL`
   (`kits.arc_level`), as the Spirit Caller's `SKY_LEVEL`.
 - **THAC0.** Scholar (1 worse). Swashbuckler, Crusader, Battle Mage, Mind Warrior: a warrior's (21
   less the kit's level, where better) with the kit's chosen weapon spec alone (without weapon
   specialization, its kinds), on the attack: `WAR_HIT` in `PROBE_ATTACKS`, from the creature's
-  `+1Fh`. Where (the Scholar's): `PROBE_THAC0` (`INT B7h`, new: the end of the game's
+  `+1Fh`. Where (the Scholar's): `PROBE_THAC0` (`INT B7h`: the end of the game's
   THAC0 routine, `mov ax,14h / sub ax,si` at DSUN.EXE 876BBh, which every write of a creature's
   THAC0, `+1Fh`, uses: on making a character, 66CE0h, and at a level up, 86D7Eh and 87A91h).
 - **Initiative.** Military Scout (its `KIT_OUTDOORS` bit); Myrmidon (2 less). Where:
-  `PROBE_INIT` (`INT B8h`, new: the round's 20 added at DSUN.EXE 5750Eh). And the Wayfinder (Path-finder: each party member 1 more while a Wayfinder of
+  `PROBE_INIT` (`INT B8h`: the round's 20 added at DSUN.EXE 5750Eh). And the Wayfinder (Path-finder: each party member 1 more while a Wayfinder of
   the party is New or Okay, `PATH_UP`, and the Wayfinder's own 2 more, `WAYFINDER_INIT`,
   `kits.WAYFINDER_INITIATIVE`). Where: `PROBE_INIT`; `GameData.path_finder`.
 - **To hit with a missile.** Military Scout (a bow, sling or staff sling, its `KIT_OUTDOORS` bit: `kind_of_type`
@@ -323,7 +322,7 @@ twin:
   - The poison's own damage comes back through this routine with the Poisoner as its attacker, and would poison again, hit after
     hit, without the `[BP+12h]` test.
 - **An arrow's plus.** Spellarcher (its spell arrows from a bow: +1 from 5th preserver level, +2 from 9th, `ARROW_PLUS_NOW`; other arrows as they are). Where: `PROBE_ARROW` (`INT
-  85h`, new: `mov es:[0006h],al`, DSUN.EXE 58D27h, in the routine finding a missile weapon's
+  85h`: `mov es:[0006h],al`, DSUN.EXE 58D27h, in the routine finding a missile weapon's
   ammunition, 58C8Fh, `[BP+0Ch]` the weapon's type): `ES:[6]` is the plus the shot's damage adds
   (58992h) and its +1/+2/+3 damage kinds take where better than the bow's (581C4h). The shooter is
   `WHOSE_TURN`'s combatant; `kits.arrow_plus`. The weapon spec: `KINDS_ALLOWED` gives a Spellarcher
@@ -422,7 +421,7 @@ twin:
   new: `mov al,es:[bx+0]`, 87308h, the die read from the class's hit point group in the routine
   rolling a level's hit points, 87250h, which both a level up and the creation screen call; `[BP-4]`
   the sheet). The creation screen's range (the least and most hit points it allows, `DS:[4998h]` and
-  `[4996h]`, worked out with the rolls by 655D6h): `PROBE_CR_DIE` (`INT A3h`, new: `mov
+  `[4996h]`, worked out with the rolls by 655D6h): `PROBE_CR_DIE` (`INT A3h`: `mov
   al,es:[bx+14Ah]`, 65677h, the die from its table by creation class). `kits.hit_die`.
 - **Max PSP.** Mind Warrior (a fifth fewer, rounded down: `kits.MIND_PSP`, `kits.max_psp`).
   - *At a level up*: `PROBE_MAX_PSP` (`INT A4h` over `les bx,[bp-8]`, 8748Fh, the sum in SI before it goes in the sheet), in the routine
@@ -535,7 +534,7 @@ How each of these is done:
   (78FDAh, `mov dx,[es:bx+42h]`: a sound to play, 4 if 0) and at `+44h` (81DE3h, `mov
   ax,[es:bx+44h]`: played if not 0), and the kit byte (`+43h`) and second sphere (`+45h`) are their
   high bytes, 0 in every one of the game's sheets: `PROBE_SOUND_42` and `PROBE_SOUND_44` (`INT 9Bh`,
-  `INT 9Ah`, new, 4 bytes each) read the low byte alone (`movzx`).
+  `INT 9Ah`, 4 bytes each) read the low byte alone (`movzx`).
 - **A kit for a dual-classing human's new class.** For a human with none yet: `DK_ASK` asks none of one whose kit byte has a place's bits
   (`KIT_PLACES_BITS`) and isn't `KIT_OPEN`. `OWN_BIT` alone isn't a kit.
   - *Where*: `PROBE_DUAL_KIT` (`INT 99h` over `cmp word [bp+8],0Ch`, 4 bytes at 86D90h, the compare done after, its flags back with
@@ -572,8 +571,8 @@ How each of these is done:
   backpack if it can't be, as anything else does. Each change leaves nothing to change again.
 - **Caster level, a spell's level.** Elementalist, Healer. Where: the caster level routine (81B16h:
   the spell levels it casts, Dispel Magic) and the effect level routine (5E25Ch: durations and
-  damage) count a class whose mask meets the spell's: `PROBE_EL_CAST` (`INT A0h`, new: `mov
-  edx,es:[si+19Dh]`, 81B42h) and `PROBE_EL_LEVEL` (`INT 9Fh`, new: `mov ebx,es:[bx+19Dh]`, 5E375h)
+  damage) count a class whose mask meets the spell's: `PROBE_EL_CAST` (`INT A0h`: `mov
+  edx,es:[si+19Dh]`, 81B42h) and `PROBE_EL_LEVEL` (`INT 9Fh`: `mov ebx,es:[bx+19Dh]`, 5E375h)
   give a spell of its second sphere its own cleric's bit too, and a Healer a spell of its element's
   druid (`HEALER_COSMOS`); `kits.spell_spheres`, `GameData.effect_caster_level`.
 - **Weapons.** Elementalist (its second sphere's as well as its own). Where: `CLASS_FORBIDS`'s
@@ -715,39 +714,33 @@ them from the player's Shattered Lands, in colours Wake keeps. Without it (`beas
 
 ([In the kits page](KITS.md#spellarcher): the Spellarcher; `spellarrows.py`.)
 
-**The buttons.** Outside a fight, `PP_SHOW` gives a Spellarcher
-(`KIT_SPELLARCHER` awake) a button in the USE screen's ability row for each
-touch spell it knows (`ARROW_KNOWS`: the game's known table, `ARROW_SPELLS`:
-Chill Touch, Shocking Grasp, Vampiric Touch; its first place, Burning Hands, is
-never offered, a cone and not a touch, and kept so the others keep
-their places, `spellarrows.RETIRED`), as it gives a thief
-Pick Pockets: the first where a priest's Turn Undead is (APFM 2BEFh), unless a
-thief's purse or a priest's element has it, the rest in the row's spare places
-to its right (2BE7h-2BEAh, `PP_EXTRAS`: each drawn with Turn Undead's frame and
-handler, its icon loaded and let go of by the game's routines, `PP_CLOSE`
-letting go of them all as the screen closes). Kind 2-5 (`PP_ARROWS`+N), icons
-ICON 3049-3052 (`icons.arrow_spell_icon`: the touch spell's tile, the hand taken
-off, an arrow in its lines), names CHILL ARROWS and so on (`PP_TEXT`),
-descriptions by `PP_INFO` (each under the description box's 195 bytes). Let go
-of, the screen closes as for the thief's, and `PP_ARM` goes to `ARROWS_ARM`:
-nothing readied, then `ARROWS_ASK` in a frame the overlay manager can fix up,
-which hands the click to the Loader as an item used on the map is (`USE_ITEM`
-`ARROWS_BY` FE00h and the member, `USE_WHO` the spell's place). Made, the Loader
-answers with no text and nothing is shown; refused (not known, no slot), its
-words (`PICK_TEXT`) are.
+**The buttons.** Outside a fight, `PP_SHOW` gives a Spellarcher (`KIT_SPELLARCHER` awake) a button in the USE screen's ability row for each touch
+spell it knows, as it gives a thief Pick Pockets.
 
-**The Loader** (`SpellArrows.make`) takes a slot of the touch spell's level from
-the wizard slots left (`SLOTS_LEFT`; with none left, it tells the player) for one arrow
-(`ARROWS_A_SLOT`, as the Spellarcher of *Dragon* #214's "The Complete Half-Elf" casts a spell onto
-an arrow). The Spellarcher keeps one stack of each spell, `STACK_MOST` (24) at
-most: the arrow joins that spell's stack wherever it is (its count up by one; a
-full stack takes none and uses no slot); with none, a new stack of the game's
-Arrows (type 62) goes in the quiver when it is empty (`npcitems.add_to` with the
-ammunition slot; `weaponchoice.bow_ahead` then puts the bow ahead of it in the
-list), else in a backpack cell. The stack is named Chill, Shocking or
-Vampiric Arrows (names 16Dh-16Fh; 16Ch, Burning, kept unused), their pictures objects 2614-2621 (the Arrows'
-icon, its heads in the spell's colours), value 0. They last until shot: nothing
-takes them away at a rest. They are readied and put away as any arrows.
+- **Which spells**: `ARROW_KNOWS` reads the game's known table for `ARROW_SPELLS`: Chill Touch, Shocking Grasp, Vampiric Touch. The list's first place,
+  Burning Hands, is a cone and not a touch, so it is never offered. It stays so that the others keep their places (`spellarrows.RETIRED`).
+- **Where**: the first is where a priest's Turn Undead is (APFM 2BEFh), unless a thief's purse or a priest's element has it. The rest are in the row's
+  spare places to its right (2BE7h-2BEAh, `PP_EXTRAS`), each drawn with Turn Undead's frame and handler. The game's routines load each icon, and
+  `PP_CLOSE` lets go of them all as the screen closes.
+- **What they show**: kind 2-5 (`PP_ARROWS`+N), icons ICON 3049-3052 (`icons.arrow_spell_icon`: the touch spell's tile, the hand taken off, an arrow
+  in its lines), names CHILL ARROWS and so on (`PP_TEXT`), and descriptions by `PP_INFO`, each under the description box's 195 bytes.
+- **The click**: as the button is let go of, the screen closes as for the thief's, and `PP_ARM` goes to `ARROWS_ARM`. Nothing is readied. `ARROWS_ASK`, in a frame the
+  overlay manager can fix up, hands the click to the Loader as an item used on the map is (`USE_ITEM` `ARROWS_BY` FE00h and the member, `USE_WHO`
+  the spell's place).
+- **The answer**: with the arrow made, the Loader answers with no text and nothing is shown. Refused (not known, no slot), its words are
+  (`PICK_TEXT`).
+
+**Making one** (`SpellArrows.make`). The Loader takes a slot of the touch spell's level from the wizard slots left (`SLOTS_LEFT`) for one arrow
+(`ARROWS_A_SLOT`, as the Spellarcher of *Dragon* #214's "The Complete Half-Elf" casts a spell onto an arrow). With none left, it tells the
+player.
+
+- The Spellarcher keeps one stack of each spell, `STACK_MOST` (24) at most. The arrow joins that spell's stack wherever it is. A full stack takes
+  none and uses no slot.
+- With no stack, a new one of the game's Arrows (type 62) goes in the quiver when it is empty (`npcitems.add_to` with the
+  ammunition slot; `weaponchoice.bow_ahead` then puts the bow ahead of it in the list), else in a backpack cell.
+- The stack is named Chill, Shocking or Vampiric Arrows (names 16Dh-16Fh; 16Ch, Burning, kept unused). Its pictures are objects 2614-2621 (the
+  Arrows' icon, its heads in the spell's colours), and its value 0.
+- They last until shot, as a rest takes nothing away. They are readied and put away as any arrows.
 
 **The hit.** The weapon attack routine (5883Ah) casts only the weapon's own spell on a hit: its item's +0Fh, the spell + 1, at 58B63h, cast
 by 598:89h with the attacker as the caster and level 6 for every weapon's spell. The arrows hold no spell themselves, so nothing else in
@@ -807,26 +800,26 @@ locals two bytes lower: the damage bonus `[BP-14h]`):
 | the backstab's multiplier | Assassin (one more, x3 to x6) | `STAB_TIMES` (site 53, Thieves as in AD&D's) | 5D11Bh (58A80h) |
 | movement | Stalker, Rescuer | `KIT_MOVE` from `CAH_MOVE` | 5B838h (57566h) |
 | the two-weapon penalty | Ghetto Fighter, Twin-blade, Battle Dancer | `KIT_TWO` from `PROBE_TWO` | 5DE7Ch (59634h) |
-| initiative | Myrmidon, Wayfinder, Military Scout | `KIT_INIT` (site 60, new) | `add dx,14h` at 5B7E9h (5750Eh), SI the creature |
-| casting level | Seeker (the ranger level less 5), Justifier (less 9) | `KIT_RANGER_CAST` (site 61, new); `RANGER_DROP` in `RANGER_LEVEL` | the caster level routine's `sub dx,7`, 97E00h (81B6Ah); the spell's level, 629F0h (5E3B8h) |
+| initiative | Myrmidon, Wayfinder, Military Scout | `KIT_INIT` (site 60) | `add dx,14h` at 5B7E9h (5750Eh), SI the creature |
+| casting level | Seeker (the ranger level less 5), Justifier (less 9) | `KIT_RANGER_CAST` (site 61); `RANGER_DROP` in `RANGER_LEVEL` | the caster level routine's `sub dx,7`, 97E00h (81B6Ah); the spell's level, 629F0h (5E3B8h) |
 | the READ LANG. line on the Effects screen | Shinobi | `RL_LINE_OF` in `EF_LINES_OF` (its chance `SH_READ_LANG`'s, at its thief level) | |
-| a second sphere's spells | Elementalist (the sheet's `+3Fh`, low three bits) | `EL_SPHERE` (sites 90-92, new) | `add sp,4` after each call to 62B45h (spell, class) that has the member: 62CAEh in 62C00h (the USE screen's spells known; DI the member), 629BEh in 628AFh (the cast's level) and 97DE1h in 97DC5h (the caster level; both `[BP+6]`) |
-| PSP costs | Mind Bender, Kineticist, Titan Mind, Wasteland Seer (and a thri-kreen psionicist of a ready-made party) | `PSP_USE`, `PSP_TABLE`, `PSP_DEFENCE`, `PSP_KEEP`, `PSP_KEEP_DX` (sites 191-195, new; `KIT_PSP`, `PSI_KIT`, `KIT_PSP_OF` as DSCLOG's, `FIGHTER_CR` the combatant's creature) | the power routines' cost in DI, 6178Eh (5CBE7h); the powers' table (3D0h:7E0h, 3 bytes a power: SL's 8) read at 6162Dh (5CAA3h), 6183Dh (5CCA2h), 619DCh (5CE49h), 616A8h (5CB02h); a defence paid, 61FA1h (5D820h) |
-| PSP at a level up | Mind Warrior (a fifth fewer, asleep too) | `KIT_MAX_PSP` (site 198, new) | `les bx,[bp-8]` 95172h (8748Fh); `PSP_SCORES` first, as SL's, for every member: the sequel keeps SL's slip of WIS read from the creation screen's record (95110h: DS:142Dh) and its 8-long tables |
-| hit dice at a level up | Battle Mage (d6, 2 past 10th), Arcanist (d3, 1 past 10th) | `KIT_HIT_DIE`, `KIT_HIT_GAIN` (sites 196, 197, new; `HIT_KIT` for the kit's own class, `[BP+8]`) | the group's die `mov al,es:[bx+0]` 95014h (87308h) and its gain past the dice `mov al,es:[bx+2]` 95000h |
-| hit dice and PSP at creation | Battle Mage (d6), Arcanist (d3), Mind Warrior (a fifth fewer PSP) | `CR_DIE` (site 200, new; `CR_KIT_STALE` a kit left from other classes taken away), `CR_PSP` (site 201, new); `KIT_REROLL` from `KIT_ROW` (site 65), `KIT_MADE`, `KIT_ROLLS_DUE` | the creation hit points' routine 6D1EDh (5C0h:66h; 655D6h), its die for the most `mov al,es:[bx+11Dh]` 6D28Fh (65677h), its rolls by the level up's routine (`KIT_HIT_DIE`); the creation PSP routine 6D75Dh (5C0h:6Bh; 65B39h), its WIS bonus and end 6D85Eh made the site, the WIS test's `jna` at 6D842h sent to a `xor ax,ax` before it; the reroll calls those routines through the far addresses of the panel's calls 6BBDFh and 6B749h, the backdrop's 6BC38h (`WP_CALLS`) |
-| casting after a hit | Battle Mage | `HIT_ROUND` (site 199, new) | the hit's mark `mov byte es:[si+0B2h],1` 5CD76h (58733h), SI the creature |
-| casting level for duration and damage | Arcanist (wizard spells +1), Spirit Caller, Wasteland Seer and a thri-kreen psionicist of a ready-made party (priest spells +2 under the open sky, -1 under a roof, at least 1) | `KIT_CAST_LEVEL` (site 205, new) | `inc byte [bp-1]` at the end of 628AFh's class loop (629FEh; SL's PROBE_SPELL_LEVEL at 5E3D1h): DI the level, `[BP+6]` the caster, `[BP+8]` the spell |
-| cures | Healer, Rescuer (+1 a die), Lifebinder (a die more; Blood Flow too); Cell Adjustment (+1, +1d4) | `KIT_CURE` (site 206, new); `CELL_MORE` in `CELL_HEAL` (site 11) | `push ax / jmp 65811h` at 66545h (SL's PROBE_CURE at 79619h), the healing pushed under the INT's frame; `[BP+0Eh]` the spell, `[BP+8]` the caster |
-| Cause Wounds | Wilderness Avenger (+1 a die) | `AVENGER_AREA`, `AVENGER_ONE` (sites 207, 208, new), `AV_CAUSE` | the damage stored after 80278h: `mov [bp-14h],ax` at 7E7A6h (SL's AREA_DMG at 754ECh), `mov [bp-6],ax` at 7F727h (WALL_DMG at 761A9h); DI the spell, `CAST_WHO`/`CAST_SPELL` TH_CAST's |
+| a second sphere's spells | Elementalist (the sheet's `+3Fh`, low three bits) | `EL_SPHERE` (sites 90-92) | `add sp,4` after each call to 62B45h (spell, class) that has the member: 62CAEh in 62C00h (the USE screen's spells known; DI the member), 629BEh in 628AFh (the cast's level) and 97DE1h in 97DC5h (the caster level; both `[BP+6]`) |
+| PSP costs | Mind Bender, Kineticist, Titan Mind, Wasteland Seer (and a thri-kreen psionicist of a ready-made party) | `PSP_USE`, `PSP_TABLE`, `PSP_DEFENCE`, `PSP_KEEP`, `PSP_KEEP_DX` (sites 191-195; `KIT_PSP`, `PSI_KIT`, `KIT_PSP_OF` as DSCLOG's, `FIGHTER_CR` the combatant's creature) | the power routines' cost in DI, 6178Eh (5CBE7h); the powers' table (3D0h:7E0h, 3 bytes a power: SL's 8) read at 6162Dh (5CAA3h), 6183Dh (5CCA2h), 619DCh (5CE49h), 616A8h (5CB02h); a defence paid, 61FA1h (5D820h) |
+| PSP at a level up | Mind Warrior (a fifth fewer, asleep too) | `KIT_MAX_PSP` (site 198) | `les bx,[bp-8]` 95172h (8748Fh); `PSP_SCORES` first, as SL's, for every member: the sequel keeps SL's slip of WIS read from the creation screen's record (95110h: DS:142Dh) and its 8-long tables |
+| hit dice at a level up | Battle Mage (d6, 2 past 10th), Arcanist (d3, 1 past 10th) | `KIT_HIT_DIE`, `KIT_HIT_GAIN` (sites 196, 197; `HIT_KIT` for the kit's own class, `[BP+8]`) | the group's die `mov al,es:[bx+0]` 95014h (87308h) and its gain past the dice `mov al,es:[bx+2]` 95000h |
+| hit dice and PSP at creation | Battle Mage (d6), Arcanist (d3), Mind Warrior (a fifth fewer PSP) | `CR_DIE` (site 200; `CR_KIT_STALE` a kit left from other classes taken away), `CR_PSP` (site 201); `KIT_REROLL` from `KIT_ROW` (site 65), `KIT_MADE`, `KIT_ROLLS_DUE` | the creation hit points' routine 6D1EDh (5C0h:66h; 655D6h), its die for the most `mov al,es:[bx+11Dh]` 6D28Fh (65677h), its rolls by the level up's routine (`KIT_HIT_DIE`); the creation PSP routine 6D75Dh (5C0h:6Bh; 65B39h), its WIS bonus and end 6D85Eh made the site, the WIS test's `jna` at 6D842h sent to a `xor ax,ax` before it; the reroll calls those routines through the far addresses of the panel's calls 6BBDFh and 6B749h, the backdrop's 6BC38h (`WP_CALLS`) |
+| casting after a hit | Battle Mage | `HIT_ROUND` (site 199) | the hit's mark `mov byte es:[si+0B2h],1` 5CD76h (58733h), SI the creature |
+| casting level for duration and damage | Arcanist (wizard spells +1), Spirit Caller, Wasteland Seer and a thri-kreen psionicist of a ready-made party (priest spells +2 under the open sky, -1 under a roof, at least 1) | `KIT_CAST_LEVEL` (site 205) | `inc byte [bp-1]` at the end of 628AFh's class loop (629FEh; SL's PROBE_SPELL_LEVEL at 5E3D1h): DI the level, `[BP+6]` the caster, `[BP+8]` the spell |
+| cures | Healer, Rescuer (+1 a die), Lifebinder (a die more; Blood Flow too); Cell Adjustment (+1, +1d4) | `KIT_CURE` (site 206); `CELL_MORE` in `CELL_HEAL` (site 11) | `push ax / jmp 65811h` at 66545h (SL's PROBE_CURE at 79619h), the healing pushed under the INT's frame; `[BP+0Eh]` the spell, `[BP+8]` the caster |
+| Cause Wounds | Wilderness Avenger (+1 a die) | `AVENGER_AREA`, `AVENGER_ONE` (sites 207, 208), `AV_CAUSE` | the damage stored after 80278h: `mov [bp-14h],ax` at 7E7A6h (SL's AREA_DMG at 754ECh), `mov [bp-6],ax` at 7F727h (WALL_DMG at 761A9h); DI the spell, `CAST_WHO`/`CAST_SPELL` TH_CAST's |
 | spells known | Healer (the cosmos: a spell's sphere byte 20h, or `COSMOS_MORE` at +2060), Healer and Lifebinder (no harming spells: SL's, and the sequel's own Heartseeker, Energy Drain and Symbol of Pain, `ravager.RAV_SEQUEL_HARMS`), Wilderness Avenger (no healing ones) | `HEALER_COSMOS`, `KIT_BARS` in `EL_SPHERE` (sites 90-92) | as the Elementalist's: the game's answer of 62B45h made yes or no |
-| a hit's poison | Poisoner (each hand's first melee hit a fight, `POISON_USED` at the header's +2088, cleared at the first round by `ACID_ROUND`; a weapon with a spell of its own casts that too, after the dose, as SL's does) | `POISON_HIT` (site 214, new), then `PLAIN_ARROW` (site 49) makes the hit's spell the monsters' poison, 273 (SL's 176 by its record), cast as a weapon's (`WEAPON_CAST`: level 6, no roll); for a weapon with its own spell, `POISON_HIT` puts 1 in an empty 308h:[7] (the attack's ammunition's spell), so the game's own second pass (5D2DCh, back to 5D202h) casts the weapon's spell after the dose | the hit's "does the weapon cast" test, `cmp word [es:bx+10h],0` at 5D20Dh (SL's 7A6DDh in the hit's special effects, which the sequel's weapon hits don't pass through) |
-| an arrow's plus | Spellarcher (its spell arrows from a bow, by name: +1 from 5th preserver level, +2 from 9th, +3 from 13th; anyone outside the party by its highest level) | `ARROW_PLUS` (site 215, new) | the ammunition routine's `mov es:[0009h],al`, 5D456h (SL's 58D27h): `308h:[9]` the plus the shot's damage adds (5D021h) and its magic takes where better than the bow's (5C7B5h) |
+| a hit's poison | Poisoner (each hand's first melee hit a fight, `POISON_USED` at the header's +2088, cleared at the first round by `ACID_ROUND`; a weapon with a spell of its own casts that too, after the dose, as SL's does) | `POISON_HIT` (site 214), then `PLAIN_ARROW` (site 49) makes the hit's spell the monsters' poison, 273 (SL's 176 by its record), cast as a weapon's (`WEAPON_CAST`: level 6, no roll); for a weapon with its own spell, `POISON_HIT` puts 1 in an empty 308h:[7] (the attack's ammunition's spell), so the game's own second pass (5D2DCh, back to 5D202h) casts the weapon's spell after the dose | the hit's "does the weapon cast" test, `cmp word [es:bx+10h],0` at 5D20Dh (SL's 7A6DDh in the hit's special effects, which the sequel's weapon hits don't pass through) |
+| an arrow's plus | Spellarcher (its spell arrows from a bow, by name: +1 from 5th preserver level, +2 from 9th, +3 from 13th; anyone outside the party by its highest level) | `ARROW_PLUS` (site 215) | the ammunition routine's `mov es:[0009h],al`, 5D456h (SL's 58D27h): `308h:[9]` the plus the shot's damage adds (5D021h) and its magic takes where better than the bow's (5C7B5h) |
 | to hit with the Fine Bow | Spellarcher (its starting bow, `ravkitstart.fine_bow`; the party transfer keeps the name, `ravager.FINE_BOW_NAME`), whatever the rules | `FINE_HIT` from `OFF_HAND` | 5CEE8h |
 | to hit with a bow, a long sword or a short sword (Bloodletter too) | an elf, anyone of the race (a race's, not a kit's), whatever the rules | `ELF_HIT` from `OFF_HAND`, after `FINE_HIT` | 5CEE8h |
-| spell arrows made | Spellarcher (a button on the USE screen out of a fight for each touch spell it knows; a press uses a slot for one arrow, `ravarrows.make` on the Loader's side: `RavDiceLog._answer_arrows`, `ARROWS_ON` at the header's +2098 to `extras_drawn` at +2112; the arrows' objects 22616-22620 and the buttons' ICON 3050-3052 in the Loader's copies, `ravarrows.chunks` and `resource_chunks`) | `SPELL ARROWS` on PICK POCKETS' sites 180-185 (`PP_SHOW`, `PP_PUT`, `PP_CLICK`, `PP_ARM`, `PP_TEXT`, `PP_INFO`; SL's `PP_EXTRAS`, `ARROWS_ARM`, `ARROWS_ASK`, `ARROW_KNOWS`) and `PP_CLOSE` (site 240, new) | the USE window's spare places 2BE7h-2BEAh beside Turn Undead's 2BEFh; the handler 9756Eh and draw 97743h through the USE overlay's stub (47C1h, entries 66h, 6Bh); the screen's close, `cmp word [2B9Ah],0` at 9659Eh |
-| spell slots | Elementalist (a level behind), Crusader and Battle Mage (1 fewer), Seeker, Justifier, Shinobi (their own tables, WIS left out: `seeker_slots`, `justifier_slots`) | `SLOT_BEHIND`, `BEHIND_LEAST`, `KIT_TABLE` in `ADND_SLOTS` (site 34); `SHINOBI_MAGE` (site 190, new); `VEILED_SLOT` | the slot routine 626B7h, per class: its call to 62A10h at 62893h (5E240h), and the "add sp,4" after its "casts wizard spells" call to 62B45h (spell 8) at 627D6h, so a Shinobi's thief class is asked (SI the member) |
-| a thief's wizard spells | Shinobi (its own 27, `SH_SPELLS`: `kits.RAV_SHINOBI_SPELLS`; cast at its thief level less 5, no most from 21st, `SH_CAST`; past 20th its `SHINOBI_HIGH` slots, `KIT_TABLE`); any thief past 20th with AD&D's tables and no preserver or wizard class (`SH_ROGUE_IS`: Dragon Kings' illusions, `SH_WHO`'s `SR` marks, `kits.RAV_ROGUE_SPELLS`; `ROGUE_SLOTS`, cast at its thief level less 14) | `SH_YES` before `EL_SPHERE` (sites 90-92); `SHINOBI_CAST_LEVEL` (site 209, new); `SH_PLACE_LEVEL` in `RANGER_LEVEL`; `SHINOBI_LEVEL_UP` (site 210, new) and the Shinobi parts of `PICK_ANY`, `PICK_PAGE`, `PICK_LIST`, `PICK_TOP`, `CR_PICKS` (`SH_FIRST_SPELLS`), `SCROLL_LEARN` and `NS_SCROLL` (`SH_ROLLS`: read languages then INT), `NS_SPOOK_SAVE` | the caster level's `add sp,4` after its class level call (98h:0C1h), 97DF1h (81B16h's loop); the level up's `cmp word [bp+8],0Bh`, 957ABh (SL's PROBE_LV_PICK place); header +2076 the read roll and chance, +2078 the spell's high byte, +2080 on the counts |
+| spell arrows made | Spellarcher (a button on the USE screen out of a fight for each touch spell it knows; a press uses a slot for one arrow, `ravarrows.make` on the Loader's side: `RavDiceLog._answer_arrows`, `ARROWS_ON` at the header's +2098 to `extras_drawn` at +2112; the arrows' objects 22616-22620 and the buttons' ICON 3050-3052 in the Loader's copies, `ravarrows.chunks` and `resource_chunks`) | `SPELL ARROWS` on PICK POCKETS' sites 180-185 (`PP_SHOW`, `PP_PUT`, `PP_CLICK`, `PP_ARM`, `PP_TEXT`, `PP_INFO`; SL's `PP_EXTRAS`, `ARROWS_ARM`, `ARROWS_ASK`, `ARROW_KNOWS`) and `PP_CLOSE` (site 240) | the USE window's spare places 2BE7h-2BEAh beside Turn Undead's 2BEFh; the handler 9756Eh and draw 97743h through the USE overlay's stub (47C1h, entries 66h, 6Bh); the screen's close, `cmp word [2B9Ah],0` at 9659Eh |
+| spell slots | Elementalist (a level behind), Crusader and Battle Mage (1 fewer), Seeker, Justifier, Shinobi (their own tables, WIS left out: `seeker_slots`, `justifier_slots`) | `SLOT_BEHIND`, `BEHIND_LEAST`, `KIT_TABLE` in `ADND_SLOTS` (site 34); `SHINOBI_MAGE` (site 190); `VEILED_SLOT` | the slot routine 626B7h, per class: its call to 62A10h at 62893h (5E240h), and the "add sp,4" after its "casts wizard spells" call to 62B45h (spell 8) at 627D6h, so a Shinobi's thief class is asked (SI the member) |
+| a thief's wizard spells | Shinobi (its own 27, `SH_SPELLS`: `kits.RAV_SHINOBI_SPELLS`; cast at its thief level less 5, no most from 21st, `SH_CAST`; past 20th its `SHINOBI_HIGH` slots, `KIT_TABLE`); any thief past 20th with AD&D's tables and no preserver or wizard class (`SH_ROGUE_IS`: Dragon Kings' illusions, `SH_WHO`'s `SR` marks, `kits.RAV_ROGUE_SPELLS`; `ROGUE_SLOTS`, cast at its thief level less 14) | `SH_YES` before `EL_SPHERE` (sites 90-92); `SHINOBI_CAST_LEVEL` (site 209); `SH_PLACE_LEVEL` in `RANGER_LEVEL`; `SHINOBI_LEVEL_UP` (site 210) and the Shinobi parts of `PICK_ANY`, `PICK_PAGE`, `PICK_LIST`, `PICK_TOP`, `CR_PICKS` (`SH_FIRST_SPELLS`), `SCROLL_LEARN` and `NS_SCROLL` (`SH_ROLLS`: read languages then INT), `NS_SPOOK_SAVE` | the caster level's `add sp,4` after its class level call (98h:0C1h), 97DF1h (81B16h's loop); the level up's `cmp word [bp+8],0Bh`, 957ABh (SL's PROBE_LV_PICK place); header +2076 the read roll and chance, +2078 the spell's high byte, +2080 on the counts |
 
 **The header's bytes** the Loader writes are in DSCLOG's places: `KIT_OUTDOORS` +350, `KIT_DANCE` +351, `KIT_WILD` +355.
 `RavDiceLog._kit_tick` makes them writable while the kits are on and keeps them as Shattered Lands' dice log does.

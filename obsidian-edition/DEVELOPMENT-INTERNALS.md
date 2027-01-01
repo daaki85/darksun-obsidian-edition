@@ -511,21 +511,19 @@ can't take more: it is the HMA's, 512 bytes free (`FAR_TOP` FE00h).
 
 ### Upper memory moved down
 
-DOSBox makes its upper memory block at D000h, but
-C800h-CFFFh is RAM too, and DOSBox's tables use only its first 192 paragraphs
-(at most a few more later: a program asking for more than 20 file handles,
-INT 21h AH=67h, takes some each time; the game does once, at DSUN.EXE 54F3h).
-`UMBPLUS.COM`, run by the Loader's config just before `lh d:\dsclog.exe`,
-moves the block's start to CA00h: the system MCB at 9FFFh (owner 8, "SC") is
-cut to end there and a free block's MCB goes at CA00h, reaching F000h as
-before. It does so only if the chain is exactly DOSBox 0.74's (9FFFh 'M' to
-D000h, D000h 'Z' free to F000h) and CA00h-CFFFh is all zero and keeps what is
-written to it; otherwise it changes nothing and DSCLOG loads at D00Ah. 320
-paragraphs stay between DOSBox's tables and the block (the tables measured at
-C8C0h throughout a save in the arena, walking and fighting). DOSBox hands its
-tables out up to D000h without knowing of the block, so the room is wide: a CD
-mount, a program asking for many file handles or the game run twice in one
-DOSBox could cross a narrower one. DSCLOG as it loads (`UMB_NEED`) still has to fit
+DOSBox makes its upper memory block at D000h, but C800h-CFFFh is RAM too, and DOSBox's tables use only its first 192 paragraphs. They can take a few
+more later: a program asking for more than 20 file handles (INT 21h AH=67h) takes some each time, and the game does once, at DSUN.EXE 54F3h.
+
+`UMBPLUS.COM`, run by the Loader's config just before `lh d:\dsclog.exe`, moves the block's start to CA00h:
+
+- The system MCB at 9FFFh (owner 8, "SC") is cut to end there, and a free block's MCB goes at CA00h, reaching F000h as before.
+- It does so only if the chain is exactly DOSBox 0.74's (9FFFh 'M' to D000h, D000h 'Z' free to F000h) and CA00h-CFFFh is all zero and keeps what is
+  written to it. Otherwise it changes nothing and DSCLOG loads at D00Ah.
+- 320 paragraphs stay between DOSBox's tables and the block. (The tables stayed at C8C0h throughout a save in the arena, walking and fighting.) DOSBox
+  hands its tables out up to D000h without knowing of the block, so the room is wide. A CD mount, a program asking for many file handles or the
+  game run twice in one DOSBox could cross a narrower one.
+
+DSCLOG as it loads (`UMB_NEED`) still has to fit
 D000h-EFFFh (`UMB_PLAIN`), so it loads high where the block can't be moved;
 what it keeps (`UMB_KEPT`) has to fit the moved block, CA0Ah-EFFFh
 (`UMB_ROOM`, 1,536 paragraphs more).
@@ -1054,19 +1052,19 @@ backup has today's date, a disk fills between the save and the note about it.
    it. Where the saves can be changed and no lock can be made, the start or the change is refused and
    says what to do. Where nothing can be changed, there is nothing to guard and no lock
    ([what a lock promises](#what-a-lock-promises)).
-4. **Nothing is lost by a replacement.** What is in the way is copied whole to another file, and flushed to
-   the disk, before it is replaced or deleted. A file that the slot itself leads to is no such copy (`ownsaves.copy_of`). The new file is made ready beside it first, then the
-   folder's mark and the old file are looked at once more, and only the renaming is left
-   (`gff.write_save`). That look is repeated before every try: Windows can refuse a renaming for a moment,
-   and a game can save in it. A file that changed meanwhile stops the work. The renaming swaps the two files in one
-   step (`gff._swap`: `renameat2`, `renamex_np`, `ReplaceFileW`), and the old one is deleted only if it is still what
-   was looked at. A save that came in the last instant goes back in its place, or stays beside it as
-   `SAVE01.SAV.kept-1` where it can't, and the message names it. (A drive without such a step has the look alone. So
-   has a program that writes on in a file it had open, on Linux and macOS: the lock is the guard there.) Where there was nothing, the
-   renaming itself refuses to write over anything (`gff.write_new`), however the name is spelt. (On a drive with
-   neither such a renaming nor hard links, the name is claimed with an empty file first: an empty
-   file that this Loader has seen stay so for five seconds is no save, and any other is a save the game has just
-   begun to write.) Only a change that keeps all a save has, such as its two volume bytes, needs no copy.
+4. **Nothing is lost by a replacement.**
+   - What is in the way is copied whole to another file, and flushed to the disk, before it is replaced or deleted. A file that the slot itself leads
+     to is no such copy (`ownsaves.copy_of`). Only a change that keeps all a save has, such as its two volume bytes, needs no copy.
+   - The new file is made ready beside it first. Then the folder's mark and the old file are looked at once more, and only the renaming is left
+     (`gff.write_save`). That look is repeated before every try, as Windows can refuse a renaming for a moment, and a game can save in it. A file
+     that changed meanwhile stops the work.
+   - The renaming swaps the two files in one step (`gff._swap`: `renameat2`, `renamex_np`, `ReplaceFileW`), and the old one is deleted only if it is
+     still what was looked at. A save that came in the last instant goes back in its place, or stays beside it as `SAVE01.SAV.kept-1` where it
+     can't, and the message names it. (A drive without such a step has the look alone. So has a program that writes on in a file it had open, on
+     Linux and macOS: the lock is the guard there.)
+   - Where there was nothing, the renaming itself refuses to write over anything (`gff.write_new`), however the name is spelt. On a drive with
+     neither such a renaming nor hard links, the name is claimed with an empty file first. An empty file that this Loader has seen stay so for five
+     seconds is no save, and any other is a save the game has just begun to write.
 5. **A save is copied, or replaced, only when it is finished** (`ownsaves.finished`; `ownsaves.settled` waits once
    for many, and gives each its two seconds from its own first look, for a slow drive needs longer than that to read them all): the same at two looks two seconds apart, whatever its date says (a shared drive's clock can be wrong,
    and this computer's may just have been put right), the same before and after the reading, and, to be brought to another folder, whole: everything its own index names is in the
@@ -1143,60 +1141,63 @@ player's folders that once got around them.
    refused and they stay (#1764, `launch.lock_text`). The game is known by its number and by when it
    began (`folderlock.same_process`), not by its program's name: a script may have started it. Where that couldn't be
    told, `?` is written, and it counts as running for as long as its number is in use.
-2. **A game the Loader starts never runs unrecorded** (#1751). The file has its full size (`RECORD`) from the
-   moment it is taken, so naming the game needs no more room on the disk; one that can't be written refuses
-   the start. Just before the program runs (`launch._may_run`), its first byte becomes `?` (`UNSURE`). Once the
-   game is named, that byte is put right, last of all. If the disk fails or the Loader is killed in between, the
-   mark stays. A marked file is taken by nobody, and the player is told what to do.
-   This rests on the mark: `note_game` and `folderlock.note` alone, on a disk that takes nothing more, leave the
-   old words. So only `launch._run` starts a game, and it marks first. A game that couldn't be named is tried
-   once more as the lock is let go. Before the mark, and where no game runs, the words are written in one
-   piece without it, so a Loader stopped there keeps nobody out.
-3. **Nothing is written in a file that isn't the Loader's** (#1756, #1767). It must be blank, or all of it be
-   what a Loader writes (`launch._ours`, `folderlock._ours`: every line, every word of the JSON and its kind).
-   A later version's may say more, and both versions may be on one computer: other lines in `game.lock`, a word in small letters
-   and what follows it, before the `holder` line, and other words in the JSON are passed over. So a later version may add
-   to them, and must keep all that is there.
-   That is looked at before its permissions or its words are changed; one that can't be read is left as it is.
-   One with a second name (a game's folder copied with hard links) isn't written in either: a new file takes its
-   place under this name, and the other name keeps the old one.
+2. **A game the Loader starts never runs unrecorded** (#1751).
+   - The file has its full size (`RECORD`) from the moment it is taken, so naming the game needs no more room on the disk. One that can't be
+     written refuses the start.
+   - Just before the program runs (`launch._may_run`), the file's first byte becomes `?` (`UNSURE`). Once the game is named, that byte is put right,
+     last of all. If the disk fails or the Loader is killed in between, the mark stays. A marked file is taken by nobody, and the player is told
+     what to do.
+   - Only `launch._run` starts a game, because it marks first. `note_game` and `folderlock.note` alone, on a disk that takes nothing more, would
+     leave the old words.
+   - A game that couldn't be named is tried once more as the lock is let go. Before the mark, and where no game runs, the words are written in one
+     piece without it, so a Loader stopped there keeps nobody out.
+3. **Nothing is written in a file that isn't the Loader's** (#1756, #1767). That is looked at before its permissions or its words are changed.
+   - The file must be blank, or all of it be what a Loader writes (`launch._ours`, `folderlock._ours`: every line, every word of the JSON and its
+     kind). One that can't be read is left as it is.
+   - **A later version may add to the words, and must keep all that is there**, as both versions may be on one computer. So this is passed over: other
+     lines in `game.lock`, a word in small letters and what follows it, before the `holder` line, and other words in the JSON.
+   - A file with a second name (a game's folder copied with hard links) isn't written in either. A new file takes its
+     place under this name, and the other name keeps the old one.
 4. **Letting go touches the open file only** (#1758). It is emptied, never deleted: at its path there may be
    another folder's by now. So an empty lock file stays in the folder, and does nothing.
-5. **A lock is on the folder that is there now.** Before one already held is counted on, by a new start
-   (`hold_game`, #1766, and `folderlock.hold`) or a change of a save (`folderlock.held`), the Loader looks
-   whether the path still leads to its file (`launch.still_there`). If not, it takes the new folder's, with its own
-   game that still runs. Just before the game's program runs, everything is asked again (`folderlock.ready`): which
-   folders have saves, where linked ones lead, and that each lock is held and still there. If anything changed since
-   the start began, nothing runs. While the game runs and its Loader is open, the locks are looked at every two
-   seconds (`launch.keep_locks`): a file that was deleted, or whose folder was replaced, is made anew, and a slot
-   led into another folder since gets that one's lock. The file made anew names the game in its first write, and one that
-   couldn't be written is written at a later look (`launch.still_said`). A file in its place that can't be opened is told
-   from this Loader's own by the system's number for it. Where a lock can't be had (another Loader has it for a
-   moment, the disk is full), the player is told, and it is tried again for as long as the game runs, at most 16 seconds
-   apart. The window looks from its own loop. The commands without a window, which may wait for the game's memory or
-   for a click, look from a thread of its own (`launch.locks_kept`), and `play` tells the player in a box that nothing waits
-   for. `dicelog` holds nothing while it waits for a game. The held locks are changed by one thread at a time (`folderlock.BUSY`).
-   A Loader that follows a running game it didn't start (`folderlock.follow`) takes the locks of the folder that game
-   plays in, as a start does, and looks after them in the same way. Which folder that is, `folderlock.played_from` says,
-   and the quick saves ask it too: this mod folder's `game.lock`, else that of the mod folder the emulator's command line
-   leads to (each game a Loader starts has its own there), else a game folder on the command line. The file may name the
-   script that started the emulator (`process.parents`). It says the engine too (`launch.ENGINE_LINE`), and with it
-   the `cloud_saves` that DOSBox was given to mount, or the folder RecompLauncher keeps the saves in: while a game runs,
-   `ownsaves.folder`, `namedsaves.saves_dir` and `launch.saves_overlay` go by that, never by this Loader's own environment or by
-   what is on the disk by then. A Loader before 3.0.0 says no engine and no folder (`launch.game_there`): its Dark Sun
-   Recompiled has the game's folder on its command line and the saves in it; of its DOSBox only the engine is known, by the
-   program's name. The folders on the
-   Options tab aren't asked: a player may have two copies of a game. Where nothing says it, the player is told that this
-   game's saves aren't guarded.
-6. **In doubt, the saves can be changed** (#1752), and in doubt something is there. Only a plain refusal from the
-   system, for the folder and for each save in it, tried for writing alone, says that they can't be changed
-   (`launch._can_change`). A folder that can't be listed is refused. "Not there" counts only where the system says so
-   twice (`look.py`); any other failure stops the start. That a drive can't lock files at all is believed after ten
-   tries (`launch._locked`), and the files' words then say who runs. Whoever writes them reads them back half a
-   second later (`launch.still_first`) and once more just before the program runs (`launch.still_ours`). While the game
-   runs they are compared at every look, on every drive (`launch.written_over`): words another program emptied or put
-   back are written again, and the player is told of another Loader's, or of a file that is no longer a Loader's. Those
-   are left as they are, also as the lock is let go (`launch.anothers`).
+5. **A lock is on the folder that is there now.**
+   - **Before one already held is counted on**, by a new start (`hold_game`, #1766, and `folderlock.hold`) or a change of a save
+     (`folderlock.held`), the Loader looks whether the path still leads to its file (`launch.still_there`). If not, it takes the new folder's, with its
+     own game that still runs.
+   - **Just before the game's program runs**, everything is asked again (`folderlock.ready`): which folders have saves, where linked ones lead,
+     and that each lock is held and still there. If anything changed since the start began, nothing runs.
+   - **While the game runs and its Loader is open**, the locks are looked at every two seconds (`launch.keep_locks`). A file that was deleted, or
+     whose folder was replaced, is made anew, and a slot led into another folder since gets that one's lock. The new file names the game in its
+     first write, and one that couldn't be written is written at a later look (`launch.still_said`). A file in its place that can't be opened is told from
+     this Loader's by the system's number for it.
+   - **Where a lock can't be had** (another Loader has it for a moment, the disk is full), the player is told, and it is tried again for as long as
+     the game runs, at most 16 seconds apart.
+   - **Who looks**: the window, from its loop. The commands without a window, which may wait for the game's memory or for a click, look from a thread
+     (`launch.locks_kept`), and `play` tells the player in a box that nothing waits for. `dicelog` holds nothing while it waits for a game. One
+     thread at a time changes the held locks (`folderlock.BUSY`).
+   - **A Loader that follows a running game it didn't start** (`folderlock.follow`) takes the locks of the folder that game plays in, as a start
+     does, and looks after them in the same way.
+
+   `folderlock.played_from` says which folder a running game plays in, and the quick saves ask it too. It looks at this mod folder's `game.lock`, else that
+   of the mod folder the emulator's command line leads to (each game a Loader starts has its own there), else at a game folder on the command
+   line. It doesn't ask the folders on the Options tab, because a player may have two copies of a game. Where nothing says it, the player is told that
+   this game's saves aren't guarded.
+
+   - The file may name the script that started the emulator (`process.parents`).
+   - It says the engine too (`launch.ENGINE_LINE`), and with it the `cloud_saves` that DOSBox was given to mount, or the folder RecompLauncher keeps the
+     saves in. While a game runs, `ownsaves.folder`, `namedsaves.saves_dir` and `launch.saves_overlay` go by that, never by this Loader's
+     environment or by what is on the disk by then.
+   - A Loader before 3.0.0 says no engine and no folder (`launch.game_there`). Its Dark Sun Recompiled has the game's folder on its command line and
+     the saves in it. Of its DOSBox only the engine is known, by the program's name.
+6. **In doubt, the saves can be changed** (#1752), and in doubt something is there.
+   - Only a plain refusal from the system, for the folder and for each save in it, tried for writing alone, says that they can't be changed
+     (`launch._can_change`). A folder that can't be listed is refused.
+   - "Not there" counts only where the system says so twice (`look.py`). Any other failure stops the start.
+   - That a drive can't lock files at all is believed after ten tries (`launch._locked`), and the files' words then say who runs. Whoever writes them
+     reads them back half a second later (`launch.still_first`) and once more just before the program runs (`launch.still_ours`).
+   - While the game runs the words are compared at every look, on every drive (`launch.written_over`). Words another program emptied or put
+     back are written again, and the player is told of another Loader's, or of a file that is no longer a Loader's. Those
+     are left as they are, also as the lock is let go (`launch.anothers`).
 7. **A game writes in no save that has a second name** (#1765). A lock guards a folder, and a hard link is the same
    file in another one. The game writes in a save where it is, so another game's save or a kept copy changed with
    it. Once the locks are held, and again just before the program runs, each such save is made a file of its own,
@@ -1384,23 +1385,19 @@ unchanged. No access to DOSBox-X's process is needed: on Linux no root and no
 - The playtest kit can name a file outright: `DSLOADER_MEMORY_FILE` (and `DSLOADER_MEMORY_PID`)
   in the environment make every command use it.
 
-The Loader never writes over the start of memory (`guestmem.LOW_MEMORY`, below
-600h: the interrupt vectors, the BIOS's and DOS's data) or the first 40h bytes
-of the game's data segment (`game.NULL_AREA`), which its C runtime checks at
-exit ("Null pointer assignment"). Such a write could only come from a pointer
-the game has left empty for a moment (`0:offset`). `GuestMemory.write` refuses
-it, notes it in `GuestMemory.refused` (the last 200, for a crash report) and raises
-`WriteRefused`, so that a change of two writes or more isn't left half made: the dice
-log's step drops it whole (`_step`) and tells it once. A write the Loader works out
-from a table's far pointer (the character sheets', the creatures', the known spells')
-takes the pointer through `game.table_pointer`, which raises `TableGone` while it reads
-null (an area loading), the step then tried again in a later pass: a null pointer plus
-a sheet index of 22 or more passes the 600h guard. Reads guard the same way: `game.party_records`
-gives no creature or sheet address from a table whose pointer reads null, so the window's All fields
-never shows low memory as the party. Each pass, and each write of the
-stats thread, first looks that the game and DSCLOG it attached to are still there
-(`DiceLog._same_game`): after a restart inside the same DOSBox nothing is written
-through the old data segment or header before the window's own check attaches again.
+**Writes that are refused.** The Loader never writes over the start of memory (`guestmem.LOW_MEMORY`, below 600h: the interrupt vectors, the BIOS's
+and DOS's data) or the first 40h bytes of the game's data segment (`game.NULL_AREA`), which its C runtime checks at exit ("Null pointer
+assignment"). Such a write could only come from a pointer the game has left empty for a moment (`0:offset`).
+
+- `GuestMemory.write` refuses it, notes it in `GuestMemory.refused` (the last 200, for a crash report) and raises `WriteRefused`. So a change of two
+  writes or more isn't left half made: the dice log's step drops it whole (`_step`) and tells it once.
+- A write that the Loader works out from a table's far pointer (the character sheets', the creatures', the known spells') takes the pointer through
+  `game.table_pointer`, which raises `TableGone` while it reads null (an area loading). The step is tried again in a later pass. Without that, a
+  null pointer plus a sheet index of 22 or more passes the 600h guard.
+- Reads guard the same way: `game.party_records` gives no creature or sheet address from a table whose pointer reads null, so the window's All fields
+  never shows low memory as the party.
+- Each pass, and each write of the stats thread, first looks that the game and DSCLOG it attached to are still there (`DiceLog._same_game`). After a
+  restart inside the same DOSBox nothing is written through the old data segment or header before the window's check attaches again.
 
 ### The item gate
 
