@@ -1134,7 +1134,7 @@ PATCHES: Tuple[Patch, ...] = (
     # ... Cell Adjustment's 1d4 HP, not 2 (664C5h, SL's 795A2h: "push 2 / jmp", to Neutralize Poison's
     # "push ax" at 66545h)
     Patch("cell_adjustment_heal", 0x664C5, bytes.fromhex("6a02e947f3"), _site(11, 5)),
-    # Flesh Armor for one with no psionicist level, by the power check's d20 (SL's flesh_armor_roll, _keep and _level)
+    # Flesh Armor by the power check's d20 (SL's flesh_armor_roll, _keep and _level)
     Patch("flesh_armor_roll", 0x61E84, bytes.fromhex("8a46ff"), bytes((0xCD, VEC_FLESH_ROLL)) + b"\x90"),
     Patch("flesh_armor_keep", 0x619C0, bytes.fromhex("8bc705eb00"), bytes((0xCD, VEC_FLESH_KEEP)) + b"\x90" * 3),
     Patch("flesh_armor_level", 0x85CA6, bytes.fromhex("8bd0b80a00"), bytes((0xCD, VEC_FLESH_LEVEL)) + b"\x90" * 3),

@@ -35256,7 +35256,7 @@ berserk_add_s:
 berserk_end_s:
         push word berserk_end
         jmp tail_site
-; FLESH ARMOR (shared_routines.inc's: the power check's d20 chooses the armour of one with no psionicist level).
+; FLESH ARMOR (shared_routines.inc's: the power check's d20 chooses the armour).
 flesh_roll:
         push word flesh_roll_far
         jmp tail_site

@@ -282,11 +282,12 @@ in a script with variable 8Dh, set with destination 13) and 200 global numbers
 shown (so it goes back with a load, as the chain does). It is open when not finished and any `given` holds; else it is not known and not
 listed. A quest with no `given` shows only once finished.
 
-Where the 79 quests come from:
+Where the 80 quests come from:
 
 - 41 from the rewards of the game's routine (51 of the 57 calls; `LEFT_OUT` has the other 6 with the reason for each), and 2 from scripts'
   own awards. Two more such awards end quests of the 41: the chief's daughter and the alliance.
-- 4 are the mod's: Semyon's shipment, the champions' bout, the cooked vulture, the arena's ring (the modules' own flags).
+- 5 are the mod's: Semyon's shipment, the champions' bout, the cooked vulture, the arena's ring (the modules' own flags), and Mirlon's escape (the
+  game's flags with `mirlon.py`'s bits).
 - 32 belong to the maps built for the mod (the area layouts' own flags): the Grey Isles road 2, the Grey Isles 14, the City of Draj 16.
 
 The words are the project's own: with the game's scripts at hand, `NoGameTextTests` checks that no line of the table holds a line of
@@ -1169,7 +1170,7 @@ What the game's code does, and the Loader after it:
   | Barkskin (57) | 6 less a quarter of its level |
   | Shielded (46) | 4, not from behind |
   | Magical Vestments (60) | 5, 1 better for each 3 levels above 5 |
-  | Flesh Armor (59) | 10 less its level, or less the strength in its record without one |
+  | Flesh Armor (59) | 10 less the strength in its record, or less its level where the record has none |
   | Displacement (58) | 2 better |
   | Dispelling evil (52) | 7 better against an attacker of race 14 (7AF65h) |
   | Blind (8), Slowed (47) | 4 worse each |

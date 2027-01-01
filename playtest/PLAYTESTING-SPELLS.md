@@ -181,6 +181,8 @@ game's pixels (320x200). Wake of the Ravager: [its spells](RESEARCH-RAVAGER.md#i
   CLERIC or MAGE. Take a picture before pressing it (2026-12-30, [log](logs/2026-12-30-psionic-powers.md)).
 - **A power given in memory**: `setmem.py power=M:P` in Shattered Lands; in the sequel `ravkits.py power M P 2`. Its byte 8 gives
   a rank of 4, which adds 3 to every score the dice log shows and spoils a test of Synaptic Static.
+- **The AC a power gives**: press I on the member's turn (in a fight the inventory shows that member alone) and read AC there
+  ([log](logs/2027-01-01-flesh-armor-psionicists.md)).
 - **A power aimed at a party member**: the game refuses a member as a power's target: "can't cast X
   there"; the member's creature +1Dh/+1Eh made 2/2 (a foe's) takes the click ([the defence modes'
   play](logs/2026-12-04-psionic-defence-modes.md)). Wake of the Ravager's side, and aiming a spell in

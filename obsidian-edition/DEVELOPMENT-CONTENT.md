@@ -124,17 +124,17 @@ after the `ns_list_` patches):
   - Barkskin (57), Flesh Armor (59) and Magical Vestments (60) are named with the
     armour AC they give, BARKSKIN (AC 3) (`STATS_ARMOUR`, bytes 25-27, -128 for
     none, from `GameData.armour_spells_ac`), as the AC routine (7C557h) works it out: at most 6 - L/4, at
-    most 10 - L (Flesh Armor's, by the power check's roll with no psionicist level: below), and 5 less
+    most 10 - L (Flesh Armor's: by the power check's roll, below), and 5 less
     (L - 5)/3 above 5th. L is the effect's level as 7678Ch sums it (`GameData.effect_level`), each
     at its caster's level by 81B16h: a spell's as Dispel Magic weighs it, a psionic
     power's (138-171) the psionicist level, spell 190's the best of classes 1-4,
     anything else's the best of the sheet's three.
-- **Flesh Armor without psionicist levels** (Daaki's choice, 2026-12-30). The AC is 10 less the
-  psionicist level, so somebody without any paid 8 PSP for AC 10. Now the power check's d20 picks it by the book's
+- **Flesh Armor by the power check** (Daaki's choices: 2026-12-30, and 2027-01-01 for psionicists too). The game makes the AC 10
+  less the psionicist level, so somebody without any paid 8 PSP for AC 10. Now the power check's d20 picks it for everyone by the book's
   table (The Complete Psionics Handbook, p. 60). Both helpers share the code (`SHARED_flesh_armor`), at three sites: the check
   that worked (5D6F1h, the sequel's 61E84h) keeps the strength in `flesh_next`, the routine adding an effect
   (`ACID_ROUNDS`) puts it in the record's last byte (+9, unused by the effect), and the AC routine (7C650h, 85CA6h) takes it
-  where the level is 0. A kept-up power is put on anew each round without a check, so its upkeep (5CE2Dh, 619C0h) hands
+  in place of the level, which counts only where the record holds nothing (put on before the mod kept it). A kept-up power is put on anew each round without a check, so its upkeep (5CE2Dh, 619C0h) hands
   the old record's strength on. No other power's strength reads the psionicist level.
 - **Share Strength's end** (5CEECh-5CF34h): the loop over the effects records
   removed each record of the power cast by DI with 598:48h (owner, handle), but
@@ -776,7 +776,12 @@ with jumps, as above. What to know before a change there:
 - His walk's script (1525h) runs whenever he has no order. Its last case (1591h) clears it with 62h, but went on to a walk to (0, 0), whose end
   ran it again. A 62h must be the last order given.
 - Flag 498, that he leads the party, stays set: the guards raise the alarm at a party that isn't following him (script 137, F1Eh).
-- Two bits of long number 19 are kept: 29, he knows; 30, he has given the gem back (or never had it). Bit 28 is Semyon's, 31 is free.
+- Bits of long number 19 are kept. Word 239: 13, he knows; 14, he has given the gem back (or never had it); and for the party's reply 4, his directions
+  heard; 5, the check rolled; 6, the party knows where they lead; 7, Kurzak let them in on Mirlon's word. Word 238: 13, his way led to Pehtucl's offer.
+  Word 239's bit 15 and word 238's 14 and 15 are free.
+- **The party's reply** (`TELL`) asks bit 6 (Daaki's card, 2027-01-01: one Intelligence check by whoever is talking). `_works_out` sets it, at the end of the
+  directions (1488h) and as a talk opens (4A8h), if Pehtucl is dead and his offer was heard (551, where he gives his name): at once with bit 7, else by the ability check command
+  (59h, INT, modifier 1, which is 0), rolled only with bit 5 clear. Bit 7 is set in script 141 at 829h, unless Mirlon leads; 238's 13 in script 145 at 302h.
 - He learns of the death only in the room or from the party (`TELL`, in his two menus and, while he leads, after his one line). The others in the
   pens can't know and keep the game's words (Daaki, 2026-12-30: "can the NPC know what they say?").
 - The gem back: a new one goes to the first member with room, the talker first, and only then his is taken away. With every pack full nothing is
@@ -2449,7 +2454,7 @@ messenger and a scroll each, with the game's own words and pictures.
   the messenger there in his time and takes a living one away after it.
 - **What the save keeps**: long number 19 (words 238 and 239 in a layout's terms). Word 238 has four bits a messenger
   (gone, sphere thrown, wounded, letter read) and bit 12, the fourth's scroll left lying. Word 239 bits 0 to 3 are letters 1
-  to 4 intercepted (8 to 11 are [the leftover items'](#the-games-script-bugs)): the messenger killed, the scroll in the pack, or the letter read. A layout asks them with
+  to 4 intercepted (4 to 7, 13 and 14, and word 238's 13, are Mirlon's; 8 to 11 are [the leftover items'](#the-games-script-bugs)): the messenger killed, the scroll in the pack, or the letter read. A layout asks them with
   `{"letter": n}`, as Draj's Count Kalkin does. A clear bit there means that the letter arrived.
 - **The fourth can't be missed.** Draj is reached only by the pool in the sewers (area 40). All three holes of the fields
   run GPL 60 at 9BBh: before its question the copy calls `STOP`, which brings him to that hole if his scroll was never had. A

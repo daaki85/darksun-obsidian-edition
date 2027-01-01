@@ -1838,10 +1838,10 @@ PATCHES = (
     # Feeblemind (62): no psionic power works (it stopped spells only): the power check (5D59Dh), after
     # its test that the user has the power (5D5B4h: DSCLOG's PSI_SITE); Heal cures it (PROBE_CURE)
     Patch("feeblemind_psionics", 0x5D5B4, bytes.fromhex("0bc07505b000"), _site(PSI_SITE, 6)),
-    # Flesh Armor (psionic 154, effect 59): its AC is 10 less the user's psionicist level, so one with none paid for AC 10,
-    # no armour at all. Theirs is the Complete Psionics Handbook's (p. 60), by the power check's d20 (Daaki's choice,
-    # 2026-12-30): the check that worked (5D6F1h) gives the strength, the effect record keeps it (acid_rounds' site),
-    # its upkeep's new record too (5CE2Dh), and the AC routine takes it where the level is 0 (7C650h)
+    # Flesh Armor (psionic 154, effect 59): its AC was 10 less the user's psionicist level, so one with none paid for AC 10,
+    # no armour at all. It is the Complete Psionics Handbook's (p. 60), by the power check's d20 (Daaki's choices, 2026-12-30
+    # and, for psionicists too, 2027-01-01): the check that worked (5D6F1h) gives the strength, the effect record keeps it (acid_rounds' site),
+    # its upkeep's new record too (5CE2Dh), and the AC routine takes it for the level (7C650h)
     Patch("flesh_armor_roll", 0x5D6F1, bytes.fromhex("8a46ff"), _site(FLESH_ROLL_SITE, 3)),
     Patch("flesh_armor_keep", 0x5CE2D, bytes.fromhex("8bc7058a00"), _site(FLESH_KEEP_SITE, 5)),
     Patch("flesh_armor_level", 0x7C650, bytes.fromhex("8bd0b80a00"), _site(FLESH_LEVEL_SITE, 5)),

@@ -791,8 +791,7 @@ A thri-kreen's Animal Affinity and Body Weaponry change its claws, not its bite.
 The victim of Psionic Blast only imagines the damage. When the fight ends, party members who are Okay or Out Cold get the HP back.
 Until then, a hit that would kill them only knocks them out. Disintegrate still kills them.
 
-**Flesh Armor's AC** depends on your class. A psionicist has AC 10 minus their psionicist level, so AC 4 at level 6. For everyone else it depends on the d20 that you
-roll to use the power. If you roll exactly your score, the AC is 1 better than in this table:
+**Flesh Armor's AC** depends on the d20 that you roll to use the power. If you roll exactly your score, the AC is 1 better than in this table:
 
 | Your roll | 1 | 2 | 3–4 | 5–6 | 7–8 | 9–10 | 11 or more |
 |---|---|---|---|---|---|---|---|

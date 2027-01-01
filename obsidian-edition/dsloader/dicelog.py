@@ -4247,7 +4247,7 @@ class DiceLog:
                 rule += f", at {game.CONTROL_BODY_TO_HIT} to hit"
             if barrier:
                 name, rule = "Inertial Barrier", game.BARRIER_RULE
-            if eid == game.EFFECT_FLESH_ARMOR:  # (on its user alone: the level or the power check has set it)
+            if eid == game.EFFECT_FLESH_ARMOR:  # (on its user alone: the power check has set it)
                 creature = self.game.combatant_creature(owners[0])
                 strength = self.game.flesh_armor_strength(creature) if creature is not None else None
                 rule = rule if strength is None else f"AC {10 - strength}, unless the armor is better"
@@ -6622,11 +6622,9 @@ class DiceLog:
             if bonus:  # (Meditative Focus's is the only one there is)
                 steps.append(f"{signed(bonus)} {proficiencies.FOCUS}")
             out.append(f"    power score {score} = " + " ".join(steps).replace(" +", " + ").replace(" -", " - "))
-        user = self.game.combatant_creature(who) if power == game.FLESH_ARMOR_POWER and works else None
-        if user is not None and not self.game.class_level(user, game.PSIONICIST):
+        if power == game.FLESH_ARMOR_POWER and works:
             better = ", 1 better for rolling the power score itself" if roll == score else ""
-            out.append(f"    {name} gives AC {10 - game.flesh_armor_roll(roll, score)} by the roll "
-                       f"(no psionicist levels){better}")
+            out.append(f"    {name} gives AC {10 - game.flesh_armor_roll(roll, score)} by the roll{better}")
         return out
 
     def _psionic_defence(self, e: Entry, roll: int, defence: int, second: bool) -> List[str]:
