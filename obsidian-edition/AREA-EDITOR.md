@@ -1162,7 +1162,7 @@ number holds 16 flags, or one counter. Beside the maps that come with the mod,
 all your own maps together have:
 
 - **Shattered Lands:** 17 numbers, room for 272 flags or 17 counters.
-- **Wake of the Ravager:** 31 numbers, room for 496 flags or 30 counters. The
+- **Wake of the Ravager:** 29 numbers, room for 464 flags or 28 counters. The
   last counter takes two.
 
 The bar at the top of **Scripts** shows how full they are. Grey is what other
