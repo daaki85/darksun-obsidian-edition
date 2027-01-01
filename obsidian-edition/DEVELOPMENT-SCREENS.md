@@ -1170,7 +1170,7 @@ What the game's code does, and the Loader after it:
   | Barkskin (57) | 6 less a quarter of its level |
   | Shielded (46) | 4, not from behind |
   | Magical Vestments (60) | 5, 1 better for each 3 levels above 5 |
-  | Flesh Armor (59) | 10 less its level, or less the strength in its record without one |
+  | Flesh Armor (59) | 10 less the strength in its record, or less its level where the record has none |
   | Displacement (58) | 2 better |
   | Dispelling evil (52) | 7 better against an attacker of race 14 (7AF65h) |
   | Blind (8), Slowed (47) | 4 worse each |

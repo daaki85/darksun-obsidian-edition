@@ -1709,7 +1709,7 @@ class SaveTests(unittest.TestCase):
                                              "(a 20 always fails) -> it fails")
 
     def test_flesh_armor_check(self):
-        """Without psionicist levels the check gives Flesh Armor's AC (The Complete Psionics Handbook, p. 60)."""
+        """The check gives Flesh Armor's AC (The Complete Psionics Handbook, p. 60), a psionicist's too."""
         log = self.power_check_game()
         log.game.spell_name = lambda spell: "Flesh Armor"
         log.game.class_level = lambda creature, cls: 0
@@ -1717,20 +1717,12 @@ class SaveTests(unittest.TestCase):
             e = entry(raw_for(roll, 20), dicelog.RANGE_SITE, words(0, 0, 1, 20), words(0, 0, 0, 16, 0),
                       parent_code=dicelog.POWER_CHECK_RETURN, parent_locals=locals_at(0x28, m2=12))
             return log.describe(e)[-1]
-        self.assertEqual(line(5), "    Flesh Armor gives AC 6 by the roll (no psionicist levels)")
-        self.assertEqual(line(12), "    Flesh Armor gives AC 2 by the roll (no psionicist levels), "
+        self.assertEqual(line(5), "    Flesh Armor gives AC 6 by the roll")
+        self.assertEqual(line(12), "    Flesh Armor gives AC 2 by the roll, "
                                    "1 better for rolling the power score itself")
         self.assertNotIn("gives AC", line(13))
-        log.game.class_level = lambda creature, cls: 5
-        self.assertNotIn("gives AC", line(5))
-        # The check has the user's number on the map; the levels are its creature's (a review of PR 1917).
-        log.game.combatant_creature = lambda combatant: 40 + combatant
-        log.game.class_level = lambda creature, cls: 5 if creature == 40 else 0
-        self.assertNotIn("gives AC", line(5))
-        log.game.class_level = lambda creature, cls: 0 if creature == 40 else 5
-        self.assertIn("gives AC 6", line(5))
-        log.game.combatant_creature = lambda combatant: None
-        self.assertNotIn("gives AC", line(5))
+        log.game.class_level = lambda creature, cls: 9  # (a psionicist's level counts for nothing)
+        self.assertEqual(line(5), "    Flesh Armor gives AC 6 by the roll")
 
     def test_other_ranges_left_out(self):
         """random(low, high) also makes points of some spells' pictures: no line for those."""

@@ -143,7 +143,7 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 | `Zulak uses Graft Weapon within Terrannus's Synaptic Static: d20 = 4, needs 11 or less; Terrannus's d20 = 9, needs 4 or more, but no more than 12 -> disrupted by the static` | Synaptic Static disturbs other people's powers. Both sides roll, and here the static won. |
 | `Inertial Barrier around Zulak: 1d6 = [4] = 4 off the damage` | The game rolls the attacker's damage dice a second time, and the barrier takes that roll off the damage. |
 | `    K'ratchek spends 16 PSP (52 -> 36)` | Powers cost psionic strength points (PSP). The brackets show the points before and after. |
-| `    Flesh Armor gives AC 6 by the roll (no psionicist levels)` | A roll of 5 gave AC 6. If your armour is better, you keep its AC. |
+| `    Flesh Armor gives AC 6 by the roll` | A roll of 5 gave AC 6. If your armour is better, you keep its AC. |
 | `  Terrannus's psionic defense (Intellect Fortress from Gerakis, 4 PSP): d19 = 13, needs over 17 (the attacker's power check d20) -> not resisted` | The defender's roll must be higher than the attacker's. Here it wasn't. Gerakis lent the defence and paid 4 PSP for it. |
 | `Cilla picks Tobrian's pocket: d100 = 23, needs 45 or less -> success` | The [theft](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) succeeded. |
 | `  Cilla lifts Stone Dagger from Tobrian unnoticed.` | What the thief took. Nobody noticed. |
