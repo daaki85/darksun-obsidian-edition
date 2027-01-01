@@ -1,0 +1,5 @@
+T[0] Thy'rokh finds a scroll with what appears to be personal notes on it.
+T[0] Your packs are full, so it stays on the ground.
+~ Into the purse: 100 ceramic pieces
+~ No room in the backpacks for: Green Grapes, Apple, Robes, Ring, Hat
+~ Thy'rokh takes Green Grapes, Apple, Robes, Ring, Hat

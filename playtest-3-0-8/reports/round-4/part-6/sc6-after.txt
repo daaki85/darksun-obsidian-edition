@@ -1,0 +1,8 @@
+Gerakis 12 in pack, first empty None
+  14 #175 Dawn Mail, 15 #174 Dawn Mail, 16 #173 Dawn Mail, 17 #172 Fire Oil, 18 #167 Mist Veil, 19 #169 New Edge, 20 #162 Scale Chest Armor, 21 #161 Scale Chest Armor, 22 #160 Scale Chest Armor, 23 #159 Scale Chest Armor, 24 #158 Scale Chest Armor, 25 #157 Scale Chest Armor
+K'ratchek 12 in pack, first empty None
+  14 #155 Scale Chest Armor, 15 #156 Scale Chest Armor, 16 #154 Scale Chest Armor, 17 #153 Scale Chest Armor, 18 #152 Scale Chest Armor, 19 #151 Scale Chest Armor, 20 #150 Scale Chest Armor, 21 #115 Scale Chest Armor, 22 #149 Scale Chest Armor, 23 #147 Scale Chest Armor, 24 #145 Scale Chest Armor, 25 #144 Scale Chest Armor
+Cermak 12 in pack, first empty None
+  14 #170 Vine, 15 #171 Volt Wand, 16 #178 Wind Oil, 17 #142 Scale Chest Armor, 18 #140 Scale Chest Armor, 19 #138 Scale Chest Armor, 20 #137 Scale Chest Armor, 21 #139 Scale Chest Armor, 22 #141 Scale Chest Armor, 23 #136 Scale Chest Armor, 24 #135 Scale Chest Armor, 25 #134 Scale Chest Armor
+Cilla 12 in pack, first empty None
+  14 #133 Scale Chest Armor, 15 #132 Scale Chest Armor, 16 #131 Scale Chest Armor, 17 #130 Scale Chest Armor, 18 #129 Scale Chest Armor, 19 #128 Scale Chest Armor, 20 #127 Scale Chest Armor, 21 #126 Scale Chest Armor, 22 #125 Scale Chest Armor, 23 #124 Scale Chest Armor, 24 #123 Scale Chest Armor, 25 #122 Scale Chest Armor

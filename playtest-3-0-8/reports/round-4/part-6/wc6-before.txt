@@ -1,0 +1,8 @@
+Ar'Anda 12 in pack, first empty None
+  14 #234 Spellbook, 15 #233 Bracelet, 16 #232 Gem, 17 #231 Gem, 18 #230 Boots, 19 #18 Baya leaf, 20 #229 Baya leaf, 21 #235 Baya leaf, 22 #236 Baya leaf, 23 #237 Baya leaf, 24 #238 Baya leaf, 25 #239 Baya leaf
+Terrannus 12 in pack, first empty None
+  14 #240 Baya leaf, 15 #241 Baya leaf, 16 #242 Baya leaf, 17 #243 Baya leaf, 18 #244 Baya leaf, 19 #245 Baya leaf, 20 #246 Baya leaf, 21 #247 Baya leaf, 22 #248 Baya leaf, 23 #249 Baya leaf, 24 #250 Baya leaf, 25 #251 Baya leaf
+Thy'rokh 12 in pack, first empty None
+  14 #252 Baya leaf, 15 #253 Baya leaf, 16 #254 Baya leaf, 17 #255 Baya leaf, 18 #256 Baya leaf, 19 #257 Baya leaf, 20 #258 Baya leaf, 21 #259 Baya leaf, 22 #260 Baya leaf, 23 #261 Baya leaf, 24 #262 Baya leaf, 25 #263 Baya leaf
+Gerakis 12 in pack, first empty None
+  14 #264 Baya leaf, 15 #265 Baya leaf, 16 #266 Baya leaf, 17 #267 Baya leaf, 18 #268 Baya leaf, 19 #269 Baya leaf, 20 #270 Baya leaf, 21 #271 Baya leaf, 22 #272 Baya leaf, 23 #273 Baya leaf, 24 #274 Baya leaf, 25 #275 Baya leaf

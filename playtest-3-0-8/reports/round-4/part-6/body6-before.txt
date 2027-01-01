@@ -1,0 +1,8 @@
+Ar'Anda 12 in pack, first empty None
+  14 #156 Baya leaf, 15 #195 Baya leaf, 16 #196 Baya leaf, 17 #197 Baya leaf, 18 #198 Baya leaf, 19 #199 Baya leaf, 20 #200 Baya leaf, 21 #201 Baya leaf, 22 #202 Baya leaf, 23 #203 Baya leaf, 24 #204 Baya leaf, 25 #205 Baya leaf
+Terrannus 12 in pack, first empty None
+  14 #206 Baya leaf, 15 #207 Baya leaf, 16 #208 Baya leaf, 17 #209 Baya leaf, 18 #210 Baya leaf, 19 #211 Baya leaf, 20 #212 Baya leaf, 21 #213 Baya leaf, 22 #214 Baya leaf, 23 #215 Baya leaf, 24 #216 Baya leaf, 25 #217 Baya leaf
+Thy'rokh 12 in pack, first empty None
+  14 #218 Baya leaf, 15 #219 Baya leaf, 16 #220 Baya leaf, 17 #221 Baya leaf, 18 #222 Baya leaf, 19 #223 Baya leaf, 20 #224 Baya leaf, 21 #225 Baya leaf, 22 #226 Baya leaf, 23 #227 Baya leaf, 24 #228 Baya leaf, 25 #229 Baya leaf
+Gerakis 12 in pack, first empty None
+  14 #230 Baya leaf, 15 #231 Baya leaf, 16 #232 Baya leaf, 17 #233 Baya leaf, 18 #234 Baya leaf, 19 #235 Baya leaf, 20 #236 Baya leaf, 21 #237 Baya leaf, 22 #238 Baya leaf, 23 #239 Baya leaf, 24 #240 Baya leaf, 25 #241 Baya leaf

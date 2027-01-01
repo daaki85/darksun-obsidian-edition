@@ -1,0 +1,1 @@
+232 176 Chest 32 22 obj -26000 at (861, 510) [(175, 'Dawn Mail'), (174, 'Dawn Mail'), (173, 'Dawn Mail'), (172, 'Fire Oil'), (167, 'Mist Veil'), (169, 'New Edge'), (170, 'Vine'), (171, 'Volt Wand'), (178, 'Wind Oil')]

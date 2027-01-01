@@ -1,0 +1,5 @@
+area 0x38 fight False turn 2 screen 1 mode 1
+0/0 Ashara hp80 side0 at 125,74 move12 pts0
+1/1 Shandra hp95 side0 at 123,74 move12 pts0
+2/2 Ulf hp130 side0 at 124,72 move15 pts0
+3/3 Durny hp242 side0 at 124,75 move6 pts0

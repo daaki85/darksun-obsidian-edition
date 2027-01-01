@@ -1,0 +1,3 @@
+209 194 Body 72 91 obj -2200 at (736, 814) [(148, 'Bow'), (147, 'Lotulis'), (151, 'Brigandine Armor'), (149, 'Arrow'), (152, 'Brigandine Armor'), (150, 'Brigandine Armor')]
+210 193 Body 72 92 obj -2200 at (718, 841) [(142, 'Bow'), (141, 'Lotulis'), (145, 'Brigandine Armor'), (143, 'Arrow'), (146, 'Brigandine Armor'), (144, 'Brigandine Armor')]
+211 192 Body 72 93 obj -2200 at (724, 880) [(166, 'Mace'), (168, 'Ring Armor'), (169, 'Ring Armor'), (167, 'Ring Armor')]

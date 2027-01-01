@@ -1,0 +1,7 @@
+The party's backpacks are full: nothing taken.
+Gerakis takes Bone Dawn Mail +2 (3), Fire Oil +2, Mist Veil +2, Metal New Edge +2
+No room in the backpacks for: Vine +2, Volt Wand +2, Wind Oil +2
+Gerakis attacks Chest with Leather Sling (1d4): d20 = 17, needs 12+ (45%), hits AC 0, target AC 5 -> HIT
+    THAC0 17 = 17
+  Gerakis hits Chest for 4: 1d4 = [4]
+Cermak takes Vine +2, Volt Wand +2, Wind Oil +2

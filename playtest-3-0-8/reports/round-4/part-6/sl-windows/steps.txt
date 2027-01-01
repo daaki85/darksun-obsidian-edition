@@ -1,0 +1,44 @@
+sl starting (1, 1, 0, (37, 23), (392, 272))
+inventory Exit open (37, 23) change 48.5 map delta 0.1 back direct walk (37, 23) (37, 24) mode 1 screen 1
+inventory Esc open (37, 24) change 48.5 map delta 0.3 back direct walk (37, 24) (37, 23) mode 1 screen 1
+inventory key open (37, 23) change 48.5 map delta 0.3 back direct walk (37, 23) (37, 24) mode 1 screen 1
+inventory margin open (37, 24) change 0.1 map delta 48.4 back ['Esc'] walk (37, 24) (37, 23) mode 1 screen 1
+use Exit open (37, 23) change 47.9 map delta 0.4 back direct walk (37, 23) (37, 24) mode 1 screen 1
+use Esc open (37, 24) change 48.0 map delta 0.3 back direct walk (37, 24) (37, 23) mode 1 screen 1
+use key open (37, 23) change 48.0 map delta 0.3 back direct walk (37, 23) (37, 24) mode 1 screen 1
+use margin open (37, 24) change 0.1 map delta 48.0 back ['Esc'] walk (37, 24) (37, 23) mode 1 screen 1
+character Exit open (37, 23) change 46.2 map delta 0.4 back direct walk (37, 23) (37, 24) mode 1 screen 1
+character Esc open (37, 24) change 46.2 map delta 0.3 back direct walk (37, 24) (37, 23) mode 1 screen 1
+character key open (37, 23) change 0.0 map delta 46.2 back ['Esc'] walk (37, 23) (37, 24) mode 1 screen 1
+character margin open (37, 24) change 0.1 map delta 46.2 back ['Esc'] walk (37, 24) (37, 23) mode 1 screen 1
+journal Exit open (37, 23) change 86.8 map delta 0.4 back direct walk (37, 23) (37, 24) mode 1 screen 1
+journal Esc open (37, 24) change 86.8 map delta 0.3 back direct walk (37, 24) (37, 23) mode 1 screen 1
+journal key open (37, 23) change 86.8 map delta 0.3 back direct walk (37, 23) (37, 24) mode 1 screen 1
+journal margin open (37, 24) change 0.1 map delta 86.8 back ['Esc'] walk (37, 24) (37, 23) mode 1 screen 1
+calendar Exit open (37, 23) change 80.7 map delta 0.4 back direct walk (37, 23) (37, 24) mode 1 screen 1
+calendar Esc open (37, 24) change 80.7 map delta 0.3 back direct walk (37, 24) (37, 23) mode 1 screen 1
+calendar key open (37, 23) change 80.7 map delta 0.3 back direct walk (37, 23) (37, 24) mode 1 screen 1
+calendar margin open (37, 24) change 0.1 map delta 80.7 back ['Esc'] walk (37, 24) (37, 23) mode 1 screen 1
+keys Exit open (37, 23) change 85.2 map delta 0.4 back direct walk (37, 23) (37, 24) mode 1 screen 1
+keys Esc open (37, 24) change 85.1 map delta 0.3 back direct walk (37, 24) (37, 23) mode 1 screen 1
+keys key open (37, 23) change 85.2 map delta 0.3 back direct walk (37, 23) (37, 24) mode 1 screen 1
+keys margin open (37, 24) change 0.1 map delta 85.2 back ['Esc'] walk (37, 24) (37, 23) mode 1 screen 1
+options Exit open (37, 23) change 48.6 map delta 0.4 back direct walk (37, 23) (37, 24) mode 1 screen 1
+options Esc open (37, 24) change 48.6 map delta 0.4 back direct walk (37, 24) (37, 23) mode 1 screen 1
+options margin open (37, 23) change 0.1 map delta 48.6 back ['Esc'] walk (37, 23) (37, 24) mode 1 screen 1
+saves Exit open (37, 24) change 5.1 map delta 48.2 back ['Esc'] walk (37, 24) (37, 23) mode 1 screen 1
+saves Esc open (37, 23) change 5.1 map delta 48.2 back ['Esc'] walk (37, 23) (37, 24) mode 1 screen 1
+saves key open (37, 24) change 0.0 map delta 49.3 back ['Esc', 'Esc'] walk (37, 24) (37, 23) mode 1 screen 1
+saves margin open (37, 23) change 0.1 map delta 49.3 back ['Esc', 'Esc'] walk (37, 23) (37, 24) mode 1 screen 1
+save Exit open (37, 24) change 48.5 map delta 0.4 back direct walk (37, 24) (37, 23) mode 1 screen 1
+save Esc open (37, 23) change 48.5 map delta 0.3 back direct walk (37, 23) (37, 24) mode 1 screen 1
+save key open (37, 24) change 0.0 map delta 48.5 back ['Esc'] walk (37, 24) (37, 23) mode 1 screen 1
+save margin open (37, 23) change 0.1 map delta 48.5 back ['Esc'] walk (37, 23) (37, 24) mode 1 screen 1
+load Exit open (37, 24) change 48.4 map delta 0.4 back direct walk (37, 24) (37, 23) mode 1 screen 1
+load Esc open (37, 23) change 48.4 map delta 0.3 back direct walk (37, 23) (37, 24) mode 1 screen 1
+load key open (37, 24) change 0.0 map delta 48.5 back ['Esc'] walk (37, 24) (37, 23) mode 1 screen 1
+load margin open (37, 23) change 0.1 map delta 48.4 back ['Esc'] walk (37, 23) (37, 24) mode 1 screen 1
+world Exit open (37, 24) change 57.4 map delta 0.4 back direct walk (37, 24) (37, 23) mode 1 screen 1
+world Esc open (37, 23) change 57.4 map delta 0.3 back direct walk (37, 23) (37, 24) mode 1 screen 1
+world key open (37, 24) change 57.4 map delta 0.3 back direct walk (37, 24) (37, 23) mode 1 screen 1
+world margin open (37, 23) change 0.2 map delta 57.5 back ['Esc'] walk (37, 23) (37, 24) mode 1 screen 1

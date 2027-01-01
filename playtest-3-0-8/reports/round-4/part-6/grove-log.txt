@@ -1,0 +1,131 @@
+Ester's saving throws worked out again: PPD 10 to 8, RSW 14 to 10, PP 13 to 9, BW 16 to 9, SP 15 to 11.
+  Lex now 260/260 HP, was 154/220
+  Jenna now 260/260 HP, was 203/250
+  Ester now 260/260 HP, was 193/250
+  Seneca now 260/260 HP, was 191/220
+Jenna uses Armor Skill: d20 = 5, needs 18 or less (DEX 20 - 2) -> AC 1 better this fight
+Jenna uses Arena Acting: d20 = 1, needs 9 or less (CHA 10 - 1) -> +3 to hit and damage in round 2
+Jenna uses Identify Weakness: d20 = 20, needs 18 or less (WIS 20 - 2) -> fails
+Ester uses Armor Skill: d20 = 9, needs 19 or less (DEX 22 - 2) -> AC 1 better this fight
+Ester uses Arena Acting: d20 = 16, needs 5 or less (CHA 6 - 1) -> fails
+Ester uses Identify Weakness: d20 = 2, needs 17 or less (WIS 19 - 2) -> double damage and -4 to hit in round 1
+Round 1: Ester 32, Seneca 31, Jenna 30, Wood Golem 29, Lex 27, Wall-Walker 24
+    Ester 32 = 20 + 8 (0-9 roll) +4 DEX
+    Seneca 31 = 20 + 7 (0-9 roll) +4 DEX
+    Jenna 30 = 20 + 7 (0-9 roll) +3 DEX
+    Wood Golem 29 = 20 + 9 (0-9 roll)
+    Lex 27 = 20 + 3 (0-9 roll) +4 DEX
+    Wall-Walker 24 = 20 + 4 (0-9 roll)
+Ester's turn
+Seneca's turn
+Seneca hides in shadows: d100 = 74, needs 33 or less (57 +10 cloak = 67, halved in daylight) -> seen
+Jenna's turn
+Wood Golem's turn
+Lex's turn
+Wall-Walker's turn
+Wall-Walker attacks Seneca: d20 = 8, needs 12+ (45%), hits AC 6, target AC 2 -> miss
+    THAC0 14 = 14
+Wall-Walker attacks Seneca: d20 = 13, needs 12+ (45%), hits AC 1, target AC 2 -> HIT
+    THAC0 14 = 14
+  Wall-Walker hits Seneca for 6: 2d6 = [1 + 5]
+Wall-Walker attacks Seneca: d20 = 16, needs 12+ (45%), hits AC -2, target AC 2 -> HIT
+    THAC0 14 = 14
+  Wall-Walker hits Seneca for 5: 2d4 = [1 + 4]
+  Seneca now 254/260 HP (-6)
+  Seneca now 249/260 HP (-5)
+Round 2: Ester 33, Seneca 31, Lex 30, Jenna 27, Wood Golem 27, Wall-Walker 22
+    Ester 33 = 20 + 9 (0-9 roll) +4 DEX
+    Seneca 31 = 20 + 7 (0-9 roll) +4 DEX
+    Lex 30 = 20 + 6 (0-9 roll) +4 DEX
+    Jenna 27 = 20 + 4 (0-9 roll) +3 DEX, tie broken by 177 (0-199 roll)
+    Wood Golem 27 = 20 + 7 (0-9 roll), tie broken by 33 (0-199 roll)
+    Wall-Walker 22 = 20 + 2 (0-9 roll)
+Ester's turn
+Seneca's turn
+Seneca can't hide in shadows: Wall-Walker is right beside them
+Lex's turn
+Jenna's turn
+Wood Golem's turn
+Wood Golem attacks Jenna: d20 = 14, needs 6+ (75%), hits AC -7, target AC 1 -> HIT
+    THAC0 7 = 7
+  Wood Golem hits Jenna for 10: 2d8 = [2 + 5] +3 weapon
+Wood Golem attacks Jenna: d20 = 14, needs 6+ (75%), hits AC -7, target AC 1 -> HIT
+    THAC0 7 = 7
+  Wood Golem hits Jenna for 6: 2d8 = [2 + 1] +3 weapon
+  Jenna now 250/260 HP (-10)
+  Jenna now 244/260 HP (-6)
+Wall-Walker attacks Seneca: d20 = 6, needs 12+ (45%), hits AC 8, target AC 2 -> miss
+    THAC0 14 = 14
+Wall-Walker's turn
+Wall-Walker attacks Seneca: d20 = 2, needs 12+ (45%), hits AC 12, target AC 2 -> miss
+    THAC0 14 = 14
+Wall-Walker attacks Seneca: d20 = 1 (natural 1), needs 12+ (45%), hits AC 13, target AC 2 -> miss
+    THAC0 14 = 14
+Round 3: Lex 31, Jenna 27, Wood Golem 26, Seneca 26, Ester 24, Wall-Walker 23
+    Lex 31 = 20 + 7 (0-9 roll) +4 DEX
+    Jenna 27 = 20 + 4 (0-9 roll) +3 DEX
+    Wood Golem 26 = 20 + 6 (0-9 roll), tie broken by 105 (0-199 roll)
+    Seneca 26 = 20 + 2 (0-9 roll) +4 DEX, tie broken by 2 (0-199 roll)
+    Ester 24 = 20 + 0 (0-9 roll) +4 DEX
+    Wall-Walker 23 = 20 + 3 (0-9 roll)
+Lex's turn
+Jenna's turn
+Wood Golem's turn
+Wood Golem attacks Jenna: d20 = 19, needs 6+ (75%), hits AC -12, target AC 1 -> HIT
+    THAC0 7 = 7
+  Wood Golem hits Jenna for 10: 2d8 = [2 + 5] +3 weapon
+Wood Golem attacks Jenna: d20 = 14, needs 6+ (75%), hits AC -7, target AC 1 -> HIT
+    THAC0 7 = 7
+  Wood Golem hits Jenna for 7: 2d8 = [3 + 1] +3 weapon
+  Jenna now 234/260 HP (-10)
+  Jenna now 227/260 HP (-7)
+Seneca's turn
+Seneca can't hide in shadows: Wall-Walker is right beside them
+  Wall-Walker now 1/27 HP (-26)
+  Wood Golem now 1/133 HP (-132)
+Chosen with Tab: Wall-Walker (1 HP), Metal Shadowseeker +5 needs 8+ (65%); Bone Hayneedle +5 needs 9+ (60%) - Enter attacks it
+Seneca attacks Wall-Walker with Shadowseeker +5 (1d6+5): d20 = 14, needs 8+ (65%), hits AC -3, target AC 3 -> HIT
+    THAC0 19, +2 STR, +5 weapon, +1 specialized = 11
+  Seneca hits Wall-Walker for 12: 1d6 = [1] +5 weapon +2 specialized +4 STR 18
+Poison (10 damage): 1d20 = [13] = 13
+Wall-Walker's saving throw vs Poison (10 damage) from Seneca (paralysis/poison/death): d20 total 13, needs 11 -> saved
+  Wall-Walker now 0/27 HP (-1)
+Wall-Walker is killed
+XP for Wall-Walker (worth 1,500):
+  Lex +205 XP (+18 bonus: Fighter, STR 20; Preserver, INT 20)
+  Jenna +412 XP (+37 bonus: Gladiator, STR 20)
+  Ester +412 XP (+37 bonus: Gladiator, STR 20)
+  Seneca +205 XP (+18 bonus: Thief, DEX 22; Fighter, STR 18)
+Chosen with Tab: Wood Golem (1 HP), Metal Shadowseeker +5 needs 5+ (80%); Bone Hayneedle +5 needs 6+ (75%); Leather Sling +5 needs 3+ (90%) - Enter attacks it
+Seneca attacks Wood Golem with Bone Hayneedle +5 (1d4+5): d20 = 16, needs 6+ (75%), hits AC -4, target AC 6 -> HIT
+    THAC0 19, +2 STR, +5 weapon = 12
+  Seneca hits Wood Golem for 10: 1d3 = [1] +5 weapon (1d3 instead of 1d4: a large target) +4 STR 18
+  Wood Golem now 0/133 HP (-1)
+Wood Golem is killed
+XP for Wood Golem (worth 9,000):
+  Lex +1,237 XP (+112 bonus: Fighter, STR 20; Preserver, INT 20)
+  Jenna +2,475 XP (+225 bonus: Gladiator, STR 20)
+  Ester +2,475 XP (+225 bonus: Gladiator, STR 20)
+  Seneca +1,237 XP (+112 bonus: Thief, DEX 22; Fighter, STR 18)
+Message: Lex is 3rd level Preserver
+Round 4: Ester 32, Seneca 32, Jenna 31, Lex 24
+    Ester 32 = 20 + 8 (0-9 roll) +4 DEX, tie broken by 165 (0-199 roll)
+    Seneca 32 = 20 + 8 (0-9 roll) +4 DEX, tie broken by 68 (0-199 roll)
+    Jenna 31 = 20 + 8 (0-9 roll) +3 DEX
+    Lex 24 = 20 + 0 (0-9 roll) +4 DEX
+Lex's 3rd Preserver level: hit points d4 = 3 and 4, the better 4, +5 CON 19, into the total shared by 2 classes
+Lex's turn
+Lex is now a 3rd level Preserver
+    max HP 260 -> 32 (-228)
+Message: Seneca is 4th level Thief
+Seneca's 4th Thief level: hit points d6 = 4 and 6, the better 6, +5 CON 19, into the total shared by 2 classes
+Message: Seneca is 3rd level Fighter
+Seneca's 3rd Fighter level: hit points d10 = 6 and 5, the better 6, +5 CON 19, into the total shared by 2 classes
+  Seneca now 254/32 HP, was 249/27
+    Seneca regains 4 PSP (55 -> 59)
+Seneca is now a 4th level Thief
+Seneca is now a 3rd level Fighter
+    max HP 260 -> 32 (-228)
+Fight over: 4 rounds, 2 kills; the party dealt 2 damage and took 44
+    Seneca: 2 of 2 attacks hit, 2 dealt, 2 kills, took 11
+    Jenna: took 33

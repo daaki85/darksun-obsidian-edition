@@ -1,0 +1,53 @@
+    Jenna: took 33
+  Jenna now 260/260 HP (+33)
+  Seneca now 260/260 HP, was 254/32
+Jenna uses Armor Skill: d20 = 5, needs 18 or less (DEX 20 - 2) -> AC 1 better this fight
+Jenna uses Arena Acting: d20 = 19, needs 9 or less (CHA 10 - 1) -> fails
+Jenna uses Identify Weakness: d20 = 19, needs 18 or less (WIS 20 - 2) -> fails
+Ester uses Armor Skill: d20 = 12, needs 19 or less (DEX 22 - 2) -> AC 1 better this fight
+Ester uses Arena Acting: d20 = 18, needs 5 or less (CHA 6 - 1) -> fails
+Ester uses Identify Weakness: d20 = 14, needs 17 or less (WIS 19 - 2) -> double damage and -4 to hit in round 1
+Round 1: Ester 33, Jenna 29, Seneca 27, Lex 27, Silt Horror 21, Obsidian Golem 21
+    Ester 33 = 20 + 9 (0-9 roll) +4 DEX
+    Jenna 29 = 20 + 6 (0-9 roll) +3 DEX
+    Seneca 27 = 20 + 3 (0-9 roll) +4 DEX, tie broken by 78 (0-199 roll)
+    Lex 27 = 20 + 3 (0-9 roll) +4 DEX, tie broken by 40 (0-199 roll)
+    Silt Horror 21 = 20 + 1 (0-9 roll), tie broken by 110 (0-199 roll)
+    Obsidian Golem 21 = 20 + 1 (0-9 roll), tie broken by 26 (0-199 roll)
+Ester's turn
+  Silt Horror now 1/26 HP (-25)
+  Obsidian Golem now 1/96 HP (-95)
+Ester attacks Obsidian Golem with Wooden Bow +5 (1d8+5): d20 = 5, needs 9+ (60%), hits AC 8, target AC 4 -> miss
+    THAC0 19, +4 DEX, +5 weapon, +1 elf, -4 Identify Weakness = 13
+Ester uses Taunting on Obsidian Golem: d20 = 20, needs 19 or less (WIS 19) -> fails
+Ester attacks Obsidian Golem with Wooden Bow +5 (1d8+5): d20 = 15, needs 9+ (60%), hits AC -2, target AC 4 -> HIT
+    THAC0 19, +4 DEX, +5 weapon, +1 elf, -4 Identify Weakness = 13
+  Ester hits Obsidian Golem for 20: (1d8 = [5] +5 weapon) x2 Identify Weakness
+  Obsidian Golem now 0/96 HP (-1)
+Obsidian Golem is killed
+XP for Obsidian Golem (worth 9,000):
+  Lex +1,237 XP (+112 bonus: Fighter, STR 20; Preserver, INT 20)
+  Jenna +2,475 XP (+225 bonus: Gladiator, STR 20)
+  Ester +2,475 XP (+225 bonus: Gladiator, STR 20)
+  Seneca +1,237 XP (+112 bonus: Thief, DEX 22; Fighter, STR 18)
+Jenna's turn
+Seneca's turn
+Seneca hides in shadows: d100 = 61, needs 36 or less (62 +10 cloak = 72, halved in daylight) -> seen
+Seneca attacks Silt Horror with Leather Sling +5 (1d4+5): d20 = 9, hits on anything but a 1 (95%), hits AC -1, target AC 8 -> HIT
+    THAC0 18, +1 halfling, +4 DEX, +5 weapon = 8
+  Seneca hits Silt Horror for 7: 1d4 = [2] +5 weapon
+  Silt Horror now 0/26 HP (-1)
+Silt Horror is killed
+Round 2: Ester 31, Jenna 30, Lex 29, Seneca 24
+    Ester 31 = 20 + 7 (0-9 roll) +4 DEX
+    Jenna 30 = 20 + 7 (0-9 roll) +3 DEX
+    Lex 29 = 20 + 5 (0-9 roll) +4 DEX
+    Seneca 24 = 20 + 0 (0-9 roll) +4 DEX
+XP for Silt Horror (worth 700):
+  Lex +95 XP (+8 bonus: Fighter, STR 20; Preserver, INT 20)
+  Jenna +192 XP (+17 bonus: Gladiator, STR 20)
+  Ester +192 XP (+17 bonus: Gladiator, STR 20)
+  Seneca +95 XP (+8 bonus: Thief, DEX 22; Fighter, STR 18)
+Fight over: 2 rounds, 2 kills; the party dealt 2 damage and took 0
+    Ester: 1 of 2 attacks hit, 1 dealt, 1 kill
+    Seneca: 1 of 1 attacks hit, 1 dealt, 1 kill
