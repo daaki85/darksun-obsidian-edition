@@ -287,6 +287,10 @@ Part of the [playtest guide](PLAYTESTING.md)'s [recipes](PLAYTESTING.md#recipes)
 begins the fight; the others are made harmless by their side (+15h: 1), and the party hard to hit by the sheet's base AC (+21h: -30).
 Never save after it ([log](logs/2026-12-29-aid-and-kill-shares.md)).
 
+**Long fights there, for a party's new spells** ([log](logs/2026-12-28-wake-long-fights.md)): the flayers' kitchen in the Underdark (area
+0x3A, about (58, 88)), with the foes at 110 hit points in a copy of a save, lasts 20 rounds. The silt giants (0x41, about (40, 40)) stand
+under the open sky, for a night fight. Saves of 11 to 20 December have shorter sheets: don't write a party into them.
+
 ### A burst, a missile or another mark in the wide view
 
 What the game draws on its own page alone (a blow's red burst) lasts 0.4 seconds: film the fight at 30 frames a second and look at single frames
