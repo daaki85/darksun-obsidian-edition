@@ -11,6 +11,8 @@ What Codex needs beside the repositories, 31 December 2026. The prompt says what
 
 ## Which build
 
+**For the third round (the parts nobody has played) use the two commits in [`round-3/README.md`](round-3/README.md), not the branches below.**
+
 Take the newest one when you begin, beside each other:
 
 - `darksun-recompiled` (cloned with `--recursive`) at the tip of `claude/release-0-3-8`,
