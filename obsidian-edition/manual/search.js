@@ -408,7 +408,7 @@ window.MANUAL_SEARCH = [[["index.html","Start here","Obsidian Edition"],["first-
 [14,"items-and-shops",["Items and shops"],"Every item is on Items and Wake of the Ravager's items, and both pages have spoilers. Feature What you get In the original games Game Turn off?"],
 [14,"new-items",["Items and shops","New items"],"New magic weapons, armour, robes and lights are in shops, in chests and on enemies. Shattered Lands has six kinds of weapon from Wake too, and armour that only a thri-kreen can wear – both yes"],
 [14,"carried-lights",["Items and shops","Carried lights"],"Torches, lanterns and glowing weapons light your way – both no"],
-[14,"wakes-lost-items",["Items and shops","Wake's lost items"],"You can find nineteen items and seven psionic bracelets that the game had in its files. Special items and keys have names Nobody had them Wake no"],
+[14,"wakes-lost-items",["Items and shops","Wake's lost items"],"You can find twenty items and seven psionic bracelets that the game had in its files. Special items and keys have names Nobody had them Wake no"],
 [14,"defilers-scrolls",["Items and shops","Defilers' scrolls"],"A defiler may carry a spell, on a scroll or, in Wake, in a spellbook – both yes"],
 [14,"the-leaders-cha-at-shops",["Items and shops","The leader's CHA at shops"],"Shops ask less if your leader has a high Charisma – both no"],
 [14,"what-shops-pay",["Items and shops","What shops pay"],"You get 60% of an item's price. Plain weapons of stone, bone and obsidian are worth more The whole price both no"],

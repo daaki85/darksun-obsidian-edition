@@ -725,6 +725,9 @@ so it is no weapon spec in either game. Both traits use the cahulaks' sites:
   first at `AMMO_TURN`'s site (58C38h, which every attack that ends the round passes), puts them
   back. `SF_LESS`, first at `STAB_ROLL`, takes 1 off the double spear's damage ([BP-4], at least 1)
   while `SF_TARGET` is set.
+- **Wake of the Ravager's double spear** (its type 39) had a range of 2, and the Loader's copy makes it 1 (`ravager.RAV_RANGES`,
+  `RAV_SKIP` name `melee_range`). The game takes a swing from 2 squares as a shot: the type's shots a round, DEX to hit and no STR on the
+  damage. Test: `tests/test_ravtraits.py`.
 
 The window that picks a weapon spec has 22 slots in four rows (`PICK_FIRST` 8C0h on, past the kit
 pages' rows at 870h); the game's title lines are left empty (its `push` of the title's line is a

@@ -84,6 +84,13 @@ Releases, newest first (2.20.0 and older in the archive):
 - **New**: **Start blank** in the area editor's **New map** keeps a game map's colors and plain ground, open from edge to edge, with nothing on it.
 - **Dev**: `areablank.py`. `fill` in a layout can be rows of tiles to repeat, and `open` makes the filled ground walkable.
 
+**Docs: twenty lost items, not nineteen** (Wake of the Ravager, branch `claude/twenty-lost-items`, in 3.0.8; found by Codex in #2057)
+
+- The features page and the patch notes say twenty. The Ioun Stone of WIS +1 came after the first count. `test_manual` now checks the words
+  against `ravgear.OWN`.
+- Seven points mended in the developers' notes: House Gazit's detours, a missile's least rate and the sequel's Darts, the double spear's range
+  there, Shooting Stars, Mountainous Barrier and Elemental Swarm, Kurzak's alarm and his lost haggle, Show FPS, and the held walk key.
+
 **No flash of daylight at night** (both games, branch `claude/release-3-0-8`; Codex's playtest)
 
 - **Fixed**: the Loader turned the night's colors off for an instant to put in new ones, as at the start of a fight, and whatever the game drew

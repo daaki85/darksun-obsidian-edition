@@ -960,7 +960,7 @@ variable set by hand, else by its `dsun.ini`, else by its built-in default.
 | Lifelike light off | `DS_WIDE_RELIEF=0` | |
 | Map zoom at the start | `DS_WIDE_ZOOM` (2-5) | `zoom=` (the last zoom) |
 | Wake of the Ravager's map edge | `DS_RAV_RIM_HZ` (20 or 15) | |
-| Show FPS | `DS_FPS=1 since T`, or `0 since T` when clicked off again. T is when the box was last clicked (`launch.FPS_SINCE`); F12 in the game goes over it until the next click | `fps=1` |
+| Show FPS | `DS_FPS=1 since T`, or `0 since T` when clicked off again. T is when the box was last clicked (`launch.FPS_SINCE`); F12 in the game goes over it until the next click. Clicked off, it leaves a `DS_FPS` set by hand as it is | `fps=1` |
 | MT-32 ROMs | `DS_MT32_ROMS` (a folder that is there) | `mt32roms=` |
 | GUS patches | `DS_GUS_PATCHES` (a folder or a TiMidity `.cfg` file that is there) | `guspatches=` |
 | Full log | `DS_LOG=full` | `log=full` |
