@@ -57,7 +57,7 @@ is](#if-the-program-is-somewhere-else).
 
 **Updating.** Keep your old folder until you have checked the new one. Copy `dsun.ini`, which holds the program's settings, from the old folder to
 the new one before you start it. If the program finds an older copy of the mod, choose **New version**. It first copies your options, named
-saves, Journal and the maps you made from there. If it doesn't ask, follow [step 4 of Updating](SAVES.md#updating). [Dark Sun Recompiled's
+saves, Journal and the maps you made from there. If it doesn't ask, go through [the steps of Updating](SAVES.md#updating). [Dark Sun Recompiled's
 guide](https://github.com/daaki85/darksun-recompiled/blob/HEAD/docs/PLAYING.md#the-obsidian-edition-that-comes-with-it) has every case.
 
 Update the program and the mod together. The mod needs Dark Sun Recompiled 0.3.0 or later. If it warns you that yours is older, choose

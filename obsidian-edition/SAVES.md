@@ -126,6 +126,7 @@ Recompiled also saves a freeze report if its window stops responding for eight s
    - the **Journal** folder
    - `RAVITEMS.GFF`, `sl-area-items.json` and `wotr-area-items.json` from the `dos` folder. Without them you can lose items, or they can turn into others.
      Leave the rest of `dos` alone.
+   - the maps you made and the folder `area-test-saves`, as [the steps for your maps](#if-you-made-maps) tell
 5. Start the new version. Dark Sun Recompiled first builds the games again. The Loader's title bar shows which version you are playing.
 6. Load a save you know. Look at its Journal, your named saves and any gear you took to Wake. If all is there, you can delete the old folder.
 

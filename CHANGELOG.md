@@ -61,7 +61,7 @@ Releases, newest first (2.20.0 and older in the archive):
 
 **The manual after Codex's review: facts and a new player's stumbles** (both games, branch `claude/manual-review-facts`; Codex's issue #2058, 2027-01-01)
 
-- **Docs**: the backup steps name the data folder of RecompLauncher and `--data`. RECOMPILED's update points to step 4, the files to copy by hand, and 3.0.8's notes link to the
+- **Docs**: the backup steps name the data folder of RecompLauncher and `--data`. RECOMPILED's update points to the steps for copying by hand, which name the maps you made too, and 3.0.8's notes link to the
   checklist's new page. SAVES tells once where `dsun.log` is, and names Wake's `wotr-area-numbers.json`. FEATURES: Kits off takes the kits from the people you meet and from the
   ready-made party, F9 opens the quick saves, and Recompiled brings the mod, not the other way round. LOADER: the Kits switch works at once. WEAPON-SPECS: a Seeker has no
   expertise with the bow. The quick start guide tells how to bind wounds and how the pointer changes, and the warning about Wake's saves comes before the button.
