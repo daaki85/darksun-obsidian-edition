@@ -740,7 +740,7 @@ Read from the game's code and held by unit tests, but not yet seen in play. Take
 
 ## Acknowledgements
 
-The project's credits are in [the root README](../README.md#credits).
+The project's credits are in [CREDITS.md](../CREDITS.md).
 What these pages owe to others:
 
 - **[yuan-ti](https://github.com/CalvinRodo/yuan-ti)**, CalvinRodo's new engine for the game (facts

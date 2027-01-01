@@ -17,7 +17,7 @@ now. The [rules the games got wrong](#rules-it-got-wrong) have a short list of t
 the Ravager ([what its words mean](#shattered-lands-fixes-in-the-sequel)). [The sequel's own bugs](#the-sequels-own-bugs) are at
 the end, and their last column says how each stands in Shattered Lands.
 
-**Who found them.** A name in brackets in a row is who found the bug ([credits](https://github.com/daaki85/darksun-obsidian-edition#credits)):
+**Who found them.** A name in brackets in a row is who found the bug ([credits](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/CREDITS.md)):
 
 - yuan-ti, CalvinRodo's new engine for the game, and the OpenDS project: many of the scripts' bugs and some of the program's.
 - [Dark Sun Shattered Lands Enhanced](https://github.com/Arkana-Mechanika-Studios/dark-sun-shattered-lands-enhanced),

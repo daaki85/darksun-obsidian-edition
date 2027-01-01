@@ -3,11 +3,12 @@
 The game is installed and its title menu is on the screen. This page goes with you from there, click by click: your first
 fight, your first rest and your first save. It takes about an hour. It gives away the opening of each game.
 
-- **Not installed yet?** Install the mod first, on [Windows](README.md#running-it-windows) or [Linux](README.md#linux).
+- **Not installed yet?** Get [Dark Sun Recompiled](README.md#dark-sun-recompiled), which has the mod in it, or the mod for DOSBox, on [Windows](README.md#running-it-windows) or [Linux](README.md#linux).
 - **Which game first?** Shattered Lands. Wake of the Ravager is its sequel and starts far harder, and your party can go
   on into it later. ([Starting there anyway?](#if-you-start-with-wake-of-the-ravager))
 - **The pictures** are from Dark Sun Recompiled, which plays the game in widescreen. In DOSBox you see less of the map at
   the sides, but the clicks and keys are the same.
+- **A game controller** works in Dark Sun Recompiled: [which button does what](https://github.com/daaki85/darksun-recompiled/blob/HEAD/docs/PLAYING.md#with-a-controller).
 
 ## 1. Press START GAME
 
@@ -17,7 +18,7 @@ If you haven't made a party, **START GAME** gives you four ready-made characters
 |---|---|---|
 | **Gerakis** | a half-giant gladiator | takes blows and hits hard, so he goes in front |
 | **Cermak** | a human wizard who used to be a gladiator | fights beside Gerakis, and casts spells |
-| **K'ratchek** | a thri-kreen, a mantis as tall as a man | throws her weapon from a distance |
+| **K'ratchek** | a thri-kreen, a mantis bigger than a man | throws her weapon from a distance |
 | **Cilla** | an elf: wizard, druid and thief | heals the others; keep her at the back |
 
 To play characters that you make yourself, see [making your own four](#making-your-own-four).
@@ -98,7 +99,8 @@ another try.
 - **Kurzak calls you up again** soon after a rest. That fight is harder, so go up healed.
 - **The people you beat leave their gear.** Click a body with the eye, and press **T** to take everything.
 - **To put something on**, press **I** and click the thing. Then click the face of whoever is to wear it, and a place that lights up. If only
-  the backpack lights up, they can't wear it. The four ready-made characters can wear little.
+  the backpack lights up, they can't wear it. Armour is for Gerakis: Cermak can't cast in
+  it, and the other two are druids, who wear none.
 - **Talk to everyone in the pens.** Click somebody with the eye, then the lips in the box that opens. Somebody there knows a way out.
 - **A word you don't know?** Look in the [glossary](PLAYER-GUIDE.md#glossary). There are answers to
   [common questions](PLAYER-GUIDE.md#common-questions) too.
@@ -110,8 +112,8 @@ On the title menu choose **CREATE CHARACTERS**. The party has four empty places.
 1. Right-click the place and choose **NEW**.
 2. Click the painting until you like who you see. That sets the race and the sex. A right-click goes back.
 3. Click a class. To take it back, click it again.
-4. The list under the classes has several pages, and its last line turns to the next. Pick a discipline there, which is what the character's
-   mind can do. A cleric, a druid or a ranger also picks an element.
+4. The list under the classes has several pages, and its last line turns to the next. Pick a **discipline** there, the kind of mental powers that
+   the character has. Everybody in this world has some. A cleric, a druid or a ranger also picks an element, such as water for a healer.
 5. Click the die for other scores, as often as you like.
 6. Click the name and type another.
 7. Click **DONE**. It stays dim while a pick is missing. Windows then open for what is left to choose, such as spells. A right-click on a
