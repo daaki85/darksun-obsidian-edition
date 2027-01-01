@@ -14,7 +14,7 @@ These rules cover **Shattered Lands** and **Wake of the Ravager** (Wake) with th
 
 **To heal a wound** outside a fight, press **U**, click the portrait of your druid or cleric, then **CLERIC**.
 Use **LEVEL** to find **Cure Light Wounds** at spell level 1. Click its icon, then the portrait of whoever is hurt.
-Their hit points (HP) show how much health they have now. [Other spells and mental powers](MAGIC.md#magic) work much the same way.
+Their hit points (HP) show how much health they have now. [Other spells and mental powers](MAGIC.md#casting-a-spell) work much the same way.
 
 **Poison kills when time passes.** Whoever is still poisoned at the end of a rest, or after a long journey, dies.
 Healing the wound doesn't cure the poison. These do:
@@ -75,7 +75,7 @@ Press **Esc** on the map and choose **Keys** to see the controls in either game.
 ### How to end a turn
 
 On your turn, press **Tab** to choose an enemy and **Enter** to attack.
-You can also click an enemy with the Attack pointer. To use magic instead, [press U](MAGIC.md#magic).
+You can also click an enemy with the Attack pointer. To use magic instead, [press U](MAGIC.md#casting-a-spell).
 
 When you have done what you want, press **Q** and choose **END TURN**.
 The same window has **WAIT**, to act later this round with the movement and attacks you have left,
@@ -100,7 +100,7 @@ plays. **Space** takes everybody back at once.
 - Give everyone a missile weapon as well as a melee weapon. The game uses the one that fits the distance.
   If the arrows run out during your turn, you can still move or fight up close.
 - Warriors should fight with [the weapon they chose](WEAPON-SPECS.md#attacks-a-round) when they were made. They usually attack more often with it.
-- [Cast](MAGIC.md#magic) early in the round, before [a hit stops you](#initiative). Fireballs and clouds hurt your friends and yourself too.
+- [Cast](MAGIC.md#casting-a-spell) early in the round, before [a hit stops you](#initiative). Fireballs and clouds hurt your friends and yourself too.
 - At night, you hit better if [your target stands in a light](#hitting). A [thief](#hiding-in-shadows) needs some room to hide.
 - In Shattered Lands, search the junk piles and the haystacks. You can find six things in each of them. You can search each wardrobe six times,
   and a search that finds nothing counts too. The game tells you how many are left. Something may bite you or fall on your head.
@@ -364,7 +364,7 @@ Find your class in the first column. Priests are clerics and druids, warriors ar
 
 You save against most spells with SP. You save against poison clouds, Slay Living and a few others with PPD. The dice log names the save that was rolled.
 Against Scare, everyone of level 6 or higher succeeds. Below that, only elf and half-elf priests may roll.
-[Cloudkill](MAGIC.md#spell-effects) allows no save below level 4. Against [Chaos](MAGIC.md#spell-effects) only warriors, and creatures with INT below 5 or above 20, get a save.
+[Cloudkill](MAGIC.md#wizard-spells) allows no save below level 4. Against [Chaos](MAGIC.md#wizard-spells) only warriors, and creatures with INT below 5 or above 20, get a save.
 
 The game adds these adjustments for you. **Dexterity** counts when you save against fire, cold, electricity or some monsters' attacks.
 Your AC gets better or worse by the same number.
@@ -395,7 +395,7 @@ In Wake they have it for every PPD save that isn't against a spell.
 
 Druids have +2 against fire and electricity, and psionicists +2 against mind spells and charms.
 Everyone has +4 against a spell aimed at them alone by a caster who can't see them.
-Some [spells](MAGIC.md#spell-effects), [rings and cloaks](#protection) add more.
+Some [spells](MAGIC.md#wizard-spells), [rings and cloaks](#protection) add more.
 
 ### Falling, dying and raising the dead
 
@@ -409,7 +409,7 @@ The game shows 0, but a hard hit can take them well below it. The dice log tells
 Whoever is still alive when the fight ends wakes with at least 1 HP. The dead stay dead, even after a rest,
 and [earn no experience](CHARACTERS.md#experience-and-levels).
 
-**Raise Dead** can bring them back. A druid or a [Healer](KITS.md#healer) can [cast](MAGIC.md#magic) it from level 9, at spell level 5.
+**Raise Dead** can bring them back. A druid or a [Healer](KITS.md#healer) can [cast](MAGIC.md#casting-a-spell) it from level 9, at spell level 5.
 There is no hurry, because the dead can wait until one of you learns it. It doesn't work on elves.
 A healer in the story who restores the whole party can revive companions too.
 
@@ -423,7 +423,7 @@ To play by each game's original rules, turn off **Falling, dying and Raise Dead 
 Then nobody bleeds.
 In Shattered Lands, Raise Dead always works. In Wake it can still fail, but less often with a Constitution of 14 or more.
 
-**In Wake** there is also Reincarnation, a [level 6 wizard spell](MAGIC.md#wake-of-the-ravager). It works even on elves,
+**In Wake** there is also Reincarnation, a [level 6 wizard spell](MAGIC.md#wizard-spells-of-level-6). It works even on elves,
 but the character comes back as a member of a random new race.
 A companion who has turned to stone there recovers when you rest, or cast Stone to Flesh, Heal, Free Action or Remove Paralysis.
 
@@ -612,7 +612,7 @@ While the computer controls a druid, the druid never changes shape.
 ## Psionics
 
 Psionics are powers of the mind, and everyone in the party has some. You [pick them when you make a character](CHARACTERS.md#on-the-creation-screen)
-and [use them like spells](MAGIC.md#magic). Each use costs psionic strength points (PSP).
+and [use them like spells](MAGIC.md#casting-a-spell). Each use costs psionic strength points (PSP).
 A psionicist's [proficiencies](CHARACTERS.md#proficiencies) can raise the scores, the PSP and the damage.
 
 Every power has a score, and the game rolls a d20 for each use. The power works if the roll is no higher than the score.
@@ -646,7 +646,7 @@ Domination costs more against a target of a higher level, and USE shows the leas
 | Project Force | CON − 2 | 10 | | Does 1d6 plus the target's AC, or half if it saves against breath. |
 | Ballistic Attack | CON − 2 | 5 | | Does 1d6 if you hit. |
 | Control Body | CON − 2 | 8 | | The target fights for you for five rounds at −6 to hit, unless it saves against paralysis. |
-| Inertial Barrier | CON − 3 | 7 | 5 | [Weakens missiles, fire, acid, gas and some breath](MAGIC.md#choosing-a-spell-in-combat) for everyone within 3 yards. |
+| Inertial Barrier | CON − 3 | 7 | 5 | [Weakens missiles, fire, acid, gas and some breath](MAGIC.md#wizard-spells) for everyone within 3 yards. |
 
 **Psychometabolism**
 
@@ -656,7 +656,7 @@ Domination costs more against a target of a higher level, and USE shows the leas
 | Energy Containment | CON − 2 | 10 | | For ten rounds, a save stops all damage from fire, cold and electricity. Your save's d20 counts double, and a failed save still halves the damage. |
 | Life Draining | CON − 3 | 11 | | Takes 1d6 HP from a victim and heals you. If that is more than you need, you have up to 10 HP above your maximum for an hour. |
 | Absorb Disease | CON − 3 | 12 | | Moves somebody's disease to you. |
-| Adrenalin Control | CON − 3 | 8 | 4 | [Raises your STR](MAGIC.md#choosing-a-spell-in-combat). |
+| Adrenalin Control | CON − 3 | 8 | 4 | [Raises your STR](MAGIC.md#wizard-spells). |
 | Biofeedback | CON − 2 | 6 | 3 | Your AC is 1 better, and each hit does 2 less damage to you, but at least 1. |
 | Body Weaponry | CON − 3 | 9 | 4 | Your bare arm does as much damage as a broadsword: 2d4, or 1d6+1 against a large foe. |
 | Cell Adjustment | CON − 3 | 5 | | Heals 1d4 and cures disease. |

@@ -79,7 +79,7 @@ Most of the mod works the same way in both games, [the keys](PLAYER-GUIDE.md#the
 - **Names.** Many people in Wake share a face, so the Loader's Journal may show the wrong name. Put it right with **Name speaker...**.
 - **Music** comes from the game's CD, so choosing a music device, MT-32 or GUS changes nothing.
 
-[The levels](CHARACTERS.md#in-wake-of-the-ravager) go up to 30, and [the spells](MAGIC.md#wake-of-the-ravager) to the tenth. The Grey Isles and the City of Draj are in Shattered Lands only.
+[The levels](CHARACTERS.md#in-wake-of-the-ravager) go up to 30, and [the spells](MAGIC.md#wizard-spells-of-level-6) to the tenth. The Grey Isles and the City of Draj are in Shattered Lands only.
 
 ### Every feature in the sequel
 

@@ -782,7 +782,7 @@ Obsidian Edition 3.0.4 ([release notes](release-notes/v3.0.4.md)).
 **Four high spells for Wake's clerics** (Wake of the Ravager, branch `claude/high-priest-spells`; Daaki's picks, from the *Tome of Magic* and *Dragon Kings*)
 
 - **New**: the earth, fire and water clerics had no 9th-level spell, and none but the air's had a 10th. Mountainous Barrier (earth 9th), Shooting Stars
-  (fire 9th), Storm of Vengeance (water 9th) and Elemental Swarm (every element, 10th) fill them (`ravpriest.py`, [MAGIC](obsidian-edition/MAGIC.md#other-high-spells-in-wake)).
+  (fire 9th), Storm of Vengeance (water 9th) and Elemental Swarm (every element, 10th) fill them (`ravpriest.py`, [MAGIC](obsidian-edition/MAGIC.md#levels-8-to-10-in-wake)).
 - **New**: Codex's drawings for their icons, the rain of stars, the storm's four stages and the rising rock (`priestart.py`).
 - **Fixed: the game**: Volcanic Circle's fire crowded toward the middle of its area; it is spread evenly now. The difference is small, and what it burns is the same.
 - **Dev**: DSCLOG and DSCLOG2 change, so Recompiled needs new entry lists.

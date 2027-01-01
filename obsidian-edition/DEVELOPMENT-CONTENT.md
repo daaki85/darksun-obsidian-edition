@@ -1353,7 +1353,7 @@ The combat log names it "NAME's double" (`ravlog.mislead_caster`: a summons with
 
 ## The sequel's own high spells
 
-*Wake of the Ravager only. The player's side is [MAGIC's spell lists](MAGIC.md#spell-lists); the whole
+*Wake of the Ravager only. The player's side is [MAGIC's spell lists](MAGIC.md#wizard-spells-of-level-6); the whole
 review, spell by spell, is [the spells review](../reports/spells-all-levels-review.md) (#1022).*
 
 **Summons.** The sequel's summoning routine (86715h) starts with the Magma Golem (SI 19Eh). It picks each
@@ -1384,7 +1384,7 @@ two spaces, at most about 186 letters (the USE box's seven lines).
 ## Prismatic Spray's seven rays
 
 *Wake of the Ravager only (Shattered Lands has no such spell). The player's side is [MAGIC's list of the
-sequel's high spells](MAGIC.md#spell-lists).*
+sequel's high spells](MAGIC.md#wizard-spells-of-level-8).*
 
 The game's Prismatic Spray (wizard 7th, spell 90) did 1d4 points and gave Petrified for a time of 0. The seven rays
 are in its Prismatic Wall's routine (7F409h), which only a lasting area's spells reach, and the spell switch

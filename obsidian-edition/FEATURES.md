@@ -213,11 +213,11 @@ Most spells now use [the save against spells](PLAYER-GUIDE.md#saving-throws). Th
 
 #### Enlarge multiplies the weapon's dice only
 
-[Enlarge](MAGIC.md#choosing-a-spell-in-combat) adds 10% to the weapon's dice for each caster level, but nothing to the bonuses.
+[Enlarge](MAGIC.md#wizard-spells-of-level-1) adds 10% to the weapon's dice for each caster level, but nothing to the bonuses.
 
 #### Spells and psionics as the manual describes them
 
-Many [spells and powers](MAGIC.md#spell-effects) have a new damage, duration or saving throw, so that they do what the games' printed manuals say.
+Many [spells and powers](MAGIC.md#wizard-spells) have a new damage, duration or saving throw, so that they do what the games' printed manuals say.
 
 - Turn Undead drives the undead away, or destroys them if the priest is strong enough.
 - Monsters without a class save by their hit dice.
@@ -239,7 +239,7 @@ Many [spells and powers](MAGIC.md#spell-effects) have a new damage, duration or 
 
 #### The enemies' strongest spells
 
-Some strong enemies [know spells](MAGIC.md#spell-lists) that the original games never let them cast. Now they cast them.
+Some strong enemies [know spells](MAGIC.md#wizard-spells-of-level-6) that the original games never let them cast. Now they cast them.
 
 #### Resting as in AD&D
 
@@ -293,15 +293,15 @@ There are [six new wizard spells](MAGIC.md#the-mods-new-spells) of levels 1 and 
 
 ### Nine high-level wizard spells (Wake of the Ravager)
 
-[Nine more spells](MAGIC.md#new-wizard-spells-in-wake), of levels 8 and 9, wait for wizards who get that far. Mislead, of level 6, is also for thieves of high level. **Wake of the Ravager only.**
+[Nine more spells](MAGIC.md#wizard-spells-of-level-8), of levels 8 and 9, wait for wizards who get that far. Mislead, of level 6, is also for thieves of high level. **Wake of the Ravager only.**
 
 ### Four great cleric spells (Wake of the Ravager)
 
-[Mountainous Barrier, Shooting Stars and Storm of Vengeance](MAGIC.md#other-high-spells-in-wake) are of level 9 and Elemental Swarm of level 10. **Wake of the Ravager only.**
+[Mountainous Barrier, Shooting Stars and Storm of Vengeance](MAGIC.md#levels-8-to-10-in-wake) are of level 9 and Elemental Swarm of level 10. **Wake of the Ravager only.**
 
 ### 6th-level priest spells
 
-From level 11, clerics and druids can cast [spells of level 6](MAGIC.md#new-priest-spells). Druids and Healers get Heal among them.
+From level 11, clerics and druids can cast [spells of level 6](MAGIC.md#level-6). Druids and Healers get Heal among them.
 
 ### Celgor
 

@@ -569,7 +569,7 @@ The attacks in the table are those in melee. A [Seeker](KITS.md#seeker) has weap
 [have other limits](KITS.md#ranger-kits).
 
 More: [species enemies](#species-enemies), [weapon specs](WEAPON-SPECS.md#who-picks-what), [hiding indoors and outside](PLAYER-GUIDE.md#hiding-in-shadows),
-[seeing in the dark](PLAYER-GUIDE.md#hitting), [spell slots](MAGIC.md#spell-slots), [priest spells](MAGIC.md#spell-lists), [ranger kits](KITS.md#ranger-kits).
+[seeing in the dark](PLAYER-GUIDE.md#hitting), [spell slots](MAGIC.md#spell-slots), [priest spells](MAGIC.md#who-gets-which-priest-spells), [ranger kits](KITS.md#ranger-kits).
 
 **Kits.**
 
@@ -714,7 +714,7 @@ Only Wake of the Ravager has these levels:
 | 21 | 4,125,000 | 14 | Your saves get better. |
 | 22–25 | 375,000 more for each | 14 | |
 
-More: [learning spells](MAGIC.md#learning-preserver-spells), [spell slots](MAGIC.md#spell-slots), [the spells of each level](MAGIC.md#spell-lists),
+More: [learning spells](MAGIC.md#learning-preserver-spells), [spell slots](MAGIC.md#spell-slots), [the spells of each level](MAGIC.md#wizard-spells),
 [how spells work](MAGIC.md#how-spells-work), [preserver kits](KITS.md#preserver-kits).
 
 **Kits.**
@@ -759,7 +759,7 @@ water's elementals.
 | Water | bone, wood | bone long sword, dagger, short sword, mace, axe, great axe, polearm, gythka and cahulaks; club; quarterstaff; bow; bone two-handed sword; darts |
 
 **As you gain levels.** With one class, a cleric can reach level 11 in Shattered Lands and level 30 in Wake of the Ravager. At nearly every new
-level you can [cast more often](MAGIC.md#spell-slots), and you [turn the undead](MAGIC.md#adds-turning-table) more easily up to level 14.
+level you can [cast more often](MAGIC.md#spell-slots), and you [turn the undead](MAGIC.md#turning-the-undead) more easily up to level 14.
 
 | Level | XP | THAC0 | What is new |
 |---|---|---|---|
@@ -795,7 +795,7 @@ Only Wake of the Ravager has these levels:
 | 26 | 4,050,000 | 8 | You can cast spells of level 10. |
 | 27–30 | 225,000 more for each | 8 | |
 
-More: [spell slots](MAGIC.md#spell-slots), [spells by sphere](MAGIC.md#spell-lists), [turning the undead](MAGIC.md#adds-turning-table), [cleric kits](KITS.md#cleric-kits).
+More: [spell slots](MAGIC.md#spell-slots), [spells by sphere](MAGIC.md#who-gets-which-priest-spells), [turning the undead](MAGIC.md#turning-the-undead), [cleric kits](KITS.md#cleric-kits).
 
 **Kits.**
 
@@ -848,7 +848,7 @@ Only Wake of the Ravager has these levels:
 | 19 | 5,000,000 | 8 | Your saves get better. |
 | 20 | 5,500,000 | 8 | |
 
-More: [shapeshift](PLAYER-GUIDE.md#shapeshift), [spell slots](MAGIC.md#spell-slots), [priest spells](MAGIC.md#spell-lists), [druid kits](KITS.md#druid-kits).
+More: [shapeshift](PLAYER-GUIDE.md#shapeshift), [spell slots](MAGIC.md#spell-slots), [priest spells](MAGIC.md#who-gets-which-priest-spells), [druid kits](KITS.md#druid-kits).
 
 **Kits.**
 

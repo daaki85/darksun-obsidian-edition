@@ -325,7 +325,7 @@ Other kinds aren't doubled: acid (Acid Arrow), crushing (Ice Storm, Magical Ston
 **A few spells have rules of their own:**
 
 - **Cloudkill**: creatures of 6th level or lower can't save against it.
-- **Chaos**: only fighters, gladiators and rangers can save. (The mod: [both as the manual has them](MAGIC.md#spell-effects).)
+- **Chaos**: only fighters, gladiators and rangers can save. (The mod: [both as the manual has them](MAGIC.md#wizard-spells).)
 - **Dismissal**: the target adds its level and takes away the caster's.
 - **Scare**: the spell allows no save. The code has rules for one that are never used: everyone of 6th level and up always saves, and below that
   only priests who are elves or half-elves can. (The mod: [these rules work](GAME-BUGS.md#spells-and-psionics).)
@@ -486,7 +486,7 @@ does.
 - Durations are in rounds, and a turn is ten rounds.
 - The dice log shows each spell's dice, its save, and each effect that begins or ends. If it shows more than that, the row lists it after "the log:".
 
-The mod's rules are under [spell effects](MAGIC.md#spell-effects). Kits that heal more (the Healer, Lifebinder, Rescuer) are on [the
+The mod's rules are under [spell effects](MAGIC.md#wizard-spells). Kits that heal more (the Healer, Lifebinder, Rescuer) are on [the
 kits page](KITS.md).
 
 | Spell | The manual | The game |
@@ -511,7 +511,7 @@ kits page](KITS.md).
 | Hold Person | rigid; 2 rounds a level; save | Paralyzed on a failed save, 2 rounds a level; it works only on humans, dwarves, elves, half-elves, half-giants, halflings and muls, never on a thri-kreen or a monster (they don't even roll a save) |
 | Resist Fire, Resist Cold | half damage, +3 on saves; 1 round a level | +3 on saves against fire (cold) spells, and half the damage of a spell that is all fire (cold); the log: the effect, and "(halved: ...)" on the damage |
 | Spiritual Hammer | a hammer that hits +1 monsters | a Spiritual Hammer in an empty hand, as Shillelagh, +1 at any level; lasts 3 rounds and 1 more for each level (the mod: +1 at caster levels 1-6, +2 at 7-12 and +3 from 13th) |
-| Bestow Curse | −4 on attacks and saves; save; permanent | Cursed: −1 to hit only, with no save, and gone by the target's next turn (the mod: [as the manual](MAGIC.md#cleric-spells)) |
+| Bestow Curse | −4 on attacks and saves; save; permanent | Cursed: −1 to hit only, with no save, and gone by the target's next turn (the mod: [as the manual](MAGIC.md#what-priest-spells-do)) |
 | Cause Blindness or Deafness | blind or deaf; save | Blind (AC 4 worse, −2 initiative, no spells needing sight) on a failed save, until cured |
 | Cause Disease | saps STR and HP; save | Diseased on a failed save: nothing is lowered; a STR something else lowered stays down until it is cured |
 | Conjure Lesser Elemental (four) | 1 turn + 1 round a level | summons one, 10 + 1 a level rounds |
@@ -560,7 +560,7 @@ either, nor the mod's Friends and a stinkpot's Nauseated.)
 ### Turn Undead
 
 (The mod: AD&D's table, where the undead flee or are destroyed and a failure bars another try that fight: [the
-mod's turning table](MAGIC.md#adds-turning-table).)
+mod's turning table](MAGIC.md#turning-the-undead).)
 
 Turn Undead is a button on a cleric's USE screen. It takes no spell slot, and druids never get it. If you
 use it outside a fight, it starts one. It tries to turn each undead creature in its area, one at a time. Magic resistance is checked first, and there is no saving throw.
