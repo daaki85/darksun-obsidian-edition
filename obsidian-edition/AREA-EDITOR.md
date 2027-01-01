@@ -716,12 +716,18 @@ Journal also heads what was said on your map with the map's name.
 | weight | what it weighs |
 | power | the spell a worn item puts on its wearer, or the score it raises |
 | charges | how many uses it has, or how much a power raises a score (below) |
+| shine | the color a magic item shines in: fire, green, violet, blue, gold, red or silver, or no shine |
+| shine moves | how the shine moves on Dark Sun Recompiled (below) |
 
 Where you choose by name, the first row shows what the stock item has. In Shattered Lands a power can raise a score
 instead of casting a spell. Charges of 1 to 15 are then added to
 the score, and 16 to 31 make it at least that.
 
-An item with a bonus above 0 or a power is magic, and its picture shines in the game like any other magic item's.
+An item with a bonus above 0 or a power is magic, and its picture shines in the game like any other magic item's. Left
+alone, the shine has the picture's color. **No shine** is for an item whose magic should stay a secret until somebody looks at it.
+On Dark Sun Recompiled, **Running glint** sends a light along the item, and **Color's movement** lets fire flicker, blue ripple, violet swell and
+fade, and green spark, as on the mod's named items. Gold sparks, red swells and silver ripples. Left alone, a weapon or armor has
+the glint, and a ring, gem or potion twinkles. DOSBox has the games' simple shimmer in four colors: it shows gold and red as fire, and silver as blue.
 
 The Druid's Grey's Scale on the Grey Isles has stock item 1033, material metal, ac 3,
 bonus 2, the power Resist Fire and **grey-scale** for both picture and worn look. In Wake of

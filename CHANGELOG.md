@@ -59,6 +59,15 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**A magic item's shine is chosen in the map editor** (both games, branch `claude/editor-item-shine-choice`; Daaki's ask, 2027-01-01)
+- **Boxes**: **shine** and **shine moves** on the Items page. The color is fire, green, violet, blue, gold, red or silver, or no shine. It
+  moves as a running glint or as its color does. Left alone, an item shines as before.
+- **Gold, red and silver** are Dark Sun Recompiled's (`shines.MORE`, in the last runs of its file). The games cycle four colors, so DOSBox
+  shows gold and red as fire, and silver as blue.
+- **Mixed shines**: two items with the same picture and a different choice blended on Recompiled, which knows a picture by its
+  numbers. Each choice's picture now differs by a dot or two of the shimmer (`shines.apart`).
+- **Layouts**: `shine` and `moves` in an item, which only a magic one may have.
+
 **Every item made magic in the map editor shines** (Shattered Lands, branch `claude/editor-items-shine`; Daaki's question, 2027-01-01)
 
 - **Fixed**: copies of the Living Cloak, El's Drinker, a wand, a necklace and a few more lay still when given a bonus or a power, since the ground's ripple colours in their
