@@ -11,7 +11,7 @@ editor, then played. The scripts work in `/tmp/film` and use a scratch copy of `
 | `game.sh`, `scene.sh`, `fight.sh`, `loot.sh`, `play.py`, `lips.py` | The finished map played and filmed on Recompiled at 1920x1080. |
 | `compose.py clip\|card NAME ...` | A chapter with its caption strip, and its title card. It takes out the waits: the picture stands still no longer than the caption needs to be read. |
 | `scenes.py open\|play\|end` | The shots from the game with their captions, the title and the end card. |
-| `join.sh OUT CRF`, `join_music.py` | The whole film with the games' music, in four parts at once. CRF 36.5 keeps 10.5 minutes under 20 MB. |
+| `join.sh OUT CRF`, `join_music.py` | The whole film with the games' music, in four parts at once. CRF 39.3 keeps 10.5 minutes under 20 MB. |
 | `pace.py NAME ...` | How long each caption stays and how many letters a second that asks for. Keep it under 14. |
 | `blank.sh load\|start\|walk` | The map begun with Start blank, walked on Recompiled. |
 | `dry-well.json` | The map itself: put it in `areas/sl/` to play it. Never leave it there for a commit. |
