@@ -40,6 +40,10 @@ These came in after the playtest began. Play them in builds of Recompiled 81ae00
 - **Four items were double by mistake** in every build before Recompiled 4c52c535: Arant had Greenbright, the Troop Leader Linebreaker, Dagger the
   Boots of Speed and Pehtucl a Ring of Protection +1, and the Grey Isles and Draj have each of them too. Arant fights with his cahulaks or long
   sword again. That is also why the log showed no specialization for his short sword.
+- **Dead companions** (your issue 2049) gain no hit points from a rest or hours of waiting, in both games, and the log leaves them out. One who has some from an
+  older save goes back to 0 at the next hours that pass. In Recompiled 6034a07c or newer.
+- **Wake's combat log** no longer puts a dead companion in a round's order in place of a living one (your part 2, round 8). Recompiled bb19a455 or newer.
+- **The manual** has six menus and two new pages now, and many pages were shortened (Recompiled 6034a07c or newer).
 - **The combat log**: the line about a last attack with a double spear or lotulis names the person who struck.
 
 **If you see scrambled purple squares on the map again** (Scar's talk, part 1): I walked to that talk twice and the map was clean both times. Please play
