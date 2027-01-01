@@ -35,10 +35,11 @@ square under the pointer. In step 6 start at 35, 22 and load a Wake save.
    open sand between the tents, as at **1** in the picture.
 
    ![The map editor: the Wind Druid on bare sand beside a tent, marked 1, and clear sand a few squares away, marked 2](docs/area-editor/first-map-place.png)
-4. Press **Scripts**. Its first page is **Placement**. The name above **Talk**
-   must be **Wind Druid**, because the talk goes to whoever is chosen. If it says
-   **Scenery**, you clicked something that stood there. Press **Cancel**, choose the
-   druid again and click bare sand. Then press **Talk** and replace the sample with this:
+4. Press **Scripts**. Its first page is **Placement**. Look for **Wind Druid**
+   above **Talk**, because the talk goes to whoever is chosen. If it says **Scenery**
+   and there is no **Talk**, you clicked something that stood there. Press **Cancel**,
+   choose the druid again and click bare sand. Then press **Talk** and replace the
+   sample with this:
 
    ```
    Line Good, a new face. What do you want?

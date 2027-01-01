@@ -30,8 +30,9 @@ To play characters that you make yourself, see [making your own four](#making-yo
 3. A mage fights a monster first. It's a show, so just watch.
 4. "Step forward, into the arena!" is for you. **Click the ground** and your party walks there.
 5. The way out is the gate at the bottom of the bone fence. If the combat log lies over it, press **L**. That puts the
-   log away, and brings it back.
-6. A few steps past the gate the Announcer speaks, and your first fight begins.
+   log away, and brings it back. Click the gate.
+6. When your party stands there, press **H**, which brings them to the middle of the screen. Then click the sand below them.
+   After a few steps the Announcer speaks, and your first fight begins.
 
 ## 3. Win your first fight
 
@@ -76,8 +77,8 @@ Read this before you close the last box. **You then have about half a minute to 
 1. "Yell something back at the Announcer?" Answer **No** this time. **Yes** brings more monsters.
 2. Right-click until the pointer is an eye. **Time stands still while it is one.** If the crowd liked your fight, it has thrown
    heaps of coins. Click each of them. After a slow fight the crowd only yawns.
-3. Right-click until the pointer is an arrow again. Click the gap in the bone fence. When your party stands there, press **H**, which
-   brings them to the middle of the screen. Then click the dark doorway in the wall above them.
+3. Right-click until the pointer is an arrow again. Click the gate in the bone fence. When your party stands there, press **H**
+   again. Then click the dark doorway in the wall above them.
 4. "Do you wish to continue?" Answer **Yes**.
 
 If the game says **NO PATH FROM HERE**, click a little nearer to your party. If you are too late and they come, press **F9** and

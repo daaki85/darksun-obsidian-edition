@@ -154,8 +154,8 @@ made, or on one with a door to it, walk to another map and come back.
 
 An older save loads, and gets all the current rules and fixes. The fixes work from then on, and don't undo what a bug has already
 done in that save. For kits, the
-full starting gear and all the new content, start a new game. In an older save, new gear appears only in areas that the party
-hasn't visited yet. Don't open a newer save with an older version of the mod.
+full starting gear and all the new content, start a new game. In an older save, look for new gear in the areas that the party
+hasn't visited yet. In Wake, a shop that you know gets its new goods too, once. Don't open a newer save with an older version of the mod.
 
 **Shattered Lands story spoilers.** The road to the Grey Isles starts on the Elven Slavers' map, and the City of Draj opens
 after the final battle. If you saved on the Elven Slavers' map, in Teaquetzl, in the fields, in the sewers or in the slave
@@ -188,7 +188,7 @@ any file it replaces.
 - The folder a save came from is never changed. If you remove only the save file from the data folder, the Loader
   can copy it again. A matching file that ends in `.deleted` tells the Loader to leave that save out.
 
-**Which program can load them?**
+<a id="which-program-can-load-them"></a>**Which program can load them?**
 
 - **Shattered Lands' saves** load with the mod on any program. The original game loads only page 1 of the save window (`SAVE*`), and only
   saves without any of the new items.
@@ -219,11 +219,10 @@ any file it replaces.
    converted](RAVAGER.md#your-sequel-saves-are-converted)). This removes your characters' [weapon specs and weapon expertise](WEAPON-SPECS.md).
    The Loader first copies each file as `NAME.48H`. (The `NAME.42H` copies are older: they were made before the files were converted for the mod.)
    Then start the sequel without the mod, and check that the party and the save you want are there.
-5. Keep a copy of the saves somewhere else as well, because a later start from the Loader converts them again, and
+5. If you want to go on with the original Shattered Lands, read [which program can load your saves](#which-program-can-load-them).
+   Its saves need no converting, but a save that holds any of the mod's items won't load.
+6. Keep a copy of the saves somewhere else as well, because a later start from the Loader converts Wake's again, and
    its `.42H` copies replace the older ones.
-6. Then delete the Loader's folder.
-7. In the sequel's folder, you can delete some copies once your saves load: the files that end in `.42H` or `.48H`, and `CHARSAVE.GFF.BAK`, `.BAK-2` and so on.
+7. Then delete the Loader's folder.
+8. In the sequel's folder, you can delete some copies once your saves load: the files that end in `.42H` or `.48H`, and `CHARSAVE.GFF.BAK`, `.BAK-2` and so on.
    If you don't play the sequel on Dark Sun Recompiled, you can also delete the folder `cd` (90 MB), which Recompiled unpacked there.
-
-Shattered Lands' saves need no converting: see [what the mod writes](#what-the-mod-writes) for which
-of them the original game reads.

@@ -173,7 +173,7 @@ can be used](PLAYING-WITH-THE-MOD.md#showing-what-can-be-used-alt) while you hol
 | Semyon moves to the slave pens after he leaves the arena, and he can join you when you break out with Scar | on | first visit (the slave pens) | [Semyon](PEOPLE.md#semyon) (spoilers) |
 | The cooked vulture: Dinos cooks it for the party, which gives XP and a full rest | on | next start | [The cooked vulture](PEOPLE.md#the-cooked-vulture) (spoilers) |
 | Defilers' scrolls: each defiler in a fight has a 1 in 20 chance to carry a random preserver spell. In Shattered Lands it is on a scroll, and in Wake in a spellbook. It drops where the defiler dies. | on | at once | [The mod's new items](ITEMS.md#defilers-scrolls) (spoilers) |
-| New items, magical and mundane: the game's people, shops and chests have new weapons, armour and other gear. The champions' arena bout after Scar's death comes with them. | on | first visit (each item's area) | [The mod's new items](ITEMS.md#the-mods-new-items) (spoilers) and [Wake's starting weapons](WEAPON-SPECS.md#in-wake-of-the-ravager) |
+| New items, magical and mundane: the game's people, shops and chests have new weapons, armour and other gear. The champions' arena bout after Scar's death comes with them. | on | first visit (each item's area). Wake's shops also get theirs in an older save | [The mod's new items](ITEMS.md#the-mods-new-items) (spoilers) and [the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel) |
 
 #### DOSBox: speed, picture and music
 
