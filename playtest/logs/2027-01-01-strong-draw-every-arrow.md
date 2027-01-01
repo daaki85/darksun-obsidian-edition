@@ -15,7 +15,11 @@ remade as rangers with `profset.py`. No save was made. `profcheck.py` held every
 Then the helpers' code was made shorter, since it took room that Shattered Lands' upper memory keeps free (`test_dsclog_room.py`). On that build: 78 attacks in
 Shattered Lands and 38 in Wake, with Arena Acting, Tactics, Exploit Weakness, Identify Weakness, Taunting and Strong Draw, none wrong.
 
+On Dark Sun Recompiled at 1920x1080 (the release branch's 0.3.8 with this build's entry lists): 24 attacks in Shattered Lands and 11 in Wake, arrows that made
+the check and arrows that failed it, none wrong.
+
 ## Learned
 
 - In Shattered Lands a click with the attack pointer does nothing where the log's panel lies. Hide it first (`panel.sh hide`).
 - `ravfight.py shoot [SECONDS]`: every party turn a missile at a foe not beside the member. Arm the members before the fight with `ravsetitem.py`.
+- The party stood black in Wake on Recompiled once `ravdice.py` was attached after a class change: it made their pictures anew as DOSBox's. It knows the program now (`PT_TARGET=recomp`).
