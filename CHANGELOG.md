@@ -59,18 +59,23 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-**Thieves learn from spellbooks in Wake** (Wake of the Ravager, branch `claude/thief-spellbooks`; Daaki's question, 2027-01-01)
+**A Rescuer learns Tend Wounds** (both games, branch `claude/rescuer-tend-wounds`; Daaki, 2027-01-01)
 
-- **Fixed**: a thief from level 21 and a Shinobi can learn from a spellbook. A click on its spell's icon did nothing for them.
-- **Fixed**: a thief without the kit is no longer told that a spell isn't a Shinobi's, on screen or in the dice log. A failed reading speaks of the book, not a scroll.
-- **Docs**: the manual names both kinds of thief, and tells where your chance to read stands in 4:3 and in the wide view.
-- **Dev**: `BOOK_USE` (site 48 at 75BE6h), `LEARN_NO_ROGUE`.
+- **Changed**: a Rescuer knows Tend Wounds from ranger level 6, by the Seeker's rule: a check against WIS -2 after a fight, then 1d3 hit points for every three ranger levels to each wounded
+  member. Its cleric levels and its cures' 1 more a die don't count for it. In a party with a Seeker too, each makes a check, and the second heals what is left.
 
 **The Seeker's bow is a cost in the manual** (branch `claude/seeker-bow-manual`; Daaki, 2027-01-01)
 
 - **Docs**: the ranger kits' table listed "any bow from 9th level" among what a Seeker gains. Other rangers can always use one, so it now stands under Costs: the sphere limits
   a Seeker's bows too before 9th level. The creation screen's panel reads the same table. The game is unchanged.
 - **Docs**: Tend Wounds' examples go on past level 9, since its healing keeps growing with the ranger's level.
+
+**Thieves learn from spellbooks in Wake** (Wake of the Ravager, branch `claude/thief-spellbooks`; Daaki's question, 2027-01-01)
+
+- **Fixed**: a thief from level 21 and a Shinobi can learn from a spellbook. A click on its spell's icon did nothing for them.
+- **Fixed**: a thief without the kit is no longer told that a spell isn't a Shinobi's, on screen or in the dice log. A failed reading speaks of the book, not a scroll.
+- **Docs**: the manual names both kinds of thief, and tells where your chance to read stands in 4:3 and in the wide view.
+- **Dev**: `BOOK_USE` (site 48 at 75BE6h), `LEARN_NO_ROGUE`.
 
 **The writing of both games after Codex's review** (both games, branch `claude/codex-writing-review`; issues #2069 to #2075, Daaki's card, 2027-01-01)
 

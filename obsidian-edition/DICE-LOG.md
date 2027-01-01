@@ -152,7 +152,7 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 | `Darok uses Identify Weakness: d20 = 7, needs 12 or less (WIS 14 - 2) -> double damage and -4 to hit in round 1` | A proficiency's check as a fight starts. `x2 Identify Weakness` then stands on the damage lines of the first round. `-> fails` means that it does nothing in this fight. |
 | `Zombie's save against paralysis: d20 = 3, needs 12+ -> failed, enraged this fight: 2 worse to hit, AC 1 worse, +1 damage` | A gladiator taunted Zombie, and it lost its temper. |
 | `Cilla uses Tumbling: d20 = 9, needs 17 or less (DEX 17) -> AC 4 better against Zombie's attack` | A thief who hasn't acted yet dodges the first attack of the round. |
-| `Jenna uses Tend Wounds: d20 = 3, needs 12 or less (WIS 14 - 2) -> heals 3d3 each: Lex +9, Wulf +2` | A Seeker treats the party after a fight. |
+| `Jenna uses Tend Wounds: d20 = 3, needs 12 or less (WIS 14 - 2) -> heals 3d3 each: Lex +9, Wulf +2` | A Seeker or a Rescuer treats the party after a fight. |
 | `Sirrus uses Harness Subconscious: d20 = 9, needs 13 or less (WIS 14 - 1) -> wakes with 60 PSP, 10 more than a rest gives` | A psionicist's check after a rest. Meditative Focus is rolled at the same time, and `+ 1 Meditative Focus` then stands in the line of each power's score. |
 | `Sirrus uses Power Manipulation: d20 = 6, needs 12 or less (INT 16 - 4) -> 3 more damage dice for 5 more PSP` | A psionicist's power worked, and this check gave it more damage dice. |
 | `Taru becomes a wyvern, healed 12 HP: d6 = 4, 40% of the 30 lost (2 left today)` | The druid changes shape and gets back 40% of the lost HP. Two changes are left today. |

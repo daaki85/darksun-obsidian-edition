@@ -412,7 +412,7 @@ under one.
 | [Shadowblade](#shadowblade) | half-elf fighter/thief | +10 hide in shadows. +5 move silently. You can hide right beside an enemy. You [see in the dark](PLAYER-GUIDE.md#hitting). +1 fast-talking. | −10 pick pockets. You can't use a shield. You can wear only light armour. |
 | [Military Scout](#military-scout) | half-elf fighter/thief | Under the open sky, +10 to find/remove traps, move silently, hide in shadows and climb walls, +2 initiative, and +1 to hit with bows and slings. | Under a roof, −5 to those four skills. You can't backstab. |
 | [Wilderness Avenger](#wilderness-avenger) | half-elf druid/fighter | +1 to hit and damage, in beast shape too. Your Cause Wounds spells do 1 more a die. You can hide and move silently. | You can't cast healing spells. Changing shape heals half as much. |
-| [Rescuer](#rescuer) | half-elf cleric/ranger | Your cures heal 1 more for each die. +2 movement in a fight. | You have only +1 to hit from behind, not +2. You can't use a shield. |
+| [Rescuer](#rescuer) | half-elf cleric/ranger | Your cures heal 1 more for each die. From ranger level 6, you tend the party's wounds after a fight. +2 movement in a fight. | You have only +1 to hit from behind, not +2. You can't use a shield. |
 | [Ghetto Fighter](#ghetto-fighter) | dwarf fighter/thief | +1 to hit and damage with a dagger. With two daggers you have 0 and −2 to hit, not −2 and −4. +5 pick pockets and hide in shadows. | −1 to hit with anything but a dagger. −5 find/remove traps. You can't use a shield. −3 fast-talking with guards, wardens, templars and soldiers. |
 | [Wayfinder](#wayfinder) | dwarf fighter/thief | +10 hide in shadows and move silently. +3 initiative, and +1 for the rest of the party. | −10 pick pockets. −2 fast-talking with other dwarves. |
 | [Spellarcher](#spellarcher) | half-elf fighter/preserver | You can put touch spells on arrows. A hit casts the spell. | You can specialize only in the bow. You can't use armour, helms or shields. |
@@ -476,6 +476,9 @@ slow them.*
 
 You start without a shield. Cure Light Wounds heals 1 more, Cure Serious Wounds 2 more, Cure Critical Wounds 3 more and Cell
 Adjustment 1 more.
+
+From ranger level 6 you know **Tend Wounds**, as a [Seeker](#seeker) does. Only your ranger level counts for it. The 1 more
+for each die is for your cures alone.
 
 #### Ghetto Fighter
 
