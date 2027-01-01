@@ -2156,6 +2156,24 @@ class SaveTests(unittest.TestCase):
         self.assertEqual(log.describe(e[0]) + log.describe(e[1]), ["Hold Person: 2d8 = [3 + 5] +1 = 9"])
         self.assertEqual(log._cure_due, (9, 0.0))  # (what someone's HP should now show)
 
+    def test_heal_is_told_without_the_dice_it_runs(self):
+        """Issue #2055: Heal goes through Cure Critical Wounds' code, whose 3d8 + 3 it throws away."""
+        log = make_game()
+        e = [entry(raw_for(f, 8), dicelog.DICE_SITE, words(0, 0, 3, 8), words(0, 0, 0, 0x29, 0, 0, game.HEAL_SPELL),
+                   parent_code=dicelog.SPELL_HANDLER_RETURNS[1][0]) for f in (3, 5, 1)]
+        self.assertEqual(sum((log.describe(x) for x in e), []), ["Heal: all hit points restored"])
+        self.assertTrue(log._cured(82, 82, 0.0))
+
+    def test_a_cure_cast_on_the_dead(self):
+        """Issue #2054: no cure for the dead, and the log says so."""
+        log = make_game()
+        log._lies_dead = lambda combatant: combatant == 0
+        for target, told in ((0, "Cure Critical Wounds: Dag is dead -> unaffected"), (1, "Cure Critical Wounds: 3d8 = [3 + 5 + 1] +3 = 12")):
+            e = [entry(raw_for(f, 8), dicelog.DICE_SITE, words(0, 0, 3, 8), words(0, 0, target, 0x29, 0, 0, 127),
+                       parent_code=dicelog.SPELL_HANDLER_RETURNS[1][0]) for f in (3, 5, 1)]
+            with unittest.mock.patch.object(log.game, "spell_name", lambda n: "Cure Critical Wounds"):
+                self.assertEqual(sum((log.describe(x) for x in e), []), [told])
+
     def test_the_partys_summons_are_not_foes(self):
         """A creature on the party's side, or the sequel's summons' (4), isn't coloured as a foe (2026-12-28)."""
         log = object.__new__(dicelog.DiceLog)

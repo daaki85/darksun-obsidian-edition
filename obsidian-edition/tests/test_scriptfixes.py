@@ -685,6 +685,18 @@ class StoryRepairs(unittest.TestCase):
         start = gpl.op_at(code, 0x4F9, self.fields).args[0][1]
         self.assertEqual(code[start:start+8], bytes.fromhex("168f018e08 6403fa"))
 
+    def test_egrus_after_the_army(self):
+        """With Draj's army beaten (138) he says one thing and goes; before, all as it was (#2056)."""
+        code = self.fixed["GPL ", 107]
+        start = gpl.op_at(code, 0x51C, self.fields).args[0][1]
+        ops = [o for o in gpl.decode(code, self.fields) if o.at >= start][:6]
+        self.assertEqual([o.code for o in ops], [0x22, sf.TEST, sf.IF, sf.PRINT, sf.JUMP, sf.ENDIF])
+        self.assertEqual(ops[1].args, [("var", 141, 138)])
+        self.assertEqual(ops[2].args, [("n", ops[5].at)])
+        self.assertEqual(ops[3].args[0], ("n", sf.TALK))
+        self.assertEqual(ops[4].args, [("n", 0x702)])
+        self.assertEqual(gpl.op_at(code, 0x525, self.fields).args, [("var", 141, 407)])
+
     def test_scattered_replies(self):
         # Check the target of each original reply and its actual condition.
         for number, menu, flag, target in (

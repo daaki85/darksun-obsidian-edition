@@ -17,6 +17,9 @@ its next level); and it can do nothing until it has rested. Shattered Lands has 
 made here, the helplessness of effects of its own. The sequel has both, but its roll is kinder from CON 14 up
 ((CON - 9) x 5 + 70): a roll the book fails is made a failure here. A raising is known by its signs, a dead member up
 again with a point of CON less, so the scripts' own raisings (the sequel's healing font) follow the same rule.
+In Shattered Lands, whose scripts take no CON, the spell must have been cast on it as well. While a map is read the
+party's records hold an older copy of it, its dead and their CON among them: nothing seen then is a raising (from
+3.0.2 to 3.0.7 whoever was raised on a map paid again on the way off it, issue #2053).
 A fight's end takes that helplessness off too soon, the sequel all four effects (85DE0h), Shattered Lands the Stuck
 among them (789D4h): Weakness puts them back.
 """
@@ -44,6 +47,7 @@ AFTER_FIGHT = 3.0  # seconds after a fight's end in which the game takes the rai
 AFTER_PASSES = 5  # ... and passes, for a slow computer
 LOST_IN_FIGHT = 2.0  # seconds without them in a fight that goes on: something took them off
 CURE_LANDS = 10.0  # seconds after a cure in which they may go
+AFTER_READ = 1.0  # seconds after a map is read before the party's records are gone by
 GONE = 8  # (a creature's status in both games: no raising brings it back)
 INK = (255, 90, 70)  # (the words over a fallen member)
 
@@ -458,11 +462,16 @@ class Raising:
         self._last: Dict[int, Member] = {}
         self.rolled: Optional[int] = None  # the sequel's own d100, just rolled
         self._kept = 0  # passes it has been kept for the raising it belongs to
-        self._waited: Dict[int, int] = {}  # member raised, or gone -> passes waited for the d100
+        self._waited: Dict[int, int] = {}  # member raised, or gone -> passes waited for the d100 or the cast
+        self._cast: Dict[int, int] = {}  # member Raise Dead was cast on -> passes since
 
     def clear(self) -> None:
         self._last, self.rolled, self._kept = {}, None, 0
         self._waited.clear()
+        self._cast.clear()
+
+    def cast(self, member: int) -> None:
+        self._cast[member] = 0
 
     def tick(self, gd, party: Dict[int, Member], spell: Optional[int]) -> List[str]:
         """Whoever is up since the last pass with a point of CON less was raised. SPELL: Raise Dead's number."""
@@ -475,14 +484,19 @@ class Raising:
             failed = gd.sequel and now.status == GONE  # (the sequel's own failure)
             if not failed and not (now.status in game.STATUS_ABLE and now.con == was.con - 1):
                 continue
-            if gd.sequel and self.rolled is None and self._waited.get(member, 0) < ROLL_PASSES:
-                waiting[member] = was  # (seen before the d100 came through: a scripted raising has none)
-                continue
+            if self.rolled is None if gd.sequel else member not in self._cast:
+                if self._waited.get(member, 0) < ROLL_PASSES:
+                    waiting[member] = was  # (seen before the d100 or the cast came through: a scripted raising has no d100)
+                    continue
+                if not gd.sequel:
+                    continue
             if not failed:
                 out += self._raised(gd, member, was, spell)
             elif self.rolled is not None:
                 out += self._gone(was, self.rolled)
             self.rolled = None
+            self._cast.pop(member, None)
+        self._cast = {member: passes + 1 for member, passes in self._cast.items() if passes < ROLL_PASSES}
         self._waited = {member: self._waited.get(member, 0) + 1 for member in waiting}
         self._last = {**(members(gd) if out else party), **waiting}
         self._kept = self._kept + 1 if self.rolled is not None else 0
@@ -540,6 +554,7 @@ class Rules:
         self.weakness = Weakness()
         self.dead: Set[int] = set()  # members dead at the last pass
         self._clock: Optional[int] = None
+        self._read_at: Optional[float] = None  # when a map was last seen being read
 
     def clear(self) -> None:
         self.bleeding.clear()
@@ -547,7 +562,8 @@ class Rules:
         self.weakness.clear()
         self.dead.clear()
 
-    def tick(self, gd, tsr_hdr: Optional[int], loading: bool, spell: Optional[int]) -> List[str]:
+    def tick(self, gd, tsr_hdr: Optional[int], loading: bool, spell: Optional[int], reading: bool = False) -> List[str]:
+        """READING: a map is being read, for a way out or a saved game."""
         if gd is None or tsr_hdr is None:
             return []
         clock, was = gd.game_time(), self._clock
@@ -556,9 +572,14 @@ class Rules:
         if not self.on or loading or back or gd.creation_up():
             self.clear()
             return []
+        if reading:  # (an older copy of the party: who was dead in it was not raised since)
+            self.raising.clear()
+            self._read_at = time.monotonic()
+            return []
         party = members(gd)
         self.dead = {member for member, who in party.items() if who.status == kalzith.DEAD_STATUS[1]}
-        out = self.raising.tick(gd, party, spell) + self.weakness.tick(gd, party)
+        settled = self._read_at is None or time.monotonic() - self._read_at >= AFTER_READ
+        out = (self.raising.tick(gd, party, spell) if settled else []) + self.weakness.tick(gd, party)
         if gd.in_combat():
             out += self.bleeding.tick(gd, tsr_hdr, party)
         else:
@@ -573,6 +594,8 @@ class Rules:
     def cast(self, gd, name: str, caster: Optional[int], target: Optional[int]) -> List[str]:
         """NAME cast by CASTER at TARGET (combatants)."""
         self.bleeding.acted(caster)
+        if name == RAISE_DEAD and target is not None:
+            self.raising.cast(target)
         if name not in CURES or target is None:
             return []
         self.weakness.cured(target)

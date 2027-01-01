@@ -865,7 +865,10 @@ fallen as ever, and `tick` forgets them. A game loaded with somebody Out Cold in
 Psionic Blast took are imagined: a member it alone put down doesn't bleed.
 
 **Raise Dead.** A raising is known by its signs: a member Dead at the last pass, now able to act, with a point of CON less, the
-same name and the same race (Reincarnation changes the race). So the scripts' raisings are covered as well. In Shattered Lands
+same name and the same race (Reincarnation changes the race). In Shattered Lands it also needs a Raise Dead cast on that member (`Raising.cast`,
+from the log's cast, a few passes late at most). While a map is read (`quicksave.SCREEN_IS` is `MAP_LOADS`) the records there hold the
+party as it came into the area, up to 7 seconds long, so `Rules.tick` forgets what it saw and looks again a second after (`AFTER_READ`, #2053).
+In Shattered Lands
 the d100 is the Loader's; Wake rolls its own at 667C1h, whose chance, (CON - 9) x 5 + 70, is higher than the book's from CON 14
 to 17, so a roll the book fails is made a failure here. The d100 and the raising can come through a few passes apart, and wait
 for each other (`ROLL_PASSES`). A failure is status 8, Gone, in both games. The lost CON's hit points come off the sheet's most
