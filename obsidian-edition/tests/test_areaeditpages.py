@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import areacheck, areaeditpages, areaeditstory, areas, areastory, layoutfile  # noqa: E402
+from dsloader import areacheck, areaeditflags, areaeditpages, areaeditstory, areas, areastory, layoutfile  # noqa: E402
 from tests.test_areahooks import GAMES  # noqa: E402
 
 STAGED = areastory.STAGED[0] / "sl"
@@ -203,7 +203,7 @@ class Pages(unittest.TestCase):
             entry.insert(0, words)
         next(w for w in self.widgets(page, "Combobox") if "Alive" in w["values"]).set("Alive")
         page.switch(page.rest)
-        self.assertEqual(page.data["shifts"], [{"object": 267, "area": 4, "hours": [6, 18], "flag": "Roll",
+        self.assertEqual(page.data["shifts"], [{"object": 267, "area": 4, "hours": [6, 18], "flag": "Away",
                                                 "left": "Alive", "away": [[91, 28]]}])
 
     def test_a_pack_keeps_its_places_and_who_comes_with_it(self):
@@ -226,20 +226,57 @@ class Pages(unittest.TestCase):
         self.assertEqual(page.data["encounter"], [{k: v for k, v in row.items() if k not in ("pack", "more")}])
 
     def test_nightfall_takes_lanes_and_gives_them_up(self):
-        page = self.open({"version": 1, "game": "sl", "source": 2, "area": 12, "name": "Test",
-                          "flags": {"Rolled": {"number": 178, "bit": 0}}})
+        page = self.open({"version": 1, "game": "sl", "source": 2, "area": 12, "name": "Test"})
+        areaeditflags.make(page, "Rolled")
         page.switch(lambda: areaeditpages.nightfall_page(page))
         text = self.widgets(page, "Text")[0]
         text.insert("1.0", "36 37 72 1\n38 38 1 43")
-        with patch.object(areaeditstory.messagebox, "showerror") as refused:
-            page.switch(page.rest)
-        self.assertIn("Choose a flag", refused.call_args.args[1])
+        page.switch(page.rest)
+        self.assertEqual(page.data["dusk"]["flag"], "Nightfall")  # (none chosen: one is made)
+        self.assertIn("Nightfall", page.data["flags"])
+        page.switch(lambda: areaeditpages.nightfall_page(page))
         self.widgets(page, "Combobox")[0].set("Rolled")
+        page.switch(page.rest)
         page.switch(lambda: areaeditpages.nightfall_page(page))
         self.assertEqual(page.data["dusk"], {"flag": "Rolled", "night": {"hour": [18, 6]}, "lanes": [[36, 37, 72, 1], [38, 38, 1, 43]]})
         self.widgets(page, "Text")[0].delete("1.0", "end")
         page.switch(page.rest)
         self.assertNotIn("dusk", page.data)
+
+    def test_new_makes_the_flag_it_needs(self):
+        page = self.open({"version": 1, "game": "sl", "source": 2, "area": 12, "name": "Test"})
+        page.data["actors"] = [{"at": [1, 1, 1], "mood": "peaceful", "group": "Band"}]
+        for open_page, key, name in ((areaeditpages.visits_page, "encounter", "Visit: Band"), (areaeditpages.hours_page, "shifts", "Hours")):
+            page.switch(lambda open_page=open_page: open_page(page))
+            self.press(page, "New")
+            self.assertEqual([row.get("visit") or row["flag"] for row in page.data[key]], [name])
+            page.flush = None
+        self.assertEqual(areaeditflags.unused(page.data, "Hours"), "Hours 2")
+        areastory.validate_flags(page.stock, page.data["flags"], page.taken)
+
+    def test_a_flag_named_in_a_script_is_made(self):
+        page = self.open({"version": 1, "game": "sl", "source": 2, "area": 12, "name": "Test"})
+        page.data["triggers"] = [{"rect": [1, 1, 2, 2], "unless": "Old one", "actions": [{"message": "Hello."}]}]
+        page.unmade = areaeditflags.missing(page.data)
+        areaeditflags.make(page, "Told")
+        page.switch(page.triggers)
+        text, = self.widgets(page, "Text")
+        text.insert("end", "\nset Tolds\nadd Hides 1")
+        with patch.object(areaeditflags.messagebox, "askyesno", return_value=False) as asked, \
+                patch.object(areaeditstory.messagebox, "showerror"):
+            page.switch(page.rest)
+        self.assertEqual(asked.call_count, 1)  # (not about Old one, which was so before)
+        self.assertIn('"Tolds"', asked.call_args.args[1])
+        self.assertIn('called "Told"', asked.call_args.args[1])
+        self.assertTrue(text.winfo_exists())
+        with patch.object(areaeditflags.messagebox, "askyesno", return_value=True) as asked:
+            page.switch(page.rest)
+        self.assertEqual(asked.call_count, 2)
+        self.assertFalse(text.winfo_exists())
+        self.assertIn("Tolds", page.data["flags"])
+        self.assertIn("Hides", page.data["counters"])
+        page.undo()
+        self.assertNotIn("Tolds", page.data["flags"])
 
     def test_new_keeps_the_record_before(self):
         page = self.open({"version": 1, "game": "sl", "source": 2, "area": 12, "name": "Test",
@@ -315,7 +352,8 @@ class Pages(unittest.TestCase):
         sky, night, *_ = self.widgets(page, "Combobox")
         sky.set("open")
         night.set("Dark")
-        arrivals, requires = self.widgets(page, "Entry")[:2]
+        arrivals = next(w for w in self.widgets(page, "Squares")).entry
+        requires = next(w for w in self.widgets(page, "Entry") if w is not arrivals)
         arrivals.insert(0, "14 94, 63 32")
         requires.insert(0, "cliff.json")
         page.switch(page.rest)

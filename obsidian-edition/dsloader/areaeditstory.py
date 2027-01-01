@@ -7,7 +7,7 @@ import struct
 import tkinter as tk
 from tkinter import messagebox, ttk
 
-from . import areaeditmaps, areaeditmedia, areaeditnames, areanames, areaeditpages, areaeditpicker, areaeditsheet, areaeditsquares, areaeditstock, areaitems, areasounds, isles, islesart, areaart, areas, areastory, dataitems, gpl, ssiart
+from . import areaeditadd, areaeditflags, areaeditmaps, areaeditmedia, areaeditnames, areanames, areaeditpages, areaeditpicker, areaeditready, areaeditsheet, areaeditsquares, areaeditstock, areaitems, areasounds, isles, islesart, areaart, areas, areastory, dataitems, gpl, ssiart
 from .areaeditsteps import Steps, keys, writes
 from .areas import anchor
 from .editormenu import Page, NIGHT, WELL, INK, GOLD, AMBER
@@ -494,9 +494,8 @@ class StoryDialog:
         if drawn:
             self.data.setdefault("triggers", []).append(new_trigger(drawn))
         self.window, panel = self.menu.dialog(editor.root, "Area scripts")
-        tabs = [tk.Frame(panel, bg=NIGHT) for _ in range(2)]
-        for bar in tabs:
-            bar.pack(pady=2)
+        front, self.behind = (tk.Frame(panel, bg=NIGHT) for _ in range(2))
+        front.pack(pady=2)
         self.gauge = tk.Canvas(panel, bg=NIGHT, highlightthickness=0, width=self.GAUGE, height=40)
         self.gauge.pack(pady=(4, 0))
         bottom = tk.Frame(panel, bg=NIGHT)
@@ -507,16 +506,18 @@ class StoryDialog:
         self.opened = {}
         self.taken = areastory.reservations(self.stock.game, editor.path)
         self.tabs, named = {}, {}
-        for bar, pages in zip(tabs, ((
-                ("Placement", self.placement), ("Items", self.definitions), ("Quest flags", self.flags),
-                ("Triggers", self.triggers), ("Rest", self.rest)), (
-                ("This map", lambda: areaeditpages.map_page(self)), ("Visits", lambda: areaeditpages.visits_page(self)),
-                ("Nightfall", lambda: areaeditpages.nightfall_page(self)),
-                ("Hours", lambda: areaeditpages.hours_page(self)), ("Quests", lambda: areaeditpages.quests_page(self)),
+        for bar, pages in ((front, (
+                ("Placement", self.placement), ("Triggers", self.triggers), ("Items", self.definitions),
+                ("Quest flags", self.flags), ("Quests", lambda: areaeditpages.quests_page(self)),
+                ("This map", lambda: areaeditpages.map_page(self)))), (self.behind, (
+                ("Visits", lambda: areaeditpages.visits_page(self)), ("Nightfall", lambda: areaeditpages.nightfall_page(self)),
+                ("Hours", lambda: areaeditpages.hours_page(self)), ("Rest", self.rest),
                 ("Original scenes", lambda: areaeditstock.page(self)), ("Read scripts", self.read)))):
             for label, tab in pages:
                 named[label] = tab
                 self.tabs[tab] = self.button(bar, label, lambda p=tab: self.open_tab(p))
+        self.front = front
+        self.more = self.button(front, "More", lambda: self.unfold(not self.behind.winfo_manager()))
         self.button(bottom, "Check area", lambda: editor.check_area(self))
         self.button(bottom, "Undo", self.undo)
         self.button(bottom, "Redo", self.redo)
@@ -527,6 +528,7 @@ class StoryDialog:
         keys(self.window, self.undo, self.redo)
         self.settled, self.steps = copy.deepcopy(self.data), Steps()
         self.start = copy.deepcopy(self.data)  # what closing would go back to
+        self.unmade = areaeditflags.missing(self.data)  # (Check area tells of these: nobody just named them)
         self.shown = None  # the page on the screen, the placement selected then and the button it is under
         self.tab = None
         self.put_by = {}  # {(a placement, what it did): its actor}, for changing back
@@ -541,6 +543,15 @@ class StoryDialog:
     @functools.cached_property
     def faces(self):
         return {n: who for n, who, _ in areaeditmedia.face_rows(self.stock)}
+
+    def unfold(self, out):
+        """Show the pages kept under More, or put them away again."""
+        if out:
+            self.behind.pack(pady=2, after=self.front)
+        elif self.tabs.get(self.tab) is None or self.tabs[self.tab].master is not self.behind:
+            self.behind.pack_forget()  # (not while one of them is open)
+        self.page.fit()
+        self.menu.show(self.window)
 
     def button(self, bar, label, command):
         button = self.menu.button(bar, label, command)
@@ -558,6 +569,7 @@ class StoryDialog:
     def switch(self, page, tab=None):
         try:
             self.kept()
+            areaeditflags.offer(self, self.unmade)
             if page == self.apply:
                 self.apply()
                 return
@@ -572,6 +584,8 @@ class StoryDialog:
                 if each in (tab, self.tab):
                     self.menu.mark(button, each == tab)
             self.tab = tab
+            if self.tabs[tab].master is self.behind and not self.behind.winfo_manager():
+                self.behind.pack(pady=2, after=self.front)
         before = copy.deepcopy(self.data)
         for widget in self.body.winfo_children():
             widget.destroy()
@@ -845,27 +859,16 @@ class StoryDialog:
                 raise ValueError("Press Add flag, Add counter or Add visit flag first, or empty the name box.")
         self.flush = waiting
 
-        def add(counter=False, visit=False):
-            name = field.get().strip()
-            if (not name or name in flags or name in counters or
-                    name.startswith(("Deaths: ", "Finds ")) or name in areastory.TALK_WORDS):
-                return messagebox.showerror("Quest", "Use a new name.", parent=self.window)
-            if counter or visit:
-                try:
-                    word = areastory.free_counter(self.stock, self.taken, claims)
-                except ValueError as error:
-                    return messagebox.showerror("Quest", str(error), parent=self.window)
-                self.data.setdefault("flags" if visit else "counters", {})[name] = word
-            elif free:
-                word, bit = free[0]
-                flags[name] = {"number": word, "bit": bit}
-            else:
-                return messagebox.showerror("Quest", areastory.NO_FLAGS, parent=self.window)
+        def add(kind="flag"):
+            try:
+                areaeditflags.make(self, field.get().strip(), kind)
+            except ValueError as error:
+                return messagebox.showerror("Quest", str(error), parent=self.window)
             self.flush = None  # (the name is in)
             self.switch(self.flags)
         self.button(bar, "Add flag", add)
-        self.button(bar, "Add counter", lambda: add(True))
-        self.button(bar, "Add visit flag", lambda: add(visit=True))  # (a whole number: the night's too)
+        self.button(bar, "Add counter", lambda: add("counter"))
+        self.button(bar, "Add visit flag", lambda: add("visit"))  # (a whole number: the night's too)
         field.bind("<Return>", lambda event: add())
         field.focus_set()
 
@@ -1257,6 +1260,9 @@ class StoryDialog:
                 self.menu.label(bar, label, AMBER).pack(side="left", padx=8)
             else:
                 self.button(bar, label, lambda v=value: change(v))
+        ready = areaeditready.offered(kind, number)
+        if ready:
+            self.button(bar, "Ready-made", lambda: areaeditready.Ready(self, at, ready, role(actor) if actor else None))
         self.button(bar, "Restore stock", lambda: change(None))
         if not actor:
             return
@@ -1367,7 +1373,7 @@ class StoryDialog:
             reach.pack(side="left", padx=6)
         self.button(bar, "Back", lambda: self.switch(self.placement))
         self.menu.label(self.body, "say speaks the creature's own words. Leave the box empty for nothing.").pack()
-        text = self.writer("\n".join(instructions(node)), False)
+        text = self.writer("\n".join(instructions(node)), False, places=("creature",))
 
         def store():
             edited = parse(text.get("1.0", "end"), False)
@@ -1417,19 +1423,18 @@ class StoryDialog:
         refresh()
         return refresh
 
-    def writer(self, initial, talk, acting=True):
-        """The instructions box. ACTING: one character sets it off, whose class and skill it can ask about."""
-        hint = ("Line text   /   Answer 2 text   /   Answer end text   /   walk X Y   /   rest   /   fight self   /   reveal self   /   reveal-ruler self   /   leave" if talk else
-                "message text   /   sound 72   /   move area column row   /   rest   /   fight group   /   reveal group")
-        for line in (hint, "if name   /   unless name   /   set name   /   add Hides 1   /   if count Hides >= 3",
-                     "if check STR 15   /   if chance 25   /   if class Ranger   /   if race Elf   /   if dead Raiders"
-                     if acting else
-                     "if chance 25   /   if member Ranger   /   if has 1234   /   if purse 50   /   if hour 6 18"):
-            tk.Label(self.body, text=line, bg=NIGHT, fg=INK).pack()
+    def writer(self, initial, talk, acting=True, places=()):
+        """The instructions box. ACTING: one character sets it off, whose class and skill it can ask about. PLACES: what
+        else it is (areaeditadd.STEPS): a creature's, one walked on, a merchant's."""
+        places = {*places, self.stock.game, *(("talk", "creature") if talk else ("quiet",)), *(("acting",) if acting else ())}
+        hint = ("Line starts what they say, Answer what the party can say back. Each instruction goes below the line or answer it belongs to."
+                if talk else "One instruction to a line. if and unless lines say when they run.")
+        tk.Label(self.body, text=hint + "   Add writes them for you.", bg=NIGHT, fg=INK).pack()
         named = tk.Label(self.body, text=" ", bg=NIGHT, fg=GOLD, font=("Helvetica", -14), wraplength=900)
         named.pack()
+        tools = self.row()
         bar = self.row()
-        text = tk.Text(bar, width=45 if talk else 55, height=12, wrap="word", bg=WELL, fg=GOLD, insertbackground=INK)
+        text = tk.Text(bar, width=70, height=13, wrap="word", bg=WELL, fg=GOLD, insertbackground=INK)
         scroll = ttk.Scrollbar(bar, command=text.yview)
         text.configure(yscrollcommand=scroll.set)
         text.pack(side="left", fill="y")
@@ -1437,34 +1442,7 @@ class StoryDialog:
         text.insert("1.0", initial)
         if talk:
             refresh = self.outline(bar, text)
-            items, ids = self.items(bar)
-            bar = self.row()
-
-            def insert(key):
-                for i in items.curselection():
-                    text.insert("insert lineend", f"\n{key} {item_id(ids[i])}")
-                    text.focus_set()
-                    refresh()
-            self.menu.label(bar, "Add below current line").pack(side="left")
-            self.button(bar, "Give item", lambda: insert("give"))
-            self.button(bar, "Take item", lambda: insert("take"))
-            self.button(bar, "If held", lambda: insert("if has"))
-        else:
-            bar = self.row()
-
-        def add_sound(n):
-            text.insert("insert lineend", f"\nsound {n}")
-            text.focus_set()
-
-        def add_map():
-            n = areaeditmaps.pick(self.menu, self.window, self.stock, "Maps", "Where the party goes",
-                                  sorted({*self.editor.neighbours(), self.data["area"]}), self.data["area"], self.errors)
-            at = n is not None and areaeditsquares.pick(self, n, "square", title="Where the party arrives")
-            if at:
-                text.insert("insert lineend", f"\nmove {n} {at[0][0]} {at[0][1]}")
-                text.mark_set("insert", "insert lineend")
-                text.focus_set()
-                name_line()
+        self.button(tools, "Add", lambda: areaeditadd.Add(self, text, places))
 
         def add_square():
             """Choose on the map the squares of the line the cursor is on."""
@@ -1477,9 +1455,7 @@ class StoryDialog:
                 text.replace("insert linestart", "insert lineend", line(at))
                 text.focus_set()
                 name_line()
-        self.button(bar, "Sounds", lambda: areaeditmedia.sounds(self, add_sound))
-        self.button(bar, "Move to a map", add_map)
-        self.button(bar, "Square on the map", add_square)
+        self.button(tools, "Square on the map", add_square)
 
         def name_line(event=None):
             """Over the box, the names of the numbers in the line the cursor is on."""
@@ -1524,9 +1500,9 @@ class StoryDialog:
         bar = self.row()
         self.menu.label(bar, "Column row width height").pack(side="left", padx=5)
         coords = areaeditsquares.Squares(self, bar, " ".join(map(str, node["rect"])), 18, "box", areaeditpages.lanes,
-                                         lambda found: " ".join(map(str, found[0])))
+                                         areaeditpages.lanes_text)
         coords.pack(side="left")
-        text = self.writer("\n".join(instructions(node)), False, acting=False)
+        text = self.writer("\n".join(instructions(node)), False, acting=False, places=("walked",))
 
         def store():
             rows[index] = dict(parse(text.get("1.0", "end"), False), rect=list(map(int, coords.get().split())))

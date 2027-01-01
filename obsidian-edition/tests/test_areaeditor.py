@@ -464,7 +464,9 @@ class Window(unittest.TestCase):
         page.text.insert("end", "\nend")
         self.press(page.window, "Peaceful")
         self.assertEqual(page.data["actors"][0]["mood"], "peaceful")
-        self.press(page.window, "Talk")
+        with patch.object(areaeditstory.messagebox, "askyesno", return_value=True) as made:  # (a flag called Seen)
+            self.press(page.window, "Talk")
+        self.assertIn('"Seen"', made.call_args.args[1])
         self.assertIn("message Hello", page.text.get("1.0", "end"))
 
     def test_a_merchant_may_talk_before_the_shop_opens(self):
@@ -1265,7 +1267,7 @@ class Window(unittest.TestCase):
             self.assertTrue(dialog.page.scrollbar.winfo_ismapped())
             dialog.page.canvas.yview_moveto(1)
             window.root.update()
-            give = next(w for w in self.widgets(dialog.body) if isinstance(w, tk.Button) and w["text"] == "Give item")
+            give = next(w for w in self.widgets(dialog.body) if isinstance(w, tk.Button) and w["text"] == "Add")
             self.assertLessEqual(give.winfo_rooty() + give.winfo_height(), apply.winfo_rooty())
         # (a screen tall enough for the Placement page: at 768 dots it is not, and keeps its scrollbar)
         with patch.object(type(window.menu), "available_height", staticmethod(lambda w: 2000)):

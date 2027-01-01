@@ -113,12 +113,9 @@ class Clicks(unittest.TestCase):
         self.button(page, "Square on the map")
         self.assertEqual(text.get("1.0", "1.end"), "open 30 40")
         self.assertEqual(opened[0].start(None, True), (30, 40))
-        with patch.object(areaeditstory.areaeditmaps, "pick", return_value=42):
-            self.button(page, "Move to a map")
-        self.assertEqual(text.get("2.0", "2.end"), "move 42 30 40")
         text.insert("insert lineend", "\n")
         self.button(page, "Square on the map")  # (an empty line has none: nothing opens)
-        self.assertEqual(len(opened), 2)
+        self.assertEqual(len(opened), 1)
 
 
 if __name__ == "__main__":
