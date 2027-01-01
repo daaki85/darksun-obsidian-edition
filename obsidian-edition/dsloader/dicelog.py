@@ -4557,8 +4557,9 @@ class DiceLog:
         first_strike = {(None, game.SURPRISE_TIE, thing, 0, 0) for thing in g.surprisers(combatants, table)}  # (no rolls of theirs came: #1992)
         for roll, tie, combatant, _, _ in (*pairs, *sorted(first_strike, key=lambda pair: pair[2])):
             if combatant is None:
-                combatant = next((c for c, i in sorted(combatants.items())
-                                  if i not in used and i < len(table) and table[i][1] == tie), None)
+                # (the sequel's helper gives the roll alone. Those on their feet first: the fallen keep their last tie-break)
+                combatant = min((c for c, i in combatants.items() if i not in used and i < len(table) and table[i][1] == tie),
+                                key=lambda c: (struct.unpack_from("<h", g.creature(combatants[c]), 0)[0] <= 0, c), default=None)
             index = combatants.get(combatant)
             if index is None or index in used:
                 continue  # (someone gone by now: "? 25" told nothing)

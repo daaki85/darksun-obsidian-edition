@@ -4404,6 +4404,17 @@ class RoundAndTurnTests(unittest.TestCase):
         self.assertTrue(combatlog.header(self.log.round_status()).startswith("Round 4"))
         self.assertEqual(self.log.last_ac[STALKER], 3)
 
+    def test_a_dead_members_old_tie_break_is_not_taken_for_a_roll(self):
+        """Wake's helper gives no combatant: a dead Clk'whrr stood in round 8's order with Meggyn's roll (Codex, 2027-01-01)."""
+        m = self.log.guest.mem
+        for creature, (score, hp) in enumerate(((-1, 0), (25, 34))):
+            struct.pack_into("<hh", m, self.table + creature * 4, score, 50)
+            struct.pack_into("<h", m, CREATURES + creature * game.CREATURE_SIZE, hp)
+        set_clock(self.log, 600)
+        self.log.describe(entry(raw_for(6, 10), dicelog.INITIATIVE_ROLL), now=1.0)
+        self.log.describe(entry(raw_for(51, 200), dicelog.INITIATIVE_TIE), now=1.0)
+        self.assertEqual(self.log.initiative_lines()[0], "Round 1: Daaki 25")
+
     def test_a_round_whose_rolls_come_slowly_has_one_heading(self):
         """The game finds each foe's way to the party before its roll: on a busy computer every foe's came
         after INITIATIVE_WAIT, and each got a "Round 6" of its own and was the whole order (2026-12-26)."""
