@@ -103,6 +103,14 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed: the Loader**: the Start here panel leaves out F5 and F9 when quick saves are off, and the autosave's option tells of the minute after another autosave. American spelling in its labels.
 - **Dev**: a search's `shut`, another line in place of the closed one while its condition holds ([the area format](obsidian-edition/DEVELOPMENT-AREAS.md)).
 
+**Dev: a note for every feature** (branch `claude/developer-feature-notes`, left over from the review of the manual for 3.0.8)
+
+- "Feature notes" in DEVELOPMENT.md is in the order of the players' list again, in the same eight groups. Twenty features had no link in it and
+  have one now. `test_doclinks` fails when a feature on the list has none.
+- DEVELOPMENT-MODULES.md sends `ravgear`, `ravui`, `ravfigures` and `ravportraits` to DEVELOPMENT-WAKE.md, which says what the code does where it read
+  like orders.
+- The playtest guide links the review of the idle figures, and its water list has two more vessels to try.
+
 ## Pull request #2067 ([merged 2027-01-01](https://github.com/daaki85/darksun-obsidian-edition/pull/2067))
 
 Obsidian Edition 3.0.8 ([release notes](release-notes/v3.0.8.md)).
