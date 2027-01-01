@@ -278,7 +278,7 @@ BLURBS = {
     "gem": "A cut stone, faceted or polished smooth; its worth lies in its size, color, clearness and cutting.",
     "tome": "A magic book that looks like any other work of lore; once studied it is gone, and its reader is "
             "changed.",
-    "spellbook": "A book of spells in a wizard's hand; another wizard can learn a spell from it.",
+    "spellbook": "A book of spells in a wizard's hand. Other wizards can learn a spell from it, and so can a few thieves.",
     "fruit": "On Athas, potions are put in the juice of fruit. The fruit keeps for a century.",
     "potion": "A small flask of magic brewed by a wizard or priest: drunk, it works its one power and is gone.",
     "thieves' tools": "A satchel of picks and probes. Some of them are worn thin.",
