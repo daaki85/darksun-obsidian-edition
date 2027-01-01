@@ -463,15 +463,26 @@ class Raising:
         self.rolled: Optional[int] = None  # the sequel's own d100, just rolled
         self._kept = 0  # passes it has been kept for the raising it belongs to
         self._waited: Dict[int, int] = {}  # member raised, or gone -> passes waited for the d100 or the cast
-        self._cast: Dict[int, int] = {}  # member Raise Dead was cast on -> passes since
+        self._cast: Set[int] = set()  # the dead Raise Dead was cast on, till they are up
+        self._paid: Dict[int, Tuple[str, int, int]] = {}  # member raised -> name, race and the CON they had dead
 
     def clear(self) -> None:
         self._last, self.rolled, self._kept = {}, None, 0
         self._waited.clear()
         self._cast.clear()
+        self._paid.clear()
+
+    def map_read(self) -> None:
+        """A map is being read: an older copy of the party shows, in which the raised can be dead again. What is kept is
+        a raising still to be seen: the cast or the d100, and the dead it can be of."""
+        self._last = {member: was for member, was in self._last.items()
+                      if was.status == kalzith.DEAD_STATUS[1] and (member in self._cast or self.rolled is not None)}
+        self._waited.clear()
 
     def cast(self, member: int) -> None:
-        self._cast[member] = 0
+        was = self._last.get(member)
+        if was is None or was.status == kalzith.DEAD_STATUS[1]:
+            self._cast.add(member)
 
     def tick(self, gd, party: Dict[int, Member], spell: Optional[int]) -> List[str]:
         """Whoever is up since the last pass with a point of CON less was raised. SPELL: Raise Dead's number."""
@@ -484,6 +495,8 @@ class Raising:
             failed = gd.sequel and now.status == GONE  # (the sequel's own failure)
             if not failed and not (now.status in game.STATUS_ABLE and now.con == was.con - 1):
                 continue
+            if gd.sequel and self.rolled is None and self._paid.get(member) == (was.name, was.race, was.con):
+                continue  # (the older copy of someone raised already, gone)
             if self.rolled is None if gd.sequel else member not in self._cast:
                 if self._waited.get(member, 0) < ROLL_PASSES:
                     waiting[member] = was  # (seen before the d100 or the cast came through: a scripted raising has no d100)
@@ -492,11 +505,11 @@ class Raising:
                     continue
             if not failed:
                 out += self._raised(gd, member, was, spell)
+                self._paid[member] = was.name, was.race, was.con
             elif self.rolled is not None:
                 out += self._gone(was, self.rolled)
             self.rolled = None
-            self._cast.pop(member, None)
-        self._cast = {member: passes + 1 for member, passes in self._cast.items() if passes < ROLL_PASSES}
+            self._cast.discard(member)
         self._waited = {member: self._waited.get(member, 0) + 1 for member in waiting}
         self._last = {**(members(gd) if out else party), **waiting}
         self._kept = self._kept + 1 if self.rolled is not None else 0
@@ -573,7 +586,7 @@ class Rules:
             self.clear()
             return []
         if reading:  # (an older copy of the party: who was dead in it was not raised since)
-            self.raising.clear()
+            self.raising.map_read()
             self._read_at = time.monotonic()
             return []
         party = members(gd)

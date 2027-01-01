@@ -5573,6 +5573,8 @@ class DiceLog:
                 return self.flush(now, force=True) + ([] if self.deaths.on else [f"    Raise Dead: d100 = {faces[0]}"])
             told = self._sequel_spell_roll(e.parent_code, count, sides, faces)
             if told is not None:
+                if e.parent_code.startswith(HEAL_ROLL_RETURN) and self._lies_dead(e.parent_arg(6)):
+                    told = f"Heal: {self._name(e.parent_arg(6))} is dead -> unaffected"
                 return self.flush(now, force=True) + [told]
             if count == 1 and sides == 20 and e.parent_code.startswith(SAVE2_ROLL_RETURN):
                 return self.flush(now, force=True) + [self._other_save(e.parent_arg(6), e.parent_arg(8), faces[0])]
@@ -5610,7 +5612,7 @@ class DiceLog:
                 spell = e.parent_arg(0x0E)
                 self._spell_cast(spell, now)
                 target = e.parent_arg(6)
-                if handler and self._lies_dead(target):  # (a cure: neither game gives the dead any)
+                if (handler or spell in kits.CURE_DICE) and self._lies_dead(target):  # (a cure: neither game gives the dead any)
                     return self.flush(now, force=True) + [f"{self.game.spell_name(spell)}: {self._name(target)} is dead -> unaffected"]
                 if spell == game.HEAL_SPELL and not self.game.sequel:  # (it runs Cure Critical Wounds' dice, and heals everything)
                     self._cure_due = CURES_ALL, now
@@ -6918,18 +6920,27 @@ class DiceLog:
         for p in self._pending:
             if p.resistance:
                 out += self._magic_resistance(*p.resistance)
-            elif not p.damage and self._power_lasts(spell, p.text):
-                out.append(f"{name}: {self._power_lasts(spell, p.text)} unless saved against ({p.text})")
+            elif not p.damage and self._times_power(spell):
+                if self._power_lasts(spell, p.text):  # (else some other roll of the blow's, no time of the power's: issue 2065)
+                    out.append(f"{name}: {self._power_lasts(spell, p.text)} unless saved against ({p.text})")
             else:
                 out.append(f"{name}{' damage' if p.damage else ''}: {p.text}")
         self._pending.clear()
         return out
 
+    def _times_power(self, spell: Optional[int]) -> bool:
+        """Whether SPELL is a monster's power that puts an effect on and does no damage by dice."""
+        return spell is not None and not game.cast_spell(spell) and self.game.power_effect(spell) > 0 \
+            and not getattr(self.game.spell_damage(spell), "sides", 0)
+
     def _power_lasts(self, spell: int, dice: str) -> str:
         """"lasts 7 rounds" when DICE (a pending roll's text) are how long a monster's power's
         effect would last (the game rolls its record's dice for that before the saving throw),
         else ""."""
-        if spell is None or game.cast_spell(spell) or self.game.power_effect(spell) <= 0:
+        if not self._times_power(spell):
+            return ""
+        rec = self.game.spell_record(spell)
+        if len(rec) < 5 or not dice.startswith(f"{rec[4] & 0x0F}d{rec[4] >> 4} "):
             return ""
         try:
             found = self.game.spell_duration(spell, 0, int(dice.rsplit("=", 1)[1]))

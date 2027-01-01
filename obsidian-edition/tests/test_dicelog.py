@@ -1109,9 +1109,11 @@ class SaveTests(unittest.TestCase):
         log.game.spell_name = lambda spell: "Paralyzing attack"
         log.game.power_effect = lambda spell: 34  # (Paralyzed)
         log.game.spell_duration = lambda spell, level, roll: (roll * 60, f"{roll} from the dice")
-        for f in (4, 3):
-            log.describe(entry(raw_for(f, 4), dicelog.DICE_SITE, words(0, 0, 2, 4), words(0, 0, 0x29, 182)),
-                         now=1.0)
+        log.game.spell_record = lambda spell: bytes((0, 0, 0, 0, 0x42)) + bytes(27)  # (2d4)
+        for count, faces in ((2, (4, 3)), (1, (2,))):  # (the 1d4 is no time of its: issue #2065)
+            for f in faces:
+                log.describe(entry(raw_for(f, 4), dicelog.DICE_SITE, words(0, 0, count, 4), words(0, 0, 0x29, 182)),
+                             now=1.0)
         self.assertEqual(log.describe(self.save_roll(log, 13, spell=182), now=1.1),
                          ["Paralyzing attack: lasts 7 rounds unless saved against (2d4 = [4 + 3] = 7)"])
 
@@ -2173,6 +2175,26 @@ class SaveTests(unittest.TestCase):
                        parent_code=dicelog.SPELL_HANDLER_RETURNS[1][0]) for f in (3, 5, 1)]
             with unittest.mock.patch.object(log.game, "spell_name", lambda n: "Cure Critical Wounds"):
                 self.assertEqual(sum((log.describe(x) for x in e), []), [told])
+
+    def test_a_cure_without_a_bonus_cast_on_the_dead(self):
+        """Issue #2063: Cure Light Wounds adds nothing to its die, and showed the die alone. Aid is no cure."""
+        log = make_game()
+        log._lies_dead = lambda combatant: combatant == 0
+        for spell, told in ((dicelog.kits.CURE_LIGHT, "Spell: Dag is dead -> unaffected"), (HOLD_PERSON, "Spell: 1d8 = [5] = 5")):
+            e = entry(raw_for(5, 8), dicelog.DICE_SITE, words(0, 0, 1, 8), words(0, 0, 0, 0x29, 0, 0, spell),
+                      parent_code=dicelog.SPELL_HANDLER_RETURNS[2][0])
+            with unittest.mock.patch.object(log.game, "spell_name", lambda n: "Spell"):
+                self.assertEqual(log.describe(e), [told])
+        self.assertEqual(log._cure_due, (5, 0.0))
+
+    def test_the_sequels_heal_cast_on_the_dead(self):
+        """Issue #2064: "healed to all but 3 of its hit points", and they lay there with 0."""
+        log = make_game()
+        log._lies_dead = lambda combatant: combatant == 0
+        for target, told in ((0, "Heal: Dag is dead -> unaffected"), (1, "    Heal: 1d4 = 3: healed to all but 3 of its hit points")):
+            e = entry(raw_for(3, 4), dicelog.DICE_SITE, words(0, 0, 1, 4), words(0, 0, target, 0x29),
+                      parent_code=dicelog.HEAL_ROLL_RETURN)
+            self.assertEqual(log.describe(e), [told])
 
     def test_the_partys_summons_are_not_foes(self):
         """A creature on the party's side, or the sequel's summons' (4), isn't coloured as a foe (2026-12-28)."""

@@ -344,6 +344,52 @@ class RaisingTests(Case):
                     self.assertEqual([self.tick() for _ in quiet], quiet)
                 self.assertEqual(self.most(0), 36)
 
+    def read(self, hp, status, con):
+        self.con(0, con)
+        self.put(0, hp=hp, status=status)
+        self.assertEqual(self.rules.tick(self.gd, HDR, False, RAISE, True), [])
+
+    def test_the_old_copy_lasts_longer_than_the_wait(self):
+        """Codex, 2027-01-01: the dead one seen once more after AFTER_READ, then the party as it is."""
+        quiet = [[]] * (deathrules.ROLL_PASSES + 2)
+        for sequel in (False, True):
+            with self.subTest(sequel=sequel), mock.patch.object(type(self.gd), "sequel", sequel), \
+                    mock.patch.object(deathrules, "AFTER_READ", 0.0):
+                self.setUp()
+                self.rules.raising.rolled = 5 if sequel else None
+                self.raise_up(5)
+                self.read(0, 5, 16)
+                self.assertEqual(self.tick(), [])
+                self.con(0, 15)
+                self.put(0, hp=1, status=game.STATUS_OKAY)
+                self.assertEqual([self.tick() for _ in quiet], quiet)
+                self.assertEqual(self.most(0), 36)
+
+    def test_raised_as_a_map_is_read(self):
+        """Codex, the same day: the cast or the d100 seen, and the party leaves before the raised one is."""
+        for sequel in (False, True):
+            for copy in (False, True):
+                with self.subTest(sequel=sequel, copy=copy), mock.patch.object(type(self.gd), "sequel", sequel), \
+                        mock.patch.object(deathrules, "AFTER_READ", 0.0):
+                    self.setUp()
+                    self.rules.raising.rng = Rolls(5)
+                    if sequel:
+                        self.rules.raising.rolled = 5
+                    else:
+                        self.rules.cast(self.gd, "Raise Dead", 1, 0)
+                    self.read(*((0, 5, 16) if copy else (1, game.STATUS_OKAY, 15)))
+                    self.con(0, 15)
+                    self.put(0, hp=1, status=game.STATUS_OKAY)
+                    self.assertEqual((len(self.tick()), self.tick()), (2, []))
+                    self.assertEqual(self.most(0), 36)
+
+    def test_a_cast_long_before_the_raising(self):
+        self.rules.cast(self.gd, "Raise Dead", 1, 0)
+        for _ in range(deathrules.ROLL_PASSES + 2):
+            self.assertEqual(self.tick(), [])
+        self.assertEqual(len(self.raise_up(5, cast=False)), 2)
+        self.assertEqual(self.most(0), 36)
+
     def test_no_raising_without_the_spell(self):
         """Shattered Lands: a saved game with the same one alive, loaded over one with them dead."""
         quiet = [[]] * (deathrules.ROLL_PASSES + 2)
