@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import MagicMock
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from dsloader import areaeditstory, areanames, areas, areasheet, dataitems  # noqa: E402
+from dsloader import areaeditsheet, areaeditstory, areanames, areas, areasheet, dataitems  # noqa: E402
 
 GAMES = {"sl": os.environ.get("DSUN_SL"), "wotr": os.environ.get("DSUN_WOTR")}
 
@@ -110,7 +110,7 @@ class Lists(unittest.TestCase):
     def sheet(self, actor, creature):
         page = MagicMock(window=self.root, menu=self.menu, stock=self.stock, data={"area": 62, "items": {}})
         page.item = lambda n: areaeditstory.StoryDialog.item(page, n)
-        areasheet.dialog(page, actor, self.stock.objects["RDFF", creature])
+        self.opened = [areaeditsheet.Sheet(page, actor, self.stock.objects["RDFF", creature])]
 
     def keep(self):
         next(b for b in self.widgets("Button") if b["text"] == "Keep changes").invoke()
@@ -132,6 +132,29 @@ class Lists(unittest.TestCase):
         self.keep()
         self.assertEqual(actor["sheet"], {"class 1": 17, "class flags": 1024})
         self.assertNotIn("gear", actor)
+
+    def test_one_box_writes_all_the_game_keeps(self):
+        actor = {"at": [1, 1, 258], "mood": "hostile"}
+        self.sheet(actor, 258)
+        sheet, = self.opened
+        before = {key: int(sheet.boxes[key].get()) for key in ("ac", "base ac")}
+        for key, value in {"STR": 18, "hp": 44, "ac": before["ac"] - 3, "class 1": 9, "class 2": 0, "class 3": 0, "level 1": 7}.items():
+            sheet.put(key, value)
+            sheet.refresh()
+        sheet.fill()
+        sheet.put("max hp", 50)
+        sheet.save()
+        made = actor["sheet"]
+        self.assertEqual([made[key] for key in ("STR", "base STR", "hp", "rolled hp", "max hp", "level 1", "prior 1", "thac0")],
+                         [18, 18, 44, 44, 50, 7, 7, 14])
+        self.assertEqual(made["base ac"] - before["base ac"], -3)
+
+    def test_a_number_out_of_range_is_named_in_plain_words(self):
+        self.sheet({"at": [1, 1, 258], "mood": "hostile"}, 258)
+        for words, said in ("99", "Strength goes from 1 to 25."), ("", "Strength: write a number from 1 to 25."):
+            self.opened[0].put("STR", words)
+            with self.assertRaisesRegex(ValueError, said):
+                self.opened[0].numbers()
 
     def test_only_what_fits_a_slot_is_offered(self):
         self.sheet({"at": [1, 1, 258], "mood": "hostile"}, 258)

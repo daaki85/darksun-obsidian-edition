@@ -7,7 +7,7 @@ import struct
 import tkinter as tk
 from tkinter import messagebox, ttk
 
-from . import areaeditmaps, areaeditmedia, areaeditnames, areanames, areaeditpages, areaeditpicker, areaeditsquares, areaeditstock, areaitems, areasheet, areasounds, isles, islesart, areaart, areas, areastory, dataitems, gpl, ssiart
+from . import areaeditmaps, areaeditmedia, areaeditnames, areanames, areaeditpages, areaeditpicker, areaeditsheet, areaeditsquares, areaeditstock, areaitems, areasounds, isles, islesart, areaart, areas, areastory, dataitems, gpl, ssiart
 from .areaeditsteps import Steps, keys, writes
 from .areas import anchor
 from .editormenu import Page, NIGHT, WELL, INK, GOLD, AMBER
@@ -1295,7 +1295,7 @@ class StoryDialog:
             return self.loot(actor)
         bar = self.row()
         if not pictured and len(dataitems.records(record)[0]) >= 2:
-            self.button(bar, "Sheet", lambda: areasheet.dialog(self, actor, record))
+            self.button(bar, "Sheet", lambda: areaeditsheet.dialog(self, actor, record))
         self.menu.label(bar, "Group").pack(side="left", padx=8)
         group = self.menu.entry(bar, 25)
         group.pack(side="left")
