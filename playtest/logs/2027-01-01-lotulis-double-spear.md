@@ -45,8 +45,7 @@ Gerakis with a wooden double spear and his longsword, the specs double spear, gy
   hand is at (64,92), the fourth portrait at (28,165).
 - **`buildcheck.py` names two differences that are none** here: `label_put` (its `panel_dirty` is a variable) and the tail's `kit_names` (the Loader writes it).
 - `heads.py` prints the helper's three tables in both games: who is too dull for the twirl, who parries, and the round each was twirled at.
-- **Keep the pointer away from the screen's edge in a fight on Recompiled.** At the top edge (y 8 of 1080) the map scrolls all the time, in foes' turns too.
-  Once the game stood for good in an Arena Guard's turn, in the arrow's flight. That code keeps the arrow inside the view, so a view that scrolls away can keep it from its target (read in the
-  code, not proved). It didn't come again in 19 rounds.
+- **Keep the pointer away from the screen's edge in a fight on Recompiled before its PR 556.** Once the game stood for good in an Arena Guard's turn, in the
+  arrow's flight. The cause and the fix: [the arrow that never landed](2027-01-01-arrow-that-never-landed.md).
 - **`live.py` sets `DISPLAY` from `PT_DISPLAY`** (`paths.py`): a script that runs it and then sends keys with xdotool sends them to display :55 unless `PT_DISPLAY` is set.
 - `placefoe.py THING 1 0 1` and `THING -1 0 1` on Jenna's turn put a foe on each side of her: the extra attack comes at once.

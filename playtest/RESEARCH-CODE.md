@@ -457,6 +457,8 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   off the title's menu there (they started a new game until then).
 - **A fight in the sequel**: take `ravager-after-ambush` and `startat.py --rav 0x32 91 13`, a Draxan beside the party. `startat.py` onto the yuan-ti of El's
   temple (57,60) lands on their trigger instead ("Intruders!"). Terrannus is dead in `ravager-roost`: what he wears does nothing.
+- **Play with the combat log on screen**, as a player has it: the helper draws the view again for it, and some faults come from that alone
+  ([log](logs/2027-01-01-arrow-that-never-landed.md)). In the sequel start the dice log yourself (`start_dice`, after `ravload_recomp.sh`).
 
 ### Headless runs
 
