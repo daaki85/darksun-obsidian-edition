@@ -106,7 +106,7 @@ This is the list of what the mod adds or changes, in eight tables. Each line lin
 | <a id="ages-and-magical-aging"></a>**Ages and magical aging** | [Characters grow older](CHARACTERS.md#ages). Birthdays, and magic that ages them, can change their scores | – | both | no |
 | <a id="half-giants-two-handed-weapons"></a>**Half-giants' two-handed weapons** | [A half-giant can hold one in one hand](CHARACTERS.md#races), with a shield or a light weapon in the other | Both hands | both | yes |
 | <a id="elves-weapons"></a>**Elves' weapons** | [Elves have +1 to hit](CHARACTERS.md#races) with bows, long swords and short swords | – | both | no |
-| <a id="shapeshift"></a>**Shapeshift** | From level 7 [a druid can turn into a beast](PLAYER-GUIDE.md#shapeshift) three times a day, and each change heals some wounds | – | both | no |
+| <a id="shapeshift"></a>**Shapeshift** | From level 7 [a druid can turn into a beast](CHARACTERS.md#shapeshift) three times a day, and each change heals some wounds | – | both | no |
 | <a id="thief-skills-from-adds-table"></a>**Thief skills from AD&D's table** | [A thief's chances](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) come from the thief's level, race and scores | Much higher | both | no |
 | <a id="picking-pockets"></a>**Picking pockets** | **Pick Pockets** on the USE screen [lets a thief steal](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) from somebody in sight. Whoever is caught may have to fight | Only in some talks | both | no |
 | <a id="reading-old-writing"></a>**Reading old writing** | [Thieves can read old writing](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets): a book in Shattered Lands and two texts in Wake | The games never used the skill | both | no |
@@ -132,8 +132,8 @@ This is the list of what the mod adds or changes, in eight tables. Each line lin
 | <a id="fire-cold-and-electricity"></a>**Fire, cold and electricity** | [A high DEX](PLAYER-GUIDE.md#saving-throws) helps you dodge them, and a low one makes it harder | The d20 counted double | both | no |
 | <a id="turn-undead-by-adds-table"></a>**Turn Undead by AD&D's table** | [The undead flee](MAGIC.md#turning-the-undead), or are destroyed if the cleric is strong enough. Each cleric has one try at each of them in a fight | Destroyed or nothing, and a new try every turn | both | no |
 | <a id="enlarge-multiplies-the-weapons-dice-only"></a>**Enlarge multiplies the weapon's dice only** | [Enlarge](MAGIC.md#wizard-spells-of-level-1) adds 10% to the dice for each caster level | To the whole damage, STR included | both | no |
-| <a id="spells-and-psionics-as-the-manual-describes-them"></a>**Spells and psionics as the manual describes them** | Many [spells](MAGIC.md#wizard-spells) and [powers](PLAYER-GUIDE.md#psionics) do what the printed manuals and the AD&D books say | Other damage, durations and saves | both | no |
-| <a id="psionic-defence-modes"></a>**Psionic defence modes** | Against an attack on the mind, a character [uses the best defence](PLAYER-GUIDE.md#psionics) they have, without being told | Only one that was up already | both | no |
+| <a id="spells-and-psionics-as-the-manual-describes-them"></a>**Spells and psionics as the manual describes them** | Many [spells](MAGIC.md#wizard-spells) and [powers](MAGIC.md#psionics) do what the printed manuals and the AD&D books say | Other damage, durations and saves | both | no |
+| <a id="psionic-defence-modes"></a>**Psionic defence modes** | Against an attack on the mind, a character [uses the best defence](MAGIC.md#psionics) they have, without being told | Only one that was up already | both | no |
 | <a id="spells-on-the-ground"></a>**Spells on the ground** | [Priest spells that last](PLAYING-WITH-THE-MOD.md#how-the-party-looks), such as Blade Barrier, show on the ground | Not shown | both | no |
 
 ## Items and shops
