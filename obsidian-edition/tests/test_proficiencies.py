@@ -15,7 +15,7 @@ from dsloader import dicelog, game, kits, launch, proficiencies as p, specialize
 from test_dsclog_drawing import DOS, build
 from test_speciesenemy import Guest, Party
 
-FIGHTER, GLADIATOR, PSIONICIST, RANGER, THIEF = 9, 10, 12, 13, 17
+CLERIC, FIGHTER, GLADIATOR, PSIONICIST, RANGER, THIEF = 1, 9, 10, 12, 13, 17
 INC = (Path(DOS) / "shared_routines.inc").read_text()
 EQUS = {name: int(n) for name, n in re.findall(r"^((?:PR|PF|PROF)_\w+|\w+_TO_HIT|\w+_BONUS|TUMBLE_AC|TAUNT_HIT|SEEKER_BOW)\s+equ\s+(\d+)\b",
                                                INC, re.M)}
@@ -36,6 +36,9 @@ class LearningTests(unittest.TestCase):
     def test_the_kits(self):
         self.assertIn(p.BACKSTAB, p.learned({RANGER: 7}, [kits.STALKER]))
         self.assertIn(p.WOUNDS, p.learned({RANGER: 6}, [kits.SEEKER]))
+        self.assertNotIn(p.WOUNDS, p.learned({RANGER: 6}, []))
+        self.assertEqual(p.learned({CLERIC: 1, RANGER: 6}, [kits.RESCUER])[p.WOUNDS], 6)
+        self.assertNotIn(p.WOUNDS, p.learned({CLERIC: 9, RANGER: 5}, [kits.RESCUER]))  # (its ranger level alone)
         self.assertEqual({k: p.change(p.EXPLOIT, k) for k in ((), (kits.CHAMPION,), (kits.BRUTE,))},
                          {(): -2, (kits.CHAMPION,): -4, (kits.BRUTE,): 0})
         self.assertEqual(p.change(p.TAUNTING, [kits.BRUTE]), -2)
@@ -452,6 +455,39 @@ class RowTests(unittest.TestCase):
         self.assertEqual(helped.go(gd, 3.0), ["Jenna uses Tend Wounds: d20 = 3, needs 12 or less (WIS 14 - 2) -> heals 3d3 each: "
                                              "Lex +9, Wulf +2"])
         self.assertEqual(struct.unpack("<h", gd.guest.read(0x30000 + game.CREATURE_SIZE, 2))[0], 39)
+
+    def test_a_rescuer_tends_wounds(self):
+        """A cleric/ranger: the dice by its ranger level, with none of its cures' 1 more a die."""
+        gd, helped = four("Jenna", 4, [CLERIC, RANGER], kit=[kits.RESCUER], level=7), Helped(lambda a, b: min(b, 3))
+        whole = gd.class_level
+        gd.class_level = lambda i, cls: 9 if cls == CLERIC and whole(i, cls) else whole(i, cls)
+        gd.hp = {1: 30}
+        helped.go(gd)
+        helped.begin(gd)
+        gd.fight = False
+        helped.go(gd)
+        self.assertEqual(helped.go(gd, 3.0), ["Jenna uses Tend Wounds: d20 = 3, needs 12 or less (WIS 14 - 2) -> heals 2d3 each: Lex +6"])
+
+    def test_two_who_tend_wounds(self):
+        """Each makes a check of their own, the second for what the first left."""
+        gd, helped = four("Jenna", 1, [RANGER], kit=[kits.SEEKER], level=9), Helped(lambda a, b: min(b, 3))
+        helped.go(gd)
+        helped.begin(gd)
+        gd.hp, gd.fight = {1: 36}, False
+        gd.kit_ids = lambda i: [kits.SEEKER] if i == 0 else [kits.RESCUER] if i == 2 else []
+        sheets = gd.class_level
+        gd.class_level = lambda i, cls: 6 if i == 2 and cls == RANGER else sheets(i, cls)
+        gd.put(2, game.SHEET_CLASSES, bytes((CLERIC, RANGER, 0)))
+        write = gd.guest.write
+
+        def healed(at, data):
+            write(at, data)
+            if at == 0x30000 + game.CREATURE_SIZE:
+                gd.hp[1], = struct.unpack("<h", data)
+        gd.guest.write = healed
+        helped.go(gd)
+        said = [line for line in helped.go(gd, 3.0) if p.WOUNDS in line]
+        self.assertEqual([line.split("-> ")[1] for line in said], ["heals 3d3 each: Lex +9", "heals 2d3 each: Lex +5"])
 
     def test_blind_fighting_halves_the_dark(self):
         gd, helped = four("Lara", 1, [FIGHTER], level=12), Helped()

@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**A Rescuer learns Tend Wounds** (both games, branch `claude/rescuer-tend-wounds`; Daaki, 2027-01-01)
+
+- **Changed**: a Rescuer knows Tend Wounds from ranger level 6, by the Seeker's rule: a check against WIS -2 after a fight, then 1d3 hit points for every three ranger levels to each wounded
+  member. Its cleric levels and its cures' 1 more a die don't count for it. In a party with a Seeker too, each makes a check, and the second heals what is left.
+
 **The Seeker's bow is a cost in the manual** (branch `claude/seeker-bow-manual`; Daaki, 2027-01-01)
 
 - **Docs**: the ranger kits' table listed "any bow from 9th level" among what a Seeker gains. Other rangers can always use one, so it now stands under Costs: the sphere limits

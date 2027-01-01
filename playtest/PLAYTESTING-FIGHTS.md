@@ -363,6 +363,7 @@ the creature's side byte (+15h) is 7. [How they were filmed](logs/2026-12-23-two
   fights until that round with every foe at 400 hit points ([log](logs/2026-12-31-class-proficiencies.md)). The dice log is then in
   `$WORK/prof/NAME.txt`.
 - `profcheck.py LOG` holds that log against the game: each attack's needed number, and each hit's damage.
+- A multiclass kit needs its race too: `profset.py M race=4 cls=2,13 lv=9,7 kit=1 enemy=5` is a Rescuer ([log](logs/2027-01-01-rescuer-tend-wounds.md)).
 - `profset.py rows` shows what the helper holds for the fight, and `profdice.py` has the Options tab's switch at hand.
 - **Strong Draw** is rolled for every arrow, with a score made by `profset.py`'s `scores=` ([log](logs/2027-01-01-strong-draw-every-arrow.md)). In the
   sequel `ravfight.py shoot [SECONDS]` shoots a missile on every party turn at a foe not beside the member: arm the members before the fight with
