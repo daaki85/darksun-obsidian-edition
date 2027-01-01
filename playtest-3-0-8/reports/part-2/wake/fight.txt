@@ -1,0 +1,446 @@
+~ Borzak's saving throws worked out again: PPD 11 to 10, BW 13 to 12.
+~ Clk'whrr's saving throws worked out again: PPD 8 to 9, RSW 12 to 13, PP 11 to 9, BW 14 to 15, SP 13 to 14.
+~ Meggyn's saving throws worked out again: PPD 8 to 9.
+~ Zontorra's saving throws worked out again: PPD 6 to 11, RSW 8 to 12, PP 7 to 11, BW 8 to 13, SP 9 to 13. These numbers no longer include a halfling's bonus. The game adds it when they roll against poison, rods, staves, wands and wizard spells.
+T[10054] Hurry! You must come with me to the Veiled Alliance! An evil has crept into Tyr which will destroy us all. I have seen it!
+    1.   What did you see?
+    2.   You've got the wrong person, lady!
+    3.   Lead on! I'll help you destroy this evil!
+    4.   I'm not going anywhere with you!
+T[10054] He was a nightmare come to life, the very face of death! But there's no time to explain. We must get to the Veiled Alliance headquarters at once. Arslan will help....
+~   Preserver now 0/27 HP (-27)
+~ Preserver is killed
+Zontorra's species enemy: Templars and defilers. +4 to hit them from now on.
+~ Zontorra's species enemy: Templars and defilers. +4 to hit them from now on.
+Borzak uses Armor Skill: d20 = 9, needs 18 or less (DEX 20 - 2) -> AC 1 better this fight
+Borzak uses Arena Acting: d20 = 19, needs 15 or less (CHA 16 - 1) -> fails
+Zontorra uses Alertness: d20 = 12, needs 18 or less (WIS 17 + 1) -> +2 initiative in round 1
+Zontorra uses Camouflage: d20 = 13, needs 17 or less (WIS 17) -> +10 to the chance to hide this fight
+Round 1: Clk'whrr 33, Zontorra 31, Draxan 28, Draxan 27, Meggyn 27, Draxan 26, Borzak 25, Draxan 23
+    Clk'whrr 33 = 20 + 9 (0-9 roll) +4 DEX
+    Zontorra 31 = 20 + 5 (0-9 roll) +4 DEX +2 Alertness
+    Draxan 28 = 20 + 8 (0-9 roll)
+    Draxan 27 = 20 + 4 (0-9 roll) +3 DEX, tie broken by 160 (0-199 roll)
+    Meggyn 27 = 20 + 3 (0-9 roll) +4 DEX, tie broken by 74 (0-199 roll)
+    Draxan 26 = 20 + 3 (0-9 roll) +3 DEX
+    Borzak 25 = 20 + 2 (0-9 roll) +3 DEX
+    Draxan 23 = 20 + 0 (0-9 roll) +3 DEX
+Clk'whrr's turn
+Message: CAN'T SAVE DURING COMBAT
+Chosen with Tab: Draxan (70 HP), Bone Gythka +1 needs 18+ (15%); Obsidian Chatchka +1 needs 11+ (50%) - Enter attacks it
+Chosen with Tab: Draxan (60 HP), Bone Gythka +1 needs 12+ (45%); Obsidian Chatchka +1 needs 5+ (80%) - Enter attacks it
+Clk'whrr attacks Draxan with Bone Gythka +1 (2d4+1): d20 = 1 (natural 1), needs 12+ (45%), hits AC 18, target AC 7 -> miss
+    THAC0 17, +1 STR, +1 weapon, -4 Piercing Strike = 19
+Clk'whrr attacks Draxan with its bite (1d4+1): d20 = 14, needs 8+ (65%), hits AC 1, target AC 7 -> HIT
+    THAC0 17, +1 STR, +1 off-hand and other = 15
+  Clk'whrr hits Draxan for 6: 1d4 = [4] +1 bite +1 STR 17
+Chosen with Tab: Draxan (70 HP), needs 18+ (15%) - Enter attacks it
+Clk'whrr gives Paralyzed to Draxan: loses its turns, can't move, fails every saving throw
+    Paralyzing attack lasts 15 rounds (dice 2d8 = [7 + 8])
+Draxan's saving throw vs Paralyzing attack from Clk'whrr (paralysis/poison/death): d20 = 1 (natural 1) -> failed
+  Draxan now 54/60 HP (-6)
+Zontorra's turn
+Zontorra hides in shadows: d100 = 28, needs 47 or less (74, halved in daylight; +10 Camouflage) -> hidden
+  Zontorra moves silently: d100 = 56, needs 87 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+Chosen with Tab: Draxan (70 HP), Metal Longsword needs 4+ (85%) a backstab; Wooden Bow needs 4+ (85%) unseen - Enter attacks it
+Zontorra attacks Draxan BACKSTAB with Longsword (1d8): d20 = 19, needs 3+ (90%), hits AC -10, target AC 6 -> HIT
+    THAC0 15, +2 from behind, +2 backstab, +2 STR = 9
+  Zontorra hits Draxan for 13: 1d8 = [3] +4 STR 18 +6 backstab (the dice 3 x3 = 9)
+Chosen with Tab: Draxan (54 HP), hits whatever the roll (Paralyzed) - Enter attacks it
+  Draxan now 57/70 HP (-13)
+Draxan's turn
+Draxan attacks Clk'whrr with Stone Lotulis (2d4): d20 = 5, needs 11+ (50%), hits AC 6, target AC 0 -> miss
+    THAC0 13, +3 STR, -2 stone, +1 specialized = 11
+    Draxan's last attack with the lotulis goes to Zontorra, beside Clk'whrr (weapon spec: the last attack goes to a second enemy)
+Draxan attacks Zontorra with Stone Lotulis (2d4): d20 = 2, needs 8+ (65%), hits AC 9, target AC 3 -> miss
+    THAC0 13, +3 STR, -2 stone, +1 specialized = 11
+Meggyn's turn
+Chosen with Tab: Draxan (57 HP), needs 12+ (45%), from behind 6+ (75%) - Enter attacks it
+Chosen with Tab: Draxan (54 HP), hits whatever the roll (Paralyzed) - Enter attacks it
+Meggyn attacks Draxan with Wooden Club (1d6): d20 = 1 (natural 1), needs 13+ (40%), hits AC 13, target AC 1 -> miss
+    THAC0 17, +3 STR = 14
+Draxan's turn
+Draxan attacks Clk'whrr with Stone Lotulis (2d4): d20 = 19, needs 11+ (50%), hits AC -8, target AC 0 -> HIT
+    THAC0 13, +3 STR, -2 stone, +1 specialized = 11
+  Draxan hits Clk'whrr for 18: 2d6 = [5 + 4] -1 stone +2 specialized (2d6 instead of 2d4: a large target) +8 STR 20
+Draxan attacks Clk'whrr with Stone Lotulis (2d4): d20 = 19, needs 11+ (50%), hits AC -8, target AC 0 -> HIT
+    THAC0 13, +3 STR, -2 stone, +1 specialized = 11
+  Draxan hits Clk'whrr for 12: 2d6 = [1 + 2] -1 stone +2 specialized (2d6 instead of 2d4: a large target) +8 STR 20
+  Clk'whrr now 36/54 HP (-18)
+  Clk'whrr now 24/54 HP (-12)
+Borzak's turn
+Chosen with Tab: Draxan (57 HP), Metal Longsword +1 needs 8+ (65%), from behind 2+ (95%); Metal Longsword +1 needs 9+ (60%), from behind 3+ (90%) - Enter attacks it
+Chosen with Tab: Draxan (54 HP), hits whatever the roll (Paralyzed) - Enter attacks it
+Chosen with Tab: Draxan (70 HP), Metal Longsword +1 needs 8+ (65%); Metal Longsword +1 needs 9+ (60%) - Enter attacks it
+Chosen with Tab: Draxan (54 HP), hits whatever the roll (Paralyzed) - Enter attacks it
+Borzak attacks Draxan with Longsword +1 (1d8+1): d20 = 7, hits on anything but a 1 (95%), hits AC 2, target AC 7 -> HIT
+    THAC0 14, +4 STR, +1 weapon = 9
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+Borzak uses Taunting on Draxan: d20 = 20, needs 17 or less (WIS 17) -> fails
+  Borzak hits Draxan for 19: 1d8 = [8] +1 weapon +10 STR 22
+Borzak attacks Draxan with Longsword +1 (1d8+1): d20 = 17, hits on anything but a 1 (95%), hits AC -8, target AC 7 -> HIT
+    THAC0 14, +4 STR, +1 weapon = 9
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Borzak hits Draxan for 18: 1d8 = [7] +1 weapon +10 STR 22
+  Draxan now 35/60 HP (-19)
+Borzak attacks Draxan with Longsword +1 (1d8+1): d20 = 13, needs 3+ (90%), hits AC -3, target AC 7 -> HIT
+    THAC0 14, +4 STR, +1 weapon, -1 two weapons, off hand at DEX 20 = 10
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Borzak hits Draxan for 12: 1d8 = [1] +1 weapon +10 STR 22
+  Draxan now 17/60 HP (-18)
+  Draxan now 5/60 HP (-12)
+Draxan attacks Borzak with Wooden Bow (1d8): d20 = 16, needs 9+ (60%), hits AC -6, target AC 1 -> HIT
+    THAC0 13, +3 DEX = 10
+  Draxan hits Borzak for 5: 1d8 = [5]
+Draxan's turn
+Draxan attacks Borzak with Wooden Bow (1d8): d20 = 3, needs 9+ (60%), hits AC 7, target AC 1 -> miss
+    THAC0 13, +3 DEX = 10
+  Borzak now 107/112 HP (-5)
+Round 2: Zontorra 32, Draxan 31, Borzak 31, Draxan 29, Meggyn 28, Draxan 28, Clk'whrr 27, Draxan 20
+    Zontorra 32 = 20 + 8 (0-9 roll) +4 DEX
+    Draxan 31 = 20 + 8 (0-9 roll) +3 DEX, tie broken by 129 (0-199 roll)
+    Borzak 31 = 20 + 8 (0-9 roll) +3 DEX, tie broken by 35 (0-199 roll)
+    Draxan 29 = 20 + 6 (0-9 roll) +3 DEX
+    Meggyn 28 = 20 + 4 (0-9 roll) +4 DEX, tie broken by 32 (0-199 roll)
+    Draxan 28 = 20 + 5 (0-9 roll) +3 DEX, tie broken by 20 (0-199 roll)
+    Clk'whrr 27 = 20 + 3 (0-9 roll) +4 DEX
+    Draxan 20 = 20 + 0 (0-9 roll)
+Zontorra's turn
+Zontorra can't hide in shadows: Draxan is right beside them
+Chosen with Tab: Draxan (57 HP), needs 12+ (45%) - Enter attacks it
+Zontorra attacks Draxan with Longsword (1d8): d20 = 8, needs 12+ (45%), hits AC 5, target AC 1 -> miss
+    THAC0 15, +2 STR = 13
+Zontorra attacks Draxan with Longsword (1d8): d20 = 5, needs 12+ (45%), hits AC 8, target AC 1 -> miss
+    THAC0 15, +2 STR = 13
+Draxan's turn
+Draxan attacks Clk'whrr with Wooden Bow (1d8): d20 = 2, needs 10+ (55%), hits AC 8, target AC 0 -> miss
+    THAC0 13, +3 DEX = 10
+Draxan attacks Clk'whrr with Wooden Bow (1d8): d20 = 4, needs 10+ (55%), hits AC 6, target AC 0 -> miss
+    THAC0 13, +3 DEX = 10
+Borzak's turn
+Chosen with Tab: Draxan (70 HP), Metal Longsword +1 needs 8+ (65%); Metal Longsword +1 needs 9+ (60%) - Enter attacks it
+Borzak attacks Draxan with Longsword +1 (1d8+1): d20 = 7, needs 8+ (65%), hits AC 2, target AC 1 -> miss
+    THAC0 14, +4 STR, +1 weapon = 9
+Borzak attacks Draxan with Longsword +1 (1d8+1): d20 = 15, needs 8+ (65%), hits AC -6, target AC 1 -> HIT
+    THAC0 14, +4 STR, +1 weapon = 9
+  Borzak hits Draxan for 16: 1d8 = [5] +1 weapon +10 STR 22
+Borzak attacks Draxan with Longsword +1 (1d8+1): d20 = 4, needs 9+ (60%), hits AC 6, target AC 1 -> miss
+    THAC0 14, +4 STR, +1 weapon, -1 two weapons, off hand at DEX 20 = 10
+  Draxan now 54/70 HP (-16)
+Draxan's turn
+Draxan attacks Clk'whrr with Stone Lotulis (2d4): d20 = 8, needs 11+ (50%), hits AC 3, target AC 0 -> miss
+    THAC0 13, +3 STR, -2 stone, +1 specialized = 11
+    Draxan's last attack with the lotulis goes to Borzak, beside Clk'whrr (weapon spec: the last attack goes to a second enemy)
+Draxan attacks Borzak with Stone Lotulis (2d4): d20 = 14, needs 10+ (55%), hits AC -3, target AC 1 -> HIT
+    THAC0 13, +3 STR, -2 stone, +1 specialized = 11
+  Draxan hits Borzak for 14: 2d6 = [2 + 3] -1 stone +2 specialized (2d6 instead of 2d4: a large target) +8 STR 20
+  Borzak now 93/112 HP (-14)
+Meggyn's turn
+Chosen with Tab: Draxan (57 HP), needs 13+ (40%) - Enter attacks it
+Meggyn attacks Draxan with Wooden Club (1d6): d20 = 18, needs 13+ (40%), hits AC -4, target AC 1 -> HIT
+    THAC0 17, +3 STR = 14
+  Meggyn hits Draxan for 13: 1d6 = [6] +7 STR 19
+  Draxan now 44/70 HP (-13)
+Draxan's turn
+Draxan attacks Clk'whrr from behind with Stone Lotulis (2d4): d20 = 15, needs 4+ (85%), hits AC -6, target AC 5 -> HIT
+    THAC0 13, +2 from behind, +3 STR, -2 stone, +1 specialized = 9
+  Draxan hits Clk'whrr for 20: 2d6 = [5 + 6] -1 stone +2 specialized (2d6 instead of 2d4: a large target) +8 STR 20
+    Draxan's last attack with the lotulis goes to Borzak, beside Clk'whrr (weapon spec: the last attack goes to a second enemy)
+Draxan attacks Borzak from behind with Stone Lotulis (2d4): d20 = 2, needs 4+ (85%), hits AC 7, target AC 5 -> miss
+    THAC0 13, +2 from behind, +3 STR, -2 stone, +1 specialized = 9
+  Clk'whrr now 4/54 HP (-20)
+Clk'whrr's turn
+Chosen with Tab: Draxan (5 HP), hits whatever the roll (Paralyzed) - Enter attacks it
+Clk'whrr attacks Draxan with Bone Gythka +1 (2d4+1): d20 = 2, needs 12+ (45%), hits AC 17, target AC 7 -> HIT (Paralyzed)
+    THAC0 17, +1 STR, +1 weapon, -4 Piercing Strike = 19
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Clk'whrr hits Draxan for 8: 2d4 = [4 + 2] +1 weapon +1 STR 17
+Paralyzed ends on Draxan
+  Draxan now 0/60 HP (-5)
+Draxan is killed
+Chosen with Tab: Draxan (44 HP), needs 18+ (15%) - Enter attacks it
+XP for Draxan (worth 4,000):
+  Borzak +1,100 XP (+100 bonus: Gladiator, STR 22)
+  Clk'whrr +525 XP (+25 bonus, Psionicist: CON 20 WIS 21)
+  Meggyn +550 XP (+50 bonus: Cleric, WIS 19; Preserver, INT 21)
+  Zontorra +550 XP (+50 bonus: Ranger, STR 18 DEX 22 WIS 17; Thief, DEX 22)
+Round 3: Meggyn 31, Draxan 31, Borzak 27, Draxan 26, Clk'whrr 25, Zontorra 24, Draxan 23
+    Meggyn 31 = 20 + 7 (0-9 roll) +4 DEX, tie broken by 100 (0-199 roll)
+    Draxan 31 = 20 + 8 (0-9 roll) +3 DEX, tie broken by 92 (0-199 roll)
+    Borzak 27 = 20 + 4 (0-9 roll) +3 DEX
+    Draxan 26 = 20 + 3 (0-9 roll) +3 DEX
+    Clk'whrr 25 = 20 + 1 (0-9 roll) +4 DEX
+    Zontorra 24 = 20 + 0 (0-9 roll) +4 DEX
+    Draxan 23 = 20 + 0 (0-9 roll) +3 DEX
+Meggyn's turn
+Chosen with Tab: Draxan (44 HP), needs 13+ (40%) - Enter attacks it
+Meggyn attacks Draxan with Wooden Club (1d6): d20 = 14, needs 13+ (40%), hits AC 0, target AC 1 -> HIT
+    THAC0 17, +3 STR = 14
+  Meggyn hits Draxan for 10: 1d6 = [3] +7 STR 19
+  Draxan now 34/70 HP (-10)
+Draxan's turn
+Draxan attacks Clk'whrr with Stone Lotulis (2d4): d20 = 13, needs 11+ (50%), hits AC -2, target AC 0 -> HIT
+    THAC0 13, +3 STR, -2 stone, +1 specialized = 11
+  Draxan hits Clk'whrr for 15: 2d6 = [2 + 4] -1 stone +2 specialized (2d6 instead of 2d4: a large target) +8 STR 20
+  Clk'whrr now 0/54 HP (-4)
+Clk'whrr has died
+Draxan attacks Borzak with Stone Lotulis (2d4): d20 = 10, needs 10+ (55%), hits AC 1, target AC 1 -> HIT
+    THAC0 13, +3 STR, -2 stone, +1 specialized = 11
+  Draxan hits Borzak for 14: 2d4 = [4 + 1] -1 stone +2 specialized +8 STR 20
+  Borzak now 79/112 HP (-14)
+Borzak's turn
+Chosen with Tab: Draxan (54 HP), Metal Longsword +1 needs 8+ (65%); Metal Longsword +1 needs 9+ (60%) - Enter attacks it
+Borzak attacks Draxan with Longsword +1 (1d8+1): d20 = 15, needs 8+ (65%), hits AC -6, target AC 1 -> HIT
+    THAC0 14, +4 STR, +1 weapon = 9
+  Borzak hits Draxan for 13: 1d8 = [2] +1 weapon +10 STR 22
+Borzak attacks Draxan with Longsword +1 (1d8+1): d20 = 1 (natural 1), needs 8+ (65%), hits AC 8, target AC 1 -> miss
+    THAC0 14, +4 STR, +1 weapon = 9
+  Draxan now 41/70 HP (-13)
+Borzak attacks Draxan with Longsword +1 (1d8+1): d20 = 9, needs 9+ (60%), hits AC 1, target AC 1 -> HIT
+    THAC0 14, +4 STR, +1 weapon, -1 two weapons, off hand at DEX 20 = 10
+  Borzak hits Draxan for 19: 1d8 = [8] +1 weapon +10 STR 22
+  Draxan now 22/70 HP (-19)
+Draxan's turn
+Draxan attacks Zontorra with Stone Lotulis (2d4): d20 = 18, needs 12+ (45%), hits AC -3, target AC 3 -> HIT
+    THAC0 13, +3 STR, -2 stone, +1 specialized, -4 target tumbles = 15
+  Draxan hits Zontorra for 13: 2d4 = [3 + 1] -1 stone +2 specialized +8 STR 20
+Zontorra uses Tumbling: d20 = 2, needs 19 or less (DEX 22) -> AC 4 better against Draxan's attack
+    Draxan's last attack with the lotulis goes to Borzak, beside Zontorra (weapon spec: the last attack goes to a second enemy)
+Draxan attacks Borzak with Stone Lotulis (2d4): d20 = 3, needs 10+ (55%), hits AC 8, target AC 1 -> miss
+    THAC0 13, +3 STR, -2 stone, +1 specialized = 11
+  Zontorra now 65/78 HP (-13)
+Zontorra's turn
+Zontorra can't hide in shadows: Draxan is right beside them
+Chosen with Tab: Draxan (34 HP), needs 12+ (45%) - Enter attacks it
+Zontorra attacks Draxan with Longsword (1d8): d20 = 11, needs 12+ (45%), hits AC 2, target AC 1 -> miss
+    THAC0 15, +2 STR = 13
+Draxan attacks Borzak with Stone Lotulis (2d4): d20 = 18, needs 10+ (55%), hits AC -7, target AC 1 -> HIT
+    THAC0 13, +3 STR, -2 stone, +1 specialized = 11
+  Draxan hits Borzak for 11: 2d4 = [1 + 1] -1 stone +2 specialized +8 STR 20
+Draxan's turn
+Draxan attacks Borzak with Stone Lotulis (2d4): d20 = 5, needs 10+ (55%), hits AC 6, target AC 1 -> miss
+    THAC0 13, +3 STR, -2 stone, +1 specialized = 11
+  Borzak now 68/112 HP (-11)
+Round 4: Zontorra 32, Draxan 26, Draxan 26, Borzak 25, Meggyn 25, Draxan 23
+    Zontorra 32 = 20 + 8 (0-9 roll) +4 DEX
+    Draxan 26 = 20 + 3 (0-9 roll) +3 DEX, tie broken by 148 (0-199 roll)
+    Draxan 26 = 20 + 3 (0-9 roll) +3 DEX, tie broken by 56 (0-199 roll)
+    Borzak 25 = 20 + 2 (0-9 roll) +3 DEX, tie broken by 132 (0-199 roll)
+    Meggyn 25 = 20 + 1 (0-9 roll) +4 DEX, tie broken by 62 (0-199 roll)
+    Draxan 23 = 20 + 0 (0-9 roll) +3 DEX
+Zontorra's turn
+Zontorra can't hide in shadows: Draxan is right beside them
+Chosen with Tab: Draxan (34 HP), needs 12+ (45%) - Enter attacks it
+Zontorra attacks Draxan with Longsword (1d8): d20 = 14, needs 12+ (45%), hits AC -1, target AC 1 -> HIT
+    THAC0 15, +2 STR = 13
+  Zontorra hits Draxan for 7: 1d8 = [3] +4 STR 18
+Zontorra attacks Draxan with Longsword (1d8): d20 = 3, needs 12+ (45%), hits AC 10, target AC 1 -> miss
+    THAC0 15, +2 STR = 13
+  Draxan now 27/70 HP (-7)
+Chosen with Tab: Draxan (70 HP), Metal Longsword needs 12+ (45%); Wooden Bow needs 10+ (55%) - Enter attacks it
+Draxan's turn
+Draxan attacks Zontorra with Stone Lotulis (2d4): d20 = 20 (natural 20), needs 8+ (65%), hits AC -9, target AC 3 -> HIT
+    THAC0 13, +3 STR, -2 stone, +1 specialized = 11
+  Draxan hits Zontorra for 14: 2d4 = [1 + 4] -1 stone +2 specialized +8 STR 20
+    Draxan's last attack with the lotulis goes to Borzak, beside Zontorra (weapon spec: the last attack goes to a second enemy)
+Draxan attacks Borzak with Stone Lotulis (2d4): d20 = 15, needs 10+ (55%), hits AC -4, target AC 1 -> HIT
+    THAC0 13, +3 STR, -2 stone, +1 specialized = 11
+  Draxan hits Borzak for 11: 2d4 = [1 + 1] -1 stone +2 specialized +8 STR 20
+  Zontorra now 51/78 HP (-14)
+  Borzak now 57/112 HP (-11)
+Draxan's turn
+Draxan attacks Borzak with Stone Lotulis (2d4): d20 = 17, needs 10+ (55%), hits AC -6, target AC 1 -> HIT
+    THAC0 13, +3 STR, -2 stone, +1 specialized = 11
+  Draxan hits Borzak for 17: 2d4 = [4 + 4] -1 stone +2 specialized +8 STR 20
+Draxan attacks Borzak with Stone Lotulis (2d4): d20 = 4, needs 10+ (55%), hits AC 7, target AC 1 -> miss
+    THAC0 13, +3 STR, -2 stone, +1 specialized = 11
+  Borzak now 40/112 HP (-17)
+Borzak's turn
+Chosen with Tab: Draxan (22 HP), Metal Longsword +1 needs 8+ (65%); Metal Longsword +1 needs 9+ (60%) - Enter attacks it
+Borzak attacks Draxan with Longsword +1 (1d8+1): d20 = 6, needs 8+ (65%), hits AC 3, target AC 1 -> miss
+    THAC0 14, +4 STR, +1 weapon = 9
+Borzak attacks Draxan with Longsword +1 (1d8+1): d20 = 8, needs 8+ (65%), hits AC 1, target AC 1 -> HIT
+    THAC0 14, +4 STR, +1 weapon = 9
+  Borzak hits Draxan for 16: 1d8 = [5] +1 weapon +10 STR 22
+Borzak attacks Draxan with Longsword +1 (1d8+1): d20 = 13, needs 9+ (60%), hits AC -3, target AC 1 -> HIT
+    THAC0 14, +4 STR, +1 weapon, -1 two weapons, off hand at DEX 20 = 10
+  Borzak hits Draxan for 14: 1d8 = [3] +1 weapon +10 STR 22
+  Draxan now 6/70 HP (-16)
+Chosen with Tab: Draxan (27 HP), Metal Longsword +1 hits on anything but a 1 (95%) from behind; Metal Longsword +1 needs 3+ (90%) from behind - Enter attacks it
+  Draxan now 0/70 HP (-6)
+Draxan is killed
+XP for Draxan (worth 4,000):
+  Borzak +1,466 XP (+133 bonus: Gladiator, STR 22)
+  Meggyn +732 XP (+66 bonus: Cleric, WIS 19; Preserver, INT 21)
+  Zontorra +732 XP (+66 bonus: Ranger, STR 18 DEX 22 WIS 17; Thief, DEX 22)
+Meggyn's turn
+Meggyn attacks Draxan with Wooden Club (1d6): d20 = 17, needs 13+ (40%), hits AC -3, target AC 1 -> HIT
+    THAC0 17, +3 STR = 14
+  Meggyn hits Draxan for 11: 1d6 = [4] +7 STR 19
+  Draxan now 16/70 HP (-11)
+Round 5: Draxan 32, Meggyn 31, Zontorra 30, Draxan 28, Borzak 26
+    Draxan 32 = 20 + 9 (0-9 roll) +3 DEX
+    Meggyn 31 = 20 + 7 (0-9 roll) +4 DEX
+    Zontorra 30 = 20 + 6 (0-9 roll) +4 DEX
+    Draxan 28 = 20 + 5 (0-9 roll) +3 DEX
+    Borzak 26 = 20 + 3 (0-9 roll) +3 DEX
+Draxan attacks Zontorra with Stone Lotulis (2d4): d20 = 3, needs 12+ (45%), hits AC 12, target AC 3 -> miss
+    THAC0 13, +3 STR, -2 stone, +1 specialized, -4 target tumbles = 15
+Zontorra uses Tumbling: d20 = 5, needs 19 or less (DEX 22) -> AC 4 better against Draxan's attack
+Draxan's turn
+    Draxan's last attack with the lotulis goes to Borzak, beside Zontorra (weapon spec: the last attack goes to a second enemy)
+Draxan attacks Borzak with Stone Lotulis (2d4): d20 = 17, needs 10+ (55%), hits AC -6, target AC 1 -> HIT
+    THAC0 13, +3 STR, -2 stone, +1 specialized = 11
+  Draxan hits Borzak for 13: 2d4 = [3 + 1] -1 stone +2 specialized +8 STR 20
+  Borzak now 27/112 HP (-13)
+Meggyn's turn
+Chosen with Tab: Draxan (16 HP), needs 13+ (40%) - Enter attacks it
+Meggyn attacks Draxan with Wooden Club (1d6): d20 = 12, needs 13+ (40%), hits AC 2, target AC 1 -> miss
+    THAC0 17, +3 STR = 14
+Zontorra's turn
+Zontorra can't hide in shadows: Draxan is right beside them
+Chosen with Tab: Draxan (16 HP), needs 12+ (45%) - Enter attacks it
+Zontorra attacks Draxan with Longsword (1d8): d20 = 5, needs 12+ (45%), hits AC 8, target AC 1 -> miss
+    THAC0 15, +2 STR = 13
+Draxan's turn
+Draxan attacks Borzak with Stone Lotulis (2d4): d20 = 15, needs 10+ (55%), hits AC -4, target AC 1 -> HIT
+    THAC0 13, +3 STR, -2 stone, +1 specialized = 11
+  Draxan hits Borzak for 14: 2d4 = [2 + 3] -1 stone +2 specialized +8 STR 20
+Draxan attacks Borzak with Stone Lotulis (2d4): d20 = 1 (natural 1), needs 10+ (55%), hits AC 10, target AC 1 -> miss
+    THAC0 13, +3 STR, -2 stone, +1 specialized = 11
+  Borzak now 13/112 HP (-14)
+Borzak's turn
+Chosen with Tab: Draxan (16 HP), Metal Longsword +1 needs 8+ (65%); Metal Longsword +1 needs 9+ (60%) - Enter attacks it
+Borzak attacks Draxan with Longsword +1 (1d8+1): d20 = 17, needs 8+ (65%), hits AC -8, target AC 1 -> HIT
+    THAC0 14, +4 STR, +1 weapon = 9
+  Borzak hits Draxan for 13: 1d8 = [2] +1 weapon +10 STR 22
+Borzak attacks Draxan with Longsword +1 (1d8+1): d20 = 15, needs 8+ (65%), hits AC -6, target AC 1 -> HIT
+    THAC0 14, +4 STR, +1 weapon = 9
+  Borzak hits Draxan for 16: 1d8 = [5] +1 weapon +10 STR 22
+  Draxan now 3/70 HP (-13)
+Chosen with Tab: Draxan (70 HP), Metal Longsword +1 needs 8+ (65%); Metal Longsword +1 needs 9+ (60%) - Enter attacks it
+  Draxan now 0/70 HP (-3)
+Draxan is killed
+XP for Draxan (worth 4,000):
+  Borzak +1,466 XP (+133 bonus: Gladiator, STR 22)
+  Meggyn +732 XP (+66 bonus: Cleric, WIS 19; Preserver, INT 21)
+  Zontorra +732 XP (+66 bonus: Ranger, STR 18 DEX 22 WIS 17; Thief, DEX 22)
+Borzak attacks Draxan with Longsword +1 (1d8+1): d20 = 19, needs 9+ (60%), hits AC -9, target AC 1 -> HIT
+    THAC0 14, +4 STR, +1 weapon, -1 two weapons, off hand at DEX 20 = 10
+  Borzak hits Draxan for 15: 1d8 = [4] +1 weapon +10 STR 22
+Chosen with Tab: Draxan (70 HP), Metal Longsword +1 needs 8+ (65%); Metal Longsword +1 needs 9+ (60%) - Enter attacks it
+  Draxan now 55/70 HP (-15)
+Round 6: Zontorra 26, Meggyn 24, Borzak 24, Draxan 23
+    Zontorra 26 = 20 + 2 (0-9 roll) +4 DEX
+    Meggyn 24 = 20 + 0 (0-9 roll) +4 DEX, tie broken by 106 (0-199 roll)
+    Borzak 24 = 20 + 1 (0-9 roll) +3 DEX, tie broken by 71 (0-199 roll)
+    Draxan 23 = 20 + 0 (0-9 roll) +3 DEX
+Zontorra's turn
+Zontorra hides in shadows: d100 = 91, needs 47 or less (74, halved in daylight; +10 Camouflage) -> seen
+Chosen with Tab: Draxan (55 HP), Metal Longsword needs 12+ (45%); Wooden Bow needs 10+ (55%) - Enter attacks it
+Zontorra attacks Draxan with Longsword (1d8): d20 = 5, needs 12+ (45%), hits AC 8, target AC 1 -> miss
+    THAC0 15, +2 STR = 13
+Zontorra attacks Draxan with Longsword (1d8): d20 = 18, needs 12+ (45%), hits AC -5, target AC 1 -> HIT
+    THAC0 15, +2 STR = 13
+  Zontorra hits Draxan for 12: 1d8 = [8] +4 STR 18
+Chosen with Tab: Draxan (55 HP), needs 12+ (45%) - Enter attacks it
+  Draxan now 43/70 HP (-12)
+Meggyn's turn
+Chosen with Tab: Draxan (43 HP), needs 13+ (40%), from behind 7+ (70%) - Enter attacks it
+Message: NO PATH FROM HERE
+Meggyn can't reach Draxan this turn
+Chosen with Tab: Draxan (43 HP), needs 13+ (40%), from behind 7+ (70%) - Enter attacks it
+Message: NO PATH FROM HERE
+Meggyn can't reach Draxan this turn
+Chosen with Tab: Draxan (43 HP), needs 13+ (40%), from behind 7+ (70%) - Enter attacks it
+Message: NO PATH FROM HERE
+Meggyn can't reach Draxan this turn
+Chosen with Tab: Draxan (43 HP), needs 13+ (40%), from behind 7+ (70%) - Enter attacks it
+Message: NO PATH FROM HERE
+Meggyn can't reach Draxan this turn
+Borzak's turn
+Chosen with Tab: Draxan (43 HP), Metal Longsword +1 needs 8+ (65%); Metal Longsword +1 needs 9+ (60%) - Enter attacks it
+Borzak attacks Draxan with Longsword +1 (1d8+1): d20 = 14, needs 8+ (65%), hits AC -5, target AC 1 -> HIT
+    THAC0 14, +4 STR, +1 weapon = 9
+  Borzak hits Draxan for 16: 1d8 = [5] +1 weapon +10 STR 22
+Borzak attacks Draxan with Longsword +1 (1d8+1): d20 = 2, needs 8+ (65%), hits AC 7, target AC 1 -> miss
+    THAC0 14, +4 STR, +1 weapon = 9
+  Draxan now 27/70 HP (-16)
+Borzak attacks Draxan with Longsword +1 (1d8+1): d20 = 16, needs 9+ (60%), hits AC -6, target AC 1 -> HIT
+    THAC0 14, +4 STR, +1 weapon, -1 two weapons, off hand at DEX 20 = 10
+  Borzak hits Draxan for 13: 1d8 = [2] +1 weapon +10 STR 22
+  Draxan now 14/70 HP (-13)
+Chosen with Tab: Draxan (14 HP), Metal Longsword +1 needs 8+ (65%); Metal Longsword +1 needs 9+ (60%) - Enter attacks it
+Draxan attacks Zontorra with Stone Lotulis (2d4): d20 = 5, needs 8+ (65%), hits AC 6, target AC 3 -> miss
+    THAC0 13, +3 STR, -2 stone, +1 specialized = 11
+Draxan's turn
+    Draxan's last attack with the lotulis goes to Borzak, beside Zontorra (weapon spec: the last attack goes to a second enemy)
+Draxan attacks Borzak with Stone Lotulis (2d4): d20 = 14, needs 10+ (55%), hits AC -3, target AC 1 -> HIT
+    THAC0 13, +3 STR, -2 stone, +1 specialized = 11
+  Draxan hits Borzak for 13: 2d4 = [1 + 3] -1 stone +2 specialized +8 STR 20
+  Borzak now 0/112 HP (-13)
+Borzak falls Out Cold, bleeding at 0 HP (dies at -10)
+Round 7: Meggyn 33, Draxan 31, Zontorra 26
+    Meggyn 33 = 20 + 9 (0-9 roll) +4 DEX
+    Draxan 31 = 20 + 8 (0-9 roll) +3 DEX
+    Zontorra 26 = 20 + 2 (0-9 roll) +4 DEX
+Borzak bleeds, now at -1
+Meggyn's turn
+Chosen with Tab: Draxan (14 HP), needs 13+ (40%) - Enter attacks it
+Meggyn attacks Draxan with Wooden Club (1d6): d20 = 16, needs 13+ (40%), hits AC -2, target AC 1 -> HIT
+    THAC0 17, +3 STR = 14
+  Meggyn hits Draxan for 9: 1d6 = [2] +7 STR 19
+Draxan attacks Zontorra with Stone Lotulis (2d4): d20 = 17, needs 12+ (45%), hits AC -2, target AC 3 -> HIT
+    THAC0 13, +3 STR, -2 stone, +1 specialized, -4 target tumbles = 15
+  Draxan hits Zontorra for 11: 2d4 = [1 + 1] -1 stone +2 specialized +8 STR 20
+  Draxan now 5/70 HP (-9)
+Zontorra uses Tumbling: d20 = 19, needs 19 or less (DEX 22) -> AC 4 better against Draxan's attack
+Draxan's turn
+    Draxan's last attack with the lotulis goes to Meggyn, beside Zontorra (weapon spec: the last attack goes to a second enemy)
+Draxan attacks Meggyn with Stone Lotulis (2d4): d20 = 13, needs 11+ (50%), hits AC -2, target AC 0 -> HIT
+    THAC0 13, +3 STR, -2 stone, +1 specialized = 11
+  Draxan hits Meggyn for 14: 2d4 = [2 + 3] -1 stone +2 specialized +8 STR 20
+  Zontorra now 40/78 HP (-11)
+  Meggyn now 34/48 HP (-14)
+Zontorra's turn
+Zontorra can't hide in shadows: Draxan is right beside them
+Chosen with Tab: Draxan (5 HP), needs 12+ (45%) - Enter attacks it
+Zontorra attacks Draxan with Longsword (1d8): d20 = 4, needs 12+ (45%), hits AC 9, target AC 1 -> miss
+    THAC0 15, +2 STR = 13
+Round 8: Clk'whrr 32, Draxan 28, Zontorra 25
+    Clk'whrr 32 = 20 + 8 (0-9 roll) +4 DEX
+    Draxan 28 = 20 + 5 (0-9 roll) +3 DEX
+    Zontorra 25 = 20 + 1 (0-9 roll) +4 DEX
+Borzak bleeds, now at -2
+Meggyn's turn
+Chosen with Tab: Draxan (5 HP), needs 13+ (40%) - Enter attacks it
+Meggyn attacks Draxan with Wooden Club (1d6): d20 = 17, needs 13+ (40%), hits AC -3, target AC 1 -> HIT
+    THAC0 17, +3 STR = 14
+  Meggyn hits Draxan for 9: 1d6 = [2] +7 STR 19
+  Draxan now 0/70 HP (-5)
+Draxan is killed
+XP for Draxan (worth 4,000):
+  Borzak +1,466 XP (+133 bonus: Gladiator, STR 22)
+  Meggyn +732 XP (+66 bonus: Cleric, WIS 19; Preserver, INT 21)
+  Zontorra +732 XP (+66 bonus: Ranger, STR 18 DEX 22 WIS 17; Thief, DEX 22)
+  Borzak now 1/112 HP (+1)
+Borzak's turn
+T[0] Each party member receives 10000 experience points!
+    Borzak regains 28 PSP (30 -> 58)
+    Meggyn regains 24 PSP (37 -> 61)
+Message: Zontorra is 7th level Thief
+Zontorra's 7th Thief level: hit points d6 = 2 and 5, the better 5, +5 CON 19, into the total shared by 2 classes
+  Zontorra now 45/83 HP, was 40/78
+Zontorra is now a 7th level Thief
+    max HP 78 -> 83 (+5)
+XP gained:
+  Borzak +11,000 XP (+1,000 bonus: Gladiator, STR 22)
+  Meggyn +5,500 XP (+500 bonus: Cleric, WIS 19; Preserver, INT 21)
+  Zontorra +5,500 XP (+500 bonus: Ranger, STR 18 DEX 22 WIS 17; Thief, DEX 22)
+    Zontorra regains 28 PSP (29 -> 57)
+Fight over: 8 rounds, 4 kills; the party dealt 270 damage and took 218
+    Clk'whrr: 1 of 2 attacks hit, 11 dealt, 1 kill, took 54
+    Zontorra: 3 of 10 attacks hit, 32 dealt, took 38
+    Meggyn: 5 of 7 attacks hit, 48 dealt, 1 kill, took 14
+    Borzak: 13 of 18 attacks hit, 179 dealt, 2 kills, took 112
+~ Message: GAME SAVED
