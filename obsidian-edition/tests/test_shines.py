@@ -49,6 +49,7 @@ class WayTests(unittest.TestCase):
         from dsloader import ravitems
         ours = shines.story(True)
         assert ravitems.own_object(30006) in ours and 675 in ours and 4692 in ours
+        assert shines.way_of(4800, 2, 0, False, "color") == FIRE and shines.way_of(4800, 75, 0, False, "glint") == GLINT  # (a map's maker chose)
         assert shines.way_of(31201, 77, 3, True) == GLINT and shines.way_of(31300, 77, 0, True) is None  # a rod, a scroll
 
     def test_every_name_is_an_icon(self):
@@ -60,6 +61,35 @@ class WayTests(unittest.TestCase):
         assert [set(glow) for glow in sg.GLOWS] == [set(run) for run in shines.RUNS[False]]
         assert sg._glow((97, 4, sg.MAGIC, 6)).story and sg._glow((97, 4, sg.MAGIC, 6)) == sg.GLOWS[2]
         assert not sg._glow((97, 4, sg.MAGIC, 2)).story
+
+
+    def test_a_map_makers_other_colors(self):
+        """Gold, red and silver (Daaki's ask, 2027-01-01): runs of the file's own, with the nearest of the games' in the picture."""
+        for sequel in (False, True):
+            runs = shines.start(sequel)[len(shines.MAGIC):]
+            for i, (near, numbers) in enumerate(shines.MORE.values()):
+                at = 9 * (shines.MORE_FIRST + i)
+                assert tuple(runs[at + 1:at + 1 + runs[at]]) == numbers[sequel] and near < len(sg.GLOWS)
+                assert not set(numbers[sequel]) & {p for run in shines.RUNS[sequel] for p in run}
+        rows = blade()
+        palette = [(i, i, i) for i in range(256)]
+        for moves, way in (None, GLINT), ("color", shines.SPARKS):
+            data = shines.icon(rows, 4800, 75, palette, False, moves, "gold")  # (a ring too)
+            assert (data[10], data[11]) == (way, shines.MORE_FIRST)
+
+    def test_every_shine_on_a_figure_goes_in_the_file(self):
+        """A weapon in a new color wasn't drawn in its hand: its record's moment was past 255 (Wake, 2027-01-01)."""
+        for glow in sg.SHINES:
+            rows = [[glow[0] if p in sg.GLOWS[sg.FIRE_GLOW] else p for p in row] for row in blade()]
+            shines.mark(rows, cells(rows), glow, (0, 11))
+            marks = [(x, y, *p.how, int(p.under), 0) for y, row in enumerate(rows) for x, p in enumerate(row) if type(p) is Lit]
+            assert shines._records(struct.pack("<IHH", 1, 16, 16), 16, {next(p.item for row in rows for p in row if type(p) is Lit): marks})
+
+    def test_armour_keeps_every_shine_beside_its_dye(self):
+        for i, shine in enumerate(sg.SHINES):
+            kind = 57 | sg.VEILED_DYE | sg.shining_armour(i)
+            assert sg.armour_shine(kind) is shine and kind & (sg.MAGIC_ARMOUR - 1) == 57 and kind & sg.VEILED_DYE
+            assert not sg.shining_armour(i) & sg.VEILED_DYE
 
 
 class DotTests(unittest.TestCase):
@@ -82,9 +112,9 @@ class DotTests(unittest.TestCase):
         rows = blade()
         shines.mark(rows, cells(rows), sg.STORIES[sg.FIRE_GLOW], (0, 11))
         lit = rows[7][4]
-        assert type(lit) is Lit and lit == 242 and lit.item.way == FIRE and lit.under // 10 == 21
+        assert type(lit) is Lit and lit in sg.GLOWS[sg.FIRE_GLOW] and lit.item.way == FIRE and lit.under // 10 == 21
         moved = lit.through(lambda p: owncolors.Own(p - 200, p))
-        assert moved == 42 and moved.own == 242 and moved.under.own == lit.under and moved.how == lit.how
+        assert moved == lit - 200 and moved.own == lit and moved.under.own == lit.under and moved.how == lit.how
 
     def test_a_figures_own_dot_stays_its_color(self):
         saved = list(sg._RGB)
