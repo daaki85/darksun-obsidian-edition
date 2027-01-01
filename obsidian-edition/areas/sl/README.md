@@ -22,85 +22,70 @@ See [The Grey Isles](../../DEVELOPMENT-AREAS.md#the-grey-isles) and
 From the mod directory, check a disposable build of the Isles with
 `python areas/sl/trial.py "C:/Games/Shattered Lands"`.
 
-* Ask Laussa about the old tunnel or ask the sage about it.
-  Both additions and the doorway belong to `far-sands.json`.
-* Walk east from (95,40) through the cut in the ridge. Only
-  `elven-pass.json` opens the ground. Cross column 126 on rows 28–46.
-* In the Far Sands take the northern trail by the ruined lookout or
-  the southern wash past the camp. Both lead to the ochre crossing
-  at the east edge, rows 50–61. On entry there is a 35% chance of five
-  soldier kanks guarding a brood in the south (6th level, 51 hit
-  points, a bite that can paralyse). They come back on
-  later visits, even after a win.
-  Use the crate at (34,70) for the Skimmer Key, a Hooded Lantern
-  and Windlash +1. With new items off, expect a torch and a plain
-  staff sling with the key.
-  Rest at the fire at (38,72).
-  Salt traders camp by their sledge at (29,33). Hadra asks after her
-  brother Toma, who crossed the silt and never came back. Bring his
-  tally cord back from the Cliff for 1,500 XP and her salt money (300),
-  which the party can take or leave with her; Garr is paid only if she
-  keeps it. Then she leaves for the Cliff, and Garr keeps the camp.
-  With Toma dead she takes the cord and stays, with no reward.
-  By day silt runners raid the sands on half the visits, a leader, two
-  guards of his, four spearmen and five runners, at one of [eight places](#the-packs-that-roam-the-isles).
-  They come back on later days, even after a win. They never come at night. Runners claw twice
-  and bite (1d3, 1d3, 1d6). Spearmen carry a bone polearm and an obsidian
-  javelin, and the leader a bone short sword and a wooden shield; both
-  bite as well (1d6). Two
-  runners and the leader carry a fruit.
-  On one day in five two or three dune reapers hunt there in the
-  runners' place (*Terrors Beyond Tyr*, PDF p. 33). At night there
-  is a 35% chance of eight sand howlers (PDF p. 91). Their gaze paralyzes.
-* On the Cliff climb past the ruins or skirt the wreck to the south.
-  Inspect the towrope at (53,54). Use the locker at (56,53) with
-  the key or a thief to find Arrowbane, a silver circlet once worn by a
-  caravan master. The key gives each member 100 XP; a thief who picks
-  the lock earns 250 XP alone. With new items off the locker holds Arrows +2.
-  Move the broken jars at (52,56) to find a dead crewman's Lotulis +1.
-  Toma lies hurt by the wreck at (49,55). Hear his tale for 1,000 XP
-  and take his tally cord to Hadra. With a full pack he says so and
-  offers the cord again, but never once the party has it.
-  Once Hadra knows where he is she waits by him and asks the party to find
-  a cure for his bite (the Druid's).
-  Slot 1 keeps its shore music. Four floaters hunt in the narrows
-  (columns 64–73, rows 38–63) on a crossing after dark, with four
-  razorwings over them. They come back on a later night, once the party has left the Cliff.
-* Head north through the arch at (103,21). In the tunnel follow the
-  lamp fragments past the fork, through the broken hall and south.
-  The greater earth elemental at the bend attacks once at (63,59).
-  Bring +2 or better weapons. It drops Kel's Amulet of Magic Resistance
-  where it dies. After the elemental falls and you
-  leave, each return has a 35% chance of a pair of wall-walkers
-  on the east fork. Surviving hunters stay and prevent another
-  pair from appearing. Take the western path to avoid them.
-  A keeper's box at (12,37), in the north-west, is trapped. A thief who
-  opens it rolls their own skill and earns 250 XP alone; anyone else
-  leaves the trap to the party's best, for no XP. It holds 300 ceramic pieces
-  and a Lantern of Continual Light.
-  Past column 60 a line warns of the stirring stones before the bend.
-  A crushed sledge guard lies under fresh rubble at (61,61).
-  A crate at (47,79) holds a torch.
-  Drink at the jars at (99,60) and rest at the fire pit at (96,66).
-  Look at the Old Watcher at (91,64) and choose the lips.
-  His tale of the islanders gives 2,000 XP once.
-  Ask who he is to hear about the bell, or ask about the road, the traders and the islanders.
-  The boat carving at (25,65) opens a question about the sledge rut.
-  Take the northeast passage to the sign at (109,32). Pull stones off the
-  rubble at (113,28) to find a sledge guard's Great Sword +2. The road
-  beyond the fall is shut. Reaching it gives 3,000 XP, once: at column 105, or
-  at the crawlway for a save made in here before 3.0.5. Promise the Old Watcher
-  to take word to his brother. Then light the five lamps in order, (52,16), (57,20),
-  (59,52), (89,68) and (95,59), to open the crawlway past the fall to the merchants'
-  isle (Act 2). After the promise, give him Kel's Dreaming Eye (1,500 XP): he sees the last sledge
-  and tells the order, or, once the crawlway is open, sees his brother instead. A lamp out of turn puts them all out. With the Watcher
-  destroyed before the promise, the lamps answer all the same. Or go back to the south
-  threshold at (14,96), then west across both outdoor maps.
+## Act 1, map by map
 
-The night messages at the stones and lamps and the sign at the fall
-appear once per crossing. Step off the marked ground and return to
-read them again. Use a pre-campaign save when changing layouts.
-A save inside an area keeps its old walk triggers.
+**The way in (20).** Ask Laussa or the sage about the old tunnel. Both additions and the doorway belong to
+`far-sands.json`. Then walk east from (95,40) through the cut in the ridge, which only `elven-pass.json` opens, and cross
+column 126 on rows 28–46.
+
+**The Far Sands (19).** The northern trail passes the ruined lookout, the southern wash the camp. Both lead to the ochre
+crossing at the east edge, rows 50–61.
+
+- The crate at (34,70) has the Skimmer Key, a Hooded Lantern and Windlash +1. With new items off, expect a torch and a
+  plain staff sling with the key. Rest at the fire at (38,72).
+- **The salt traders** camp by their sledge at (29,33). Hadra asks after her brother Toma, who crossed the silt and never
+  came back. Bring his tally cord back from the Cliff for 1,500 XP and her salt money (300), which the party can take or
+  leave with her. Garr is paid only if she keeps it. Then she leaves for the Cliff, and Garr keeps the camp. With Toma dead
+  she takes the cord and stays, with no reward.
+- **Soldier kanks**: on entry there is a 35% chance of five, guarding a brood in the south (6th level, 51 hit points, a
+  bite that can paralyse). They come back on later visits, even after a win.
+- **Silt runners** raid the sands by day on half the visits, at one of [eight places](#the-packs-that-roam-the-isles): a
+  leader, two guards of his, four spearmen and five runners. They come back on later days, never at night. Runners claw
+  twice and bite (1d3, 1d3, 1d6). Spearmen carry a bone polearm and an obsidian javelin, and the leader a bone short sword
+  and a wooden shield. Both bite as well (1d6). Two runners and the leader carry a fruit.
+- **Dune reapers**, two or three, hunt there on one day in five in the runners' place (*Terrors Beyond Tyr*, PDF p. 33). At
+  night there is a 35% chance of eight sand howlers (PDF p. 91), whose gaze paralyses.
+
+**The Cliff (1).** Climb past the ruins or skirt the wreck to the south.
+
+- Inspect the towrope at (53,54). Open the locker at (56,53) with the key or a thief to find Arrowbane, a silver circlet
+  once worn by a caravan master. The key gives each member 100 XP. A thief who picks the lock earns 250 XP alone. With new
+  items off the locker holds Arrows +2.
+- Move the broken jars at (52,56) to find a dead crewman's Lotulis +1.
+- **Toma** lies hurt by the wreck at (49,55). Hear his tale for 1,000 XP and take his tally cord to Hadra. With a full pack
+  he says so and offers the cord again, but never once the party has it. Once Hadra knows where he is she waits by him and
+  asks the party to find a cure for his bite (the Druid's).
+- **Four floaters** hunt in the narrows (columns 64–73, rows 38–63) on a crossing after dark, with four razorwings over
+  them. They come back on a later night, once the party has left the Cliff.
+- The map keeps its shore music.
+
+**The Collapsed Tunnel (22).** Head north from the Cliff through the arch at (103,21), then follow the lamp fragments past
+the fork, through the broken hall and south.
+
+- **The greater earth elemental** at the bend attacks once at (63,59). Bring +2 or better weapons. It drops Kel's Amulet of
+  Magic Resistance where it dies. Past column 60 a line warns of the stirring stones before the bend.
+- **Wall-walkers**: after the elemental falls and the party leaves, each return has a 35% chance of a pair on the east
+  fork. Surviving hunters stay and prevent another pair. The western path avoids them.
+- **The keeper's box** at (12,37), in the north-west, is trapped. A thief who opens it rolls their own skill and earns 250
+  XP alone. Anyone else leaves the trap to the party's best, for no XP. It holds 300 ceramic pieces and a Lantern of
+  Continual Light.
+- A crushed sledge guard lies under fresh rubble at (61,61). A crate at (47,79) holds a torch. The boat carving at (25,65)
+  opens a question about the sledge rut. Drink at the jars at (99,60) and rest at the fire pit at (96,66).
+- **The Old Watcher** is at (91,64): look at him and choose the lips. His tale of the islanders gives 2,000 XP once. Ask who
+  he is to hear about the bell, or ask about the road, the traders and the islanders.
+- **The fall**: take the north-east passage to the sign at (109,32). Pull stones off the rubble at (113,28) to find a sledge
+  guard's Great Sword +2. The road beyond is shut. Reaching it gives 3,000 XP, once: at column 105, or at the crawlway for a
+  save made in here before 3.0.5.
+- **The crawlway to Act 2.** Promise the Old Watcher to take word to his brother. Then light the five lamps in order,
+  (52,16), (57,20), (59,52), (89,68) and (95,59). That opens the crawlway past the fall to the Merchants' Isle. A lamp out
+  of turn puts them all out. After the promise, give him Kel's Dreaming Eye (1,500 XP): he sees the last sledge and tells
+  the order, or, once the crawlway is open, sees his brother instead. With the Watcher destroyed before the promise, the
+  lamps answer all the same.
+- Or go back to the south threshold at (14,96), then west across both outdoor maps.
+
+The night messages at the stones and lamps and the sign at the fall appear once per crossing. Step off the marked ground
+and return to read them again. Use a pre-campaign save when changing layouts: a save inside an area keeps its old walk
+triggers.
 
 The sky follows the clock on the first two maps. In the tunnel the roof
 keeps out the sky tint and the psionic lamps cast blue light at night.
@@ -212,10 +197,13 @@ layout let Check area inspect each locked room.
 
 ### Handoff squares
 
+All pairs are (column, row), counted from 0. Rectangles give the north-west square, width and height. An object on a wall
+can stand over a blocked square: use the adjacent floor for the party. The editor shows the actual placements in pixels.
+
 | Area | Place | Object, square or strip |
 | --- | --- | --- |
 | 12 | Sand bar | Skimmer's deck (52,90), arrive (64,86), travel (64,89,2,1). |
-| 12 | Street | Center (63,70), side paths (58,59) and (69,59). South of row 65 the houses and rubble shut both sides, so everybody from the shore crosses (54,65,20,1). |
+| 12 | Street | Centre (63,70), side paths (58,59) and (69,59). South of row 65 the houses and rubble shut both sides, so everybody from the shore crosses (54,65,20,1). |
 | 12 | Silt yards | The silt spawn stand scattered: west (39,56), (36,58), (41,58), (37,60), (42,61), (39,62), and one red horror in the east yard at (87,56). The floaters in the street are at (56,59), (58,62), (69,57) and (70,61). In from the street only by the gaps in the walls: (45,56,3,7), strip (44,55,1,12), and (79,56,3,7), strip (82,55,1,12). |
 | 12 | Square | Court (51,28,26,18), open except for the obelisk at (63,36). Its base straddles two columns. Approach (63,37). |
 | 12 | Tomb | Fork (45,41), doorway (36,39,2,2). Tomb (37,35), approach (37,36). |
@@ -232,11 +220,6 @@ layout let Check area inspect each locked room.
 | 21 | Chamber | Stand (119,45), arrive (119,50). |
 | 21 | Glass | Words (114,60,11,1), door (119,64), clear (118,64,3,1). |
 | 21 | Court | Arrive (119,75), strip (113,67,13,1). Ruler (107,77), seat (107,75). Six of the court at (102,76), (112,76), (101,78), (105,79), (109,78), (114,78). The ruler carries the Cloak of Displacement in his true shape. Way out (105,71,5,1). Three rooms on the south side by gaps at columns 95, 108 and 120. |
-
-All pairs below are zero-based (column, row). Rectangles give the
-northwest square, width and height. An object on a wall can stand over a
-blocked square. Use the adjacent floor for the party. The editor shows
-the actual placements in pixels.
 
 | Area | Place | Object, square or strip |
 | --- | --- | --- |
@@ -303,11 +286,11 @@ One stays where it always was: on area 37, at any time, a 35% chance of six blac
 For the lamp hooks use the existing two actor anchors and the new
 `lamp-switch-1`, `lamp-switch-2` and `lamp-switch-3` at pixel positions
 (912,334), (1424,1093) and (1520,949). The numbers distinguish fittings.
-The order is the one in [Act 1's path](#the-grey-isles-for-shattered-lands). Keep the JSON additions at the end.
+The order is the one in [Act 1](#act-1-map-by-map). Keep the JSON additions at the end.
 The game scans the built drawing table in increasing y order.
 
-The judge's scene keeps five flags in the bits of number 220: 0 seen, 1 spared (the staff given back for ten blows each),
-2 dead, 3 fought, 4 awake. A judge who was spared lies down again, and the tomb can be searched once more. The party
+The judge's scene keeps five flags of `curse-ruins.json`: `Judge seen`, `Judge spared` (the staff given back for ten blows
+each), `Judge dead`, `Judge fought` and `Judge woken`. A judge who was spared lies down again, and the tomb can be searched once more. The party
 can flee from the fight: he is still there when it comes back, and speaks when somebody comes within six squares.
 The sheets are in the [creature ledger](../../../reports/grey-isles-stats/README.md#the-judges-court-in-the-ruins).
 
@@ -323,7 +306,7 @@ Athas*, p. 65. All references are AD&D 2nd edition.
 
 Four talks take their lore, and no numbers, from *Scale, Tail, and Claw* (athas.org, 2024, a fan book): the shaman's story of the
 world as an egg (pp. 38-39), the hatchling carried in its father's mouth (pp. 36 and 41), silt runners who leave House Tsalaxa
-alone (p. 105) and the old pilot's far land (p. 107). The shaman's story sets `Heard of the egg` (number 180, bit 2), and
+alone (p. 105) and the old pilot's far land (p. 107). The shaman's story sets `Heard of the egg`, and
 Dirssa can then be asked the same question once the tribe is gathered. His answer unmasks him, as the hunting songs do.
 
 ## Small finds
