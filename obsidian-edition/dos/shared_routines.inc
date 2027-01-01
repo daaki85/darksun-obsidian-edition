@@ -5011,7 +5011,7 @@ PR_ALERT     equ 2              ; ... and of Alertness
 PR_BONUS     equ 3              ; to hit and to damage, the whole fight (Tactics)
 PR_HUNT      equ 4              ; to damage against the member's species enemy (Hunting) ...
 PR_OTHERS    equ 5              ;   ... and against every other foe (Seasoned Hunter)
-PR_DRAW_HIT  equ 6              ; with a bow, to hit and ...
+PR_DRAW_HIT  equ 6              ; an arrow's whose check is made (PROF_DRAWS), to hit and ...
 PR_DRAW_DAM  equ 7              ;   ... to damage (Strong Draw: what STR adds in melee)
 PR_AC        equ 8              ; AC that much better (Armor Skill)
 PR_TUMBLE    equ 9              ; bit N: the check for the fight's round N + 1 (and every eighth after) made (Tumbling)
@@ -5040,6 +5040,9 @@ prof_round db 0                 ; (the fight's round, from 1)
 prof_seen  times 4 db 0         ; (the round each member was last attacked in melee)
 prof_tum   db 0                 ; (1 while the swing under way is one a thief tumbles from)
 prof_bows  db 0                 ; (the Loader's: 1 while a Seeker of SEEKER_BOW may use any bow, the proficiencies on)
+prof_draws times 4 db 0         ; (the Loader's: bit N, the Strong Draw check of each member's arrow N, and every eighth after, made)
+prof_arrows times 4 db 0        ; (the arrows each has shot with Strong Draw, counted on from fight to fight)
+prof_drawn db 0                 ; (1 while the arrow under way has the bonuses)
 prof_level db 0                 ; (KIT_FORBIDS_ONE's: the level of the kit's class)
 prof_skill db 0                 ; (the skill with the weapon of the attack under way: PROF_ATTACKS')
 prof_dice  db 0                 ; (the dice Power Manipulation adds to the power that worked last ...
@@ -5251,10 +5254,6 @@ prof_hit_t:
         add ax, ACT_BONUS
 .fight: movzx cx, byte [cs:prof_rows + PR_BONUS + si]
         add ax, cx
-        call prof_bow
-        jne .taunt
-        movzx cx, byte [cs:prof_rows + PR_DRAW_HIT + si]
-        add ax, cx
 .taunt: mov bx, [bp + 0x18]
         call prof_enraged
         jne .target
@@ -5310,11 +5309,7 @@ prof_damage_t:
         mov bx, PR_OTHERS
 .hunt:  movzx cx, byte [cs:prof_rows + bx + si]
         add ax, cx
-        call prof_bow
-        jne .add
-        movzx cx, byte [cs:prof_rows + PR_DRAW_DAM + si]
-        add ax, cx
-.add:   add [bp - %1], ax
+        add [bp - %1], ax
 .taunt: mov bx, [bp + 0x18]
         call prof_enraged
         jne .out
@@ -5429,7 +5424,7 @@ prof_stab_t:
         pop cx
         ret
 ; PROF_SWING_T: before each swing's roll: a swing a thief tumbled from had its THAC0 ([BP+0Ah]) TUMBLE_AC worse, given
-; back for the next of the same call; and the first melee swing of the round at a party member who can tumble and hasn't
+; back for the next of the same call (so too an arrow's Strong Draw, the check made: PROF_DRAWS); and the first melee swing of the round at a party member who can tumble and hasn't
 ; acted (initiative not -1, nor their own turn: a WAIT leaves it) has it, the check made (PR_TUMBLE). DS the game's; all kept.
 prof_swing_t:
         pusha
@@ -5443,7 +5438,7 @@ prof_swing_t:
         je .fresh               ; (another call: its THAC0 its own)
         sub word [bp + 0x0A], TUMBLE_AC
 .fresh: cmp word [bp + 0x16], 1
-        jg .out
+        jg .shot
         mov bx, [TARGET]
         cmp bx, [WHOSE_TURN]
         je .out
@@ -5485,6 +5480,37 @@ prof_swing_t:
         jz .out
         add word [bp + 0x0A], TUMBLE_AC
         mov byte [cs:prof_tum], 1
+        jmp .out
+.shot:  mov si, [bp + 0x0E]
+        call prof_member
+        jc .out
+        call prof_bow
+        jne .out
+        movzx bx, byte [cs:prof_rows + PR_DRAW_HIT + si]
+        movzx dx, byte [cs:prof_rows + PR_DRAW_DAM + si]
+        xor ax, ax
+        xchg al, [cs:prof_drawn]
+        or al, al
+        jz .arrow
+        mov ax, [bp - %2]
+        cmp ax, [bp - %3]
+        je .arrow               ; (another call: its numbers its own)
+        add [bp + 0x0A], bx
+        sub [bp - %1], dx
+.arrow: mov ax, bx
+        or ax, dx
+        jz .out                 ; (no Strong Draw, or nothing STR adds)
+        shr si, 4               ; (PROF_ROW)
+        mov cl, [cs:prof_arrows + si]
+        inc byte [cs:prof_arrows + si]
+        and cl, 7
+        mov al, [cs:prof_draws + si]
+        shr al, cl
+        test al, 1
+        jz .out
+        sub [bp + 0x0A], bx
+        add [bp - %1], dx
+        mov byte [cs:prof_drawn], 1
 .out:   pop es
         popa
         ret

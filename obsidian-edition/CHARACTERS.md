@@ -371,7 +371,7 @@ level that counts is the one in the class that teaches the proficiency. Some [ki
 | 3 | Alertness | WIS +1 | +2 [initiative](PLAYER-GUIDE.md#initiative) in round 1. |
 | 5 | Camouflage | WIS | +10 to your chance to [hide](PLAYER-GUIDE.md#hiding-in-shadows) for the fight, outdoors only. |
 | 7 | Hunting | WIS −1 | +4 damage with every hit on your [species enemy](#species-enemies) for the fight, by hand or bow. |
-| 9 | Strong Draw | DEX −1 | The bonuses of your STR count with a bow for the fight. |
+| 9 | Strong Draw | STR −8, for every arrow | If the check succeeds, the to-hit and damage bonuses of your STR count for that arrow. |
 | 12 | Blind-fighting | none | The dark hinders you half as much when [Night Vision](PLAYER-GUIDE.md#hitting) fails. |
 | 15 | Seasoned Hunter | Hunting's | When Hunting succeeds, you also have +2 damage against all other foes. |
 | 18 | Off-hand Expertise | DEX −2 | Your left hand attacks 3 times in 2 rounds for the fight, not 2, if it holds your chosen weapon. |

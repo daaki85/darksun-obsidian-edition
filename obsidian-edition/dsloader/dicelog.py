@@ -5200,7 +5200,10 @@ class DiceLog:
         kit_parts += self.proficient.blind(attacker, dark)
         number = self._prof_round()  # (the proficiencies': PROF_HIT_T, and PROF_SWING_T's tumble)
         prof_parts = self.proficient.to_hit(attacker, attacker_combatant, target_combatant,
-                                            self._bow_shot(item, item_type, mode), number)
+                                            number)
+        shot = self.proficient.arrow(g, attacker, self._bow_shot(item, item_type, mode))  # (PROF_SWING_T's too)
+        if shot is not None and shot.made:
+            kit_parts.append((proficiencies.DRAW, self.proficient.of(attacker).draw_hit))
         if mode is not None and mode <= 1:
             kit_parts += self.proficient.tumbled(g, target_combatant, attacker_combatant, number)
         hated = self._enemy_hit(attacker, target_combatant)
@@ -5210,6 +5213,8 @@ class DiceLog:
         breakdown = self._thac0_breakdown(e, thac0, attacker, attacker_combatant, target_combatant, weapon, mode, item_type,
                                           (specialize.SKILL_NAMES.get(skill, ""), specialize.to_hit(skill)),
                                           kit_parts)
+        if shot is not None:
+            breakdown += ". " + self.proficient.arrow_text(attacker, shot)
         out = [head, "    " + breakdown]
         if e.displaced:
             out.append("    Cloak of Displacement: the first attack on its wearer in a fight misses")

@@ -2252,6 +2252,12 @@ prof_damage_w:
         call prof_damage_t
         pop gs
         ret
+prof_swing_w:
+        push gs
+        call seg_gs
+        call prof_swing_t
+        pop gs
+        ret
         SHARED_prof_focus
         SHARED_prof_manip 0xEB, 311, CREATURES_PTR, CREATURE_SIZE
         SHARED_prof_far 0x14, 0x16, 0x0C, 0x0E, FIGHTERS_SEG, FIGHTERS_OFF, ITEMS_PTR, ITEM_SIZE, ITEM_SLOT, {byte [FIRST_ROUND]}
@@ -21096,7 +21102,7 @@ cah_two:
 .two:   iret
 cah_swing:
         mov word [bp - 4], 0
-        push word prof_swing_t   ; (the proficiencies': PROFICIENCIES THAT CLASSES LEARN)
+        push word prof_swing_w   ; (the proficiencies': PROFICIENCIES THAT CLASSES LEARN)
         call tail_call
         call size_dice                  ; (the creature size rule: a large target's dice, the call's first swing)
         call spell_blades               ; (the Flame Blade on an undead, the Spiritual Hammer's plus: the first swing)

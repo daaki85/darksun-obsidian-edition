@@ -277,6 +277,10 @@ save but Meditative Focus: `learned` works out what a character knows from class
   foe of each gladiator.
 - **Tumbling** has eight rolls ready, one a round, as bits of the row. A roll two rounds old is made anew for the round eight after it. `prof_swing_t` lowers the attacker's chance for that one swing and
   puts it back at the call's next; the later swings of the same call don't tumble.
+- **Strong Draw** is checked for every arrow (Daaki, 2027-01-01; before it DEX −1 once a fight). The Loader keeps eight rolls ready for each member
+  and writes which are made to `PROF_DRAWS`, a bit each. `prof_swing_t` runs before each arrow's d20: it takes the next bit by its count
+  `PROF_ARROWS`, which goes on from fight to fight, and changes that arrow's THAC0 and damage. The Loader sees the count move, keeps those rolls for
+  the log's lines (`arrow`) and rolls new ones. What the log and the pointer say of the next shot leaves the bonus out and names it beside.
 - **The helpers' part** is `SHARED_prof_table`, `SHARED_prof_far` and `SHARED_prof_rear`, all in the tail. The hooks are where the kits' are: to hit after the dark's,
   damage, `HELD_DAMAGE` (the doubling, of the whole blow after its bonuses), attacks, AC, initiative, the rear's bonus.
 - **A fight goes on through what happens to the Loader** (Codex's review, 2026-12-31). `sync` takes up a new fight before its attacks are told. A saved game read in ends the

@@ -58,6 +58,7 @@ class Swing(NamedTuple):
     auto: Optional[str] = None  # why it hits whatever the roll (a held target: "Paralyzed", "Out Cold")
     thac0: int = 0  # (NEED's parts: THAC0 after the target's part, and the AC)
     ac: int = 0
+    draw: int = 0  # (an arrow: how much better with its Strong Draw check made)
 
 
 def chance(need: int) -> int:
@@ -141,11 +142,11 @@ def predict(gd, attacker: int, target: int, hidden: bool = False, ac_gap: int = 
     guarded = gd.wears_type(it, game.BACK_GIRDLE_TYPE, WAIST_SLOT)  # (a Girdle of Back Defense)
     facing = gd.facing(it)
     held = gd.helpless(target)
-    unseen, raged, stalks = [("night", night), *daynight.dark_to_hit(*dark)], [], False
+    unseen, raged, stalks, draw = [("night", night), *daynight.dark_to_hit(*dark)], [], False, 0
     learned = getattr(gd, "proficient", None)
     if learned is not None:  # (Blind-fighting, a foe enraged by Taunting, a Stalker's backstab: proficiencies.py)
-        unseen, raged = learned.blind(me, unseen), learned.to_hit(None, attacker, target, False, None)
-        stalks = bool(learned.of(me).stab)
+        unseen, raged = learned.blind(me, unseen), learned.to_hit(None, attacker, target, None)
+        stalks, draw = bool(learned.of(me).stab), learned.of(me).draw_hit
     blind = -hated - sum(n for _, n in (*unseen, *raged))
     out = []
     for n, h in enumerate(swings):
@@ -167,8 +168,9 @@ def predict(gd, attacker: int, target: int, hidden: bool = False, ac_gap: int = 
         rear_thac0 = thac0 - rear_hit - (BACKSTAB if stab else 0)
         behind_how = "a backstab" if stab else "unseen" if missile else "from behind"
         behind = rear_thac0 - (back + ac_gap)
-        plain = Swing(h.name, missile, thac0 - (front + ac_gap), auto=held, thac0=thac0, ac=front + ac_gap)
-        rear = Swing(h.name, missile, behind, behind_how, auto=held, thac0=rear_thac0, ac=back + ac_gap)
+        better = draw if missile and h.type >= 0 and specialize.kind_of(h.type) == kits.BOW else 0
+        plain = Swing(h.name, missile, thac0 - (front + ac_gap), auto=held, thac0=thac0, ac=front + ac_gap, draw=better)
+        rear = Swing(h.name, missile, behind, behind_how, auto=held, thac0=rear_thac0, ac=back + ac_gap, draw=better)
         if guarded:
             out.append(plain)
         elif hidden and (not n or missile):
@@ -200,6 +202,8 @@ def _one(s: Swing) -> str:
     text = f"{_needs(s.need)} ({chance(s.need)}%)" + (f" {s.how}" if s.how else "")
     if s.behind is not None:
         text += f", {s.behind_how} {_short(s.behind)} ({chance(s.behind)}%)"
+    if s.draw:
+        text += f", with Strong Draw {_short(s.need - s.draw)} ({chance(s.need - s.draw)}%)"
     return text
 
 

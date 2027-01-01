@@ -39,6 +39,7 @@ In the examples, X acts on Y. What comes after an arrow is the result.
 | `Rounds 4-5 go by at once: no one in the fight can act` | Nobody could act, so the game played these rounds at once. The next list shows the order now. |
 | `X attacks Y with Long Sword +1 (1d8+1): d20 = 14, needs 12+ (45%), hits AC 1, target AC 3 -> HIT` | The sword does one eight-sided die plus 1. The roll of 14 is more than the 12 needed, so it hits. It would have hit even armour class (AC) 1, which is harder than the target's 3. |
 | `    THAC0 19, +1 Blessed, +2 STR, +1 weapon = 15` | How the attacker got to a THAC0 of 15, the roll needed to hit AC 0. Every bonus lowers it. Take the target's AC off it, and you have the roll needed here. See [hitting](PLAYER-GUIDE.md#hitting). |
+| `    THAC0 12, +3 DEX, +2 Strong Draw = 7. Strong Draw: d20 = 5, needs 10 or less (STR 18 - 8) -> +2 to hit and +3 damage` | The same for an arrow of a ranger with [Strong Draw](CHARACTERS.md#proficiencies), and the check it was shot with. |
 | `    THAC0 19 base, +4 in bonuses = 15` | The same, when the log can't tell the bonuses apart. The bonus of [a weapon spec](WEAPON-SPECS.md) is still shown apart. |
 | `  X hits Y for 11: 1d8 = [6] +1 weapon +4 STR 18` | The brackets show what the die rolled. The bonuses of the weapon and of Strength bring the 6 up to 11. |
 | `  X hits Y for 27: 1d8 = [5] +12 STR 24 +10 backstab (the dice 5 x3 = 15)` | The [backstab](PLAYER-GUIDE.md#from-behind-and-backstabs) multiplies the roll of 5 by three, and that makes 15. The 12 of Strength are added after that. |
@@ -57,7 +58,7 @@ In the examples, X acts on Y. What comes after an arrow is the result.
 | `Mistra dances: d20 = 3, needs 18 or less (DEX 22 -4) -> +1 to hit and damage, AC 1 better for 15 rounds` | The dance worked. The line shows its bonuses and how long they last. |
 | `Halton fights wild: d20 = 9, needs 11 or less (CON 15 -4) -> 1 more melee attack a round and +3 damage, -3 to hit and AC 3 worse (10 at worst) for the fight` | Wild Fighting worked. Its penalties come whether it works or not. |
 | `Mistra dances: d20 = 20, needs 18 or less (DEX 22 -4) -> stumbles: -1 to hit and damage, AC 1 worse for 3 rounds (d8 = 3)` | The dance failed, and it brings penalties instead. `Mistra's dance is over` comes when they end. |
-| `Chosen with Tab: Guard (50 HP), needs 14+ (35%) - Enter attacks it` | The enemy you chose, its hit points and your chance to hit it. Enter attacks it. The chance can be better from behind. |
+| `Chosen with Tab: Guard (50 HP), needs 14+ (35%) - Enter attacks it` | The enemy you chose, its hit points and your chance to hit it. Enter attacks it. The chance can be better from behind, or for an arrow with [Strong Draw](CHARACTERS.md#proficiencies). |
 | `Look: Mountain Stalker: HP 38/60, AC 4, THAC0 11, chaotic evil.` | What the eye shows of a monster in a fight: health, defence, attack score and alignment. |
 | `Seneca walks out of Templar's reach: an attack of opportunity (1 more this round)` | Seneca walked away from an enemy, and the enemy strikes for free. It can do that once more this round. Shooting or fighting bare-handed beside an enemy brings the same. |
 | `Seneca, on Guard, strikes Templar as it steps into reach` | Seneca was on Guard and strikes the first enemy who steps close. |
