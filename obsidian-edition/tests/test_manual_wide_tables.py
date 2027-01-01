@@ -37,7 +37,7 @@ class WideTableTests(unittest.TestCase):
     def test_the_line_over_a_wide_table(self):
         code = CODE.read_text(encoding="utf-8")
         self.assertEqual(code.count(START), 1)
-        run = subprocess.run(["node", "-e", PAGE, code[code.index(START):]], capture_output=True, text=True, timeout=60)
+        run = subprocess.run(["node", "-e", PAGE, code[code.index(START):]], capture_output=True, encoding="utf-8", timeout=60)
         self.assertEqual(run.returncode, 0, run.stderr)
         seen = json.loads(run.stdout)
         self.assertEqual(seen["words"], "Swipe for more columns \u2192")
