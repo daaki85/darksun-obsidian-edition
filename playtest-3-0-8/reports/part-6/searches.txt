@@ -1,0 +1,868 @@
+  >> [Narration] Search through the haystack?
+      1. Yes
+      2. No
+Haystack searched: 0-10 = 2, nothing (0-2 finds nothing)
+      > Yes
+  >> [Narration] You don't find anything of interest.
+  >> [Narration] Search through the haystack?
+      1. Yes
+      2. No
+Lex searches the haystack: 0-10 = 4, a piece of a pot (left on the ground) (the party's 1st find of 6 in this haystack)
+      > Yes
+  >> [Narration] Lex reaches her hand into the haystack and comes out with a piece of a pot.
+  >> [Narration] Search through the haystack?
+      1. Yes
+      2. No
+Lex searches the haystack: 0-10 = 5, a rat, which bites the searcher (0-4 damage) (the party's 2nd find of 6 in this haystack)
+  The rat's bite: 0-4 = 4 damage
+      > Yes
+  Lex now 83/140 HP (-4)
+  >> [Narration] Lex reaches her hand into the haystack and comes out with a rat, which bites her and then runs away.
+  >> [Narration] Search through the haystack?
+      1. Yes
+      2. No
+Lex searches the haystack: 0-10 = 3, a crudely made bone needle (the party's 3rd find of 6 in this haystack)
+      > Yes
+  >> [Narration] Lex reaches her hand into the haystack and comes out with a crudely-made bone needle.
+  >> [Narration] Lex receives 10 experience points!
+XP gained:
+  Lex +11 XP (+1 bonus: Ranger, STR 20 DEX 18 WIS 18)
+  >> [Narration] Search through the haystack?
+      1. Yes
+      2. No
+Lex searches the haystack: 0-10 = 10, a small gem (the party's 4th find of 6 in this haystack)
+      > Yes
+  >> [Narration] Lex reaches her hand into the haystack and comes out with a small gem!
+  >> [Narration] Search through the haystack?
+      1. Yes
+      2. No
+Lex searches the haystack: 0-10 = 8, a handful of ceramic coins (+15) (the party's 5th find of 6 in this haystack)
+      > Yes
+  >> [Narration] Lex reaches her hand into the haystack and comes out with a handful of ceramic coins!
+  >> [Narration] Search through the haystack?
+      1. Yes
+      2. No
+Lex searches the haystack: 0-10 = 9, a small bug, which crawls away (the party's 6th find of 6 in this haystack)
+      > Yes
+  >> [Narration] Lex reaches her hand into the haystack and comes out with a small bug which crawls out of your hand.
+  >> [Narration] Search through the haystack?
+      1. Yes
+      2. No
+Haystack searched: 0-10 = 4, nothing: the party has already found 6 things in this haystack (after that, every search of it finds nothing)
+      > Yes
+  >> [Narration] You don't find anything of interest.
+  >> [Narration] Search through the haystack?
+      1. Yes
+      2. No
+Haystack searched: 0-10 = 3, nothing: the party has already found 6 things in this haystack (after that, every search of it finds nothing)
+      > Yes
+  >> [Narration] You don't find anything of interest.
+  >> [Narration] Search through the haystack?
+      1. Yes
+      2. No
+Haystack searched: 0-10 = 4, nothing: the party has already found 6 things in this haystack (after that, every search of it finds nothing)
+      > Yes
+  >> [Narration] You don't find anything of interest.
+  >> [Narration] Search through the haystack?
+      1. Yes
+      2. No
+Haystack searched: 0-10 = 10, nothing: the party has already found 6 things in this haystack (after that, every search of it finds nothing)
+      > Yes
+  >> [Narration] You don't find anything of interest.
+Message: NO LINE OF SIGHT
+  >> [Narration] Search through the haystack?
+      1. Yes
+      2. No
+Lex searches the haystack: 0-10 = 3, a crudely made bone needle (the party's 1st find of 6 in this haystack)
+      > Yes
+  >> [Narration] Lex reaches her hand into the haystack and comes out with a crudely-made bone needle.
+  >> [Narration] Lex receives 10 experience points!
+XP gained:
+  Lex +11 XP (+1 bonus: Ranger, STR 20 DEX 18 WIS 18)
+  >> [Narration] Search through the haystack?
+      1. Yes
+      2. No
+Lex searches the haystack: 0-10 = 5, a rat, which bites the searcher (0-4 damage) (the party's 2nd find of 6 in this haystack)
+      > Yes
+  The rat's bite: 0-4 = 4 damage
+  Lex now 79/140 HP (-4)
+  >> [Narration] Lex reaches her hand into the haystack and comes out with a rat, which bites her and then runs away.
+  >> [Narration] Search through the haystack?
+      1. Yes
+      2. No
+      > Yes
+  >> [Narration] Lex reaches her hand into the haystack and comes out with a small gem!
+Lex searches the haystack: 0-10 = 10, a small gem (the party's 3rd find of 6 in this haystack)
+  >> [Narration] It's a pile of junk. Look through it?
+      1. Yes
+      2. No
+Junk pile searched: 0-14 = 6, a piece of a broken grainpot (left on the ground) (the party's 1st find of 6 in this junk pile)
+      > Yes
+  >> [Narration] All that's here is a piece of a broken grainpot.
+  >> [Narration] It's a pile of junk. Look through it?
+      1. Yes
+      2. No
+Junk pile searched: 0-14 = 7, a rat, which bites the searcher's hand (0-4 damage) (the party's 2nd find of 6 in this junk pile)
+  The rat's bite: 0-4 = 2 damage
+      > Yes
+  >> [Narration] As Lex rummages around, a rat bites her hand!
+  Lex now 77/140 HP (-2)
+  >> [Narration] It's a pile of junk. Look through it?
+      1. Yes
+      2. No
+      > Yes
+  >> [Narration] Lex finds a piece of magic fruit!
+Junk pile searched: 0-14 = 14, a piece of magic fruit (the party's 3rd find of 6 in this junk pile)
+  >> [Narration] It's a pile of junk. Look through it?
+      1. Yes
+      2. No
+Junk pile searched: 0-14 = 1, nothing (0-1 finds nothing)
+      > Yes
+  >> [Narration] You don't find anything of interest.
+  >> [Narration] It's a pile of junk. Look through it?
+      1. Yes
+      2. No
+Junk pile searched: 0-14 = 2, a scorpion bite, dodged (the party's 4th find of 6 in this junk pile)
+      > Yes
+  >> [Narration] Lex dodges a scorpion bite.
+  >> [Narration] It's a pile of junk. Look through it?
+      1. Yes
+      2. No
+Junk pile searched: 0-14 = 9, a piece of wood that will do as a club (left on the ground) (the party's 5th find of 6 in this junk pile)
+      > Yes
+  >> [Narration] Lex searches for a while, finally discovering a piece of wood suitable for use as a club.
+  >> [Narration] It's a pile of junk. Look through it?
+      1. Yes
+      2. No
+Junk pile searched: 0-14 = 13, some arrows (the party's 6th find of 6 in this junk pile)
+      > Yes
+  >> [Narration] Lex locates some arrows!
+  >> [Narration] It's a pile of junk. Look through it?
+      1. Yes
+      2. No
+Junk pile searched: 0-14 = 5, nothing: the party has already found 6 things in this junk pile (after that, every search of it finds nothing)
+      > Yes
+  >> [Narration] You don't find anything of interest.
+  >> [Narration] It's a pile of junk. Look through it?
+      1. Yes
+      2. No
+Junk pile searched: 0-14 = 6, a piece of a broken grainpot (left on the ground) (the party's 1st find of 6 in this junk pile)
+      > Yes
+  >> [Narration] All that's here is a piece of a broken grainpot.
+  >> [Narration] It's a pile of junk. Look through it?
+      1. Yes
+      2. No
+Junk pile searched: 0-14 = 5, a piece of stale, moldy bread (the party's 2nd find of 6 in this junk pile)
+      > Yes
+  >> [Narration] Lex locates a piece of stale, moldy bread.
+Message: NO LINE OF SIGHT
+  >> [Narration] Search through the wardrobe?
+      1. Yes
+      2. No
+Wardrobe searched: 0-10 = 5, a message carved in the wood: 'Gareth the scribe was here.' (the 1st search of 6 of this wardrobe; after that it is empty)
+      > Yes
+  >> [Narration] Lex rummages through the cabinet and finds a message carved in the wood: 'Gareth the scribe was here.'
+  >> [Narration] Search through the wardrobe?
+      1. Yes
+      2. No
+      > Yes
+Wardrobe searched: 0-10 = 1, nothing (0-2 finds nothing)
+  >> [Narration] You don't find anything of interest.
+  >> [Narration] Search through the wardrobe?
+      1. Yes
+      2. No
+      > Yes
+Wardrobe searched: 0-10 = 9, a pot leaning on the door, which falls and misses (the 3rd search of 6 of this wardrobe; after that it is empty)
+  >> [Narration] Lex rummages through the cabinet and finds a pot leaned up against the door. It falls to the ground.
+  >> [Narration] Search through the wardrobe?
+      1. Yes
+      2. No
+Wardrobe searched: 0-10 = 0, nothing (0-2 finds nothing)
+      > Yes
+  >> [Narration] You don't find anything of interest.
+  >> [Narration] Search through the wardrobe?
+      1. Yes
+      2. No
+Wardrobe searched: 0-10 = 9, a pot leaning on the door, which falls and misses (the 5th search of 6 of this wardrobe; after that it is empty)
+      > Yes
+  >> [Narration] Lex rummages through the cabinet and finds a pot leaned up against the door. It falls to the ground.
+  >> [Narration] Search through the wardrobe?
+      1. Yes
+      2. No
+Wardrobe searched: 0-10 = 5, a message carved in the wood: 'Gareth the scribe was here.' (the 6th search of 6 of this wardrobe; after that it is empty)
+      > Yes
+  >> [Narration] Lex rummages through the cabinet and finds a message carved in the wood: 'Gareth the scribe was here.'
+  >> [Narration] The wardrobe is empty.
+  >> [Narration] Search through the wardrobe?
+      1. Yes
+      2. No
+Wardrobe searched: 0-10 = 3, a rat, which bites the searcher (0-4 damage) (the 1st search of 6 of this wardrobe; after that it is empty)
+      > Yes
+  The rat's bite: 0-4 = 0 damage
+  >> [Narration] Lex rummages through the cabinet and finds a rat, which bites her and then runs away.
+  >> [Narration] Search through the wardrobe?
+      1. Yes
+      2. No
+Wardrobe searched: 0-10 = 6, a piece of magic fruit (left on the ground) (the 2nd search of 6 of this wardrobe; after that it is empty)
+      > Yes
+  >> [Narration] Lex rummages through the cabinet and finds a piece of magic fruit!
+  >> [Narration] Lex reaches into the dark hole with her hand, and feels something slimy move up her arm!
+Lex uses Alertness: d20 = 4, needs 19 or less (WIS 18 + 1) -> +2 initiative in rounds 1 and 2
+Lex uses Hunting: d20 = 20, needs 17 or less (WIS 18 - 1) -> fails
+Jenna uses Alertness: d20 = 14, needs 19 or less (WIS 18 + 1) -> +2 initiative in round 1
+Jenna uses Hunting: d20 = 1, needs 17 or less (WIS 18 - 1) -> +4 damage to species enemies this fight
+Ester uses Alertness: d20 = 7, needs 19 or less (WIS 18 + 1) -> +2 initiative in round 1
+Ester uses Hunting: d20 = 16, needs 17 or less (WIS 18 - 1) -> +4 damage to species enemies this fight
+Seneca uses Armor Skill: d20 = 16, needs 16 or less (DEX 18 - 2) -> AC 1 better this fight
+Seneca uses Arena Acting: d20 = 8, needs 15 or less (CHA 16 - 1) -> +3 to hit and damage in round 2
+Seneca uses Identify Weakness: d20 = 1, needs 16 or less (WIS 18 - 2) -> double damage and -4 to hit in round 1
+Round 1: Seneca 29, Ester 29, Dagolar Slime 27, Jenna 26, Lex 25
+    Seneca 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 89 (0-199 roll)
+    Ester 29 = 20 + 5 (0-9 roll) +2 DEX +2 Alertness, tie broken by 33 (0-199 roll)
+    Dagolar Slime 27 = 20 + 7 (0-9 roll)
+    Jenna 26 = 20 + 2 (0-9 roll) +2 DEX +2 Alertness
+    Lex 25 = 20 + 1 (0-9 roll) +2 DEX +2 Alertness
+Seneca's turn
+Ester attacks Dagolar Slime with Bone Long Sword (1d8): d20 = 11, needs 14+ (35%), hits AC 5, target AC 2 -> miss
+    THAC0 19, +3 STR, -1 bone, +1 elf = 16
+Ester's turn
+Ester can't hide in shadows: Dagolar Slime is right beside them
+Ester attacks Dagolar Slime with Bone Long Sword (1d8): d20 = 2, needs 16+ (25%), hits AC 16, target AC 2 -> miss
+    THAC0 19, +3 STR, -1 bone, -2 two weapons, off hand at DEX 18, +1 elf = 18
+Dagolar Slime's turn
+Dagolar Slime uses Psychic Crush: power check d20 = 6, needs 13 or less -> it works
+    power score 13 = 17 WIS - 4 Psychic Crush
+Psychic Crush damage: 1d8 = [4] = 4
+  Ester's psionic defence (WIS - 7): d11 = 7 and 4, both need over 6 (the attacker's power check d20) -> not resisted
+Ester's saving throw vs Psychic Crush from Dagolar Slime (paralysis/poison/death): d20 = 18 +4 WIS 18 = 22, needs 7 (90% to save) -> saved: no damage (not 4)
+Jenna's turn
+Jenna can't hide in shadows: Dagolar Slime is right beside them
+Jenna attacks Dagolar Slime with Bone Long Sword (1d8): d20 = 11, needs 14+ (35%), hits AC 5, target AC 2 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+Jenna attacks Dagolar Slime with Obsidian Long Sword (1d8): d20 = 6, needs 15+ (30%), hits AC 11, target AC 2 -> miss
+    THAC0 18, +3 STR, -2 obsidian = 17
+Lex's turn
+Lex can't hide in shadows: Dagolar Slime is right beside them
+Lex attacks Dagolar Slime with Bone Short Sword (1d6): d20 = 14, needs 14+ (35%), hits AC 2, target AC 2 -> HIT
+    THAC0 18, +3 STR, -1 bone = 16
+  Lex hits Dagolar Slime for 10: 1d6 = [3] -1 bone +8 STR 20
+  Dagolar Slime now 25/35 HP (-10)
+Ester's turn
+Ester can't hide in shadows: Dagolar Slime is right beside them
+Round 2: Ester 31, Jenna 26, Lex 26, Dagolar Slime 24, Seneca 23
+    Ester 31 = 20 + 9 (0-9 roll) +2 DEX
+    Jenna 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 182 (0-199 roll)
+    Lex 26 = 20 + 2 (0-9 roll) +2 DEX +2 Alertness, tie broken by 137 (0-199 roll)
+    Dagolar Slime 24 = 20 + 4 (0-9 roll)
+    Seneca 23 = 20 + 1 (0-9 roll) +2 DEX
+Ester attacks Dagolar Slime with Bone Long Sword (1d8): d20 = 12, needs 14+ (35%), hits AC 4, target AC 2 -> miss
+    THAC0 19, +3 STR, -1 bone, +1 elf = 16
+Ester's turn
+Ester can't hide in shadows: Dagolar Slime is right beside them
+Ester attacks Dagolar Slime with Bone Long Sword (1d8): d20 = 11, needs 14+ (35%), hits AC 5, target AC 2 -> miss
+    THAC0 19, +3 STR, -1 bone, +1 elf = 16
+Ester attacks Dagolar Slime with Bone Long Sword (1d8): d20 = 6, needs 16+ (25%), hits AC 12, target AC 2 -> miss
+    THAC0 19, +3 STR, -1 bone, -2 two weapons, off hand at DEX 18, +1 elf = 18
+Jenna's turn
+Jenna can't hide in shadows: Dagolar Slime is right beside them
+Jenna attacks Dagolar Slime with Bone Long Sword (1d8): d20 = 10, needs 14+ (35%), hits AC 6, target AC 2 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+Jenna attacks Dagolar Slime with Bone Long Sword (1d8): d20 = 14, needs 14+ (35%), hits AC 2, target AC 2 -> HIT
+    THAC0 18, +3 STR, -1 bone = 16
+  Jenna hits Dagolar Slime for 9: 1d8 = [1] -1 bone (raised to the minimum of 1) +8 STR 20
+Jenna attacks Dagolar Slime with Obsidian Long Sword (1d8): d20 = 16, needs 15+ (30%), hits AC 1, target AC 2 -> HIT
+    THAC0 18, +3 STR, -2 obsidian = 17
+  Jenna hits Dagolar Slime for 10: 1d8 = [3] -1 obsidian +8 STR 20
+  Dagolar Slime now 16/35 HP (-9)
+Lex's turn
+Lex can't hide in shadows: Dagolar Slime is right beside them
+Lex attacks Dagolar Slime with Bone Short Sword (1d6): d20 = 18, needs 14+ (35%), hits AC -2, target AC 2 -> HIT
+    THAC0 18, +3 STR, -1 bone = 16
+  Lex hits Dagolar Slime for 9: 1d6 = [2] -1 bone +8 STR 20
+  Dagolar Slime now 6/35 HP (-10)
+  Dagolar Slime now 0/35 HP (-6)
+Dagolar Slime is killed
+XP for Dagolar Slime (worth 7,000):
+  Lex +1,925 XP (+175 bonus: Ranger, STR 20 DEX 18 WIS 18)
+  Jenna +1,925 XP (+175 bonus: Ranger, STR 20 DEX 18 WIS 18)
+  Ester +1,925 XP (+175 bonus: Ranger, STR 20 DEX 18 WIS 18)
+  Seneca +1,925 XP (+175 bonus: Gladiator, STR 20)
+Round 3: Lex 28, Seneca 27, Jenna 27, Ester 26
+    Lex 28 = 20 + 6 (0-9 roll) +2 DEX
+    Seneca 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 110 (0-199 roll)
+    Jenna 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 11 (0-199 roll)
+    Ester 26 = 20 + 4 (0-9 roll) +2 DEX
+Lex's shocking arrows are put away in the backpack: only a Spellarcher readies them (4 arrows)
+Fight over: 3 rounds, 1 kill; the party dealt 35 damage and took 0
+    Ester: 0 of 5 attacks hit
+    Jenna: 2 of 5 attacks hit, 19 dealt
+    Lex: 2 of 2 attacks hit, 16 dealt, 1 kill
+  >> [Narration] Lex reaches into the dark hole with her hand, and after a brief search, discovers nothing.
+  >> [Narration] Lex reaches into the dark hole with her hand, and after a brief search, discovers nothing.
+  >> [Narration] Lex reaches into the dark hole with her hand, and after a brief search, discovers nothing.
+  >> [Narration] Lex reaches into the dark hole with her hand, and after a brief search, discovers nothing.
+  >> [Narration] Lex reaches into the dark hole with her hand, and after a brief search, discovers nothing.
+  >> [Narration] Lex reaches into the dark hole with her hand, and after a brief search, discovers nothing.
+Lex uses Alertness: d20 = 6, needs 19 or less (WIS 18 + 1) -> +2 initiative in rounds 1 and 2
+Lex uses Hunting: d20 = 12, needs 17 or less (WIS 18 - 1) -> +4 damage to species enemies this fight
+Jenna uses Alertness: d20 = 13, needs 19 or less (WIS 18 + 1) -> +2 initiative in round 1
+Jenna uses Hunting: d20 = 7, needs 17 or less (WIS 18 - 1) -> +4 damage to species enemies this fight
+Ester uses Alertness: d20 = 14, needs 19 or less (WIS 18 + 1) -> +2 initiative in round 1
+Ester uses Hunting: d20 = 12, needs 17 or less (WIS 18 - 1) -> +4 damage to species enemies this fight
+Seneca uses Armor Skill: d20 = 7, needs 16 or less (DEX 18 - 2) -> AC 1 better this fight
+Seneca uses Arena Acting: d20 = 9, needs 15 or less (CHA 16 - 1) -> +3 to hit and damage in round 2
+Seneca uses Identify Weakness: d20 = 12, needs 16 or less (WIS 18 - 2) -> double damage and -4 to hit in round 1
+Round 1: Jenna 27, Dagolar Slime 27, Ester 26, Lex 25, Dagolar Slime 25, Seneca 23
+    Jenna 27 = 20 + 3 (0-9 roll) +2 DEX +2 Alertness, tie broken by 190 (0-199 roll)
+    Dagolar Slime 27 = 20 + 7 (0-9 roll), tie broken by 16 (0-199 roll)
+    Ester 26 = 20 + 2 (0-9 roll) +2 DEX +2 Alertness
+    Lex 25 = 20 + 1 (0-9 roll) +2 DEX +2 Alertness, tie broken by 112 (0-199 roll)
+    Dagolar Slime 25 = 20 + 5 (0-9 roll), tie broken by 30 (0-199 roll)
+    Seneca 23 = 20 + 1 (0-9 roll) +2 DEX
+Jenna's turn
+Jenna hides in shadows: d100 = 98, needs 43 or less (87, halved indoors for a ranger) -> seen
+Dagolar Slime's turn
+Dagolar Slime uses Psionic Blast: power check d20 = 17, needs 12 or less -> it fails
+    power score 12 = 17 WIS - 5 Psionic Blast
+Ester's turn
+Ester hides in shadows: d100 = 40, needs 47 or less (95, halved indoors for a ranger) -> hidden
+  Ester moves silently: d100 = 69, needs 95 or less -> unheard: their next attack this turn is from behind
+Ester attacks Dagolar Slime from behind with Bone Long Sword (1d8): d20 = 6, needs 12+ (45%), hits AC 8, target AC 2 -> miss
+    THAC0 19, +2 from behind, +3 STR, -1 bone, +1 elf = 14
+Ester attacks Dagolar Slime from behind with Bone Long Sword (1d8): d20 = 5, needs 12+ (45%), hits AC 9, target AC 2 -> miss
+    THAC0 19, +2 from behind, +3 STR, -1 bone, +1 elf = 14
+Ester attacks Dagolar Slime with Bone Long Sword (1d8): d20 = 5, needs 16+ (25%), hits AC 13, target AC 2 -> miss
+    THAC0 19, +3 STR, -1 bone, -2 two weapons, off hand at DEX 18, +1 elf = 18
+Lex's turn
+Lex hides in shadows: d100 = 38, needs 46 or less (92, halved indoors for a ranger) -> hidden
+  Lex moves silently: d100 = 46, needs 95 or less -> unheard: their next attack this turn is from behind
+Lex attacks Dagolar Slime from behind with Bone Short Sword (1d6): d20 = 7, needs 12+ (45%), hits AC 7, target AC 2 -> miss
+    THAC0 18, +2 from behind, +3 STR, -1 bone = 14
+Dagolar Slime's turn
+Dagolar Slime uses Ego Whip: power check d20 = 19, needs 14 or less -> it fails
+    power score 14 = 17 WIS - 3 Ego Whip
+Seneca's turn
+Seneca attacks Dagolar Slime with Shadowseeker +1 (1d6+1): d20 = 18, needs 16+ (25%), hits AC 0, target AC 2 -> HIT
+    THAC0 19, +3 STR, +1 weapon, +1 specialized, -4 Identify Weakness = 18
+Seneca uses Taunting on Dagolar Slime: d20 = 5, needs 18 or less (WIS 18) -> no effect, Dagolar Slime has WIS 17
+  Seneca hits Dagolar Slime for 30: (1d6 = [4] +1 weapon +2 specialized +8 STR 20) x2 Identify Weakness
+Seneca attacks Dagolar Slime with Shadowseeker +1 (1d6+1): d20 = 5, needs 16+ (25%), hits AC 13, target AC 2 -> miss
+    THAC0 19, +3 STR, +1 weapon, +1 specialized, -4 Identify Weakness = 18
+  Dagolar Slime now 5/35 HP (-30)
+Seneca attacks Dagolar Slime with Bone Hayneedle +1 (1d4+1): d20 = 4, needs 19+ (10%), hits AC 17, target AC 2 -> miss
+    THAC0 19, +3 STR, +1 weapon, -2 two weapons, off hand at DEX 18, -4 Identify Weakness = 21
+Round 2: Jenna 29, Ester 25, Lex 25, Seneca 24, Dagolar Slime 22, Dagolar Slime 20
+    Jenna 29 = 20 + 7 (0-9 roll) +2 DEX
+    Ester 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 122 (0-199 roll)
+    Lex 25 = 20 + 1 (0-9 roll) +2 DEX +2 Alertness, tie broken by 88 (0-199 roll)
+    Seneca 24 = 20 + 2 (0-9 roll) +2 DEX
+    Dagolar Slime 22 = 20 + 2 (0-9 roll)
+    Dagolar Slime 20 = 20 + 0 (0-9 roll)
+Jenna's turn
+Jenna hides in shadows: d100 = 9, needs 43 or less (87, halved indoors for a ranger) -> hidden
+  Jenna moves silently: d100 = 100, needs 95 or less -> heard
+Jenna attacks Dagolar Slime with Wooden Bow (1d8): d20 = 15, needs 11+ (50%), hits AC -2, target AC 2 -> HIT
+    THAC0 18, +2 DEX, +3 Strong Draw = 13. Strong Draw: d20 = 10, needs 12 or less (STR 20 - 8) -> +3 to hit and +8 damage
+  Jenna hits Dagolar Slime for 10: 1d8 = [2] +8 Strong Draw
+Jenna attacks Dagolar Slime with Wooden Bow (1d8): d20 = 15, needs 11+ (50%), hits AC -2, target AC 2 -> HIT
+    THAC0 18, +2 DEX, +3 Strong Draw = 13. Strong Draw: d20 = 7, needs 12 or less (STR 20 - 8) -> +3 to hit and +8 damage
+  Jenna hits Dagolar Slime for 9: 1d8 = [1] +8 Strong Draw
+Jenna attacks Dagolar Slime with Wooden Bow (1d8): d20 = 5, needs 11+ (50%), hits AC 8, target AC 2 -> miss
+    THAC0 18, +2 DEX, +3 Strong Draw = 13. Strong Draw: d20 = 7, needs 12 or less (STR 20 - 8) -> +3 to hit and +8 damage
+Ester's turn
+Ester can't hide in shadows: Dagolar Slime is right beside them
+Ester walks out of Dagolar Slime's reach: an attack of opportunity (2 more this round)
+Dagolar Slime attacks Ester: d20 = 16, needs 10+ (55%), hits AC -3, target AC 3 -> HIT
+    THAC0 13 = 13
+  Dagolar Slime hits Ester for 7: 2d6 = [2 + 5]
+  Ester now 133/140 HP (-7)
+  Dagolar Slime takes none of the 19 damage: crushing and pointed weapons can't hurt it
+Ester attacks Dagolar Slime with Bone Long Sword (1d8): d20 = 11, needs 14+ (35%), hits AC 5, target AC 2 -> miss
+    THAC0 19, +3 STR, -1 bone, +1 elf = 16
+Lex's turn
+Lex can't hide in shadows: Dagolar Slime is right beside them
+Ester attacks Dagolar Slime with Bone Long Sword (1d8): d20 = 9, needs 16+ (25%), hits AC 9, target AC 2 -> miss
+    THAC0 19, +3 STR, -1 bone, -2 two weapons, off hand at DEX 18, +1 elf = 18
+Lex walks out of Dagolar Slime's reach: an attack of opportunity (1 more this round)
+Dagolar Slime attacks Lex: d20 = 2, needs 9+ (60%), hits AC 11, target AC 4 -> miss
+    THAC0 13 = 13
+Lex attacks Dagolar Slime with Bone Short Sword (1d6): d20 = 15, needs 14+ (35%), hits AC 1, target AC 2 -> HIT
+    THAC0 18, +3 STR, -1 bone = 16
+  Lex hits Dagolar Slime for 10: 1d6 = [3] -1 bone +8 STR 20
+    Lex's Bone Short Sword nearly broke: rolled 0 on 0-7, then 6 on 0-19 (two 0s break it)
+  Dagolar Slime now 0/35 HP (-5)
+Dagolar Slime is killed
+XP for Dagolar Slime (worth 7,000):
+  Lex +1,925 XP (+175 bonus: Ranger, STR 20 DEX 18 WIS 18)
+  Jenna +1,925 XP (+175 bonus: Ranger, STR 20 DEX 18 WIS 18)
+  Ester +1,925 XP (+175 bonus: Ranger, STR 20 DEX 18 WIS 18)
+  Seneca +1,925 XP (+175 bonus: Gladiator, STR 20)
+Seneca's turn
+Seneca attacks Dagolar Slime with Shadowseeker +1 (1d6+1): d20 = 10, needs 9+ (60%), hits AC 1, target AC 2 -> HIT
+    THAC0 19, +3 STR, +1 weapon, +1 specialized, +3 Arena Acting = 11
+  Seneca hits Dagolar Slime for 15: 1d6 = [1] +1 weapon +2 specialized +3 Arena Acting +8 STR 20
+Seneca attacks Dagolar Slime with Bone Hayneedle +1 (1d4+1): d20 = 15, needs 12+ (45%), hits AC -1, target AC 2 -> HIT
+    THAC0 19, +3 STR, +1 weapon, -2 two weapons, off hand at DEX 18, +3 Arena Acting = 14
+  Seneca hits Dagolar Slime for 15: 1d4 = [3] +1 weapon +3 Arena Acting +8 STR 20
+  Dagolar Slime now 20/35 HP (-15)
+Dagolar Slime's turn
+Dagolar Slime attacks Seneca: d20 = 4, needs 11+ (50%), hits AC 9, target AC 2 -> miss
+    THAC0 13 = 13
+Seneca's turn
+  Dagolar Slime takes none of the 15 damage: crushing and pointed weapons can't hurt it
+Round 3: Seneca 30, Lex 27, Dagolar Slime 24, Dagolar Slime 24, Dagolar Slime 24, Ester 23, Jenna 22
+    Seneca 30 = 20 + 8 (0-9 roll) +2 DEX
+    Lex 27 = 20 + 5 (0-9 roll) +2 DEX
+    Dagolar Slime 24 = 20 + 4 (0-9 roll), tie broken by 183 (0-199 roll)
+    Dagolar Slime 24 = 20 + 4 (0-9 roll), tie broken by 117 (0-199 roll)
+    Dagolar Slime 24 = 20 + 4 (0-9 roll), tie broken by 58 (0-199 roll)
+    Ester 23 = 20 + 1 (0-9 roll) +2 DEX
+    Jenna 22 = 20 + 0 (0-9 roll) +2 DEX
+Seneca's turn
+Seneca walks out of Dagolar Slime's reach: an attack of opportunity (2 more this round)
+Dagolar Slime attacks Seneca: d20 = 17, needs 11+ (50%), hits AC -4, target AC 2 -> HIT
+    THAC0 13 = 13
+  Dagolar Slime hits Seneca for 6: 2d6 = [3 + 3]
+  Seneca now 111/140 HP (-6)
+Seneca attacks Dagolar Slime with Shadowseeker +1 (1d6+1): d20 = 12, needs 12+ (45%), hits AC 2, target AC 2 -> HIT
+    THAC0 19, +3 STR, +1 weapon, +1 specialized = 14
+  Seneca hits Dagolar Slime for 14: 1d6 = [3] +1 weapon +2 specialized +8 STR 20
+Seneca attacks Dagolar Slime with Shadowseeker +1 (1d6+1): d20 = 9, needs 12+ (45%), hits AC 5, target AC 2 -> miss
+    THAC0 19, +3 STR, +1 weapon, +1 specialized = 14
+  Dagolar Slime now 6/35 HP (-14)
+Seneca attacks Dagolar Slime with Bone Hayneedle +1 (1d4+1): d20 = 19, needs 15+ (30%), hits AC -2, target AC 2 -> HIT
+    THAC0 19, +3 STR, +1 weapon, -2 two weapons, off hand at DEX 18 = 17
+  Seneca hits Dagolar Slime for 10: 1d4 = [1] +1 weapon +8 STR 20
+Lex's turn
+Lex hides in shadows: d100 = 86, needs 46 or less (92, halved indoors for a ranger) -> seen
+  Dagolar Slime takes none of the 10 damage: crushing and pointed weapons can't hurt it
+Lex attacks Dagolar Slime with Bone Short Sword (1d6): d20 = 2, needs 14+ (35%), hits AC 14, target AC 2 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+Dagolar Slime's turn
+Dagolar Slime's turn
+Ester's turn
+Ester hides in shadows: d100 = 65, needs 47 or less (95, halved indoors for a ranger) -> seen
+Ester attacks Dagolar Slime with Bone Long Sword (1d8): d20 = 9, needs 14+ (35%), hits AC 7, target AC 2 -> miss
+    THAC0 19, +3 STR, -1 bone, +1 elf = 16
+Ester attacks Dagolar Slime with Bone Long Sword (1d8): d20 = 4, needs 14+ (35%), hits AC 12, target AC 2 -> miss
+    THAC0 19, +3 STR, -1 bone, +1 elf = 16
+Ester attacks Dagolar Slime with Bone Long Sword (1d8): d20 = 13, needs 16+ (25%), hits AC 5, target AC 2 -> miss
+    THAC0 19, +3 STR, -1 bone, -2 two weapons, off hand at DEX 18, +1 elf = 18
+Jenna's turn
+Jenna hides in shadows: d100 = 31, needs 43 or less (87, halved indoors for a ranger) -> hidden
+  Jenna moves silently: d100 = 3, needs 95 or less -> unheard: their next attack this turn is from behind
+Jenna attacks Dagolar Slime unseen with Wooden Bow (1d8): d20 = 15, needs 12+ (45%), hits AC -1, target AC 2 -> HIT
+    THAC0 18, +2 unseen, +2 DEX = 14. Strong Draw: d20 = 20, needs 12 or less (STR 20 - 8) -> fails
+  Jenna hits Dagolar Slime for 2: 1d8 = [2]
+Jenna attacks Dagolar Slime unseen with Wooden Bow (1d8): d20 = 1 (natural 1), needs 9+ (60%), hits AC 10, target AC 2 -> miss
+    THAC0 18, +2 unseen, +2 DEX, +3 Strong Draw = 11. Strong Draw: d20 = 9, needs 12 or less (STR 20 - 8) -> +3 to hit and +8 damage
+Jenna attacks Dagolar Slime unseen with Wooden Bow (1d8): d20 = 18, needs 9+ (60%), hits AC -7, target AC 2 -> HIT
+    THAC0 18, +2 unseen, +2 DEX, +3 Strong Draw = 11. Strong Draw: d20 = 6, needs 12 or less (STR 20 - 8) -> +3 to hit and +8 damage
+  Jenna hits Dagolar Slime for 16: 1d8 = [8] +8 Strong Draw
+Lex's turn
+Lex can't try to hide again this round
+  Dagolar Slime takes none of the 18 damage: crushing and pointed weapons can't hurt it
+Round 4: Lex 30, Ester 30, Seneca 26, Dagolar Slime 26, Jenna 24, Dagolar Slime 21, Dagolar Slime 20
+    Lex 30 = 20 + 8 (0-9 roll) +2 DEX, tie broken by 156 (0-199 roll)
+    Ester 30 = 20 + 8 (0-9 roll) +2 DEX, tie broken by 125 (0-199 roll)
+    Seneca 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 161 (0-199 roll)
+    Dagolar Slime 26 = 20 + 6 (0-9 roll), tie broken by 46 (0-199 roll)
+    Jenna 24 = 20 + 2 (0-9 roll) +2 DEX
+    Dagolar Slime 21 = 20 + 1 (0-9 roll)
+    Dagolar Slime 20 = 20 + 0 (0-9 roll)
+Lex walks out of Dagolar Slime's reach: an attack of opportunity (1 more this round)
+Dagolar Slime attacks Lex: d20 = 7, needs 9+ (60%), hits AC 6, target AC 4 -> miss
+    THAC0 13 = 13
+Lex's turn
+Lex hides in shadows: d100 = 36, needs 46 or less (92, halved indoors for a ranger) -> hidden
+  Lex moves silently: d100 = 86, needs 95 or less -> unheard: their next attack this turn is from behind
+Lex attacks Dagolar Slime from behind with Bone Short Sword (1d6): d20 = 12, needs 12+ (45%), hits AC 2, target AC 2 -> HIT
+    THAC0 18, +2 from behind, +3 STR, -1 bone = 14
+  Lex hits Dagolar Slime for 12: 1d6 = [5] -1 bone +8 STR 20
+  Dagolar Slime now 0/35 HP (-6)
+Dagolar Slime is killed
+Round 5: Lex 25, Seneca 25, Dagolar Slime 24, Dagolar Slime 23, Jenna 22, Ester 22
+    Lex 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 162 (0-199 roll)
+    Seneca 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 85 (0-199 roll)
+    Dagolar Slime 24 = 20 + 4 (0-9 roll)
+    Dagolar Slime 23 = 20 + 3 (0-9 roll)
+    Jenna 22 = 20 + 0 (0-9 roll) +2 DEX, tie broken by 29 (0-199 roll)
+    Ester 22 = 20 + 0 (0-9 roll) +2 DEX, tie broken by 29 (0-199 roll)
+Message: NO LINE OF SIGHT
+XP for Dagolar Slime (worth 7,000):
+  Lex +1,925 XP (+175 bonus: Ranger, STR 20 DEX 18 WIS 18)
+  Jenna +1,925 XP (+175 bonus: Ranger, STR 20 DEX 18 WIS 18)
+  Ester +1,925 XP (+175 bonus: Ranger, STR 20 DEX 18 WIS 18)
+  Seneca +1,925 XP (+175 bonus: Gladiator, STR 20)
+Lex's shocking arrows are put away in the backpack: only a Spellarcher readies them (4 arrows)
+Fight over: 5 rounds, 2 kills; the party dealt 70 damage and took 13
+    Ester: 0 of 8 attacks hit, took 7
+    Lex: 2 of 4 attacks hit, 11 dealt, 2 kills
+    Seneca: 5 of 8 attacks hit, 59 dealt, took 6
+    Jenna: 4 of 6 attacks hit
+  >> [Narration] Lex reaches into the dark hole with her hand, and after a brief search, discovers nothing.
+  >> [Narration] Lex reaches into the dark hole with her hand, and after a brief search, discovers nothing.
+  >> [Narration] Lex reaches into the dark hole with her hand, and after a brief search, discovers nothing.
+  >> [Narration] Lex reaches into the dark hole with her hand, and finds some coins.
+  >> [Narration] Lex reaches into the dark hole with her hand, and after a brief search, discovers nothing.
+  >> [Narration] Lex reaches into the dark hole with her hand, and after a brief search, discovers nothing.
+Lex uses Alertness: d20 = 7, needs 19 or less (WIS 18 + 1) -> +2 initiative in rounds 1 and 2
+Lex uses Hunting: d20 = 6, needs 17 or less (WIS 18 - 1) -> +4 damage to species enemies this fight
+Jenna uses Alertness: d20 = 17, needs 19 or less (WIS 18 + 1) -> +2 initiative in round 1
+Jenna uses Hunting: d20 = 3, needs 17 or less (WIS 18 - 1) -> +4 damage to species enemies this fight
+Ester uses Alertness: d20 = 2, needs 19 or less (WIS 18 + 1) -> +2 initiative in round 1
+Ester uses Hunting: d20 = 14, needs 17 or less (WIS 18 - 1) -> +4 damage to species enemies this fight
+Seneca uses Armor Skill: d20 = 20, needs 16 or less (DEX 18 - 2) -> fails
+Seneca uses Arena Acting: d20 = 9, needs 15 or less (CHA 16 - 1) -> +3 to hit and damage in round 2
+Seneca uses Identify Weakness: d20 = 4, needs 16 or less (WIS 18 - 2) -> double damage and -4 to hit in round 1
+Round 1: Lex 32, Ester 31, Dagolar Slime 28, Jenna 26, Dagolar Slime 26, Seneca 23
+    Lex 32 = 20 + 8 (0-9 roll) +2 DEX +2 Alertness
+    Ester 31 = 20 + 7 (0-9 roll) +2 DEX +2 Alertness
+    Dagolar Slime 28 = 20 + 8 (0-9 roll)
+    Jenna 26 = 20 + 2 (0-9 roll) +2 DEX +2 Alertness, tie broken by 79 (0-199 roll)
+    Dagolar Slime 26 = 20 + 6 (0-9 roll), tie broken by 48 (0-199 roll)
+    Seneca 23 = 20 + 1 (0-9 roll) +2 DEX
+Lex's turn
+Lex hides in shadows: d100 = 74, needs 46 or less (92, halved indoors for a ranger) -> seen
+Ester's turn
+Ester hides in shadows: d100 = 70, needs 47 or less (95, halved indoors for a ranger) -> seen
+Ester attacks Dagolar Slime with Bone Long Sword (1d8): d20 = 10, needs 14+ (35%), hits AC 6, target AC 2 -> miss
+    THAC0 19, +3 STR, -1 bone, +1 elf = 16
+Ester attacks Dagolar Slime with Bone Long Sword (1d8): d20 = 17, needs 14+ (35%), hits AC -1, target AC 2 -> HIT
+    THAC0 19, +3 STR, -1 bone, +1 elf = 16
+  Ester hits Dagolar Slime for 13: 1d8 = [6] -1 bone +8 STR 20
+Ester attacks Dagolar Slime with Bone Long Sword (1d8): d20 = 2, needs 16+ (25%), hits AC 16, target AC 2 -> miss
+    THAC0 19, +3 STR, -1 bone, -2 two weapons, off hand at DEX 18, +1 elf = 18
+  Dagolar Slime now 22/35 HP (-13)
+Dagolar Slime's turn
+Dagolar Slime attacks Ester: d20 = 3, needs 10+ (55%), hits AC 10, target AC 3 -> miss
+    THAC0 13 = 13
+Jenna's turn
+Jenna hides in shadows: d100 = 48, needs 43 or less (87, halved indoors for a ranger) -> seen
+Jenna attacks Dagolar Slime with Wooden Bow (1d8): d20 = 3, needs 14+ (35%), hits AC 13, target AC 2 -> miss
+    THAC0 18, +2 DEX = 16. Strong Draw: d20 = 13, needs 12 or less (STR 20 - 8) -> fails
+Jenna attacks Dagolar Slime with Wooden Bow (1d8): d20 = 4, needs 11+ (50%), hits AC 9, target AC 2 -> miss
+    THAC0 18, +2 DEX, +3 Strong Draw = 13. Strong Draw: d20 = 6, needs 12 or less (STR 20 - 8) -> +3 to hit and +8 damage
+Jenna attacks Dagolar Slime with Wooden Bow (1d8): d20 = 2, needs 14+ (35%), hits AC 14, target AC 2 -> miss
+    THAC0 18, +2 DEX = 16. Strong Draw: d20 = 19, needs 12 or less (STR 20 - 8) -> fails
+Dagolar Slime's turn
+Dagolar Slime uses Psychic Crush: power check d20 = 17, needs 13 or less -> it fails
+    power score 13 = 17 WIS - 4 Psychic Crush
+Seneca's turn
+Seneca attacks Dagolar Slime with Leather Sling (1d4): d20 = 2, needs 18+ (15%), hits AC 18, target AC 2 -> miss
+    THAC0 19, +1 halfling, +2 DEX, -4 Identify Weakness = 20
+Seneca uses Taunting on Dagolar Slime: d20 = 20, needs 18 or less (WIS 18) -> fails
+Lex's turn
+Lex can't try to hide again this round
+Round 2: Lex 28, Seneca 27, Ester 27, Dagolar Slime 24, Jenna 23, Dagolar Slime 22
+    Lex 28 = 20 + 4 (0-9 roll) +2 DEX +2 Alertness
+    Seneca 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 184 (0-199 roll)
+    Ester 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 121 (0-199 roll)
+    Dagolar Slime 24 = 20 + 4 (0-9 roll)
+    Jenna 23 = 20 + 1 (0-9 roll) +2 DEX
+    Dagolar Slime 22 = 20 + 2 (0-9 roll)
+Lex attacks Dagolar Slime with Wooden Bow (1d8): d20 = 5, needs 10+ (55%), hits AC 7, target AC 2 -> miss
+    THAC0 18, +2 DEX, +1 specialized, +3 Strong Draw = 12. Strong Draw: d20 = 11, needs 12 or less (STR 20 - 8) -> +3 to hit and +8 damage
+Lex attacks Dagolar Slime with Wooden Bow (1d8): d20 = 5, needs 13+ (40%), hits AC 10, target AC 2 -> miss
+    THAC0 18, +2 DEX, +1 specialized = 15. Strong Draw: d20 = 15, needs 12 or less (STR 20 - 8) -> fails
+Lex's turn
+Lex hides in shadows: d100 = 96, needs 46 or less (92, halved indoors for a ranger) -> seen
+Lex attacks Dagolar Slime with Wooden Bow (1d8): d20 = 3, needs 13+ (40%), hits AC 12, target AC 2 -> miss
+    THAC0 18, +2 DEX, +1 specialized = 15. Strong Draw: d20 = 13, needs 12 or less (STR 20 - 8) -> fails
+Seneca's turn
+Seneca attacks Dagolar Slime with Leather Sling (1d4): d20 = 4, needs 11+ (50%), hits AC 9, target AC 2 -> miss
+    THAC0 19, +1 halfling, +2 DEX, +3 Arena Acting = 13
+Ester's turn
+Ester can't hide in shadows: Dagolar Slime is right beside them
+Ester walks out of Dagolar Slime's reach: an attack of opportunity (2 more this round)
+Dagolar Slime attacks Ester: d20 = 8, needs 10+ (55%), hits AC 5, target AC 3 -> miss
+    THAC0 13 = 13
+Ester attacks Dagolar Slime with Bone Long Sword (1d8): d20 = 19, needs 14+ (35%), hits AC -3, target AC 2 -> HIT
+    THAC0 19, +3 STR, -1 bone, +1 elf = 16
+  Ester hits Dagolar Slime for 10: 1d8 = [3] -1 bone +8 STR 20
+Ester attacks Dagolar Slime with Bone Long Sword (1d8): d20 = 14, needs 16+ (25%), hits AC 4, target AC 2 -> miss
+    THAC0 19, +3 STR, -1 bone, -2 two weapons, off hand at DEX 18, +1 elf = 18
+  Dagolar Slime now 12/35 HP (-10)
+Jenna's turn
+Jenna hides in shadows: d100 = 78, needs 43 or less (87, halved indoors for a ranger) -> seen
+Jenna attacks Dagolar Slime with Wooden Bow (1d8): d20 = 15, needs 11+ (50%), hits AC -2, target AC 2 -> HIT
+    THAC0 18, +2 DEX, +3 Strong Draw = 13. Strong Draw: d20 = 5, needs 12 or less (STR 20 - 8) -> +3 to hit and +8 damage
+  Jenna hits Dagolar Slime for 13: 1d8 = [5] +8 Strong Draw
+Jenna attacks Dagolar Slime with Wooden Bow (1d8): d20 = 9, needs 11+ (50%), hits AC 4, target AC 2 -> miss
+    THAC0 18, +2 DEX, +3 Strong Draw = 13. Strong Draw: d20 = 2, needs 12 or less (STR 20 - 8) -> +3 to hit and +8 damage
+Jenna attacks Dagolar Slime with Wooden Bow (1d8): d20 = 11, needs 14+ (35%), hits AC 5, target AC 2 -> miss
+    THAC0 18, +2 DEX = 16. Strong Draw: d20 = 14, needs 12 or less (STR 20 - 8) -> fails
+Dagolar Slime uses Ego Whip: power check d20 = 16, needs 14 or less -> it fails
+    power score 14 = 17 WIS - 3 Ego Whip
+  Dagolar Slime takes none of the 13 damage: crushing and pointed weapons can't hurt it
+Round 3: Jenna 30, Dagolar Slime 29, Seneca 28, Dagolar Slime 28, Ester 26, Lex 24
+    Jenna 30 = 20 + 8 (0-9 roll) +2 DEX
+    Dagolar Slime 29 = 20 + 9 (0-9 roll)
+    Seneca 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 125 (0-199 roll)
+    Dagolar Slime 28 = 20 + 8 (0-9 roll), tie broken by 58 (0-199 roll)
+    Ester 26 = 20 + 4 (0-9 roll) +2 DEX
+    Lex 24 = 20 + 2 (0-9 roll) +2 DEX
+Jenna attacks Dagolar Slime with Wooden Bow (1d8): d20 = 13, needs 11+ (50%), hits AC 0, target AC 2 -> HIT
+    THAC0 18, +2 DEX, +3 Strong Draw = 13. Strong Draw: d20 = 11, needs 12 or less (STR 20 - 8) -> +3 to hit and +8 damage
+  Jenna hits Dagolar Slime for 16: 1d8 = [8] +8 Strong Draw
+Jenna's turn
+Jenna hides in shadows: d100 = 11, needs 43 or less (87, halved indoors for a ranger) -> hidden
+  Jenna moves silently: d100 = 25, needs 95 or less -> unheard: their next attack this turn is from behind
+Jenna attacks Dagolar Slime with Wooden Bow (1d8): d20 = 6, needs 14+ (35%), hits AC 10, target AC 2 -> miss
+    THAC0 18, +2 DEX = 16. Strong Draw: d20 = 16, needs 12 or less (STR 20 - 8) -> fails
+Jenna attacks Dagolar Slime with Wooden Bow (1d8): d20 = 5, needs 11+ (50%), hits AC 8, target AC 2 -> miss
+    THAC0 18, +2 DEX, +3 Strong Draw = 13. Strong Draw: d20 = 3, needs 12 or less (STR 20 - 8) -> +3 to hit and +8 damage
+Dagolar Slime's turn
+Dagolar Slime uses Psychic Crush: power check d20 = 17, needs 13 or less -> it fails
+    power score 13 = 17 WIS - 4 Psychic Crush
+Seneca's turn
+Seneca attacks Dagolar Slime with Leather Sling (1d4): d20 = 20 (natural 20), needs 14+ (35%), hits AC -4, target AC 2 -> HIT
+    THAC0 19, +1 halfling, +2 DEX = 16
+  Seneca hits Dagolar Slime for 3: 1d4 = [3]
+Dagolar Slime's turn
+Ester's turn
+Ester can't hide in shadows: Dagolar Slime is right beside them
+Ester walks out of Dagolar Slime's reach: an attack of opportunity (2 more this round)
+Dagolar Slime attacks Ester: d20 = 13, needs 10+ (55%), hits AC 0, target AC 3 -> HIT
+    THAC0 13 = 13
+  Dagolar Slime hits Ester for 8: 2d6 = [3 + 5]
+  Ester now 125/140 HP (-8)
+  Dagolar Slime takes none of the 19 damage: crushing and pointed weapons can't hurt it
+Ester attacks Dagolar Slime with Bone Long Sword (1d8): d20 = 13, needs 14+ (35%), hits AC 3, target AC 2 -> miss
+    THAC0 19, +3 STR, -1 bone, +1 elf = 16
+Ester attacks Dagolar Slime with Bone Long Sword (1d8): d20 = 5, needs 14+ (35%), hits AC 11, target AC 2 -> miss
+    THAC0 19, +3 STR, -1 bone, +1 elf = 16
+Lex's turn
+Lex hides in shadows: d100 = 64, needs 46 or less (92, halved indoors for a ranger) -> seen
+Ester attacks Dagolar Slime with Bone Long Sword (1d8): d20 = 9, needs 16+ (25%), hits AC 9, target AC 2 -> miss
+    THAC0 19, +3 STR, -1 bone, -2 two weapons, off hand at DEX 18, +1 elf = 18
+Lex attacks Dagolar Slime with Wooden Bow (1d8): d20 = 4, needs 10+ (55%), hits AC 8, target AC 2 -> miss
+    THAC0 18, +2 DEX, +1 specialized, +3 Strong Draw = 12. Strong Draw: d20 = 11, needs 12 or less (STR 20 - 8) -> +3 to hit and +8 damage
+Dagolar Slime's turn
+Round 4: Dagolar Slime 29, Seneca 27, Jenna 26, Lex 25, Ester 25, Dagolar Slime 23
+    Dagolar Slime 29 = 20 + 9 (0-9 roll)
+    Seneca 27 = 20 + 5 (0-9 roll) +2 DEX
+    Jenna 26 = 20 + 4 (0-9 roll) +2 DEX
+    Lex 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 196 (0-199 roll)
+    Ester 25 = 20 + 3 (0-9 roll) +2 DEX, tie broken by 121 (0-199 roll)
+    Dagolar Slime 23 = 20 + 3 (0-9 roll)
+Seneca's turn
+Seneca attacks Dagolar Slime with Leather Sling (1d4): d20 = 13, needs 14+ (35%), hits AC 3, target AC 2 -> miss
+    THAC0 19, +1 halfling, +2 DEX = 16
+Jenna's turn
+Jenna hides in shadows: d100 = 53, needs 43 or less (87, halved indoors for a ranger) -> seen
+Jenna attacks Dagolar Slime with Wooden Bow (1d8): d20 = 19, needs 11+ (50%), hits AC -6, target AC 2 -> HIT
+    THAC0 18, +2 DEX, +3 Strong Draw = 13. Strong Draw: d20 = 12, needs 12 or less (STR 20 - 8) -> +3 to hit and +8 damage
+  Jenna hits Dagolar Slime for 9: 1d8 = [1] +8 Strong Draw
+Jenna attacks Dagolar Slime with Wooden Bow (1d8): d20 = 4, needs 14+ (35%), hits AC 12, target AC 2 -> miss
+    THAC0 18, +2 DEX = 16. Strong Draw: d20 = 20, needs 12 or less (STR 20 - 8) -> fails
+Jenna attacks Dagolar Slime with Wooden Bow (1d8): d20 = 6, needs 14+ (35%), hits AC 10, target AC 2 -> miss
+    THAC0 18, +2 DEX = 16. Strong Draw: d20 = 13, needs 12 or less (STR 20 - 8) -> fails
+Lex's turn
+Lex hides in shadows: d100 = 69, needs 46 or less (92, halved indoors for a ranger) -> seen
+  Dagolar Slime takes none of the 9 damage: crushing and pointed weapons can't hurt it
+Message: Out of ammo
+Ester's turn
+Ester can't hide in shadows: Dagolar Slime is right beside them
+Ester attacks Dagolar Slime with Bone Long Sword (1d8): d20 = 10, needs 14+ (35%), hits AC 6, target AC 2 -> miss
+    THAC0 19, +3 STR, -1 bone, +1 elf = 16
+Ester attacks Dagolar Slime with Bone Long Sword (1d8): d20 = 18, needs 16+ (25%), hits AC 0, target AC 2 -> HIT
+    THAC0 19, +3 STR, -1 bone, -2 two weapons, off hand at DEX 18, +1 elf = 18
+  Ester hits Dagolar Slime for 13: 1d8 = [6] -1 bone +8 STR 20
+  Dagolar Slime now 0/35 HP (-12)
+Dagolar Slime is killed
+XP for Dagolar Slime (worth 7,000):
+  Lex +1,925 XP (+175 bonus: Ranger, STR 20 DEX 18 WIS 18)
+  Jenna +1,925 XP (+175 bonus: Ranger, STR 20 DEX 18 WIS 18)
+  Ester +1,925 XP (+175 bonus: Ranger, STR 20 DEX 18 WIS 18)
+  Seneca +1,925 XP (+175 bonus: Gladiator, STR 20)
+Round 5: Ester 30, Seneca 28, Lex 28, Dagolar Slime 24, Jenna 22
+    Ester 30 = 20 + 8 (0-9 roll) +2 DEX
+    Seneca 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 77 (0-199 roll)
+    Lex 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 16 (0-199 roll)
+    Dagolar Slime 24 = 20 + 4 (0-9 roll)
+    Jenna 22 = 20 + 0 (0-9 roll) +2 DEX
+Ester's turn
+Ester hides in shadows: d100 = 40, needs 47 or less (95, halved indoors for a ranger) -> hidden
+  Ester moves silently: d100 = 100, needs 95 or less -> heard
+Dagolar Slime, on Guard, strikes Ester as it steps into reach
+Dagolar Slime attacks Ester: d20 = 2, needs 10+ (55%), hits AC 11, target AC 3 -> miss
+    THAC0 13 = 13
+Ester attacks Dagolar Slime with Bone Long Sword (1d8): d20 = 15, needs 14+ (35%), hits AC 1, target AC 2 -> HIT
+    THAC0 19, +3 STR, -1 bone, +1 elf = 16
+  Ester hits Dagolar Slime for 11: 1d8 = [4] -1 bone +8 STR 20
+Ester attacks Dagolar Slime with Bone Long Sword (1d8): d20 = 5, needs 14+ (35%), hits AC 11, target AC 2 -> miss
+    THAC0 19, +3 STR, -1 bone, +1 elf = 16
+  Dagolar Slime now 24/35 HP (-11)
+Ester attacks Dagolar Slime with Bone Long Sword (1d8): d20 = 7, needs 16+ (25%), hits AC 11, target AC 2 -> miss
+    THAC0 19, +3 STR, -1 bone, -2 two weapons, off hand at DEX 18, +1 elf = 18
+Seneca's turn
+Seneca attacks Dagolar Slime with Shadowseeker +1 (1d6+1): d20 = 10, needs 12+ (45%), hits AC 4, target AC 2 -> miss
+    THAC0 19, +3 STR, +1 weapon, +1 specialized = 14
+Seneca attacks Dagolar Slime with Shadowseeker +1 (1d6+1): d20 = 18, needs 12+ (45%), hits AC -4, target AC 2 -> HIT
+    THAC0 19, +3 STR, +1 weapon, +1 specialized = 14
+  Seneca hits Dagolar Slime for 13: 1d6 = [2] +1 weapon +2 specialized +8 STR 20
+Seneca attacks Dagolar Slime with Bone Hayneedle +1 (1d4+1): d20 = 5, needs 15+ (30%), hits AC 12, target AC 2 -> miss
+    THAC0 19, +3 STR, +1 weapon, -2 two weapons, off hand at DEX 18 = 17
+  Dagolar Slime now 11/35 HP (-13)
+Lex's turn
+Lex hides in shadows: d100 = 29, needs 46 or less (92, halved indoors for a ranger) -> hidden
+  Lex moves silently: d100 = 80, needs 95 or less -> unheard: their next attack this turn is from behind
+Lex attacks Dagolar Slime from behind with Bone Short Sword (1d6): d20 = 1 (natural 1), needs 12+ (45%), hits AC 13, target AC 2 -> miss
+    THAC0 18, +2 from behind, +3 STR, -1 bone = 14
+Jenna's turn
+Jenna hides in shadows: d100 = 98, needs 43 or less (87, halved indoors for a ranger) -> seen
+Jenna attacks Dagolar Slime with Bone Long Sword (1d8): d20 = 2, needs 14+ (35%), hits AC 14, target AC 2 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+Jenna attacks Dagolar Slime with Bone Long Sword (1d8): d20 = 13, needs 14+ (35%), hits AC 3, target AC 2 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+Jenna attacks Dagolar Slime with Obsidian Long Sword (1d8): d20 = 4, needs 15+ (30%), hits AC 13, target AC 2 -> miss
+    THAC0 18, +3 STR, -2 obsidian = 17
+Round 6: Jenna 30, Ester 29, Seneca 23, Lex 23, Dagolar Slime 21
+    Jenna 30 = 20 + 8 (0-9 roll) +2 DEX
+    Ester 29 = 20 + 7 (0-9 roll) +2 DEX
+    Seneca 23 = 20 + 1 (0-9 roll) +2 DEX, tie broken by 163 (0-199 roll)
+    Lex 23 = 20 + 1 (0-9 roll) +2 DEX, tie broken by 67 (0-199 roll)
+    Dagolar Slime 21 = 20 + 1 (0-9 roll)
+Jenna's turn
+Jenna hides in shadows: d100 = 23, needs 43 or less (87, halved indoors for a ranger) -> hidden
+  Jenna moves silently: d100 = 33, needs 95 or less -> unheard: their next attack this turn is from behind
+Jenna walks out of Dagolar Slime's reach: an attack of opportunity (1 more this round)
+Dagolar Slime attacks Jenna: d20 = 15, needs 10+ (55%), hits AC -2, target AC 3 -> HIT
+    THAC0 13 = 13
+  Dagolar Slime hits Jenna for 7: 2d6 = [4 + 3]
+  Jenna now 129/140 HP (-7)
+Jenna attacks Dagolar Slime from behind with Bone Long Sword (1d8): d20 = 6, needs 12+ (45%), hits AC 8, target AC 2 -> miss
+    THAC0 18, +2 from behind, +3 STR, -1 bone = 14
+Jenna attacks Dagolar Slime with Obsidian Long Sword (1d8): d20 = 14, needs 15+ (30%), hits AC 3, target AC 2 -> miss
+    THAC0 18, +3 STR, -2 obsidian = 17
+Ester's turn
+Ester can't hide in shadows: Dagolar Slime is right beside them
+Ester attacks Dagolar Slime with Bone Long Sword (1d8): d20 = 1 (natural 1), needs 14+ (35%), hits AC 15, target AC 2 -> miss
+    THAC0 19, +3 STR, -1 bone, +1 elf = 16
+Ester attacks Dagolar Slime with Bone Long Sword (1d8): d20 = 10, needs 16+ (25%), hits AC 8, target AC 2 -> miss
+    THAC0 19, +3 STR, -1 bone, -2 two weapons, off hand at DEX 18, +1 elf = 18
+Seneca's turn
+Seneca walks out of Dagolar Slime's reach: an attack of opportunity (no more this round)
+Dagolar Slime attacks Seneca: d20 = 15, needs 10+ (55%), hits AC -2, target AC 3 -> HIT
+    THAC0 13 = 13
+  Dagolar Slime hits Seneca for 8: 2d6 = [4 + 4]
+  Seneca now 103/140 HP (-8)
+Seneca attacks Dagolar Slime with Shadowseeker +1 (1d6+1): d20 = 1 (natural 1), needs 12+ (45%), hits AC 13, target AC 2 -> miss
+    THAC0 19, +3 STR, +1 weapon, +1 specialized = 14
+Seneca attacks Dagolar Slime with Bone Hayneedle +1 (1d4+1): d20 = 14, needs 15+ (30%), hits AC 3, target AC 2 -> miss
+    THAC0 19, +3 STR, +1 weapon, -2 two weapons, off hand at DEX 18 = 17
+Lex's turn
+Lex can't hide in shadows: Dagolar Slime is right beside them
+Message: Out of ammo
+Round 7: Lex 31, Jenna 31, Seneca 31, Ester 24, Dagolar Slime 22
+    Lex 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 183 (0-199 roll)
+    Jenna 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 136 (0-199 roll)
+    Seneca 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 70 (0-199 roll)
+    Ester 24 = 20 + 2 (0-9 roll) +2 DEX
+    Dagolar Slime 22 = 20 + 2 (0-9 roll)
+Message: Out of ammo
+Lex's turn
+Lex hides in shadows: d100 = 79, needs 46 or less (92, halved indoors for a ranger) -> seen
+Jenna's turn
+Jenna can't hide in shadows: Dagolar Slime is right beside them
+Jenna attacks Dagolar Slime with Bone Long Sword (1d8): d20 = 13, needs 14+ (35%), hits AC 3, target AC 2 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+Jenna attacks Dagolar Slime with Bone Long Sword (1d8): d20 = 17, needs 14+ (35%), hits AC -1, target AC 2 -> HIT
+    THAC0 18, +3 STR, -1 bone = 16
+  Jenna hits Dagolar Slime for 12: 1d8 = [5] -1 bone +8 STR 20
+  Dagolar Slime now 0/35 HP (-11)
+Dagolar Slime is killed
+XP for Dagolar Slime (worth 7,000):
+  Lex +1,925 XP (+175 bonus: Ranger, STR 20 DEX 18 WIS 18)
+  Jenna +1,925 XP (+175 bonus: Ranger, STR 20 DEX 18 WIS 18)
+  Ester +1,925 XP (+175 bonus: Ranger, STR 20 DEX 18 WIS 18)
+  Seneca +1,925 XP (+175 bonus: Gladiator, STR 20)
+Fight over: 7 rounds, 2 kills; the party dealt 70 damage and took 23
+    Ester: 4 of 15 attacks hit, 46 dealt, 1 kill, took 8
+    Jenna: 4 of 19 attacks hit, 11 dealt, 1 kill, took 7
+    Seneca: 2 of 9 attacks hit, 13 dealt, took 8
+    Lex: 0 of 5 attacks hit
+  >> [Narration] Lex reaches into the open grate with her hand, and after a brief search, discovers nothing.
+  >> [Narration] Lex reaches into the open grate with her hand, and after a brief search, discovers nothing.
+  >> [Narration] Lex reaches into the open grate with her hand, and after a brief search, discovers nothing.
+  >> [Narration] Lex reaches into the open grate with her hand, and after a brief search, discovers nothing.
+  >> [Narration] Lex reaches into the open grate with her hand, and feels something slimy move up her arm!
+Lex uses Alertness: d20 = 10, needs 19 or less (WIS 18 + 1) -> +2 initiative in rounds 1 and 2
+Lex uses Hunting: d20 = 17, needs 17 or less (WIS 18 - 1) -> +4 damage to species enemies this fight
+Jenna uses Alertness: d20 = 4, needs 19 or less (WIS 18 + 1) -> +2 initiative in round 1
+Jenna uses Hunting: d20 = 14, needs 17 or less (WIS 18 - 1) -> +4 damage to species enemies this fight
+Ester uses Alertness: d20 = 1, needs 19 or less (WIS 18 + 1) -> +2 initiative in round 1
+Ester uses Hunting: d20 = 19, needs 17 or less (WIS 18 - 1) -> fails
+Seneca uses Armor Skill: d20 = 5, needs 16 or less (DEX 18 - 2) -> AC 1 better this fight
+Seneca uses Arena Acting: d20 = 6, needs 15 or less (CHA 16 - 1) -> +3 to hit and damage in round 2
+Seneca uses Identify Weakness: d20 = 19, needs 16 or less (WIS 18 - 2) -> fails
+Round 1: Ester 30, Seneca 29, Lex 27, Dagolar Slime 26, Jenna 25
+    Ester 30 = 20 + 6 (0-9 roll) +2 DEX +2 Alertness
+    Seneca 29 = 20 + 7 (0-9 roll) +2 DEX
+    Lex 27 = 20 + 3 (0-9 roll) +2 DEX +2 Alertness
+    Dagolar Slime 26 = 20 + 6 (0-9 roll)
+    Jenna 25 = 20 + 1 (0-9 roll) +2 DEX +2 Alertness
+Ester's turn
+Ester can't hide in shadows: Dagolar Slime is right beside them
+Seneca's turn
+Seneca attacks Dagolar Slime with Shadowseeker +1 (1d6+1): d20 = 18, needs 12+ (45%), hits AC -4, target AC 2 -> HIT
+    THAC0 19, +3 STR, +1 weapon, +1 specialized = 14
+Seneca uses Taunting on Dagolar Slime: d20 = 18, needs 18 or less (WIS 18) -> no effect, Dagolar Slime has WIS 17
+  Seneca hits Dagolar Slime for 15: 1d6 = [4] +1 weapon +2 specialized +8 STR 20
+Seneca attacks Dagolar Slime with Bone Hayneedle +1 (1d4+1): d20 = 12, needs 15+ (30%), hits AC 5, target AC 2 -> miss
+    THAC0 19, +3 STR, +1 weapon, -2 two weapons, off hand at DEX 18 = 17
+  Dagolar Slime now 20/35 HP (-15)
+Lex's turn
+Lex can't hide in shadows: Dagolar Slime is right beside them
+Lex attacks Dagolar Slime with Bone Short Sword (1d6): d20 = 16, needs 14+ (35%), hits AC 0, target AC 2 -> HIT
+    THAC0 18, +3 STR, -1 bone = 16
+  Lex hits Dagolar Slime for 9: 1d6 = [2] -1 bone +8 STR 20
+  Dagolar Slime now 11/35 HP (-9)
+Dagolar Slime's turn
+Dagolar Slime attacks Jenna: d20 = 13, needs 10+ (55%), hits AC 0, target AC 3 -> HIT
+    THAC0 13 = 13
+  Dagolar Slime hits Jenna for 9: 2d6 = [4 + 5]
+Acid attack (2d6) damage: 2d6 = [2 + 6] = 8
+  Jenna now 120/140 HP (-9)
+  Jenna takes 8 from Acid attack (2d6), now 112/140 HP
+Jenna's turn
+Jenna can't hide in shadows: Dagolar Slime is right beside them
+Jenna attacks Dagolar Slime with Bone Long Sword (1d8): d20 = 11, needs 14+ (35%), hits AC 5, target AC 2 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+Jenna attacks Dagolar Slime with Obsidian Long Sword (1d8): d20 = 12, needs 15+ (30%), hits AC 5, target AC 2 -> miss
+    THAC0 18, +3 STR, -2 obsidian = 17
+Lex's turn
+Lex can't hide in shadows: Dagolar Slime is right beside them
+Round 2: Lex 29, Dagolar Slime 24, Seneca 22, Ester 22, Jenna 22
+    Lex 29 = 20 + 5 (0-9 roll) +2 DEX +2 Alertness
+    Dagolar Slime 24 = 20 + 4 (0-9 roll)
+    Seneca 22 = 20 + 0 (0-9 roll) +2 DEX, tie broken by 160 (0-199 roll)
+    Ester 22 = 20 + 0 (0-9 roll) +2 DEX, tie broken by 146 (0-199 roll)
+    Jenna 22 = 20 + 0 (0-9 roll) +2 DEX, tie broken by 42 (0-199 roll)
+Lex walks out of Dagolar Slime's reach: an attack of opportunity (2 more this round)
+Dagolar Slime attacks Lex: d20 = 7, needs 9+ (60%), hits AC 6, target AC 4 -> miss
+    THAC0 13 = 13
+Lex's turn
+Lex hides in shadows: d100 = 1, needs 46 or less (92, halved indoors for a ranger) -> hidden
+  Lex moves silently: d100 = 75, needs 95 or less -> unheard: their next attack this turn is from behind
+Lex attacks Dagolar Slime from behind with Bone Short Sword (1d6): d20 = 14, needs 12+ (45%), hits AC 0, target AC 2 -> HIT
+    THAC0 18, +2 from behind, +3 STR, -1 bone = 14
+  Lex hits Dagolar Slime for 12: 1d6 = [5] -1 bone +8 STR 20
+  Dagolar Slime now 0/35 HP (-11)
+Dagolar Slime is killed
+Round 3: Lex 30, Ester 29, Jenna 24, Seneca 23
+    Lex 30 = 20 + 8 (0-9 roll) +2 DEX
+    Ester 29 = 20 + 7 (0-9 roll) +2 DEX
+    Jenna 24 = 20 + 2 (0-9 roll) +2 DEX
+    Seneca 23 = 20 + 1 (0-9 roll) +2 DEX
+XP for Dagolar Slime (worth 7,000):
+  Lex +1,925 XP (+175 bonus: Ranger, STR 20 DEX 18 WIS 18)
+  Jenna +1,925 XP (+175 bonus: Ranger, STR 20 DEX 18 WIS 18)
+  Ester +1,925 XP (+175 bonus: Ranger, STR 20 DEX 18 WIS 18)
+  Seneca +1,925 XP (+175 bonus: Gladiator, STR 20)
+Fight over: 3 rounds, 1 kill; the party dealt 35 damage and took 17
+    Seneca: 1 of 2 attacks hit, 15 dealt
+    Lex: 2 of 2 attacks hit, 20 dealt, 1 kill
+    Jenna: 0 of 2 attacks hit, took 17
+  >> [Narration] Lex reaches into the open grate with her hand, and after a brief search, discovers nothing.

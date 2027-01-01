@@ -1,0 +1,396 @@
+Seneca's saving throws worked out again: PPD 9 to 13, RSW 11 to 14, PP 10 to 12, BW 12 to 16, SP 12 to 15. These numbers no longer include a halfling's bonus. The game adds it when they roll against poison, rods, staves, wands and wizard spells.
+Lex is now a 12th level Ranger (air)
+    max HP 28 -> 140 (+112)
+Lex has learned Alertness.
+Lex has learned Hunting.
+Lex has learned Strong Draw.
+Lex has learned Blind-fighting.
+  Lex now 140/140 HP, was 28/28
+Lex's shocking arrows are put away in the backpack: only a Spellarcher readies them (7 arrows)
+    Lex's DEX 21 -> 18, CON 19 -> 18, INT 20 -> 16, WIS 6 -> 18, CHA 20 -> 16
+Jenna has learned Camouflage.
+Jenna has learned Hunting.
+Jenna has learned Strong Draw.
+Jenna has learned Blind-fighting.
+  Jenna now 140/140 HP, was 24/24
+Jenna is now a 12th level Ranger (air)
+    max HP 24 -> 140 (+116)
+    Jenna's DEX 20 -> 18, CON 20 -> 18, INT 15 -> 16, WIS 20 -> 18, CHA 10 -> 16
+Ester is now a 12th level Ranger (air)
+    max HP 25 -> 140 (+115)
+Ester has learned Alertness.
+Ester has learned Camouflage.
+Ester has learned Hunting.
+Ester has learned Strong Draw.
+Ester has learned Blind-fighting.
+  Ester now 140/140 HP, was 25/25
+    Ester's DEX 22 -> 18, INT 21 -> 16, WIS 19 -> 18, CHA 6 -> 16
+  Seneca now 140/140 HP, was 21/21
+Seneca has learned Taunting.
+Seneca has learned Armor Skill.
+Seneca has learned Arena Acting.
+Seneca has learned Identify Weakness.
+Seneca has learned Blind-fighting.
+    Seneca's STR 18 -> 20, DEX 22 -> 18, CON 19 -> 18, INT 20 -> 16, WIS 22 -> 18, CHA 6 -> 16
+Seneca is now a 12th level Gladiator
+    max HP 21 -> 140 (+119)
+Jenna's species enemy: Templars and defilers. +4 to hit them from now on.
+Lex's species enemy: Templars and defilers. +4 to hit them from now on.
+Ester's species enemy: Templars and defilers. +4 to hit them from now on.
+  >> [Pehtucl] We've reached the end. Did you truly believe I would help you? You're more gullible than I imagined. I should have known that with brute force comes feeble brains! 
+
+Guards!
+Lex uses Alertness: d20 = 18, needs 19 or less (WIS 18 + 1) -> +2 initiative in rounds 1 and 2
+Lex uses Hunting: d20 = 12, needs 17 or less (WIS 18 - 1) -> +4 damage to species enemies this fight
+Jenna uses Alertness: d20 = 18, needs 19 or less (WIS 18 + 1) -> +2 initiative in round 1
+Jenna uses Hunting: d20 = 3, needs 17 or less (WIS 18 - 1) -> +4 damage to species enemies this fight
+Ester uses Alertness: d20 = 15, needs 19 or less (WIS 18 + 1) -> +2 initiative in round 1
+Ester uses Hunting: d20 = 10, needs 17 or less (WIS 18 - 1) -> +4 damage to species enemies this fight
+Seneca uses Armor Skill: d20 = 9, needs 16 or less (DEX 18 - 2) -> AC 1 better this fight
+Seneca uses Arena Acting: d20 = 7, needs 15 or less (CHA 16 - 1) -> +3 to hit and damage in round 2
+Seneca uses Identify Weakness: d20 = 13, needs 16 or less (WIS 18 - 2) -> double damage and -4 to hit in round 1
+Round 1: Arena Guard 29, Jenna 28, Ester 27, Lex 27, Arena Guard 27, Arena Guard 25, Seneca 23, Arena Guard 22, Templar 21, Guard 19
+    Arena Guard 29 = 20 + 7 (0-9 roll) +2 DEX
+    Jenna 28 = 20 + 4 (0-9 roll) +2 DEX +2 Alertness
+    Ester 27 = 20 + 3 (0-9 roll) +2 DEX +2 Alertness, tie broken by 198 (0-199 roll)
+    Lex 27 = 20 + 3 (0-9 roll) +2 DEX +2 Alertness, tie broken by 126 (0-199 roll)
+    Arena Guard 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 117 (0-199 roll)
+    Arena Guard 25 = 20 + 3 (0-9 roll) +2 DEX
+    Seneca 23 = 20 + 1 (0-9 roll) +2 DEX
+    Arena Guard 22 = 20 + 0 (0-9 roll) +2 DEX
+    Templar 21 = 20 + 1 (0-9 roll)
+    Guard 19 = 20 + 1 (0-9 roll) -2 Myrmidon
+Arena Guard's turn
+Arena Guard attacks Lex with Wooden Bow (1d8): d20 = 6, needs 12+ (45%), hits AC 10, target AC 4 -> miss
+    THAC0 18, +2 DEX = 16
+Arena Guard attacks Lex with Wooden Bow (1d8): d20 = 14, needs 12+ (45%), hits AC 2, target AC 4 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Lex for 6: 1d8 = [6]
+  Lex now 134/140 HP (-6)
+Jenna's turn
+Jenna hides in shadows: d100 = 90, needs 43 or less (87, halved away from the wilds for a ranger) -> seen
+Jenna attacks Arena Guard with Wooden Bow (1d8): d20 = 13, needs 9+ (60%), hits AC 0, target AC 4 -> HIT
+    THAC0 18, +2 DEX, +3 Strong Draw = 13. Strong Draw: d20 = 7, needs 12 or less (STR 20 - 8) -> +3 to hit and +8 damage
+  Jenna hits Arena Guard for 11: 1d8 = [3] +8 Strong Draw
+Jenna attacks Arena Guard with Wooden Bow (1d8): d20 = 3, needs 12+ (45%), hits AC 13, target AC 4 -> miss
+    THAC0 18, +2 DEX = 16. Strong Draw: d20 = 19, needs 12 or less (STR 20 - 8) -> fails
+  Arena Guard now 19/30 HP (-11)
+Jenna attacks Arena Guard with Wooden Bow (1d8): d20 = 5, needs 9+ (60%), hits AC 8, target AC 4 -> miss
+    THAC0 18, +2 DEX, +3 Strong Draw = 13. Strong Draw: d20 = 7, needs 12 or less (STR 20 - 8) -> +3 to hit and +8 damage
+Ester's turn
+Ester hides in shadows: d100 = 99, needs 47 or less (95, halved away from the wilds for a ranger) -> seen
+Lex's turn
+Lex hides in shadows: d100 = 37, needs 46 or less (92, halved away from the wilds for a ranger) -> hidden
+  Lex moves silently: d100 = 4, needs 95 or less -> unheard: their next attack this turn is from behind
+Lex attacks Templar unseen with Wooden Bow (1d8): d20 = 4, hits on anything but a 1 (95%), hits AC 2, target AC 5 -> HIT
+    THAC0 18, +2 unseen, +2 DEX, +1 specialized, +3 Strong Draw, +4 species enemy = 6. Strong Draw: d20 = 4, needs 12 or less (STR 20 - 8) -> +3 to hit and +8 damage
+  Lex hits Templar for 21: 1d8 = [7] +2 specialized +4 Hunting +8 Strong Draw
+Lex attacks Templar unseen with Wooden Bow (1d8): d20 = 13, needs 4+ (85%), hits AC -4, target AC 5 -> HIT
+    THAC0 18, +2 unseen, +2 DEX, +1 specialized, +4 species enemy = 9. Strong Draw: d20 = 16, needs 12 or less (STR 20 - 8) -> fails
+  Lex hits Templar for 8: 1d8 = [2] +2 specialized +4 Hunting
+  Templar now 20/41 HP (-21)
+Lex attacks Templar unseen with Wooden Bow (1d8): d20 = 13, hits on anything but a 1 (95%), hits AC -7, target AC 5 -> HIT
+    THAC0 18, +2 unseen, +2 DEX, +1 specialized, +3 Strong Draw, +4 species enemy = 6. Strong Draw: d20 = 10, needs 12 or less (STR 20 - 8) -> +3 to hit and +8 damage
+  Lex hits Templar for 16: 1d8 = [2] +2 specialized +4 Hunting +8 Strong Draw
+  Templar now 12/41 HP (-8)
+  Templar now 0/41 HP (-12)
+Templar is killed
+Arena Guard's turn
+XP for Templar (worth 1,400):
+  Lex +385 XP (+35 bonus: Ranger, STR 20 DEX 18 WIS 18)
+  Jenna +385 XP (+35 bonus: Ranger, STR 20 DEX 18 WIS 18)
+  Ester +385 XP (+35 bonus: Ranger, STR 20 DEX 18 WIS 18)
+  Seneca +385 XP (+35 bonus: Gladiator, STR 20)
+Arena Guard attacks Jenna with Wooden Bow (1d8): d20 = 15, needs 13+ (40%), hits AC 1, target AC 3 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Jenna for 2: 1d8 = [2]
+Arena Guard attacks Jenna with Wooden Bow (1d8): d20 = 10, needs 13+ (40%), hits AC 6, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+  Jenna now 138/140 HP (-2)
+Arena Guard's turn
+Arena Guard attacks Seneca with Wooden Bow (1d8): d20 = 10, needs 14+ (35%), hits AC 6, target AC 2 -> miss
+    THAC0 18, +2 DEX = 16
+Arena Guard attacks Seneca with Wooden Bow (1d8): d20 = 19, needs 14+ (35%), hits AC -3, target AC 2 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Seneca for 7: 1d8 = [7]
+Seneca's turn
+  Seneca now 133/140 HP (-7)
+Seneca attacks Arena Guard with Leather Sling (1d4): d20 = 11, needs 16+ (25%), hits AC 9, target AC 4 -> miss
+    THAC0 19, +1 halfling, +2 DEX, -4 Identify Weakness = 20
+Seneca uses Taunting on Arena Guard: d20 = 6, needs 18 or less (WIS 18) -> no effect, Arena Guard has WIS 16
+Arena Guard's turn
+Arena Guard attacks Lex with Wooden Bow (1d8): d20 = 2, needs 12+ (45%), hits AC 14, target AC 4 -> miss
+    THAC0 18, +2 DEX = 16
+Arena Guard attacks Lex with Wooden Bow (1d8): d20 = 5, needs 12+ (45%), hits AC 11, target AC 4 -> miss
+    THAC0 18, +2 DEX = 16
+Guard's turn
+Guard attacks Lex with Wooden Club (1d6): d20 = 19, needs 11+ (50%), hits AC -4, target AC 4 -> HIT
+    THAC0 17, +3 STR, -2 two weapons, main hand at DEX 14, +1 specialized = 15
+  Guard hits Lex for 14: 1d6 = [4] +2 specialized +8 STR 20
+Guard attacks Lex with Wooden Club (1d6): d20 = 9, needs 11+ (50%), hits AC 6, target AC 4 -> miss
+    THAC0 17, +3 STR, -2 two weapons, main hand at DEX 14, +1 specialized = 15
+  Lex now 120/140 HP (-14)
+Guard attacks Lex with Wooden Club (1d6): d20 = 14, needs 13+ (40%), hits AC 3, target AC 4 -> HIT
+    THAC0 17, +3 STR, -4 two weapons, off hand at DEX 14, +1 specialized = 17
+  Guard hits Lex for 11: 1d6 = [1] +2 specialized +8 STR 20
+Lex's turn
+Lex can't try to hide again this round
+  Lex now 109/140 HP (-11)
+Round 2: Lex 32, Seneca 31, Arena Guard 29, Arena Guard 29, Arena Guard 27, Guard 26, Ester 26, Arena Guard 24, Jenna 22
+    Lex 32 = 20 + 8 (0-9 roll) +2 DEX +2 Alertness
+    Seneca 31 = 20 + 9 (0-9 roll) +2 DEX
+    Arena Guard 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 175 (0-199 roll)
+    Arena Guard 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 34 (0-199 roll)
+    Arena Guard 27 = 20 + 5 (0-9 roll) +2 DEX
+    Guard 26 = 20 + 8 (0-9 roll) -2 Myrmidon, tie broken by 190 (0-199 roll)
+    Ester 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 28 (0-199 roll)
+    Arena Guard 24 = 20 + 2 (0-9 roll) +2 DEX
+    Jenna 22 = 20 + 0 (0-9 roll) +2 DEX
+Lex's turn
+Lex can't hide in shadows: Guard is right beside them
+Lex walks out of Guard's reach: an attack of opportunity (2 more this round)
+Guard attacks Lex with Wooden Club (1d6): d20 = 19, needs 11+ (50%), hits AC -4, target AC 4 -> HIT
+    THAC0 17, +3 STR, -2 two weapons, main hand at DEX 14, +1 specialized = 15
+  Guard hits Lex for 16: 1d6 = [6] +2 specialized +8 STR 20
+  Lex now 93/140 HP (-16)
+Lex attacks Guard with Bone Short Sword (1d6): d20 = 14, needs 6+ (75%), hits AC 2, target AC 10 -> HIT
+    THAC0 18, +3 STR, -1 bone = 16
+  Lex hits Guard for 14: 1d8 = [7] -1 bone (1d8 instead of 1d6: a large target) +8 STR 20
+  Guard now 36/50 HP (-14)
+Seneca's turn
+Seneca attacks Guard with Shadowseeker +1 (1d6+1): d20 = 1 (natural 1), hits on anything but a 1 (95%), hits AC 10, target AC 10 -> miss
+    THAC0 19, +3 STR, +1 weapon, +1 specialized, +3 Arena Acting = 11
+Seneca attacks Guard with Bone Hayneedle +1 (1d4+1): d20 = 18, needs 4+ (85%), hits AC -4, target AC 10 -> HIT
+    THAC0 19, +3 STR, +1 weapon, -2 two weapons, off hand at DEX 18, +3 Arena Acting = 14
+  Seneca hits Guard for 13: 1d3 = [1] +1 weapon +3 Arena Acting (1d3 instead of 1d4: a large target) +8 STR 20
+  Guard now 23/50 HP (-13)
+Arena Guard attacks Jenna with Wooden Bow (1d8): d20 = 18, needs 13+ (40%), hits AC -2, target AC 3 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Jenna for 2: 1d8 = [2]
+Arena Guard's turn
+Arena Guard attacks Jenna with Wooden Bow (1d8): d20 = 7, needs 13+ (40%), hits AC 9, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+  Jenna now 136/140 HP (-2)
+Arena Guard's turn
+Arena Guard attacks Lex with Wooden Bow (1d8): d20 = 5, needs 12+ (45%), hits AC 11, target AC 4 -> miss
+    THAC0 18, +2 DEX = 16
+Arena Guard attacks Lex with Wooden Bow (1d8): d20 = 20 (natural 20), needs 12+ (45%), hits AC -4, target AC 4 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Lex for 2: 1d8 = [2]
+  Lex now 91/140 HP (-2)
+Arena Guard's turn
+Arena Guard attacks Lex with Wooden Bow (1d8): d20 = 16, needs 12+ (45%), hits AC 0, target AC 4 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Lex for 3: 1d8 = [3]
+Arena Guard attacks Lex with Wooden Bow (1d8): d20 = 2, needs 12+ (45%), hits AC 14, target AC 4 -> miss
+    THAC0 18, +2 DEX = 16
+  Lex now 88/140 HP (-3)
+Ester's turn
+Ester hides in shadows: d100 = 79, needs 47 or less (95, halved away from the wilds for a ranger) -> seen
+Ester attacks Arena Guard with Wooden Bow (1d8): d20 = 4, needs 12+ (45%), hits AC 12, target AC 4 -> miss
+    THAC0 19, +2 DEX, +1 elf = 16. Strong Draw: d20 = 16, needs 12 or less (STR 20 - 8) -> fails
+Ester attacks Arena Guard with Wooden Bow (1d8): d20 = 2, needs 9+ (60%), hits AC 11, target AC 4 -> miss
+    THAC0 19, +2 DEX, +1 elf, +3 Strong Draw = 13. Strong Draw: d20 = 3, needs 12 or less (STR 20 - 8) -> +3 to hit and +8 damage
+Ester attacks Arena Guard with Wooden Bow (1d8): d20 = 19, needs 9+ (60%), hits AC -6, target AC 4 -> HIT
+    THAC0 19, +2 DEX, +1 elf, +3 Strong Draw = 13. Strong Draw: d20 = 7, needs 12 or less (STR 20 - 8) -> +3 to hit and +8 damage
+  Ester hits Arena Guard for 9: 1d8 = [1] +8 Strong Draw
+  Arena Guard now 10/30 HP (-9)
+Arena Guard's turn
+Arena Guard attacks Seneca with Wooden Bow (1d8): d20 = 17, needs 14+ (35%), hits AC -1, target AC 2 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Seneca for 2: 1d8 = [2]
+Arena Guard attacks Seneca with Wooden Bow (1d8): d20 = 16, needs 14+ (35%), hits AC 0, target AC 2 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Seneca for 1: 1d8 = [1]
+  Seneca now 131/140 HP (-2)
+  Seneca now 130/140 HP (-1)
+Jenna's turn
+Jenna hides in shadows: d100 = 12, needs 43 or less (87, halved away from the wilds for a ranger) -> hidden
+  Jenna moves silently: d100 = 91, needs 95 or less -> unheard: their next attack this turn is from behind
+Jenna attacks Arena Guard unseen with Wooden Bow (1d8): d20 = 16, needs 6+ (75%), hits AC -2, target AC 8 -> HIT
+    THAC0 18, +2 unseen, +2 DEX = 14. Strong Draw: d20 = 18, needs 12 or less (STR 20 - 8) -> fails
+  Jenna hits Arena Guard for 4: 1d8 = [4]
+Jenna attacks Arena Guard unseen with Wooden Bow (1d8): d20 = 9, needs 6+ (75%), hits AC 5, target AC 8 -> HIT
+    THAC0 18, +2 unseen, +2 DEX = 14. Strong Draw: d20 = 19, needs 12 or less (STR 20 - 8) -> fails
+  Jenna hits Arena Guard for 2: 1d8 = [2]
+  Arena Guard now 26/30 HP (-4)
+Jenna attacks Arena Guard unseen with Wooden Bow (1d8): d20 = 9, needs 6+ (75%), hits AC 5, target AC 8 -> HIT
+    THAC0 18, +2 unseen, +2 DEX = 14. Strong Draw: d20 = 14, needs 12 or less (STR 20 - 8) -> fails
+  Jenna hits Arena Guard for 7: 1d8 = [7]
+  Arena Guard now 24/30 HP (-2)
+  Arena Guard now 17/30 HP (-7)
+Round 3: Seneca 31, Arena Guard 31, Ester 31, Jenna 30, Arena Guard 30, Arena Guard 29, Arena Guard 29, Guard 27, Lex 27
+    Seneca 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 163 (0-199 roll)
+    Arena Guard 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 153 (0-199 roll)
+    Ester 31 = 20 + 9 (0-9 roll) +2 DEX, tie broken by 9 (0-199 roll)
+    Jenna 30 = 20 + 8 (0-9 roll) +2 DEX, tie broken by 166 (0-199 roll)
+    Arena Guard 30 = 20 + 8 (0-9 roll) +2 DEX, tie broken by 109 (0-199 roll)
+    Arena Guard 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 28 (0-199 roll)
+    Arena Guard 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 19 (0-199 roll)
+    Guard 27 = 20 + 9 (0-9 roll) -2 Myrmidon, tie broken by 170 (0-199 roll)
+    Lex 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 7 (0-199 roll)
+Seneca's turn
+Seneca walks out of Guard's reach: an attack of opportunity (1 more this round)
+Guard attacks Seneca with Wooden Club (1d6): d20 = 20 (natural 20), needs 13+ (40%), hits AC -5, target AC 2 -> HIT
+    THAC0 17, +3 STR, -2 two weapons, main hand at DEX 14, +1 specialized = 15
+  Guard hits Seneca for 13: 1d6 = [3] +2 specialized +8 STR 20
+  Seneca now 117/140 HP (-13)
+Seneca attacks Guard with Shadowseeker +1 (1d6+1): d20 = 4, needs 4+ (85%), hits AC 10, target AC 10 -> HIT
+    THAC0 19, +3 STR, +1 weapon, +1 specialized = 14
+  Seneca hits Guard for 19: 1d8 = [8] +1 weapon +2 specialized (1d8 instead of 1d6: a large target) +8 STR 20
+Seneca attacks Guard with Shadowseeker +1 (1d6+1): d20 = 20 (natural 20), needs 4+ (85%), hits AC -6, target AC 10 -> HIT
+    THAC0 19, +3 STR, +1 weapon, +1 specialized = 14
+  Seneca hits Guard for 16: 1d8 = [5] +1 weapon +2 specialized (1d8 instead of 1d6: a large target) +8 STR 20
+  Guard now 4/50 HP (-19)
+  Guard now 0/50 HP (-4)
+Guard is killed
+XP for Guard (worth 1,000):
+  Lex +275 XP (+25 bonus: Ranger, STR 20 DEX 18 WIS 18)
+  Jenna +275 XP (+25 bonus: Ranger, STR 20 DEX 18 WIS 18)
+  Ester +275 XP (+25 bonus: Ranger, STR 20 DEX 18 WIS 18)
+  Seneca +275 XP (+25 bonus: Gladiator, STR 20)
+Seneca attacks Arena Guard with Bone Hayneedle +1 (1d4+1): d20 = 19, needs 13+ (40%), hits AC -2, target AC 4 -> HIT
+    THAC0 19, +3 STR, +1 weapon, -2 two weapons, off hand at DEX 18 = 17
+  Seneca hits Arena Guard for 12: 1d4 = [3] +1 weapon +8 STR 20
+  Arena Guard now 0/30 HP (-10)
+Arena Guard is killed
+XP for Arena Guard (worth 120):
+  Lex +33 XP (+3 bonus: Ranger, STR 20 DEX 18 WIS 18)
+  Jenna +33 XP (+3 bonus: Ranger, STR 20 DEX 18 WIS 18)
+  Ester +33 XP (+3 bonus: Ranger, STR 20 DEX 18 WIS 18)
+  Seneca +33 XP (+3 bonus: Gladiator, STR 20)
+Ester's turn
+Ester hides in shadows: d100 = 29, needs 47 or less (95, halved away from the wilds for a ranger) -> hidden
+  Ester moves silently: d100 = 74, needs 95 or less -> unheard: their next attack this turn is from behind
+Ester attacks Arena Guard from behind with Bone Long Sword (1d8): d20 = 15, needs 6+ (75%), hits AC -1, target AC 8 -> HIT
+    THAC0 19, +2 from behind, +3 STR, -1 bone, +1 elf = 14
+  Ester hits Arena Guard for 9: 1d8 = [2] -1 bone +8 STR 20
+Ester attacks Arena Guard from behind with Bone Long Sword (1d8): d20 = 10, needs 6+ (75%), hits AC 4, target AC 8 -> HIT
+    THAC0 19, +2 from behind, +3 STR, -1 bone, +1 elf = 14
+  Ester hits Arena Guard for 9: 1d8 = [1] -1 bone (raised to the minimum of 1) +8 STR 20
+  Arena Guard now 21/30 HP (-9)
+Ester attacks Arena Guard with Bone Long Sword (1d8): d20 = 8, needs 14+ (35%), hits AC 10, target AC 4 -> miss
+    THAC0 19, +3 STR, -1 bone, -2 two weapons, off hand at DEX 18, +1 elf = 18
+  Arena Guard now 12/30 HP (-9)
+Jenna's turn
+Jenna hides in shadows: d100 = 89, needs 43 or less (87, halved away from the wilds for a ranger) -> seen
+Jenna attacks Arena Guard with Bone Long Sword (1d8): d20 = 19, needs 12+ (45%), hits AC -3, target AC 4 -> HIT
+    THAC0 18, +3 STR, -1 bone = 16
+  Jenna hits Arena Guard for 9: 1d8 = [2] -1 bone +8 STR 20
+Jenna attacks Arena Guard with Bone Long Sword (1d8): d20 = 3, needs 12+ (45%), hits AC 13, target AC 4 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+  Arena Guard now 3/30 HP (-9)
+Jenna attacks Arena Guard with Obsidian Long Sword (1d8): d20 = 20 (natural 20), needs 13+ (40%), hits AC -3, target AC 4 -> HIT
+    THAC0 18, +3 STR, -2 obsidian = 17
+  Jenna hits Arena Guard for 11: 1d8 = [4] -1 obsidian +8 STR 20
+  Arena Guard now 0/30 HP (-3)
+Arena Guard is killed
+XP for Arena Guard (worth 120):
+  Lex +33 XP (+3 bonus: Ranger, STR 20 DEX 18 WIS 18)
+  Jenna +33 XP (+3 bonus: Ranger, STR 20 DEX 18 WIS 18)
+  Ester +33 XP (+3 bonus: Ranger, STR 20 DEX 18 WIS 18)
+  Seneca +33 XP (+3 bonus: Gladiator, STR 20)
+Arena Guard's turn
+Arena Guard attacks Seneca with Wooden Bow (1d8): d20 = 7, needs 14+ (35%), hits AC 9, target AC 2 -> miss
+    THAC0 18, +2 DEX = 16
+Arena Guard attacks Seneca with Wooden Bow (1d8): d20 = 12, needs 14+ (35%), hits AC 4, target AC 2 -> miss
+    THAC0 18, +2 DEX = 16
+Arena Guard attacks Lex with Wooden Bow (1d8): d20 = 11, needs 12+ (45%), hits AC 5, target AC 4 -> miss
+    THAC0 18, +2 DEX = 16
+Arena Guard's turn
+Arena Guard attacks Lex with Wooden Bow (1d8): d20 = 16, needs 12+ (45%), hits AC 0, target AC 4 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Lex for 1: 1d8 = [1]
+Lex's turn
+Lex hides in shadows: d100 = 51, needs 46 or less (92, halved away from the wilds for a ranger) -> seen
+  Lex now 87/140 HP (-1)
+Lex attacks Arena Guard with Bone Short Sword (1d6): d20 = 10, needs 12+ (45%), hits AC 6, target AC 4 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+Round 4: Lex 31, Arena Guard 29, Arena Guard 27, Jenna 25, Seneca 23, Ester 23
+    Lex 31 = 20 + 9 (0-9 roll) +2 DEX
+    Arena Guard 29 = 20 + 7 (0-9 roll) +2 DEX
+    Arena Guard 27 = 20 + 5 (0-9 roll) +2 DEX
+    Jenna 25 = 20 + 3 (0-9 roll) +2 DEX
+    Seneca 23 = 20 + 1 (0-9 roll) +2 DEX, tie broken by 189 (0-199 roll)
+    Ester 23 = 20 + 1 (0-9 roll) +2 DEX, tie broken by 175 (0-199 roll)
+Lex's turn
+Lex hides in shadows: d100 = 29, needs 46 or less (92, halved away from the wilds for a ranger) -> hidden
+  Lex moves silently: d100 = 14, needs 95 or less -> unheard: their next attack this turn is from behind
+Lex walks out of Arena Guard's reach: an attack of opportunity (2 more this round)
+Arena Guard attacks Lex with Obsidian Long Sword (1d8): d20 = 10, needs 15+ (30%), hits AC 9, target AC 4 -> miss
+    THAC0 18, +1 STR, -2 obsidian = 19
+Lex walks out of Arena Guard's reach: an attack of opportunity (2 more this round)
+Arena Guard attacks Lex with Obsidian Long Sword (1d8): d20 = 7, needs 15+ (30%), hits AC 12, target AC 4 -> miss
+    THAC0 18, +1 STR, -2 obsidian = 19
+Lex attacks Arena Guard from behind with Bone Short Sword (1d6): d20 = 11, needs 6+ (75%), hits AC 3, target AC 8 -> HIT
+    THAC0 18, +2 from behind, +3 STR, -1 bone = 14
+  Lex hits Arena Guard for 13: 1d6 = [6] -1 bone +8 STR 20
+  Arena Guard now 4/30 HP (-13)
+Jenna's turn
+Jenna can't hide in shadows: Arena Guard is right beside them
+Jenna walks out of Arena Guard's reach: an attack of opportunity (1 more this round)
+Arena Guard attacks Jenna with Obsidian Long Sword (1d8): d20 = 3, needs 16+ (25%), hits AC 16, target AC 3 -> miss
+    THAC0 18, +1 STR, -2 obsidian = 19
+Jenna walks out of Arena Guard's reach: an attack of opportunity (1 more this round)
+Arena Guard attacks Jenna with Obsidian Long Sword (1d8): d20 = 8, needs 16+ (25%), hits AC 11, target AC 3 -> miss
+    THAC0 18, +1 STR, -2 obsidian = 19
+Jenna attacks Arena Guard with Bone Long Sword (1d8): d20 = 8, needs 12+ (45%), hits AC 8, target AC 4 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+Jenna attacks Arena Guard with Obsidian Long Sword (1d8): d20 = 15, needs 13+ (40%), hits AC 2, target AC 4 -> HIT
+    THAC0 18, +3 STR, -2 obsidian = 17
+  Jenna hits Arena Guard for 12: 1d8 = [5] -1 obsidian +8 STR 20
+  Arena Guard now 18/30 HP (-12)
+Seneca's turn
+Seneca attacks Arena Guard with Shadowseeker +1 (1d6+1): d20 = 20 (natural 20), needs 10+ (55%), hits AC -6, target AC 4 -> HIT
+    THAC0 19, +3 STR, +1 weapon, +1 specialized = 14
+  Seneca hits Arena Guard for 16: 1d6 = [5] +1 weapon +2 specialized +8 STR 20
+Seneca attacks Arena Guard with Bone Hayneedle +1 (1d4+1): d20 = 20 (natural 20), needs 13+ (40%), hits AC -3, target AC 4 -> HIT
+    THAC0 19, +3 STR, +1 weapon, -2 two weapons, off hand at DEX 18 = 17
+  Seneca hits Arena Guard for 11: 1d4 = [2] +1 weapon +8 STR 20
+  Arena Guard now 2/30 HP (-16)
+  Arena Guard now 0/30 HP (-2)
+Arena Guard is killed
+Ester's turn
+Ester hides in shadows: d100 = 93, needs 47 or less (95, halved away from the wilds for a ranger) -> seen
+XP for Arena Guard (worth 120):
+  Lex +33 XP (+3 bonus: Ranger, STR 20 DEX 18 WIS 18)
+  Jenna +33 XP (+3 bonus: Ranger, STR 20 DEX 18 WIS 18)
+  Ester +33 XP (+3 bonus: Ranger, STR 20 DEX 18 WIS 18)
+  Seneca +33 XP (+3 bonus: Gladiator, STR 20)
+Ester attacks Arena Guard with Bone Long Sword (1d8): d20 = 9, needs 12+ (45%), hits AC 7, target AC 4 -> miss
+    THAC0 19, +3 STR, -1 bone, +1 elf = 16
+Ester attacks Arena Guard with Bone Long Sword (1d8): d20 = 6, needs 14+ (35%), hits AC 12, target AC 4 -> miss
+    THAC0 19, +3 STR, -1 bone, -2 two weapons, off hand at DEX 18, +1 elf = 18
+Round 5: Ester 31, Arena Guard 29, Lex 28, Jenna 26, Seneca 25
+    Ester 31 = 20 + 9 (0-9 roll) +2 DEX
+    Arena Guard 29 = 20 + 7 (0-9 roll) +2 DEX
+    Lex 28 = 20 + 6 (0-9 roll) +2 DEX
+    Jenna 26 = 20 + 4 (0-9 roll) +2 DEX
+    Seneca 25 = 20 + 3 (0-9 roll) +2 DEX
+Ester's turn
+Ester hides in shadows: d100 = 12, needs 47 or less (95, halved away from the wilds for a ranger) -> hidden
+  Ester moves silently: d100 = 63, needs 95 or less -> unheard: their next attack this turn is from behind
+Ester walks out of Arena Guard's reach: an attack of opportunity (no more this round)
+Arena Guard attacks Ester with Obsidian Long Sword (1d8): d20 = 8, needs 16+ (25%), hits AC 11, target AC 3 -> miss
+    THAC0 18, +1 STR, -2 obsidian = 19
+Ester attacks Arena Guard from behind with Bone Long Sword (1d8): d20 = 7, needs 6+ (75%), hits AC 7, target AC 8 -> HIT
+    THAC0 19, +2 from behind, +3 STR, -1 bone, +1 elf = 14
+  Ester hits Arena Guard for 12: 1d8 = [5] -1 bone +8 STR 20
+  Arena Guard now 0/30 HP (-4)
+Arena Guard is killed
+XP for Arena Guard (worth 120):
+  Lex +33 XP (+3 bonus: Ranger, STR 20 DEX 18 WIS 18)
+  Jenna +33 XP (+3 bonus: Ranger, STR 20 DEX 18 WIS 18)
+  Ester +33 XP (+3 bonus: Ranger, STR 20 DEX 18 WIS 18)
+  Seneca +33 XP (+3 bonus: Gladiator, STR 20)
+    Lex regains 57 PSP (21 -> 78)
+    Jenna regains 31 PSP (47 -> 78)
+    Ester regains 29 PSP (49 -> 78)
+    Seneca regains 23 PSP (55 -> 78)
+Lex's shocking arrows are put away in the backpack: only a Spellarcher readies them (4 arrows)
+Fight over: 5 rounds, 6 kills; the party dealt 211 damage and took 80
+    Lex: 5 of 6 attacks hit, 68 dealt, 1 kill, took 53
+    Jenna: 7 of 11 attacks hit, 48 dealt, 1 kill, took 4
+    Seneca: 6 of 8 attacks hit, 64 dealt, 3 kills, took 23
+    Ester: 4 of 9 attacks hit, 31 dealt, 1 kill
+Autosave: "Auto 15 Macro, 08:57 fight" (the QUICK page, slot 6)

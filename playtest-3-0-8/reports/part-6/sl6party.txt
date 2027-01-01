@@ -1,0 +1,4 @@
+0 Lex race 4 cls [13, 0, 0] lv [12, 0, 0] halves 3 specs ['bow'] kits [30] HP 140 PSP 21 of 21 scores [20, 18, 18, 16, 18, 16] knows Alertness, Hunting, Strong Draw, Blind-fighting
+1 Jenna race 1 cls [13, 0, 0] lv [12, 0, 0] halves 3 specs ['long sword'] kits [] HP 140 PSP 47 of 47 scores [20, 18, 18, 16, 18, 16] knows Alertness, Camouflage, Hunting, Strong Draw, Blind-fighting
+2 Ester race 3 cls [13, 0, 0] lv [12, 0, 0] halves 3 specs ['long sword'] kits [] HP 140 PSP 49 of 49 scores [20, 18, 18, 16, 18, 16] knows Alertness, Camouflage, Hunting, Strong Draw, Blind-fighting
+3 Seneca race 6 cls [10, 0, 0] lv [12, 0, 0] halves 3 specs ['short sword'] kits [] HP 140 PSP 55 of 55 scores [20, 18, 18, 16, 18, 16] knows Taunting, Armor Skill, Arena Acting, Identify Weakness, Blind-fighting
