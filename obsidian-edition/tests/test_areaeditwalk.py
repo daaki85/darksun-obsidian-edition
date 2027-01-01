@@ -59,7 +59,8 @@ STATES = [
 ENTRY = ("17", "hour 20 5", "14 17", "12 12 3 3", "Told", "hp 65", "west.json", "")
 TEXT = ("", "message Halt!", "if Seen", "12 12 3 3", "Line Halt!\nAnswer end Bye.")
 # (these open a window of their own, or play a sound: the page stays as it is behind them)
-OPENS = {"Sounds", "Maps", "Faces", "Find base", "Find picture", "Sheet", "Try the talk", "Hear it", "Set price"}
+OPENS = {"Sounds", "Move to a map", "Square on the map", "On the map", "Faces", "Find base", "Find picture", "Sheet", "Try the talk", "Hear it",
+         "Set price"}
 
 
 @unittest.skipUnless(all(GAMES.values()), "Needs both games")

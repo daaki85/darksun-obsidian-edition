@@ -3,7 +3,7 @@ import copy
 import tkinter as tk
 from tkinter import ttk
 
-from . import areaeditmaps, areaeditnames, arealights, areanames, areaquests, areas, areastory
+from . import areaeditmaps, areaeditnames, areaeditsquares, arealights, areanames, areaquests, areas, areastory
 from .areaeditsteps import writes
 from .editormenu import GOLD, INK, NIGHT, WELL
 
@@ -69,6 +69,11 @@ def entry(dialog, value, width=24):
     return make
 
 
+def squares_entry(dialog, value, width=24, area=None):
+    """A field for squares, with the button that chooses them on the map."""
+    return lambda parent: areaeditsquares.Squares(dialog, parent, value, width, "squares", squares, squares_text, area)
+
+
 def put(node, key, value):
     """Set KEY, or take it out when there is nothing to say."""
     if value in (None, "", [], {}):
@@ -101,7 +106,7 @@ def map_page(dialog):
     if data["game"] == "sl" or data["area"] in areas.FREE["wotr"]:  # (the sky and its clocks are for added maps)
         rows.append(("Sky", lambda p: choice(p, ["", "open", "roofed"], data.get("sky", ""))))
         rows.extend((label, lambda p, key=key: choice(p, whole, data.get(key, ""))) for key, label in CLOCKS.items())
-    rows += [("Arrival squares", entry(dialog, squares_text(data.get("arrivals", [])), 50)),
+    rows += [("Arrival squares", squares_entry(dialog, squares_text(data.get("arrivals", [])), 36)),
              ("Needs these maps", entry(dialog, ", ".join(data.get("requires", [])), 50))]
     dialog.menu.label(dialog.body, "This map", GOLD).pack()
     fields = form(dialog, rows)
@@ -272,7 +277,7 @@ def visits_page(dialog, index=0):
             ("How often", lambda p: choice(p, ["on every visit", "once in the game"],
                                            "once in the game" if once else "on every visit")),
             ("Once: flag set when seen", lambda p: choice(p, ["", *data.get("flags", {})], node.get("appeared", ""))),
-            ("A pack: its places", entry(dialog, ", ".join(f"{x} {y}" for x, y in node.get("pack", [])), 24))])])
+            ("A pack: its places", squares_entry(dialog, squares_text(node.get("pack", []))))])])
     read_tests = tests_box(dialog, node) if not once and "repeat_after" not in node else dict
 
     def store():
@@ -331,6 +336,17 @@ def nightfall_page(dialog):
     text.pack()
     text.insert("1.0", "\n".join(" ".join(map(str, lane)) for lane in dusk.get("lanes", [])))
     writes(text, dialog.undo, dialog.redo)
+
+    def draw():
+        try:
+            given = lanes(text.get("1.0", "end"))
+        except ValueError:
+            given = []  # (half written: draw them afresh)
+        found = areaeditsquares.pick(dialog, data["area"], "boxes", given, "Lanes")
+        if found is not None:
+            text.delete("1.0", "end")
+            text.insert("1.0", "\n".join(" ".join(map(str, lane)) for lane in found))
+    dialog.button(dialog.row(), "On the map", draw)
     menu.label(dialog.body, "The next step on a lane brings the night's people or the day's, and sends the others away.").pack()
     menu.label(dialog.body, "Lay lanes where those people are out of sight: 12 squares across or 9 down. No lanes: nothing changes.").pack()
 
@@ -439,13 +455,15 @@ def hours_page(dialog, index=0):
     if "hours" not in node:
         dismissed(dialog, node)
         return
+    def where():  # (the people's map, as chosen now)
+        return int(fields[0].get())
     fields = form(dialog, [
         *who_and_where(dialog, node, lambda p, names: areaeditnames.Pick(p, names, node["object"] or "", 30, "Choose who")),
         ("There from hour, until hour", entry(dialog, " ".join(map(str, node["hours"])), 8)),
         ("Flag kept for this", lambda p: choice(p, list(data.get("flags", {})), node["flag"])),
         ("Counter of those alive", lambda p: choice(p, ["", *data.get("counters", {})], node.get("left", ""))),
-        ("Other hours: squares", entry(dialog, squares_text(node.get("away", [])), 40)),
-        ("Their hours: squares", entry(dialog, squares_text(node.get("at", [])), 40))])
+        ("Other hours: squares", squares_entry(dialog, squares_text(node.get("away", [])), 30, where)),
+        ("Their hours: squares", squares_entry(dialog, squares_text(node.get("at", [])), 30, where))])
     dialog.menu.label(dialog.body, "Everyone of the same kind on that map moves together.").pack()
     dialog.menu.label(dialog.body, "No squares for other hours: off the map. None for their hours: where they stand now.").pack()
     dialog.menu.label(dialog.body, "With a counter, those of a group the party has killed don't come back with the rest.").pack()

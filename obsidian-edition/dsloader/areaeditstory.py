@@ -7,7 +7,7 @@ import struct
 import tkinter as tk
 from tkinter import messagebox, ttk
 
-from . import areaeditmaps, areaeditmedia, areaeditnames, areanames, areaeditpages, areaeditpicker, areaeditstock, areaitems, areasheet, areasounds, isles, islesart, areaart, areas, areastory, dataitems, gpl, ssiart
+from . import areaeditmaps, areaeditmedia, areaeditnames, areanames, areaeditpages, areaeditpicker, areaeditsquares, areaeditstock, areaitems, areasheet, areasounds, isles, islesart, areaart, areas, areastory, dataitems, gpl, ssiart
 from .areaeditsteps import Steps, keys, writes
 from .areas import anchor
 from .editormenu import Page, NIGHT, WELL, INK, GOLD, AMBER
@@ -1459,13 +1459,28 @@ class StoryDialog:
         def add_map():
             n = areaeditmaps.pick(self.menu, self.window, self.stock, "Maps", "Where the party goes",
                                   sorted({*self.editor.neighbours(), self.data["area"]}), self.data["area"], self.errors)
-            if n is not None:
-                text.insert("insert lineend", f"\nmove {n} ")
+            at = n is not None and areaeditsquares.pick(self, n, "square", title="Where the party arrives")
+            if at:
+                text.insert("insert lineend", f"\nmove {n} {at[0][0]} {at[0][1]}")
                 text.mark_set("insert", "insert lineend")
                 text.focus_set()
                 name_line()
+
+        def add_square():
+            """Choose on the map the squares of the line the cursor is on."""
+            found = areaeditsquares.in_line(text.get("insert linestart", "insert lineend"), self.data["area"])
+            if not found:
+                return named.configure(text="Click a line with a square in it first, such as walk, move, open or spawn.")
+            area, kind, given, line = found
+            at = areaeditsquares.pick(self, area, kind, given)
+            if at:
+                text.replace("insert linestart", "insert lineend", line(at))
+                text.focus_set()
+                name_line()
         self.button(bar, "Sounds", lambda: areaeditmedia.sounds(self, add_sound))
-        self.button(bar, "Maps", add_map)
+        self.button(bar, "Move to a map", add_map)
+        self.button(bar, "Square on the map", add_square)
+
         def name_line(event=None):
             """Over the box, the names of the numbers in the line the cursor is on."""
             named.configure(text=numbers_named(self, text.get("insert linestart", "insert lineend")) or " ")
@@ -1508,8 +1523,8 @@ class StoryDialog:
         node = rows[index]
         bar = self.row()
         self.menu.label(bar, "Column row width height").pack(side="left", padx=5)
-        coords = self.menu.entry(bar, 18)
-        coords.insert(0, " ".join(map(str, node["rect"])))
+        coords = areaeditsquares.Squares(self, bar, " ".join(map(str, node["rect"])), 18, "box", areaeditpages.lanes,
+                                         lambda found: " ".join(map(str, found[0])))
         coords.pack(side="left")
         text = self.writer("\n".join(instructions(node)), False, acting=False)
 
