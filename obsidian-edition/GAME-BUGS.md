@@ -298,6 +298,7 @@ Also gifts that never came, rewards that were lost, and people who forgot what h
 | **Somebody killed by a weapon that casts a spell** (El's Drinker, Swiftbite) | The script of their death ran twice, once for the spell and once for the blow. Wyrmias turned into the statue and let the village fall at the same time, and the quest was lost | It runs once | Fixed |
 | **A talk with no reply left** | It stood there for good: no key or click closed it | A click on the last words closes it | Fixed too |
 | **People who walk by a script** and are blocked by the party | The walk stopped for good (the Loader set them walking again after 30 game seconds) | They go on after 4 game seconds with the party beside them | The same |
+| **Junk piles, haystacks and wardrobes** | All the junk piles shared one count of 6 finds, all the haystacks another and all the wardrobes a third. So 6 finds in one haystack left every other with nothing. The eight holes and grates of the sewer temple shared 7 finds | [Each has a count of its own](HOW-THE-GAME-WORKS.md#searching-junk-hay-and-wardrobes). In a game saved before this, every count starts again | Shattered Lands' alone |
 | **Quests that paid without their sound** | Some twelve scenes, such as Draj's army beaten, the oasis cleared or Karas's men freed, paid the party without the sound other rewards have | Each plays it as the experience is paid | The same in twenty-one places, such as the air drakes' nest and the hostages of Humbleton |
 
 #### The arena and the slave pens
