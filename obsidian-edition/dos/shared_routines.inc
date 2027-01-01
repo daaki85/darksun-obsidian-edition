@@ -5011,7 +5011,7 @@ PR_ALERT     equ 2              ; ... and of Alertness
 PR_BONUS     equ 3              ; to hit and to damage, the whole fight (Tactics)
 PR_HUNT      equ 4              ; to damage against the member's species enemy (Hunting) ...
 PR_OTHERS    equ 5              ;   ... and against every other foe (Seasoned Hunter)
-PR_DRAW_HIT  equ 6              ; with a bow, to hit and ...
+PR_DRAW_HIT  equ 6              ; an arrow's whose check is made (PROF_DRAWS), to hit and ...
 PR_DRAW_DAM  equ 7              ;   ... to damage (Strong Draw: what STR adds in melee)
 PR_AC        equ 8              ; AC that much better (Armor Skill)
 PR_TUMBLE    equ 9              ; bit N: the check for the fight's round N + 1 (and every eighth after) made (Tumbling)
@@ -5038,8 +5038,11 @@ prof_by    times 4 dw 0         ;   ... who attacked at the last, a combatant ..
 prof_at    times 4 db 0         ;   ... and the round it was in)
 prof_round db 0                 ; (the fight's round, from 1)
 prof_seen  times 4 db 0         ; (the round each member was last attacked in melee)
-prof_tum   db 0                 ; (1 while the swing under way is one a thief tumbles from)
 prof_bows  db 0                 ; (the Loader's: 1 while a Seeker of SEEKER_BOW may use any bow, the proficiencies on)
+prof_draws times 4 db 0         ; (the Loader's: bit N, the Strong Draw check of each member's arrow N, and every eighth after, made)
+prof_arrows times 4 db 0        ; (the arrows each has shot with Strong Draw, counted on from fight to fight)
+prof_worse dw 0                 ; (what the swing under way has in its THAC0 by a tumble or Strong Draw ...
+prof_harder dw 0                ;   ... and in its damage)
 prof_level db 0                 ; (KIT_FORBIDS_ONE's: the level of the kit's class)
 prof_skill db 0                 ; (the skill with the weapon of the attack under way: PROF_ATTACKS')
 prof_dice  db 0                 ; (the dice Power Manipulation adds to the power that worked last ...
@@ -5066,8 +5069,7 @@ prof_focus_t:
         mov byte [cs:prof_dice], 0
         cmp si, 4
         jae .ret
-        push ax
-        push bx
+        pusha
         imul bx, si, PROF_ROW
         cmp di, PSI_PM_FIRST
         jb .add
@@ -5077,8 +5079,7 @@ prof_focus_t:
         inc bx
 .add:   mov al, [cs:prof_next + PR_FOCUS + bx]
         add [bp + 0x0A], al
-        pop bx
-        pop ax
+        popa
 .ret:   ret
 ; PROF_SHIELD_T: DX (member SI's score with a defence mode) with the telepathy's. SI lost, others kept.
 prof_shield_t:
@@ -5098,8 +5099,7 @@ prof_manip_t:
         jae .ret
         cmp di, 32
         jae .ret
-        push eax
-        push bx
+        pushad
         push es
         mov eax, PSI_DAMAGES
         bt eax, edi             ; (its low five bits)
@@ -5121,8 +5121,7 @@ prof_manip_t:
         mov [cs:prof_power], al
         add word [bp - 0x0C], MANIP_COST
 .out:   pop es
-        pop bx
-        pop eax
+        popad
 .ret:   ret
 ; PROF_MORE_T: AX the dice Power Manipulation adds to spell AX's damage; each time for Detonate, whose blast hits whoever is
 ; near, once for the others. Others kept.
@@ -5154,8 +5153,7 @@ prof_more_t:
 %macro SHARED_prof_far 10
 ; PROF_ROUND_T: a round starts. DS the game's; all kept.
 prof_round_t:
-        push eax
-        push si
+        pushad
         cmp %10, 0
         je .next
         mov si, 4 * PROF_ROW - 4
@@ -5173,46 +5171,26 @@ prof_round_t:
 .next:  cmp byte [cs:prof_round], 255
         je .out
         inc byte [cs:prof_round]
-.out:   pop si
-        pop eax
+.out:   popad
         ret
-; PROF_MEMBER: SI creature SI's row, CF set if it is no party member's. PROF_NOW: ZF clear when the byte of rounds at
+; PROF_MEMBER: SI creature SI's row, CF set if it is no party member's (PROF_ATTACKER: the attacker's). PROF_NOW: CF set when the byte of rounds at
 ; PROF_ROWS + BX + SI has this round's bit. Others kept.
+prof_attacker:
+        mov si, [bp + 0x0E]
 prof_member:
         cmp si, 4
         cmc
         jc .ret
-        shl si, 4               ; (PROF_ROW)
-        clc
+        shl si, 4               ; (PROF_ROW; CF clear)
 .ret:   ret
 prof_now:
-        push ax
         push cx
-        xor ax, ax
-        mov cl, [cs:prof_round]
-        dec cl
-        cmp cl, 8
-        jae .none
-        mov al, [cs:prof_rows + bx + si]
-        shr al, cl
-.none:  test al, 1
-        pop cx
-        pop ax
-        ret
-; PROF_BOW: ZF set when the attack is a shot with a bow (its item's type [BP+14h]). All kept.
-prof_bow:
-        push si
-        mov si, KIND_TYPES
-        cmp word [bp + 0x16], 1
-        jle .no
-        mov si, [bp + 0x14]
-.no:    cmp si, KIND_TYPES
-        jae .none
-        cmp byte [gs:si + kind_of_type], BOW_KIND
-        pop si
-        ret
-.none:  or bp, bp               ; (ZF clear)
-        pop si
+        movzx cx, byte [cs:prof_round]
+        dec cx
+        cmp cx, 8
+        jae .ret                ; (CF clear)
+        bt [cs:prof_rows + bx + si], cx
+.ret:   pop cx
         ret
 ; PROF_HIT_T: AX, what the dark adds to hit for the attack routine's attacker (NIGHT_HIT's, before the species enemy's),
 ; with the proficiencies': half the dark's penalty (the night's rounded the attacker's way; its half of magical darkness,
@@ -5222,8 +5200,7 @@ prof_hit_t:
         push bx
         push cx
         push si
-        mov si, [bp + 0x0E]
-        call prof_member
+        call prof_attacker
         jc .taunt
         test byte [cs:prof_rows + PR_FLAGS + si], PF_BLIND
         jz .rounds
@@ -5237,23 +5214,18 @@ prof_hit_t:
         jmp .rounds
 .night: or ax, ax
         jns .rounds
-        neg ax
-        shr ax, 1
-        neg ax
+        inc ax
+        sar ax, 1
 .rounds:
         mov bx, PR_DOUBLE
         call prof_now
-        jz .act
+        jnc .act
         sub ax, WEAK_TO_HIT
 .act:   mov bx, PR_ACT
         call prof_now
-        jz .fight
+        jnc .fight
         add ax, ACT_BONUS
 .fight: movzx cx, byte [cs:prof_rows + PR_BONUS + si]
-        add ax, cx
-        call prof_bow
-        jne .taunt
-        movzx cx, byte [cs:prof_rows + PR_DRAW_HIT + si]
         add ax, cx
 .taunt: mov bx, [bp + 0x18]
         call prof_enraged
@@ -5270,87 +5242,68 @@ prof_hit_t:
         ret
 ; PROF_ENRAGED: ZF set when combatant BX (0xFFFF none) is a foe a gladiator has enraged. SI changed.
 prof_enraged:
-        mov si, prof_taunt
+        mov si, 6
         cmp bx, -1              ; (nobody: an empty word of the table)
         je .no
-.each:  cmp bx, [cs:si]
+.each:  cmp bx, [cs:prof_taunt + si]
         je .ret
-        add si, 2
-        cmp si, prof_taunt + 8
-        jb .each
+        sub si, 2
+        jns .each
+        ret                     ; (ZF clear)
 .no:    or si, si               ; (ZF clear)
 .ret:   ret
 ; PROF_DAMAGE_T: the attack routine's damage bonus with the proficiencies' and an enraged attacker's 1. DS the game's;
 ; all registers kept.
 prof_damage_t:
-        push ax
-        push bx
-        push cx
-        push si
-        mov si, [bp + 0x0E]
-        call prof_member
+        pusha
+        call prof_attacker
         jc .taunt
         movzx ax, byte [cs:prof_rows + PR_BONUS + si]
         mov bx, PR_ACT
         call prof_now
-        jz .foe
+        jnc .foe
         add ax, ACT_BONUS
-.foe:   push si
-        mov si, [TARGET]        ; (the member's species enemy? ENEMY_HIT's table)
+.foe:   mov di, [TARGET]        ; (the member's species enemy? ENEMY_HIT's table)
         mov cx, [bp + 0x0E]
-        shr si, 1
+        shr di, 1
         jnc .low
         add cl, 4
-.low:   cmp si, ENEMY_MOST / 2
+.low:   cmp di, ENEMY_MOST / 2
         jae .kind               ; (CF clear: no one's)
-        bt word [cs:enemy_bits + si], cx
-.kind:  pop si
-        mov bx, PR_HUNT
+        bt word [cs:enemy_bits + di], cx
+.kind:  mov bx, PR_HUNT
         jc .hunt
         mov bx, PR_OTHERS
 .hunt:  movzx cx, byte [cs:prof_rows + bx + si]
         add ax, cx
-        call prof_bow
-        jne .add
-        movzx cx, byte [cs:prof_rows + PR_DRAW_DAM + si]
-        add ax, cx
-.add:   add [bp - %1], ax
+        add [bp - %1], ax
 .taunt: mov bx, [bp + 0x18]
         call prof_enraged
         jne .out
         inc word [bp - %1]
-.out:   pop si
-        pop cx
-        pop bx
-        pop ax
+.out:   popa
         ret
 ; PROF_DOUBLE_T: a hit's whole damage ([BP-4]) twice in a round of it, as it is about to be taken by the target (not by
 ; the attacker, whose own blow a spell gives back: the routine comes here again for it). DS the game's; all kept.
 prof_double_t:
-        push ax
-        push bx
-        push si
+        pusha
         mov ax, [TARGET]
         cmp ax, [bp - %4]
         jne .out
-        mov si, [bp + 0x0E]
-        call prof_member
+        call prof_attacker
         jc .out
         mov bx, PR_DOUBLE
         call prof_now
-        jz .out
+        jnc .out
         shl word [bp - 4], 1
-.out:   pop si
-        pop bx
-        pop ax
+.out:   popa
         ret
 ; PROF_ATTACKS_T: AX (the attacks a round, halves) one a round more with Relentless Attack, DL the skill with the weapon
 ; (kept for PROF_OFF_T). Others kept.
 prof_attacks_t:
         push si
         mov [cs:prof_skill], dl
-        mov si, [bp + 0x0E]
-        call prof_member
+        call prof_attacker
         jc .out
         test byte [cs:prof_rows + PR_FLAGS + si], PF_MORE
         jz .out
@@ -5369,8 +5322,7 @@ prof_off_t:
         jne .out
         cmp word [bp + 0x16], 1
         jg .out
-        mov si, [bp + 0x0E]
-        call prof_member
+        call prof_attacker
         jc .out
         test byte [cs:prof_rows + PR_FLAGS + si], PF_OFF_HAND
         jz .out
@@ -5408,7 +5360,7 @@ prof_init_t:
         jc .out
         mov bx, PR_ALERT
         call prof_now
-        jz .out
+        jnc .out
         add dx, ALERT_BONUS
 .out:   pop si
         pop bx
@@ -5418,32 +5370,33 @@ prof_init_t:
 prof_stab_t:
         push cx
         push si
-        mov si, [bp + 0x0E]
-        call prof_member
+        call prof_attacker
         jc .out
         movzx cx, byte [cs:prof_rows + PR_STAB + si]
         cmp ax, cx
         jge .out
-        mov ax, cx
+        xchg ax, cx
 .out:   pop si
         pop cx
         ret
 ; PROF_SWING_T: before each swing's roll: a swing a thief tumbled from had its THAC0 ([BP+0Ah]) TUMBLE_AC worse, given
 ; back for the next of the same call; and the first melee swing of the round at a party member who can tumble and hasn't
-; acted (initiative not -1, nor their own turn: a WAIT leaves it) has it, the check made (PR_TUMBLE). DS the game's; all kept.
+; acted (initiative not -1, nor their own turn: a WAIT leaves it) has it, the check made (PR_TUMBLE).
+; So too a party member's arrow: Strong Draw's bonuses, its check made (PROF_DRAWS). DS the game's; all kept.
 prof_swing_t:
         pusha
         push es
         xor ax, ax
-        xchg al, [cs:prof_tum]
-        or al, al
-        jz .fresh
-        mov ax, [bp - %2]
-        cmp ax, [bp - %3]
-        je .fresh               ; (another call: its THAC0 its own)
-        sub word [bp + 0x0A], TUMBLE_AC
+        xor dx, dx
+        xchg ax, [cs:prof_worse]
+        xchg dx, [cs:prof_harder]
+        mov bx, [bp - %2]
+        cmp bx, [bp - %3]
+        je .fresh               ; (another call: its numbers its own)
+        sub [bp + 0x0A], ax
+        sub [bp - %1], dx
 .fresh: cmp word [bp + 0x16], 1
-        jg .out
+        jg .shot
         mov bx, [TARGET]
         cmp bx, [WHOSE_TURN]
         je .out
@@ -5477,14 +5430,36 @@ prof_swing_t:
         mov [cs:prof_by + bx], ax
         mov [cs:prof_at + di], cl
         inc byte [cs:prof_tried + di]
-        dec cl
-        and cl, 7
-        mov al, [cs:prof_rows + PR_TUMBLE + si]
-        shr al, cl
-        test al, 1
-        jz .out
-        add word [bp + 0x0A], TUMBLE_AC
-        mov byte [cs:prof_tum], 1
+        dec cx
+        and cx, 7
+        bt [cs:prof_rows + PR_TUMBLE + si], cx
+        jnc .out
+        mov ax, TUMBLE_AC
+        xor dx, dx
+        jmp .give
+.shot:  mov bx, [bp + 0x14]     ; (with a bow? its item's type)
+        cmp bx, KIND_TYPES
+        jae .out
+        cmp byte [gs:bx + kind_of_type], BOW_KIND
+        jne .out
+        call prof_attacker
+        jc .out
+        mov bx, [cs:prof_next + PR_DRAW_HIT + si]   ; (PR_DRAW_DAM in BH; not a fight's row: a shot can begin one)
+        or bx, bx
+        jz .out                 ; (no Strong Draw, or nothing STR adds)
+        shr si, 4               ; (PROF_ROW)
+        movzx cx, byte [cs:prof_arrows + si]
+        inc byte [cs:prof_arrows + si]
+        and cx, 7
+        bt [cs:prof_draws + si], cx
+        jnc .out
+        movzx ax, bl
+        neg ax
+        movzx dx, bh
+.give:  mov [cs:prof_worse], ax
+        mov [cs:prof_harder], dx
+        add [bp + 0x0A], ax
+        add [bp - %1], dx
 .out:   pop es
         popa
         ret

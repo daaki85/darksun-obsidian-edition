@@ -18,6 +18,8 @@ for path in sys.argv[1:]:
             d, need, out = int(m[1]), int(m[2]), m[3]
             if (d >= need and d != 1 or d == 20) != (out == 'HIT') and '(Paralyzed)' not in line:   # (a held foe is hit by itself)
                 wrong.append((n, line))
+        if re.match(r'\s+THAC0 \d+ base, ', line):   # (the log's own sum didn't come to the game's THAC0)
+            wrong.append((n, line))
         m = re.match(r'  (.+) hits (.+) for (\d+):', line)
         if m:
             hits[m[2]].append((n, int(m[3])))

@@ -2962,7 +2962,7 @@ class GameData:
             if creature in self.wild:  # (DSCLOG's WILD_TO_HIT: a Wild Fury, or Gerakis, whatever the check)
                 parts.append(("Wild Fighting", kits.WILD_TO_HIT_MOD))
             if self.proficient is not None:  # (Tactics and the like: DSCLOG's PROF_HIT_T)
-                parts += self.proficient.to_hit(creature, None, None, missile and kind == kits.BOW, self.proficient.number)
+                parts += self.proficient.to_hit(creature, None, None, self.proficient.number)
             if missile and halfling_shot(self.sheet(creature), struct.unpack_from("<H", item, ITEM_TYPE)[0]):
                 parts.append(("halfling", 1))
             if struct.unpack_from("<H", item, ITEM_NAME)[0] == FINE_BOW_NAME:  # (DSCLOG's FINE_HIT)
@@ -3030,7 +3030,7 @@ class GameData:
                 if creature in self.wild:
                     parts.append(("Wild Fighting", kits.WILD_TO_HIT_MOD))
                 if self.proficient is not None:
-                    parts += self.proficient.to_hit(creature, None, None, False, self.proficient.number)
+                    parts += self.proficient.to_hit(creature, None, None, self.proficient.number)
             parts = [(why, n) for why, n in parts if n]
             out.append(WeaponHit(-1, -1, "unarmed", base - sum(n for _, n in parts), parts))
         return out
