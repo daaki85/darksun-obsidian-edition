@@ -136,7 +136,7 @@ class AlagornTests(unittest.TestCase):
                                   "  Stillwater", "  Bone Great Sword +1", "  Great Sword +2", "  Great Sword +3", alagorn.NOTHING],
                                  ["  Balkazar's Staff", "  Kreenfang", "  Gutterknot", "  Deepbiter",
                                   "  Drakejaw", "  Glasshewer", "  Headsman", "  Galefang", "  Linebreaker",
-                                  "  Thornwall", "  Hayneedle", "  Nightsliver",
+                                  "  Spellthorn", "  Hayneedle", "  Nightsliver",
                                   "  Emberlash", "  Ironwhirl", "  Gythka +2", alagorn.NOTHING]])
         sets = [alagorn._sets(op) for op in added if op.code == SET and op.args[0][0] == "op"]
         self.assertEqual(sets, [(2, alagorn._picture("Shadowseeker")), (3, alagorn._picture("Greenbright")),
@@ -147,14 +147,14 @@ class AlagornTests(unittest.TestCase):
                                 (4, alagorn._picture("Deepbiter")), (5, alagorn._picture("Drakejaw")),
                                 (6, alagorn._picture("Glasshewer")), (7, alagorn._picture("Headsman")),
                                 (8, alagorn._picture("Galefang")), (9, alagorn._picture("Linebreaker")),
-                                (11, alagorn._picture("Hayneedle")),  # (10 Thornwall: either of two pictures)
+                                (11, alagorn._picture("Hayneedle")),  # (10 Spellthorn: either of two pictures)
                                 (12, alagorn._picture("Nightsliver")), (13, alagorn._picture("Emberlash")),
                                 (14, alagorn._picture("Ironwhirl")), None])  # (the Gythka's in a flag: past the locals)
         lines = " ".join(gpl.strings(added))
         # (the menu has each name once with two spaces before it: these are the stories')
         for name in ("Greenbright was", "the Searing Blade", "made Mindshard", "Stillwater is", "Gutterknot!", "Deepbiter!",
                      "made Drakejaw", "Glasshewer is", "used Headsman", "gave Galefang", "with Linebreaker",
-                     "made Thornwall", "carved Hayneedle", "Nightsliver is", "Emberlash!",
+                     "forty fights with Spellthorn", "carved Hayneedle", "Nightsliver is", "Emberlash!",
                      "dug Ironwhirl"):
             self.assertIn(name, lines)
         self.assertIn(alagorn._zero(list(range(15)) + [-alagorn.FLAGS - i for i in range(1)]),
@@ -182,7 +182,7 @@ class AlagornTests(unittest.TestCase):
                          [["Greenbright", "Searing Blade", "Mindshard", "Stillwater", "Bone Great Sword +1", "Great Sword +2",
                            "Great Sword +3"],
                           ["Gutterknot", "Deepbiter", "Drakejaw", "Glasshewer", "Headsman", "Galefang",
-                           "Linebreaker", "Thornwall", "Hayneedle", "Nightsliver",
+                           "Linebreaker", "Spellthorn", "Hayneedle", "Nightsliver",
                            "Emberlash", "Ironwhirl", "Gythka +2"]])
         self.assertEqual(alagorn.kinds(arms=False, magic=False), ())
         self.assertEqual(alagorn.script_chunks({("GPL ", alagorn.SCRIPT): self.script}, FIELDS, False, False), {})
@@ -274,7 +274,7 @@ class AlagornTests(unittest.TestCase):
         with mock.patch.object(alagorn, "LOCALS", 11):  # (locals 2-10 less the loop's: eight for nine weapons)
             added = self.new_ops(script, kinds)
         weapons = [op for op in added if op.code == MENU][1].args[0]["replies"]
-        shown = [r["if"] for r in weapons if r["text"][1].strip() in ("Thornwall", "Hayneedle")]
+        shown = [r["if"] for r in weapons if r["text"][1].strip() in ("Spellthorn", "Hayneedle")]
         self.assertEqual(shown, [("var", 142, 10), ("var", alagorn.FLAG_READ, alagorn.FLAGS)])
         flags = [op for op in added if op.code == SET and op.args[1] == ("var", alagorn.FLAG_SET, alagorn.FLAGS)]
         self.assertEqual([op.args[0][0] for op in flags], ["op", "n"])  # (its query; its story's clearing)
@@ -293,7 +293,7 @@ class AlagornTests(unittest.TestCase):
                                 "Boots of Elvenkind", "Tome of Understanding", "Manual of Quickness in Action", "Ring of Protection +1",
                                 "Pehtucl's Ring of Protection +1", "Cloak of Protection +1", "Inixhide",
                                 "Drakejaw", "Glasshewer", "Headsman", "Galefang", "Mindshard", "Stillwater",
-                                "Linebreaker", "Thornwall", "Thornwall Polearm", "Ashen Robe", "Veiled Robe", "Gutterward", "Ironbulwark",
+                                "Linebreaker", "Spellthorn", "Spellthorn Polearm", "Ashen Robe", "Veiled Robe", "Gutterward", "Ironbulwark",
                                 "Hayneedle", "Nightsliver", "Dunesong", "Skycutter", "Emberlash", "Ironwhirl",
                                 "Bone Great Sword +1", "Great Sword +2", "Great Sword +3", "Gythka +2", "Cahulaks +1",
                                 "Cahulaks +2", "Lotulis +1", "Lotulis +2", "Obsidian Lotulis +1", "Double Spear +1",

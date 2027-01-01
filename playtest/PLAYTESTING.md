@@ -1855,7 +1855,7 @@ For a map of ours, see also [talks on a new map](#talks-on-a-new-map).
   box's green button, then `y`. `gameflags.py n21 n22 n23` reads the counts of the last junk pile,
   haystack and wardrobe searched (6 ends one). `n47` is the temple's holes: 7 once one has been hit.
 - **The pens' weapon rack** (logs/2026-11-11-semyon-rack.md): `rackcheck.py` shows it (object
-  2599), what's in it and where any Thornwall is. In a new game answer Kurzak's greeting first: until then
+  2599), what's in it and where any Spellthorn is. In a new game answer Kurzak's greeting first: until then
   it finds no thing of the rack (logs/2026-11-25-ravager-magic-metal.md). A rack the party emptied has contents 9999 (no
   list). To open it, `startat.py 0x29 52 36`, `walkto.py 792 568` and the eye on (100,40)
   ([log](logs/2027-01-01-gerakis-double-spear.md)). Where it is: [the slave pens](ROUTE.md#the-way-west-the-stalker-pen-and-the-grate).

@@ -1447,7 +1447,7 @@ a long hold cuts out the sound. So while the gate holds the game still (`ItemGat
 between two lists during its wait (dragged in the inventory, given away). So every change to the lists is worked out from what is
 read while the gate is held: `ring.held` holds it, then reads. The helpers that write the lists (`ring.unlink`,
 `pickpocket.party_list`, `_take`, `_link`, `npcitems.add_to`, `buyback.to_pack`) read again, whatever the caller passes in. A step
-that runs every pass (the spell arrows' strays, Semyon's Thornwall) looks first without the gate, and holds it only with something to
+that runs every pass (the spell arrows' strays, Semyon's Spellthorn) looks first without the gate, and holds it only with something to
 do.
 
 **Hold it before what can't be done twice** (`itemgate.hold`), so that a refusal leaves nothing half done: before Pick Pockets' d100,
@@ -1703,7 +1703,7 @@ room for 16 yes-or-no answers.
 | Flags | What |
 |---|---|
 | 396 | Kraxis appeared with Dragonsbane (`kraxis.py`) |
-| 756-758 | Semyon's shipment: told of, Thornwall put on the rack, a party member carrying it (`semyon.py`) |
+| 756-758 | Semyon's shipment: told of, Spellthorn put on the rack, a party member carrying it (`semyon.py`) |
 | 759 | a party member killed Scar in the arena (the champions' bout due) |
 | 760-763 | the pens' defiler: met, friendly, cold, his scrolls and gear given (`kalzith.py`) |
 | 764-765 | Semyon: placed in the pens, met (`semyon.py`) |

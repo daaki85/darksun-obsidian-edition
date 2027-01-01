@@ -72,7 +72,7 @@ Two prisoners are tied up in the arena. The one beside the vulture dies whatever
 
 If he lives through that fight, he goes off to find more members. On your next visit to the slave pens he is in a pen above Celgor's. Some of your answers among the bones send him away before the fight, and then he never comes to the pens.
 
-In the pens he tells you who carries keys, which grain pots hide his gem and what the Alliance is planning. If you attack him, he fights back. With **New items** on, he also tells you about a shipment of weapons. Ask him **“Seen anything useful?”** From then on the pens' weapon rack holds **Thornwall**, a double spear +1, which only gladiators can use. Once you have it, and before you leave the pens for good, tell him **“We found what was in that crate.”** Each member gets **250 XP**, once.
+In the pens he tells you who carries keys, which grain pots hide his gem and what the Alliance is planning. If you attack him, he fights back. With **New items** on, he also tells you about a shipment of weapons. Ask him **“Seen anything useful?”** From then on the pens' weapon rack holds **Spellthorn**, a double spear +1, which only gladiators can use. Once you have it, and before you leave the pens for good, tell him **“We found what was in that crate.”** Each member gets **250 XP**, once.
 
 ### Breaking out with Scar
 

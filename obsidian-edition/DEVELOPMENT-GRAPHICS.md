@@ -1064,7 +1064,7 @@ story ([the rules](#which-colour-an-item-shines-in)):
 | Colour | Items |
 | --- | --- |
 | Fire | the Searing Blade, Emberlash, Ironwhirl, Nightsliver, Drakejaw, Headsman, Arrowbane, the Obsidian Lotulis +1, the Drake Armor, the Warden's pieces, the Sunking Crown, the Ashen Robe, the stone of the Ring of Fire Resistance (Bloodwrath is the game's own) |
-| Green | Kreenfang, Thornwall, Gutterknot, Deepbiter, Inixhide, Hornblade, Blackmace, the Chitinward pieces, the Boots of Speed, the Sling +1, the Silk Armor, the Living Cloak, the cloak and boots of Elvenkind, and three from the Green Age: Greenbright, Ironbulwark and Last Word |
+| Green | Kreenfang, Spellthorn, Gutterknot, Deepbiter, Inixhide, Hornblade, Blackmace, the Chitinward pieces, the Boots of Speed, the Sling +1, the Silk Armor, the Living Cloak, the cloak and boots of Elvenkind, and three from the Green Age: Greenbright, Ironbulwark and Last Word |
 | Violet | Glasshewer, the Terror Blade, Dag's Dagger, Mindshard |
 | Water's blue | Linebreaker, Gutterward, Dunesong, Light of Dawn, Stillwater, Hayneedle, the rings and the Cloak of Protection +1, the Veiled Robe, both magic girdles, the Amulet of Magic Resistance, the Cloak of Displacement, the Manual of Quickness in Action |
 | Blue and the white of air | Windlash, Galefang, Skycutter |

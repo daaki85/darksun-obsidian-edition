@@ -2674,7 +2674,7 @@ class DiceLog:
         quiet(lambda: kalzith.stock(self.game, new_spells))  # (once a game, by its flag)
         quiet(lambda: semyon.watch(self.game))  # (killed: never put in the pens)
         quiet(lambda: kurzak.watch(self.game))  # (Legcrusher killed: Kurzak's lines about him missing)
-        quiet(lambda: semyon.ship(self.game))  # (Thornwall onto the pens' rack, once he has told of it)
+        quiet(lambda: semyon.ship(self.game))  # (Spellthorn onto the pens' rack, once he has told of it)
         quiet(lambda: semyon.found(self.game))  # (and his word on it, once the party has it)
         if self.vulture_on:
             out += quiet(lambda: vulture.meal(self.game))  # (Dinos's script has set its flag: XP and a full rest)

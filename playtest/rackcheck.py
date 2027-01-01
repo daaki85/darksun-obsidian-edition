@@ -1,5 +1,5 @@
 # rackcheck.py: the slave pens' weapon rack (object 2599; the old 2563 and the game's 1647 too): its map
-# thing, place, item type and the list of what's in it; and wherever a Thornwall is. Read-only.
+# thing, place, item type and the list of what's in it; and wherever a Spellthorn is. Read-only.
 import os, struct; HERE = os.path.dirname(os.path.abspath(__file__))
 exec(open(os.path.join(HERE, 'live.py')).read())
 from dsloader import ring, game, worldgear
@@ -19,6 +19,6 @@ for obj in (worldgear.PENS_RACK_OBJECT, 2563, 1647):
 n = 0
 for t in range(ring.THING_COUNT):
     for i, rec in it.chain(t):
-        if struct.unpack_from('<H', rec, game.ITEM_NAME)[0] == worldgear.THORNWALL:
-            print('Thornwall at thing', t, 'item', i)
+        if struct.unpack_from('<H', rec, game.ITEM_NAME)[0] == worldgear.SPELLTHORN:
+            print('Spellthorn at thing', t, 'item', i)
 print('RACK_TYPE', worldgear.RACK_TYPE)

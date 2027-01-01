@@ -46,7 +46,7 @@ class PictureTests(unittest.TestCase):
 
     def test_drawn_magic_items_have_traveling_highlights(self):
         groups = (
-            (icons.GREEN, ("Gutterknot", "Thornwall", "Ironbulwark", "Bracers of Defense", "Bracers of Defense AC 5")),
+            (icons.GREEN, ("Gutterknot", "Spellthorn", "Ironbulwark", "Bracers of Defense", "Bracers of Defense AC 5")),
             (icons.WATER, ("Gutterward", "Hayneedle", "Bracers of Defense AC 4", "Bracers of Defense AC 2")),
             (icons.MIND, ("Glasshewer",)),
             (icons.FIRE, ("Drakejaw", "Nightsliver")),
@@ -155,7 +155,7 @@ class PictureTests(unittest.TestCase):
     def test_every_magic_icon_glows_like_the_games(self):
         """No drawn Loader icon glows in more than its glint_budget."""
         for name, _, _, _, make in icons.ICONS:
-            if "Bracers" not in name and name not in ("Gutterknot", "Drakejaw", "Glasshewer", "Thornwall", "Gutterward",
+            if "Bracers" not in name and name not in ("Gutterknot", "Drakejaw", "Glasshewer", "Spellthorn", "Gutterward",
                                                       "Ironbulwark", "Hayneedle", "Nightsliver", "Darts +1"):
                 continue
             with self.subTest(name=name):

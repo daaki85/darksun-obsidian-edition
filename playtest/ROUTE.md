@@ -140,9 +140,9 @@ The way to the grate, from the scripts and the region file, and the cluebook:
   - **Hack** is offered for the first melee weapon in either hand, and the search for one runs as the menu is made, before the question. To take it
     away: `itemedit.py 0 2 slot=3`, then `itemedit.py 0 3 slot=2`, just after loading, puts Cromwell's Bow in the weapon hand and the Axe out. Then
     only Rip it open and Leave are left.
-- **The weapon rack** (Thornwall's, object 2599) is at square (48, 34), map (779, 550), in the room
+- **The weapon rack** (Spellthorn's, object 2599) is at square (48, 34), map (779, 550), in the room
   west of the door at (65, 38-39); from (52, 36) beside it the game has made it. Its contents (map
-  object 478 on 2026-11-04): Polearm, Quarterstaff, Polearm, Axe, with Thornwall first once
+  object 478 on 2026-11-04): Polearm, Quarterstaff, Polearm, Axe, with Spellthorn first once
   Semyon has told of the shipment (flags 756, then 757). `rackcheck.py` reads it.
 - **The cluebook's map**: #10 Pehtucl's ambush (Bloodwrath on his body), #11 the stalker pen, #12 the sewer grate (a failed try can be tried again),
   #15 the campfire.

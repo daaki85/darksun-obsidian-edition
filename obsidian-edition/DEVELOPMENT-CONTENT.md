@@ -1483,7 +1483,7 @@ record renumbered, and the person's entity in the copy of the region's file poin
 | 2562 | 71 | a Magera | Drakejaw | 122, `RGN08.GFF` |
 | 2585 | 2266 | a skeleton of the warrens | Gutterward | 85, `RGN28.GFF` |
 | 2598 | 215 | a thri-kreen of the Gem Fields | Skycutter, the Chitinward's legs | 22, `RGN06.GFF` |
-| 2599 | 1647 | the slave pens' weapon rack (the Lower Castle's is 1647 too) | a javelin; Thornwall later ([Semyon](#semyon)) | 131, `RGN29.GFF` |
+| 2599 | 1647 | the slave pens' weapon rack (the Lower Castle's is 1647 too) | a javelin; Spellthorn later ([Semyon](#semyon)) | 131, `RGN29.GFF` |
 | 2610 | 181 | a gladiator of the pens | a trikal | 175, `RGN29.GFF` |
 | 2622 | 59 | a guard | Double Spear +1 | 84, `RGN26.GFF` |
 | 2623 | 123 | a slaver guard | Trikal +1 | 283, `RGN14.GFF` |
@@ -2003,13 +2003,13 @@ script 5 hides his talk of it there by the same flag.
 **The weapon shipment** is a small quest (the Loader's flags 756 to 758; the game's run to 755):
 
 1. His answer to "Seen anything useful?" sets flag 756.
-2. Each pass in the pens with it set and flag 757 not, `semyon.ship` puts Thornwall on the
+2. Each pass in the pens with it set and flag 757 not, `semyon.ship` puts Spellthorn on the
    pens' weapon rack, then sets 757. The rack is found by its object (2599) among the map objects. The game makes a region's objects
    as the party comes near them, so nothing happens until it has made the rack. Its item type, 6Ch, is a coffin's too. The sword is an
    item record from the game's free list, first in the rack's contents
-   list (the object its +8 names), and from then on kept and saved as any item. It is a double spear +1 (`worldgear.THORNWALL_1`, object 2762). Up to 3.0.8 it was a bone polearm +1
-   (object 2572), and both have the same name (`worldgear.THORNWALL`), which is what the Loader looks for. So a polearm in a saved game stays as it
-   is, no second Thornwall is made, and Semyon's talk and Alagorn's story count either. A Thornwall somewhere already
+   list (the object its +8 names), and from then on kept and saved as any item. It is a double spear +1 (`worldgear.SPELLTHORN_1`, object 2762). Up to 3.0.8 it was a bone polearm +1
+   (object 2572) called Thornwall. Both have the same name number (`worldgear.SPELLTHORN`), which is what the Loader looks for, so an older save's reads Spellthorn too. So a polearm in a saved game stays as it
+   is, no second Spellthorn is made, and Semyon's talk and Alagorn's story count either. A Spellthorn somewhere already
    (the rack's data had it from 1.2.0 to 2.13.4, so a save from then that has been
    to the pens) sets 757 with none made.
 3. Once a party member carries it (any of its three item lists, or a bag in one), `semyon.found` sets flag 758. "Seen anything

@@ -86,7 +86,7 @@ This table sorts the weapons by material, and then by kind. For the kind alone, 
 | ![](docs/items/parting-staff.png) | Wooden | Parting Staff | +1 | hidden in a sewer hole in the Tari's warrens, where the elders of the high warren keep it (the Skull Elder objects if he sees you take it) |
 | ![](docs/items/double-spear-plus2.png) | Wooden | ***Double Spear +2*** | +2, for gladiators only; [twirl and extra attack](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal) | carried by one of **Arant's Guards** at the captured gladiators' camp |
 | ![](docs/items/double-spear-plus1.png) | Wooden | ***Double Spear +1*** | +1, for gladiators only; [twirl and extra attack](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal) | carried by one of the six **Guards** at the Fields' gate; Lowest Sun's festival prize ([festivals](PEOPLE.md#festival-prizes), first year) |
-| ![](docs/items/thornwall.png) | Wooden | ***Thornwall*** | a double spear +1, for gladiators only; [twirl and extra attack](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal). A saved game that already holds it as a bone polearm +1 keeps it so | on the slave pens' **weapon rack**, once **Semyon** has told you in his pen about the weapon shipment. Tell him what you found [before you leave the pens](PEOPLE.md#semyon) |
+| ![](docs/items/spellthorn.png) | Wooden | ***Spellthorn*** | a double spear +1, for gladiators only; [twirl and extra attack](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal). In an older saved game, a bone polearm +1 called Thornwall is renamed Spellthorn and stays a polearm | on the slave pens' **weapon rack**, once **Semyon** has told you in his pen about the weapon shipment. Tell him what you found [before you leave the pens](PEOPLE.md#semyon) |
 | ![](docs/items/trikal-plus2.png) | Wooden | ***Trikal +2*** | +2, for gladiators only; reaches two squares; if you are [specialized](WEAPON-SPECS.md) in the trikal, your hits can trip a foe ([trikal](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal)) | carried by one of the four **Magera** guarding the way from the Ssuran Ruins into the Wyrm Belly |
 | ![](docs/items/trikal-plus1.png) | Wooden | ***Trikal +1*** | +1, for gladiators only; reaches two squares; if you are [specialized](WEAPON-SPECS.md) in the trikal, your hits can trip a foe | carried by one of the elven slavers' **Slaver Guards** (the Templar's men) |
 
@@ -139,7 +139,7 @@ Use this table to find magic weapons of the kind that your character [chose](WEA
 | Staff sling | ***Windlash*** +1 |
 | Two-handed sword | ***Great Sword +3***, ***Great Sword +2***, ***Bone Great Sword +1*** |
 | Lotulis | ***Lotulis +2***, ***Lotulis +1***, ***Obsidian Lotulis +1*** |
-| Double spear | ***Double Spear +2***, ***Double Spear +1***, ***Thornwall*** +1 |
+| Double spear | ***Double Spear +2***, ***Double Spear +1***, ***Spellthorn*** +1 |
 | Trikal | ***Trikal +2***, ***Trikal +1*** |
 | Javelin | ***Javelin +1*** |
 | Darts | ***Darts +1*** |
@@ -361,7 +361,7 @@ In the slave pens, a chest holds bone scale for the chest, the arms ![](docs/ite
 
 The tables above have them all: the magic ones in ***bold italics***, the plain ones marked **new**. [Wake's items](ITEMS-RAVAGER.md) has the sequel's.
 
-A new game has everything. In a game you have already begun, people carry the new gear only in areas you haven't entered yet. The arena's ring and Thornwall come from the Loader itself, so keep it running. A thief can [steal](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) Shadowseeker, Gutterknot and Mindshard.
+A new game has everything. In a game you have already begun, people carry the new gear only in areas you haven't entered yet. The arena's ring and Spellthorn come from the Loader itself, so keep it running. A thief can [steal](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) Shadowseeker, Gutterknot and Mindshard.
 
 The shops of Teaquetzl and of the Grey Isles' merchants' isle sell six kinds of weapon from Wake: two-handed swords, lotulis, double spears, trikals, javelins and darts. The merchants' isle has a metal two-handed sword and a metal lotulis. A metal javelin lies on the weapon rack in the slave pens. Melkor in Gedron sells an obsidian lotulis and a bone Great Sword, which is a two-handed sword.
 

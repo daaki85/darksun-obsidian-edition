@@ -69,8 +69,8 @@ DRAKEJAW = (
     "......ba",
 )
 
-# Thornwall as it was up to 3.0.8, a polearm (a saved game keeps its own), and the double spear it is now
-THORNWALL_POLEARM = (
+# Spellthorn as it was up to 3.0.8, a polearm (a saved game keeps its own), and the double spear it is now
+SPELLTHORN_POLEARM = (
     "....*i*.............................",
     "...*iii*aa..........................",
     ".i*iiiii*o..........................",
@@ -109,7 +109,7 @@ THORNWALL_POLEARM = (
     "..................................b.",
 )
 
-THORNWALL = (
+SPELLTHORN = (
     "I...................................",
     ".I*.................................",
     ".oI*................................",
