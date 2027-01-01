@@ -77,6 +77,7 @@ flights, the Flameblade). Tests: `tests/test_icons.py` (`test_glow_sparks`, and 
   - A picture that a plain item shows too isn't changed: the spell scrolls and the Helm +1 get copies (pictures 2970 and 2971).
   - Celgor's six scrolls have no record in the objects file, so `stillshine.CELGORS` names their objects.
   - An area's item shines only if it is magic, so the Old Metal Helm keeps its secret, though it is drawn as Grey's Scale's helm.
+    Shattered Lands' ripple colours (224 to 239) don't count as a shine there, so a copy of the Living Cloak gets one too.
   - Doors, walls, traps and the Grappling hook stay still.
 
   Tests: `tests/test_stillshine.py`.

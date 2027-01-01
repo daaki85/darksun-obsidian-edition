@@ -44,10 +44,11 @@ def runs(sequel: bool):
         (icons.FIRE, icons.GREEN, icons.MIND, icons.WATER)
 
 
-def still(rows, sequel: bool) -> bool:
-    """Whether fewer than LEAST of ROWS' dots are in a cycled run."""
+def still(rows, sequel: bool, ripples: bool = True) -> bool:
+    """Whether fewer than LEAST of ROWS' dots are in a cycled run. Without RIPPLES, Shattered Lands' runs for the ripple in an
+    area's ground (ravshine.SL_RIPPLES) don't count: their colors are the area's, so an item with no others has no shine."""
     from . import ravshine
-    cycled = ravshine.CYCLED if sequel else ravshine.SL_CYCLED
+    cycled = ravshine.CYCLED if sequel else ravshine.SL_CYCLED if ripples else {p for run in runs(False) for p in run}
     return sum(p in cycled for row in rows for p in row if p is not None) < LEAST
 
 
@@ -153,7 +154,7 @@ def area_icon(picture: bytes, name, palette, sequel: bool) -> bytes:
         rows = (sequelicons.decode if sequel else icons.decode)(picture)
     except (ValueError, IndexError, StopIteration, struct.error):
         return picture
-    if not palette or not still(rows, sequel):
+    if not palette or not still(rows, sequel, ripples=False):
         return picture
     color = AREA_COLORS.get(name) if isinstance(name, str) else None
     return icons.encode(shone(rows, color_of(rows, palette, sequel) if color is None else color, palette, sequel))

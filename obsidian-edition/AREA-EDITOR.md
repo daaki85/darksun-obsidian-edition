@@ -721,6 +721,8 @@ Where you choose by name, the first row shows what the stock item has. In Shatte
 instead of casting a spell. Charges of 1 to 15 are then added to
 the score, and 16 to 31 make it at least that.
 
+An item with a bonus above 0 or a power is magic, and its picture shines in the game like any other magic item's.
+
 The Druid's Grey's Scale on the Grey Isles has stock item 1033, material metal, ac 3,
 bonus 2, the power Resist Fire and **grey-scale** for both picture and worn look. In Wake of
 the Ravager start a chest piece like it from 813.

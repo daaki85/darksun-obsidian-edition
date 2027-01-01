@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Every item made magic in the map editor shines** (Shattered Lands, branch `claude/editor-items-shine`; Daaki's question, 2027-01-01)
+
+- **Fixed**: copies of the Living Cloak, El's Drinker, a wand, a necklace and a few more lay still when given a bonus or a power, since the ground's ripple colours in their
+  pictures counted as a shine (`stillshine.still`).
+- **Docs**: the map editor's guide tells which items shine.
+
 **A Rescuer learns Tend Wounds** (both games, branch `claude/rescuer-tend-wounds`; Daaki, 2027-01-01)
 
 - **Changed**: a Rescuer knows Tend Wounds from ranger level 6, by the Seeker's rule: a check against WIS -2 after a fight, then 1d3 hit points for every three ranger levels to each wounded
