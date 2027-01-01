@@ -31,3 +31,17 @@ It runs when a script puts a creature into a running fight. With the piece mende
 
 With the switch off the party stopped breathing (one picture in 7 seconds, 38 with it on). The film strip under Options in the game menu
 is the same switch. A magic weapon's shimmer goes on either way, so compare a part of a figure that has none.
+
+## The Guards in the museum (Wake, Codex's part 3)
+
+`Jcokwasd.SAV`, `startat.py --rav 0x3C 42 27`, then object 54 put down twice: `--run 259100368f018f2b8f1b8f068f00` and `--run
+259100368f018f288f1b8f068f00228f129100368f078f00`. They don't attack by themselves: the attack pointer on one starts it. The boxes put down more as the
+party moves, five in all, some of them into the running fight. Three rounds to the end, the log whole.
+
+## A pick window left without a pick
+
+The award `--run 217ffe03e8` after a test edit of the class, level and XP. EXIT, then EXIT in YOU HAVE MORE.
+
+- **The species enemy** (Shattered Lands): asked again after a save and a load.
+- **Psionic powers** (a psionicist 3 at 8,000 XP, then 4 at 16,000; both games): none learned, and the next level offers its own two alone. In Shattered
+  Lands a load brings none back either.
