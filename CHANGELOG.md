@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The combat log names the right attacker** (both games, branch `claude/release-3-0-8`; found playing the joined build, 2026-12-31)
+
+- **Fixed: the combat log**: "Merzol's last attack with the double spear goes to Cilla" told of a Gladiator's. The game numbers people anew as they move, and the log
+  looked the number up a moment later. It now names whoever struck just before, in the same attack.
+
 **Creature sizes checked against the 2nd edition books** (both games, #2042; Daaki's cards, 2026-12-31)
 
 - **Changed**: thri-kreen are large in both games, the party's too. No longer large: the five spiders, the Daggoran, the Fire Eel and the Screamer Beetle in Shattered Lands, and

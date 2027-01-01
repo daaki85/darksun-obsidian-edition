@@ -3089,6 +3089,8 @@ class ManualGroup3Tests(unittest.TestCase):
                          ["    Dag's last attack with the lotulis goes to Mountain Stalker, beside Daaki "
                           "(weapon spec: the last attack goes to a second enemy)"])
         self.assertTrue(say(dicelog.MANUAL_SECOND, 0x29, 0, 1, 1)[0].endswith("(weapon spec: the last attack goes to a second enemy, for 1 less damage)"))
+        log._last_attacker = "Gladiator"  # (whose swing came before: the number in the record may be another's by now)
+        self.assertTrue(say(dicelog.MANUAL_SECOND, 0x29, 0, 1, 0)[0].startswith("    Gladiator's last attack"))
 
     def test_piercing_line(self):
         """The gythka's piercing attack's wound (KIND_MANUAL 18: target, attacker, wounds, the AC now)."""

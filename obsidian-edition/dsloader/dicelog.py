@@ -4898,7 +4898,10 @@ class DiceLog:
         if e.raw == MANUAL_SECOND:
             weapon, less = ("double spear", ", for 1 less damage") if c else ("lotulis", "")
             self._second_head = (who, a, False) if c else None
-            return [f"    {self._name(a)}'s last attack with the {weapon} goes to {name}, beside {self._name(b)} "
+            # (the swing before it is the same attacker's. The game numbers the things on the map anew as people move,
+            # so by now A can be somebody else's number: a Gladiator's second foe was told as Merzol's, 2026-12-31)
+            wielder = self._last_attacker or self._name(a)
+            return [f"    {wielder}'s last attack with the {weapon} goes to {name}, beside {self._name(b)} "
                     f"(weapon spec: the last attack goes to a second enemy{less})"]
         if e.raw == MANUAL_STINK:
             if b == STINK_SAVES:  # (the game's save line next, named for it: _save_line)
