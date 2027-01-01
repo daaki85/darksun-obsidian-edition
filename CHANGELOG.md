@@ -87,6 +87,12 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Changed: older saves**: a Mind Warrior keeps the powers it knows, and gets the lost PSP back at the party's next XP.
 - **Dev**: `PROBE_CR_PSP` and the sequel's `CR_PSP` are gone with their patches. Recompiled's wide board counts the picks itself (its pull request goes with this one).
 
+**The Tarrasque's death scene can be seen** (Wake of the Ravager, branch `claude/tarrasque-death-scene`; Daaki, 2027-01-01)
+
+- **Fixed**: the scene has 33 pictures, and most of them went by unseen, in the unchanged game too: the game's pause takes the timer for a slower one, and
+  0.4 s was over in about 15 ms. Each picture stays for about a quarter of a second now. Every other pause in the game is as it was.
+- **Dev**: `dos/rav_scene_wait.asm` gives the game's delay a second way to wait, in ticks of the BIOS clock, which the scene's three waits ask for; `tests/test_ravscenewait.py`.
+
 **Thieves learn Juggling and Close-quarter Fighting** (both games, branch `claude/thief-juggling-close-quarter`; Daaki, 2027-01-01)
 
 - **New**: Juggling from thief level 3: once a round, a dart, chatkcha, sling stone or thrown dagger that would hit the thief is caught on a DEX -2 check (Player's Handbook p. 82, Skills & Powers p. 145).
