@@ -87,10 +87,10 @@ choose a save to try again from.
 
 1. Kurzak, a guard, meets you downstairs. Click an answer, or press its number. **Goodbye** ends the talk. If you can't see it, click
    the arrow below **MORE**.
-2. Is somebody badly hurt? Press **U** and click Cilla, who can heal. Press the button that says MAGE until it says CLERIC. Click
-   **Cure Light Wounds**, then the face of whoever is hurt.
+2. Is somebody badly hurt? Press **U** and click Cilla, who can heal. **1** Press the button that says MAGE until it says CLERIC.
+   **2** Choose **Cure Light Wounds**. **3** Click the injured face.
 
-   ![The USE window: the four faces on the left, Cilla's healing spells on the right](docs/first-evening-heal.png)
+   ![The USE window: 1, the button that now says CLERIC. 2, the spell Cure Light Wounds. 3, the face of Gerakis, who is hurt](docs/first-evening-heal.png)
 3. Walk west with Kurzak. At the gate he tells you of "a place to rest down the east hall".
 4. Go through the gate and east along the hall, then south. The door you want is on the east side. Click it with the eye to open it.
 5. Walk in. There is a ring of stones on the floor. Click it with the eye and choose **Rest for eight hours**. Your healers use the spells

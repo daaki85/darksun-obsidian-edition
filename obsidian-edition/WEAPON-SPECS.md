@@ -15,8 +15,6 @@ They get less from it, so the game gives their choice another name:
 This manual says **chosen weapon** where a sentence is about more than one of the three. Every ranger but a [Seeker](KITS.md#seeker) is also
 an expert with the bow, without choosing it.
 
-How it works: [DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#weapon-specialization).
-
 ## Contents
 
 - [The twenty-two weapon specs](#the-twenty-two-weapon-specs)

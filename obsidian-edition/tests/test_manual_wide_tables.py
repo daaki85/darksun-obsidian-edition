@@ -1,43 +1,49 @@
 """The manual's wide tables on a phone: a line over a table tells that more columns are out of sight, and goes when
-the last one shows (manualsearch.js's end, Codex's review, issue #2058). On a wide window no table has it. Run in
-Chromium with Playwright, skipped where test_codex_1046's is."""
+the last one shows (manualsearch.js's end, Codex's review, issue #2058). On a wide window no table has it. The code
+runs in Node with a page of two tables made here, so that GitHub runs it too (it has no Playwright)."""
 
 import json
-import os
 import pathlib
 import subprocess
 import unittest
 
-from tests.test_codex_1046 import MANUAL, WHY
+from dsloader import manual
 
-LOOK = """
-const { chromium } = require('playwright');
-(async () => {
-  const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
-  const page = await browser.newPage({ viewport: { width: 360, height: 740 } });
-  const cues = () => page.evaluate(() => [...document.querySelectorAll('.more-columns')].map(c => !c.hidden));
-  await page.goto(process.argv[1]);
-  const phone = await cues();
-  await page.evaluate(() => { document.querySelector('.tablewrap').scrollLeft = 9999; });
-  await page.waitForFunction(() => document.querySelector('.more-columns').hidden);
-  const scrolled = await cues();
-  await page.setViewportSize({ width: 1400, height: 800 });
-  await page.waitForFunction(() => [...document.querySelectorAll('.more-columns')].every(c => c.hidden));
-  console.log(JSON.stringify({ phone, scrolled }));
-  await browser.close();
-})().catch(e => { console.error(String(e)); process.exit(1); });
+CODE = pathlib.Path(manual.__file__).with_name("manualsearch.js")
+START = "// A table wider than its page scrolls sideways."
+
+PAGE = """
+const heard = {};
+function table(width) {
+  const own = {}, wrap = { scrollLeft: 0, clientWidth: 320, scrollWidth: width, previousSibling: null,
+    addEventListener: (name, f) => { own[name] = f; }, hear: name => own[name]() };
+  wrap.parentNode = { insertBefore: (cue, before) => { before.previousSibling = cue; } };
+  return wrap;
+}
+const tables = [table(900), table(320)];
+globalThis.document = { querySelectorAll: () => tables, createElement: tag => ({ tag }) };
+globalThis.window = { addEventListener: (name, f) => { heard[name] = f; } };
+eval(process.argv[1]);
+const shown = () => tables.map(t => !t.previousSibling.hidden), seen = { words: tables[0].previousSibling.textContent, phone: shown() };
+tables[0].scrollLeft = 580; tables[0].hear("scroll");
+seen.scrolled = shown();
+tables[0].scrollLeft = 0; tables[0].clientWidth = 900; heard.resize();
+seen.wide = shown();
+console.log(JSON.stringify(seen));
 """
 
 
-@unittest.skipIf(WHY, WHY)
 class WideTableTests(unittest.TestCase):
     def test_the_line_over_a_wide_table(self):
-        page = pathlib.Path(MANUAL, "features.html").as_uri()
-        run = subprocess.run(["node", "-e", LOOK, page], capture_output=True, text=True, timeout=120, env=dict(os.environ))
+        code = CODE.read_text(encoding="utf-8")
+        self.assertEqual(code.count(START), 1)
+        run = subprocess.run(["node", "-e", PAGE, code[code.index(START):]], capture_output=True, text=True, timeout=60)
         self.assertEqual(run.returncode, 0, run.stderr)
         seen = json.loads(run.stdout)
-        self.assertTrue(seen["phone"] and all(seen["phone"]), seen)
-        self.assertEqual(seen["scrolled"], [False] + seen["phone"][1:])
+        self.assertEqual(seen["words"], "Swipe for more columns \u2192")
+        self.assertEqual(seen["phone"], [True, False])
+        self.assertEqual(seen["scrolled"], [False, False])
+        self.assertEqual(seen["wide"], [False, False])
 
 
 if __name__ == "__main__":

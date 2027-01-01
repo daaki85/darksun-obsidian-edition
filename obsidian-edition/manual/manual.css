@@ -113,7 +113,9 @@ main { max-width: 80ch; }
 ol { padding-left: 24px; margin: 6px 0; }
 li > p { margin: 6px 0; }
 main img { max-width: 100%; height: auto; image-rendering: pixelated; vertical-align: middle; }
-main p > img, main li > img { display: block; margin: 12px 0; border: 1px solid var(--line); }
+main p > img, main li > img, .enlarge { display: block; margin: 12px 0; border: 1px solid var(--line); }
+.enlarge { width: fit-content; max-width: 100%; box-sizing: border-box; cursor: zoom-in; }
+.enlarge img { display: block; }
 td img { image-rendering: pixelated; }
 main a[id] { scroll-margin-top: 64px; }  /* (an anchor in a line: what stands over it shows too) */
 main tr:has(:target) td { background: color-mix(in srgb, var(--sun) 14%, transparent); }

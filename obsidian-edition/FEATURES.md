@@ -120,7 +120,7 @@ This is the list of what the mod adds or changes, in eight tables. Each line lin
 | Feature | What you get | In the original games | Game | Turn off? |
 |---|---|---|---|---|
 | <a id="new-wizard-spells"></a>**New wizard spells** | [Six new spells](MAGIC.md#the-mods-new-spells) of levels 1 and 2, Fogbolt and Spook among them | – | both | yes |
-| <a id="6th-level-priest-spells"></a>**6th-level priest spells** | From level 11 clerics and druids can cast [ten spells of level 6](MAGIC.md#level-6), Heal among them | Not in Shattered Lands | both | yes |
+| <a id="6th-level-priest-spells"></a>**6th-level priest spells** | From level 11 clerics and druids gain spells of level 6, Heal among them. There are [ten](MAGIC.md#level-6), and the [sphere](MAGIC.md#who-gets-which-priest-spells) and the kit decide which of them each one gets | None in Shattered Lands, eight in Wake | both | yes, the new ones |
 | <a id="nine-high-level-wizard-spells-wake-of-the-ravager"></a>**Nine high-level wizard spells** | [Nine more spells](MAGIC.md#wizard-spells-of-level-8) of levels 8 and 9, and Mislead of level 6 | – | Wake | yes |
 | <a id="four-great-cleric-spells-wake-of-the-ravager"></a>**Four great cleric spells** | [Three spells of level 9](MAGIC.md#levels-8-to-10-in-wake), and Elemental Swarm of level 10 | – | Wake | yes |
 | <a id="the-enemies-strongest-spells"></a>**The enemies' strongest spells** | Some strong enemies [cast the best spells they know](MAGIC.md#wizard-spells-of-level-6) | A fault kept them from it | both | yes |

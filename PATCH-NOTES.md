@@ -21,9 +21,9 @@ Each release also has these notes as a web page, [`patch-notes.html`](https://gi
 - **Quicker play.** Keys to choose a target, loot a body, sell plain gear and open every screen, quick saves and autosaves, 40 save slots, a faster default speed, and no copy protection.
 - **Bugs fixed.** The main fixes are under [Bug Fixes](#bug-fixes); every one, with what the game did, is in [the game's bugs, fixed](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/GAME-BUGS.md).
 - **Wake of the Ravager too.** The sequel starts from the Loader with most of the mod, and your party can go on into it ([Wake of the Ravager](#wake-of-the-ravager)).
-- **Your choice.** You can switch off the new content and a few of the rules in the Loader's Options. The rest is always on. Shattered Lands runs from patched copies, and it loads saves made with the original game. Wake of the Ravager's saves are converted for the mod, and a copy of each is kept (see [Your Saved Games](#your-saved-games)).
+- **Your choice.** You can switch off some additions and rules in the Loader's Options. The **Turn off?** column of [Mod features](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/features.html) shows which. Shattered Lands runs from patched copies, and it loads saves made with the original game. Wake of the Ravager's saves are converted for the mod, and a copy of each is kept (see [Your Saved Games](#your-saved-games)).
 
-Each change is tagged. **[Fixed]** is a bug of either game, or a rule that it got wrong against its manual or AD&D. **[Changed]** and **[New]** are the mod's choices. The links go to the page of the manual that tells more. [Mod features](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/features.html) lists every change in short tables, and says for each whether you can turn it off.
+Each change is tagged. **[Fixed]** is a bug of either game, or a rule that it got wrong against its manual or AD&D. **[Changed]** and **[New]** are the mod's choices. The links go to the page of the manual that tells more.
 
 ## In the Game's Screens
 

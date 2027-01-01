@@ -107,7 +107,9 @@ main { max-width: 80ch; }
 ol { padding-left: 24px; margin: 6px 0; }
 li > p { margin: 6px 0; }
 main img { max-width: 100%; height: auto; image-rendering: pixelated; vertical-align: middle; }
-main p > img, main li > img { display: block; margin: 12px 0; border: 1px solid var(--line); }
+main p > img, main li > img, .enlarge { display: block; margin: 12px 0; border: 1px solid var(--line); }
+.enlarge { width: fit-content; max-width: 100%; box-sizing: border-box; cursor: zoom-in; }
+.enlarge img { display: block; }
 td img { image-rendering: pixelated; }
 main a[id] { scroll-margin-top: 64px; }  /* (an anchor in a line: what stands over it shows too) */
 main tr:has(:target) td { background: color-mix(in srgb, var(--sun) 14%, transparent); }
@@ -274,8 +276,15 @@ def inline(text: str, link: Optional[Callable[[str], str]] = None) -> str:
     out = re.sub(r'<a id="[\w-]+"></a>', lambda m: keep(m.group(0)), out)  # (an anchor: where a link to a place in a page lands)
     out = re.sub(r"\\([\\`*_\[\]()#|!.<>{}+-])", lambda m: keep(html.escape(m.group(1), quote=False)), out)
     out = html.escape(out, quote=False)
-    out = re.sub(r"!\[([^\]]*)\]\(([^)\s]+)\)",
-                 lambda m: f'<img src="{html.escape(link(html.unescape(m.group(2))))}" alt="{html.escape(html.unescape(m.group(1)))}">', out)
+
+    def picture(m) -> str:
+        source, alt = html.escape(link(html.unescape(m.group(2)))), html.escape(html.unescape(m.group(1)))
+        image = f'<img src="{source}" alt="{alt}">'
+        if not alt or m.group(0) != m.string.strip():
+            return image
+        # (a picture on a line alone leads to itself in full: a phone shows a wide one too small to read)
+        return f'<a class="enlarge" href="{source}" aria-label="Enlarge the picture: {alt}">{image}</a>'
+    out = re.sub(r"!\[([^\]]*)\]\(([^)\s]+)\)", picture, out)
     out = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)",
                  lambda m: f'<a href="{html.escape(link(html.unescape(m.group(2))))}">{m.group(1)}</a>', out)
     out = re.sub(r"\*\*\*(?!\s)(.+?)(?<!\s)\*\*\*", r"<strong><em>\1</em></strong>", out)
@@ -486,7 +495,7 @@ class Page:
                 self.title = self.title or text
                 continue
             if level == 2:
-                skipping = text == "Contents"  # (the page's index takes its place)
+                skipping = text in ("Contents", "On this page")  # (the page's index takes its place)
                 if skipping:
                     continue
                 if in_section:

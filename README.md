@@ -52,7 +52,8 @@ about the old folder. Choose **New version**, and it first copies your options, 
 ask, or you play in DOSBox, [copy them yourself](obsidian-edition/SAVES.md#updating).
 
 **Do you change between DOSBox and Dark Sun Recompiled?** They may read [different copies of the same
-save](obsidian-edition/SAVES.md#where-your-saves-are). Back up both games before you change.
+save](obsidian-edition/SAVES.md#where-your-saves-are). [Back up](obsidian-edition/SAVES.md#back-up-first) both games before you
+change, and the data folder too if you have one.
 
 ## Documentation
 
@@ -92,8 +93,8 @@ page](https://github.com/daaki85/darksun-obsidian-edition/releases).
 
 Obsidian Edition is a fan project, not affiliated with or endorsed by the
 owners of Dark Sun or Dungeons & Dragons, whose names and trademarks are
-theirs. It includes none of the games' files: you need your own copies, from
-GOG. Screenshots and item pictures in these pages are taken from the
+theirs. It includes none of the games' files: you need your own copies.
+Screenshots and item pictures in these pages are taken from the
 games to show what the mod does.
 
 The [GNU General Public License v3.0](LICENSE) covers Obsidian Edition's own

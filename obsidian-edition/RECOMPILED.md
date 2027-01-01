@@ -210,7 +210,6 @@ while they stand, in both games:
 - **A druid changed into a beast** ([Shapeshift](CHARACTERS.md#shapeshift)) moves as the beast does.
 
 **F6** stops these movements and starts them again. In a fight **A** does the same. In DOSBox only the arena's crowd and its Announcer move while they stand.
-([Developer notes](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand).)
 
 ![A moving picture: a wyvern beats its wings, a mastyrial works its pincers, a jaguar swings its tail and a screamer beetle clicks its jaws, while the party breathes](docs/moving-figures-beasts.gif)
 

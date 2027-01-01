@@ -59,8 +59,6 @@ The journal follows your saves. Load an earlier save and it goes back to that po
 
 **Speakers.** The games show a face but no name. The Loader adds the name where it can tell. Two people who share a face may show as both names, or as a role such as Guard. Text without a face is Narration. To name a speaker yourself, right-click the name, or click **Name speaker...** for the last one who spoke. Leave the name empty to undo it.
 
-[Journal developer notes](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-journal-tab).
-
 ### The dice log
 
 **Alt+L** opens the dice log. It shows the game's rolls with what came of each, and a summary after each fight. [The dice log, line by line](DICE-LOG.md) explains how to read it. Three boxes change what you see:
@@ -94,7 +92,7 @@ A line under the title tells you when a newer version is out. Click **Open its p
 **Alt+O** opens the **Options** tab. Click a heading to open or close its section: ▸ is closed and ▾ is open. To turn a feature off, clear the box beside
 it. For example, open **Saves** and clear **Quick save and quick load**. You can leave **Autosave** on.
 
-![The Options tab with the section Rules and characters open: each option has a box to tick, and starts with Now or Next start](docs/loader-options.png)
+![The Options tab with the section Saves open. The box of Quick save and quick load is clear. Autosave is still on](docs/loader-options.png)
 
 - **[Now]** before an option means that it changes the game you are playing.
 - **[Next start]** means that you have to start the game again first.

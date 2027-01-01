@@ -11,28 +11,34 @@ layout file, and the Loader makes a playable copy when you start the game.
 
 ## Your first map in ten minutes
 
-You'll copy a map, put a druid on it who answers two questions, and meet them
-in the game. You need the mod, with both games installed, and any saved game
-of the one your map is for. The steps are for Shattered Lands.
+You need the mod, with both games installed, and a save of the game your map is
+for. Make that save outside a fight and away from your new map. The steps are
+for Shattered Lands.
 
-*In Wake of the Ravager* they are the same, but choose that game's folder in
-step 1. In step 2 the first map is **Forest**, and the last free number is 91.
+*In Wake of the Ravager*, [back up your saves](SAVES.md#back-up-first) first. The Loader
+[converts them](RAVAGER.md#your-sequel-saves-are-converted) even for a test. The
+steps are the same, but choose that game's folder in step 1. In step 2 the first map is **Forest**, and the last free number is 91.
 In step 3 place **Aravinda**, who is on the first page of **Objects**, on the
 path just below the stone doorway, at square 33, 22. The bottom bar shows the
 square under the pointer. In step 6 start at 35, 22 and load a Wake save.
 
-1. Double-click **Area Editor.bat** beside the Loader and choose the original
-   game folder. The first time, it needs the internet for a minute or two to
-   install Pillow, the picture library it draws with. Close the **Map numbers**
-   list.
+1. On Windows, double-click **Area Editor.bat** beside the Loader. The first
+   time, it needs the internet for a minute or two to install Pillow, the picture
+   library it draws with. On Linux, install Tk and Pillow yourself
+   (`sudo apt install python3-tk python3-pil.imagetk` on Debian and Ubuntu). Then run
+   `python3 -m dsloader.editor` in the mod's folder. Choose the
+   original game folder, and close the **Map numbers** list.
 2. Choose **File → New map**. Leave **Silt Sea north** selected and press
    **Choose**, then **Create**. Your copy gets the last free number: 98, or a
    lower one if you have maps of your own already.
 3. Click **Objects** above the pictures. Click the **Wind Druid**, then click
-   open sand between the tents. The bottom bar must say **Wind Druid**, because the
-   talk goes to whoever is chosen. If it says **Scenery**, you clicked something that
-   stood there: choose the druid again and click bare sand.
-4. Press **Scripts**. On its first page, **Placement**, press **Talk**. Replace the sample with this:
+   open sand between the tents, as at **1** in the picture.
+
+   ![The map editor: the Wind Druid on bare sand beside a tent, marked 1, and clear sand a few squares away, marked 2](docs/area-editor/first-map-place.png)
+4. Press **Scripts**. Its first page is **Placement**. The name above **Talk**
+   must be **Wind Druid**, because the talk goes to whoever is chosen. If it says
+   **Scenery**, you clicked something that stood there. Press **Cancel**, choose the
+   druid again and click bare sand. Then press **Talk** and replace the sample with this:
 
    ```
    Line Good, a new face. What do you want?
@@ -52,9 +58,10 @@ square under the pointer. In step 6 start at 35, 22 and load a Wake save.
    The lines are numbered from the top. **Answer 2** goes on to the second
    one, and **Answer end** closes the talk. Press **Apply**.
 5. Press **Save** and keep the name and the folder it offers.
-6. Press **Test from here**, click the sand beside the druid, and press
-   **Start the game**. Load any save that isn't in the middle of a fight and take
-   one step. The party arrives on your map. Right-click open ground twice, and
+6. Press **Test from here** and click clear sand a few squares from the druid, as at
+   **2** in the picture, so that the party doesn't hide them. Press
+   **Start the game**. Load [that save](#try-it-from-any-square) and take one
+   step. The party arrives on your map. Right-click open ground twice, and
    the pointer becomes an eye. Point it at the druid. When the druid turns grey,
    click, then press the lips at the lower left of the box.
 
@@ -67,8 +74,8 @@ has every tool, and you can read it as you need it.
 
 ## Choose a free number
 
-1. Double-click **Area Editor.bat** beside the Loader. If it can't install
-   Pillow the first time, it shows a command to run yourself.
+1. Open the editor as in [step 1 above](#your-first-map-in-ten-minutes). If **Area
+   Editor.bat** can't install Pillow, it shows a command to run yourself.
 2. Choose the original game folder, the one with the files that start with
    `RGN`. The editor opens **Map numbers**. You can bring this list back from
    the **File** menu. **Change game**, in the same menu, opens the other game.
