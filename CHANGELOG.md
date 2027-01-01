@@ -59,6 +59,16 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Three faults from Codex's playtest of 3.0.8** (both games, branch `claude/codex-round-three-faults`; issues #2077, #2078 and Dark Sun Recompiled's #549)
+
+- **Fixed: the combat log vanished in a fight** (Wake of the Ravager on Dark Sun Recompiled): Tab stopped and the Loader lost the game once a script put a
+  creature into a running fight, as the Crypt does with its elementals. The mod's patch `target_sides` left its caller by taking the return address
+  off the stack, which a program in C can't follow. It answers in the carry flag now.
+- **Fixed: replies with no words**: two of Kovar's (Wake) and two of Lukyan's (Shattered Lands). Their scripts offered them before putting the words in.
+- **Changed: F6 switches the animations in Shattered Lands**, as the manual has it and as it does in Wake. It only drew the view again. **A** no more
+  switches them in a fight, in either game (Daaki's choice, 2027-01-01).
+- **Docs**: the villagers at work in Teaquetzl never stop, in the unchanged game too.
+
 **The Mind Warrior picks one power a level and has full PSP** (both games, branch `claude/mind-warrior-one-pick`; Daaki's card, 2027-01-01)
 
 - **Changed**: a Mind Warrior picks 1 power at every new level, where other psionicists pick 2 at 4th level and at each odd level. A new one picks 9 in Shattered Lands, not 10, and 13 in Wake
