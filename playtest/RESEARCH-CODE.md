@@ -75,6 +75,9 @@ by these rules.
   are 5 bytes each from +20h, so the entry a call names is (offset - 20h) / 5. A routine's callers from
   inside its own overlay are near calls ("push cs / call"): search the overlay's code for the E8 whose
   target is the routine.
+- **A far call that loads another overlay leaves the overlay manager's stub as its way back** (`CD 3F`, the saved IP, a file offset): a hook that asks
+  who called must know that form too, and a routine reached through its far wrapper has one frame more between it and the caller. An emulator's test
+  that builds the frames by hand misses both.
 - **The game's command table** is words at DS:00C0h + 2 x command, the handlers in segment 5DFh
   (the dispatcher at linear 5FE9h, `call [bx+0C0h]`): dump memory with live.py (`gd.guest.read(0,
   0xA0000)`) and `ndisasm -b16 -o OFF`. 41h (5DF:1895h) stores its value, an object's number (or a
