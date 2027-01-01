@@ -75,6 +75,7 @@ Releases, newest first (2.20.0 and older in the archive):
   Close-quarter Fighting is 2 easier, and it works only with daggers. A Military Scout backstabs under the open sky, and never learns Close-quarter Fighting.
   A Swashbuckler whose weapon of choice is the dagger parries with it: AC 1 better against melee attacks while holding one.
 - **Dev**: DSCLOG's text swap keeps only the room its one message needs, and the held target's code stands in the header's room.
+
 **Gerakis's double spear, and Thornwall with it** (both games, branch `claude/gerakis-double-spear`; Daaki's ask, 2027-01-01)
 
 - **Changed**: in a new game the ready-made Gerakis has a double spear in his right hand and its weapon spec, in place of the bone gythka and the gythka's. The long sword stays in his left. Games
@@ -91,6 +92,20 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Changed: Wake of the Ravager**: the lotulis does 1d10 (1d12 to a large target) and the double spear 1d8, as in *The Complete Gladiator's Handbook* and in Shattered Lands. They did 2d4 and 1d6.
 - **Dev**: the code is shared by both helpers, with two tables the Loader keeps (`twoheads.py`). Room for it in Shattered Lands' helper: 30 places of the roster's cards instead of 40, 8 of
   the frozen turns, and less for the species enemies' words.
+
+**Bloodletter, Promere's Hammer and Jasmine show in the hand** (Wake of the Ravager, branch `claude/wake-weapons-in-hand`; Daaki's card, 2027-01-01)
+
+- **Fixed**: whoever held one looked empty-handed on the map and in fights. Bloodletter is drawn as a metal long sword, the other two as metal maces.
+- **Dev**: each has an item type of its own, which `ravdress.GEAR_FIXES` lacked.
+
+**Twenty magic items shine in gold, red or silver** (both games, branch `claude/gold-red-silver-items`; Daaki's card, 2027-01-01)
+
+- **Gold**: Sunking Crown, Golden Girdle of Urnst, Belt of Might, Balk's Staff, Lyre of the Winds, Scarab of Protection.
+- **Red**: Bloodwrath, Bloodletter, El's Drinker, Headsman, Heartseeker.
+- **Silver**: Moonlight, the Moonscale armor, Silver Necklace, Kalkin's Necklace, Quicksilver Glove, Ironbulwark, Ironwhirl, Arrowbane, the Warden's Plate.
+- **On Dark Sun Recompiled only**, in the inventory, in hand and worn. An item in both games has one color in both. DOSBox shows them as before. A map's maker who
+  chose a color for an item keeps it.
+- **Dev**: `shines.COLORED`, `SEQUEL_COLORED` and `color_of`; `spritegear.shine_of` numbers the figures' shines, each new color over the games' own numbers.
 
 **A magic item's shine is chosen in the map editor** (both games, branch `claude/editor-item-shine-choice`; Daaki's ask, 2027-01-01)
 - **Boxes**: **shine** and **shine moves** on the Items page. The color is fire, green, violet, blue, gold, red or silver, or no shine. It
