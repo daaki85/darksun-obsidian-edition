@@ -141,7 +141,7 @@ The kits change some of the ranger's [proficiencies](CHARACTERS.md#proficiencies
 |---|---|---|
 | [Stalker](#stalker) | +2 movement in a fight. +15 hide in shadows and move silently. A roof doesn't halve your chance to hide. You [see in the dark](PLAYER-GUIDE.md#hitting). You backstab from 7th level. | You can wear only light armour (leather, hide or silk). Your check for Hunting is 2 harder. |
 | [Justifier](#justifier) | You are specialized in the weapon you choose. You have no penalty for two weapons in any armour. Alertness helps you in rounds 1 and 2, not only in round 1. | You get fewer priest spells, and none before 10th level. You don't learn Camouflage. |
-| [Seeker](#seeker) | You get more priest spells, from 6th level. You tend the party's wounds after a fight. You can use any bow from 9th level. | You can use only your sphere's weapons. You have weapon expertise with the bow only if you choose the bow. Hunting gives you +2 damage, not +4, and Seasoned Hunter gives you +1, not +2. |
+| [Seeker](#seeker) | You get more priest spells, from 6th level. You tend the party's wounds after a fight. | You can use only your sphere's weapons. Before 9th level, that goes for bows too. You have weapon expertise with the bow only if you choose the bow. Hunting gives you +2 damage, not +4, and Seasoned Hunter gives you +1, not +2. |
 
 #### Stalker
 
@@ -179,7 +179,8 @@ with the bow as well, without choosing it. You have it only if you choose the bo
 until ranger level 9.
 
 From ranger level 6 you know **Tend Wounds**. After a fight you make a check against your WIS −2. If it succeeds, each wounded party member
-who is alive gets back 1d3 hit points for every three ranger levels, so 2d3 at level 6 and 3d3 at level 9.
+who is alive gets back 1d3 hit points for every three ranger levels. That is 2d3 at level 6, 3d3 at level 9 and 4d3 at level 12, and it keeps
+growing to 8d3 at level 24.
 
 ## Thief kits
 
