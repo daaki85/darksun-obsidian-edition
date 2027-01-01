@@ -147,12 +147,12 @@ CHARACTERS, KITS, CONTENT, GRAPHICS, SCREENS and AREAS.
 
 | Module | What it does | Section |
 |---|---|---|
-| `housegazit.py` | Wake of the Ravager: the second half of House Gazit's quest | [CHARACTERS: day and night rules](DEVELOPMENT-CHARACTERS.md#day-and-night-rules) |
-| `tyrfeyrs.py` | Wake of the Ravager: the common feyr, and the packs of feyrs in Tyr's streets at night | [CHARACTERS: day and night rules](DEVELOPMENT-CHARACTERS.md#day-and-night-rules) |
-| `arantnight.py` | Arant's guards by the hour: ten of the twelve off the map at night, two on watch, all back by day | [CHARACTERS: day and night rules](DEVELOPMENT-CHARACTERS.md#day-and-night-rules) |
-| `elvenevenings.py` | the elves' evenings, 18:00 to 06:00: the Elven Caravan's in Shattered Lands, Shadow Square's in the sequel | [CHARACTERS: day and night rules](DEVELOPMENT-CHARACTERS.md#day-and-night-rules) |
+| `housegazit.py` | Wake of the Ravager: the second half of House Gazit's quest | [CHARACTERS: House Gazit's second half](DEVELOPMENT-CHARACTERS.md#house-gazits-second-half) |
+| `tyrfeyrs.py` | Wake of the Ravager: the common feyr, and the packs of feyrs in Tyr's streets at night | [CHARACTERS: feyrs in Tyr's streets](DEVELOPMENT-CHARACTERS.md#feyrs-in-tyrs-streets) |
+| `arantnight.py` | Arant's guards by the hour: ten of the twelve off the map at night, two on watch, all back by day | [CHARACTERS: Arant's camp by night](DEVELOPMENT-CHARACTERS.md#arants-camp-by-night) |
+| `elvenevenings.py` | the elves' evenings, 18:00 to 06:00: the Elven Caravan's in Shattered Lands, Shadow Square's in the sequel | [CHARACTERS: elven evenings](DEVELOPMENT-CHARACTERS.md#elven-evenings) |
 | `messengers.py` | Shattered Lands' four messengers, each with a letter of his own, and which letters the party stopped | [CONTENT: the four messengers](DEVELOPMENT-CONTENT.md#the-four-messengers) |
-| `nighthunters.py` | Shattered Lands' wandering foes by the hour: script 98's chance doubled at night, the Rampager only then | [CHARACTERS: day and night rules](DEVELOPMENT-CHARACTERS.md#day-and-night-rules) |
+| `nighthunters.py` | Shattered Lands' wandering foes by the hour: script 98's chance doubled at night, the Rampager only then | [CHARACTERS: hunters after dark](DEVELOPMENT-CHARACTERS.md#hunters-after-dark) |
 | `moonlight.py` | Moonlight, the sword of Draj's high templar: +2 by day, +4 and a second damage die at night, kept in the game's records for the hour (both games) | [AREAS: the City of Draj](DEVELOPMENT-AREAS.md#the-city-of-draj) |
 | `dataitems.py` | the new items written into the game's objects (SEGOBJEX) | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `worldgear.py` | new weapons and bracers in merchants' stock and people's packs | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
