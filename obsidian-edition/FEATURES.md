@@ -23,12 +23,12 @@ This is the list of what the mod adds or changes, in eight tables. Each line lin
 
 ## Screens and controls
 
-<a id="in-the-game"></a><a id="controls"></a><a id="always-on"></a>The keys are also on the **Keys** page of the game menu.
+<a id="in-the-game"></a><a id="controls"></a><a id="always-on"></a>The main keys are also on the **Keys** page of the game menu.
 
 | Feature | What you get | In the original games | Game | Turn off? |
 |---|---|---|---|---|
 | <a id="the-game-menu"></a>**The game menu** | **Esc** opens [a menu](PLAYING-WITH-THE-MOD.md#the-game-menu-esc) with your party, the maps, your saves, the Journal and the list of keys | Esc asked you to save and leave | both | no |
-| <a id="the-combat-log-in-the-game"></a>**The combat log in the game** | [A panel on the map](PLAYING-WITH-THE-MOD.md#the-combat-log-on-the-map) shows every roll of a fight and what came of it, and what you buy. **L** hides it | The rolls were hidden | both | yes |
+| <a id="the-combat-log-in-the-game"></a>**The combat log in the game** | [A panel on the map](PLAYING-WITH-THE-MOD.md#the-combat-log-on-the-map) shows every roll of a fight and what came of it, and what you buy | The rolls were hidden | both | **L** hides it |
 | <a id="what-hurts-a-monster-the-look-box"></a>**What hurts a monster (the Look box)** | In a fight the eye shows [a monster's hit points and defences](PLAYING-WITH-THE-MOD.md#looking-at-a-monster), and which weapons hurt it | Only a short description | both | yes |
 | <a id="names-over-figures"></a>**Names over figures** | [The name of a spell](PLAYING-WITH-THE-MOD.md#names-over-figures) over its caster, and misses, saving throws, healing and the arrows left | – | both | yes |
 | <a id="the-chance-to-hit-before-the-attack"></a>**The chance to hit before the attack** | Point at an enemy, and [your chance to hit](PLAYER-GUIDE.md#the-chance-shown-before-the-attack) floats over it | – | both | yes |
@@ -179,11 +179,11 @@ Your saves of Wake of the Ravager are [converted in place, after a backup](RAVAG
 | <a id="a-full-disk-or-a-damaged-save"></a>**A full disk or a damaged save** | The game tells you, and [your older save stays](PLAYING-WITH-THE-MOD.md#saving-and-loading) | The save was cut short | both | no |
 | <a id="the-engine-gogs-dosbox-or-dosbox-x"></a><a id="picture-and-music"></a>**The engine: GOG's DOSBox or DOSBox-X** | [You choose the program that runs the games](ENGINES.md), the window's size, a filter for the picture and the device that plays the music | GOG's DOSBox as it is | both | yes |
 | <a id="game-speed"></a>**Game speed** | [Three speeds](PLAYING-WITH-THE-MOD.md#game-speed), and **Steady pace** keeps the party walking smoothly on a busy map | Slow on a busy map | both | yes |
-| <a id="what-the-party-wears"></a>**What the party wears** | [Clothes, armour and weapons](PLAYING-WITH-THE-MOD.md#how-the-party-looks) show on the map and in the inventory. Every class has [its outfit and painting](OUTFITS.md) | One figure for each race | both | no |
+| <a id="what-the-party-wears"></a>**What the party wears** | [Clothes, armour and weapons](PLAYING-WITH-THE-MOD.md#how-the-party-looks) show on the map and in the inventory. Every class has [its outfit and painting](OUTFITS.md), but all thri-kreen look the same | One figure for each race | both | no |
 | <a id="elves-and-half-elves"></a>**Elves and half-elves** | [Elves have pointed ears](PLAYING-WITH-THE-MOD.md#how-the-party-looks), and half-elves have different faces and figures | They looked like humans | both | no |
 | <a id="the-peoples-weapons"></a>**The people's weapons** | Many people [carry their weapons and shields](PLAYING-WITH-THE-MOD.md#how-the-party-looks) where you can see them, and wear their armour from the start of a fight | Nothing showed | both | no |
 | <a id="magic-items-icons"></a>**Magic items' icons** | [Magic items glow](ITEMS.md#icons-and-names), each in its colour, and the same in both games | Some did | both | no |
-| <a id="shadows"></a>**Shadows** | [Living creatures cast shadows](PLAYING-WITH-THE-MOD.md#how-the-party-looks). On Dark Sun Recompiled they [follow the sun and the moons](RECOMPILED.md#colours-and-light) | – | both | on Recompiled |
+| <a id="shadows"></a>**Shadows** | [Living creatures cast shadows](PLAYING-WITH-THE-MOD.md#how-the-party-looks). On Dark Sun Recompiled they [follow the sun and the moons](RECOMPILED.md#colours-and-light) | – | both | only their movement, on Recompiled |
 | <a id="dust"></a>**Dust** | [Steps on sand and dirt](PLAYING-WITH-THE-MOD.md#how-the-party-looks) raise dust | – | both | no |
 | <a id="see-through-figures"></a>**See-through figures** | [You still see a companion](PLAYING-WITH-THE-MOD.md#how-the-party-looks) who is hidden or invisible | Gone from the map | both | no |
 | <a id="figures-that-move-while-they-stand"></a>**Figures that move while they stand** | [People and creatures breathe and look about](RECOMPILED.md#figures-that-move-while-they-stand), on Dark Sun Recompiled. **F6** stops them, and so does **A** in a fight | – | both | **F6** |
@@ -204,7 +204,7 @@ Your saves of Wake of the Ravager are [converted in place, after a backup](RAVAG
 | <a id="the-cooked-vulture"></a>**The cooked vulture** | [Dinos shares it with you](PEOPLE.md#the-cooked-vulture), for experience and as good as a full rest | It had no use | Shattered Lands | yes |
 | <a id="life-in-the-slave-pens"></a>**Life in the slave pens** | [Kurzak sells you a new weapon](PEOPLE.md#kurzak-sells-weapons) when yours breaks, and [Legcrusher may come for you alone](PEOPLE.md#legcrusher-at-the-fountain) | – | Shattered Lands | no |
 | <a id="new-creatures-in-the-arena"></a>**New creatures in the arena** | [Silt runners](PEOPLE.md#the-arenas-new-creatures) fight on your second trip, and stronger creatures come later. Scar and his men have better weapons | – | Shattered Lands | no |
-| <a id="the-champions-bout"></a>**The champions' bout** | [Seven champions](PEOPLE.md#the-champions-bout) wait in the arena once you have killed Scar | – | Shattered Lands | with **New items** |
-| <a id="uses-for-leftover-items"></a>**Uses for leftover items** | [Four keepsakes](PEOPLE.md#uses-for-leftover-items), such as Kel's Dreaming Eye, now have a use | They had none | Shattered Lands | no |
+| <a id="the-champions-bout"></a>**The champions' bout** | Kill Scar in the arena, and [seven champions](PEOPLE.md#the-champions-bout) fight you on your next trip there | – | Shattered Lands | with **New items** |
+| <a id="uses-for-leftover-items"></a>**Uses for leftover items** | [Four keepsakes](PEOPLE.md#uses-for-leftover-items), such as Kel's Dreaming Eye, now have a use | They had none | Shattered Lands | the Sword Blank's use, with **New items** |
 | <a id="conversations-brought-back"></a>**Conversations brought back** | People say what the games had in their files and never used, and some visitors come back | Never reached | both | no |
 | <a id="make-your-own-area"></a>**Make your own area** | `Area Editor.bat` opens [an editor](AREA-EDITOR.md) in which you draw a map and connect it to the game | – | both | no |

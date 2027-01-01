@@ -65,6 +65,9 @@ Releases, newest first (2.20.0 and older in the archive):
   checklist's new page. SAVES tells once where `dsun.log` is, and names Wake's `wotr-area-numbers.json`. FEATURES: Kits off takes the kits from the people you meet and from the
   ready-made party, F9 opens the quick saves, and Recompiled brings the mod, not the other way round. LOADER: the Kits switch works at once. WEAPON-SPECS: a Seeker has no
   expertise with the bow. The quick start guide tells how to bind wounds and how the pointer changes, and the warning about Wake's saves comes before the button.
+- **Docs, the second part**: every update's directions tell you to copy Recompiled's `dsun.ini` too, which **New version** doesn't copy. FEATURES tells how to hide the combat log, that only the shadows' movement can be turned off, that Scar must die in the arena for the champions to come, and
+  that one of the four keepsakes needs **New items**. Clearer: the sleeping kit, the Journal tab, the keys to two tables, four lines of the dice log and the figures that move.
+- **Changed: the Loader**: its page Start here says that F9 lets you choose a save, and that the Keys page shows the main keys (`startpanel.KEYS`; both pictures of the Loader retaken).
 - **Docs: the manual on a phone**: a line over a wide table tells that more columns are to the right (`manualsearch.js`, `test_manual_wide_tables.py`).
 
 **Names in place of numbers in the area editor** (both games, pull request #2050, in 3.0.8; Daaki's ask, 2027-01-01)

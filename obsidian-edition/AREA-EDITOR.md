@@ -79,8 +79,8 @@ has every tool, and you can read it as you need it.
    game's scripts, or could not check the files. Pick another number.
 4. Close the list. Choose **File → New map**, click a map in the list to see
    its picture, and press **Choose** for a copy of its land. **Start blank**
-   keeps only its colors and plain ground, open from edge to edge with nothing
-   on it. Click a free number and press **Create**.
+   keeps the map's colours and plain ground, and the whole map is open and
+   empty. Click a free number and press **Create**.
    A line such as **51 to 98** gives its last number, and you can type any other
    on it. Grey numbers are taken. **Open a game map** instead keeps the original
    number, so your changes appear in the existing area when you play.

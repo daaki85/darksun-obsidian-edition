@@ -1,6 +1,6 @@
 # Wake of the Ravager
 
-Wake of the Ravager (Wake) is the second game, and a harder one from its first fight on. New characters start it at level 7, or at level 6 or 7 in each of several classes. So finish Shattered Lands first if you can. Play it with [the four ready-made characters](#the-sequels-ready-made-party), with a party you make, or with [your party from Shattered Lands](#taking-the-party-to-wake-of-the-ravager). The [quick start guide](FIRST-EVENING.md#if-you-start-with-wake-of-the-ravager) shows how to win that first fight.
+Wake of the Ravager (Wake) is the second game. It is harder from its first fight on, so finish Shattered Lands first if you can. You can play Wake with [your party from Shattered Lands](#taking-the-party-to-wake-of-the-ravager), with [the four ready-made characters](#the-sequels-ready-made-party) or with characters you make. New characters start at level 7, or at level 6 or 7 in each class if they have several. The [quick start guide](FIRST-EVENING.md#if-you-start-with-wake-of-the-ravager) shows how to win that first fight.
 
 **Back up Wake's folder before the first start.** The mod changes Wake's save files, and after that the game can't read them without the Loader. You can [change them back](#your-sequel-saves-are-converted).
 

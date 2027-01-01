@@ -50,8 +50,8 @@ The sheet also shows your [kit](KITS.md), [chosen weapons](WEAPON-SPECS.md), exp
 
 The journal follows your saves. Load an earlier save and it goes back to that point of the story. If you play on from there, the later save still keeps the journal it had. A new game starts with an empty journal, and so does an older save that has none.
 
-- **Show** chooses what you see: everything, talk, rewards, rewards and messages, or **Quests**.
-- **Only entries with** shows only the entries that have your word or name in them. **Find** marks a word in what is left.
+- With **Show** you choose what to see: everything, talk, rewards, rewards and messages, or **Quests**.
+- Type a word or a name in **Only entries with** to hide the entries that don't have it. Use **Find** to mark a word in the entries you still see.
 - **Save...** writes what you see to a text file. **Open the folder** shows the file that holds the journals of all your games.
 - **Keep a journal** turns recording on and off. While it is off, the old entries stay, and you see only this session's conversations.
 

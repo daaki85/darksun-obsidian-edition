@@ -101,7 +101,7 @@ For the Staff Sling +2 look for Sureshot in Humbleton forest.
 
 ### By weapon spec in the sequel
 
-The kinds stand in the same order as in the [weapon window](WEAPON-SPECS.md#in-wake-of-the-ravager). Each weapon below counts as the kind in whose row it stands, whatever its name is.
+Find your weapon, and its row tells you which weapon spec counts for it, whatever the weapon is called. The rows follow the order of the [weapon window](WEAPON-SPECS.md#in-wake-of-the-ravager).
 
 | Kind of weapon | Magic weapons |
 |---|---|

@@ -74,9 +74,9 @@ game can't read them until you [convert them back](RAVAGER.md#your-sequel-saves-
   press **Freeze report** in the Loader before you close the game.
 - **The game can run out of memory in a long session.** The dice log warns you when little is left. Then save and start the
   game again.
-- **DOSBox-X is untried on macOS** ([what has been tried](ENGINES.md#what-has-been-tried)). If the game won't
-  start or misbehaves under DOSBox-X, choose **DOSBox 0.74, which comes with the game** in the Options tab's
-  **What runs the game** section and tell us what happened.
+- **DOSBox-X is untried on macOS** ([what has been tried](ENGINES.md#what-has-been-tried)). If the game won't start or goes wrong in
+  DOSBox-X, open the Loader's **Options** tab. Under **What runs the game**, choose **DOSBox 0.74, which comes with the game**. Then tell us
+  what happened.
 
 ## Reporting a problem
 
@@ -115,7 +115,8 @@ Recompiled also saves a freeze report if its window stops responding for eight s
 
 1. Close the game and the Loader, and [back up both games](#back-up-first). Did you make maps? Then read [the steps for your
    maps](#if-you-made-maps) first.
-2. Unzip the new version into a new, empty folder. Keep the old folder for now.
+2. Unzip the new version into a new, empty folder. Keep the old folder for now. With Dark Sun Recompiled, copy `dsun.ini` from beside the old program to
+   beside the new one before you start it. It holds the games' folders and your music and window settings. If it is in a data folder, leave it there.
 3. **With Dark Sun Recompiled**, start the new one and click a game marked **OBSIDIAN EDITION**. If it finds your old folder, it asks. Choose **New
    version**, and it copies your options, Journal, named saves and the maps you made. It looks inside the new program's folder, beside it and one folder
    further up.
@@ -125,7 +126,6 @@ Recompiled also saves a freeze report if its window stops responding for eight s
    - the **Journal** folder
    - `RAVITEMS.GFF`, `sl-area-items.json` and `wotr-area-items.json` from the `dos` folder. Without them you can lose items, or they can turn into others.
      Leave the rest of `dos` alone.
-   - for Dark Sun Recompiled, `dsun.ini`. It holds the games' folders and your music and window settings.
 5. Start the new version. Dark Sun Recompiled first builds the games again. The Loader's title bar shows which version you are playing.
 6. Load a save you know. Look at its Journal, your named saves and any gear you took to Wake. If all is there, you can delete the old folder.
 

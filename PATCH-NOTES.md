@@ -2,7 +2,7 @@
 
 *A Dark Sun: Shattered Lands mod · Current version 3.0.8 · What the mod adds and changes, and its main bug fixes*
 
-Obsidian Edition is a free mod for the GOG releases of Dark Sun: Shattered Lands and its sequel, Wake of the Ravager. It needs both games installed. It brings the rules closer to AD&D 2nd Edition, shows every roll the games keep hidden and dresses your party for their classes. It adds kits, weapons, magic items, people and two journeys, and fixes bugs left over since 1993.
+Obsidian Edition is a free mod for the GOG releases of Dark Sun: Shattered Lands and its sequel, Wake of the Ravager. It needs both games. With Dark Sun Recompiled, GOG's installers of them are enough. It brings the rules closer to AD&D 2nd Edition, shows every roll the games keep hidden and dresses your party for their classes. It adds kits, weapons, magic items, people and two journeys, and fixes bugs left over since 1993.
 
 The Loader patches copies of the program, and your saves stay where they are. Wake of the Ravager's roster and saves are converted in place, after a backup.
 
