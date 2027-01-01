@@ -1672,6 +1672,8 @@ For a map of ours, see also [talks on a new map](#talks-on-a-new-map).
   - For a level by an award in `ravager-roost`, talk to Reyhan (in teal, at (150, 128) on the picture). A dead member gets none of it.
   - On the wide creation board at 1920x1080: ranger (1060, 386), EARTH (1000, 598), KITS (940, 694), VIEW PSIONICS (960, 694), the first
     discipline (1000, 597), DONE (1110, 870).
+  - There too: the psionicist (1060, 354), the kits from NO KIT (1030, 566) every 32 down, PSIONICS (1440, 988) and WEAPONS (1745, 988) under the panel
+    ([log](logs/2027-01-01-mind-warrior-one-pick.md)). A second click on a marked kit unmarks it.
 - **The weapon window** comes last, and at a level up too. It is PICK A WEAPON SPECIALTY, OF EXPERTISE for a ranger, Battle Mage, Crusader
   or Mind Warrior, and OF CHOICE for a Swashbuckler. The first tile is centred at (75,32). Count only the choices on offer, in weapon order,
   six to a row, 34 pixels apart both ways; the rest close up after each pick. A Battle Dancer has the long sword and the bow at (75,32) and
