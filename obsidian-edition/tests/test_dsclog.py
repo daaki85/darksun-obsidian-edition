@@ -6018,7 +6018,7 @@ class StealthTests(unittest.TestCase):
         self.assertEqual(self.attack(hidden=0)[2], 15)
 
     def test_kits(self):
-        """KIT_REAR (kits on): a Military Scout's backstab taken back, its +2 with it, from behind
+        """KIT_REAR (kits on): a Military Scout's backstab under a roof taken back, its +2 with it, from behind
         kept (kits.backstabs); a Rescuer's attack from behind +1, not +2 (kits.rear_to_hit); a
         fighter as the game has it."""
         from dsloader import kits
@@ -6034,9 +6034,13 @@ class StealthTests(unittest.TestCase):
             self.mu.mem_write(at + 0x43, bytes((kit,)))
         try:
             make((9, 17, 3, 3), 4, 2)  # a half-elf fighter/thief Military Scout
-            self.assertFalse(kits.backstabs(kits.SCOUT))
+            self.assertFalse(kits.backstabs(kits.SCOUT, False))
             self.assertEqual(self.attack()[:4], (1, 0, 13, 1))  # (from behind, no backstab)
             self.assertEqual(self.attack(behind=1, stab=1, thac0=11, hidden=0)[:4], (1, 0, 13, 1))  # (the game's)
+            self.assertTrue(kits.backstabs(kits.SCOUT, True))
+            self.mu.mem_write(self.hdr + 350, b"\x04")  # (under the open sky, its KIT_OUTDOORS bit: as the game has it)
+            self.assertEqual(self.attack()[:4], (1, 1, 11, 1))
+            self.mu.mem_write(self.hdr + 350, b"\0")
             make((9, 17, 3, 3), 4, 1)  # a Shadowblade: as the game has it
             self.assertEqual(self.attack()[:4], (1, 1, 11, 1))
             make((1, 13, 3, 3), 4, 1)  # a half-elf cleric/ranger Rescuer
@@ -6610,10 +6614,10 @@ class KitTests(unittest.TestCase):
         sheet = self.SHEET * 16
         def find(pattern):
             return re.escape(self.image[re.search(pattern, self.image, re.S).start():][:12])
-        # (each starts "push ax / push di / call ns_bit / cmp di,43h": knows, learn, forget in order)
+        # (each starts "push ax / push di / call ns_bit / cmp di,43h": forget, in the header's room, then knows and learn)
         starts = [m.start() for m in re.finditer(rb"\x50\x57\xe8..\x83\xff\x43", self.image, re.S)]
         self.assertEqual(len(starts), 3)
-        knows, learn, forget = starts
+        forget, knows, learn = starts
         def go(at, spell, before):
             mu.mem_write(sheet, bytes(before))
             for name, value in dict(cs=TSR, ds=self.DS, ss=SS, esp=0x7FC, es=self.SHEET, ebx=0,

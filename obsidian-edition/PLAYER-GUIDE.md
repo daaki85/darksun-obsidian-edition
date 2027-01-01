@@ -267,7 +267,7 @@ Later attacks in the round have only the usual +2 from behind, even if the first
 |---|---|---|---|---|
 | Multiplier | ×2 | ×3 | ×4 | ×5 |
 
-An Assassin's multiplier is one higher, so it is ×3 at level 1. A Military Scout can't backstab.
+An Assassin's multiplier is one higher, so it is ×3 at level 1. A Military Scout can't backstab under a roof.
 A [Stalker](KITS.md#stalker), a ranger, backstabs too: ×2 from ranger level 7 and ×3 from 13. A [Rescuer](KITS.md#rescuer) has only +1 from behind.
 
 ### The chance shown before the attack

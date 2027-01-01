@@ -286,7 +286,7 @@ So DSCLOG's needs (`UMB_NEED`, sized for D00Ah-F000h) fit with about 10 KB less 
 ### The limits
 
 Each fails the build when passed (a negative `times`). The figures are the committed `dos/DSCLOG.EXE`'s,
-95,504 bytes: the 32-byte header, the segment's image of 64,960 and the tail's 30,512 (`TAIL_BYTES`).
+95,504 bytes: the 32-byte header, the segment's image of 64,816 and the tail's 30,656 (`TAIL_BYTES`).
 `test_dsclog_room` fails when this page gives another build's (`test_the_page_gives_this_builds_room`,
 which names each figure to write), so a change to the helper brings them level in the same commit.
 What each change took or gave back is in the [CHANGELOG](../CHANGELOG.md) (2.20.0 and older: its
@@ -294,7 +294,7 @@ What each change took or gave back is in the [CHANGELOG](../CHANGELOG.md) (2.20.
 
 | Limit | Used | Room | Spare |
 |---|---|---|---|
-| [DSCLOG's segment](#dsclogs-segment): `kept_end` (`resident_end` 63,968 + `AFTER_INSTALL` 992) | 64,960 bytes | 65,536 | 576 bytes: 320 past `test_dsclog_room`'s margin of 256 |
+| [DSCLOG's segment](#dsclogs-segment): `kept_end` (`resident_end` 63,824 + `AFTER_INSTALL` 992) | 64,816 bytes | 65,536 | 720 bytes: 464 past `test_dsclog_room`'s margin of 256 |
 | [the far block](#the-far-block): `FAR_END` (its buffers from `FAR_RING`, 10h: 65,484 bytes) | 65,500 | 65,536 | 36 bytes |
 | upper memory as DSCLOG loads, its tail and stack too, with the overlay buffer: `UMB_NEED` (the header's +372; `test_fits_upper_memory` checks it too) | 8,063 paragraphs | 8,182 (`UMB_PLAIN`: D00Ah to F000h, upper memory without `UMBPLUS.COM`, so the helper loads high on any DOSBox) | 119 |
 | upper memory once installed: `UMB_KEPT` (DSCLOG, the overlay buffer, the music buffer and the see-through figures' tables, with their MCBs) | 9,685 paragraphs | 9,718 (`UMB_ROOM`: CA0Ah to F000h, the room the Loader really gives it, DOSBox 0.74 with `UMBPLUS.COM`, measured; DOSBox-X's block, to FBFFh, is bigger) | 33 (about 0.5 KB; `test_dsclog_room` keeps 32) |
@@ -498,8 +498,8 @@ names. So the gap holds code, `SPEC_OF_SHEET`, `FIG_OF` and `GHOST_DRAW` (1,424 
 there takes their place: move one of them out first.
 
 **Now** (the committed build's figures: `test_dsclog2_room` fails when this page gives another's):
-`IMAGE_END` 63,248, so 2,288 bytes of the segment free, 240 past `MARGIN`; `UMB_NEED` 8,125 paragraphs of the 8,182 (`UMB_PLAIN`) and `UMB_KEPT` 8,408 of the 9,718 (`UMB_ROOM`);
-the tail 65,360 bytes of its own 65,536, so 176 free. The segment and the tail's own 64 KB are the nearest limits, then `UMB_NEED`: 57 paragraphs, 912 bytes, for both together. A port that needs more of the segment
+`IMAGE_END` 63,264, so 2,272 bytes of the segment free, 224 past `MARGIN`; `UMB_NEED` 8,135 paragraphs of the 8,182 (`UMB_PLAIN`) and `UMB_KEPT` 8,418 of the 9,718 (`UMB_ROOM`);
+the tail 65,504 bytes of its own 65,536, so 32 free. The segment and the tail's own 64 KB are the nearest limits, then `UMB_NEED`: 47 paragraphs, 752 bytes, for both together. A port that needs more of the segment
 moves a table or a routine to the tail first.
 
 **To make room for a port**: put a table or buffer that only a few routines read in the tail (a

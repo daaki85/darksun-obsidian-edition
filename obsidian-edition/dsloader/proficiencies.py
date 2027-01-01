@@ -15,7 +15,8 @@ Books (AD&D 2nd edition; ours where a rule had to fit a fight of a few rounds): 
 Tactics from The Complete Gladiator's Handbook p. 30, Arena Acting its p. 29; Armor Skill from the Dark Sun rules p. 44
 (Armor Optimization there); Alertness and Camouflage from The Complete Ranger's Handbook p. 82, Seasoned Hunter its p. 14
 (Tracking); from the Player's Handbook Blind-fighting and Tumbling p. 79, Strong Draw p. 80 (Bowyer/Fletcher), Tend Wounds
-p. 81 (Healing) and Hunting p. 82. Exploit Weakness is Identify Weakness for two rounds. Relentless Attack, Off-hand
+p. 81 (Healing), Hunting and Juggling p. 82 (its check's change from Skills & Powers p. 145); Close-quarter Fighting from
+The Complete Book of Humanoids p. 93. Exploit Weakness is Identify Weakness for two rounds. Relentless Attack, Off-hand
 Expertise, the levels and what the kits change are ours.
 """
 
@@ -24,7 +25,7 @@ import struct
 from dataclasses import dataclass, field
 from typing import Callable, Dict, FrozenSet, List, NamedTuple, Optional, Sequence, Set, Tuple
 
-from . import daynight, game, kits, speciesenemy
+from . import daynight, game, kits, speciesenemy, specialize
 
 SETTING = "proficiencies"  # (the Options tab's switch)
 ON = True  # (the switch as it is now, for what asks with no dice log at hand: any_bow)
@@ -39,7 +40,7 @@ TAUNTING, ARMOR, ACTING, WEAKNESS, BLIND, TACTICS, EXPLOIT, RELENTLESS = (
     "Relentless Attack")
 ALERTNESS, CAMOUFLAGE, HUNTING, DRAW, SEASONED, OFF_HAND, WOUNDS = (
     "Alertness", "Camouflage", "Hunting", "Strong Draw", "Seasoned Hunter", "Off-hand Expertise", "Tend Wounds")
-TUMBLING, BACKSTAB = "Tumbling", "Backstab"
+TUMBLING, JUGGLING, CLOSE, BACKSTAB = "Tumbling", "Juggling", "Close-quarter Fighting", "Backstab"
 FOCUS, REJUVENATION, HARNESS, MANIPULATION = (
     "Meditative Focus", "Rejuvenation", "Harness Subconscious", "Power Manipulation")
 
@@ -48,20 +49,22 @@ GLADIATOR_LEARNS = ((3, TAUNTING), (5, ARMOR), (7, ACTING), (9, WEAKNESS), (12, 
 RANGER_LEARNS = ((3, ALERTNESS), (5, CAMOUFLAGE), (7, HUNTING), (9, DRAW), (12, BLIND), (15, SEASONED), (18, OFF_HAND))
 STALKER_LEARNS = ((7, BACKSTAB),)
 TENDER_LEARNS = ((6, WOUNDS),)  # (a Seeker and a Rescuer)
-THIEF_LEARNS = ((1, TUMBLING), (12, BLIND))
+THIEF_LEARNS = ((1, TUMBLING), (3, JUGGLING), (6, CLOSE), (12, BLIND))
 FIGHTER_LEARNS = ((12, BLIND),)
 PSIONICIST_LEARNS = ((3, FOCUS), (5, REJUVENATION), (7, HARNESS), (9, MANIPULATION))  # (a Mind Warrior not the last)
 
 CHECKS: Dict[str, Tuple[int, int]] = {  # what each check is against: an ability and the change to it
     TAUNTING: (WIS, 0), ARMOR: (DEX, -2), ACTING: (CHA, -1), WEAKNESS: (WIS, -2), TACTICS: (INT, -1), EXPLOIT: (WIS, -2),
     RELENTLESS: (CON, -8), ALERTNESS: (WIS, 1), CAMOUFLAGE: (WIS, 0), HUNTING: (WIS, -1), DRAW: (STR, -8),
-    OFF_HAND: (DEX, -2), WOUNDS: (WIS, -2), TUMBLING: (DEX, 0),
+    OFF_HAND: (DEX, -2), WOUNDS: (WIS, -2), TUMBLING: (DEX, 0), JUGGLING: (DEX, -2), CLOSE: (DEX, 0),
     FOCUS: (WIS, 1), REJUVENATION: (WIS, -1), HARNESS: (WIS, -1), MANIPULATION: (INT, -4)}
 KIT_CHECKS: Dict[Tuple[int, str], int] = {  # and what a kit changes it by
     (kits.CHAMPION, WEAKNESS): -2, (kits.CHAMPION, EXPLOIT): -2, (kits.TWIN_BLADE, ARMOR): -2,
     (kits.BRUTE, WEAKNESS): 2, (kits.BRUTE, EXPLOIT): 2, (kits.BRUTE, TAUNTING): -2,
-    (kits.STALKER, HUNTING): -2, (kits.MIND_WARRIOR, HARNESS): 2}
-ELSEWHERE = frozenset((TAUNTING, TUMBLING, DRAW, WOUNDS, FOCUS, REJUVENATION, HARNESS, MANIPULATION))  # (rolled as they are used, not as
+    (kits.STALKER, HUNTING): -2, (kits.MIND_WARRIOR, HARNESS): 2,
+    (kits.SHINOBI, JUGGLING): 2, (kits.SHINOBI, CLOSE): -2, (kits.GHETTO, CLOSE): 2}
+NEVER = {kits.JUSTIFIER: CAMOUFLAGE, kits.MIND_WARRIOR: MANIPULATION, kits.ASSASSIN: JUGGLING, kits.SCOUT: CLOSE}  # (Daaki's, 2027-01-01)
+ELSEWHERE = frozenset((TAUNTING, TUMBLING, JUGGLING, DRAW, WOUNDS, FOCUS, REJUVENATION, HARNESS, MANIPULATION))  # (rolled as they are used, not as
 #                                                                                                 a fight starts)
 
 # The helpers' numbers (dos/shared_routines.inc)
@@ -69,18 +72,23 @@ MARK, ROW, ROWS = b"PROFS", 16, 4
 PR_DOUBLE, PR_ACT, PR_ALERT, PR_BONUS, PR_HUNT, PR_OTHERS, PR_DRAW_HIT, PR_DRAW_DAM, PR_AC, PR_TUMBLE, PR_STAB, PR_FLAGS = range(12)
 PR_FOCUS, PR_MANIP = 12, 15  # (in PROF_NEXT alone: the psionicists', mindskills.Mind.row)
 PF_MORE, PF_OFF_HAND, PF_BLIND, PF_TUMBLER = 1, 2, 4, 8
+PF_CLOSE, PF_JUGGLER, PF_DAGGERS = 32, 64, 128
 PF_CAMOUFLAGE = 16  # (the Loader's alone, for one that attaches in the middle of a fight: Proficiencies._adopt)
 TABLE = ROW * ROWS
 NOW, FIGHTS, TAUNT = TABLE, 2 * TABLE, 2 * TABLE + 1  # (after PROF_NEXT: PROF_ROWS, PROF_FIGHTS, PROF_TAUNT)
 TRIED, BY, AT = TAUNT + 8, TAUNT + 12, TAUNT + 20
 ROUND, SEEN, BOWS = TAUNT + 24, TAUNT + 25, TAUNT + 29
 DRAWS, ARROWS = BOWS + 1, BOWS + 5
-SIZE = ARROWS + 4
-WHOLE = SIZE + 8  # (with the helper's own after them, PROF_WORSE to PROF_POWER: twoheads.py's table is next)
+CATCHES, TOSSES = ARROWS + 4, ARROWS + 8
+SIZE = TOSSES + 8
+WHOLE = SIZE + 16  # (with the helper's own after them, CLOSE_KINDS to PROF_POWER: twoheads.py's table is next)
 NOBODY = 0xFFFF
 RAGES = ("enraged", "target enraged")  # (what the log calls a taunted foe, attacking and attacked)
-WEAK_TO_HIT, ACT_BONUS, ALERT_BONUS, TUMBLE_AC, TAUNT_HIT = 4, 3, 2, 4, 2
-ARROW_PASSES = 4  # (the passes of the log an arrow's check waits for its line)
+WEAK_TO_HIT, ACT_BONUS, ALERT_BONUS, TUMBLE_AC, TAUNT_HIT, CLOSE_HIT = 4, 3, 2, 4, 2, 2
+CLOSE_WEAPONS = frozenset(specialize.KINDS.index(kind) for kind in (  # (what stabs or clubs and never cuts; fists count too)
+    "club", "dagger", "short sword", "mace", "pick", "quarterstaff", "gythka", "cahulaks", "double spear", "javelin"))
+CAUGHT_WEAPONS = frozenset(specialize.KINDS.index(kind) for kind in ("dagger", "chatkcha", "sling", "staff sling", "darts"))  # (Juggling's)
+AHEAD_PASSES = 4  # (the passes of the log a roll made ahead waits for its line: Ahead)
 RELENTLESS_HALVES = 2  # (one more attack a round)
 SEEKER_BOW = 9  # (the level a Seeker may use any bow from, whatever its sphere)
 STAB_LEVELS = ((13, 3), (7, 2))  # (a Stalker's backstab: its dice times this from that level on)
@@ -116,10 +124,8 @@ def learned(classes: Dict[int, int], kids: Sequence[int]) -> Dict[str, int]:
                 out.setdefault(what, at)
     if EXPLOIT in out:  # (it takes the other's place)
         out.pop(WEAKNESS, None)
-    if kits.JUSTIFIER in kids:  # (Daaki's, 2027-01-01)
-        out.pop(CAMOUFLAGE, None)
-    if kits.MIND_WARRIOR in kids:
-        out.pop(MANIPULATION, None)
+    for kid in kids:
+        out.pop(NEVER.get(kid, ""), None)
     return out
 
 
@@ -171,7 +177,8 @@ class Effects:
 
     def makers(self) -> FrozenSet[str]:
         """The checks made that a row like this comes from."""
-        flags = ((PF_MORE, RELENTLESS), (PF_OFF_HAND, OFF_HAND), (PF_CAMOUFLAGE, CAMOUFLAGE))
+        flags = ((PF_MORE, RELENTLESS), (PF_OFF_HAND, OFF_HAND), (PF_CAMOUFLAGE, CAMOUFLAGE),
+                 (PF_CLOSE, CLOSE))
         return frozenset(what for has, what in (
             (self.double & 2, EXPLOIT), (self.double == 1, WEAKNESS), (self.act, ACTING), (self.alert, ALERTNESS), (self.bonus, TACTICS),
             (self.hunt, HUNTING), (self.ac, ARMOR),
@@ -237,7 +244,7 @@ def strength(gd, member: int) -> Tuple[int, int]:
 
 def checks(gd, member: int, dice: Dice) -> List[Check]:
     """The rolls MEMBER makes as a fight starts, those with a use in it: Armor Skill in armor or with a shield,
-    Camouflage under the open sky, Hunting with a species enemy."""
+    Camouflage under the open sky, Close-quarter Fighting away from it, Hunting with a species enemy."""
     if not _able(gd, member):
         return []
     kids = gd.kit_ids(member)
@@ -248,6 +255,7 @@ def checks(gd, member: int, dice: Dice) -> List[Check]:
             continue
         if what == ARMOR and not (gd.armour_worn(member) or gd.holds_shield(member)) \
                 or what == CAMOUFLAGE and not gd.outdoors(member) \
+                or what == CLOSE and gd.outdoors(member) \
                 or what == HUNTING and not speciesenemy.enemy(gd, member):
             continue
         ability = CHECKS[what][0]
@@ -282,11 +290,15 @@ def effects(gd, member: int, made: FrozenSet[str], dice: Dice) -> Effects:
     if ARMOR in made and (gd.armour_worn(member) or gd.holds_shield(member)):
         out.ac = 2 if kits.CHAMPION in kids else 1
     out.flags = PF_MORE * (RELENTLESS in made) | PF_OFF_HAND * (OFF_HAND in made) | PF_BLIND * (BLIND in known) \
-        | PF_CAMOUFLAGE * (CAMOUFLAGE in made)
+        | PF_CAMOUFLAGE * (CAMOUFLAGE in made) | PF_CLOSE * (CLOSE in made and member not in gd.beasts) \
+        | PF_DAGGERS * (CLOSE in known and kits.GHETTO in kids)
     light = not gd.heavy_armour_worn(member)
+    nimble = light and _able(gd, member) and not gd.helpless(member)
+    if JUGGLING in known and nimble:
+        out.flags |= PF_JUGGLER
     if TUMBLING in known:
         out.tumble = sum(1 << n for n, d20 in enumerate(dice.tumbles[member]) if tumble_check(gd, member, d20).made)
-        if light and _able(gd, member) and not gd.helpless(member):
+        if nimble:
             out.flags |= PF_TUMBLER
     if BACKSTAB in known and light:
         out.stab = next(times for level, times in STAB_LEVELS if ranger >= level)
@@ -299,6 +311,49 @@ def tumble_check(gd, member: int, d20: int) -> Check:
 
 def draw_check(gd, member: int, d20: int) -> Check:
     return Check(DRAW, STR, _score(gd, member, STR), change(DRAW, gd.kit_ids(member)), d20)
+
+
+def catch_check(gd, member: int, d20: int) -> Check:
+    return Check(JUGGLING, DEX, _score(gd, member, DEX), change(JUGGLING, gd.kit_ids(member)), d20)
+
+
+class Ahead:
+    """A check for each time something comes to a member that the helper counts (an arrow they shoot, a throw they try to
+    catch), rolled before it comes: the next eight, by the count, and those that came and the log hasn't told."""
+
+    def __init__(self, count: int, check: Callable[[object, int, int], Check], roll: Callable[[], int]):
+        self._count, self._check, self._roll = count, check, roll  # (COUNT: where the helper's counts are, in its table)
+        self.next = [[roll() for _ in range(8)] for _ in range(ROWS)]
+        self._seen: Optional[bytes] = None
+        self._passes = 0
+        self._waiting: List[List[Tuple[int, Check]]] = [[] for _ in range(ROWS)]  # (the pass it was seen in, the roll)
+
+    def attach(self, gd, at: int) -> None:
+        self._seen = gd.guest.read(at + self._count, ROWS)
+
+    def bits(self, gd) -> bytes:
+        """The checks made of each member's next eight, as the helper reads them."""
+        return bytes(sum(1 << n for n, d20 in enumerate(self.next[m]) if self._check(gd, m, d20).made)
+                     if gd.in_party(m) and len(gd.creature(m)) >= game.CREATURE_SIZE else 0 for m in range(ROWS))
+
+    def look(self, gd, at: int, new_pass: bool = False) -> bool:
+        """Those that came since the last look, kept for the log's lines, and a new roll in each one's place; whether any
+        came."""
+        self._passes += new_pass
+        counts = gd.guest.read(at + self._count, ROWS)
+        before, self._seen = self._seen or counts, counts
+        for m in range(ROWS):
+            # (one whose line never came, the log's ring too full for it, isn't another's)
+            waiting = self._waiting[m] = [w for w in self._waiting[m] if self._passes - w[0] < AHEAD_PASSES]
+            for n in range(counts[m] - before[m] & 0xFF):
+                place = before[m] + n & 7
+                waiting.append((self._passes, self._check(gd, m, self.next[m][place])))
+                self.next[m][place] = self._roll()
+        return counts != before
+
+    def take(self, member: int) -> Optional[Check]:
+        """The first of MEMBER's not told yet, None without."""
+        return self._waiting[member].pop(0)[1] if self._waiting[member] else None
 
 
 def place(guest, tsr_hdr: int) -> Optional[int]:
@@ -315,6 +370,7 @@ WHAT_IT_DOES = {
     EXPLOIT: "double damage and -4 to hit in rounds 1 and 2", TACTICS: "+1 to hit and damage this fight",
     RELENTLESS: "1 more attack a round this fight with weapons they have a weapon spec for", ALERTNESS: "+2 initiative in {alert}",
     CAMOUFLAGE: "+10 to the chance to hide this fight",
+    CLOSE: f"+{CLOSE_HIT} to hit this fight with fists and piercing or bludgeoning melee weapons",
     OFF_HAND: "the off hand attacks 3 times in 2 rounds this fight with a chosen weapon"}
 
 
@@ -322,6 +378,8 @@ def outcome(what: str, now: Effects) -> str:
     """What a check made does, for the log."""
     if what == HUNTING:
         return f"+{now.hunt} damage to species enemies" + (f" and +{now.others} to all other foes" if now.others else "") + " this fight"
+    if what == CLOSE and now.flags & PF_DAGGERS:
+        return f"+{CLOSE_HIT} to hit this fight with daggers in melee"
     return WHAT_IT_DOES[what].format(
         ac=now.ac, act="rounds 2 and 3" if now.act & 4 else "round 2", alert="rounds 1 and 2" if now.alert & 2 else "round 1")
 
@@ -351,11 +409,9 @@ class Proficiencies:
         self._fights: Optional[int] = None
         self._tried: Optional[bytes] = None
         self._matched: Optional[bytearray] = None  # (each one's tries already matched with their attack's line)
-        self._draws = [[self._d20() for _ in range(8)] for _ in range(ROWS)]  # (each one's next eight arrows' rolls, by their count)
-        self._arrows: Optional[bytes] = None  # (the arrows shot, as last seen ...
-        self._shot: List[List[Tuple[int, Check]]] = [[] for _ in range(ROWS)]  # ... and those the log hasn't told: the pass, the roll)
+        self._arrows = Ahead(ARROWS, draw_check, self._d20)
+        self._catches = Ahead(TOSSES, catch_check, self._d20)
         self._drawn: Set[int] = set()  # (those whose last arrow told had its check made)
-        self._passes = 0
         self._reroll = 1  # (the round whose tumble roll is the next to be made anew)
         self._wrote: Dict[int, bytes] = {}
         self._over_since: Optional[float] = None
@@ -438,7 +494,8 @@ class Proficiencies:
             if where == NOW and self.now is None and gd.in_combat():
                 continue  # (a fight the Loader came into the middle of: as it is)
             self._write(gd, at + where, table, allow)
-        self._write(gd, at + DRAWS, bytes(self._draw_bits(gd, m) for m in range(ROWS)), allow)
+        self._write(gd, at + DRAWS, self._arrows.bits(gd), allow)
+        self._write(gd, at + CATCHES, self._catches.bits(gd), allow)
         foes = self.enraged if self.on else {}
         self._write(gd, at + TAUNT, struct.pack("<4H", *(foes.get(m, NOBODY) for m in range(ROWS))), allow)
         return said
@@ -459,8 +516,7 @@ class Proficiencies:
             return []
         fights = gd.guest.read(self._at + FIGHTS, 1)[0]
         self.number = gd.guest.read(self._at + ROUND, 1)[0] or None
-        self._passes += 1
-        self._shoot(gd)
+        self._count(gd, True)
         if fights == self._fights:
             return []
         self._fights = fights
@@ -470,7 +526,8 @@ class Proficiencies:
         """A game attached: the fight it is in, if any, goes on with what the helper has of it."""
         self._fights = gd.guest.read(at + FIGHTS, 1)[0]
         self._tried = gd.guest.read(at + TRIED, 4)
-        self._arrows = gd.guest.read(at + ARROWS, ROWS)
+        self._arrows.attach(gd, at)
+        self._catches.attach(gd, at)
         self._matched = bytearray(self._tried)
         rows, number = gd.guest.read(at + NOW, TABLE), gd.guest.read(at + ROUND, 1)[0]
         if not fight or not number or not self.on:
@@ -492,27 +549,11 @@ class Proficiencies:
             self._reroll += 1
             self._look_at = 0.0
 
-    def _draw_bits(self, gd, member: int) -> int:
-        """The checks made of MEMBER's next eight arrows, as the helper reads them."""
-        if not gd.in_party(member) or len(gd.creature(member)) < game.CREATURE_SIZE:
-            return 0
-        return sum(1 << n for n, d20 in enumerate(self._draws[member]) if draw_check(gd, member, d20).made)
-
-    def _shoot(self, gd) -> None:
-        """The arrows shot since the last look, kept for the log's lines, and a new roll in each one's place."""
+    def _count(self, gd, new_pass: bool = False) -> None:
+        """The arrows shot and the catches tried since the last look."""
         assert self._at is not None
-        arrows = gd.guest.read(self._at + ARROWS, ROWS)
-        if self._arrows is None:
-            self._arrows = arrows
-        for m, (before, now) in enumerate(zip(self._arrows, arrows)):
-            # (one whose line never came, the log's ring too full for it, isn't another's)
-            waiting = self._shot[m] = [shot for shot in self._shot[m] if self._passes - shot[0] < ARROW_PASSES]
-            for n in range(now - before & 0xFF):
-                at = before + n & 7
-                waiting.append((self._passes, draw_check(gd, m, self._draws[m][at])))
-                self._draws[m][at] = self._d20()
-                self._look_at = 0.0
-        self._arrows = arrows
+        if sum(ahead.look(gd, self._at, new_pass) for ahead in (self._arrows, self._catches)):
+            self._look_at = 0.0
 
     def drawn(self, member: Optional[int]) -> Tuple[int, int]:
         """What a Strong Draw check made adds to MEMBER's arrow, to hit and to damage: in a fight and for the shot that
@@ -526,14 +567,29 @@ class Proficiencies:
         if not bow or member is None or self._at is None or not any(self.drawn(member)):
             return None
         self._drawn.discard(member)
-        if not self._shot[member]:  # (shot since the pass began)
-            self._shoot(gd)
-        if not self._shot[member]:
-            return None
-        shot = self._shot[member].pop(0)[1]
-        if shot.made:
+        shot = self._told(gd, self._arrows, member)
+        if shot is not None and shot.made:
             self._drawn.add(member)
         return shot
+
+    def _told(self, gd, ahead: Ahead, member: int) -> Optional[Check]:
+        check = ahead.take(member)
+        if check is None:  # (come since the pass began)
+            self._count(gd)
+            check = ahead.take(member)
+        return check
+
+    def caught(self, gd, target: Optional[int], item_type: Optional[int]) -> Optional[Check]:
+        """The Juggling check against the throw or the shot whose line the log is about to write, one that would hit
+        combatant TARGET; None when they didn't try. ITEM_TYPE the weapon's."""
+        if self._at is None or target is None or not 0 <= target < ROWS or item_type is None \
+                or specialize.kind_of(item_type) not in CAUGHT_WEAPONS or not self.of(target).flags & PF_JUGGLER:
+            return None
+        return self._told(gd, self._catches, target)
+
+    @staticmethod
+    def caught_text(check: Check) -> str:
+        return f"{JUGGLING}: {check.text()} -> {'caught, no damage' if check.made else 'fails'}"
 
     def arrow_text(self, member: Optional[int], shot: Check) -> str:
         """SHOT, an arrow's check, for its line in the log."""
@@ -686,6 +742,13 @@ class Proficiencies:
             out.append((ACTING, ACT_BONUS))
         out += [(TACTICS, e.bonus)] + self._rage(attacker, target, -TAUNT_HIT, 1)
         return [(why, n) for why, n in out if n]
+
+    def close(self, member: Optional[int], item_type: Optional[int], missile: bool) -> List[Tuple[str, int]]:
+        """... and Close-quarter Fighting with a weapon of ITEM_TYPE, None for no weapon."""
+        flags, kind = self.of(member).flags, None if item_type is None else specialize.kind_of(item_type)
+        weapons = (kits.DAGGER,) if flags & PF_DAGGERS else (None, *CLOSE_WEAPONS)
+        counts = flags & PF_CLOSE and not missile and kind in weapons and (kind is not None or item_type is None)
+        return [(CLOSE, CLOSE_HIT)] if counts else []
 
     def damage(self, member: Optional[int], attacker: Optional[int], hated: bool, bow: bool,
                number: Optional[int]) -> List[Tuple[str, int]]:

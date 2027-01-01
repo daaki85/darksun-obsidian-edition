@@ -339,8 +339,8 @@ def initiative(gd: GameData, combatant: int) -> int:
 
 
 def from_behind(gd: GameData, creature: int, ranger: bool) -> str:
-    """What a hidden member's next attack is: a ranger's or a Military Scout's is no backstab."""
-    stabs = all(kits.backstabs(k) for k in gd.kit_ids(creature))
+    """What a hidden member's next attack is: a ranger's is no backstab, nor a Military Scout's under a roof."""
+    stabs = all(kits.backstabs(k, gd.outdoors(creature)) for k in gd.kit_ids(creature))
     return "from behind" if ranger or not stabs else "from behind (a backstab, if the weapon can do one)"
 
 

@@ -1070,6 +1070,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2027-01-01](2027-01-01-gerakis-double-spear.md) | Gerakis's double spear in a new game and a fight, and Thornwall a double spear +1 on the slave pens' rack |
 | [2027-01-01](2027-01-01-book-movement.md) | Creatures, people and the party move by the books, in fights of both games |
 | [2027-01-01](2027-01-01-lotulis-double-spear.md) | The lotulis and the double spear apart: the book's dice, the extra attack, the twirl and the parry, both games |
+| [2027-01-01](2027-01-01-juggling-close-quarter.md) | Juggling, Close-quarter Fighting and a Swashbuckler's parrying dagger, both games; foes armed with slings for a test |
 
 ## files/
 
