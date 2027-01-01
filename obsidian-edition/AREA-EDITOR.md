@@ -815,7 +815,7 @@ Two instructions can work a door from afar: `open 62 47` and `close 62 47`. **Sq
 - **A locked chest.** **Choose loot** also offers **Lock**. Leave it blank,
   choose **skill open locks** or write a test such as `has @key`.
   **Trapped** gives whoever opens it a chance to disarm the trap. Using such a
-  chest opens it once and hands out the contents.
+  chest opens it once, says what was inside and hands it over.
 - **A door or a gate.** Select one of the game's own and choose **Door**. Write a
   test for who can open it, such as `if flag Gate`, or leave it empty. Using the door a
   second time closes it. Try 2191 in Shattered Lands or 2429 in Wake. Leave

@@ -319,6 +319,20 @@ class AreaChecks:
                  if op.code == gpl.DO_ACTION and op.args[0] == ("n", gpl.ACTION_SKILL) and op.args[2] == ("n", 2)]
         self.assertEqual(rolls, [("n", gpl.PARTY)])
 
+    def test_a_locked_chest_says_what_was_in_it(self):
+        from dsloader import areaart, areastory, kalzith
+        chest, item = (2201, 603) if self.game == "wotr" else (1063, 1183)
+        actor = dict(at=[200, 300, chest], lock={"skill": "open locks"}, loot=[item, {"item": "key"}])
+        layout = dict(self.layout, items={"key": dict(base=item, name="Chest Key", quest=True)}, actors=[actor],
+                      objects=[[None, [200, 300, 0, 0, chest]]])
+        imports, said, say = areaart.Imports(self.stock), [], kalzith._Script.say
+        region, _ = self.stock.build(layout, borrowed=imports)
+        scripts = dict(self.stock.scripts)
+        areas.doorway(scripts, layout)
+        with patch.object(kalzith._Script, "say", lambda script, words, *a, **k: said.append(words) or say(script, words, *a, **k)):
+            areastory.compile_story(imports, region, scripts)
+        self.assertIn(f"You open the chest. Inside: {self.stock.names[item]}, Chest Key.", said)
+
     def test_friendly_gear_is_cosmetic(self):
         from dsloader import areaart, areastory, dataitems
         rav = self.game == "wotr"

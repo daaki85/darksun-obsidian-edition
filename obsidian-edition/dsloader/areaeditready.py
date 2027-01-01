@@ -117,7 +117,7 @@ def beat(page, actor, now):
 def ambush_words(page, actor, now):
     groups = {a.get("group") for a in page.data.get("actors", [])}
     free = next(name for n in range(1, len(groups) + 2) if (name := "Ambush" if n == 1 else f"Ambush {n}") not in groups)
-    return {"group": actor.get("group") or free, "words": "Something moves behind you. It's an ambush!"}
+    return {"group": actor.get("group") or free, "words": "You walk into an ambush!"}
 
 
 def ambush(page, actor, now):

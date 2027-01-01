@@ -1060,7 +1060,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-31](2026-12-31-shared-searches.md) | The slave pens' junk, haystacks and wardrobes: one count for each kind in the original game, then a count for each pile, and for each of the temple's holes |
 | [2027-01-01](2027-01-01-strong-draw-every-arrow.md) | Strong Draw rolled for every arrow, both games: the THAC0, hits and damage of 33 shots against the game's |
 | [2027-01-01](2027-01-01-map-editor-tutorial.md) | The map editor tutorial film: a village, its quest and a raiders' camp made in the editor and played on Recompiled |
-| [2027-01-01](2027-01-01-ready-made-people.md) | The area editor's ready-made quest, locked chest and ambush played in Shattered Lands |
+| [2027-01-01](2027-01-01-ready-made-people.md) | The area editor's ready-made people, all six kinds played in both games |
 | [2027-01-01](2027-01-01-pictures-for-the-docs-review.md) | The documentation review's pictures: 16 taken again or new, 43 taken out, and the Brute's page on the creation board |
 
 ## files/
@@ -1254,6 +1254,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-24-eleven-talks-killname.py](files/2026-12-24-eleven-talks-killname.py) | [The same](2026-12-24-eleven-talks.md): someone on the map killed by name (memory only) |
 | [2026-12-25-side-talks-plan.py](files/2026-12-25-side-talks-plan.py) | [The side people's talk](2026-12-25-side-talks.md): the fewest walks that bring up every line and road that changed |
 | [2026-12-25-side-talks-play.py](files/2026-12-25-side-talks-play.py) | [The same](2026-12-25-side-talks.md): plays the walks and checks every line and menu; merchants, facts, money and calls in passing handled |
+| [2027-01-01-ready-made-map.py](files/2027-01-01-ready-made-map.py) | [Ready-made people, played](2027-01-01-ready-made-people.md): a map with every ready-made kind, made through the editor's window (from `obsidian-edition/`: `sl 53 78` or `wotr 33 75`) |
 | [2027-01-01-map-editor-pictures.py](files/2027-01-01-map-editor-pictures.py) | [The docs' pictures taken again](2026-12-25-docs-review-pictures.md), made anew on 2027-01-01: opens the area editor, fills in its pages and takes `talk`, `add-step`, `ready-made`, `sheet`, `lights` and `nightfall`, and `trigger` with Wake's folder |
 | [2026-12-26-draj-race-class-play.py](files/2026-12-26-draj-race-class-play.py) | [Draj's race and class](2026-12-26-draj-race-class.md): the side talks' player with a race and a class for the leader |
 | [2026-12-26-draj-race-class-scenes.json](files/2026-12-26-draj-race-class-scenes.json) | [Draj's race and class](2026-12-26-draj-race-class.md): its scenes |

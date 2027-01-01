@@ -2849,7 +2849,12 @@ class Story:
                     raise ValueError("Locks and traps need a chest with contents")
                 if self.stock.names.get(source, "").lower() != "chest":
                     raise ValueError("Only put chest locks on a chest")
-                node = {"actions": [{"message": "You open the chest."}] +
+                # The items go straight into the pack, with no list of them on screen: say what was inside. (A moved gift
+                # and the other game's item have no name here. The chest then opens without a word about them.)
+                kept = self.imports.inventory if self.imports else {}
+                names = [kept.get(str(n), {}).get("name") or self.stock.names.get(n) for n in actor["loot"]]
+                inside = f" Inside: {', '.join(names)}." if all(names) else ""
+                node = {"actions": [{"message": "You open the chest." + inside}] +
                                    [{"give": n} for n in actor["loot"]]}
                 if "lock" in actor:
                     node["if"] = actor["lock"]
