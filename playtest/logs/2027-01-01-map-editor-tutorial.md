@@ -32,3 +32,14 @@ Staged: the party was put on the map with `startat.py`, its hit points filled be
   pointer with xdotool. Two films on one display lose clicks, so a second display is for the fast tries.
 - **No message boxes on film**: press Merchant or Healer a second time to take it off before leaving the page.
 - **A saved layout's quest numbers clash with a second copy of the same map** in `areas/sl`: remove the old one first.
+
+## Filmed again the same day, on the simpler editor (pull request 2050)
+
+Nine chapters and Wake's scene show the Scripts window, which that pull request changed. They were filmed again: Find base in place of item
+numbers, the sheet in plain words with its button for THAC0 and saves, **Add** for a script's step, the question that makes a new flag, a trigger
+drawn with **On the map**, and **Ready-made**. The new map, the land, the door and the shots from the game are the first film's: the map is the same.
+
+- The editor's question about a new flag is Tk's box, which no widget list of Python's holds: `clips.py yes()` finds it by its Tk name
+  (`.__tk__messagebox` under the Scripts window) and clicks it with the real pointer. Press Apply with xdotool, never `invoke()`: the box
+  would hold the film's own steps.
+- A list that shows names gives back numbers (`areaeditnames.Pick`): ask Tk (`c.tk.call(c, 'get')`) for the words that show.

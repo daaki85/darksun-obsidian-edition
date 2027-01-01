@@ -1,6 +1,6 @@
 # The map editor tutorial's tools
 
-The film of 2027-01-01 (its [log](../../logs/2027-01-01-map-editor-tutorial.md)): a village with a quest made in the
+The film of 2027-01-01, its Scripts chapters made again the same day for the simpler editor (the [log](../../logs/2027-01-01-map-editor-tutorial.md)): a village with a quest made in the
 editor, then played. The scripts work in `/tmp/film` and use a scratch copy of `obsidian-edition` in `/tmp/mod`.
 
 | Tool | What it does |
