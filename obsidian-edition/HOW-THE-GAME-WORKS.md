@@ -903,6 +903,9 @@ nothing, and junk and hay stop giving anything once the party has found 6
 things in them (each kind counts its own finds); wardrobes count every search,
 and after 6 every wardrobe is empty.
 
+The count is for the kind, not the pile: 6 finds in one haystack leave every other
+haystack with nothing. The original game does this too.
+
 | Search | Roll | Finds nothing on | What the rolls find |
 |---|---|---|---|
 | Junk pile | 0-14 | 0-1, or after 6 finds in junk | 2 a scorpion that strikes and is dodged (no damage); 3 a scrap of paper ("Watch out for the..."); 4 a dead rat; 5 stale bread; 6 a piece of a grainpot; 7 a rat's bite (0-4 damage); 8 magic fruit; 9 wood for a club; 10 a drawing of a four-armed statue; 11 trinkets with a gem; 12 dung; 13 arrows; 14 magic fruit |

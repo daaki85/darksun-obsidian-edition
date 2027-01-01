@@ -2046,6 +2046,8 @@ a roll's whole line shows ([log](logs/2026-12-27-night-natural-attacks.md)). For
   question and the eye up, and prints that it did). If the eye shows red over the
   chest, `pointer.py walk` then `look` again. The chest itself: [Pehtucl's
   chest](ROUTE.md#pehtucls-chest).
+- **Searching junk, hay and wardrobes** ([log](logs/2026-12-31-shared-searches.md)): with the eye, press the pile, then the Look
+  box's green button, then `y`. `gameflags.py n21 n22 n23` reads the finds so far in junk, hay and wardrobes (6 ends each kind).
 - **The pens' weapon rack** (logs/2026-11-11-semyon-rack.md): `rackcheck.py` shows it (object
   2599), what's in it and where any Thornwall is. In a new game answer Kurzak's greeting first: until then
   it finds no thing of the rack (logs/2026-11-25-ravager-magic-metal.md). A rack the party emptied has contents 9999 (no
