@@ -282,7 +282,7 @@ the actual placements in pixels.
 ### The packs that roam the Isles
 
 Each pack stands together at one of its places, picked anew on every visit, sees the party from 18 squares away and
-runs at it ([wandering foes](../../DEVELOPMENT-AREAS.md#encounters-and-linked-rewards-in-the-act-1-layouts)). The chance is for every visit.
+runs at it ([wandering foes](../../DEVELOPMENT-AREAS.md#encounters-and-nightfall)). The chance is for every visit.
 
 | Area | When | Chance | Foes | One of these places |
 | --- | --- | --- | --- | --- |
