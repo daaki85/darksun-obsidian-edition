@@ -170,10 +170,10 @@ def predict(gd, attacker: int, target: int, hidden: bool = False, ac_gap: int = 
             # only a gythka swung first, so one in the right hand after the left's sword read 4 better)
             thac0 += PIERCE_TO_HIT
         # a backstab by the game's conditions (58314h: a thief, in melee, the weapon's weight) and
-        # DSCLOG's (THIEF_REAR: not in heavy armour; KIT_REAR: not a Military Scout; STAB_FIRST:
+        # DSCLOG's (THIEF_REAR: not in heavy armour; KIT_REAR: a Military Scout only under the open sky; STAB_FIRST:
         # Thieves as in AD&D, always on, only the round's first attack)
         stab = (bool(thief) or stalks) and not missile and h.type >= 0 and h.weight <= STAB_WEIGHT \
-            and not gd.thief_heavy(me) and all(kits.backstabs(k) for k in kids) and not n and not any(dark)
+            and not gd.thief_heavy(me) and all(kits.backstabs(k, gd.outdoors(me)) for k in kids) and not n and not any(dark)
         rear_thac0 = thac0 - rear_hit - (BACKSTAB if stab else 0)
         behind_how = "a backstab" if stab else "unseen" if missile else "from behind"
         behind = rear_thac0 - (back + ac_gap)

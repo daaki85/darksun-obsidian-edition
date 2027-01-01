@@ -704,7 +704,7 @@ war_hit:
         pop cx
         pop bx
         ret
-; (here for the room: HELD's and the CLOAK OF DISPLACEMENT's)
+; (here for the room: HELD's, the CLOAK OF DISPLACEMENT's and one of NS_FORGET_ALL's)
         SHARED_held_hit
 caught: call tail_go            ; (the proficiencies': PROFICIENCIES THAT CLASSES LEARN)
         dw prof_catch_far
@@ -755,6 +755,19 @@ cloak_displaces:
         mov dx, DISPLACED_POWER
         call cloak_power
         pop dx
+        ret
+ns_sheet_forget:
+        push ax
+        push di
+        call ns_bit
+        cmp di, KIT_BYTE
+        jne .clear
+        cmp byte [es:bx + di], KIT_OPEN
+        je .out
+.clear: not al
+        and [es:bx + di], al
+.out:   pop di
+        pop ax
         ret
         times 1814 - ($ - hdr) db 0
 blast_hp   times 4 dw 0         ; +1814 the hit points Psionic Blast took
@@ -20095,19 +20108,6 @@ ns_sheet_learn:
         pop di
         pop ax
         ret
-ns_sheet_forget:
-        push ax
-        push di
-        call ns_bit
-        cmp di, KIT_BYTE
-        jne .clear
-        cmp byte [es:bx + di], KIT_OPEN
-        je .out
-.clear: not al
-        and [es:bx + di], al
-.out:   pop di
-        pop ax
-        ret
 ns_forget_all:
         push cx
         xor cx, cx
@@ -23696,7 +23696,7 @@ stab_first:
 stab_clock dd -1, -1, -1, -1    ; (each party member's last attack, by the game's clock)
 
 ; KIT_REAR: in PROBE_STEALTH (SI the attacker, a creature; DS the game's), with kits on, after the
-; game's (and the stealth rule's) from behind and backstab: a Military Scout's backstab taken back
+; game's (and the stealth rule's) from behind and backstab: a Military Scout's backstab under a roof taken back
 ; ([BP-24h] cleared, the 2 to hit it gave with it; kits.backstabs), a Rescuer's attack from behind
 ; 1 better to hit, not 2 (kits.REAR). All registers kept.
 kit_rear:
@@ -23711,6 +23711,8 @@ kit_rear:
         call cr_is
         db KIT_SCOUT
         jne .rescuer
+        bt [cs:kit_outdoors], si
+        jc .rescuer
         mov word [bp-0x24], 0
         add word [bp-0x20], 2
 .rescuer:

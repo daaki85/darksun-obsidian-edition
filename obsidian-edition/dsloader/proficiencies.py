@@ -61,7 +61,9 @@ CHECKS: Dict[str, Tuple[int, int]] = {  # what each check is against: an ability
 KIT_CHECKS: Dict[Tuple[int, str], int] = {  # and what a kit changes it by
     (kits.CHAMPION, WEAKNESS): -2, (kits.CHAMPION, EXPLOIT): -2, (kits.TWIN_BLADE, ARMOR): -2,
     (kits.BRUTE, WEAKNESS): 2, (kits.BRUTE, EXPLOIT): 2, (kits.BRUTE, TAUNTING): -2,
-    (kits.STALKER, HUNTING): -2, (kits.MIND_WARRIOR, HARNESS): 2}
+    (kits.STALKER, HUNTING): -2, (kits.MIND_WARRIOR, HARNESS): 2,
+    (kits.SHINOBI, JUGGLING): 2, (kits.SHINOBI, CLOSE): -2, (kits.GHETTO, CLOSE): 2}
+NEVER = {kits.JUSTIFIER: CAMOUFLAGE, kits.MIND_WARRIOR: MANIPULATION, kits.ASSASSIN: JUGGLING, kits.SCOUT: CLOSE}  # (Daaki's, 2027-01-01)
 ELSEWHERE = frozenset((TAUNTING, TUMBLING, JUGGLING, DRAW, WOUNDS, FOCUS, REJUVENATION, HARNESS, MANIPULATION))  # (rolled as they are used, not as
 #                                                                                                 a fight starts)
 
@@ -70,7 +72,7 @@ MARK, ROW, ROWS = b"PROFS", 16, 4
 PR_DOUBLE, PR_ACT, PR_ALERT, PR_BONUS, PR_HUNT, PR_OTHERS, PR_DRAW_HIT, PR_DRAW_DAM, PR_AC, PR_TUMBLE, PR_STAB, PR_FLAGS = range(12)
 PR_FOCUS, PR_MANIP = 12, 15  # (in PROF_NEXT alone: the psionicists', mindskills.Mind.row)
 PF_MORE, PF_OFF_HAND, PF_BLIND, PF_TUMBLER = 1, 2, 4, 8
-PF_CLOSE, PF_JUGGLER = 32, 64
+PF_CLOSE, PF_JUGGLER, PF_DAGGERS = 32, 64, 128
 PF_CAMOUFLAGE = 16  # (the Loader's alone, for one that attaches in the middle of a fight: Proficiencies._adopt)
 TABLE = ROW * ROWS
 NOW, FIGHTS, TAUNT = TABLE, 2 * TABLE, 2 * TABLE + 1  # (after PROF_NEXT: PROF_ROWS, PROF_FIGHTS, PROF_TAUNT)
@@ -85,7 +87,7 @@ RAGES = ("enraged", "target enraged")  # (what the log calls a taunted foe, atta
 WEAK_TO_HIT, ACT_BONUS, ALERT_BONUS, TUMBLE_AC, TAUNT_HIT, CLOSE_HIT = 4, 3, 2, 4, 2, 2
 CLOSE_WEAPONS = frozenset(specialize.KINDS.index(kind) for kind in (  # (what stabs or clubs and never cuts; fists count too)
     "club", "dagger", "short sword", "mace", "pick", "quarterstaff", "gythka", "cahulaks", "double spear", "javelin"))
-CAUGHT_WEAPONS = frozenset(specialize.KINDS.index(kind) for kind in ("dagger", "chatkcha", "sling", "darts"))  # (Juggling's)
+CAUGHT_WEAPONS = frozenset(specialize.KINDS.index(kind) for kind in ("dagger", "chatkcha", "sling", "staff sling", "darts"))  # (Juggling's)
 AHEAD_PASSES = 4  # (the passes of the log a roll made ahead waits for its line: Ahead)
 RELENTLESS_HALVES = 2  # (one more attack a round)
 SEEKER_BOW = 9  # (the level a Seeker may use any bow from, whatever its sphere)
@@ -122,10 +124,8 @@ def learned(classes: Dict[int, int], kids: Sequence[int]) -> Dict[str, int]:
                 out.setdefault(what, at)
     if EXPLOIT in out:  # (it takes the other's place)
         out.pop(WEAKNESS, None)
-    if kits.JUSTIFIER in kids:  # (Daaki's, 2027-01-01)
-        out.pop(CAMOUFLAGE, None)
-    if kits.MIND_WARRIOR in kids:
-        out.pop(MANIPULATION, None)
+    for kid in kids:
+        out.pop(NEVER.get(kid, ""), None)
     return out
 
 
@@ -290,7 +290,8 @@ def effects(gd, member: int, made: FrozenSet[str], dice: Dice) -> Effects:
     if ARMOR in made and (gd.armour_worn(member) or gd.holds_shield(member)):
         out.ac = 2 if kits.CHAMPION in kids else 1
     out.flags = PF_MORE * (RELENTLESS in made) | PF_OFF_HAND * (OFF_HAND in made) | PF_BLIND * (BLIND in known) \
-        | PF_CAMOUFLAGE * (CAMOUFLAGE in made) | PF_CLOSE * (CLOSE in made and member not in gd.beasts)
+        | PF_CAMOUFLAGE * (CAMOUFLAGE in made) | PF_CLOSE * (CLOSE in made and member not in gd.beasts) \
+        | PF_DAGGERS * (CLOSE in known and kits.GHETTO in kids)
     light = not gd.heavy_armour_worn(member)
     nimble = light and _able(gd, member) and not gd.helpless(member)
     if JUGGLING in known and nimble:
@@ -377,6 +378,8 @@ def outcome(what: str, now: Effects) -> str:
     """What a check made does, for the log."""
     if what == HUNTING:
         return f"+{now.hunt} damage to species enemies" + (f" and +{now.others} to all other foes" if now.others else "") + " this fight"
+    if what == CLOSE and now.flags & PF_DAGGERS:
+        return f"+{CLOSE_HIT} to hit this fight with daggers in melee"
     return WHAT_IT_DOES[what].format(
         ac=now.ac, act="rounds 2 and 3" if now.act & 4 else "round 2", alert="rounds 1 and 2" if now.alert & 2 else "round 1")
 
@@ -742,8 +745,10 @@ class Proficiencies:
 
     def close(self, member: Optional[int], item_type: Optional[int], missile: bool) -> List[Tuple[str, int]]:
         """... and Close-quarter Fighting with a weapon of ITEM_TYPE, None for no weapon."""
-        counts = not missile and (item_type is None or specialize.kind_of(item_type) in CLOSE_WEAPONS)
-        return [(CLOSE, CLOSE_HIT)] if counts and self.of(member).flags & PF_CLOSE else []
+        flags, kind = self.of(member).flags, None if item_type is None else specialize.kind_of(item_type)
+        weapons = (kits.DAGGER,) if flags & PF_DAGGERS else (None, *CLOSE_WEAPONS)
+        counts = flags & PF_CLOSE and not missile and kind in weapons and (kind is not None or item_type is None)
+        return [(CLOSE, CLOSE_HIT)] if counts else []
 
     def damage(self, member: Optional[int], attacker: Optional[int], hated: bool, bow: bool,
                number: Optional[int]) -> List[Tuple[str, int]]:

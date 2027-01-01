@@ -6,7 +6,7 @@ import re, sys
 from collections import Counter, defaultdict
 NAMES = ('Taunting', 'Armor Skill', 'Arena Acting', 'Identify Weakness', 'Blind-fighting', 'Tactics', 'Exploit Weakness', 'Relentless',
          'Alertness', 'Camouflage', 'Hunting', 'Strong Draw', 'Seasoned Hunter', 'Off-hand Expertise', 'Tend Wounds', 'Tumbling', 'tumbles',
-         'enraged', 'backstab (the dice', 'save against paralysis')
+         'enraged', 'Juggling', 'Close-quarter', 'backstab (the dice', 'save against paralysis')
 for path in sys.argv[1:]:
     lines = open(path, errors='replace').read().split('\n')
     wrong, hits, attacks, matched = [], defaultdict(list), 0, 0
@@ -16,7 +16,7 @@ for path in sys.argv[1:]:
         if m:
             attacks += 1
             d, need, out = int(m[1]), int(m[2]), m[3]
-            if (d >= need and d != 1 or d == 20) != (out == 'HIT') and '(Paralyzed)' not in line:   # (a held foe is hit by itself)
+            if (d >= need and d != 1 or d == 20) != (out == 'HIT') and '(Paralyzed)' not in line and '(Juggling)' not in line:   # (a held foe is hit by itself)
                 wrong.append((n, line))
         if re.match(r'\s+THAC0 \d+ base, ', line):   # (the log's own sum didn't come to the game's THAC0)
             wrong.append((n, line))

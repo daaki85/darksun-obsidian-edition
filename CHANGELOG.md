@@ -64,6 +64,9 @@ Releases, newest first (2.20.0 and older in the archive):
 - **New**: Juggling from thief level 3: once a round, a dart, chatkcha, sling stone or thrown dagger that would hit the thief is caught on a DEX -2 check (Player's Handbook p. 82, Skills & Powers p. 145).
 - **New**: Close-quarter Fighting from thief level 6: a DEX check as a fight starts indoors or underground, +2 to hit for the fight with fists and piercing or bludgeoning melee weapons (The Complete
   Book of Humanoids p. 93).
+- **Changed: kits** (Daaki's cards): an Assassin never learns Juggling. A Shinobi's check for it is 2 easier and the one for Close-quarter Fighting 2 harder. A Ghetto Fighter's check for
+  Close-quarter Fighting is 2 easier, and it works only with daggers. A Military Scout backstabs under the open sky, and never learns Close-quarter Fighting.
+  A Swashbuckler whose weapon of choice is the dagger parries with it: AC 1 better against melee attacks while holding one.
 - **Dev**: DSCLOG's text swap keeps only the room its one message needs, and the held target's code stands in the header's room.
 
 **The lotulis and the double spear are two different weapons** (both games, branch `claude/lotulis-double-spear`; Daaki's cards, 2027-01-01)

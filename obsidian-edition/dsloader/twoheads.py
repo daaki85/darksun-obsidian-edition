@@ -3,13 +3,13 @@ THE DOUBLE SPEAR'S EXTRA ATTACK AND TWIRL), and who is confused now, for the dic
 
 The Complete Gladiator's Handbook pp. 35-36, as Daaki chose it (2027-01-01): a double spear confuses each intelligent foe it
 attacks once a fight, 1 worse to hit and to damage in that round and the next; whoever holds a lotulis with a weapon spec in
-it has AC 1 better against melee attacks. The helper does both, for the party and its foes; the Loader keeps its two tables,
+it has AC 1 better against melee attacks; so has a Swashbuckler who chose the dagger and holds one. The helper does both, for the party and its foes; the Loader keeps its two tables,
 a bit for each creature: HD_DULL, those too dull to be confused, and HD_PARRY, those who parry."""
 
 import struct
 from typing import Dict, List, Optional, Tuple
 
-from . import fasttalk, game, proficiencies, specialize
+from . import fasttalk, game, kits, proficiencies, specialize
 
 MARK = b"HEADS"
 MOST = 48  # (HEADS_MOST: creatures)
@@ -41,15 +41,21 @@ def dull(gd, creature: int) -> bool:
 
 
 def parries(gd, creature: int) -> str:
-    """What CREATURE parries melee attacks with ("lotulis"), as the log names it, or "": the one place that decides it.
-    The lotulis: held, with a weapon spec in it (expertise isn't enough)."""
+    """What CREATURE parries melee attacks with ("lotulis", "dagger"), as the log names it, or "": the one place that decides
+    it. The lotulis: held, with a weapon spec in it (expertise isn't enough). The dagger: held, a Swashbuckler's weapon of
+    choice (Daaki's card, 2027-01-01); one in each hand is no better."""
     sheet = gd.sheet(creature)
-    if not game.RULES_IN_FORCE & game.RULE_SPECIALIZE or len(sheet) < game.SHEET_SIZE \
-            or specialize.kind_skill(sheet, LOTULIS) < specialize.SPECIAL:
+    if len(sheet) < game.SHEET_SIZE or not game.RULES_IN_FORCE & game.RULE_SPECIALIZE:
         return ""
-    held = any(specialize.kind_of(struct.unpack_from("<H", item, game.ITEM_TYPE)[0]) == LOTULIS
+    if specialize.kind_skill(sheet, LOTULIS) >= specialize.SPECIAL:
+        kind = LOTULIS
+    elif kits.SWASHBUCKLER in gd.kit_ids(creature) and kits.DAGGER + 1 in game.spec_kinds(sheet):
+        kind = kits.DAGGER
+    else:
+        return ""
+    held = any(specialize.kind_of(struct.unpack_from("<H", item, game.ITEM_TYPE)[0]) == kind
                for slot in game.WEAPON_HANDS for item in gd.worn_in(creature, slot))
-    return specialize.KINDS[LOTULIS] if held else ""
+    return specialize.KINDS[kind] if held else ""
 
 
 def bits(creatures) -> bytes:

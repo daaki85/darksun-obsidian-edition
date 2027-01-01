@@ -5027,6 +5027,7 @@ PF_BLIND     equ 4              ; half the dark's penalty (Blind-fighting)
 PF_TUMBLER   equ 8              ; able to tumble now (a thief in light armor, on their feet)
 PF_CLOSE     equ 32             ; CLOSE_HIT better with a weapon of CLOSE_KINDS, the whole fight (Close-quarter Fighting)
 PF_JUGGLER   equ 64             ; able to catch now (Juggling; as PF_TUMBLER)
+PF_DAGGERS   equ 128            ; Close-quarter Fighting with daggers only (a Ghetto Fighter's)
 WEAK_TO_HIT  equ 4              ; (worse to hit in a round of double damage)
 ACT_BONUS    equ 3
 ALERT_BONUS  equ 2
@@ -5034,7 +5035,7 @@ TUMBLE_AC    equ 4
 CLOSE_HIT    equ 2
 CLOSE_KINDS  equ 1 | 1 << 2 | 1 << 3 | 1 << 4 | 1 << 5 | 1 << 8 | 1 << 9 | 1 << 11 | 1 << 12 | 1 << 19 | 1 << 21
                                 ; (KIND_OF_TYPE's, 0 for no weapon: what stabs or clubs and never cuts; the Loader's CLOSE_KINDS)
-CATCH_KINDS  equ 1 << 3 | 1 << 13 | 1 << 15 | 1 << 22 ; (a thrown dagger, a chatkcha, a sling's stone, darts: its CATCH_KINDS)
+CATCH_KINDS  equ 1 << 3 | 1 << 13 | 1 << 15 | 1 << 16 | 1 << 22 ; (a thrown dagger, a chatkcha, a sling's and a staff sling's stone, darts: its CATCH_KINDS)
 SEEKER_BOW   equ 9              ; (the level from which a Seeker's sphere keeps it from no bow: Strong Draw's)
 TAUNT_HIT    equ 2              ; (an enraged foe: this much worse to hit; its AC and its damage 1 worse and better)
 %macro SHARED_prof_table 0
@@ -5051,7 +5052,7 @@ prof_seen  times 4 db 0         ; (the round each member was last attacked in me
 prof_bows  db 0                 ; (the Loader's: 1 while a Seeker of SEEKER_BOW may use any bow, the proficiencies on)
 prof_draws times 4 db 0         ; (the Loader's: bit N, the Strong Draw check of each member's arrow N, and every eighth after, made)
 prof_arrows times 4 db 0        ; (the arrows each has shot with Strong Draw, counted on from fight to fight)
-prof_catch times 4 db 0         ; (the Loader's: bit N, the Juggling check of each member's catch N, and every eighth after, made)
+prof_catch times 4 db 0         ; (as PROF_DRAWS and PROF_ARROWS, PROF_AHEAD's; the Loader's: bit N, the Juggling check of each member's catch N, and every eighth after, made)
 prof_tosses times 4 db 0        ; (the catches each has tried, counted on from fight to fight ...
 prof_caught times 4 db 0        ;   ... and the round of the last)
 close_kinds dd CLOSE_KINDS
@@ -5434,6 +5435,22 @@ prof_member:
         jc .ret
         shl si, 4               ; (PROF_ROW; CF clear)
 .ret:   ret
+; PROF_TARGET: the target's row in SI, its creature in DI and AX, CF set if it is no party member. PROF_AHEAD: CF set when the
+; check rolled ahead for the next thing to come to member SI (their arrow; + PROF_CATCH - PROF_DRAWS, their catch) is made,
+; and that one counted; CX changed.
+prof_target:
+        mov ax, [TARGET]
+        call heads_creature
+        mov si, ax
+        mov di, ax
+        jnc prof_member
+        ret
+prof_ahead:
+        movzx cx, byte [cs:prof_arrows + si]
+        inc byte [cs:prof_arrows + si]
+        and cx, 7
+        bt [cs:prof_draws + si], cx
+        ret
 prof_now:
         push cx
         movzx cx, byte [cs:prof_round]
@@ -5482,12 +5499,16 @@ prof_hit_t:
         jz .taunt
         cmp word [bp + 0x16], 1
         jg .taunt
-        mov si, ax
+        xchg ax, cx
         call heads_kind
-        xchg ax, si
-        bt [cs:close_kinds], si ; (SI under 32: this word or the next)
+        xchg ax, cx
+        bt [cs:close_kinds], cx ; (CX under 32: this word or the next)
         jnc .taunt
-        add ax, CLOSE_HIT
+        cmp cl, DAGGER_KIND + 1
+        je .close
+        cmp byte [cs:prof_rows + PR_FLAGS + si], PF_DAGGERS
+        jae .taunt              ; (its top bit)
+.close: add ax, CLOSE_HIT
 .taunt: mov bx, [bp + 0x18]
         call prof_enraged
         jne .twirl
@@ -5662,15 +5683,10 @@ prof_swing_t:
         sub [bp - %1], dx
 .fresh: cmp word [bp + 0x16], 1
         jg .shot
-        mov bx, [TARGET]
-        cmp bx, [WHOSE_TURN]
+        mov ax, [TARGET]
+        cmp ax, [WHOSE_TURN]
         je .out
-        xchg ax, bx
-        call heads_creature
-        jc .out
-        mov si, ax
-        mov di, ax
-        call prof_member
+        call prof_target
         jc .out
         mov cl, [cs:prof_round]
         cmp cl, [cs:prof_seen + di]
@@ -5707,10 +5723,7 @@ prof_swing_t:
         or bx, bx
         jz .out                 ; (no Strong Draw, or nothing STR adds)
         shr si, 4               ; (PROF_ROW)
-        movzx cx, byte [cs:prof_arrows + si]
-        inc byte [cs:prof_arrows + si]
-        and cx, 7
-        bt [cs:prof_draws + si], cx
+        call prof_ahead
         jnc .out
         movzx ax, bl
         neg ax
@@ -5740,12 +5753,7 @@ prof_catch_t:
         call heads_type
         bt [cs:catch_kinds], ax ; (AX under 32: this word or the next)
         jnc .no
-        mov ax, [TARGET]
-        call heads_creature
-        jc .no
-        mov si, ax
-        mov di, ax
-        call prof_member
+        call prof_target
         jc .no
         test byte [cs:prof_rows + PR_FLAGS + si], PF_JUGGLER
         jz .no
@@ -5753,10 +5761,8 @@ prof_catch_t:
         cmp cl, [cs:prof_caught + di]
         je .no                  ; (tried this round)
         mov [cs:prof_caught + di], cl
-        mov cl, [cs:prof_tosses + di]
-        inc byte [cs:prof_tosses + di]
-        and cx, 7
-        bt [cs:prof_catch + di], cx
+        lea si, [di + prof_catch - prof_draws]
+        call prof_ahead
         jmp .out
 .no:    clc
 .out:   popa

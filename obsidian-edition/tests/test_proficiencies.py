@@ -47,6 +47,11 @@ class LearningTests(unittest.TestCase):
         self.assertEqual((p.change(p.DRAW, []), p.change(p.DRAW, [kits.JUSTIFIER])), (-8, -8))
         self.assertNotIn(p.CAMOUFLAGE, p.learned({RANGER: 18}, [kits.JUSTIFIER]))
         self.assertEqual(p.change(p.RELENTLESS, []), -8)
+        thief = lambda *kids: p.learned({THIEF: 12}, kids)
+        self.assertEqual(thief().keys() - thief(kits.ASSASSIN).keys(), {p.JUGGLING})
+        self.assertEqual(thief().keys() - thief(kits.SCOUT).keys(), {p.CLOSE})
+        self.assertEqual([(p.change(p.JUGGLING, [k]), p.change(p.CLOSE, [k])) for k in (kits.SWASHBUCKLER, kits.SHINOBI, kits.GHETTO)],
+                         [(-2, 0), (0, -2), (-2, 2)])
 
     def test_a_natural_20_always_fails(self):
         self.assertTrue(p.Check(p.HUNTING, p.WIS, 24, -1, 19).made)
@@ -412,6 +417,12 @@ class RowTests(unittest.TestCase):
         self.assertEqual(helped.close(0, None, False), [(p.CLOSE, 2)])  # (fists)
         self.assertEqual(helped.close(0, types[specialize.KINDS.index("dagger")], True), [])  # (thrown)
         self.assertEqual(helped.close(1, None, False), [])
+        gd = four("Fayna", 1, [THIEF], kit=[kits.GHETTO])
+        gd.sky, helped = False, Helped()
+        helped.go(gd)
+        self.assertTrue(helped.begin(gd)[0].endswith("needs 18 or less (DEX 16 + 2) -> +2 to hit this fight with daggers in melee"))
+        self.assertEqual({kind for kind, t in types.items() if helped.close(0, t, False)}, {kits.DAGGER})
+        self.assertEqual(helped.close(0, None, False), [])
 
     def test_a_catch(self):
         """Each catch tried has a check rolled before it, and is told with the throw's line."""
@@ -810,11 +821,14 @@ class HelperTests(unittest.TestCase):
         """To hit as the log has it, with every kind of weapon."""
         for a in self.both():
             kinds = bytes(a.cpu.mem_read(a.label("kind_of_type"), 155))
-            a.rows(p.Effects(), p.Effects(flags=p.PF_CLOSE))
+            self.addCleanup(setattr, specialize, "KIND_OF_TYPE", specialize.KIND_OF_TYPE)  # (each game's types, as its layout has them)
+            specialize.KIND_OF_TYPE = {n: kind - 1 for n, kind in enumerate(kinds) if kind}
+            members = {1: p.Effects(flags=p.PF_CLOSE), 2: p.Effects(flags=p.PF_CLOSE | p.PF_DAGGERS)}
+            a.rows(p.Effects(), *members.values())
             loader = p.Proficiencies()
-            loader.now = p.Fight(p.Dice([], []), effects={1: p.Effects(flags=p.PF_CLOSE)})
+            loader.now = p.Fight(p.Dice([], []), effects=members)
             a.round(1)
-            for member in (0, 1, 5):
+            for member in (0, 1, 2, 5):
                 a.frame(0x0E, member)
                 a.frame(0x18, member)
                 for kind in sorted({*kinds} - {0}):
@@ -822,7 +836,7 @@ class HelperTests(unittest.TestCase):
                         a.frame(0x16, 5 if missile else 1)
                         a.frame(0x14, kinds.index(kind))
                         after, before = a.call("prof_hit_w" if a.wake else "prof_hit_t", ax=0)
-                        want = 2 if member == 1 and not missile and kind - 1 in p.CLOSE_WEAPONS else 0
+                        want = sum(n for _, n in loader.close(member, kinds.index(kind), missile))
                         self.assertEqual(after, dict(before, ax=want), (member, kind, missile))
                 a.frame(0x12, -1)  # (fists)
                 a.frame(0x16, 1)
@@ -851,7 +865,7 @@ class HelperTests(unittest.TestCase):
                 self.assertEqual(after, before)
                 return bool(a.cpu.reg_read(reg.UC_X86_REG_EFLAGS) & 1)
 
-            for no in (dict(d20=9), dict(d20=1), dict(what="bow"), dict(what="staff sling"), dict(what="club"), dict(target=0),
+            for no in (dict(d20=9), dict(d20=1), dict(what="bow"), dict(what="javelin"), dict(what="club"), dict(target=0),
                        dict(target=5), dict(mode=1)):
                 self.assertFalse(thrown(1, **no), no)
             self.assertEqual(count(), 0)
@@ -859,7 +873,7 @@ class HelperTests(unittest.TestCase):
             self.assertFalse(thrown(1))  # (one a round)
             self.assertFalse(thrown(2, what="darts"))  # (its check failed)
             self.assertEqual(count(), 2)
-            self.assertTrue(thrown(3, 20, "sling"))
+            self.assertTrue(thrown(3, 20, "staff sling"))
             self.assertTrue(thrown(4, 12, "chatkcha"))
             self.assertEqual(count(), 4)
 

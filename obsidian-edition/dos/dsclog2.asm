@@ -19185,7 +19185,7 @@ section image
 scout_bits dw SCOUT_SKILLS
 
 ; KIT_REAR (from MISSILE_REAR, after the game's and the stealth rule's from behind and backstab; SI the
-; attacker's combatant): a Military Scout's backstab taken back ([BP-21h] cleared, its 2 off THAC0 given
+; attacker's combatant): a Military Scout's backstab under a roof taken back ([BP-21h] cleared, its 2 off THAC0 given
 ; back), a Rescuer's attack from behind 1 better to hit, not 2 (kits.backstabs, kits.REAR). All kept.
 kit_rear:
         test word [cs:rules_hi], RULE_HI_KITS
@@ -19201,6 +19201,8 @@ kit_rear:
         call cr_is
         db KIT_SCOUT
         jne .rescuer
+        bt [cs:kit_outdoors], ax
+        jc .rescuer
         mov byte [bp - 0x21], 0
         add word [bp - 0x1E], 2
         inc word [cs:kit_rears]

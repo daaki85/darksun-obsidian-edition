@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 
 import test_hitchance as th
-from dsloader import dicelog, game, hitchance, proficiencies, specialize, twoheads
+from dsloader import dicelog, game, hitchance, kits, proficiencies, specialize, twoheads
 from test_nighttint import tail_labels
 from test_dsclog_drawing import build
 
@@ -41,6 +41,7 @@ class TwoHeadsTests(unittest.TestCase):
     def test_parries(self):
         gd = mock.Mock()
         gd.sheet.return_value = bytes(game.SHEET_SIZE)
+        gd.kit_ids.return_value = []
         item = bytearray(game.ITEM_SIZE)
         item[game.ITEM_TYPE:game.ITEM_TYPE + 2] = game.LOTULIS_TYPE.to_bytes(2, "little")
         gd.worn_in.side_effect = lambda creature, slot: [bytes(item)] if slot == game.WEAPON_HANDS[0] else []
@@ -50,6 +51,21 @@ class TwoHeadsTests(unittest.TestCase):
         item[game.ITEM_TYPE:game.ITEM_TYPE + 2] = game.DOUBLE_SPEAR_TYPE.to_bytes(2, "little")
         with mock.patch.object(specialize, "kind_skill", lambda sheet, kind: specialize.SPECIAL):
             self.assertFalse(twoheads.parries(gd, 9))
+
+    def test_a_swashbucklers_dagger(self):
+        """The weapon of choice, held in either hand; never another's dagger, and not with weapon specs switched off."""
+        gd, item = mock.Mock(), bytearray(game.ITEM_SIZE)
+        item[game.ITEM_TYPE] = game.BONE_DAGGER_TYPE
+        for hands in (game.WEAPON_HANDS[:1], game.WEAPON_HANDS[1:2], game.WEAPON_HANDS, ()):
+            gd.worn_in.side_effect = lambda creature, slot: [bytes(item)] if slot in hands else []
+            for kit, chosen in ((kits.SWASHBUCKLER, "dagger"), (kits.SWASHBUCKLER, "short sword"), (kits.ASSASSIN, "dagger")):
+                sheet = bytearray(game.SHEET_SIZE)
+                sheet[game.SPEC_SLOTS:game.SPEC_SLOTS + game.SPEC_COUNT] = game.packed_specs([specialize.KINDS.index(chosen) + 1])
+                gd.sheet.return_value, gd.kit_ids.return_value = bytes(sheet), [kit]
+                want = "dagger" if hands and (kit, chosen) == (kits.SWASHBUCKLER, "dagger") else ""
+                self.assertEqual(twoheads.parries(gd, 0), want, (hands, kit, chosen))
+                with mock.patch.object(game, "RULES_IN_FORCE", game.RULES_IN_FORCE & ~game.RULE_SPECIALIZE):
+                    self.assertEqual(twoheads.parries(gd, 0), "")
 
     def test_chance(self):
         """The chance to hit counts the parry in melee alone, and the twirl on the attacker."""
