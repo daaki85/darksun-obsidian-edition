@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**"Pehtucl is dead." has to be worked out** (Shattered Lands, branch `claude/mirlon-directions-check`; Daaki's idea and card, 2027-01-01)
+
+- **Changed**: Mirlon can be told of Pehtucl's death only once the party has heard his directions and seen that they lead to Pehtucl's room. Whoever is talking makes one Intelligence
+  check for it, kept in the save, and the dice log shows it. A party that Kurzak has let in on Mirlon's word needs none. After a failed check Mirlon can still lead them there.
+- **New**: the Journal has a quest for it, Mirlon's escape.
+
 **Three faults from Codex's playtest of 3.0.8** (both games, branch `claude/codex-round-three-faults`; issues #2077, #2078 and Dark Sun Recompiled's #549)
 
 - **Fixed: the combat log vanished in a fight** (Wake of the Ravager on Dark Sun Recompiled): Tab stopped and the Loader lost the game once a script put a

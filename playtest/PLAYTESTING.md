@@ -490,6 +490,8 @@ How to run them, and what each needs, is in [Tests](../obsidian-edition/DEVELOPM
 
 - Use `python3.12`, which has tkinter; `python3` is another version without it, and the window's tests then fail with "No module named
   'tkinter'". Install what is missing with `python3.12 -m pip install --break-system-packages unicorn numpy pillow pytest`.
+- **The Journal, the calendar and the Keys page need tkinter too**: with the dice log under another python, J writes "The Journal needs Tk" in
+  the log. Start the dice log with `python3.12`. On Recompiled the page is a window of its own: grab the root window ([log](logs/2027-01-01-mirlon-directions-check.md)).
 - The games are at `$PLAYTEST_WORK/inst` and `$PLAYTEST_WORK/rav`. **Stop the test game and leave the checkout alone while the whole suite
   runs**: tests that start the Loader fail when a file changes under them or a running game has left its `DARKRUN.GFF`.
 - **A run of `tests/test_dsclog.py` that drags has failures in it**: a passing run takes seconds, but each failing emulation runs to its
@@ -914,6 +916,8 @@ brings him into view. Read his Look box's buttons from a shot, as the box moves 
   column, row, 6, 0. It says ARRIVED at once, and the person comes a step or two later. Read the creatures before you grab. Run it
   far from the test, then jump there: a step on an old trigger places him again. Several creatures at once:
   [put.py](logs/files/2026-12-26-own-idle-put.py) `AREA OBJECT,COLUMN,ROW ...`.
+- **Someone taken off the map, as if dead** ([Mirlon and Pehtucl](logs/2027-01-01-mirlon-directions-check.md)): 5Eh with the object below 0, the area, 99, 99, 0. The game then
+  says he is gone, and no alarm follows. Killing him, or clearing a flag in a later save, brings the guards.
 - **A script that takes a magic item**: TAKE (5Ch) reads the item's +2 as a count, and a power put on by wielding stays after
   the item is taken from the hand. Check `effects.py` and the items after it. [Leftover items](logs/2026-12-23-leftover-items.md)
 - **Never rewrite the whole GPLDATA.GFF while the game runs** (2026-12-21): a file opened for writing is emptied
@@ -1479,6 +1483,8 @@ For a map of ours, see also [talks on a new map](#talks-on-a-new-map).
 - **Work a talk by its words**: `talkpick.py "Tell us about the isles." @isles "Goodbye."` picks each reply by its text on whatever page it
   stands, takes the pictures with the pointer off the words, and prints what the talk log says.
 - In a script that loops on a menu, pass `xdotool key` only a digit, never text taken from the dice log: letters are the game's keys.
+- **In the recompiled program's wide view** `talkpick.py` misses the replies. Click them in a 1920x1080 grab: the first is at height 842 and
+  each next one 40 lower, and the lips are where the box stands ([log](logs/2027-01-01-mirlon-directions-check.md)).
 - **A picture of the replies**: a pointer left on one turns it red, so run `click.py 10 104 none` before `shot.sh`. Remove the old picture
   first, because a capture that fails leaves it there.
 
