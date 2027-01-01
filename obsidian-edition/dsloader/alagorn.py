@@ -161,7 +161,7 @@ MAGIC = {
                "A guard held a city gate with Linebreaker in the Green Age. The city burned down behind him, "
                "and he was still holding the gate."),
               ("Thornwall",
-               "A thri-kreen made Thornwall to pull riders off their kanks. He only ate the riders. Kanks "
+               "A thri-kreen made Thornwall to knock riders off their kanks. He only ate the riders. Kanks "
                "taste terrible."),
               ("Hayneedle",
                "A slave in the Draj pens carved Hayneedle from a mekillot's shin. He did a little each night "
@@ -408,7 +408,8 @@ KINDS = kinds()
 PICTURES_OF = {"Ring of Protection": ("Ring of Protection +1", "Pehtucl's Ring of Protection +1"),
                "Bracers of Defense": ("Bracers of Defense", *(f"Bracers of Defense AC {ac}" for ac in (9, 8, 5, 4, 2))),
                "Cloak of Protection": ("Cloak of Protection +1",),
-               "Eternal Light Coin": ("Eternal Light Coin necklace",)}
+               "Eternal Light Coin": ("Eternal Light Coin necklace",),
+               "Thornwall": ("Thornwall", "Thornwall Polearm")}
 # (... and items known by their objects' pictures: the tome; the game's Gythka +1, made +2, and its
 # Cahulaks +1, with its shining icon or without: icons.SHINE)
 OBJECTS_OF = {"Tome of Understanding": (TOME_OBJECT,), "Manual of Quickness in Action": (MANUAL_OBJECT,),

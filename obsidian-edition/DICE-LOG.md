@@ -277,7 +277,7 @@ See [falling, dying and raising the dead](PLAYER-GUIDE.md#falling-dying-and-rais
 | `Gerakis's chill arrows are put away in the backpack: only a Spellarcher readies them (24 arrows)` | Only a Spellarcher can use these arrows, so they are in the pack now. |
 | `Daaki adds one to the chill arrows in the quiver (1 of 24 now): a 1st-level slot used; ...` | A Spellarcher made an arrow. The line shows how many are in the stack and which slot it cost. |
 | `Daaki can't weave spell arrows in armour.` | Take the armour off first. |
-| `Gerakis specializes in the long sword and the gythka.` | The ready-made party gets the mod's weapon specs, gear and kits. This line tells one of those changes. `Cermak is an Arcanist.` and `Cilla knows Armor.` are two more. |
+| `Gerakis specializes in the long sword and the double spear.` | The ready-made party gets the mod's weapon specs, gear and kits. This line tells one of those changes. `Cermak is an Arcanist.` and `Cilla knows Armor.` are two more. |
 | `Gerakis's Leg Armor is now counted as worn (it had been counted as held, and gave no AC)` | An older version of the mod had stored it wrongly. Now it protects Gerakis. |
 | `Tamar, a Healer, knows the spells of the sphere of the cosmos: Abjure, Cloak of Bravery, ...` | The spells that the kit adds to an older character. |
 | `AC of Gerakis against Wild Mul: 8 (base 10, armor -1, DEX -1, other +0)` | How the game worked out this AC. This line and the rolls below it show only with **Show unlabeled rolls** on. |

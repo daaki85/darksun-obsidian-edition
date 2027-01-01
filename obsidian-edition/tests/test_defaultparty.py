@@ -41,7 +41,7 @@ class DefaultPartyTests(unittest.TestCase):
         """Each one past the kind's number, as the creation panel keeps them."""
         kinds = specialize.KINDS
         self.assertEqual(dp.kinds_bytes(dp.PARTY["Gerakis"]),
-                         bytes((kinds.index("long sword") + 1, kinds.index("gythka") + 1, 0, 0)))
+                         bytes((kinds.index("long sword") + 1, kinds.index("double spear") + 1, 0, 0)))
         self.assertEqual(dp.kinds_bytes(dp.PARTY["K'ratchek"]), bytes((kinds.index("chatkcha") + 1, 0, 0, 0)))
         self.assertEqual(dp.kinds_bytes(dp.PARTY["Cermak"]),
                          bytes((kinds.index("long sword") + 1, kinds.index("axe") + 1, 0, 0)))
@@ -52,8 +52,8 @@ class DefaultPartyTests(unittest.TestCase):
         stub = lambda key: (lambda gd, member, name: calls.append((name, key)) or [f"{name} {key}"])
         with mock.patch("dsloader.tools.new_game", return_value=new), \
                 mock.patch.object(dp, "set_kinds", stub("kinds")), \
-                mock.patch.object(dp, "club_to_gythka", stub("gythka")), \
-                mock.patch.object(dp, "gythka_hand", stub("gythka hand")), \
+                mock.patch.object(dp, "club_to_spear", stub("spear")), \
+                mock.patch.object(dp, "spear_hand", stub("spear hand")), \
                 mock.patch.object(dp, "take_armour", stub("armour")), \
                 mock.patch.object(dp, "learn", stub("armor spell")), \
                 mock.patch.object(dp, "set_kit", stub("kit")), \
@@ -64,12 +64,12 @@ class DefaultPartyTests(unittest.TestCase):
 
     def test_by_the_rules(self):
         """The weapon kinds and Cilla's armour whatever the switches (weapon specialization and
-        class restrictions always on); the gythka with the half-giants' switch, the kit and their
+        class restrictions always on); the double spear with the half-giants' switch, the kit and their
         own features with the kits'."""
         calls, _ = self.ready(game.RULE_HALF_GIANT)
-        self.assertEqual(calls, [("Gerakis", "kinds"), ("Gerakis", "gythka"), ("Gerakis", "gythka hand"), ("K'ratchek", "kinds"),
+        self.assertEqual(calls, [("Gerakis", "kinds"), ("Gerakis", "spear"), ("Gerakis", "spear hand"), ("K'ratchek", "kinds"),
                                  ("Cermak", "kinds"), ("Cilla", "kinds"), ("Cilla", "armour"), ("Cilla", "armor spell")])
-        calls, _ = self.ready(0)  # (no gythka without the half-giants' rule)
+        calls, _ = self.ready(0)  # (no double spear without the half-giants' rule)
         self.assertEqual(calls, [("Gerakis", "kinds"), ("K'ratchek", "kinds"), ("Cermak", "kinds"),
                                  ("Cilla", "kinds"), ("Cilla", "armour"), ("Cilla", "armor spell")])
         calls, _ = self.ready(game.RULE_KITS)  # (Cermak's kit; the others' features of their own)
@@ -163,8 +163,8 @@ class DefaultPartyTests(unittest.TestCase):
         self.assertEqual(self.ready(game.RULE_RESTRICT, new=False)[0], [])
 
 
-class GythkaHandTests(unittest.TestCase):
-    """Gerakis's gythka to the right hand (the weapon hand), the long sword to the left."""
+class SpearHandTests(unittest.TestCase):
+    """Gerakis's double spear to the right hand (the weapon hand), the long sword to the left."""
 
     def run_hands(self, right_type, left_type, cell=40):
         from dsloader import startgear
@@ -180,21 +180,49 @@ class GythkaHandTests(unittest.TestCase):
         with mock.patch("dsloader.pickpocket.place", side_effect=place), \
                 mock.patch("dsloader.pickpocket.free_cell", return_value=cell), \
                 mock.patch("dsloader.ring.Items"):
-            lines = dp.gythka_hand(gd, 0, "Gerakis")
+            lines = dp.spear_hand(gd, 0, "Gerakis")
         return slots, lines
 
     def test_swapped(self):
         from dsloader import startgear
-        slots, lines = self.run_hands(0x01, game.GYTHKA_TYPE)
+        slots, lines = self.run_hands(0x01, game.DOUBLE_SPEAR_TYPE)
         self.assertEqual(slots, {7: startgear.LEFT, 9: startgear.RIGHT})
-        self.assertEqual(lines, ["Gerakis's gythka goes to the right hand, the weapon hand, and the Long Sword to the left."])
+        self.assertEqual(lines, ["Gerakis's double spear goes to the right hand, the weapon hand, and the Long Sword to the left."])
 
     def test_left_alone(self):
-        """Already in the right hand, or no gythka in the left (the club, without the half-giants' rule)."""
+        """Already in the right hand, or no double spear in the left (the club, without the half-giants' rule)."""
         from dsloader import startgear
-        for right, left in ((game.GYTHKA_TYPE, 0x01), (0x01, dp.CLUB_TYPE)):
+        for right, left in ((game.DOUBLE_SPEAR_TYPE, 0x01), (0x01, dp.CLUB_TYPE)):
             slots, lines = self.run_hands(right, left)
             self.assertEqual((slots, lines), ({7: startgear.RIGHT, 9: startgear.LEFT}, []))
+
+
+class ClubToSpearTests(unittest.TestCase):
+    """Gerakis's club made a plain double spear, only with its weapon spec: a game begun with an older
+    version gave him the gythka's, and keeps what it has."""
+
+    def run_club(self, kinds):
+        from dsloader import startgear
+        club = bytearray(game.ITEM_SIZE)
+        club[game.ITEM_TYPE] = dp.CLUB_TYPE
+        club[game.ITEM_SLOT] = startgear.LEFT
+        sheet_ = game.respecced(sheet(5, (10, 0, 0)), [dp.KIND[k] + 1 for k in kinds] + [0, 0])
+        rec = bytearray(sheet(5, (10, 0, 0)))
+        rec[game.SPEC_SLOTS:game.SPEC_SLOTS + len(sheet_)] = sheet_
+        gd = mock.Mock(_worn=lambda member: [(7, bytes(club), None)], sheet=lambda member: bytes(rec))
+        with mock.patch.object(game, "far_pointer", return_value=0):
+            lines = dp.club_to_spear(gd, 0, "Gerakis")
+        return lines, [c.args for c in gd.guest.write.call_args_list]
+
+    def test_made(self):
+        from dsloader import startgear
+        lines, ((at, item),) = self.run_club(("long sword", "double spear"))
+        self.assertEqual(lines, ["Gerakis carries a double spear in place of the club."])
+        self.assertEqual((at, item[game.ITEM_TYPE], item[game.ITEM_PLUS], item[game.ITEM_SLOT]),
+                         (7 * game.ITEM_SIZE, game.DOUBLE_SPEAR_TYPE, 0, startgear.LEFT))
+
+    def test_an_older_games_left_alone(self):
+        self.assertEqual(self.run_club(("long sword", "gythka")), ([], []))
 
 
 class CillaFigureTests(unittest.TestCase):

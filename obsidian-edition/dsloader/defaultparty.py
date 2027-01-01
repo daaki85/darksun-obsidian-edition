@@ -7,11 +7,12 @@ creature record and a sheet each, already Okay, so the Loader's way with a new c
 starts. Each is known by name, race and classes together.
 
 - With weapon specialization: their weapon kinds, matching what they carry. Gerakis (a
-  half-giant gladiator) the long sword and the gythka, with the half-giants' rule his club a
-  bone gythka, in the same hand: a two-handed weapon beside a one-handed one (the long sword
-  weighs 20, the gythka 120: one heavy weapon, as the game allows); then the gythka goes to the
-  right hand, the weapon hand, and the long sword to the left (the user's ask, 2026-11-29: the
-  game starts him with the sword in the right, the club in the left). K'ratchek (a fighter,
+  half-giant gladiator) the long sword and the double spear (the gythka up to 3.0.8; Daaki's ask,
+  2027-01-01), with the half-giants' rule his club a double spear, in the same hand: a two-handed
+  weapon beside a one-handed one (the long sword weighs 20, the double spear 60: one heavy weapon,
+  as the game allows); then the double spear goes to the right hand, the weapon hand, and the long
+  sword to the left (the user's ask, 2026-11-29: the game starts him with the sword in the right,
+  the club in the left). K'ratchek (a fighter,
   druid and psionicist) the chatkcha, the one weapon she has. Cermak (a gladiator who became a
   preserver) the long sword and the axe, which count once his gladiator levels do again.
 - With kits: Cermak an Arcanist (his preserver class's kit; none for his gladiator class), with
@@ -58,7 +59,7 @@ class Member(NamedTuple):
 
 
 PARTY: Dict[str, Member] = {
-    "Gerakis": Member(5, (10, 0, 0), ("long sword", "gythka")),  # half-giant gladiator
+    "Gerakis": Member(5, (10, 0, 0), ("long sword", "double spear")),  # half-giant gladiator
     "K'ratchek": Member(8, (9, 7, 12), ("chatkcha",)),  # thri-kreen fighter, druid (fire), psionicist
     "Cermak": Member(1, (11, 10, 0), ("long sword", "axe")),  # human preserver, once a gladiator
     "Cilla": Member(3, (11, 6, 17), ()),  # elf preserver, druid (earth), thief
@@ -136,34 +137,37 @@ def set_kinds(gd: GameData, member: int, name: str) -> List[str]:
     return [f"{name} specializes in the {kinds}."]
 
 
-def club_to_gythka(gd: GameData, member: int, name: str) -> List[str]:
-    """Gerakis's club, in his hand, made a plain bone gythka."""
+def club_to_spear(gd: GameData, member: int, name: str) -> List[str]:
+    """Gerakis's club, in his hand, made a plain double spear, if he has its weapon spec (a game begun
+    with an older version has the gythka's)."""
+    if KIND["double spear"] + 1 not in game.spec_kinds(gd.sheet(member)):
+        return []
     items = game.far_pointer(gd.guest, gd.ds, game.ITEMS_PTR)
     for index, item, _ in gd._worn(member):
         if struct.unpack_from("<H", item, game.ITEM_TYPE)[0] == CLUB_TYPE and item[game.ITEM_PLUS] == 0 \
                 and item[game.ITEM_SLOT] in game.WEAPON_HANDS:
-            new, _ = weaponchoice.plain_weapon(item, KIND["gythka"])
+            new, _ = weaponchoice.plain_weapon(item, KIND["double spear"])
             gd.guest.write(items + index * game.ITEM_SIZE, new)
-            return [f"{name} carries a bone gythka in place of the club."]
+            return [f"{name} carries a double spear in place of the club."]
     return []
 
 
-def gythka_hand(gd: GameData, member: int, name: str) -> List[str]:
-    """Gerakis's gythka (the club made one, club_to_gythka) in the right hand, the weapon hand
+def spear_hand(gd: GameData, member: int, name: str) -> List[str]:
+    """Gerakis's double spear (the club made one, club_to_spear) in the right hand, the weapon hand
     (the one the attacks a round are counted for), and the long sword the game starts him with
-    there in the left: the user's ask, 2026-11-29. Nothing if the gythka isn't in the left hand;
+    there in the left: the user's ask, 2026-11-29. Nothing if the double spear isn't in the left hand;
     ItemsBusy if the game's lists can't take the move (tried again next pass, as it was)."""
     from . import itemgate, pickpocket, ring, startgear
     owned = list(gd._worn(member))
     at = lambda slot: next(((i, item) for i, item, _ in owned if item[game.ITEM_SLOT] == slot), None)
     right, left = at(startgear.RIGHT), at(startgear.LEFT)
-    gythka = lambda found: found is not None and struct.unpack_from("<H", found[1], game.ITEM_TYPE)[0] == game.GYTHKA_TYPE
-    if not gythka(left) or gythka(right):
+    spear = lambda found: found is not None and struct.unpack_from("<H", found[1], game.ITEM_TYPE)[0] == game.DOUBLE_SPEAR_TYPE
+    if not spear(left) or spear(right):
         return []
     if right is None:
         if not pickpocket.place(gd, member, left[0], startgear.RIGHT):
-            raise itemgate.ItemsBusy(f"{name}'s gythka: the game's item lists moved")
-        return [f"{name}'s gythka goes to the right hand, the weapon hand."]
+            raise itemgate.ItemsBusy(f"{name}'s double spear: the game's item lists moved")
+        return [f"{name}'s double spear goes to the right hand, the weapon hand."]
     cell = pickpocket.free_cell(gd, ring.Items(gd), member)
     if cell is None:
         return []
@@ -177,7 +181,7 @@ def gythka_hand(gd: GameData, member: int, name: str) -> List[str]:
         pickpocket.place(gd, member, right[0], startgear.RIGHT)
         raise itemgate.ItemsBusy(f"{name}'s weapons: the game's item lists moved")
     other = gd.item_name(struct.unpack_from("<H", right[1], game.ITEM_NAME)[0])
-    return [f"{name}'s gythka goes to the right hand, the weapon hand, and the {other} to the left."]
+    return [f"{name}'s double spear goes to the right hand, the weapon hand, and the {other} to the left."]
 
 
 def take_armour(gd: GameData, member: int, name: str) -> List[str]:
@@ -281,7 +285,7 @@ def ready(gd: GameData, rules: int, done: Set[Tuple[str, str]], starting_gear: b
         steps = []
         steps.append(("kinds", set_kinds))
         if name == "Gerakis" and rules & game.RULE_HALF_GIANT:
-            steps += [("gythka", club_to_gythka), ("gythka hand", gythka_hand)]
+            steps += [("spear", club_to_spear), ("spear hand", spear_hand)]
         if name == "Cermak" and rules & game.RULE_KITS:
             steps.append(("kit", set_kit))
         if name in OWN_LINES and rules & game.RULE_KITS:

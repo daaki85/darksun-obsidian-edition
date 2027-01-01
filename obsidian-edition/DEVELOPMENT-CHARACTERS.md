@@ -720,7 +720,8 @@ sheet each, already Okay and with no items. The game gives them their gear and s
 each change once. It knows each by name, race and classes together. The changes:
 
 - their weapon kinds, in the sheet's spare bytes;
-- Gerakis's club, made a bone gythka in its place;
+- Gerakis's club, made a double spear in its place and put in his right hand (`club_to_spear`, `spear_hand`; a bone gythka up to 3.0.8:
+  a game begun then has the gythka's weapon spec and is left alone);
 - Cilla's plain armour, given back to the free item list (her chest armour is alone in its list, which is left empty, as a new
   list is), and her byte for spell 0 set in the known-spells table;
 - with kits, Cermak's kit byte (`+43h`): the Arcanist for his preserver class (place 0), none for his gladiator class (place

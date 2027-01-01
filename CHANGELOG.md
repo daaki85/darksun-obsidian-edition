@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Gerakis's double spear, and Thornwall with it** (Shattered Lands, branch `claude/gerakis-double-spear`; Daaki's ask, 2027-01-01)
+
+- **Changed**: in a new game the ready-made Gerakis has a double spear in his right hand and its weapon spec, in place of the bone gythka and the gythka's. The long sword stays in his left. Games
+  already begun keep what they have.
+- **Changed**: Thornwall, on the slave pens' weapon rack once Semyon has told of the shipment, is a double spear +1 with an icon of its own. It was a bone polearm +1: a saved game that has the
+  polearm keeps it, gets no second Thornwall, and Semyon and Alagorn know either. Alagorn's story and the item's text fit both.
+
 **The Seeker's bow is a cost in the manual** (branch `claude/seeker-bow-manual`; Daaki, 2027-01-01)
 
 - **Docs**: the ranger kits' table listed "any bow from 9th level" among what a Seeker gains. Other rangers can always use one, so it now stands under Costs: the sphere limits
