@@ -133,6 +133,17 @@ QUESTS: Tuple[Quest, ...] = (
           # (Semyon dead, or the party out of the pens: there is nobody left to tell)
           ends=((All(F(756), F(771)), "Semyon died before anyone told him what was in the guards' crate."),
                 (All(F(756), F(503)), "The party left the pens before Semyon heard what was in the guards' crate."))),
+    # (mirlon.py's bits. 548: escape talked of; 512: he has the gem; 551: Pehtucl's offer, so his name, heard)
+    Quest("mirlon", "Mirlon's escape", PENS,
+          "Mirlon's patron was Pehtucl, the head templar.",
+          "Mirlon wants to escape with the party. He needs money for it first.",
+          given=(F(548), F(512)), done=(B(239, 13), B(238, 13)), ours=True,
+          stages=((B(239, 6), "Mirlon's directions lead to Pehtucl's room, and Pehtucl is dead. Mirlon doesn't know it yet."),
+                  (F(512), "Mirlon has the gem. His patron in the city bribed the guard captain.")),
+          turns=((All(B(239, 13), F(551)),
+                  "Mirlon learned that Pehtucl is dead. The templar had promised him 500 ceramic for the party."),
+                 (B(239, 13), "Mirlon learned that the templar is gone, and his 500 ceramic with him.")),
+          ends=tuple((All(F(n), F(503)), "The party left the slave pens without Mirlon.") for n in (548, 512))),
     Quest("proper-meal", "A proper meal", PENS,
           "Dinos cooked the arena's vulture as it should be cooked and shared it with the party.",
           done=(F(781),), ours=True),
