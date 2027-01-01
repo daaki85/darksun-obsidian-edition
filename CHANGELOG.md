@@ -78,6 +78,12 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Dev**: `proficiencies.py`, `mindskills.py`; `profset.py`, `profcheck.py`, `proffight.sh` and `ravproffight.sh` in the playtest kit. Dark Sun Recompiled needs its lists
   made again. Played: [the classes](playtest/logs/2026-12-31-class-proficiencies.md), [the psionicist](playtest/logs/2026-12-31-psionicist-proficiencies.md).
 
+**Strong Draw for every arrow** (both games; Daaki's word and card, 2027-01-01)
+
+- **Changed**: Strong Draw is a STR −8 check for every arrow, where it was DEX −1 once a fight. The combat log shows it on the shot's line. A Justifier no longer has
+  it 2 harder, and doesn't learn Camouflage.
+- **Dev**: the helpers changed, so Dark Sun Recompiled needs its lists made again. `ravfight.py shoot`. [Played](playtest/logs/2027-01-01-strong-draw-every-arrow.md).
+
 **Classes, weapon specs and kits for the people you meet** (both games, branch `claude/npc-kits`; Daaki's cards, 2026-12-31)
 
 - **New**: guards, soldiers, raiders, thieves, templars and defilers have the kits that fit them, and gladiators and stand-out fighters weapon specs, by the party's rules
