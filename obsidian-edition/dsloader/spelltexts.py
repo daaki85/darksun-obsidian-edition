@@ -20,8 +20,7 @@ TEXTS: Dict[int, str] = {
         "An attack may strike an image instead.",
     75: "INVISIBILITY TO UNDEAD:  Hides one creature from undead until it attacks or casts "
         "a spell at an enemy.",
-    155: "FLESH ARMOR:  The skin hardens. A psionicist gets AC 10 minus the psionicist level. Others get AC 9 to 2: "
-         "the higher the roll of the power check, the better.",
+    155: "FLESH ARMOR:  The skin hardens. The user gets AC 9 to 2: the higher the roll of the power check, the better.",
     164: "EGO WHIP:  The victim can't attack or cast harmful spells for 1 to 4 rounds.",
     166: "INTELLECT FORTRESS:  Helps the psionicist and party members within 1 square resist "
          "psionic attacks. The psionicist pays the PSP cost.",

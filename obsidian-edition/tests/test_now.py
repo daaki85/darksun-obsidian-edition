@@ -520,14 +520,14 @@ class StatsTests(unittest.TestCase):
         g.effect_caster_level = lambda creature, spell: 4
         self.assertEqual(g.armour_spells_ac(0)[game.EFFECT_VESTMENTS], 5)  # (none better below 6th)
 
-    def test_flesh_armor_without_psionicist_levels(self):
+    def test_flesh_armor_by_the_power_check(self):
         """The power check picks it: the strength the helpers keep in the effect's record (+9)."""
         log = dag()
         g = log.game
         flesh = game.Effect(0, 0, game.EFFECT_FLESH_ARMOR)
         g.effect_spells = lambda: [(flesh, 154)]
         g.effect_caster_level = lambda creature, spell: None
-        for level, amount, ac in ((0, 7, 3), (0, 8, 2), (0, 1, 9), (0, 0, 10), (0, 77, 10), (9, 7, 1)):
+        for level, amount, ac in ((0, 7, 3), (0, 8, 2), (0, 1, 9), (0, 0, 10), (0, 77, 10), (9, 7, 3), (9, 1, 9), (9, 0, 1)):
             with self.subTest(level=level, amount=amount):
                 g.class_level = lambda creature, cls: level if cls == game.PSIONICIST else 0
                 g.effect_amounts = lambda: [(game.Effect(1, 1, game.EFFECT_FLESH_ARMOR), 5), (flesh, amount)]
