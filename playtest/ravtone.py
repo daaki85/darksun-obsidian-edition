@@ -1,4 +1,4 @@
-# ravtone.py [warm|neutral|show] [FLAG]: Wake of the Ravager wall shadows' tone (DSCLOG2's WS_GAIN, header + 5F8Bh) swapped in guest memory, DARK made again; FLAG the header's +1872 (shadows on 1, off 0). A test edit: never save after. Offsets for the 2026-11-22 build (check with nasm -l: WS_GAIN, WS_DAC_SUM).
+# ravtone.py [warm|neutral|show] [FLAG]: (builds of 2026-11-22 only) Wake of the Ravager wall shadows' tone (DSCLOG2's WS_GAIN, header + 5F8Bh) swapped in guest memory, DARK made again; FLAG the header's +1872 (shadows on 1, off 0). Later builds have no WS_GAIN: it stops there with 'not the tone table'. A test edit: never save after.
 import os, sys, struct, argparse
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'obsidian-edition'))
 from dsloader.__main__ import connect
