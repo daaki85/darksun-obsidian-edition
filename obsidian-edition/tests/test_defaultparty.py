@@ -350,9 +350,9 @@ class SequelPartyTests(unittest.TestCase):
             self.assertEqual(len(lines), 7)
             self.assertEqual([line for line in lines if "long sword" in line],  # (Terrannus's is his Crusader's)
                              ["Terrannus has weapon expertise with the long sword.",
-                              "Gerakis specializes in the long sword and the gythka and the trikal."])
+                              "Gerakis specializes in the long sword and the double spear and the trikal."])
             names = lambda m: [specialize.KINDS[k - 1] for k in game.spec_kinds(gd.sheet(m)) if k]
-            self.assertEqual([names(m) for m in range(4)], [[], ["long sword"], ["gythka"], ["long sword", "gythka", "trikal"]])
+            self.assertEqual([names(m) for m in range(4)], [[], ["long sword"], ["gythka"], ["long sword", "double spear", "trikal"]])
             self.assertEqual(kitpages.kit_ids(gd.sheet(1)), [kits.CRUSADER])
             self.assertEqual([kits.own_features(gd.sheet(m)) for m in range(4)],
                              [kits.OWN_LIGHT_CAST, (), kits.OWN_WARDEN, ("Wild Fighting",)])

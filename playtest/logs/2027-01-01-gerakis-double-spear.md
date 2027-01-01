@@ -18,6 +18,9 @@ after it and goes to the first enemy, as it always did.
 **Into Wake of the Ravager** (`ravtransfer.item` on a save with both, no play): the new Thornwall becomes object 22762, the sequel's double spear (type
 39) +1, and an old one 22572, the bone polearm (type 80) +1. Both keep the name.
 
+**Wake of the Ravager's ready-made Gerakis** (Daaki's card, 2027-01-01): `ravstart.sh` with `RAV_LOADER=1` to a new game's first talk, the dice log attached,
+`ravspecs.py`: long sword, double spear, trikal. He carries Dragonsbane and a long sword +1 (the save `ravager-after-ambush`), so the gythka's spec did nothing.
+
 **Learned:**
 
 - **The pens' rack can be reached straight from a save**: `startat.py 0x29 52 36` sets the party down beside it with no walk. Its eye needs the leader one

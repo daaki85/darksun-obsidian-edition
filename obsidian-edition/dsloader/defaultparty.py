@@ -304,12 +304,13 @@ def ready(gd: GameData, rules: int, done: Set[Tuple[str, str]], starting_gear: b
 
 # Wake of the Ravager's own party (the owner's choices, 2026-11-26), made ready once the Loader finds them
 # with no weapon specs and no kit (RavDiceLog's _party_pass; a saved game begun before, too): each weapon
-# spec its weapons' (the level up's weapon window would ask otherwise), Terrannus a Crusader, and each a
+# spec its weapons' (the level up's weapon window would ask otherwise; Gerakis's double spear as in Shattered
+# Lands, Daaki's choice, 2027-01-01: he carries two long swords), Terrannus a Crusader, and each a
 # feature of its own (kits.own_features): Gerakis Wild Fighting, as in Shattered Lands; Thy'rokh a Grove
 # Warden's AC by his druid level; Terrannus none (a Crusader at the kit's full cost, one fewer priest slot at
 # each spell level, DSCLOG2's ADND_SLOTS); Ar'Anda the Elven Shadow-walker's hiding and casting in light armour.
 RAV_PARTY: Dict[str, Member] = {
-    "Gerakis": Member(5, (10, 0, 0), ("long sword", "gythka", "trikal")),  # half-giant gladiator
+    "Gerakis": Member(5, (10, 0, 0), ("long sword", "double spear", "trikal")),  # half-giant gladiator (the gythka up to 3.0.8)
     "Thy'rokh": Member(8, (9, 7, 0), ("gythka",)),  # thri-kreen fighter, druid (fire)
     "Terrannus": Member(1, (2, 0, 0), ("long sword",)),  # human cleric (earth): his Crusader's weapon spec
     "Ar'Anda": Member(3, (11, 12, 17), ()),  # elf preserver, psionicist, thief
