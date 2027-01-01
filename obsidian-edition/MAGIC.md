@@ -579,7 +579,7 @@ The spells of [level 6](#new-priest-spells) and of [levels 8 to 10](#other-high-
 | Magical Stone | Makes three stones for you to throw. |
 | Magical Vestments | Gives AC 5, and 1 better for every three levels above 5. |
 | Negative Plane Protection | Works once, against the draining touch of an undead. If you save against death, it drains nothing, and the undead takes 2d6 damage. |
-| Poison, Neutralize Poison | Poison is [deadly](PLAYER-GUIDE.md#getting-started) to a target that fails its save. Neutralize Poison cures it. |
+| Poison, Neutralize Poison | Poison is [deadly](PLAYER-GUIDE.md#healing-and-poison) to a target that fails its save. Neutralize Poison cures it. |
 | Prayer | Your side's attacks, damage and saves are 1 better, and the enemies' 1 worse. |
 | Produce Fire | Does 1d6 fire damage in a small area. The fire burns for one round in Shattered Lands, and for one round per level in Wake. |
 | Protection from Evil | Makes AC and saves 2 better against evil creatures. Protection from Evil 10' Radius also does this for friends close by. |
@@ -656,7 +656,7 @@ The spells of [level 6](#new-priest-spells) and of [levels 8 to 10](#other-high-
 | Can't attack | You can't attack or cast spells that harm. |
 | Blind | Your AC is 4 worse and you have −2 initiative. You can't cast spells that need sight. |
 | Acid | You take 2d4 damage each round. |
-| Poisoned | You die if time passes outside a fight, in a rest for example, before you get [a cure](PLAYER-GUIDE.md#getting-started). |
+| Poisoned | You die if time passes outside a fight, in a rest for example, before you get [a cure](PLAYER-GUIDE.md#healing-and-poison). |
 | Stoneskin, Mirror Image | They protect you from [a number of hits](#choosing-a-spell-in-combat). |
 | Invisible | Enemies who can't see you have −4 to hit you. Invisibility ends when you attack or cast a spell that harms. Improved Invisibility doesn't end then. |
 
@@ -671,7 +671,7 @@ A rest brings back your spells, your mental energy and some hit points. You can 
 
 In Wake of the Ravager you can also pay for a room at an inn and click the fire in it.
 
-**[Cure poison](PLAYER-GUIDE.md#getting-started) before you rest.** Whoever is still poisoned at the end of the rest dies. Your priests try to cure
+**[Cure poison](PLAYER-GUIDE.md#healing-and-poison) before you rest.** Whoever is still poisoned at the end of the rest dies. Your priests try to cure
 it during the rest, but that takes a slot of level 4 for Neutralize Poison, or a druid of level 7.
 
 This is what a rest does, in this order:

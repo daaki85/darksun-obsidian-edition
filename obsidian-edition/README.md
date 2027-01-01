@@ -13,7 +13,7 @@ The [quick start guide](FIRST-EVENING.md) takes you from the title menu to your 
 - [Choose a party](CHARACTERS.md#making-a-party) and [beginner kits](KITS.md#choosing-a-first-kit) or [change the mod's settings](LOADER.md#the-options-tab-at-a-glance).
 - [Walk, talk, pick things up and put on armour](PLAYER-GUIDE.md#playing). You can also [look up a key](PLAYER-GUIDE.md#the-games-keys) or [a word](PLAYER-GUIDE.md#glossary).
 - [Fight and end your turn](PLAYER-GUIDE.md#how-to-end-a-turn) or [cast a spell or use a psionic power](MAGIC.md#magic).
-- [Heal wounds and cure poison](PLAYER-GUIDE.md#getting-started), [rest](MAGIC.md#resting) or [bring someone back to life](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead).
+- [Heal wounds and cure poison](PLAYER-GUIDE.md#healing-and-poison), [rest](MAGIC.md#resting) or [bring someone back to life](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead).
 - [Save your game or load an earlier one](PLAYING-WITH-THE-MOD.md#saving-and-loading).
 
 Press **Help** in the Loader or open `manual/index.html` for this manual offline.

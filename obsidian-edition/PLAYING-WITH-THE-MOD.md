@@ -383,7 +383,7 @@ The hour also changes [attacks](PLAYER-GUIDE.md#hitting), [a fire priest's spell
 ## Travel and waiting
 
 A journey from one region to the next takes hours of the game's day, and the combat log tells you how many.
-**Cure anyone who is [poisoned](PLAYER-GUIDE.md#getting-started) before you set out**, or they die on the way.
+**Cure anyone who is [poisoned](PLAYER-GUIDE.md#healing-and-poison) before you set out**, or they die on the way.
 Spells can run out in that time, but [PSP](PLAYER-GUIDE.md#psionics) come back, and torches in hand don't burn down.
 Doors, stairs, caves, city streets and magical shortcuts take no time. With **Travel time** off in Options, no journey does.
 

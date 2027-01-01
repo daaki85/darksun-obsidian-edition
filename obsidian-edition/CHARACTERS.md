@@ -35,7 +35,7 @@ You have room for one to four people. Each has a **class**, such as fighter or t
 to heal, to cast spells and to open locks. Here's one way to cover all of that with four people:
 
 - A mul gladiator and a dwarf fighter in front, to fight up close.
-- A human druid, to [heal wounds and later cure poison](PLAYER-GUIDE.md#getting-started). A druid must be **true neutral**, and every new character already is.
+- A human druid, to [heal wounds and later cure poison](PLAYER-GUIDE.md#healing-and-poison). A druid must be **true neutral**, and every new character already is.
 - A half-elf who is both a preserver (a wizard) and a thief, to cast spells and open locks.
   Leave their [armour](#what-each-class-may-use) off, even the helm, or they can't cast.
 
