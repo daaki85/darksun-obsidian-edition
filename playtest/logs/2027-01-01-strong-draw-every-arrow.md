@@ -12,6 +12,9 @@ remade as rangers with `profset.py`. No save was made. `profcheck.py` held every
 | The shot that begins a fight | | Rolled, once mended: the first build read the fight's row, which is empty before round 1 |
 | A Justifier's proficiencies | No Camouflage | No Camouflage |
 
+Then the helpers' code was made shorter, since it took room that Shattered Lands' upper memory keeps free (`test_dsclog_room.py`). On that build: 78 attacks in
+Shattered Lands and 38 in Wake, with Arena Acting, Tactics, Exploit Weakness, Identify Weakness, Taunting and Strong Draw, none wrong.
+
 ## Learned
 
 - In Shattered Lands a click with the attack pointer does nothing where the log's panel lies. Hide it first (`panel.sh hide`).
