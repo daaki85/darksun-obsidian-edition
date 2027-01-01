@@ -892,6 +892,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-27](2026-12-27-kits-natural-attacks.md) | The kits' to hit and damage on claws, bites and fists, in both games, before and after |
 | [2026-12-27](2026-12-27-level-up-windows.md) | A level up's windows on Recompiled's wide view: the pointer and the size, both games |
 | [2026-12-27](2026-12-27-celgor-own-sheet.md) | Celgor and the Tari on character sheets of their own: from saves, and a new game with the show won |
+| [2026-12-30](2026-12-30-idle-figure-review.md) | Idle figures in both games, with in-game trials of the mastyrial’s tail, a guard’s glance, a half-giant’s breath and the giant snake’s tongue |
 | [2026-12-27](2026-12-27-red-hits-and-strip.md) | Red hits that faded with the idle movements, and a strip of old map after a scroll |
 | [2026-12-27](2026-12-27-item-prices.md) | What a shop pays for an item in both games: the cahulaks' one ceramic piece in Shattered Lands is the original game's price |
 | [2026-12-27](2026-12-27-pages-own-pointer.md) | How long the Loader's pages take to open on Recompiled, before and after they use the game's pointer, both games |
