@@ -41,7 +41,8 @@ class LearningTests(unittest.TestCase):
         self.assertEqual(p.change(p.TAUNTING, [kits.BRUTE]), -2)
         self.assertEqual(p.change(p.ARMOR, [kits.TWIN_BLADE]), -4)
         self.assertEqual(p.change(p.HUNTING, [kits.STALKER]), -3)
-        self.assertEqual(p.change(p.DRAW, [kits.JUSTIFIER]), -3)
+        self.assertEqual((p.change(p.DRAW, []), p.change(p.DRAW, [kits.JUSTIFIER])), (-8, -8))
+        self.assertNotIn(p.CAMOUFLAGE, p.learned({RANGER: 18}, [kits.JUSTIFIER]))
         self.assertEqual(p.change(p.RELENTLESS, []), -8)
 
     def test_a_natural_20_always_fails(self):
@@ -149,7 +150,7 @@ class RowTests(unittest.TestCase):
         self.assertEqual(said, [
             "Darok uses Armor Skill: d20 = 3, needs 14 or less (DEX 16 - 2) -> AC 1 better this fight",
             "Darok uses Arena Acting: d20 = 3, needs 11 or less (CHA 12 - 1) -> +3 to hit and damage in round 2",
-            "Darok uses Weakness Identification: d20 = 3, needs 12 or less (WIS 14 - 2) -> double damage and -4 to hit in round 1"])
+            "Darok uses Identify Weakness: d20 = 3, needs 12 or less (WIS 14 - 2) -> double damage and -4 to hit in round 1"])
         e, _ = self.effects(four("Darok", 1, [GLADIATOR], level=21))
         self.assertEqual((e.double, e.bonus, e.flags), (0b11, 1, p.PF_MORE | p.PF_BLIND))
         self.assertEqual(self.effects(four("Darok", 1, [GLADIATOR], kit=[kits.CHAMPION]))[0].ac, 2)
@@ -328,12 +329,51 @@ class RowTests(unittest.TestCase):
             gd.kits, gd.fight = [kit], False
             e, _ = self.effects(gd)
             self.assertEqual((e.alert, e.hunt, e.others, e.stab), (alert, hunt, others, stab))
-        self.assertEqual(gd.camouflaged, {0})
+            self.assertEqual(gd.camouflaged, set() if kit == kits.JUSTIFIER else {0})
 
     def test_no_species_enemy_no_hunting(self):
         e, said = self.effects(four("Jenna", 1, [RANGER], level=15))
         self.assertEqual((e.hunt, e.others), (0, 0))
         self.assertFalse(any(p.HUNTING in line for line in said))
+
+    def test_an_arrows_strong_draw(self):
+        """A check for each arrow, rolled before it flies: the helper's count says which."""
+        gd, rolled = four("Jenna", 1, [RANGER]), iter([10, 11] * 1000)
+        gd.guest.bytes[gd.ds * 16 + game.STR_TO_HIT + 18] = 1
+        helped = Helped(lambda a, b: next(rolled))
+        helped.go(gd)
+        said = helped.begin(gd)
+        self.assertFalse(any(p.DRAW in line for line in said))
+        ready = list(helped._draws[0])
+        self.assertEqual(gd.guest.read(AT + p.DRAWS, 1)[0], sum(1 << n for n, d20 in enumerate(ready) if d20 <= 10))
+        gd.guest.bytes[AT + p.ARROWS] = 2
+        helped.sync(gd)
+        said = []
+        for d20 in ready[:2]:
+            shot = helped.arrow(gd, 0, True)
+            said.append(helped.arrow_text(0, shot))
+            self.assertEqual(helped.damage(0, 0, False, True, 3), [(p.DRAW, 2)] if d20 <= 10 else [])
+            self.assertEqual(helped.damage(0, 0, False, False, 3), [])
+        self.assertEqual(sorted(said), ["Strong Draw: d20 = 10, needs 10 or less (STR 18 - 8) -> +1 to hit and +2 damage",
+                                        "Strong Draw: d20 = 11, needs 10 or less (STR 18 - 8) -> fails"])
+        self.assertIsNone(helped.arrow(gd, 0, True))  # (none shot)
+        gd.guest.bytes[AT + p.ARROWS] = 3  # (shot since the pass began)
+        self.assertEqual(helped.arrow(gd, 0, True).d20, ready[2])
+        gd.guest.bytes[AT + p.ARROWS] = 4  # (its line lost: not the next one's)
+        for _ in range(p.ARROW_PASSES + 1):
+            helped.sync(gd)
+        self.assertIsNone(helped.arrow(gd, 0, True))
+        self.assertIsNone(helped.arrow(gd, 1, True))
+        gd.fight = False
+        helped.go(gd, 1)
+        helped.go(gd, 5)
+        gd.guest.bytes[AT + p.ARROWS] = 5  # (the shot that begins a fight)
+        self.assertEqual((helped.now, helped.arrow(gd, 0, True).score), (None, 18))
+        gd.scores = (15, 16, 15, 12, 14, 12)
+        gd.str_damage = lambda n: 0
+        helped.go(gd)
+        gd.guest.bytes[AT + p.ARROWS] = 6
+        self.assertIsNone(helped.arrow(gd, 0, True))  # (nothing STR adds)
 
     def test_a_tumbler(self):
         gd = four("Fayna", 1, [THIEF])
@@ -379,8 +419,8 @@ class RowTests(unittest.TestCase):
                                 "2 worse to hit, AC 1 worse, +1 damage"])
         self.assertEqual(struct.unpack("<4H", gd.guest.read(AT + p.TAUNT, 8))[0], 4)
         self.assertEqual(helped.attacked(gd, 0, 4), [])  # (the first foe alone)
-        self.assertEqual(helped.to_hit(4, 4, 0, False, 1), [("enraged", -2)])
-        self.assertEqual(helped.to_hit(1, 1, 4, False, 1), [("target enraged", 1)])
+        self.assertEqual(helped.to_hit(4, 4, 0, 1), [("enraged", -2)])
+        self.assertEqual(helped.to_hit(1, 1, 4, 1), [("target enraged", 1)])
         self.assertEqual(helped.damage(4, 4, False, False, 1), [("enraged", 1)])
 
     def test_who_isnt_taunted(self):
@@ -397,7 +437,7 @@ class RowTests(unittest.TestCase):
         gd, helped = four("Darok", 1, [GLADIATOR], level=8), Helped()
         self.assertEqual(helped.go(gd), [])
         gd.levels[0] = 9
-        self.assertEqual(helped.go(gd), ["Darok has learned Weakness Identification."])
+        self.assertEqual(helped.go(gd), ["Darok has learned Identify Weakness."])
         self.assertEqual(helped.go(gd), [])
         gd.levels[0] = 12
         self.assertEqual(helped.update(gd, 0, "another load", 99.0), [])
@@ -508,7 +548,7 @@ class HelperTests(unittest.TestCase):
             self.assertEqual(image[base:base + 5], p.MARK)
             for name, at in (("prof_next", 0), ("prof_rows", p.NOW), ("prof_fights", p.FIGHTS), ("prof_taunt", p.TAUNT),
                              ("prof_tried", p.TRIED), ("prof_by", p.BY), ("prof_at", p.AT), ("prof_round", p.ROUND),
-                             ("prof_seen", p.SEEN), ("prof_bows", p.BOWS)):
+                             ("prof_seen", p.SEEN), ("prof_bows", p.BOWS), ("prof_draws", p.DRAWS), ("prof_arrows", p.ARROWS)):
                 self.assertEqual(sym[name], base + 5 + at, (asm, name))
 
     def test_a_round_begins(self):
@@ -546,7 +586,7 @@ class HelperTests(unittest.TestCase):
                     a.ds(a.at["target"], target)
                     a.frame(-a.at["bonus"], 10)
                     after, before = a.call("prof_hit_w" if a.wake else "prof_hit_t", ax=0)
-                    want = sum(n for _, n in loader.to_hit(member, member, target, missile, number))
+                    want = sum(n for _, n in loader.to_hit(member, member, target, number))
                     self.assertEqual(after, dict(before, ax=want), (member, target, missile, number))
                     after, before = a.call("prof_damage_w" if a.wake else "prof_damage_t")
                     self.assertEqual(after, before)
@@ -614,10 +654,42 @@ class HelperTests(unittest.TestCase):
                 self.assertEqual(after, before)
                 self.assertEqual((a.frame(-stab, None, size), a.frame(-thac0)), (want, 15 - 2 * want))
 
+    def test_strong_draw(self):
+        for a in self.both():
+            bow = a.cpu.mem_read(a.label("kind_of_type"), 150).index(kits.BOW + 1)
+            a.rows(p.Effects(), p.Effects(draw_hit=2, draw_damage=5), name="prof_next")
+            a.cpu.mem_write(a.label("prof_draws"), bytes([0xFF, 0b1011, 0xFF, 0xFF]))
+            a.frame(0x14, bow)
+
+            def shoot(member, missile, swings):
+                out = []
+                a.frame(0x0E, member)
+                a.frame(0x16, missile)
+                a.frame(0x0A, 12)
+                a.frame(-a.at["bonus"], 3)
+                a.frame(-a.at["made"], 0)
+                for n in range(swings):
+                    a.frame(-a.at["swing"], n)
+                    after, before = a.call("prof_swing_w" if a.wake else "prof_swing_t")
+                    self.assertEqual(after, before)
+                    out.append((a.frame(0x0A), a.frame(-a.at["bonus"])))
+                return out
+
+            made, failed = (10, 8), (12, 3)
+            self.assertEqual(shoot(1, 5, 3), [made, made, failed])
+            self.assertEqual(shoot(1, 1, 2), [failed] * 2)  # (a blow with it)
+            self.assertEqual(shoot(0, 5, 2), [failed] * 2)  # (no Strong Draw)
+            self.assertEqual(shoot(5, 5, 1), [failed])
+            self.assertEqual(shoot(1, 5, 1), [made])
+            self.assertEqual(shoot(1, 5, 5), [failed] * 4 + [made])  # (the last call's arrow left its own numbers)
+            a.frame(0x14, 0)  # (a sword thrown)
+            self.assertEqual(shoot(1, 5, 1), [failed])
+            self.assertEqual(a.cpu.mem_read(a.label("prof_arrows"), 4), bytes([0, 9, 0, 0]))
+
     def test_a_tumble(self):
         for a in self.both():
             gap, off = a.at["init"]
-            swing = lambda: (a.call("prof_swing_t"), a.frame(0x0A))[1]
+            swing = lambda: (a.call("prof_swing_w" if a.wake else "prof_swing_t"), a.frame(0x0A))[1]
             a.rows(p.Effects(), p.Effects(tumble=0b101, flags=p.PF_TUMBLER))
             a.frame(0x0E, 6)
             a.frame(0x18, 6)
@@ -640,7 +712,7 @@ class HelperTests(unittest.TestCase):
             self.assertEqual((a.cpu.mem_read(a.label("prof_tried") + 1, 1)[0], a.cpu.mem_read(a.label("prof_at") + 1, 1)[0]), (3, 3))
             self.assertEqual(struct.unpack("<H", a.cpu.mem_read(a.label("prof_by") + 2, 2))[0], 6)
             a.frame(0x0A, 12)  # (tumbled from at the end of a call: another's THAC0 is its own)
-            a.cpu.mem_write(a.label("prof_tum"), b"\1")
+            a.cpu.mem_write(a.label("prof_worse"), b"\4\0")
             a.frame(-a.at["swing"], 1)
             a.frame(-a.at["made"], 1)
             self.assertEqual(swing(), 12)

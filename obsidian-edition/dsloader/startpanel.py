@@ -16,8 +16,8 @@ WHILE_YOU_PLAY = (
     "Dice log: every roll in a fight, and the sums behind it.",
     "Journal: your quests, and what people told you.",
     "Options: the fights, the rules, the new content, the picture and the music.")
-KEYS = ("Esc: the game's menu. Its Keys page lists every key.",
-        "F5: a quick save. F9: load the newest quick save or autosave.",
+KEYS = ("Esc: the game's menu. Its Keys page shows the main keys.",
+        "F5: a quick save. F9: choose a quick save or autosave to load.",
         "Tab: choose an enemy in a fight. Enter: attack.",
         "L: show or hide the combat log.")
 

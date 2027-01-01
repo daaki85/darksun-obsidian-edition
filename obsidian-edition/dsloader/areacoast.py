@@ -51,7 +51,7 @@ def rock_tile(layout, tile):
 def shown(stock, layout):
     """Each square's tile as a layout names it: [area, tile], or an art reference."""
     region, src = stock.region(layout["source"]), layout["source"]
-    base = [layout["fill"]] * (COLS*ROWS) if "fill" in layout else region[stock.ground, src]
+    base = areas.filled(layout) if "fill" in layout else region[stock.ground, src]
     found = [[src, t] for t in base]
     for x, y, *ref in layout.get("tiles", []):
         found[areas.square(x, y)] = ref if len(ref) == 2 else ref[0] if isinstance(ref[0], dict) else [src, ref[0]]
@@ -400,7 +400,9 @@ def draw(stock, layout, shape, squares, use=None):
             new.shut[y][x] = False
     changed = [(x, y) for x, y in squares if any(
         getattr(new, name)[y][x] != getattr(old, name)[y][x] for name in ("kind", "rock", "wall", "shut"))]
-    if not own(layout):
+    if not changed:
+        raise ValueError("This is high ground already. For a cliff here, choose Draw, Cliffs and pick the low ground on the map.")
+    if not own(layout) or "fill" in layout:  # (a blank map has no silt: the kit's own would show at the cliff's foot)
         layout.setdefault("recast", {})[str(arearecast.key(stock.game, KIT))] = {
             "kit": KIT, "ramp": list(use.ramp), "land": use.land, "low": use.low}
     numbers = {}

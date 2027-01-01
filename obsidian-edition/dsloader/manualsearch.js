@@ -18,7 +18,7 @@
   window.addEventListener("resize", fit);
   if (window.ResizeObserver) new ResizeObserver(fit).observe(bar);  // (the fonts loaded, the row wrapped)
 
-  // The bar's drop-down menus: one open at a time, closed by a click elsewhere or Escape.
+  // The bar's drop-down menus: one open at a time, closed by a click elsewhere, on one of its links or by Escape.
   var menus = document.querySelectorAll("details.menu");
   menus.forEach(function (m) {
     m.addEventListener("toggle", function () {
@@ -30,7 +30,7 @@
     });
   });
   document.addEventListener("click", function (ev) {
-    menus.forEach(function (m) { if (m.open && !m.contains(ev.target)) m.open = false; });
+    menus.forEach(function (m) { if (m.open && (!m.contains(ev.target) || ev.target.closest("a"))) m.open = false; });
   });
   document.addEventListener("keydown", function (ev) {
     if (ev.key === "Escape") menus.forEach(function (m) { if (m.open) { m.open = false; m.querySelector("summary").focus(); } });
@@ -249,4 +249,21 @@
       }
     }
   }
+})();
+
+// A table wider than its page scrolls sideways. A line over it tells so while columns are out of sight to the right.
+(function () {
+  function look(wrap) { wrap.previousSibling.hidden = wrap.scrollLeft + wrap.clientWidth > wrap.scrollWidth - 4; }
+  var wraps = document.querySelectorAll(".tablewrap");
+  wraps.forEach(function (wrap) {
+    var cue = document.createElement("p");
+    cue.className = "more-columns";
+    cue.textContent = "Swipe for more columns \u2192";
+    wrap.parentNode.insertBefore(cue, wrap);
+    wrap.addEventListener("scroll", function () { look(wrap); }, { passive: true });
+  });
+  function all() { wraps.forEach(look); }
+  all();
+  window.addEventListener("resize", all);
+  window.addEventListener("load", all);
 })();

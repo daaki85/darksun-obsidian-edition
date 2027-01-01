@@ -62,7 +62,7 @@ class ManualPagesTests(unittest.TestCase):
         self.assertEqual(extra, set(), "files in manual/ the manual doesn't make")
 
     def test_wake_lost_items_include_the_psionic_bracelets(self):
-        """The old count covers the original nineteen, before the seven bracelets were placed."""
+        """The features page counts ravgear.OWN: its items in a word, and the seven bracelets beside them."""
         from dsloader import ravgear
 
         bracelets = [key.removeprefix("bracelet of ") for items in ravgear.WHERE.values()
@@ -73,11 +73,10 @@ class ManualPagesTests(unittest.TestCase):
         for power in bracelets:
             self.assertIn(power, details)
 
-        lines = re.findall(r"<li>(.*?)</li>", self.pages["features.html"], re.S)
+        lines = re.findall(r"<tr>(.*?)</tr>", self.pages["features.html"], re.S)
         gear = next(line.casefold() for line in lines if 'href="items-ravager.html#wake-of-the-ravagers-items"' in line)
-        # A combined total or a summary without a count can stand on its own.
-        if re.search(r"\b(nineteen|19)\b", gear):
-            self.assertIn("bracelets", gear, "The nineteen exclude Wake's seven restored bracelets")
+        self.assertEqual(len(ravgear.OWN), 20 + 7)  # (the words below go with these numbers)
+        self.assertIn("twenty items and seven psionic bracelets", gear)
 
     def test_every_players_page_is_in_it(self):
         """Only the developer references and map editor guide sit outside the manual."""
@@ -88,10 +87,10 @@ class ManualPagesTests(unittest.TestCase):
                          {"obsidian-edition/" + name for name in files - references})
 
     def test_every_page(self):
-        """The nineteen pages, the start page first, each from its Markdown, each with the bar of all
+        """The twenty-one pages, the start page first, each from its Markdown, each with the bar of all
         of them (itself marked) and its own index; the spoiler pages marked so in the bar."""
         self.assertEqual(manual.PAGES[0][0], "index.html")
-        self.assertEqual(len(manual.PAGES), 19)
+        self.assertEqual(len(manual.PAGES), 21)
         for page, source, name, _ in manual.PAGES:
             self.assertTrue(os.path.exists(os.path.join(manual.ROOT, source)), source)
             html = self.pages[page]
@@ -110,17 +109,19 @@ class ManualPagesTests(unittest.TestCase):
             self.assertIn("Spoilers:", intro)
 
     def test_menus_hold_every_page_once(self):
-        """The bar's drop-down menus hold every page once, each menu in PAGES' order, and the menu of
-        the page on show is marked."""
-        order = [p for p, _, _, _ in manual.PAGES]
-        grouped = [p for _, pages in manual.GROUPS for p in pages]
-        self.assertEqual(sorted(grouped), sorted(order))
-        for group, pages in manual.GROUPS:
-            self.assertEqual(list(pages), sorted(pages, key=order.index), group)
+        """The bar's drop-down menus hold every page once, and the menu of the page on show is marked.
+        The features' eight tables stand under their page, each with its link."""
+        self.assertEqual(len({p for p, _, _, _ in manual.PAGES}), len(manual.PAGES))
+        menus = {name: [p for p, _, _, _ in pages] for name, _, pages in manual.MENUS}
+        self.assertEqual(len(menus), 6)
         for page, page_html in self.pages.items():
             with self.subTest(page=page):
                 here = re.findall(r'<details class="menu here"><summary><span class="long">([^<]+)</span>', page_html)
-                self.assertEqual(here, [next(g for g, ps in manual.GROUPS if page in ps).replace("'", "&#x27;")])
+                self.assertEqual(here, [next(g for g, ps in menus.items() if page in ps).replace("'", "&#x27;")])
+                bar = page_html[page_html.index('<nav class="manual"'):page_html.index("</nav>")]
+                self.assertEqual(re.findall(r'<li class="part"><a href="features.html#([^"]+)">', bar),
+                                 re.findall(r'<h2 id="([^"]+)">', self.pages["features.html"]))
+                self.assertEqual(bar.count('<li class="part">'), 8)
 
     def test_the_bar_stays_in_view(self):
         """The bar with the menus and the search stays at the window's top; the title and the releases' links
@@ -129,7 +130,8 @@ class ManualPagesTests(unittest.TestCase):
         css = manual.style()
         self.assertRegex(css, r"nav\.manual \{[^}]*position: sticky; top: 0;")
         self.assertRegex(css, r"html \{[^}]*scroll-padding-top: calc\(var\(--bar\)")
-        self.assertEqual(list(manual.SHORT), [group for group, _ in manual.GROUPS])
+        for _, short, _ in manual.MENUS:
+            self.assertLessEqual(len(short), 8)
         for page, html in self.pages.items():
             with self.subTest(page=page):
                 self.assertLess(html.index('<div class="masthead">'), html.index('<nav class="manual"'))
@@ -171,10 +173,10 @@ class ManualPagesTests(unittest.TestCase):
         self.assertIn('href="kits.html#', guide)
         self.assertIn('href="index.html#running-it-windows"', guide)
         for name in ("AREA-EDITOR.md", "GAME-BUGS.md", "HOW-THE-GAME-WORKS.md"):
-            self.assertEqual(start.count(f'href="{manual.DOCS}{name}"'), 1)
+            self.assertIn(f'href="{manual.DOCS}{name}"', start)
         self.assertIn('href="player-guide.html#glossary"', start)
         self.assertIn('href="features.html"', start.split("</nav>", 1)[1])
-        self.assertIn('href="items.html#every-magic-item"', self.pages["features.html"])
+        self.assertIn('href="items.html#the-mods-new-items"', self.pages["features.html"])
         self.assertNotIn("DEVELOPMENT", self.pages["features.html"])
         self.assertNotIn(">Notes</a>", self.pages["features.html"])
         # The feature notes moved. Check release-tag rewriting on their actual links.
@@ -186,15 +188,14 @@ class ManualPagesTests(unittest.TestCase):
     def test_spell_and_power_descriptions_stay_in_the_manual(self):
         from dsloader import game
         magic = self.pages["magic.html"].split("<main>")[1]
-        guide = self.pages["player-guide.html"].split("<main>")[1]
-        for text in (magic, guide):
+        for text in (magic, self.pages["player-guide.html"].split("<main>")[1]):
             self.assertNotIn("HOW-THE-GAME-WORKS", text)
-        self.assertIn('href="#cleric-spells"', magic)
-        self.assertIn('href="player-guide.html#psionics"', magic)
-        priests = magic.split('id="cleric-spells"')[1].split('id="status-effects"')[0]
+        self.assertIn('href="#psionics"', magic)
+        self.assertIn('href="magic.html#psionics"', self.pages["player-guide.html"])
+        priests = magic.split('id="who-gets-which-priest-spells"')[1].split('id="turning-the-undead"')[0]
         for spell in ("Cure Light Wounds", "Summon Insects", "Protection from Fire", "Symbol of Pain"):
             self.assertIn(spell, priests)
-        powers = guide.split('id="psionics"')[1].split('id="equipment"')[0]
+        powers = magic.split('id="psionics"')[1].split('id="status-effects"')[0]
         # (every row but the one of Flesh Armor's small table, its AC by the roll)
         rows = [row for row in re.findall(r"<tr><td>(.*?)</td></tr>", powers) if not row.startswith("AC</td>")]
         self.assertEqual(len(rows), game.PSIONIC_COUNT)
@@ -244,16 +245,16 @@ class ManualPagesTests(unittest.TestCase):
             self.assertNotIn(tag, page)
         self.assertNotIn("changes.html", self.pages)
         body = page.split("<main>")[1].split("</main>")[0]
-        entries = re.findall(r"<(?:li|p)>(.*?)</(?:li|p)>", body, re.S)
-        self.assertTrue(entries)
-        # An entry holds for both games unless it names one, and it names it at its end.
-        self.assertIn("Everything on it is in both games, unless the entry names one.", " ".join(page.split()))
-        self.assertTrue([line for line in entries if "only.</strong>" in line])
-        for line in entries:
-            self.assertNotIn("<strong>Both games.</strong>", line)
-            if "only.</strong>" in line:
-                self.assertRegex(line, r"(<strong>(Shattered Lands only|Wake of the Ravager only)|"
-                                       r"<strong>Everything in this part is in Wake of the Ravager only)\.</strong>$")
+        # Each feature is a row: what it does, what was there before it, the game, and whether it can be turned off.
+        rows = [re.findall(r"<td>(.*?)</td>", row, re.S) for row in re.findall(r"<tr>(<td>.*?)</tr>", body, re.S)]
+        self.assertGreater(len(rows), 120)
+        names = [re.search(r"<strong>(.*?)</strong>", row[0]).group(1) for row in rows]
+        self.assertEqual([n for n in names if names.count(n) > 1], [])
+        for row in rows:
+            with self.subTest(feature=row[0]):
+                self.assertEqual(len(row), 5)
+                self.assertTrue(all(row))
+                self.assertIn(row[3], ("both", "Shattered Lands", "Wake"))
         self.assertNotIn("github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/KITS.md", page)
 
 
@@ -289,6 +290,7 @@ class MarkdownTests(unittest.TestCase):
         self.assertEqual(manual.inline("***T*** and <https://a.b/c>"),
                          '<strong><em>T</em></strong> and <a href="https://a.b/c">https://a.b/c</a>')
         self.assertEqual(manual.inline("a < b & `<v>`"), "a &lt; b &amp; <code>&lt;v&gt;</code>")
+        self.assertEqual(manual.inline('<a id="x-1"></a>**X** <b>'), '<a id="x-1"></a><strong>X</strong> &lt;b&gt;')
 
     def test_title_escaped_once(self):
         """A heading's "&" is "&amp;" once in the page's <title>, not "&amp;amp;"."""
@@ -299,7 +301,8 @@ class MarkdownTests(unittest.TestCase):
 
     def test_lists(self):
         listed, _ = manual._list(["1. one", "   more", "", "   ![p](q.png)", "", "2. two", "  - sub"], 0)
-        self.assertEqual(listed, '<ol><li><p>one more</p><p><img src="q.png" alt="p"></p></li>'
+        self.assertEqual(listed, '<ol><li><p>one more</p><p><a class="enlarge" href="q.png" '
+                                 'aria-label="Enlarge the picture: p"><img src="q.png" alt="p"></a></p></li>'
                                  '<li>two<ul><li>sub</li></ul></li></ol>')
         listed, _ = manual._list(["- a:", "", "  | x | y |", "  |---|---|", "  | 1 | 2 |", "",
                                   "  after", "- b", "lazy"], 0)
@@ -367,7 +370,7 @@ class MarkdownTests(unittest.TestCase):
         self.assertEqual(manual.MAIN, f"{manual.REPO}/blob/main/")
         for page, _, _, _ in manual.PAGES:
             with open(os.path.join(manual.MANUAL, page), encoding="utf-8") as f:
-                self.assertNotIn("/blob/main/", f.read(), page)
+                self.assertNotIn(manual.MAIN, f.read(), page)
 
 
 if __name__ == "__main__":

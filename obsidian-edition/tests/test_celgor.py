@@ -3,7 +3,7 @@ import types
 import unittest
 from unittest import mock
 
-from dsloader import celgor, game, gpl, kalzith, rings, robes, worldgear
+from dsloader import kitpages, celgor, game, gpl, kalzith, rings, robes, worldgear
 
 
 def _show_script() -> bytes:
@@ -120,6 +120,16 @@ class SheetTests(unittest.TestCase):
         self.assertEqual(out[game.SHEET_ATTACKS], 3)
         self.assertEqual(struct.unpack_from("<h", out, game.SHEET_MAX_HP)[0], 45)
         self.assertEqual(len(out), len(sheet))
+
+    def test_keeps_his_kit(self):
+        """Issue #2066: an Arcanist before the show and after it, a Ravager in it."""
+        sheet = bytearray(game.SHEET_SIZE)
+        sheet[game.SHEET_RACE], sheet[game.SHEET_CLASSES], sheet[game.SHEET_LEVELS] = 1, 18, 9
+        sheet[kitpages.KIT_BYTE] = 3 | 0x40
+        out = celgor.stronger_sheet(bytes(sheet))
+        self.assertEqual((kitpages.kit_names(bytes(sheet)), kitpages.kit_ids(out)), (["Arcanist"], [kitpages.KIT_IDS["Arcanist"]]))
+        self.assertEqual(out[kitpages.KIT_BYTE] & 0xF0, 0x40)
+        self.assertEqual(celgor.stronger_sheet(out), out)  # (each pass in the pens)
 
     def test_robe_no_bravery(self):
         """The Ashen Robe carries no spell (Daaki's, 2026-12-14: no Cloak of Bravery)."""

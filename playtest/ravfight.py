@@ -1,4 +1,4 @@
-# ravfight.py [state|begin|end|wait N|until N|cast X Y LEVELS|attack|fight [S]|tabfight [S]]: Wake of the Ravager's fight by
+# ravfight.py [state|begin|end|wait N|until N|cast X Y LEVELS|attack|fight [S]|tabfight [S]|shoot [S]]: Wake of the Ravager's fight by
 # its memory. state: whose turn (DS:426Dh: 0-3 the party), the camera (DS:1408h) and each map object's
 # place (the records 25h bytes apart from DS:67BBh, map x +3, y +5; on screen x - camera x, y -
 # camera y, in game pixels; 0-3 the party; a figure's body about 12 right and 18 down of it). begin: a fight started, the crossed swords on the
@@ -8,7 +8,8 @@
 # FOE_SIDE, standing) with the Walk pointer, the plain arrow (the manual: in a fight it walks to the foe and
 # attacks; the sword and bow pointers start fights, they show a barred sword in one); fight [SECONDS]: that
 # on every party turn until no foe stands or the party is down; tabfight [SECONDS]: the same with the mod's
-# Tab (the nearest enemy) and Return (attack) instead, which reaches foes indoors. Prints what it did. Run from playtest/.
+# Tab (the nearest enemy) and Return (attack) instead, which reaches foes indoors; shoot [SECONDS]: a
+# missile at a foe not beside the member (one in the bow's place: ravsetitem.py). Prints what it did. Run from playtest/.
 import sys, os, time, struct, argparse, subprocess
 PT = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(PT, '..', 'obsidian-edition'))
 from dsloader.__main__ import connect
@@ -47,7 +48,7 @@ elif cmd == 'until':        # until member N's turn, ending the others' (at most
         if turn() < 4: print('ending turn of', turn()); key('q'); time.sleep(1.5); key('e'); time.sleep(3)
         else: time.sleep(1)
     print('turn', turn())
-elif cmd in ('attack', 'fight', 'tabfight', 'begin'):
+elif cmd in ('attack', 'fight', 'tabfight', 'shoot', 'begin'):
     # the manual's way: in a fight the Walk pointer (the plain arrow) on a foe walks to it and attacks
     def foes():
         load = ds - 0x47E0
@@ -73,6 +74,16 @@ elif cmd in ('attack', 'fight', 'tabfight', 'begin'):
         me = turn(); key('Tab'); time.sleep(1); key('Return'); time.sleep(6)
         print('Tab + Return by', me, flush=True)
         if turn() == me: key('q'); time.sleep(1.5); key('e'); time.sleep(3)   # (its moves left: the turn ended)
+    def shoot():  # (the sword pointer on the nearest foe not beside the archer and not under the log's panel)
+        me = turn(); mx, my = figure(me)
+        for _ in range(6):
+            if w(0x1440) == 4: break
+            click(20, 150, 'right'); time.sleep(0.6)
+        far = sorted((abs(x + 12 - mx) + abs(y + 18 - my), x, y) for i, x, y in foes() if 0 <= x < 300 and 10 <= y < 180
+                     and max(abs(x + 12 - mx), abs(y + 18 - my)) > 40 and not (x > 120 and y > 120))
+        if far: click(far[0][1] + 19, far[0][2] + 9); time.sleep(4)
+        print('shot by', me, 'at', far[:1], flush=True)
+        if turn() == me: key('q'); time.sleep(1); key('e'); time.sleep(1)
     if cmd == 'begin':  # (a fight started: the sword pointer, DS:1440h 4, on the nearest foe on screen)
         for _ in range(6):
             if w(0x1440) == 4: break
@@ -87,6 +98,11 @@ elif cmd in ('attack', 'fight', 'tabfight', 'begin'):
         print('pointer', w(0x1440), 'turn', turn(), 'foes', foes())
     elif cmd == 'attack':
         strike()
+    elif cmd == 'shoot':  # shoot [SECONDS]: on every party turn
+        end = time.time() + (int(sys.argv[2]) if len(sys.argv) > 2 else 60)
+        while time.time() < end and foes() and party_up():
+            if turn() < 4: shoot()
+            else: time.sleep(0.5)
     elif cmd == 'tabfight':  # tabfight [SECONDS]: Tab + Return on every party turn, as fight
         end = time.time() + (int(sys.argv[2]) if len(sys.argv) > 2 else 600)
         while time.time() < end and foes() and party_up():

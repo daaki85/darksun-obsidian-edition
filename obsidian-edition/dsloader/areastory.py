@@ -19,7 +19,8 @@ LOADER_WORDS = {
            *festivals.GIVEN.values(), festivals.GIVEN_KING, haysneak.HIDE_NEED, haysneak.QUIET_NEED,
            haysneak.HIDE_ROLL, haysneak.QUIET_ROLL, pickpocket.CAUGHT_NUMBER, *journal.NUMBERS},
     "wotr": {ravscripts.POTION_CLOCK_NUMBER, *(n for n, _ in ravscripts.CRAFT_CLOCKS.values()),
-             ravscripts.SHELF_READ, ravscripts.TOME_READS, ravscripts.TOME_HOUR, ravlog.CERAMICS_PAID, *carried.WORDS, festivals.NUMBER[True], tyrfeyrs.NUMBER, pickpocket.CAUGHT_NUMBER, *journal.NUMBERS},
+             ravscripts.SHELF_READ, ravscripts.TOME_READS, ravscripts.TOME_HOUR, ravscripts.ASQUIR_CALMED, ravscripts.TEMPLE_PAID,
+             ravlog.CERAMICS_PAID, *carried.WORDS, festivals.NUMBER[True], tyrfeyrs.NUMBER, pickpocket.CAUGHT_NUMBER, *journal.NUMBERS},
 }
 POOLS = {game: set(range(first, journal.NUMBER_COUNT)) - LOADER_WORDS[game]
          for game, first in (("sl", 137), ("wotr", 151))}
@@ -2848,7 +2849,12 @@ class Story:
                     raise ValueError("Locks and traps need a chest with contents")
                 if self.stock.names.get(source, "").lower() != "chest":
                     raise ValueError("Only put chest locks on a chest")
-                node = {"actions": [{"message": "You open the chest."}] +
+                # The items go straight into the pack, with no list of them on screen: say what was inside. (A moved gift
+                # and the other game's item have no name here. The chest then opens without a word about them.)
+                kept = self.imports.inventory if self.imports else {}
+                names = [kept.get(str(n), {}).get("name") or self.stock.names.get(n) for n in actor["loot"]]
+                inside = f" Inside: {', '.join(names)}." if all(names) else ""
+                node = {"actions": [{"message": "You open the chest." + inside}] +
                                    [{"give": n} for n in actor["loot"]]}
                 if "lock" in actor:
                     node["if"] = actor["lock"]

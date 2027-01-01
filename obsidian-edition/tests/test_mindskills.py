@@ -330,6 +330,41 @@ class HelperTests(unittest.TestCase):
                 self.assertEqual(struct.unpack("<H", cpu.mem_read(0x90074 + 2, 2))[0], want, (wake, old, more))
                 self.assertEqual([cpu.reg_read(getattr(reg, "UC_X86_REG_" + r)) for r in ("SP", "CX", "ES", "BX")], [0x800, 2, 0x9000, 0x74])
 
+    def test_the_dead_regain_nothing(self):
+        """regen_dead, in the games' files with every patch on: CON 20's hit points go to the living, up to the most; a dead
+        companion stays at 0, and one with 8 from an older save goes back to it (issue 2049). In Wake a dying one isn't made
+        whole (regen_signed)."""
+        from dsloader import gamepatch, ravager
+        for wake, patches, at, end, size, creatures, status, gone, sheet, sheets in (
+                (False, gamepatch.PATCHES, 0x228CA, 0x22919, 0x3A, 0x1665, 0x1C, 5, 0x47, 0x1661),
+                (True, ravager.PATCHES, 0x265A4, 0x265F3, 0x31, 0x19C9, 0x14, 7, 0x48, 0x19C5)):
+            mine = [x for x in patches if at <= x.offset < end]
+            dead = next(x for x in mine if x.name == "regen_dead")
+            self.assertEqual(len(dead.original), len(dead.replacement))
+            code = bytearray(end - at)
+            # (the rest of the routine as the games have it: AX against the most, and the most put in)
+            code[33:] = bytes.fromhex("8bd16bd242c41ec51903da263b4708761d8bc16bc0428b1ec51903d8268b47088bd16bd231c41ec91903da268907" if wake else
+                                      "8bd16bd247c41e611603da263b47087e1d8bc16bc0478b1e611603d8268b47088bd16bd23ac41e651603da268907")
+            for x in mine:
+                if x.name != "regen_dead":
+                    self.assertEqual(code[x.offset - at:x.offset - at + len(x.original)], x.original, x.name)
+                code[x.offset - at:x.offset - at + len(x.replacement)] = x.replacement
+            for state, hp, more, want in ((1, 10, 8, 18), (1, 48, 8, 50), (1, 50, 0, 50), (gone, 0, 8, 0), (gone, 8, 8, 0), (gone, 8, 0, 0),
+                                          (gone, -3, 8, -3), (4, -3, 0, -3), (4, -3, 1, -2)):
+                cpu = Uc(UC_ARCH_X86, UC_MODE_16)
+                cpu.mem_map(0, 0x100000)
+                cpu.mem_write(0x10000, bytes(code))
+                cpu.mem_write(0x60000 + sheets, struct.pack("<HH", 0x10, 0x8000))
+                cpu.mem_write(0x60000 + creatures, struct.pack("<HH", 0, 0x9000))
+                cpu.mem_write(0x80010 + 2 * sheet + 8, struct.pack("<H", 50))
+                cpu.mem_write(0x90000 + 2 * size, struct.pack("<h", hp))
+                cpu.mem_write(0x90000 + 2 * size + status, bytes((state,)))
+                for name, value in dict(CS=0x1000, DS=0x6000, ES=0x9000, BX=2 * size, AX=more, CX=2, SS=0x7000, SP=0x800).items():
+                    cpu.reg_write(getattr(reg, "UC_X86_REG_" + name), value)
+                cpu.emu_start(0x10000, 0x10000 + len(code), count=100)
+                self.assertEqual(cpu.reg_read(reg.UC_X86_REG_IP), len(code))
+                self.assertEqual(struct.unpack("<h", cpu.mem_read(0x90000 + 2 * size, 2))[0], want, (wake, state, hp, more))
+
     def test_the_numbers(self):
         inc = (Path(DOS) / "shared_routines.inc").read_text(encoding="latin-1")
         for name, value in (("PR_FOCUS", p.PR_FOCUS), ("PR_MANIP", p.PR_MANIP), ("MANIP_COST", ms.MANIP_COST),

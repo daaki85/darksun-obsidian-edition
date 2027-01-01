@@ -39,6 +39,14 @@ def square(x, y):
     return number(y, 0, ROWS - 1) * COLS + number(x, 0, COLS - 1)
 
 
+def filled(layout):
+    """The ground of a map with "fill": one tile of the source map, or rows of them to repeat from the top left."""
+    rows = layout["fill"] if isinstance(layout["fill"], list) else [[layout["fill"]]]
+    if not rows or not all(isinstance(row, list) and row for row in rows):
+        raise ValueError("Give the ground to fill with as rows of tiles")
+    return bytes(number(rows[y % len(rows)][x % len(rows[y % len(rows)])], 1, 255) for y in range(ROWS) for x in range(COLS))
+
+
 def anchor(record, refs=None):
     """How a layout names a placement elsewhere, as for its shadow: its pixel and its object."""
     obj = record[4]
@@ -420,13 +428,13 @@ class Stock:
         ground = bytearray(region[self.ground, src])
         # A new map can use just the template's palette and tile bank.
         if "fill" in layout:
-            t = number(layout["fill"], 1, 255)
-            self.tile(src, t, palette)
-            ground[:] = bytes([t]) * len(ground)
+            ground[:] = filled(layout)
+            for t in set(ground):
+                self.tile(src, t, palette)
         # Reserve every tile still needed before reusing an unused id on a full map.
         edits = {square(x, y): (a, t) for x, y, a, t in self.tiles(layout)}
         used = {t for i, t in enumerate(ground) if i not in edits}
-        redrawn = recasts[src].kit["land"].keys() | recasts[src].kit["shade"].keys() if src in recasts else ()
+        redrawn = recasts[src].redrawn() if src in recasts else ()
         used.update(t for a, t in edits.values() if a == src and t not in redrawn)
         blocks, imports, keys = self.grounds(layout), {}, {}
         # Ravager has TILE 0, but DSUN.EXE clears squares numbered zero.
@@ -470,7 +478,7 @@ class Stock:
         region[self.ground, src] = bytes(ground)
         grid = bytearray(region["GMAP", src])
         if "fill" in layout:
-            grid[:] = bytes([192]) * len(grid)
+            grid[:] = bytes([0 if layout.get("open") else 192]) * len(grid)
         # Recompute the footprint on every build so a move or deletion leaves no
         # invisible barrier. Explicit grid strokes can open a passage through it.
         for _, placement in layout.get("objects", []):
@@ -806,7 +814,7 @@ def _install(folder, dos, game, other_folder, paths=None):
     chunks = gff.read_gff(raw)
     object_path = dos / (ravager.OBJECTS_COPY if game == "wotr" else icons.OBJECTS_FILE)
     objects = object_data = None
-    undone = {}
+    undone, plain = {}, {}
     objects_changed = False
     taken, built, weather, music = {}, {}, {}, {}
     casters = 0
@@ -940,7 +948,7 @@ def _install(folder, dos, game, other_folder, paths=None):
     writes = []  # (file, data): the scripts last, and all or none of them (PR #1062: a failed script write
     # once left the new map in place without its doorway)
     if objects_changed:
-        objects.update(undone)
+        objects.update(npckits.again(objects, undone, plain))
         objects.update(idle.again(objects, game == "wotr"))  # (the maps' own people move while they stand too)
         objects = picturelimit.within(gff.read_gff(object_data), objects, game == "wotr")  # (none too large to be drawn)
         # Dressers rewrite the party banks in place. Packing away the reserved

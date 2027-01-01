@@ -59,7 +59,8 @@ STATES = [
 ENTRY = ("17", "hour 20 5", "14 17", "12 12 3 3", "Told", "hp 65", "west.json", "")
 TEXT = ("", "message Halt!", "if Seen", "12 12 3 3", "Line Halt!\nAnswer end Bye.")
 # (these open a window of their own, or play a sound: the page stays as it is behind them)
-OPENS = {"Sounds", "Faces", "Find base", "Find picture", "Sheet", "Try the talk", "Hear it", "Set price"}
+OPENS = {"Add", "Square on the map", "On the map", "Faces", "Find base", "Find picture", "Sheet", "Try the talk", "Hear it",
+         "Set price"}
 
 
 @unittest.skipUnless(all(GAMES.values()), "Needs both games")
@@ -151,7 +152,8 @@ class Walk(unittest.TestCase):
         if isinstance(box, self.tk.Checkbutton):
             return [not box.getboolean(box.getvar(str(box["variable"])))]
         if isinstance(box, self.ttk.Combobox):
-            offers = [v for v in map(str, box["values"]) if v != box.get()]
+            # (a list of names answers with the number a layout keeps)
+            offers = [v for v in getattr(box, "rows", None) or map(str, box["values"]) if v != box.get()]
             return offers[:2] + offers[2:][-1:]
         return TEXT if isinstance(box, self.tk.Text) else ENTRY
 

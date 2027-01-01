@@ -115,6 +115,15 @@ class Helpers(unittest.TestCase):
                 self.assertEqual(far(2, 12, 6, 2), 60)   # (another foe)
                 self.assertEqual(far(2, OTHER, 6, 5), 0x7FFF)
 
+    def test_a_list_nobody_wrote_ends(self):
+        """With no Loader, or a late one, the room is zeros: member 0's turn and no end. The look went round it for good, and the
+        fight froze."""
+        for name in self.GAMES:
+            with self.subTest(game=name):
+                cpu, sym, tail, es, near = self.machine(name)
+                self.assertEqual(bytes(cpu.mem_read(near, clicknear.SIZE)), bytes(clicknear.SIZE))
+                self.assertEqual(self.far(name, cpu, sym, tail, es, 0, FOE, 6, 2, 60), 60)
+
     def test_out_of_a_fight_the_room_is_clicknears(self):
         gd = mock.Mock()
         gd.in_combat.return_value = False

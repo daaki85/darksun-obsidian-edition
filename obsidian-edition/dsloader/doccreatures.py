@@ -137,8 +137,8 @@ hold.
 
 **Carries** is what each has in a new game with the mod's standard options. A merchant's list is the starting stock. The items
 pages have later stock and rewards. Where
-several people share a name, such as the Guards, the list starts with what all of them carry. After **some** comes
-what only one or a few of them have. A number after × is how many, and arrows are counted one by one. The list leaves
+several people share a name, such as the Guards, the list starts with what all of them carry. Only one or a few of
+them have the things marked **some**. A number after × is how many, and arrows are counted one by one. The list leaves
 out [a scroll that a defiler may have](FEATURES.md#defilers-scrolls) in a fight, and the
 [torches and lanterns](ITEMS.md#carried-lights) that some people carry at night. The magic items are explained in
 [Shattered Lands' items](ITEMS.md) and [Wake of the Ravager's items](ITEMS-RAVAGER.md).
@@ -150,6 +150,20 @@ name belongs to several kinds of creature, the brackets tell you where each is m
 
 **Alhena** isn't in the tables. She visits the Elven Caravan after the victory, and she has Katura's figure. After his
 vision, three **Tribesmen** join Ssovan in the salt flats.
+
+### Monster attacks in Shattered Lands
+
+These creatures have special attacks. HD means [hit dice](PLAYER-GUIDE.md#glossary).
+
+- **Shadows** take no harm from cold, and only a weapon of +1 or better hurts them. Each of their hits drains 1 STR for 20 to 80 rounds, with no save.
+  The losses add up, but STR never falls below 3. A Shadow does 1d4+1. A Greater Shadow (6 HD, AC 4, THAC0 15) attacks twice for 2d6.
+- **Babau** have a touch that can eat away the armour you wear or the weapon in your hand.
+- **Blue Slaads** can give you a disease with one hit in ten.
+- **Tari** bite for 1d3. One bite in 20 carries a disease, which a save against poison avoids.
+  They have 3 HD, THAC0 17 and AC 6 before their armour.
+- **Styrs** breathe fire in one turn of four, for 3d6. A save halves it. Only weapons of +1 or better hurt them.
+  They have 14 HD, THAC0 7, AC 0, 30% magic resistance and four attacks of 2d10.
+- **Djinn** begin their first turn with Improved Invisibility for 14 rounds, and with 1d4+3 mirror images.
 """
 
 

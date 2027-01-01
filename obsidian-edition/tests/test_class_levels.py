@@ -43,7 +43,7 @@ class ClassLevelTests(unittest.TestCase):
 
     def section(self, cls):
         start = self.page.index(f"\n### {cls.capitalize()}\n")
-        return self.page[start:self.page.index("**Kits.**", start)]
+        return self.page[start:self.page.index(" kits](KITS.md#", start)]
 
     def rows(self, cls):
         """Each level's row, as {column: text}. A row of several levels gives one for each."""

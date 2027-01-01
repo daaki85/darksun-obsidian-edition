@@ -33,7 +33,7 @@ const { chromium } = require('playwright');
       hits: [...document.querySelectorAll('.search-results li a')].map(a =>
         [a.getAttribute('href').replace(/[?]q=[^#]*/, ''), a.querySelector('b').textContent]) }));
   }
-  await page.goto(require('url').pathToFileURL(dir + '/index.html').href + '?q=how+do+I+uninstall#uninstalling');
+  await page.goto(require('url').pathToFileURL(dir + '/saves.html').href + '?q=how+do+I+uninstall#uninstalling');
   out.marked = await page.evaluate(() => [...document.querySelectorAll('mark.found')].map(m => m.textContent));
   console.log(JSON.stringify(out));
   await browser.close();
@@ -111,6 +111,21 @@ class ManualSearchTests(unittest.TestCase):
         self.assertEqual(len(found), rows)
         self.assertIn("d20", found["THAC0"])
 
+    def test_each_feature_is_an_entry(self):
+        """A feature's row in the tables is found by its name, and a result goes to the row."""
+        rows = re.findall(r'<tr><td><a id="([^"]+)"', self.pages["features.html"])
+        found = {e[1]: e for e in self.entries if self.names[e[0]][0] == "features.html" and len(e[2]) > 1}
+        self.assertGreater(len(rows), 120)
+        self.assertEqual(list(found), rows)
+        self.assertEqual(found["cahulaks"][2], ["Fights and weapons", "Cahulaks"])
+        self.assertIn("extra attack", found["cahulaks"][3])
+
+    def test_named_rows_of_a_small_page(self):
+        found = manualsearch.sections('<main><h2 id="u">Next</h2><p><a id="old"></a>In</p><table><tr><th>Name</th></tr>'
+                                      '<tr><td><a id="x"></a><a id="y"></a><b>X</b> one</td><td><a id="z"></a>text</td></tr>'
+                                      '<tr><td>plain</td></tr></table></main>')
+        self.assertEqual(found, [("", [], ""), ("u", ["Next"], "In Name"), ("x", ["Next", "X one"], "text plain")])
+
     def test_glossary_rows_of_a_small_page(self):
         found = manualsearch.sections('<main><h2 id="glossary">Glossary</h2><table><tr><th>Term</th></tr><tr><td><b>AC</b></td>'
                                       '<td>Armour <i>class</i></td></tr><tr><td>HP</td><td>Hits</td></tr></table>'
@@ -121,11 +136,11 @@ class ManualSearchTests(unittest.TestCase):
     @unittest.skipIf(WHY, WHY)
     def test_what_the_search_finds(self):
         first = {"bracers of defense": "items.html#bracers-of-defense",  # (a heading, typed as it stands)
-                 "where your saves are": "index.html#where-your-saves-are",  # (though three of its words are left out)
+                 "where your saves are": "saves.html#where-your-saves-are",  # (though three of its words are left out)
                  "races": "characters.html#races",
                  "THAC0": "player-guide.html#glossary",  # (a glossary row)
                  "how do I rest": "magic.html#resting",  # (question words left out, and another form of the word)
-                 "update": "index.html#updating",
+                 "update": "saves.html#updating",
                  "quicksave": "features.html#quick-save-quick-load-and-autosave",  # (synonyms)
                  "hotkeys": "player-guide.html#the-games-keys",
                  "how to end a turn": "player-guide.html#how-to-end-a-turn"}
@@ -143,7 +158,7 @@ class ManualSearchTests(unittest.TestCase):
                 self.assertRegex(out[query]["count"], r"^\d+ places? in the manual$")
         self.assertIn("characters.html#ability-scores", [h[0] for h in out["charisma"]["hits"]])  # (a synonym in capitals)
         self.assertEqual(out["THAC0"]["hits"][0][1], "Glossary › THAC0")
-        self.assertIn("index.html#uninstalling", [h[0] for h in out["uninstall zzyzx"]["hits"]])
+        self.assertIn("saves.html#uninstalling", [h[0] for h in out["uninstall zzyzx"]["hits"]])
         self.assertIn("No place has all of those words", out["uninstall zzyzx"]["count"])
         self.assertEqual(out["zzyzx"], {"count": "Nothing in the manual has that word", "hits": []})
         self.assertIn("Uninstalling", out["marked"])

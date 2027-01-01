@@ -120,7 +120,7 @@ class Window(unittest.TestCase):
         """Sheet, Magic: spells picked for a creature are kept in the layout, in place of a stock set."""
         import tkinter as tk
         from tkinter import ttk
-        from dsloader import areacasts, areasheet
+        from dsloader import areacasts, areaeditsheet
         for game, caster in (("sl", 258), ("wotr", 369)):
             with self.subTest(game):
                 window = self.open(game)
@@ -144,7 +144,7 @@ class Window(unittest.TestCase):
                     return step
                 def button(label):
                     return lambda every, own: self.press(every.winfo_toplevel(), label)
-                areasheet.dialog(page, actor, window.stock.objects["RDFF", caster])
+                areaeditsheet.dialog(page, actor, window.stock.objects["RDFF", caster])
                 sheet, = {w.winfo_toplevel() for w in of("Character sheet", ttk.Notebook)}
                 pick(add("Spook"), add("Fireball"), add("Fireball"), button("Keep spells"))
                 pick(add("Shield"), button("Cancel"))
@@ -154,7 +154,7 @@ class Window(unittest.TestCase):
                 known = areacasts.choices(window.stock)
                 self.assertEqual([known[n].name for n in actor["spells"]], ["Spook", "Magic Missile"])
                 self.assertNotIn("spell set", actor["sheet"])
-                areasheet.dialog(page, actor, window.stock.objects["RDFF", caster])
+                areaeditsheet.dialog(page, actor, window.stock.objects["RDFF", caster])
                 sheet, = {w.winfo_toplevel() for w in of("Character sheet", ttk.Notebook)}
                 first = lambda every, own: own.selection_clear(0, "end") or own.selection_set(0)  # noqa: E731
                 pick(first, button("Remove"), first, button("Remove"), button("Keep spells"))
@@ -426,12 +426,12 @@ class Window(unittest.TestCase):
     def test_escape_asks_before_a_sheet_is_dropped(self):
         import tkinter as tk
         from tkinter import ttk
-        from dsloader import areasheet, editormenu
+        from dsloader import areaeditsheet, editormenu
         window = self.open("sl")
         page = MagicMock(window=window.root, menu=window.menu, stock=window.stock)
 
         def sheet():
-            areasheet.dialog(page, {"at": [1, 1, 258], "mood": "hostile"}, window.stock.objects["RDFF", 258])
+            areaeditsheet.dialog(page, {"at": [1, 1, 258], "mood": "hostile"}, window.stock.objects["RDFF", 258])
             found, = {w.winfo_toplevel() for w in self.widgets(window.root) if isinstance(w, ttk.Notebook)}
             return found
 
@@ -464,7 +464,9 @@ class Window(unittest.TestCase):
         page.text.insert("end", "\nend")
         self.press(page.window, "Peaceful")
         self.assertEqual(page.data["actors"][0]["mood"], "peaceful")
-        self.press(page.window, "Talk")
+        with patch.object(areaeditstory.messagebox, "askyesno", return_value=True) as made:  # (a flag called Seen)
+            self.press(page.window, "Talk")
+        self.assertIn('"Seen"', made.call_args.args[1])
         self.assertIn("message Hello", page.text.get("1.0", "end"))
 
     def test_a_merchant_may_talk_before_the_shop_opens(self):
@@ -1265,7 +1267,7 @@ class Window(unittest.TestCase):
             self.assertTrue(dialog.page.scrollbar.winfo_ismapped())
             dialog.page.canvas.yview_moveto(1)
             window.root.update()
-            give = next(w for w in self.widgets(dialog.body) if isinstance(w, tk.Button) and w["text"] == "Give item")
+            give = next(w for w in self.widgets(dialog.body) if isinstance(w, tk.Button) and w["text"] == "Add")
             self.assertLessEqual(give.winfo_rooty() + give.winfo_height(), apply.winfo_rooty())
         # (a screen tall enough for the Placement page: at 768 dots it is not, and keeps its scrollbar)
         with patch.object(type(window.menu), "available_height", staticmethod(lambda w: 2000)):

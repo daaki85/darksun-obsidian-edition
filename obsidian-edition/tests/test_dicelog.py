@@ -286,7 +286,7 @@ class AttackTests(unittest.TestCase):
         log, floated = make_game(), []
         log._float = lambda thing, text, colour, now: floated.append((thing, text))
         attack = log._attack
-        log._attack = lambda e: attack(e) + ["Dag's Weakness Identification"]
+        log._attack = lambda e: attack(e) + ["Dag's Identify Weakness"]
         log.describe(self.attack(5, 11, 2, 6, 10, after_f1=8, hit_bonus=-3, m1a=1))
         self.assertEqual(floated, [(0x29, "Miss")])
 
@@ -1109,9 +1109,11 @@ class SaveTests(unittest.TestCase):
         log.game.spell_name = lambda spell: "Paralyzing attack"
         log.game.power_effect = lambda spell: 34  # (Paralyzed)
         log.game.spell_duration = lambda spell, level, roll: (roll * 60, f"{roll} from the dice")
-        for f in (4, 3):
-            log.describe(entry(raw_for(f, 4), dicelog.DICE_SITE, words(0, 0, 2, 4), words(0, 0, 0x29, 182)),
-                         now=1.0)
+        log.game.spell_record = lambda spell: bytes((0, 0, 0, 0, 0x42)) + bytes(27)  # (2d4)
+        for count, faces in ((2, (4, 3)), (1, (2,))):  # (the 1d4 is no time of its: issue #2065)
+            for f in faces:
+                log.describe(entry(raw_for(f, 4), dicelog.DICE_SITE, words(0, 0, count, 4), words(0, 0, 0x29, 182)),
+                             now=1.0)
         self.assertEqual(log.describe(self.save_roll(log, 13, spell=182), now=1.1),
                          ["Paralyzing attack: lasts 7 rounds unless saved against (2d4 = [4 + 3] = 7)"])
 
@@ -2156,6 +2158,44 @@ class SaveTests(unittest.TestCase):
         self.assertEqual(log.describe(e[0]) + log.describe(e[1]), ["Hold Person: 2d8 = [3 + 5] +1 = 9"])
         self.assertEqual(log._cure_due, (9, 0.0))  # (what someone's HP should now show)
 
+    def test_heal_is_told_without_the_dice_it_runs(self):
+        """Issue #2055: Heal goes through Cure Critical Wounds' code, whose 3d8 + 3 it throws away."""
+        log = make_game()
+        e = [entry(raw_for(f, 8), dicelog.DICE_SITE, words(0, 0, 3, 8), words(0, 0, 0, 0x29, 0, 0, game.HEAL_SPELL),
+                   parent_code=dicelog.SPELL_HANDLER_RETURNS[1][0]) for f in (3, 5, 1)]
+        self.assertEqual(sum((log.describe(x) for x in e), []), ["Heal: all hit points restored"])
+        self.assertTrue(log._cured(82, 82, 0.0))
+
+    def test_a_cure_cast_on_the_dead(self):
+        """Issue #2054: no cure for the dead, and the log says so."""
+        log = make_game()
+        log._lies_dead = lambda combatant: combatant == 0
+        for target, told in ((0, "Cure Critical Wounds: Dag is dead -> unaffected"), (1, "Cure Critical Wounds: 3d8 = [3 + 5 + 1] +3 = 12")):
+            e = [entry(raw_for(f, 8), dicelog.DICE_SITE, words(0, 0, 3, 8), words(0, 0, target, 0x29, 0, 0, 127),
+                       parent_code=dicelog.SPELL_HANDLER_RETURNS[1][0]) for f in (3, 5, 1)]
+            with unittest.mock.patch.object(log.game, "spell_name", lambda n: "Cure Critical Wounds"):
+                self.assertEqual(sum((log.describe(x) for x in e), []), [told])
+
+    def test_a_cure_without_a_bonus_cast_on_the_dead(self):
+        """Issue #2063: Cure Light Wounds adds nothing to its die, and showed the die alone. Aid is no cure."""
+        log = make_game()
+        log._lies_dead = lambda combatant: combatant == 0
+        for spell, told in ((dicelog.kits.CURE_LIGHT, "Spell: Dag is dead -> unaffected"), (HOLD_PERSON, "Spell: 1d8 = [5] = 5")):
+            e = entry(raw_for(5, 8), dicelog.DICE_SITE, words(0, 0, 1, 8), words(0, 0, 0, 0x29, 0, 0, spell),
+                      parent_code=dicelog.SPELL_HANDLER_RETURNS[2][0])
+            with unittest.mock.patch.object(log.game, "spell_name", lambda n: "Spell"):
+                self.assertEqual(log.describe(e), [told])
+        self.assertEqual(log._cure_due, (5, 0.0))
+
+    def test_the_sequels_heal_cast_on_the_dead(self):
+        """Issue #2064: "healed to all but 3 of its hit points", and they lay there with 0."""
+        log = make_game()
+        log._lies_dead = lambda combatant: combatant == 0
+        for target, told in ((0, "Heal: Dag is dead -> unaffected"), (1, "    Heal: 1d4 = 3: healed to all but 3 of its hit points")):
+            e = entry(raw_for(3, 4), dicelog.DICE_SITE, words(0, 0, 1, 4), words(0, 0, target, 0x29),
+                      parent_code=dicelog.HEAL_ROLL_RETURN)
+            self.assertEqual(log.describe(e), [told])
+
     def test_the_partys_summons_are_not_foes(self):
         """A creature on the party's side, or the sequel's summons' (4), isn't coloured as a foe (2026-12-28)."""
         log = object.__new__(dicelog.DiceLog)
@@ -2236,6 +2276,16 @@ class SaveTests(unittest.TestCase):
         log._rest_cures[combatant] = ["Cure Light Wounds"]
         struct.pack_into("<h", m, stalker, 2)
         self.assertEqual(log.hp_changes(1.5), ["  Mountain Stalker regains 1 HP from Cure Light Wounds, now 2 HP"])
+
+    def test_the_dead_lose_a_rests_points_in_silence(self):
+        """An older save's dead companion with 8 HP goes back to 0 (gamepatch.regen_dead, issue 2049): no wound."""
+        log = make_game()
+        m, dag = log.guest.mem, CREATURES
+        struct.pack_into("<h", m, dag, 8)
+        m[dag + game.CREATURE_STATUS] = 5
+        log.hp_changes(0.5)
+        struct.pack_into("<h", m, dag, 0)
+        self.assertEqual(log.hp_changes(1.0), [])
 
     def test_regeneration_over_a_rest(self):
         """The hours of a rest give a CON of 20 its hit points at once, after the sleep's: said as regeneration, and no
@@ -3089,6 +3139,8 @@ class ManualGroup3Tests(unittest.TestCase):
                          ["    Dag's last attack with the lotulis goes to Mountain Stalker, beside Daaki "
                           "(weapon spec: the last attack goes to a second enemy)"])
         self.assertTrue(say(dicelog.MANUAL_SECOND, 0x29, 0, 1, 1)[0].endswith("(weapon spec: the last attack goes to a second enemy, for 1 less damage)"))
+        log._last_attacker = "Gladiator"  # (whose swing came before: the number in the record may be another's by now)
+        self.assertTrue(say(dicelog.MANUAL_SECOND, 0x29, 0, 1, 0)[0].startswith("    Gladiator's last attack"))
 
     def test_piercing_line(self):
         """The gythka's piercing attack's wound (KIND_MANUAL 18: target, attacker, wounds, the AC now)."""
@@ -3172,11 +3224,11 @@ class ManualGroup3Tests(unittest.TestCase):
 
     def test_second_head_doubled(self):
         """A gladiator's double damage (proficiencies.py) doubles the blow with the 1 already off it, of 1 at the least."""
-        for face, strength, want in ((5, 24, "for 34: (1d8 = [5] +1 weapon +12 STR 24) x2 Weakness Identification -2 second foe"),
+        for face, strength, want in ((5, 24, "for 34: (1d8 = [5] +1 weapon +12 STR 24) x2 Identify Weakness -2 second foe"),
                                      (1, 3, "for 2: ")):
             log = self.make()
             log.guest.mem[CREATURES + game.CREATURE_ABILITIES] = strength
-            log.proficient.doubles = lambda member, number: "Weakness Identification"
+            log.proficient.doubles = lambda member, number: "Identify Weakness"
             log.describe(entry(dicelog.MANUAL_SECOND, frame=words(0, 0, 0x29, 0, 1, 1), kind=dicelog.KIND_MANUAL))
             parent = words(0, 0, 0, 0, 10, 4, 0, 0, 5, game.DOUBLE_SPEAR_TYPE, 1)
             line = log.describe(entry(raw_for(face, 8), dicelog.DICE_SITE, words(0, 0, 1, 8, 1), parent, (0x29, 0, 0, 0),
@@ -4401,6 +4453,17 @@ class RoundAndTurnTests(unittest.TestCase):
         self.assertEqual(self.log.round_number, 4)
         self.assertTrue(combatlog.header(self.log.round_status()).startswith("Round 4"))
         self.assertEqual(self.log.last_ac[STALKER], 3)
+
+    def test_a_dead_members_old_tie_break_is_not_taken_for_a_roll(self):
+        """Wake's helper gives no combatant: a dead Clk'whrr stood in round 8's order with Meggyn's roll (Codex, 2027-01-01)."""
+        m = self.log.guest.mem
+        for creature, (score, hp) in enumerate(((-1, 0), (25, 34))):
+            struct.pack_into("<hh", m, self.table + creature * 4, score, 50)
+            struct.pack_into("<h", m, CREATURES + creature * game.CREATURE_SIZE, hp)
+        set_clock(self.log, 600)
+        self.log.describe(entry(raw_for(6, 10), dicelog.INITIATIVE_ROLL), now=1.0)
+        self.log.describe(entry(raw_for(51, 200), dicelog.INITIATIVE_TIE), now=1.0)
+        self.assertEqual(self.log.initiative_lines()[0], "Round 1: Daaki 25")
 
     def test_a_round_whose_rolls_come_slowly_has_one_heading(self):
         """The game finds each foe's way to the party before its roll: on a busy computer every foe's came

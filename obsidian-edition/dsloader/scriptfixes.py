@@ -141,6 +141,11 @@ def say(*texts) -> bytes:
     return b"".join(gpl.encode_op((PRINT, [("n", 98), ("str", t) if isinstance(t, str) else t])) for t in texts)
 
 
+def talk(text: str) -> bytes:
+    """A PRINT of a character's words, in the window of whoever talks."""
+    return gpl.encode_op((PRINT, [("n", TALK), ("str", text)]))
+
+
 # Printed: a wait for a click, then the box cleared
 WAITS = b"".join(gpl.encode_op((PRINT, [("n", 98), ("var", 0x86, n)])) for n in (2, 3))
 TRUE, FALSE = gpl.encode_op((TEST, [("n", 1)])), gpl.encode_op((TEST, [("n", 0)]))
@@ -529,6 +534,16 @@ def _new_ruler():
     return Repair(196, 0x15A7, once, now, "First Folk: the new ruler", relocate)
 
 
+def _after_the_army():
+    # Egrus waits for Draj's army until the party has met him. With the army already beaten (138, set after the last
+    # battle) he still said that it was coming (#2056). He has one thing to say then, and goes as he always does (702h).
+    sit = bytes.fromhex("228f1089278f058f00")
+    now, relocate = flow(sit, gpl.encode_op((TEST, [("var", 141, 138)])), (IF, "end"), talk(
+        "Draj's soldiers ran right past me, heading home! I left Teaquetzl because I thought the army would kill "
+        "everyone. How do I go back now? "), (JUMP, 0x702), ("label", "end"), bytes([ENDIF]))
+    return Repair(107, 0x51C, sit, now, "Egrus: the army already beaten", relocate)
+
+
 def _genie():
     # The outer question loops, but "Who sent you?" is a single MENU.
     # 403 is Dwyer's introduction (claiming he sent you is a bluff).
@@ -576,6 +591,7 @@ MORE_ANSWERS = (
     _keep_choice(43, 0x41D, 5, "Uskuye: keep the criticism"),
     _keep_choice(201, 0xD94, 22, "Outcast: who kills the folk"),
     _answers(107, 0x7B1, (0, 0), "Egrus: why here", 7),
+    _after_the_army(),
     _answers(115, 0x223, (0, 1), "Tari: decline the first grain trade", 8),
     _answers(153, 0x1FF, (3, 1), "Theofil: give his name", 4),
     _answers(160, 0x199A, (1, 0), "Ssovan: the dust devil after his vision", 35),

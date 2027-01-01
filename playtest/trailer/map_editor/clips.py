@@ -1,6 +1,7 @@
 """clips.py NAME: one clip of the tutorial. Each opens what the clip before saved (/tmp/film/stage/NAME.json)."""
 import shutil
 from film import *
+from dsloader import areaeditsheet
 STAGE = pathlib.Path('/tmp/film/stage'); STAGE.mkdir(exist_ok=True)
 MAP = pathlib.Path('/tmp/mod/areas/sl/dry-well.json')
 filedialog.asksaveasfilename = lambda **k: str(MAP)
@@ -90,7 +91,6 @@ if Asked
 Answer @thanks Here is your chain.
 if has @chain
 take @chain
-money 200
 xp 500
 set Chain back
 Answer @raiders Where are the raiders?
@@ -130,6 +130,30 @@ Line @thanks Our chain! I'll have the bucket down in no time. Here's all the cer
 '''
 KEEPER, CHIEF, MEN, CHEST = (51,86), (21,87), ((26,86),(24,90)), (20,90)
 SSURRAN = ((23.7,86.3),(19.3,86.8),(16,89),(19.1,90.3))
+sheets = []
+def watch(kind, kept):
+    first = kind.__init__
+    def init(self, *a, **k): kept.append(self); first(self, *a, **k)
+    kind.__init__ = init
+watch(areaeditsheet.Sheet, sheets)
+def yes(d):
+    """the editor's question about a new flag, answered Yes"""
+    call = d.root.tk.call; box = str(d.story()) + '.__tk__messagebox'
+    for _ in range(40):
+        if int(call('winfo', 'exists', box)) and int(call('winfo', 'ismapped', box)): break
+        yield 100
+    found = [box]
+    for w in found: found += d.root.tk.splitlist(call('winfo', 'children', w))
+    b = next(w for w in found if 'utton' in call('winfo', 'class', w) and call(w, 'cget', '-text') in ('Yes', '&Yes')); d.shot('ask'); yield 900
+    x, y = (int(call('winfo', 'root'+a, b)) + int(call('winfo', n, b))//2 for a, n in (('x', 'width'), ('y', 'height')))
+    yield d.glide(x, y, 'sleep', '0.2', 'click', '1') + 700
+def on_map(d, first, last):
+    """a box dragged on the On the map window"""
+    c = max(d.kind(tk.Canvas), key=lambda w: w.winfo_width()); ox, oy = c.winfo_rootx()-c.canvasx(0), c.winfo_rooty()-c.canvasy(0)
+    yield d.glide(int(ox+first[0]*16+8), int(oy+first[1]*16+8)) + 100
+    a, b = int(ox+last[0]*16+8), int(oy+last[1]*16+8); x, y = d.px; cmd = ['xdotool','mousedown','1','sleep','0.1']
+    for i in range(1, 26): cmd += ['mousemove',str(int(x+(a-x)*i/25)),str(int(y+(b-y)*i/25)),'sleep','0.03']
+    subprocess.Popen(cmd+['sleep','0.1','mouseup','1']); d.px = (a, b); yield 1500
 def person(d):
     yield from opened(d, 'land', (50, 84))
     d.film('person')
@@ -139,15 +163,12 @@ def person(d):
     yield d.tap(KEEPER); yield 900
     yield from d.say('With the villager chosen, press Scripts. Everything about a person is here.')
     yield d.press('Scripts'); yield 800; d.shot('placement')
-    yield from d.say('But a quest comes first: what should the story remember? Open Quest flags.')
-    yield d.press('Quest flags'); yield 500
-    for i, f in enumerate(('Asked', 'Hadrak dead', 'Chain back')):
-        yield from d.fillin(d.entries()[0], f, 16); yield 250; yield d.press('Add flag'); yield 300
-        if not i: yield from d.say('Flags are switches: asked for help, killed the chief, brought the chain back.')
-    d.shot('flags')
-    yield from d.say('The quest needs its chain. Items makes a new item out of any in the game.')
-    yield d.press('Items'); yield 500; box = d.entries(); print('item boxes', len(box))
-    for w, t in zip(box, ('chain', '1107', 'Well Chain')): yield from d.fillin(w, t, 14)
+    yield from d.say('But his quest needs a chain first. Items makes a new item out of any in the game.')
+    yield d.press('Items'); yield 500
+    yield from d.fillin(field(d, page(d), 'script key'), 'chain', 14)
+    yield from d.say('Find base lists them all by name. A necklace will do.')
+    yield d.press('Find base'); yield 800; yield from d.additem('Necklace', 'Choose', 2); yield 400
+    yield from d.fillin(field(d, page(d), 'name'), 'Well Chain', 14)
     yield from d.say('Find picture shows the items of both games. This gray chain mail can pass for a chain.')
     yield d.press('Find picture'); yield 800; yield from d.additem('Chain Leg Armor', 'Choose'); yield 500; d.shot('picked')
     cs = d.kind(ttk.Combobox); print([c['values'][:3] for c in cs])
@@ -199,25 +220,23 @@ def chief(d):
     yield from d.fillin(d.entries()[0], 'Raiders', 16)
     yield from d.additem('Well Chain')
     yield from d.say('Sheet opens his character sheet. Change anything on it.')
-    yield d.press('Sheet'); yield 700; top = d.top()
-    nb = next(w for w in d.every(top) if isinstance(w, ttk.Notebook)); panes = [nb.nametowidget(t) for t in nb.tabs()]
-    yield from d.fillin(field(d, panes[0], 'name'), 'Hadrak', 12)
-    d.zoom(1.55, nb, .38, .42); yield from d.say('Abilities: each score as it is now and at its best. Set both.')
-    for k, v in (('STR','16'),('base STR','16'),('CON','16'),('base CON','16'),('INT','17'),('base INT','17')): yield from d.fillin(field(d, panes[0], k), v, 12)
-    d.shot('abilities')
-    yield from d.say('Class and level are numbers too. Here, 18 is a defiler and 12 a psionicist.')
-    lab = {k: next((i for i, p in enumerate(panes) if has(d, p, k)), None) for k in ('class 1','level 1','class 2','level 2','hp','thac0','psp')}; print(lab)
-    now = 0
-    for k, v in (('level 1','6'),('prior 1','6'),('class 2','12'),('class flags','2304'),('sex','1'),('level 2','6'),('prior 2','6'),('hp','42'),('max hp','42'),('rolled hp','42'),('psp','60'),('max psp','60')):
-        i = next(i for i, p in enumerate(panes) if has(d, p, k))
-        if i != now:
-            d.shot(f'pane{now}'); yield from tab(d, nb, i); now = i
-            if i == 1: yield from d.say('Combat has hit points, armor class, THAC0 and the attacks.')
-            if i == 2: yield from d.say('Magic is where the powers are. Give him points to use them.')
-        yield from d.fillin(field(d, panes[i], k), v, 12)
-    if now != 2: yield from tab(d, nb, 2)
-    yield from d.say('A psionic set is a ready-made list of powers. The text tells you what is in it.')
-    yield from d.combo(field(d, panes[2], 'psionic set'), '4'); yield 600; d.shot('magic')
+    sheets.clear(); yield d.press('Sheet'); yield 700; top = d.top(); box = sheets[0].boxes
+    nb = sheets[0].tabs; panes = [nb.nametowidget(t) for t in nb.tabs()]
+    d.zoom(1.4, nb, .5, .42)
+    yield from d.fillin(box['name'], 'Hadrak', 12); yield from d.combo(box['sex'], 'Male')
+    yield from d.say('Character has the scores, the classes and the levels.')
+    for k, v in (('STR','16'),('CON','16'),('INT','17')): yield from d.fillin(box[k], v, 12)
+    yield from d.say('Hadrak is a defiler. We make him a psionicist too, both at level 6.')
+    yield from d.fillin(box['level 1'], '6', 12); yield from d.combo(box['class 2'], 'Psionicist'); yield from d.fillin(box['level 2'], '6', 12)
+    d.shot('abilities'); yield from tab(d, nb, 1)
+    yield from d.say('Fighting has hit points, armor class, THAC0, saves and attacks.')
+    yield from d.fillin(box['hp'], '42', 12)
+    yield from d.say('One button fills in the THAC0 and saves of his classes.')
+    yield d.press('Fill in THAC0 and saves'); yield 900; d.shot('fighting'); yield from tab(d, nb, 2)
+    yield from d.say('Magic is where the powers are. Give him points to use them.')
+    yield from d.fillin(box['psp'], '60', 12)
+    yield from d.say('Choose a list of psionic powers. The text below tells you what is in it.')
+    yield from d.combo(box['psionic set'], box['psionic set'].caption_of(4)); yield 600; d.shot('magic')
     yield from d.say('Or pick his spells one by one, the mod\'s new ones among them.')
     yield d.press('Spells of its own'); yield 700
     a, b = d.kind(tk.Listbox); rows = [a.get(i) for i in range(a.size())]; print(len(rows), rows[:80])
@@ -227,19 +246,15 @@ def chief(d):
         yield d.choose(a, i); yield 200; yield d.press('Add'); yield 200
     d.shot('spells'); yield 900; yield d.press('Keep spells'); yield 400
     yield from tab(d, nb, 3)
-    yield from d.say('Gear is what he wears and holds: an item number in each slot. He drops it when he falls.')
-    d.shot('gear0'); g = [w for w in d.every(panes[3]) if type(w) is tk.Entry]; print([str(getattr(w,'words',None) or w.cget('text')) for w in panes[3].winfo_children() if isinstance(w, tk.Label)])
-    for slot, item in GEAR: yield from d.fillin(g[slot], item, 12)
+    yield from d.say('Gear is what he wears and holds. Find lists what goes in each place. He drops it when he falls.')
+    d.shot('gear0'); print('gear', sheets[0].gear.keys())
+    hand = sheets[0].gear['3']; yield d.press('Find', hand); yield 800; yield from d.additem('Quarterstaff', 'Choose'); yield 500
     d.shot('gear'); yield 700; yield d.press('Keep changes'); yield 500; print(d.title())
     d.zoom(); yield 500; yield from d.say('When killed runs when he dies. Here it tells the quest that Hadrak is gone.')
     yield d.press('When killed'); yield 400
     d.zoom(1.7, d.text()); yield from d.fillin(d.text(), 'set Hadrak dead\nmessage Hadrak falls, and a heavy iron chain with him.', 30); d.shot('killed'); yield 900; yield from d.rest(); d.zoom(); yield 600
-    yield d.press('Back'); yield 300
+    yield d.press('Back'); yield from yes(d)
     yield from d.cut(); yield d.press('Apply'); kept(d, 'chief')
-def has(d, pane, name):
-    try: field(d, pane, name); return True
-    except StopIteration: return False
-GEAR = ((3, '1019'),)
 def select(d, sq):
     yield d.tap((sq[0], sq[1]-.6)); print('selected', d.ed.selected is not None and d.ed.placed[d.ed.selected])
 def talk(d):
@@ -252,16 +267,27 @@ def talk(d):
     yield d.press('Faces'); yield 1600; yield from d.rest(); yield from d.fillin(d.kind(tk.Entry)[0], 'villager', 14); yield 900; d.shot('faces')
     c = d.kind(tk.Canvas)[0]; yield d.glide(c.winfo_rootx()+OFF, c.winfo_rooty()+45, 'sleep', '0.2', 'click', '1') + 800; print(d.title())
     t = d.text(); yield from d.say('Line is their words. Answer is a reply, and where it leads.')
-    d.zoom(1.9, t, .8, .4); yield from d.fillin(t, TALK1, 30); yield from d.say('if and unless test a flag or an item. set, take, money and xp do things.')
+    d.zoom(1.9, t, .7, .4); yield from d.fillin(t, TALK1, 30); yield from d.say('Under them go the steps. set and if use flags, which remember what has happened.')
     d.skip(5); yield from d.fillin_more(t, TALK2, 75); d.skip(1); t.see('1.0'); yield 800; d.shot('talk')
     yield from d.say('The list beside it follows each answer, so you can see nothing is left hanging.')
-    yield d.over(d.kind(tk.Listbox)[0]); yield 900
-    d.zoom(); yield from d.say('Try the talk plays the conversation here, without starting the game.')
+    yield d.over(d.kind(tk.Listbox)[0]); yield 900; d.zoom()
+    yield from d.say('You don\'t have to know the words. Click a line and press Add.')
+    b = t.bbox('8.0'); yield d.glide(t.winfo_rootx()+b[0]+60, t.winfo_rooty()+b[1]+8, 'sleep', '0.1', 'click', '1') + 500; print('line', t.get('insert linestart', 'insert lineend'))
+    yield d.press('Add'); yield 700; w = d.top(); groups, names = d.kind(tk.Listbox)
+    yield d.choose(groups, groups.get(0, 'end').index('The party')); yield 500
+    yield from d.say('It lists everything a script can do. Here, the villager pays for the chain.')
+    yield d.choose(names, names.get(0, 'end').index('Give ceramic pieces')); yield 500
+    yield from d.fillin(d.kind(tk.Entry)[0], '200', 10); yield 700; d.shot('add'); yield from d.rest(); yield d.press('Add'); yield 700
+    d.shot('added'); print('rows', t.get('1.0', '12.0')); yield from d.rest()
+    yield from d.say('Try the talk plays the conversation here, without starting the game.')
     yield d.press('Try the talk'); yield 900; d.shot('try1'); 
     for n in (1, 1):  # (Who were the raiders?, then We'll get your chain back: the replies are pictures of their words)
         yield from d.rest(); w = [w for w in d.every(d.top()) if isinstance(w, tk.Label) and isinstance(getattr(w, 'photos', None), tuple)][n]; yield d.push(w) + 2400
     d.shot('try2')
-    yield from d.cut(); yield d.key('<Escape>'); yield d.press('Apply'); kept(d, 'talk')
+    yield from d.rest(); yield d.key('<Escape>'); yield 300
+    yield from d.say('Asked and Chain back are new, so the editor offers to make those flags for you.')
+    yield d.press('Apply'); yield from yes(d); yield from yes(d); yield 600
+    yield from d.cut(); kept(d, 'talk')
 SCATTER = (0, 1, 4)
 OFF = 60
 WAKE = (54, 52)
@@ -275,7 +301,9 @@ def treasure(d):
     yield from d.find('1564'); yield 400; yield d.tap(CHEST); yield 700
     yield from d.say('You can make the treasure too. On Items, start from a long sword.')
     yield d.press('Scripts'); yield 500; yield d.press('Items'); yield 400; yield d.press('New'); yield 300
-    for k, v in (('script key','dustfang'),('stock item #','1012'),('name','Dustfang')): yield from d.fillin(field(d, page(d), k), v, 14)
+    yield from d.fillin(field(d, page(d), 'script key'), 'dustfang', 14)
+    yield d.press('Find base'); yield 800; yield from d.additem('Long Sword', 'Choose'); yield 400
+    yield from d.fillin(field(d, page(d), 'name'), 'Dustfang', 14)
     yield from d.say('Give it a bonus of 2. Anything left blank stays as it was on the long sword.')
     yield from d.fillin(field(d, page(d), 'bonus'), '2', 10); yield 500; d.shot('sword')
     yield d.press('Keep item'); yield 700
@@ -290,7 +318,6 @@ def treasure(d):
     yield from d.cut(); yield d.press('Apply'); yield 300; kept(d, 'treasure')
 def trigger(d):
     yield from opened(d, 'treasure', (34, 84)); d.ed.select(None)
-    yield d.press('Scripts'); yield d.press('Quest flags'); yield from d.fillin(d.entries()[0], 'Camp seen', 30); yield d.press('Add flag'); yield d.press('Apply'); yield 300
     d.film('trigger')
     yield from d.say('A trigger runs when the party walks into a box. Choose Story, New trigger.')
     yield from d.menu('Story', 'New trigger'); yield 400
@@ -300,7 +327,7 @@ def trigger(d):
     d.zoom(1.7, d.text()); yield from d.fillin(d.text(), TRIG, 24); yield 500; d.shot('trig2')
     yield from d.say('The flag Camp seen makes this message show only once.')
     yield from d.rest(); d.zoom(); yield 500
-    yield d.press('Apply'); yield 800
+    yield d.press('Apply'); yield from yes(d); yield 800
     yield from d.cut(); kept(d, 'trigger')
 TRIG = 'unless Camp seen\nset Camp seen\nmessage You smell smoke. Voices come from the torches ahead.'
 QUEST = ('The Dry Well', '', "Raiders took the iron chain from a village well. The well's keeper wants it back.",
@@ -343,7 +370,8 @@ def check(d):
     yield from d.say('It found one thing: the party can walk round our trigger.'); lb = d.kind(tk.Listbox)[0]; yield d.over(lb, 200) + 900; yield from d.rest()
     yield d.press('Close'); yield 300
     yield from d.say('So make the trigger longer, and check again.')
-    yield from d.menu('Story', 'Triggers'); yield 300; yield from d.fillin(d.entries()[0], '30 79 2 17', 12); yield 400; yield d.press('Apply'); yield 500
+    yield from d.menu('Story', 'Triggers'); yield 300; yield d.press('On the map'); yield 900
+    yield from on_map(d, (30, 79), (31, 95)); d.shot('onmap'); yield from d.rest(); yield d.press('Done'); yield 700; print(d.entries()[0].get()); yield d.press('Apply'); yield 500
     yield d.press('Check area'); yield 1400; print([l.get(0,'end') for l in d.kind(tk.Listbox)]); d.shot('check2'); yield from d.rest(); yield d.press('Close'); yield 300
     yield from d.say('Save it. The Loader will build the map into the game from now on.')
     yield d.press('Save'); yield 900; print(d.ed.status.get())
@@ -354,7 +382,15 @@ def check(d):
 def more(d):
     yield from opened(d, 'check', (46, 84)); d.ed.select(None)
     d.film('more')
-    yield from d.say('There is more to try. Merchant gives anyone a shop.')
+    yield from d.say('There is more to try. Ready-made sets up a whole quest from a few boxes.')
+    yield from d.find('Druid'); yield 300; yield d.tap((45, 91)); yield 500
+    yield d.press('Scripts'); yield 300; yield d.press('Ready-made'); yield 900
+    yield d.press('Find', nth=0); yield 800; yield from d.additem('Long Sword', 'Choose'); yield 900
+    yield from d.say('Choose what was stolen, and the words are there to change.'); d.shot('ready'); yield 900; yield from d.rest()
+    yield d.press('Make it'); yield 900
+    yield from d.say('It writes the talk and makes the flags and the Journal entry.'); d.shot('made'); yield from d.rest()
+    yield d.press('Apply'); yield 500
+    yield from d.say('Merchant gives anyone a shop.')
     yield from d.find('Merchant'); yield 300; yield d.tap((48, 89)); yield 500
     yield d.press('Scripts'); yield 300; yield d.press('Merchant'); yield 400
     yield from d.say('Add what they sell, and set a price if you want one.')
@@ -363,7 +399,7 @@ def more(d):
     yield d.press('Healer'); yield 300
     yield from d.say('Healer writes a healer\'s talk for you, ready to change.')
     yield 900; d.shot('healer'); yield from d.rest()
-    yield d.press('Merchant'); yield 200; yield d.press('Visits'); yield 300
+    yield d.press('Merchant'); yield 200; yield d.press('More'); yield 300; yield d.press('Visits'); yield 300
     yield from d.say('Visits brings people in by chance, or only at night.'); yield 500; d.shot('visits'); yield from d.rest()
     yield d.press('Apply'); yield 400
     yield from d.say('Borrow pictures from Wake of the Ravager, or from the Grey Isles.')

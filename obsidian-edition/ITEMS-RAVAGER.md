@@ -21,7 +21,7 @@
 A weapon with an attack spell [casts it on every hit](ITEMS.md#every-magic-item) without using a charge, in both games.
 [Right-click the item in your inventory](PLAYING-WITH-THE-MOD.md#what-the-screens-show) to check how many charges you have left for **USE** or the item's button.
 
-Some item boxes say **UNKNOWN**. Such an item changes an ability score or your movement, or gives back psionic strength. A score or movement changes only while you wear the item, or hold it if it is a weapon. The number of a score item says how: below 16 it is added to the score, and from 16 to 31 the score becomes at least that high.
+Some item boxes say **UNKNOWN**. Such an item gives back psionic strength, or it changes an ability score or your movement while you wear it. A weapon does that while you hold it. A bonus below 16 is added to the score. A bonus from 16 to 31 raises the score to at least that number.
 
 ### Magic weapons in the sequel
 
@@ -40,9 +40,9 @@ Some item boxes say **UNKNOWN**. Such an item changes an ability score or your m
 | ![](docs/items/wotr-wooden-longsword-plus1.png) | Wooden | ***Agafari Sage***, called Longsword +1 in the original game | +1; INT +3 while you hold it | carried by **Solurnis**, the yuan-ti's senior mage, in El's temple. |
 | ![](docs/items/wotr-metal-longsword-plus2.png) | Metal | Longsword +2 | +2 | sold by **Notaku** from the party's second visit to Tyr *(story)* |
 | ![](docs/items/wotr-obsidian-longsword-plus2.png) | Obsidian | Longsword +2 | +2 | carried by **Surrakina** in El's temple, **Romila** at the Veiled Alliance's headquarters, **Firegazer** in Humbleton forest, **Donno** in the yuan-ti tunnels, **Draxans** in the volcano and the **Skeleton Warriors**; on a body by the fire ring in Kalak's pyramid; Promere's forge's reward in the Underdark *(story)* |
-| ![](docs/items/wotr-els-drinker.png) | Metal | El's Drinker | +2; casts Vampiric Touch on what it hits | carried by **El** in El's temple |
-| ![](docs/items/wotr-life-stealer.png) | Metal | Life Stealer | +2; casts Disintegrate on what it hits. | carried by **Raenika** in Kalak's pyramid (with the Bracers of Defense AC 2) |
-| ![](docs/items/wotr-jasmine.png) | Metal | Jasmine | +3, Cloak of Bravery | Promere's forge in the Underdark, once El's Drinker is destroyed on it *(story)* |
+| ![](docs/items/wotr-els-drinker.png) | Metal | El's Drinker (long sword) | +2; casts Vampiric Touch on what it hits | carried by **El** in El's temple |
+| ![](docs/items/wotr-life-stealer.png) | Metal | Life Stealer (long sword) | +2; casts Disintegrate on what it hits. | carried by **Raenika** in Kalak's pyramid (with the Bracers of Defense AC 2) |
+| ![](docs/items/wotr-jasmine.png) | Metal | Jasmine (mace) | +3, Cloak of Bravery | Promere's forge in the Underdark, once El's Drinker is destroyed on it *(story)* |
 | ![](docs/items/wotr-mace-plus1.png) | Bone | Mace +1 | +1 | carried by **Templars** in Tyr and Kalak's pyramid; sold by a **Salesperson** |
 | ![](docs/items/wotr-mace-plus2.png) | Bone | Mace +2 | +2 | carried by a **Draxan** in the volcano's third level (with the Sling +2) |
 | ![](docs/items/wotr-axe-plus1.png) | Metal | Axe +1 | +1 | carried by the **Draxans** of the volcano's third level and by **Keign**, the wolf-headed giants' leader on the Silt Sea Islands; in the air drakes' nest in the Clouds, with the Lyre of the Winds *(story)* |
@@ -60,10 +60,10 @@ Some item boxes say **UNKNOWN**. Such an item changes an ability score or your m
 | ![](docs/items/wotr-polearm-plus3.png) | Bone | Polearm +3 | +3 | on the dead team from Urik in the Crypt |
 | ![](docs/items/wotr-toothed-club.png) | Wooden | Toothed Club | +2, Shocking Grasp | carried by **Kalaobuta** in Tyr |
 | ![](docs/items/wotr-beast-club.png) | Wooden | Beast Club | +2; casts Charm Mammal on what it hits. | carried by **Ptar** in Humbleton forest |
-| ![](docs/items/wotr-crystal-sword.png) | Obsidian | Crystal Sword | +3, Cause Blindness; shines blue-white in the hand, as far as a torch ([carried lights](ITEMS.md#carried-lights)) | the volcano's temple *(story)* |
-| ![](docs/items/wotr-promere-hammer.png) | Metal | Promere Hammer | +3, Strength of One | the Underdark *(story)* |
-| ![](docs/items/shadowseeker.png) | Metal | ***Shadowseeker*** | +1; gives you Detect Invisibility while you hold it | **Ar'Anda** has it from the start instead of her Longsword +1, if you play with [the sequel's ready-made party](RAVAGER.md#the-sequels-ready-made-party). A party that brings it from Shattered Lands keeps it, and it is +2 there if [Elliam](PEOPLE.md#uses-for-leftover-items) worked on it |
-| ![](docs/items/wotr-bloodletter.png) | Metal | Bloodletter | +4, but cursed: your AC is 4 worse while you hold it, though never worse than 10. The curse is in the clue book, but only the mod gives it to the sword | the coffer at the north of Under Tyr, opened with the yellow key *(story)* |
+| ![](docs/items/wotr-crystal-sword.png) | Obsidian | Crystal Sword (two-handed sword) | +3, Cause Blindness; shines blue-white in the hand, as far as a torch ([carried lights](ITEMS.md#carried-lights)) | the volcano's temple *(story)* |
+| ![](docs/items/wotr-promere-hammer.png) | Metal | Promere Hammer (mace) | +3, Strength of One | the Underdark *(story)* |
+| ![](docs/items/shadowseeker.png) | Metal | ***Shadowseeker*** (short sword) | +1; gives you Detect Invisibility while you hold it | **Ar'Anda** has it from the start instead of her Longsword +1, if you play with [the sequel's ready-made party](RAVAGER.md#the-sequels-ready-made-party). A party that brings it from Shattered Lands keeps it, and it is +2 there if [Elliam](PEOPLE.md#uses-for-leftover-items) worked on it |
+| ![](docs/items/wotr-bloodletter.png) | Metal | Bloodletter (long sword) | +4, but cursed: your AC is 4 worse while you hold it, though never worse than 10. The curse is in the clue book, but only the mod gives it to the sword | the coffer at the north of Under Tyr, opened with the yellow key *(story)* |
 
 The mod adds these. Great Axe +3, Cahulaks +3 and Polearm +3 are the original game's:
 
@@ -101,7 +101,7 @@ For the Staff Sling +2 look for Sureshot in Humbleton forest.
 
 ### By weapon spec in the sequel
 
-The kinds stand in the same order as in the [weapon window](WEAPON-SPECS.md#in-wake-of-the-ravager). Each weapon below counts as the kind in whose row it stands, whatever its name is.
+Find your weapon, and its row tells you which weapon spec counts for it, whatever the weapon is called. The rows follow the order of the [weapon window](WEAPON-SPECS.md#in-wake-of-the-ravager).
 
 | Kind of weapon | Magic weapons |
 |---|---|
@@ -242,25 +242,25 @@ A weapon's material decides who can use it, and a weak material makes a plain we
 | Icon | Type | Material | Sold by | Carried by |
 |---|---|---|---|---|
 | ![](docs/items/wotr-obsidian-dagger.png) | dagger | obsidian | Weaponer | Fayina in Tyr, Thieves, Pedestrians |
-| ![](docs/items/bone-dagger.png) | dagger | bone, metal | Weaponer | ***new*** |
-| ![](docs/items/bone-short-sword.png) | short sword | bone, metal, obsidian | Weaponer, Salespersons | ***new*** |
+| ![](docs/items/bone-dagger.png) | dagger | bone, metal | Weaponer | **new**; the Defiler and Nnamdi (bone), a Templar (metal) |
+| ![](docs/items/bone-short-sword.png) | short sword | bone, metal, obsidian | Weaponer, Salespersons | **new**; a Guard (bone), a Draxan (obsidian) |
 | ![](docs/items/wotr-obsidian-longsword.png) | longsword | obsidian | Weaponer, Salespersons | Caravan Master, Thieves, Villagers, the halflings of Humbleton forest (Ash, Branch, Leaftop, Halla), Irma and Greshard in El's temple, Draxans, Dhukkar, Butler, a Templar |
 | ![](docs/items/wotr-metal-longsword.png) | longsword | metal | Weaponer, Salesperson, Sureshot | Alhena and Jann, Cleave, Snaggle, Soothsurg, Dodger and Strongrip in Humbleton forest, Acar, Warriors, Draxans in the crypt, Jumah, Skeleton Warriors, a Templar |
 | ![](docs/items/wotr-club.png) | club | wooden | Weaponer | Thugs, Fighters and a Templar in Kalak's pyramid |
 | ![](docs/items/wotr-bone-mace.png) | mace | bone | Weaponer | Draxans, Templars |
-| ![](docs/items/metal-mace.png) | mace | metal, obsidian | Weaponer, a Salesperson | ***new*** |
+| ![](docs/items/metal-mace.png) | mace | metal, obsidian | Weaponer, a Salesperson | **new**; Templars |
 | ![](docs/items/wotr-metal-axe.png) | axe | metal | Weaponer, Salespersons | Tyrian Soldiers, Draxans |
-| ![](docs/items/bone-axe.png) | axe | bone | Weaponer, a Salesperson | ***new*** |
+| ![](docs/items/bone-axe.png) | axe | bone | Weaponer, a Salesperson | **new**; — |
 | ![](docs/items/wotr-obsidian-great-axe.png) | great axe | obsidian | Weaponer, Salespersons | Axestopper, Arslan, a Draxan, a Fighter |
-| ![](docs/items/bone-great-axe.png) | great axe | bone, metal | Weaponer, a Salesperson | ***new*** |
+| ![](docs/items/bone-great-axe.png) | great axe | bone, metal | Weaponer, a Salesperson | **new**; — |
 | ![](docs/items/wotr-stone-pick.png) | pick | stone | Receptionist, Salespersons | Miners |
-| ![](docs/items/metal-pick.png) | pick | metal | Receptionist, Salespersons | ***new*** |
+| ![](docs/items/metal-pick.png) | pick | metal | Receptionist, Salespersons | **new**; — |
 | ![](docs/items/wotr-quarterstaff.png) | quarterstaff | wooden | Weaponer | Merchants, VA Members |
 | ![](docs/items/wotr-bone-polearm.png) | polearm | bone | Weaponer | a Draxan in Tyr |
-| ![](docs/items/metal-polearm.png) | polearm | metal | Weaponer | ***new*** |
+| ![](docs/items/metal-polearm.png) | polearm | metal | Weaponer | **new**; — |
 | ![](docs/items/wotr-gythka.png) | gythka | bone | Weaponer, Salespersons | — |
 | ![](docs/items/wotr-cahulaks.png) | cahulaks | bone | Weaponer, a Salesperson | Draxans, Gladiators |
-| ![](docs/items/metal-cahulaks.png) | cahulaks | metal, obsidian | Weaponer, Salespersons | ***new*** |
+| ![](docs/items/metal-cahulaks.png) | cahulaks | metal, obsidian | Weaponer, Salespersons | **new**; a Gladiator (metal), a Draxan (obsidian) |
 | ![](docs/items/wotr-twohand-sword.png) | twohand sword | obsidian | Weaponer, a Salesperson | a Draxan in Kalak's pyramid |
 | ![](docs/items/wotr-lotulis.png) | lotulis | stone | Weaponer | a Draxan, a Gladiator |
 | ![](docs/items/wotr-double-spear.png) | double spear | wooden | — | a Fighter in Kalak's pyramid |
@@ -277,10 +277,10 @@ A weapon's material decides who can use it, and a weak material makes a plain we
 | ![](docs/items/wotr-brigandine-armor.png) | brigandine armour | bone | Armorer | Tyrian Soldiers, Warriors, Draxans, Templars, Gladiators |
 | ![](docs/items/wotr-scale-armor.png) | scale armour | bone | Armorer | Tyrian Soldiers, Draxans, Kalaobuta, Templars |
 | ![](docs/items/wotr-chain-armor.png) | chain armour | metal | Salespersons | El, Surrakina and Tantris, Alhena, Glade, Ptar, Acar, Jumah, Keign (the game's "Leader"), Draxans, Skeleton Warriors |
-| ![](docs/items/wotr-leather-shield.png) | shield | leather | Armorers | — |
+| ![](docs/items/wotr-leather-shield.png) | shield | leather | Armorers | VA Guards (the mod's) |
 | ![](docs/items/wotr-wooden-shield.png) | shield | wooden | — | a Templar in Kalak's pyramid |
 | ![](docs/items/wotr-helm.png) | helm | leather | Armorers, Receptionist | a Fighter |
-| ![](docs/items/bone-helm.png) | helm | bone | Armorers | ***new*** (makes AC 1 better, like the leather helm: [helms give AC 1](FEATURES.md#helms-give-ac-1)) |
+| ![](docs/items/bone-helm.png) | helm | bone | Armorers | **new**; Draxans. It makes AC 1 better, like the leather helm |
 
 Without armour, most characters have AC 10. Each piece of armour lowers it by the number in the table, and its magical bonus lowers it further.
 

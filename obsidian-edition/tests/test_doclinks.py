@@ -36,6 +36,7 @@ def ships(path: str) -> bool:
 
 
 def anchors(path: str) -> set:
+    """What a link to the Markdown page at PATH can name: its headings, and the anchors of its table rows and lines."""
     seen, out = collections.Counter(), set()
     with open(path, encoding="utf-8") as f:
         for line in f:
@@ -44,6 +45,7 @@ def anchors(path: str) -> set:
                 s = slug(m.group(1))
                 out.add(s if not seen[s] else f"{s}-{seen[s]}")
                 seen[s] += 1
+            out |= set(re.findall(r'<a (?:name|id)="([^"]+)"', line))
     return out
 
 
@@ -86,13 +88,13 @@ class DocLinkTests(unittest.TestCase):
 
     def test_shipped_pages_stay_in_the_zip(self):
         """The release zip holds the obsidian-edition folder alone, less what its .gitattributes marks
-        export-ignore (the developer pages, tests/, docs/viewer.png, .gitattributes, .gitignore, the quest
+        export-ignore (the developer pages, tests/, docs/viewer.png, docs/developers, .gitattributes, .gitignore, the quest
         table's drafting tool, the outfits page's picture tool, class outfit galleries, the staging folder of the Grey Isles, and the notes and trial script of the maps): the shipped pages' relative
         links never leave it (what is outside goes by its GitHub address), and the GitHub links to
         files of the repository name files that are there. A developer page (DEVELOPMENT*.md) is
         left out of the zip, so a shipped page links to it by its GitHub address too, never
         relatively (the manual sends that address to the release's tag)."""
-        self.assertEqual(export_ignored(), ["/DEVELOPMENT*.md", "/tests", "docs/viewer.png", "/.gitattributes",
+        self.assertEqual(export_ignored(), ["/DEVELOPMENT*.md", "/tests", "docs/viewer.png", "/docs/developers", "/.gitattributes",
                                             "/.gitignore", "/dsloader/questdraft.py", "/dsloader/docoutfits.py",
                                             "/docs/class-outfits", "/grey-isles", "/areas/sl/README.md",
                                             "/areas/sl/DRAJ.md", "/areas/sl/trial.py"])
@@ -132,8 +134,6 @@ class DocLinkTests(unittest.TestCase):
         def has_anchor(dest, frag):
             if dest not in found:
                 found[dest] = anchors(dest)
-                with open(dest, encoding="utf-8") as f:
-                    found[dest] |= set(re.findall(r'<a (?:name|id)="([^"]+)"', f.read()))
             # (GitHub keeps a heading's underscores; slug() drops them with the emphasis marks)
             return frag in found[dest] or frag.replace("_", "") in found[dest]
 
@@ -214,8 +214,8 @@ class DocLinkTests(unittest.TestCase):
         """The development pages on how each part works (DEVELOPMENT-INTERNALS, -SCREENS, -RULES,
         -CHARACTERS, -KITS, -CONTENT and -GRAPHICS)
         name sections of the README, the Loader's page, the features page and the pages split from it (items,
-        kits, the game's bugs, how the game works) by their headings; each such section links to its
-        explanation directly or, for Features, through the developer index."""
+        kits, the game's bugs, how the game works) by their headings; the developer index links to the explanation of
+        each such section (the players' pages keep no such links, Codex's review, issue #2058), or the page does."""
         explained = {}
         for page in ("DEVELOPMENT-INTERNALS.md", "DEVELOPMENT-SCREENS.md", "DEVELOPMENT-RULES.md",
                      "DEVELOPMENT-CHARACTERS.md", "DEVELOPMENT-KITS.md", "DEVELOPMENT-CONTENT.md",
@@ -231,16 +231,23 @@ class DocLinkTests(unittest.TestCase):
             notes = f.read().split("### Feature notes\n")[1].split("\n## ")[0]
         links = re.findall(r"^- \[(.+)\]\((DEVELOPMENT[^)]+)\)", notes, re.M)
         self.assertGreaterEqual(len(set(links)), 106)
-        features = dict(sections(os.path.join(HERE, "FEATURES.md")))
+        features = anchors(os.path.join(HERE, "FEATURES.md"))  # (a row of its tables each)
         for heading, target in links:
-            self.assertIn(heading, features)
-            self.assertNotIn("DEVELOPMENT", features[heading])
-        missing = [heading for page in ("README.md", "FIRST-EVENING.md", "ENGINES.md", "RECOMPILED.md", "LOADER.md", "FEATURES.md", "ITEMS.md", "ITEMS-RAVAGER.md", "KITS.md", "RAVAGER.md",
+            self.assertIn(slug(heading), features)
+        with open(os.path.join(HERE, "FEATURES.md"), encoding="utf-8") as f:
+            self.assertNotIn("DEVELOPMENT", f.read())
+
+        def foot(page):  # (its last line: "How the mod does it, for developers: ...")
+            with open(os.path.join(HERE, page), encoding="utf-8") as f:
+                return f.read().rstrip().split("\n")[-1]
+
+        missing = [heading for page in ("README.md", "FIRST-EVENING.md", "ENGINES.md", "RECOMPILED.md", "LOADER.md", "SAVES.md", "ITEMS.md", "ITEMS-RAVAGER.md", "KITS.md", "RAVAGER.md",
                                         "PEOPLE.md", "GAME-BUGS.md", "HOW-THE-GAME-WORKS.md")
                    for heading, body in sections(os.path.join(HERE, page))
-                   if heading in explained and not (
-                       (heading, explained[heading]) in links if page == "FEATURES.md"
-                       else explained[heading] in body)]
+                   if heading in explained and explained[heading] not in body
+                   and f"{explained[heading]})" not in foot(page) and f"{explained[heading]})" not in notes]
+        missing += [heading for heading in explained
+                    if slug(heading) in features and (heading, explained[heading]) not in links]
         self.assertEqual(missing, [])
 
 

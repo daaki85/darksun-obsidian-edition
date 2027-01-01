@@ -24,7 +24,7 @@ may name the part it is about (**Fixed: the game**, **Fixed: DSCLOG**) or say
 where the changes came from, in brackets.
 
 Releases, newest first (2.20.0 and older in the archive):
-[3.0.7](#pull-request-2026-merged-2026-12-31) (#2026), [3.0.6](#pull-request-2016-merged-2026-12-30) (#2016), [3.0.5](#pull-request-2005-merged-2026-12-30) (#2005), [3.0.4](#pull-request-1907-merged-2026-12-29) (#1907), [3.0.3](#pull-request-1884-merged-2026-12-29) (#1884), [3.0.2](#pull-request-1880-merged-2026-12-28) (#1880), [3.0.1](#pull-request-1855-merged-2026-12-27) (#1855), [3.0.0](#pull-request-1206-merged-2026-12-26) (#1206), [2.21.7](#pull-request-1155-merged-2026-12-19) (#1155), [2.21.6](#pull-request-919-merged-2026-12-18) (#919), [2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
+[3.0.8](#pull-request-2067-merged-2027-01-01) (#2067), [3.0.7](#pull-request-2026-merged-2026-12-31) (#2026), [3.0.6](#pull-request-2016-merged-2026-12-30) (#2016), [3.0.5](#pull-request-2005-merged-2026-12-30) (#2005), [3.0.4](#pull-request-1907-merged-2026-12-29) (#1907), [3.0.3](#pull-request-1884-merged-2026-12-29) (#1884), [3.0.2](#pull-request-1880-merged-2026-12-28) (#1880), [3.0.1](#pull-request-1855-merged-2026-12-27) (#1855), [3.0.0](#pull-request-1206-merged-2026-12-26) (#1206), [2.21.7](#pull-request-1155-merged-2026-12-19) (#1155), [2.21.6](#pull-request-919-merged-2026-12-18) (#919), [2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
 (#94), [2.17.0](CHANGELOG-archive.md#pull-request-93-merged-2026-11-11) (#93),
 [2.16.1](CHANGELOG-archive.md#pull-request-91-merged-2026-11-11) (#91), [2.16.0](CHANGELOG-archive.md#pull-request-90-merged-2026-11-11)
 (#90), [2.15.0](CHANGELOG-archive.md#pull-request-89-merged-2026-11-10) (#89),
@@ -57,7 +57,120 @@ Releases, newest first (2.20.0 and older in the archive):
 [1.1.0](CHANGELOG-archive.md#pull-request-18-merged-2026-10-06) (#18),
 [1.0.0](CHANGELOG-archive.md#pull-request-12-merged-2026-10-02) (#12).
 
-## Unreleased (branch `obsidian-edition`)
+## Pull request #2067 ([merged 2027-01-01](https://github.com/daaki85/darksun-obsidian-edition/pull/2067))
+
+Obsidian Edition 3.0.8 ([release notes](release-notes/v3.0.8.md)).
+
+**The manual after Codex's review: facts and a new player's stumbles** (both games, branch `claude/manual-review-facts`; Codex's issue #2058, 2027-01-01)
+
+- **Docs**: the backup steps name the data folder of RecompLauncher and `--data`. RECOMPILED's update points to the steps for copying by hand, which name the maps you made too, and 3.0.8's notes link to the
+  checklist's new page. SAVES tells once where `dsun.log` is, and names Wake's `wotr-area-numbers.json`. FEATURES: Kits off takes the kits from the people you meet and from the
+  ready-made party, F9 opens the quick saves, and Recompiled brings the mod, not the other way round. LOADER: the Kits switch works at once. WEAPON-SPECS: a Seeker has no
+  expertise with the bow. The quick start guide tells how to bind wounds and how the pointer changes, and the warning about Wake's saves comes before the button.
+- **Docs, the second part**: every update's directions tell you to copy Recompiled's `dsun.ini` too, which **New version** doesn't copy. FEATURES tells how to hide the combat log, that only the shadows' movement can be turned off, that Scar must die in the arena for the champions to come, and
+- **Docs, the third part**: RAVAGER tells which folder to convert back when you play with a data folder, and that the transfer's window can open **Named saves**. FEATURES has Wake's eight spells of level 6 in its column of the original games. The map editor's first map says which save to use and how to open the editor on Linux, with a marked picture. SAVES says that Wake's shops get their new goods in an older save too, and what to check before you go back to the original Shattered Lands. The quick start guide presses **H** at the gate already. New pictures: the Options tab with **Saves** open, and numbers on the healing screen. The item tables name the kind of weapon where the name doesn't. In the browser a click on a picture opens it in full, and the start page has one list of contents. **Dev**: `manual.inline` (`.enlarge`), `test_manual_wide_tables` in Node alone, `test_doclinks` (the developer index carries the links to the Loader's sections).
+  that one of the four keepsakes needs **New items**. Clearer: the sleeping kit, the Journal tab, the keys to two tables, four lines of the dice log and the figures that move.
+- **Changed: the Loader**: its page Start here says that F9 lets you choose a save, and that the Keys page shows the main keys (`startpanel.KEYS`; both pictures of the Loader retaken).
+- **Docs: the manual on a phone**: a line over a wide table tells that more columns are to the right (`manualsearch.js`, `test_manual_wide_tables.py`).
+
+**Names in place of numbers in the area editor** (both games, pull request #2050, in 3.0.8; Daaki's ask, 2027-01-01)
+
+- **Changed**: the character sheet picks race, sex, class, kit, alignment and side by name, and class flags by ticks. The flags follow the classes until other ones are ticked.
+- **New**: each slot on the sheet's Gear tab has **Find**, which lists what goes in that slot, and shows its item by name.
+- **Changed**: on **Items**, material, slot, power and the classes that can use an item go by name, with what the base item has. On **Hours**, people and maps do.
+- **New**: over a script, the names of the numbers in the line the cursor is on, and a **Maps** button for `move`.
+- **Dev**: `areanames.py` (what each number means), `areaeditnames.py` (the lists). Layout files are as they were, and a number without a name is shown and kept.
+
+**Six things made simpler in the area editor** (both games, pull request #2050, in 3.0.8; Daaki's card, 2027-01-01)
+
+- **New**: **On the map** beside each box for a square, a patch or a lane: click or drag it on the map in place of typing numbers.
+- **Changed**: the sheet has five tabs in plain words (Character, Fighting, Magic, Gear, More). A button fills in THAC0 and the saves, and AC and the rest follow.
+- **New**: **Add** over a script lists every step by what it does, with boxes to fill in. It takes the place of the item, sound and map buttons.
+- **New**: **Ready-made** on Placement sets up a person who wants an item brought back or a group beaten, an ambush, a shopkeeper, two questions or a locked chest.
+- **Changed**: a script or a quest may name a flag that doesn't exist yet, and the editor offers to make it. Visits, Hours and Nightfall make their flags by themselves.
+- **Changed**: seven pages in front (Placement, Triggers, Items, Quest flags, Quests, This map, More). The rest are under **More**.
+- **Fixed**: Hours could pick a flag that a visit used, and a visit one that Hours used.
+- **Fixed**: a locked chest put its items in the pack without saying what they were. It names them now.
+- **Dev**: `areaeditsquares.py`, `areaeditsheet.py`, `areaeditadd.py`, `areaeditready.py`, `areaeditflags.py`.
+
+**A blank map to start from** (both games, pull request #2050, in 3.0.8; Daaki, 2027-01-01)
+
+- **New**: **Start blank** in the area editor's **New map** keeps a game map's colors and plain ground, open from edge to edge, with nothing on it.
+- **Dev**: `areablank.py`. `fill` in a layout can be rows of tiles to repeat, and `open` makes the filled ground walkable.
+
+**Docs: twenty lost items, not nineteen** (Wake of the Ravager, branch `claude/twenty-lost-items`, in 3.0.8; found by Codex in #2057)
+
+- The features page and the patch notes say twenty. The Ioun Stone of WIS +1 came after the first count. `test_manual` now checks the words
+  against `ravgear.OWN`.
+- Seven points mended in the developers' notes: House Gazit's detours, a missile's least rate and the sequel's Darts, the double spear's range
+  there, Shooting Stars, Mountainous Barrier and Elemental Swarm, Kurzak's alarm and his lost haggle, Show FPS, and the held walk key.
+
+**No flash of daylight at night** (both games, branch `claude/release-3-0-8`; Codex's playtest)
+
+- **Fixed**: the Loader turned the night's colors off for an instant to put in new ones, as at the start of a fight, and whatever the game drew
+  just then showed in daylight for a moment. The same for a lamp's or fire's light as those round it changed.
+- **Dev**: `nighttint.update` writes tables and profiles with `NIGHT_ON` and `WORLD_ON` left on; off only when the light goes. No helper changes.
+
+**Raise Dead is rolled once, and a fight without the Loader doesn't freeze** (branch `claude/release-3-0-8`; issues #2053 to #2056, Codex's playtest, and
+#2050's)
+
+- **Fixed: the mod** (Shattered Lands, since 3.0.2; #2053): while the game reads a map, the party's records hold the party as it came into the area. A companion raised
+  there read Dead, then raised, so the Loader rolled again on the way out: less at full health, the four limits back, or gone for good. `deathrules.py` looks
+  away while a map is read, and a raising in Shattered Lands needs its cast. The hit points come back with the next level.
+- **Fixed: the mod** (both games, since 3.0.5): with the Loader closed or late, the first member striking a foe further off froze the game: `FOE_WAYS` was still zeros,
+  and `SHARED_foe_ways` looked for its end for good. It stops at a zero too. New helpers of the same size.
+- **Fixed: the game** (Shattered Lands; #2054): a cure on a dead companion gave them hit points and left them Dead. The healing routine gives the dead nothing (`heal_dead`),
+  and the log says that the spell didn't affect them. Wake of the Ravager has that test.
+- **Fixed: the combat log** (Shattered Lands; #2055): Heal told of dice that it doesn't use. It says "Heal: all hit points restored".
+- **Fixed: the game** (Shattered Lands; #2056): Egrus warned of Draj's army after the party had beaten it. He has one new line then.
+- **Fixed: the combat log** (#2063, #2064, #2065, Codex's second round): Cure Light Wounds on a dead companion told of its die alone, and the sequel's Heal said that it had
+  healed them. Both say "is dead -> unaffected" now (any cure is known by its number, not by its bonus). One paralysis in the sequel got two durations: a monster's
+  power says how long it lasts only for dice that are its record's.
+- **Fixed: the mod** (`deathrules.Raising`, read by Codex, never seen in play): a raising whose cast or d100 is seen just before a map is read is kept till the raised one
+  is seen, and who has paid for a raising in the sequel doesn't pay again, however long the old records last.
+- **Fixed: the mod** (Shattered Lands; #2066, never released): Celgor, an Arcanist, had a Ravager's +1 to hit and damage in the opening show. `celgor.stronger_sheet` puts
+  a fighter's class behind his defiler's, and his kit's bits stayed in the fighter's place. They move with the class now.
+
+**Dead companions gain no hit points** (both games, branch `claude/release-3-0-8`; issue #2049, Codex's playtest)
+
+- **Fixed: the game**: CON 20's regeneration looked at CON alone, so a rest gave a dead companion 8 HP and left them Dead, in the original games too. `regen_dead`
+  (228CAh, the sequel's 265A4h) passes the dead by, and puts what one has from an older save back to 0. No helper changes.
+- **Fixed: the game** (Wake of the Ravager): the same code compared HP with the most without the sign, so a dying member's -3 would have become full HP (`regen_signed`).
+
+**Four items are one of a kind again, and two saved numbers are kept** (branch `claude/release-3-0-8`; found by the docs review. Neither fault was in a release)
+
+- **Fixed** (Shattered Lands): since #2043 Arant, the Troop Leader, Dagger and Pehtucl kept Greenbright, Linebreaker, the Boots of Speed and a Ring of
+  Protection +1, which the Grey Isles and Draj give elsewhere, so each existed twice. `npckits.again` puts their classes and specs back on the record the maps
+  left, not on the one from before.
+- **Fixed** (Wake of the Ravager): the area editor offered a map maker the saved numbers 166 and 167, which keep Asquir's and the temple's story.
+- **Dev**: `test_start_files.py` looks at both in the finished copies: who carries a moved item, and every number the scripts use.
+
+**The combat log names the right attacker** (both games, branch `claude/release-3-0-8`; found playing the joined build, 2026-12-31)
+
+- **Fixed: the combat log**: "Merzol's last attack with the double spear goes to Cilla" told of a Gladiator's. The game numbers people anew as they move, and the log
+  looked the number up a moment later. It now names whoever struck just before, in the same attack.
+- **Fixed: the combat log** (Wake of the Ravager): a dead Clk'whrr stood in a round's order in place of Meggyn (Codex's playtest). The sequel's helper gives the
+  roll without the name, and the log took whoever had the same tie-break number first, a dead member's old one too. The living come first now.
+
+**Creature sizes checked against the 2nd edition books** (both games, #2042; Daaki's cards, 2026-12-31)
+
+- **Changed**: thri-kreen are large in both games, the party's too. No longer large: the five spiders, the Daggoran, the Fire Eel and the Screamer Beetle in Shattered Lands, and
+  the Great Feyr and the Giant Snake in Wake. Large or huge now in Wake: the kartang, Traxiss, Ptar and his friend, the silt giants, the Snappersaw and Garzak.
+- **Fixed: docs**: the sizes shown for half-giants, the Wyvern, the Tari and the Outcast. No fight changes by it.
+
+**Proficiencies** (both games, #2035 and #2037; Daaki's plan and cards, 2026-12-31)
+
+- **New**: gladiators, rangers, psionicists, thieves and fighters gain proficiencies as they level up
+  ([the lists](obsidian-edition/CHARACTERS.md#proficiencies)). Some kits change them. **Proficiencies** on the Options tab switches them off.
+- **Changed**: a psionicist's PSP above the most, from Harness Subconscious, stay until they are spent. The games cut them back each hour.
+- **Dev**: `proficiencies.py`, `mindskills.py`; `profset.py`, `profcheck.py`, `proffight.sh` and `ravproffight.sh` in the playtest kit. Dark Sun Recompiled needs its lists
+  made again. Played: [the classes](playtest/logs/2026-12-31-class-proficiencies.md), [the psionicist](playtest/logs/2026-12-31-psionicist-proficiencies.md).
+
+**Strong Draw for every arrow** (both games; Daaki's word and card, 2027-01-01)
+
+- **Changed**: Strong Draw is a STR −8 check for every arrow, where it was DEX −1 once a fight. The combat log shows it on the shot's line. A Justifier no longer has
+  it 2 harder, and doesn't learn Camouflage.
+- **Dev**: the helpers changed, so Dark Sun Recompiled needs its lists made again. `ravfight.py shoot`. [Played](playtest/logs/2027-01-01-strong-draw-every-arrow.md).
 
 **The area editor's item pictures and sheet tabs** (both games, branch `claude/map-editor-tutorial`; found while filming the tutorial, 2027-01-01)
 
@@ -762,7 +875,7 @@ Obsidian Edition 3.0.4 ([release notes](release-notes/v3.0.4.md)).
 **Four high spells for Wake's clerics** (Wake of the Ravager, branch `claude/high-priest-spells`; Daaki's picks, from the *Tome of Magic* and *Dragon Kings*)
 
 - **New**: the earth, fire and water clerics had no 9th-level spell, and none but the air's had a 10th. Mountainous Barrier (earth 9th), Shooting Stars
-  (fire 9th), Storm of Vengeance (water 9th) and Elemental Swarm (every element, 10th) fill them (`ravpriest.py`, [MAGIC](obsidian-edition/MAGIC.md#other-high-spells-in-wake)).
+  (fire 9th), Storm of Vengeance (water 9th) and Elemental Swarm (every element, 10th) fill them (`ravpriest.py`, [MAGIC](obsidian-edition/MAGIC.md#levels-8-to-10-in-wake)).
 - **New**: Codex's drawings for their icons, the rain of stars, the storm's four stages and the rising rock (`priestart.py`).
 - **Fixed: the game**: Volcanic Circle's fire crowded toward the middle of its area; it is spread evenly now. The difference is small, and what it burns is the same.
 - **Dev**: DSCLOG and DSCLOG2 change, so Recompiled needs new entry lists.
@@ -2277,7 +2390,7 @@ Nobody has to die. 5,000 XP and Ular's Collar (what it does now is above). [DRAJ
 
 - **New: Shapeshift**, a green button on a druid's USE screen in a fight: a wyvern from 7th level, a mastyrial from 12th, in Wake of the
   Ravager a fire drake from 17th. Three changes a day, each taking the turn and healing 10 to 60% of the druid's wounds, and
-  again on changing back ([the rules](obsidian-edition/PLAYER-GUIDE.md#shapeshift)). Icons drawn by Codex (#1658).
+  again on changing back ([the rules](obsidian-edition/CHARACTERS.md#shapeshift)). Icons drawn by Codex (#1658).
 - **New: the change is seen** (branch `claude/shapeshift-change-seen`): the druid crouches, dust coils up and the beast grows out of it, and
   the same backwards on changing back. Every druid's figure has its own frames for each beast (`shapeanim.py`).
 - **Fixed: the Loader** (both games, found on the way): a save made without the mod's figures, loaded with them, had the party stand

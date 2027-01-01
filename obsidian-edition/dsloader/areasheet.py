@@ -67,6 +67,8 @@ def fields():
 
 KITS = ("kit", "kit 2", "kit 3")
 FIELDS = fields()
+SAVES = tuple(key for key in FIELDS if key.startswith("save "))
+AS_CLASS = {18: 11, 19: 1}  # a defiler fights and saves as a preserver, a templar as a cleric
 
 
 def power_sets(stock):
@@ -221,170 +223,25 @@ def apply(records, rav, changes, stock=None):
         records[:] = with_specs(records, rav, specs)
 
 
-def derived(values):
-    """Class baselines, before gear, race, kit, effects or monster overrides."""
-    classes = [(values[f"class {i}"], values[f"level {i}"]) for i in range(1, 4)]
-    classes = [(c, level) for c, level in classes if c in tables.CLASS_GROUPS and 0 < level <= 30]
-    # Both games' DSUN.EXE DEX table (SL 49156h, Wake 4D866h).
-    dex = values["DEX"]
-    ac = values["base ac"]
+def class_numbers(values):
+    """THAC0 and the five saves by class and level, {field: number}, before gear, race and kit. {} without a class."""
+    found = [(AS_CLASS.get(c, c), level) for c, level in ((values[f"class {i}"], values[f"level {i}"]) for i in range(1, 4))]
+    found = [(c, level) for c, level in found if c in tables.CLASS_GROUPS and 0 < level <= 30]
+    if not found:
+        return {}
+
+    def thac0(c, level):
+        group = tables.CLASS_GROUPS[c]
+        return tables.priest_thac0(level) if group == 0 else 20 - (level-1) // {1: 1, 2: 3, 3: 2}[group]
+    return {"thac0": min(thac0(*pair) for pair in found), **dict(zip(SAVES, tables.class_saves(found)))}
+
+
+def armor_class(values):
+    """The armor class with the DEX bonus. Both games' DSUN.EXE DEX table (SL 49156h, Wake 4D866h)."""
+    dex, ac = values["DEX"], values["base ac"]
     if 1 <= dex <= 25:
         ac += min(5, max(0, 7-dex)) - min(4, max(0, dex-14)) - int(dex >= 21) - int(dex >= 24)
-    text = f'AC with DEX {ac} (stored {values["ac"]})'
-    if classes:
-        def thac0(c, level):
-            group = tables.CLASS_GROUPS[c]
-            if group == 0:
-                return tables.priest_thac0(level)
-            return 20 - (level-1) // {1: 1, 2: 3, 3: 2}[group]
-        hit = min(thac0(*pair) for pair in classes)
-        saves = tables.class_saves(classes)
-        saved = tuple(values[k] for k in FIELDS if k.startswith("save "))
-        text += f'  THAC0 {hit} (stored {values["thac0"]})\nSaves {saves} (stored {saved})'
-    return text
-
-
-def dialog(editor, actor, chunk):
-    import tkinter as tk
-    from tkinter import messagebox, ttk
-    from . import areacasts, areaeditspells, editormenu
-    records, _ = dataitems.records(chunk)
-    rav = editor.stock.game == "wotr"
-    lent = {k: v for k, v in actor.get("sheet", {}).items() if k in ("like", "specs")}
-    records, _ = like(records, rav, lent, editor.stock)
-    original = read(records, rav)
-    menu = editor.menu
-    window, body = menu.dialog(editor.window, "Character sheet")
-    tabs = ttk.Notebook(body)
-    tabs.pack()
-    boxes = {}
-    from . import areapowers
-    defence = "damage resistance class" if rav else "monster kind"
-    lists = {}
-    try:
-        lists[defence] = areapowers.protections(editor.stock)
-        for key, rows in power_sets(editor.stock).items():
-            lists[key] = dict(enumerate(rows))
-    except (OSError, ValueError, IndexError, KeyError, struct.error):
-        # A different executable must not prevent editing the other fields.
-        pass
-    details, spells = {}, list(actor.get("spells", []))
-    for title in ("Abilities", "Combat", "Magic"):
-        pane = tk.Frame(tabs, bg=editormenu.NIGHT)
-        tabs.add(pane, text=title)
-        keys = [k for k, f in FIELDS.items() if f.page == title and k in original]
-        if title == "Abilities":
-            keys.insert(0, "name")
-        for i, key in enumerate(keys):
-            col, row = divmod(i, 12)
-            f = FIELDS.get(key)
-            hint = f"{f.low}..{maximum(key, rav)}" if f else "1..15 letters"
-            menu.label(pane, f"{key}  {hint}").grid(row=row, column=col*2, sticky="w", padx=6, pady=3)
-            value = actor.get("sheet", {}).get(key, original[key])
-            if key in (defence, "spell set", "psionic set"):
-                options = list(range(maximum(key, rav)+1))
-                if key != defence and key in lists:
-                    options = [i for i in options if not i or lists[key][i]]
-                box = boxes[key] = ttk.Combobox(pane, width=8, state="readonly", values=options)
-                box.set(value)
-            else:
-                box = boxes[key] = menu.entry(pane, 15 if not f else 10)
-                box.insert(0, value)
-            box.grid(row=row, column=col*2+1, padx=4)
-
-        if title == "Magic":
-            for i, key in enumerate(("spell set", "psionic set", defence)):
-                details[key] = tk.Label(pane, bg=editormenu.NIGHT, fg="#ffe0a0", wraplength=440,
-                                        justify="left", anchor="w")
-                details[key].grid(row=i*4, column=2, rowspan=4, padx=10, sticky="w")
-            menu.button(pane, "Spells of its own", lambda: choose()).grid(
-                row=12, column=0, columnspan=2, pady=8)
-
-    from . import areaeditstory
-    pane = tk.Frame(tabs, bg=editormenu.NIGHT)
-    tabs.add(pane, text="Gear")
-    hostile = actor.get("mood") == "hostile"
-    menu.label(pane, "Drops on defeat" if hostile else "Appearance only. No loot or gifts.").grid(
-        row=0, column=0, columnspan=4, pady=8)
-    menu.label(pane, "Enter an item number or @key. Leave empty for none.").grid(row=1, column=0, columnspan=4)
-    gear = {}
-    for slot, name in enumerate(game.EQUIP_SLOTS):
-        col, row = divmod(slot, 7)
-        menu.label(pane, f"{slot}  {name}").grid(row=row+2, column=col*2, padx=8, pady=4, sticky="w")
-        entry = gear[str(slot)] = menu.entry(pane, 22)
-        entry.grid(row=row+2, column=col*2+1, padx=4)
-        if str(slot) in actor.get("gear", {}):
-            entry.insert(0, areaeditstory.item_id(actor["gear"][str(slot)]))
-
-    baseline = [menu.label(body, " ") for _ in range(2)]
-    for label in baseline:
-        label.pack()
-
-    def choose():
-        try:
-            values = {**original, **{k: int(v.get()) for k, v in boxes.items() if k != "name"}}
-        except ValueError:
-            values = original
-        try:
-            picked = areaeditspells.pick(menu, window, editor.stock, spells, areacasts.caster_level(values, rav))
-        except (OSError, ValueError, IndexError, KeyError, struct.error) as error:
-            messagebox.showerror("Spells of its own", str(error), parent=window)
-            return
-        if picked is not None:
-            spells[:] = picked
-            refresh()
-
-    def refresh(*_):
-        try:
-            group = tuple(int(boxes[f"class {i}"].get()) for i in range(1, 4))
-        except ValueError:
-            group = ()
-        boxes["spell set"].configure(values=[0, *sorted(editor.stock.spell_sets.get(group, {}))])
-        for key, widget in details.items():
-            group = lists.get(key, {}).get(int(boxes[key].get()))
-            desc = "List unavailable" if group is None else ", ".join(group) or "None"
-            title = key.title() + " " + boxes[key].get()
-            if key == "spell set":
-                boxes[key].configure(state="disabled" if spells else "readonly")
-                if spells:
-                    title, desc = "Spells of its own", ", ".join(areacasts.names(editor.stock, spells))
-            widget.configure(text=title + "\n" + desc)
-        try:
-            lines = derived({k: int(v.get()) for k, v in boxes.items() if k != "name"}).splitlines()
-        except ValueError:
-            lines = ["Enter whole numbers for the sheet"]
-        for label, text in zip(baseline, lines + [" "]):
-            menu.caption(label, text)
-
-    for entry in boxes.values():
-        entry.bind("<KeyRelease>", refresh)
-        entry.bind("<<ComboboxSelected>>", refresh)
-    refresh()
-
-    def save():
-        try:
-            values = {k: v.get() if k == "name" else int(v.get()) for k, v in boxes.items()}
-            changes = {k: v for k, v in values.items() if v != original[k] and not (spells and k == "spell set")}
-            equipment = {k: areaeditstory.parse_item(v.get().strip()) for k, v in gear.items() if v.get().strip()}
-            apply(records, rav, areacasts.changed({"sheet": changes, "spells": spells}), editor.stock)
-        except ValueError as error:
-            messagebox.showerror("Check sheet", str(error), parent=window)
-            return
-        if equipment or actor.get("gear") == {}:  # (an empty one, as opposed to none, is empty hands)
-            actor["gear"] = equipment
-        else:
-            actor.pop("gear", None)
-        actor["sheet"] = {**lent, **changes}
-        if spells:
-            actor["spells"] = spells
-        else:
-            actor.pop("spells", None)
-        editor.note()
-        window.destroy()
-
-    menu.asks(window, lambda: ([box.get() for box in (*boxes.values(), *gear.values())], list(spells)))
-    menu.button(body, "Keep changes", save).pack(pady=5)
-    menu.show(window)
+    return ac
 
 
 # Equipment class in IT1R or ALL 4 by the inventory slot byte.

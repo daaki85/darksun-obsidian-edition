@@ -11,11 +11,11 @@ next ones. Taunting and the save against it are rolled as the first foe is attac
 The rows are described in dos/shared_routines.inc (PROFICIENCIES THAT CLASSES LEARN), and what each one does to an attack
 is its PROF_*_T routines'; the dice log's parts of it are Fight's, here.
 
-Books (AD&D 2nd edition; ours where a rule had to fit a fight of a few rounds): Taunting, Weakness Identification and
+Books (AD&D 2nd edition; ours where a rule had to fit a fight of a few rounds): Taunting, Identify Weakness and
 Tactics from The Complete Gladiator's Handbook p. 30, Arena Acting its p. 29; Armor Skill from the Dark Sun rules p. 44
 (Armor Optimization there); Alertness and Camouflage from The Complete Ranger's Handbook p. 82, Seasoned Hunter its p. 14
 (Tracking); from the Player's Handbook Blind-fighting and Tumbling p. 79, Strong Draw p. 80 (Bowyer/Fletcher), Tend Wounds
-p. 81 (Healing) and Hunting p. 82. Exploit Weakness is Weakness Identification for two rounds. Relentless Attack, Off-hand
+p. 81 (Healing) and Hunting p. 82. Exploit Weakness is Identify Weakness for two rounds. Relentless Attack, Off-hand
 Expertise, the levels and what the kits change are ours.
 """
 
@@ -35,7 +35,7 @@ ABILITIES = ("STR", "DEX", "CON", "INT", "WIS", "CHA")
 DIE = 20
 
 TAUNTING, ARMOR, ACTING, WEAKNESS, BLIND, TACTICS, EXPLOIT, RELENTLESS = (
-    "Taunting", "Armor Skill", "Arena Acting", "Weakness Identification", "Blind-fighting", "Tactics", "Exploit Weakness",
+    "Taunting", "Armor Skill", "Arena Acting", "Identify Weakness", "Blind-fighting", "Tactics", "Exploit Weakness",
     "Relentless Attack")
 ALERTNESS, CAMOUFLAGE, HUNTING, DRAW, SEASONED, OFF_HAND, WOUNDS = (
     "Alertness", "Camouflage", "Hunting", "Strong Draw", "Seasoned Hunter", "Off-hand Expertise", "Tend Wounds")
@@ -54,14 +54,14 @@ PSIONICIST_LEARNS = ((3, FOCUS), (5, REJUVENATION), (7, HARNESS), (9, MANIPULATI
 
 CHECKS: Dict[str, Tuple[int, int]] = {  # what each check is against: an ability and the change to it
     TAUNTING: (WIS, 0), ARMOR: (DEX, -2), ACTING: (CHA, -1), WEAKNESS: (WIS, -2), TACTICS: (INT, -1), EXPLOIT: (WIS, -2),
-    RELENTLESS: (CON, -8), ALERTNESS: (WIS, 1), CAMOUFLAGE: (WIS, 0), HUNTING: (WIS, -1), DRAW: (DEX, -1),
+    RELENTLESS: (CON, -8), ALERTNESS: (WIS, 1), CAMOUFLAGE: (WIS, 0), HUNTING: (WIS, -1), DRAW: (STR, -8),
     OFF_HAND: (DEX, -2), WOUNDS: (WIS, -2), TUMBLING: (DEX, 0),
     FOCUS: (WIS, 1), REJUVENATION: (WIS, -1), HARNESS: (WIS, -1), MANIPULATION: (INT, -4)}
 KIT_CHECKS: Dict[Tuple[int, str], int] = {  # and what a kit changes it by
     (kits.CHAMPION, WEAKNESS): -2, (kits.CHAMPION, EXPLOIT): -2, (kits.TWIN_BLADE, ARMOR): -2,
     (kits.BRUTE, WEAKNESS): 2, (kits.BRUTE, EXPLOIT): 2, (kits.BRUTE, TAUNTING): -2,
-    (kits.STALKER, HUNTING): -2, (kits.JUSTIFIER, DRAW): -2, (kits.MIND_WARRIOR, HARNESS): 2}
-ELSEWHERE = frozenset((TAUNTING, TUMBLING, WOUNDS, FOCUS, REJUVENATION, HARNESS, MANIPULATION))  # (rolled as they are used, not as
+    (kits.STALKER, HUNTING): -2, (kits.MIND_WARRIOR, HARNESS): 2}
+ELSEWHERE = frozenset((TAUNTING, TUMBLING, DRAW, WOUNDS, FOCUS, REJUVENATION, HARNESS, MANIPULATION))  # (rolled as they are used, not as
 #                                                                                                 a fight starts)
 
 # The helpers' numbers (dos/shared_routines.inc)
@@ -73,11 +73,13 @@ PF_CAMOUFLAGE = 16  # (the Loader's alone, for one that attaches in the middle o
 TABLE = ROW * ROWS
 NOW, FIGHTS, TAUNT = TABLE, 2 * TABLE, 2 * TABLE + 1  # (after PROF_NEXT: PROF_ROWS, PROF_FIGHTS, PROF_TAUNT)
 TRIED, BY, AT = TAUNT + 8, TAUNT + 12, TAUNT + 20
-ROUND, SEEN, BOWS = TAUNT + 24, TAUNT + 25, TAUNT + 30
-SIZE = BOWS + 1
+ROUND, SEEN, BOWS = TAUNT + 24, TAUNT + 25, TAUNT + 29
+DRAWS, ARROWS = BOWS + 1, BOWS + 5
+SIZE = ARROWS + 4
 NOBODY = 0xFFFF
 RAGES = ("enraged", "target enraged")  # (what the log calls a taunted foe, attacking and attacked)
 WEAK_TO_HIT, ACT_BONUS, ALERT_BONUS, TUMBLE_AC, TAUNT_HIT = 4, 3, 2, 4, 2
+ARROW_PASSES = 4  # (the passes of the log an arrow's check waits for its line)
 RELENTLESS_HALVES = 2  # (one more attack a round)
 SEEKER_BOW = 9  # (the level a Seeker may use any bow from, whatever its sphere)
 STAB_LEVELS = ((13, 3), (7, 2))  # (a Stalker's backstab: its dice times this from that level on)
@@ -113,6 +115,8 @@ def learned(classes: Dict[int, int], kids: Sequence[int]) -> Dict[str, int]:
                 out.setdefault(what, at)
     if EXPLOIT in out:  # (it takes the other's place)
         out.pop(WEAKNESS, None)
+    if kits.JUSTIFIER in kids:  # (Daaki's, 2027-01-01)
+        out.pop(CAMOUFLAGE, None)
     if kits.MIND_WARRIOR in kids:
         out.pop(MANIPULATION, None)
     return out
@@ -169,7 +173,7 @@ class Effects:
         flags = ((PF_MORE, RELENTLESS), (PF_OFF_HAND, OFF_HAND), (PF_CAMOUFLAGE, CAMOUFLAGE))
         return frozenset(what for has, what in (
             (self.double & 2, EXPLOIT), (self.double == 1, WEAKNESS), (self.act, ACTING), (self.alert, ALERTNESS), (self.bonus, TACTICS),
-            (self.hunt, HUNTING), (self.draw_hit or self.draw_damage, DRAW), (self.ac, ARMOR),
+            (self.hunt, HUNTING), (self.ac, ARMOR),
             *((self.flags & bit, what) for bit, what in flags)) if has)
 
     def row(self) -> bytes:
@@ -232,7 +236,7 @@ def strength(gd, member: int) -> Tuple[int, int]:
 
 def checks(gd, member: int, dice: Dice) -> List[Check]:
     """The rolls MEMBER makes as a fight starts, those with a use in it: Armor Skill in armor or with a shield,
-    Camouflage under the open sky, Hunting with a species enemy, Strong Draw with a STR bonus."""
+    Camouflage under the open sky, Hunting with a species enemy."""
     if not _able(gd, member):
         return []
     kids = gd.kit_ids(member)
@@ -243,8 +247,7 @@ def checks(gd, member: int, dice: Dice) -> List[Check]:
             continue
         if what == ARMOR and not (gd.armour_worn(member) or gd.holds_shield(member)) \
                 or what == CAMOUFLAGE and not gd.outdoors(member) \
-                or what == HUNTING and not speciesenemy.enemy(gd, member) \
-                or what == DRAW and not any(strength(gd, member)):
+                or what == HUNTING and not speciesenemy.enemy(gd, member):
             continue
         ability = CHECKS[what][0]
         out.append(Check(what, ability, _score(gd, member, ability), change(what, kids), dice.checks[member][what]))
@@ -273,7 +276,7 @@ def effects(gd, member: int, made: FrozenSet[str], dice: Dice) -> Effects:
         less = 2 if kits.SEEKER in kids else 1
         out.hunt = 4 // less
         out.others = 2 // less if SEASONED in known else 0
-    if DRAW in made:
+    if DRAW in known and _able(gd, member):  # (a check for each arrow: draw_check)
         out.draw_hit, out.draw_damage = strength(gd, member)
     if ARMOR in made and (gd.armour_worn(member) or gd.holds_shield(member)):
         out.ac = 2 if kits.CHAMPION in kids else 1
@@ -293,6 +296,10 @@ def tumble_check(gd, member: int, d20: int) -> Check:
     return Check(TUMBLING, DEX, _score(gd, member, DEX), change(TUMBLING, gd.kit_ids(member)), d20)
 
 
+def draw_check(gd, member: int, d20: int) -> Check:
+    return Check(DRAW, STR, _score(gd, member, STR), change(DRAW, gd.kit_ids(member)), d20)
+
+
 def place(guest, tsr_hdr: int) -> Optional[int]:
     """Where the helper's PROF_NEXT is (after ENEMY_BITS' part: PROF_AFTER), None in one without it."""
     enemies = speciesenemy.place(guest, tsr_hdr)
@@ -306,7 +313,7 @@ WHAT_IT_DOES = {
     ARMOR: "AC {ac} better this fight", ACTING: "+3 to hit and damage in {act}", WEAKNESS: "double damage and -4 to hit in round 1",
     EXPLOIT: "double damage and -4 to hit in rounds 1 and 2", TACTICS: "+1 to hit and damage this fight",
     RELENTLESS: "1 more attack a round this fight with weapons they have a weapon spec for", ALERTNESS: "+2 initiative in {alert}",
-    CAMOUFLAGE: "+10 to the chance to hide this fight", DRAW: "{draw} with a bow this fight",
+    CAMOUFLAGE: "+10 to the chance to hide this fight",
     OFF_HAND: "the off hand attacks 3 times in 2 rounds this fight with a chosen weapon"}
 
 
@@ -315,8 +322,7 @@ def outcome(what: str, now: Effects) -> str:
     if what == HUNTING:
         return f"+{now.hunt} damage to species enemies" + (f" and +{now.others} to all other foes" if now.others else "") + " this fight"
     return WHAT_IT_DOES[what].format(
-        ac=now.ac, act="rounds 2 and 3" if now.act & 4 else "round 2", alert="rounds 1 and 2" if now.alert & 2 else "round 1",
-        draw=" and ".join(f"+{n} {to}" for n, to in ((now.draw_hit, "to hit"), (now.draw_damage, "damage")) if n))
+        ac=now.ac, act="rounds 2 and 3" if now.act & 4 else "round 2", alert="rounds 1 and 2" if now.alert & 2 else "round 1")
 
 
 class Proficiencies:
@@ -344,6 +350,11 @@ class Proficiencies:
         self._fights: Optional[int] = None
         self._tried: Optional[bytes] = None
         self._matched: Optional[bytearray] = None  # (each one's tries already matched with their attack's line)
+        self._draws = [[self._d20() for _ in range(8)] for _ in range(ROWS)]  # (each one's next eight arrows' rolls, by their count)
+        self._arrows: Optional[bytes] = None  # (the arrows shot, as last seen ...
+        self._shot: List[List[Tuple[int, Check]]] = [[] for _ in range(ROWS)]  # ... and those the log hasn't told: the pass, the roll)
+        self._drawn: Set[int] = set()  # (those whose last arrow told had its check made)
+        self._passes = 0
         self._reroll = 1  # (the round whose tumble roll is the next to be made anew)
         self._wrote: Dict[int, bytes] = {}
         self._over_since: Optional[float] = None
@@ -426,6 +437,7 @@ class Proficiencies:
             if where == NOW and self.now is None and gd.in_combat():
                 continue  # (a fight the Loader came into the middle of: as it is)
             self._write(gd, at + where, table, allow)
+        self._write(gd, at + DRAWS, bytes(self._draw_bits(gd, m) for m in range(ROWS)), allow)
         foes = self.enraged if self.on else {}
         self._write(gd, at + TAUNT, struct.pack("<4H", *(foes.get(m, NOBODY) for m in range(ROWS))), allow)
         return said
@@ -441,6 +453,8 @@ class Proficiencies:
             return []
         fights = gd.guest.read(self._at + FIGHTS, 1)[0]
         self.number = gd.guest.read(self._at + ROUND, 1)[0] or None
+        self._passes += 1
+        self._shoot(gd)
         if fights == self._fights:
             return []
         self._fights = fights
@@ -450,6 +464,7 @@ class Proficiencies:
         """A game attached: the fight it is in, if any, goes on with what the helper has of it."""
         self._fights = gd.guest.read(at + FIGHTS, 1)[0]
         self._tried = gd.guest.read(at + TRIED, 4)
+        self._arrows = gd.guest.read(at + ARROWS, ROWS)
         self._matched = bytearray(self._tried)
         rows, number = gd.guest.read(at + NOW, TABLE), gd.guest.read(at + ROUND, 1)[0]
         if not fight or not number or not self.on:
@@ -470,6 +485,54 @@ class Proficiencies:
                 rolls[self._reroll - 1 & 7] = self._d20()
             self._reroll += 1
             self._look_at = 0.0
+
+    def _draw_bits(self, gd, member: int) -> int:
+        """The checks made of MEMBER's next eight arrows, as the helper reads them."""
+        if not gd.in_party(member) or len(gd.creature(member)) < game.CREATURE_SIZE:
+            return 0
+        return sum(1 << n for n, d20 in enumerate(self._draws[member]) if draw_check(gd, member, d20).made)
+
+    def _shoot(self, gd) -> None:
+        """The arrows shot since the last look, kept for the log's lines, and a new roll in each one's place."""
+        assert self._at is not None
+        arrows = gd.guest.read(self._at + ARROWS, ROWS)
+        if self._arrows is None:
+            self._arrows = arrows
+        for m, (before, now) in enumerate(zip(self._arrows, arrows)):
+            # (one whose line never came, the log's ring too full for it, isn't another's)
+            waiting = self._shot[m] = [shot for shot in self._shot[m] if self._passes - shot[0] < ARROW_PASSES]
+            for n in range(now - before & 0xFF):
+                at = before + n & 7
+                waiting.append((self._passes, draw_check(gd, m, self._draws[m][at])))
+                self._draws[m][at] = self._d20()
+                self._look_at = 0.0
+        self._arrows = arrows
+
+    def drawn(self, member: Optional[int]) -> Tuple[int, int]:
+        """What a Strong Draw check made adds to MEMBER's arrow, to hit and to damage: in a fight and for the shot that
+        begins one."""
+        e = self.next.effects.get(member, Effects()) if self.on and member is not None else Effects()
+        return e.draw_hit, e.draw_damage
+
+    def arrow(self, gd, member: Optional[int], bow: bool) -> Optional[Check]:
+        """The Strong Draw check of the arrow whose line the log is about to write, a shot with a bow if BOW; None for any
+        other attack."""
+        if not bow or member is None or self._at is None or not any(self.drawn(member)):
+            return None
+        self._drawn.discard(member)
+        if not self._shot[member]:  # (shot since the pass began)
+            self._shoot(gd)
+        if not self._shot[member]:
+            return None
+        shot = self._shot[member].pop(0)[1]
+        if shot.made:
+            self._drawn.add(member)
+        return shot
+
+    def arrow_text(self, member: Optional[int], shot: Check) -> str:
+        """SHOT, an arrow's check, for its line in the log."""
+        what = " and ".join(f"+{n} {to}" for n, to in zip(self.drawn(member), ("to hit", "damage")) if n)
+        return f"{DRAW}: {shot.text()} -> {what if shot.made else 'fails'}"
 
     def _begins(self, gd, at: int, allow) -> List[str]:
         """The helper has begun a fight: its rolls are the ones that were ready."""
@@ -606,16 +669,16 @@ class Proficiencies:
             return parts
         return [(f"{why} ({BLIND})", -(-n // 2)) if n < 0 else (why, n) for why, n in parts]
 
-    def to_hit(self, member: Optional[int], attacker: Optional[int], target: Optional[int], bow: bool,
+    def to_hit(self, member: Optional[int], attacker: Optional[int], target: Optional[int],
                number: Optional[int]) -> List[Tuple[str, int]]:
         """What the proficiencies add to hit in round NUMBER, as PROF_HIT_T: MEMBER the attacker's creature, ATTACKER and
-        TARGET the combatants, BOW a shot with one."""
+        TARGET the combatants. An arrow's Strong Draw is besides: arrow()."""
         e, out = self.of(member), []
         if e.in_round(e.double, number):
             out.append((self._weakness(member), -WEAK_TO_HIT))
         if e.in_round(e.act, number):
             out.append((ACTING, ACT_BONUS))
-        out += [(TACTICS, e.bonus), (DRAW, e.draw_hit if bow else 0)] + self._rage(attacker, target, -TAUNT_HIT, 1)
+        out += [(TACTICS, e.bonus)] + self._rage(attacker, target, -TAUNT_HIT, 1)
         return [(why, n) for why, n in out if n]
 
     def damage(self, member: Optional[int], attacker: Optional[int], hated: bool, bow: bool,
@@ -623,7 +686,7 @@ class Proficiencies:
         """... and to damage, as PROF_DAMAGE_T; HATED: the target is of the member's species enemy's kind."""
         e = self.of(member)
         out = [(ACTING, ACT_BONUS if e.in_round(e.act, number) else 0), (TACTICS, e.bonus),
-               (HUNTING, e.hunt) if hated else (SEASONED, e.others), (DRAW, e.draw_damage if bow else 0)]
+               (HUNTING, e.hunt) if hated else (SEASONED, e.others), (DRAW, self.drawn(member)[1] if bow and member in self._drawn else 0)]
         return [(why, n) for why, n in out + self._rage(attacker, None, 1, 0) if n]
 
     def _rage(self, attacker: Optional[int], target: Optional[int], mine: int, theirs: int) -> List[Tuple[str, int]]:
