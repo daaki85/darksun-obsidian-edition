@@ -3401,6 +3401,7 @@ enemy_words_of:
         ret
 %endmacro
 ; ENEMY_BITS' table in the tail, right after LARGE_BITS, behind a mark: the Loader writes no other helper's.
+ENEMY_ROOM equ 320
 %macro SHARED_enemy_bits 0
            db 'ENEMY'
 enemy_bits times ENEMY_MOST / 2 db 0
@@ -3416,7 +3417,7 @@ enemy_words db 'THE UNDEAD', 0, 'ZOMBIES, SKELETONS', 0
             db 'TEMPLARS AND DEFILERS', 0, 'OF ANY CITY', 0
             db 'GIANTS', 0, 'HALF-GIANTS TOO', 0
             db 'WYVERNS AND DRAKES', 0, 'FIRE DRAKES, AIR DRAKES', 0
-            times 404 - ($ - enemy_words) db 0  ; (a fixed room: other words move nothing behind them, so Recompiled's
+            times ENEMY_ROOM - ($ - enemy_words) db 0  ; (a fixed room: other words move nothing behind them, so Recompiled's
                                 ; entry lists stay good)
 %endmacro
 ; DARK_REAR: in the attack's set-up (SI the attacker, DI the target, combatants), no backstab with either in
@@ -3793,7 +3794,7 @@ LC_CARD     equ 0x60FE
 LC_KEYS     equ 0x6000          ; (inventoryart.FIRST: a painting's number, + figure * 256 + a bit a class)
 LC_FIGURES  equ 14
 LC_ENTRY    equ 22
-LC_MOST     equ 40              ; (the list's places: SL's 30, the sequel's 40)
+                                ; (LC_MOST, each helper's: the list's places)
 LC_WHO_X    equ 252             ; (the middle of the panel saying who it is)
 LC_WHO_WIDE equ 61
 LC_ROW_WIDE equ 80              ; (a row's name at most: addlist.ROW_WIDTH less its edges)
@@ -5049,6 +5050,233 @@ prof_skill db 0                 ; (the skill with the weapon of the attack under
 prof_dice  db 0                 ; (the dice Power Manipulation adds to the power that worked last ...
 prof_power db 0                 ;   ... and that power)
 %endmacro
+; THE DOUBLE SPEAR'S EXTRA ATTACK AND TWIRL, THE LOTULIS' PARRY (twoheads.py; The Complete Gladiator's Handbook pp. 35-36;
+; Daaki's, 2027-01-01), for the party and its foes alike, the skill PROF_ATTACKS_T's (PROF_SKILL):
+; - a lotulis specialist's last attack of a round of two or more goes to a second foe (HEADS_TURN, for SF_SWING);
+; - a double spear specialist makes every ordinary attack of the round, then one more at a second foe, when there is one
+;   beside it (HEADS_MORE, as the swing loop's count is tested; HEADS_TURN);
+; - a double spear's first swing in melee at a foe confuses it, once a fight, unless it is too dull (HD_DULL): -1 to hit and
+;   to damage in that round and the next (HD_SEEN; PROF_HIT_T, PROF_DAMAGE_T). Recorded (MN_TWIRL: +6 the foe, a
+;   combatant, +8 the wielder and +0Ah the foe, creatures, +0Ch the round);
+; - whoever holds a lotulis they are specialized in (HD_PARRY) has AC 1 better against every melee attack.
+; A second foe is on the first one's side, standing and Okay, the game's distance 1 from the attacker; the first such.
+HEADS_MOST   equ 48             ; (creatures; a fight's are under AOO_CREATURES)
+TWIRL_ROUNDS equ 2
+MN_TWIRL     equ 20
+; %1 the distance routine's offset
+%macro SHARED_heads_table 1
+           db 'HEADS'
+hd_dull    times HEADS_MOST / 8 db 0    ; (the Loader's: a bit for each creature too dull to be confused ...
+hd_parry   times HEADS_MOST / 8 db 0    ;   ... and for each that parries with a lotulis)
+hd_seen    times HEADS_MOST db 0        ; (the round each creature was confused in this fight, 0 not yet)
+hd_base    dw 0                 ; (the ordinary attacks of the round under way ...
+hd_hand    dw -1                ;   ... who made them ...
+hd_last    dw -1                ;   ... at whom, both creatures ...
+hd_side    dw 0                 ;   ... and the foe's side)
+hd_distance dw %1, 0            ; (the game's distance routine)
+%endmacro
+; The routines, in the tail. %1 the attack routine's swing, %2 its first swing, %3 the round's attacks (all below BP); %4 and
+; %5 the combatants' table, as SHARED_PROF_FAR's, and %6 how many it has; %7 the distance routine's segment past DS's. The helper's HEADS_SIDE_T: AX combatant AX's side, CF set if it isn't standing and Okay; BX, ES changed.
+%macro SHARED_heads_far 7
+; HEADS_CREATURE: AX combatant AX's creature, CF set if it is none. Others kept.
+heads_creature:
+        cmp ax, %6
+        jae .none
+        push bx
+        push es
+        imul bx, ax, 3
+        mov ax, ds
+        add ax, %4
+        mov es, ax
+        cmp byte [es:bx + %5], 2
+        mov ax, [es:bx + %5 + 1]
+        pop es
+        pop bx
+        je .ret                 ; (CF clear)
+.none:  stc
+.ret:   ret
+; HEADS_CONFUSED: CF set when the attack routine's attacker is confused now. All registers kept.
+heads_confused:
+        push bx
+        push si
+        mov si, [bp + 0x0E]
+        cmp si, HEADS_MOST
+        jae .ret                ; (CF clear)
+        mov bh, [cs:hd_seen + si]
+        or bh, bh
+        jz .ret
+        mov bl, [cs:prof_round]
+        sub bl, bh
+        cmp bl, TWIRL_ROUNDS
+.ret:   pop si
+        pop bx
+        ret
+; HEADS_KIND: AX the kind (KIND_OF_TYPE's) of the attack's weapon in melee, 0 for none or a missile. BX changed.
+heads_kind:
+        xor ax, ax
+        cmp word [bp + 0x16], 1
+        jg .ret
+        cmp word [bp + 0x12], 9999
+        jae .ret
+        mov bx, [bp + 0x14]
+        cmp bx, KIND_TYPES
+        jae .ret
+        mov al, [gs:bx + kind_of_type]
+.ret:   ret
+; HEADS_MORE_T: the swing loop's test, AX the swings made: the round's attacks one more when the extra one is due. All
+; registers kept.
+heads_more_t:
+        pusha
+        push es
+        mov dx, ax
+        call heads_kind
+        cmp al, LOTULIS_KIND + 1
+        jne .out
+        mov cx, [bp - %3]
+        cmp dx, [bp - %2]
+        jne .mid
+        mov [cs:hd_base], cx
+.mid:   cmp dx, cx
+        jne .out
+        cmp cx, [cs:hd_base]
+        jne .out                ; (given already)
+        or dx, dx
+        jz .out
+        cmp byte [cs:prof_skill], SPEC_SPECIAL
+        jb .out
+        mov ax, [bp + 0x0E]
+        cmp ax, [cs:hd_hand]
+        jne .out                ; (no ordinary swing of its own before)
+        call heads_seek
+        jc .out
+        inc word [bp - %3]
+.out:   pop es
+        popa
+        ret
+; HEADS_TURN_T: a melee swing about to be made: SI the combatant it goes to as a swing at a second foe (TARGET itself, if the
+; first foe fell and TARGET is another), MN_FRAME's +0Ah and +0Ch set; CF set for an ordinary one. Every register but GS,
+; BP and DS changed.
+heads_turn_t:
+        call heads_kind
+        sub al, LOTULIS_KIND
+        cmp al, 1
+        ja .no
+        mov [gs:mn_frame + 6], ax
+        or al, al
+        mov cx, [bp - %1]
+        mov ax, [TARGET]
+        mov [gs:mn_frame + 4], ax
+        mov si, ax
+        jnz .spear
+        or cx, cx
+        jz .no
+        inc cx
+        cmp cx, [bp - %3]
+        jne .no                 ; (not the round's last of two or more)
+        cmp byte [cs:prof_skill], SPEC_SPECIAL
+        jb .no
+        call heads_first
+        jmp heads_seek
+.spear: cmp byte [gs:aoo_one], 0
+        jne .no                 ; (an attack of opportunity: one swing)
+        cmp cx, [cs:hd_base]
+        jae .extra
+        call heads_first        ; (an ordinary swing: the first foe remembered)
+.no:    stc
+        ret
+.extra: call heads_creature
+        cmp ax, [cs:hd_last]
+        clc
+        je heads_seek
+        ret
+; HEADS_FIRST: AX, TARGET, remembered as the first foe of the attacker's round. AX, BX, ES changed.
+heads_first:
+        push ax
+        call heads_creature
+        mov [cs:hd_last], ax
+        mov ax, [bp + 0x0E]
+        mov [cs:hd_hand], ax
+        pop ax
+        call heads_side_t
+        jnc .set
+        mov ax, -1              ; (no one's side)
+.set:   mov [cs:hd_side], ax
+        ret
+; HEADS_SEEK: SI the first combatant that can be the round's second foe, CF set if there is none. Changes as HEADS_TURN_T.
+heads_seek:
+        mov ax, ds
+        add ax, %7
+        mov [cs:hd_distance + 2], ax
+        xor si, si
+.each:  cmp si, [bp + 0x18]
+        je .next
+        mov ax, si
+        call heads_creature
+        jc .next
+        cmp ax, [cs:hd_last]
+        je .next
+        mov ax, si
+        call heads_side_t
+        jc .next
+        cmp ax, [cs:hd_side]
+        jne .next
+        push gs
+        push si
+        push si
+        push word [bp + 0x18]
+        call far [cs:hd_distance]
+        add sp, 4
+        pop si
+        pop gs
+        cmp ax, 1
+        je .ret                 ; (CF clear)
+.next:  inc si
+        cmp si, %6
+        jb .each
+        stc
+.ret:   ret
+; HEADS_SWING_T: each swing, its target settled: a lotulis' parry, and a double spear's twirl: CF set when MN_FRAME holds one
+; to record. DS the game's; all registers kept.
+heads_swing_t:
+        pusha
+        cmp word [bp + 0x16], 1
+        jg .no
+        mov ax, [TARGET]
+        mov [gs:mn_frame], ax
+        call heads_creature
+        jc .no
+        cmp ax, HEADS_MOST
+        jae .no
+        mov si, ax
+        mov ax, [bp - %1]
+        cmp ax, [bp - %2]
+        je .parry                       ; (a call's first swing ...
+        cmp word [gs:sf_target], -1     ;   ... or one turned on a second foe: an AC not parried yet)
+        je .twirl
+.parry: bt [cs:hd_parry], si
+        jnc .twirl
+        dec word [bp + 0x0C]
+.twirl: call heads_kind
+        cmp al, LOTULIS_KIND + 1
+        jne .no
+        bt [cs:hd_dull], si
+        jc .no
+        cmp byte [cs:hd_seen + si], 0
+        jne .no                         ; (it has seen it before)
+        mov al, [cs:prof_round]
+        or al, al
+        jz .no                          ; (no fight)
+        mov [cs:hd_seen + si], al
+        mov [gs:mn_frame + 6], ax
+        mov [gs:mn_frame + 4], si
+        mov ax, [bp + 0x0E]
+        mov [gs:mn_frame + 2], ax
+        stc
+        jmp .out
+.no:    clc
+.out:   popa
+        ret
+%endmacro
 ; PSIONICISTS' PROFICIENCIES (proficiencies.py; Daaki's, 2026-12-31), the last four bytes of each member's row of PROF_NEXT,
 ; good in a fight and out of one: what Meditative Focus adds to the scores of the powers of psychokinesis, of
 ; psychometabolism and of telepathy until the next rest, then the check of Power Manipulation the Loader has rolled ahead:
@@ -5169,6 +5397,11 @@ prof_round_t:
         dec eax
         mov [cs:prof_taunt], eax
         mov [cs:prof_taunt + 4], eax
+        inc eax
+        mov si, HEADS_MOST - 4
+.seen:  mov [cs:hd_seen + si], eax
+        sub si, 4
+        jns .seen
 .next:  cmp byte [cs:prof_round], 255
         je .out
         inc byte [cs:prof_round]
@@ -5230,8 +5463,10 @@ prof_hit_t:
         add ax, cx
 .taunt: mov bx, [bp + 0x18]
         call prof_enraged
-        jne .target
+        jne .twirl
         sub ax, TAUNT_HIT
+.twirl: call heads_confused     ; (by a double spear's twirl)
+        sbb ax, 0
 .target:
         mov bx, [TARGET]
         call prof_enraged
@@ -5280,9 +5515,11 @@ prof_damage_t:
         add [bp - %1], ax
 .taunt: mov bx, [bp + 0x18]
         call prof_enraged
-        jne .out
+        jne .twirl
         inc word [bp - %1]
-.out:   popa
+.twirl: call heads_confused
+        sbb word [bp - %1], 0
+        popa
         ret
 ; PROF_DOUBLE_T: a hit's whole damage ([BP-4]) twice in a round of it, as it is about to be taken by the target (not by
 ; the attacker, whose own blow a spell gives back: the routine comes here again for it). DS the game's; all kept.
@@ -5401,16 +5638,11 @@ prof_swing_t:
         mov bx, [TARGET]
         cmp bx, [WHOSE_TURN]
         je .out
-        cmp bx, ENEMY_MOST
-        jae .out
-        imul bx, bx, 3
-        mov ax, ds
-        add ax, %5
-        mov es, ax
-        cmp byte [es:bx + %6], 2
-        jne .out
-        mov si, [es:bx + %6 + 1]
-        mov di, si
+        xchg ax, bx
+        call heads_creature
+        jc .out
+        mov si, ax
+        mov di, ax
         call prof_member
         jc .out
         mov cl, [cs:prof_round]

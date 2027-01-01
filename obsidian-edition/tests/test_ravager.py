@@ -1262,8 +1262,8 @@ class GameFileTests(unittest.TestCase):
             objs = gff.read_gff(open(os.path.join(d, ravager.OBJECTS_COPY), "rb").read())
             own = gff.read_gff(open(os.path.join(WOTR, ravager.OBJECTS_FILE), "rb").read())
             types = objs[ravager.TYPES_CHUNK]
-            mended = bytearray(ravager.single_table(ravager.rated_table(ravager.materialled_table(ravager.ranged_table(ravager.weighted_table(
-                own[ravager.TYPES_CHUNK]))))))  # (weighed, neck items single, the darts 2 a round, the double spear's range 1, the club's, bow's and sling's
+            mended = bytearray(ravager.diced_table(ravager.single_table(ravager.rated_table(ravager.materialled_table(ravager.ranged_table(ravager.weighted_table(
+                own[ravager.TYPES_CHUNK])))))))  # (weighed, the lotulis's and double spear's dice the book's, neck items single, the darts 2 a round, the double spear's range 1, the club's, bow's and sling's
             # material SL's; the plain weapons' class lists SL's)
             for t, classes in ravager.SL_CLASSES.items():
                 struct.pack_into("<H", mended, t * ravager.TYPE_SIZE + ravager.TYPE_CLASSES, classes)

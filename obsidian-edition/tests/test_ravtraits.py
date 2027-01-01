@@ -60,6 +60,10 @@ class TraitsTests(unittest.TestCase):
         cls.sheets = {kinds: wotr_sheet((9,), (3,), 2, [K(k) for k in kinds])
                       for kinds in (("lotulis", "double spear", "trikal"), ("long sword",))}
 
+    def tail(self, mu, name):
+        """Where the tail's variable NAME is."""
+        return TSR * 16 + self.sym[name]
+
     def machine(self, kinds=("lotulis", "double spear", "trikal"), rules_hi=RULE_HI_CAHULAKS):
         mu = Uc(UC_ARCH_X86, UC_MODE_16)
         mu.mem_map(0, 0x100000)
@@ -84,7 +88,73 @@ class TraitsTests(unittest.TestCase):
         mu.mem_write(ac, bytes.fromhex("558bec8b46060564005dcb"))
         mu.mem_write(OVERLAY * 16 + WAY_BACK, bytes((0xF4,)))
         mu.mem_write(ds + TARGET, struct.pack("<H", FIRST))
+        skill = specialize.SPECIAL if "lotulis" in kinds else specialize.PLAIN  # (PROF_ATTACKS_T's, as the attack is set up)
+        mu.mem_write(self.tail(mu, "prof_skill"), bytes((skill,)))
+        mu.mem_write(self.tail(mu, "hd_dull"), b"\xff" * 6)
         return mu
+
+    def a_round(self, mu, type_, attacks, hits=(), item=0, next_target=None, distance=1, fells=None):
+        """test_cahulaks.a_round's, the sequel's: each swing's (target, AC)."""
+        out, made = [], 0
+        while made < 20:
+            self.frame(mu, type_, swings=attacks, swing=made, item=item, distance=distance)
+            mu.mem_write(SS * 16 + BP - 0x0C, struct.pack("<h", made))
+            hit = False
+            while not self.back(mu, ax=made) & 0x40 and not hit:
+                out.append((self.swing(mu), self.word(mu, SS * 16 + BP + 0x0C)))
+                if made == fells:
+                    self.creature(mu, FIRST, hp=0)
+                hit = made in hits
+                made += 1
+                mu.mem_write(SS * 16 + BP - 0x16, struct.pack("<h", made))
+            if made >= self.word(mu, SS * 16 + BP - 0x0A):
+                break
+            if next_target is not None:
+                mu.mem_write(GAME_DS * 16 + TARGET, struct.pack("<H", next_target))
+        return out
+
+    def beside(self, mu, *things):
+        for thing in things:
+            mu.mem_write(DISTANCE * 16 + DIST_TABLE + 2 * thing, struct.pack("<H", 1))
+        return mu
+
+    def test_extra_attack(self):
+        """A double spear specialist's every ordinary attack, then one more at a second foe beside; a foe's wielder the
+        same; none against a lone foe, without the spec, with fists or with the rule off."""
+        for attacks in (1, 2, 3):
+            for hits in ((), (attacks - 1,), (0,), range(5)):
+                with self.subTest(attacks=attacks, hits=hits):
+                    mu = self.beside(self.machine(), FIRST, THIRD, 5)
+                    self.assertEqual(self.a_round(mu, DOUBLE_SPEAR, attacks, hits), [(FIRST, 7)] * attacks + [(THIRD, 100 + THIRD)])
+        alone = [(FIRST, 7)] * 2
+        self.assertEqual(self.a_round(self.beside(self.machine(), FIRST), DOUBLE_SPEAR, 2, range(5)), alone)
+        for kw, more in (dict(kinds=("long sword",)), {}), (dict(rules_hi=0), {}), ({}, dict(item=NO_ITEM)), ({}, dict(distance=3)):
+            self.assertEqual(self.a_round(self.beside(self.machine(**kw), FIRST, THIRD), DOUBLE_SPEAR, 2, **more), alone)
+        mu = self.beside(self.machine(), FIRST, THIRD)
+        self.assertEqual(self.a_round(mu, LOTULIS, 2), [(FIRST, 7), (THIRD, 100 + THIRD)])
+
+    def test_extra_attack_after_a_kill(self):
+        mu = self.beside(self.machine(), FIRST, THIRD)
+        self.assertEqual(self.a_round(mu, DOUBLE_SPEAR, 2, (1,), next_target=THIRD, fells=1), [(FIRST, 7)] * 2 + [(THIRD, 7)])
+        mu = self.beside(self.machine(), FIRST)
+        self.assertEqual(self.a_round(mu, DOUBLE_SPEAR, 2, (1,), fells=1), [(FIRST, 7)] * 2)
+
+    def test_parry_and_twirl(self):
+        """HD_PARRY: AC 1 better in melee, once a call; HD_SEEN: who a double spear has confused, and the round, recorded."""
+        mu = self.beside(self.machine(), FIRST, THIRD)
+        mu.mem_write(self.tail(mu, "hd_parry"), struct.pack("<Q", 1 << FIRST | 1 << THIRD)[:6])
+        mu.mem_write(self.tail(mu, "hd_dull"), struct.pack("<Q", 1 << THIRD)[:6])
+        mu.mem_write(self.tail(mu, "prof_round"), bytes((3,)))
+        self.assertEqual(self.a_round(mu, LONG_SWORD, 2), [(FIRST, 6)] * 2)
+        self.assertEqual(self.a_round(mu, LONG_SWORD, 1, distance=3), [(FIRST, 7)])
+        seen = self.tail(mu, "hd_seen")
+        self.assertEqual(mu.mem_read(seen, 48), bytes(48))
+        self.assertEqual(self.a_round(mu, DOUBLE_SPEAR, 2), [(FIRST, 6)] * 2 + [(THIRD, 99 + THIRD)])
+        self.assertEqual(mu.mem_read(seen, 48), bytes(FIRST) + bytes((3,)) + bytes(47 - FIRST))
+        mu.mem_write(seen, bytes(48))
+        self.frame(mu, DOUBLE_SPEAR, swings=1, swing=0)
+        self.swing(mu)
+        self.assertEqual([self.word(mu, TSR * 16 + self.sym["mn_frame"] + 2 * i) for i in range(4)], [FIRST, 0, FIRST, 3])
 
     def creature(self, mu, c, hp=None, status=None, side=None):
         at = CREATURES * 16 + c * 0x31
@@ -188,6 +258,8 @@ class TraitsTests(unittest.TestCase):
             mu.mem_write(DISTANCE * 16 + DIST_TABLE + 2 * THIRD, struct.pack("<H", 1))
             mu.mem_write(DISTANCE * 16 + DIST_TABLE + 2 * 5, struct.pack("<H", 1))  # (a friend beside: not a foe)
             self.frame(mu, type_)
+            mu.mem_write(self.tail(mu, "hd_base"), struct.pack("<H", 1))  # (the spear's one more: its second of one)
+            mu.mem_write(self.tail(mu, "hd_last"), struct.pack("<HH", FIRST, 2))
             seq = self.header(mu, 8)
             with self.subTest(type=type_):
                 self.assertEqual(self.swing(mu), THIRD)
@@ -386,6 +458,32 @@ class RangeTests(unittest.TestCase):
         self.assertEqual(gff.read_gff(out)[("ALL ", 4)][39 * 15 + 6], 2)
         self.assertNotIn("melee_range", done)
         self.assertEqual(ravager.ranged(bytes(15), 39), bytes(15))
+
+    def test_book_dice(self):
+        """RAV_DICE: the stone lotulis (61) 2d4 made 1d10 and the double spear (39) 1d6 made 1d8, Shattered Lands' dice, in
+        ALL 4 and the objects' copies; RAV_SKIP=book_dice, or dice not SSI's, leaves them."""
+        from dsloader import dataitems, game, npcitems
+        from test_ravtransfer import _gff
+        table = bytearray(ravager.GAME_TYPES * ravager.TYPE_SIZE)
+        for k, (ssi, _) in ravager.RAV_WEIGHTS.items():
+            table[k * 15 + ravager.TYPE_WEIGHT] = ssi
+        dice = lambda types, k: tuple(types[k * 15 + 8:k * 15 + 10])
+        for k, two in ((39, (6, 1)), (61, (4, 2)), (52, (4, 2))):  # (52, the gythka's 2d4, kept)
+            table[k * 15 + 8:k * 15 + 10] = bytes(two)
+        recs = [dataitems.Record(3, 0, 4, 61, 5, bytes(table[61 * 15:62 * 15]))]
+        chunk = dataitems.chunk(recs, dataitems.HEADER.pack(dataitems.END, 0, 0, 0, 0, 0))
+        data = _gff({("ALL ", 4): bytes(table), ("RDFF", 5): chunk})
+        out, done = ravager.objects_fixed(data, {"mod_types"})
+        got = gff.read_gff(out)
+        self.assertIn(ravager.DICE_SKIP, done)
+        self.assertEqual([dice(got[("ALL ", 4)], k) for k in (39, 61, 52)], [(8, 1), (10, 1), (4, 2)])
+        self.assertEqual(dice(dataitems.records(got[("RDFF", 5)])[0][0].data, 0), (10, 1))
+        for k, sl in ((39, game.DOUBLE_SPEAR_TYPE), (61, game.LOTULIS_TYPE)):
+            self.assertEqual(dice(got[("ALL ", 4)], k), tuple(npcitems.TYPES[sl - game.GAME_TYPES][12:14]))
+        out, done = ravager.objects_fixed(data, {"mod_types", ravager.DICE_SKIP})
+        self.assertEqual(dice(gff.read_gff(out)[("ALL ", 4)], 61), (4, 2))
+        self.assertNotIn(ravager.DICE_SKIP, done)
+        self.assertEqual(ravager.diced(bytes(15), 61), bytes(15))
 
     def test_darts_rate(self):
         """RAV_RATES: the darts' (38) +7 1 made 4, two a round as SL's darts, in ALL 4 and the objects' copies;

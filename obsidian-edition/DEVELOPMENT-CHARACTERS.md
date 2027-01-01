@@ -491,7 +491,7 @@ Mind Blank scores WIS − 7 at rank 1, what everyone has, so it is never taken t
 
 The mode taken is paid from its payer's PSP, and DI is its score. For the dice log, `[BP-2]` is the mode with the payer in the
 high byte (FFFFh for none) and `[BP-4]` its PSP (`DEFENCE_MODE_LOCAL`). The routine goes on at its rolls (5D864h), past the
-game's payment. `pd_tried` and `pd_taken` count for a look in play.
+game's payment. `pd_taken` counts for a look in play.
 
 **In Wake of the Ravager** DSCLOG2's `PSI_DEFEND` (site 129, 6 bytes at 61EE0h; monsters at 61FA7h, the rolls at 61FE8h) does the
 same with the sequel's places:

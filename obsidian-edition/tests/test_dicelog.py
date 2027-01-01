@@ -3138,7 +3138,15 @@ class ManualGroup3Tests(unittest.TestCase):
         self.assertEqual(say(dicelog.MANUAL_SECOND, 0x29, 0, 1, 0),
                          ["    Dag's last attack with the lotulis goes to Mountain Stalker, beside Daaki "
                           "(weapon spec: the last attack goes to a second enemy)"])
-        self.assertTrue(say(dicelog.MANUAL_SECOND, 0x29, 0, 1, 1)[0].endswith("(weapon spec: the last attack goes to a second enemy, for 1 less damage)"))
+        self.assertEqual(say(dicelog.MANUAL_SECOND, 0x29, 0, 1, 1),
+                         ["    Dag makes an extra attack with the double spear on Mountain Stalker, beside Daaki "
+                          "(weapon spec: for 1 less damage)"])
+        self.assertEqual(say(dicelog.MANUAL_TWIRL, 0x29, 0, STALKER, 3),
+                         ["    Dag twirls the double spear: Mountain Stalker is at -1 to hit and damage this round and the next"])
+        self.assertEqual([bool(log.two_heads.confused(STALKER, n)) for n in range(2, 6)], [False, True, True, False])
+        log.two_heads.fight(1)
+        log.two_heads.fight(2)  # (another fight)
+        self.assertFalse(log.two_heads.confused(STALKER, 3))
         log._last_attacker = "Gladiator"  # (whose swing came before: the number in the record may be another's by now)
         self.assertTrue(say(dicelog.MANUAL_SECOND, 0x29, 0, 1, 0)[0].startswith("    Gladiator's last attack"))
 
