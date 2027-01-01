@@ -1922,11 +1922,14 @@ in every game the Loader made. What he is there goes by number 138:
 
 | 138 | What it means in the pens |
 |---|---|
-| 5 | He won. The dice log names the creature Celgor (`rename`) and gives him the arena's strength: his sheet made the stronger one, 45 hit points once, STR 18, DEX 25, THAC0 14, base AC 10 (AC 1 with the robe and Bracers of Defense AC 8 he wears there), and none of the show's spells. He is stocked only now (`kalzith.stock`) |
-| 2 | He died. The pens' master script (MAS 41) takes him off their map as the party first comes and sets 138 to 6: no defiler, no scroll shop |
-| 0 | A game from before, its show the game's: he goes the same way, and 138 is then 7 (`celgor.OLD_GONE`; Daaki's, 2026-12-15: no Kalzith anywhere) |
+| 5 | he won, and is there as Celgor, stocked with his scrolls (`kalzith.stock`) |
+| 2, then 6 | he died: no defiler, no scroll shop |
+| 0, then 7 | a game from before, its show the game's: he goes the same way (`celgor.OLD_GONE`; Daaki's, 2026-12-15: no Kalzith anywhere) |
 
-- With 138 at 5 his talk (script 218) tells Celgor's story and has "How did you beat a rampager?" (a trained gladiator and an
+- At 2 and 0 the pens' master script (MAS 41) takes him off their map as the party first comes and sets the second number.
+- At 5 the dice log names the creature Celgor (`rename`) and gives him the arena's strength: his sheet made the stronger one,
+  45 hit points once, STR 18, DEX 25, THAC0 14, base AC 10 (AC 1 with the robe and Bracers of Defense AC 8 he wears there), and
+  none of the show's spells. His talk (script 218) tells Celgor's story and has "How did you beat a rampager?" (a trained gladiator and an
   Arcanist; Daaki's words). Dinos's and the Trustee's questions name him
   (`pensasks.CELGOR_*`, each question with a flag, 766, 768 and 773: gone once answered in that talk, #950).
 - A load runs no master script, so a game saved in the pens with 138 at 0 or 2 had him in his pen until the party
