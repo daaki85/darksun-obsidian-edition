@@ -1026,6 +1026,30 @@ class Window(unittest.TestCase):
         self.press(page.window, "Apply")
         self.assertEqual(window.layout["items"], {"sword": moonlight})
 
+    def test_a_magic_items_shine_is_chosen(self):
+        import tkinter as tk
+        from dsloader import areaeditnames, areaeditstory
+        for game, base in ("sl", "1013"), ("wotr", "2254"):
+            with self.subTest(game):
+                window = self.open(game)
+                page = self.scripts(window)
+                self.press(page.window, "Items")
+                for box, text in zip([w for w in self.widgets(page.body) if type(w) is tk.Entry], ("sun", base, "Sunblade")):
+                    box.insert(0, text)
+                color, moves = (next(w for w in self.widgets(page.body) if isinstance(w, areaeditnames.Pick) and word in w["values"])
+                                for word in ("Violet", "Running glint"))
+                self.assertEqual((color.get(), moves.get()), ("", ""))
+                color.set("violet")
+                moves.set("color")
+                with patch.object(areaeditstory.messagebox, "showerror") as error:
+                    self.press(page.window, "Keep item")
+                self.assertIn("Only a magic item shines", error.call_args.args[1])
+                [w for w in self.widgets(page.body) if type(w) is tk.Entry][5].insert(0, "1")  # (bonus)
+                self.press(page.window, "Keep item")
+                self.press(page.window, "Apply")
+                self.assertEqual(window.layout["items"], {"sun": {"name": "Sunblade", "base": int(base), "bonus": 1,
+                                                                  "shine": "violet", "moves": "color"}})
+
     def test_an_item_of_the_mods_own_kind(self):
         import tkinter as tk
         window = self.open("sl")
