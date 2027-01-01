@@ -3832,6 +3832,28 @@ def rated_table(types: bytes) -> bytes:
     return b"".join(rated(types[k * TYPE_SIZE:(k + 1) * TYPE_SIZE], k) for k in range(len(types) // TYPE_SIZE))
 
 
+# The sequel's stone lotulis (61) and its double spear (39): SSI gave them 2d4 and 1d6 (a type's +8 sides, +9 count; SL's
+# +0Ch, +0Dh), where The Complete Gladiator's Handbook (p. 32) has 1d10/1d12 and 1d8/1d8, as Shattered Lands' (npcitems.TYPES)
+# and the sequel's metal and obsidian lotulises (142, 144). Made the book's (the user's card, 2027-01-01); against a large
+# target by their kind (DSCLOG2's LARGE_DICE). Each: (SSI's sides and count, the book's). RAV_SKIP=book_dice is the control.
+TYPE_SIDES = 8
+RAV_DICE = {39: (bytes((6, 1)), bytes((8, 1))), 61: (bytes((4, 2)), bytes((10, 1)))}
+DICE_SKIP = "book_dice"
+
+
+def diced(record: bytes, kind: int) -> bytes:
+    """The sequel's type record RECORD of type KIND with the book's damage dice (RAV_DICE); as it is if KIND has
+    none or RECORD's aren't SSI's."""
+    if kind not in RAV_DICE or len(record) != TYPE_SIZE or record[TYPE_SIDES:TYPE_SIDES + 2] != RAV_DICE[kind][0]:
+        return record
+    return record[:TYPE_SIDES] + RAV_DICE[kind][1] + record[TYPE_SIDES + 2:]
+
+
+def diced_table(types: bytes) -> bytes:
+    """The sequel's type table TYPES (ALL 4) with RAV_DICE."""
+    return b"".join(diced(types[k * TYPE_SIZE:(k + 1) * TYPE_SIZE], k) for k in range(len(types) // TYPE_SIZE))
+
+
 # The sequel's neck items (type 70) are of a stacking type (a type's +0Bh, bit 2), as darts are; Shattered Lands' aren't,
 # nor is anything else worn. The game keeps a stack's count at an item's +2 and its power at +0Eh, over the charges
 # (7B99Ah, as an item is put on), so Ular's Collar, DEX +3 by its charges, gave DEX 25 once it was taken off and put on
@@ -3869,10 +3891,10 @@ def _weighted_copy(record: bytes, kind: int) -> bytes:
 
 
 def weighted_objects(chunks: gff.Chunks, air: bool = True, weights: bool = True, ranges: bool = False,
-                     materials: bool = False, rates: bool = False, necks: bool = False) -> gff.Chunks:
+                     materials: bool = False, rates: bool = False, necks: bool = False, dice: bool = False) -> gff.Chunks:
     """CHUNKS' RDFF chunks whose copies of a type (TYPE_KIND_RECORD, the type's number its own) RAV_WEIGHTS
-    (with WEIGHTS), RAV_RANGES (with RANGES), RAV_MATERIALS (with MATERIALS) or RAV_RATES (with RATES) changes, or the neck's (with
-    NECKS), with the Loader's weight, range, material, rate and no stacking: they are kept in step with ALL 4, which the game's checks read. AIR (the mod's types on: mod_types_table) gives the
+    (with WEIGHTS), RAV_RANGES (with RANGES), RAV_MATERIALS (with MATERIALS) or RAV_RATES (with RATES) or RAV_DICE (with DICE) changes, or the neck's (with
+    NECKS), with the Loader's weight, range, material, rate, dice and no stacking: they are kept in step with ALL 4, which the game's checks read. AIR (the mod's types on: mod_types_table) gives the
     copies of the plain weapons Shattered Lands' class lists too (SL_CLASSES), as ALL 4."""
     from . import dataitems
     out: gff.Chunks = {}
@@ -3889,6 +3911,7 @@ def weighted_objects(chunks: gff.Chunks, air: bool = True, weights: bool = True,
             data = materialled(data, r.number) if materials else data
             data = rated(data, r.number) if rates else data
             data = single(data, r.number) if necks else data
+            data = diced(data, r.number) if dice else data
             return r._replace(data=_sl_classes(data, r.number) if air else data)
         new = [fixed(r) if r.kind == TYPE_KIND_RECORD and r.number < GAME_TYPES else r for r in recs]
         if new != recs:
@@ -4034,7 +4057,8 @@ BOX_TALL = (1050, 2036, 2075, 2078, 2087, 2236, 2238, 2239, 2308, 2312, 2313, 23
             19950, 19951, 19952, 19953, 19954, 19955,
             22446, 22492, 22508, 22534, 22558, 22574, 22576, 22672, 22678, 22680, 22682, 22684, 22686, 22688, 22690,
             22692, 22694, 22696, 22698, 22700, 22702, 22704, 22706, 22708, 22710, 22712, 22714, 22716, 22718, 22720,
-            22722, 22724)
+            22722, 22724,
+            22762)  # (Thornwall's double spear)
 
 
 def box_copies(chunks: gff.Chunks) -> gff.Chunks:
@@ -4063,6 +4087,7 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     """OBJEX.GFF's bytes with the sequel's item types weighed (RAV_WEIGHTS, unless "weights" is in SKIP), the
     double spear's range 1 (RAV_RANGES, unless "melee_range" is), the club's, bow's and sling's material
     SL's (RAV_MATERIALS, unless "materials" is), the darts' rate of fire SL's (RAV_RATES, unless "dart_rate" is),
+    the lotulis's and double spear's dice the book's (RAV_DICE, unless "book_dice" is),
     Dragonsbane SL's metal (RAV_OBJECT_TYPES, unless
     "object_types" is), and the
     mod's item types after them (unless "mod_types" is),
@@ -4101,10 +4126,13 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     necks = NECKS_SKIP not in skip and single_table(types) != types
     if necks:
         types = single_table(types)
+    dice = DICE_SKIP not in skip and diced_table(types) != types
+    if dice:
+        types = diced_table(types)
     if "mod_types" not in skip:
         new[TYPES_CHUNK] = mod_types_table(types)
         done.append("mod_types")
-    elif weights or ranges or materials or rates or necks:
+    elif weights or ranges or materials or rates or necks or dice:
         new[TYPES_CHUNK] = types
     retyped = {} if "object_types" in skip else retyped_objects({**chunks, TYPES_CHUNK: types})
     if retyped:  # (Dragonsbane of SL's metal: RAV_OBJECT_TYPES; its copy of the type weighed below)
@@ -4160,10 +4188,10 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
         if made:
             new.update(made)
             done.append(ravarrows.SKIP)
-    if weights or ranges or materials or rates or necks:  # (the types' copies in the objects, the game's and those added above, in step with ALL 4)
+    if weights or ranges or materials or rates or necks or dice:  # (the types' copies in the objects, the game's and those added above, in step with ALL 4)
         new.update(weighted_objects({**chunks, **new}, air="mod_types" not in skip, weights=weights, ranges=ranges,
-                                    materials=materials, rates=rates, necks=necks))
-        done += ["weights"] * weights + ["melee_range"] * ranges + ["materials"] * materials + [RATES_SKIP] * rates + [NECKS_SKIP] * necks
+                                    materials=materials, rates=rates, necks=necks, dice=dice))
+        done += ["weights"] * weights + ["melee_range"] * ranges + ["materials"] * materials + [RATES_SKIP] * rates + [NECKS_SKIP] * necks + [DICE_SKIP] * dice
     if "item_shine" not in skip:  # (the sequel's still magic items' icons made to shine: ravshine)
         from . import ravshine
         shine = ravshine.chunks(chunks)

@@ -106,7 +106,9 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(equ("LC_KEYS"), inventoryart.FIRST)
         self.assertEqual(equ("LC_TOP"), addlist.WINDOW_Y)
         self.assertLess(equ("LC_ROW_WIDE"), addlist.ROW_WIDTH)
-        self.assertGreater(equ("LC_MOST"), gamepatch.CHARACTERS)
+        for helper in "dsclog.asm", "dsclog2.asm":
+            most = int(re.search(r"^LC_MOST\s+equ\s+(\d+)", source(helper), re.M).group(1))
+            self.assertGreater(most, gamepatch.CHARACTERS, helper)
         x, _, w, _ = addlist.WHO
         self.assertEqual(equ("LC_WHO_X"), x + w // 2)
         self.assertLess(equ("LC_WHO_WIDE"), w)

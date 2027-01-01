@@ -154,7 +154,8 @@ def to_hit(gd, attacker: Optional[int], target: Optional[int]) -> Optional[Tuple
 MARK = b"ENEMY"  # (the helpers' ENEMY_BITS stand behind it, right after LARGE_BITS)
 ENEMY_BYTES = sizes.MAP_COUNT // 2
 OFF, REQUEST, ASKED = ENEMY_BYTES, ENEMY_BYTES + 1, ENEMY_BYTES + 2  # (after them: ENEMY_OFF, ENEMY_REQ, ENEMY_ASKED)
-PART = ASKED + 2 + 404  # (and ENEMY_WORDS, a fixed room: where the next part of the tail starts)
+ENEMY_ROOM = 320
+PART = ASKED + 2 + ENEMY_ROOM  # (and ENEMY_WORDS, a fixed room: where the next part of the tail starts)
 
 
 def enemy_table(gd) -> bytes:

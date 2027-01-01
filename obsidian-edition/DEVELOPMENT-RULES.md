@@ -709,7 +709,7 @@ THAC0 is 4 over the set-up's. Tests: `test_piercing_attack` (`test_cahulaks`, `t
 
 These are Wake of the Ravager's weapons, brought to Shattered Lands. Their traits are for a specialist (`SPEC_OF` at `SPEC_SPECIAL` or above: its
 weapon spec chosen, specialized or a master) and come from
-[the Dark Sun weapons guide](https://www.geocities.ws/danach.geo/guide_1.html). The types (148-153, in `npcitems.TYPES`, in the Loader's copy of
+*The Complete Gladiator's Handbook*, pp. 35-38 (read on [a web copy](https://www.geocities.ws/danach.geo/guide_1.html)). The types (148-153, in `npcitems.TYPES`, in the Loader's copy of
 GPLDATA, `game.RAVAGER_TYPES`) and their kinds (16-21, `KIND_OF_TYPE`) are the Loader's. The sequel's net isn't brought over: it does no damage,
 so it is no weapon spec in either game. Both traits use the cahulaks' sites:
 
@@ -728,6 +728,9 @@ so it is no weapon spec in either game. Both traits use the cahulaks' sites:
 - **Wake of the Ravager's double spear** (its type 39) had a range of 2, and the Loader's copy makes it 1 (`ravager.RAV_RANGES`,
   `RAV_SKIP` name `melee_range`). The game takes a swing from 2 squares as a shot: the type's shots a round, DEX to hit and no STR on the
   damage. Test: `tests/test_ravtraits.py`.
+- **The sequel's dice** for its stone lotulis (61) were 2d4 and for its double spear 1d6. The Loader's copy has the book's
+  1d10 and 1d8 (p. 32), as Shattered Lands has (`ravager.RAV_DICE`, `RAV_SKIP` name `book_dice`), and their dice against a
+  large target go by kind: 1d12, and the double spear's the same.
 
 The window that picks a weapon spec has 22 slots in four rows (`PICK_FIRST` 8C0h on, past the kit
 pages' rows at 870h); the game's title lines are left empty (its `push` of the title's line is a
@@ -799,8 +802,6 @@ item types):
 | Crystal sword (35) | 1d10, two-handed | 3d6 | Two-handed with the two-handed sword's small die, not a long sword's |
 | Trikal (100) | 1d10 | 2d6 | A bladed polearm. The halberd is the PHB weapon with a 1d10 small die (1d10/2d6) |
 | Promere hammer (81) | 1d10, two-handed | 2d6 | A heavy two-handed weapon with a 1d10 small die: the halberd's large die too |
-| Lotulis (61) | 2d4, two-handed | 2d6 | The bardiche's 2d4/2d6. Dark Sun's own lotulis also does more to the large than to the small |
-| Double Spear (39) | 1d6, two-handed | 1d8 | The spear's 1d6/1d8 |
 | Toothed Club (89) | 1d8+2 | 1d6+3 | A spiked club: the morning star's large 1d6+1, the game's +2 kept. SL's club kind would have made it 1d3+2 |
 | Axe (48) | 1d6 | 1d4 | The hand axe's 1d6/1d4. The other Axe (8) is 1d8, the battle axe, and keeps the axe kind's 1d10 |
 | Pick (79) | 1d4+1, two-handed | 1d4 | The horseman's pick's 1d4+1/1d4. SL's pick kind assumes the mod's 1d6+1 footman's pick |
