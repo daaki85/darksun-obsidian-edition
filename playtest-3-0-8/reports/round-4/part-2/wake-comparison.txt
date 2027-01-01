@@ -1,0 +1,15 @@
+Chosen with Tab: Draxan (52 HP), unarmed needs 7+ (70%); Wooden Bow needs 5+ (80%), with Strong Draw 2+ (95%) - Enter attacks it
+Terrannus attacks Draxan with Wooden Bow (1d8): d20 = 9, needs 5+ (80%), hits AC 3, target AC 7 -> HIT
+    THAC0 16, +4 DEX = 12. Strong Draw: d20 = 16, needs 11 or less (STR 19 - 8) -> fails
+  Terrannus hits Draxan for 4: 1d8 = [4]
+  Draxan now 48/60 HP (-4)
+Thy'rokh's turn
+  Draxan now 1/60 HP (-47)
+Chosen with Tab: Draxan (1 HP), needs 5+ (80%) - Enter attacks it
+    Thy'rokh twirls the double spear: Draxan is at -1 to hit and damage this round and the next
+Thy'rokh attacks Draxan with Wooden Double Spear (1d8): d20 = 20 (natural 20), needs 5+ (80%), hits AC -9, target AC 6 -> HIT
+    THAC0 15, +3 STR, -3 wooden, +1 specialized, +3 Arena Acting = 11. AC 7, 1 better as Draxan parries with the lotulis = 6
+Thy'rokh uses Taunting on Draxan: d20 = 18, needs 19 or less (WIS 19) -> no effect, Draxan has WIS 16
+  Thy'rokh hits Draxan for 16: 1d8 = [6] -2 wooden +2 specialized +3 Arena Acting +7 STR 19
+  Draxan now 0/60 HP (-1)
+Draxan is killed

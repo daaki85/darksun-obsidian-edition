@@ -1,0 +1,415 @@
+~ Notaku stocks 5 of the mod's new items (no room for 5 more)
+~ Gerakis's Lotulis is put away in the backpack (it had been counted as held)
+~   Thy'rokh now 250/250 HP, was 75/75
+~ Thy'rokh is now a 9th level Gladiator
+~     max HP 75 -> 250 (+175)
+~ Thy'rokh has learned Taunting.
+~ Thy'rokh has learned Armor Skill.
+~ Thy'rokh has learned Arena Acting.
+~ Thy'rokh has learned Identify Weakness.
+~ Gerakis uses Wild Fighting when a fight starts.
+~   Gerakis now 250/250 HP, was 143/165
+~ Gerakis is now a 9th level Gladiator
+~     max HP 165 -> 250 (+85)
+~ Gerakis has learned Identify Weakness.
+~   Terrannus now 64/64 HP (+63)
+~ Thy'rokh attacks Draxan with Obsidian Chatchka +1 (1d6+3): d20 = 15, needs 8+ (65%), hits AC -5, target AC 2 -> HIT
+~     THAC0 15, +4 DEX, +1 weapon = 10
+~   Thy'rokh hits Draxan for 8: 1d6 = [5] +3 weapon
+~ Thy'rokh attacks Draxan with Obsidian Chatchka +1 (1d6+3): d20 = 5, needs 8+ (65%), hits AC 5, target AC 2 -> miss
+~     THAC0 15, +4 DEX, +1 weapon = 10
+~   Draxan now 62/70 HP (-8)
+Thy'rokh uses Arena Acting: d20 = 3, needs 14 or less (CHA 15 - 1) -> +3 to hit and damage in round 2
+Thy'rokh uses Identify Weakness: d20 = 10, needs 17 or less (WIS 19 - 2) -> double damage and -4 to hit in round 1
+Gerakis uses Armor Skill: d20 = 4, needs 13 or less (DEX 15 - 2) -> AC 1 better this fight
+Gerakis uses Arena Acting: d20 = 16, needs 13 or less (CHA 14 - 1) -> fails
+Gerakis uses Identify Weakness: d20 = 2, needs 13 or less (WIS 15 - 2) -> double damage and -4 to hit in round 1
+Round 1: Thy'rokh 33, Giant Snake 29, Terrannus 27, Draxan 27, Ar'Anda 27, Draxan 24, Gerakis 21
+    Thy'rokh 33 = 20 + 9 (0-9 roll) +4 DEX
+    Giant Snake 29 = 20 + 9 (0-9 roll)
+    Terrannus 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 163 (0-199 roll)
+    Draxan 27 = 20 + 7 (0-9 roll), tie broken by 129 (0-199 roll)
+    Ar'Anda 27 = 20 + 3 (0-9 roll) +4 DEX, tie broken by 93 (0-199 roll)
+    Draxan 24 = 20 + 2 (0-9 roll) +2 DEX
+    Gerakis 21 = 20 + 1 (0-9 roll)
+Gerakis fights wild: d20 = 3, needs 18 or less (CON 22 -4) -> 1 more melee attack a round and +3 damage, -3 to hit and AC 3 worse (10 at worst) for the fight
+Thy'rokh's turn
+Chosen with Tab: Draxan (62 HP), Wooden Double Spear needs 17+ (20%); Obsidian Chatchka +1 needs 13+ (40%) - Enter attacks it
+    Thy'rokh twirls the double spear: Draxan is at -1 to hit and damage this round and the next
+Thy'rokh attacks Draxan with Wooden Double Spear (1d8): d20 = 4, needs 16+ (25%), hits AC 14, target AC 2 -> miss
+    THAC0 15, +3 STR, -3 wooden, +1 specialized, -4 Identify Weakness = 18
+Thy'rokh uses Taunting on Draxan: d20 = 12, needs 19 or less (WIS 19) -> no effect, Draxan has WIS 14
+Thy'rokh attacks Draxan with Wooden Double Spear (1d8): d20 = 2, needs 16+ (25%), hits AC 16, target AC 2 -> miss
+    THAC0 15, +3 STR, -3 wooden, +1 specialized, -4 Identify Weakness = 18
+Thy'rokh attacks Draxan with its bite (1d4+1): d20 = 18, needs 17+ (20%), hits AC 1, target AC 2 -> HIT
+    THAC0 15, +3 STR, -3 off-hand and other, -4 Identify Weakness = 19
+  Thy'rokh hits Draxan for 20: (1d4 = [2] +1 bite +7 STR 19) x2 Identify Weakness
+    Paralyzing attack lasts 6 rounds (dice 2d8 = [1 + 5])
+Draxan's saving throw vs Paralyzing attack from Thy'rokh (paralysis/poison/death): d20 = 16 +1 CON 20 = 17, needs 10 (60% to save) -> saved
+  Draxan now 42/70 HP (-20)
+Giant Snake's turn
+Giant Snake attacks Thy'rokh: d20 = 10, needs 15+ (30%), hits AC 5, target AC 0 -> miss
+    THAC0 15 = 15
+Terrannus's turn
+  Draxan now 230/70 HP (+188)
+  Giant Snake now 120/36 HP (+84)
+Message: Terrannus GUARDS
+Draxan's turn
+Draxan attacks Thy'rokh with Obsidian Short Sword +2 (1d6+2): d20 = 10, needs 14+ (35%), hits AC 4, target AC 0 -> miss
+    THAC0 14, +2 weapon, -2 two weapons, main hand at DEX 14 = 14
+Draxan attacks Thy'rokh with Axe (1d8): d20 = 11, needs 18+ (15%), hits AC 7, target AC 0 -> miss
+    THAC0 14, -4 two weapons, off hand at DEX 14 = 18
+Ar'Anda's turn
+Ar'Anda hides in shadows: d100 = 54, needs 39 or less (78, halved in daylight) -> seen
+Message: Ar'Anda GUARDS
+Draxan's turn
+    Draxan twirls the double spear: Thy'rokh is at -1 to hit and damage this round and the next
+Draxan attacks Thy'rokh with Wooden Double Spear (1d8): d20 = 12, needs 12+ (45%), hits AC 0, target AC 0 -> HIT
+    THAC0 13, +4 STR, -3 wooden, +1 specialized, -1 the double spear's twirl = 12
+  Draxan hits Thy'rokh for 12: 1d8 = [3] -2 wooden +2 specialized -1 the double spear's twirl +10 STR 22
+Draxan attacks Thy'rokh with Wooden Double Spear (1d8): d20 = 14, needs 12+ (45%), hits AC -2, target AC 0 -> HIT
+    THAC0 13, +4 STR, -3 wooden, +1 specialized, -1 the double spear's twirl = 12
+  Draxan hits Thy'rokh for 11: 1d8 = [2] -2 wooden +2 specialized -1 the double spear's twirl +10 STR 22
+  Thy'rokh now 238/250 HP (-12)
+  Thy'rokh now 227/250 HP (-11)
+Gerakis's turn
+Chosen with Tab: Draxan (230 HP), needs 15+ (30%) - Enter attacks it
+Gerakis attacks Draxan with Wooden Double Spear (1d8): d20 = 18, needs 16+ (25%), hits AC -1, target AC 1 -> HIT
+    THAC0 14, +6 STR, -3 wooden, +1 specialized, -3 Wild Fighting, -4 Identify Weakness = 17
+Gerakis uses Taunting on Draxan: d20 = 7, needs 15 or less (WIS 15) -> no effect, Draxan has WIS 14
+  Gerakis hits Draxan for 44: (1d8 = [7] -2 wooden +2 specialized +3 Wild Fighting +12 STR 24) x2 Identify Weakness
+Gerakis attacks Draxan with Wooden Double Spear (1d8): d20 = 9, needs 16+ (25%), hits AC 8, target AC 1 -> miss
+    THAC0 14, +6 STR, -3 wooden, +1 specialized, -3 Wild Fighting, -4 Identify Weakness = 17
+  Draxan now 186/70 HP (-44)
+Gerakis attacks Draxan with Wooden Double Spear (1d8): d20 = 19, needs 16+ (25%), hits AC -2, target AC 1 -> HIT
+    THAC0 14, +6 STR, -3 wooden, +1 specialized, -3 Wild Fighting, -4 Identify Weakness = 17
+  Gerakis hits Draxan for 36: (1d8 = [3] -2 wooden +2 specialized +3 Wild Fighting +12 STR 24) x2 Identify Weakness
+    Gerakis makes an extra attack with the double spear on Giant Snake, beside Draxan (weapon spec: for 1 less damage)
+Gerakis attacks Giant Snake with Wooden Double Spear (1d8): d20 = 14, needs 12+ (45%), hits AC 3, target AC 5 -> HIT
+    THAC0 14, +6 STR, -3 wooden, +1 specialized, -3 Wild Fighting, -4 Identify Weakness = 17
+  Gerakis hits Giant Snake for 38: (1d8 = [5] -2 wooden +2 specialized +3 Wild Fighting +12 STR 24) x2 Identify Weakness -2 second foe
+  Draxan now 150/70 HP (-36)
+  Giant Snake now 82/36 HP (-38)
+Round 2: Draxan 32, Thy'rokh 31, Ar'Anda 26, Draxan 26, Gerakis 24, Terrannus 22, Giant Snake 20
+    Draxan 32 = 20 + 9 (0-9 roll) +3 DEX
+    Thy'rokh 31 = 20 + 7 (0-9 roll) +4 DEX
+    Ar'Anda 26 = 20 + 2 (0-9 roll) +4 DEX, tie broken by 154 (0-199 roll)
+    Draxan 26 = 20 + 6 (0-9 roll), tie broken by 44 (0-199 roll)
+    Gerakis 24 = 20 + 4 (0-9 roll)
+    Terrannus 22 = 20 + 0 (0-9 roll) +2 DEX
+    Giant Snake 20 = 20 + 0 (0-9 roll)
+    Draxan twirls the double spear: Terrannus is at -1 to hit and damage this round and the next
+Draxan attacks Terrannus with Wooden Double Spear (1d8): d20 = 12, needs 11+ (50%), hits AC 1, target AC 2 -> HIT
+    THAC0 13, +3 STR, -3 wooden, +1 specialized, -1 the double spear's twirl = 13
+  Draxan hits Terrannus for 13: 1d8 = [6] -2 wooden +2 specialized -1 the double spear's twirl +8 STR 20
+Draxan's turn
+Draxan attacks Terrannus with Wooden Double Spear (1d8): d20 = 8, needs 11+ (50%), hits AC 5, target AC 2 -> miss
+    THAC0 13, +3 STR, -3 wooden, +1 specialized, -1 the double spear's twirl = 13
+  Terrannus now 51/64 HP (-13)
+    Draxan makes an extra attack with the double spear on Ar'Anda, beside Terrannus (weapon spec: for 1 less damage)
+    Draxan twirls the double spear: Ar'Anda is at -1 to hit and damage this round and the next
+Draxan attacks Ar'Anda with Wooden Double Spear (1d8): d20 = 6, needs 9+ (60%), hits AC 7, target AC 4 -> miss
+    THAC0 13, +3 STR, -3 wooden, +1 specialized, -1 the double spear's twirl = 13
+Thy'rokh's turn
+  Draxan now 120/60 HP (+60)
+  Giant Snake now 1/36 HP (-81)
+Chosen with Tab: Draxan (120 HP), needs 5+ (80%) - Enter attacks it
+    Thy'rokh twirls the double spear: Draxan is at -1 to hit and damage this round and the next
+Thy'rokh attacks Draxan with Wooden Double Spear (1d8): d20 = 16, needs 5+ (80%), hits AC -4, target AC 7 -> HIT
+    THAC0 15, +3 STR, -3 wooden, +1 specialized, +3 Arena Acting, -1 the double spear's twirl = 12
+  Thy'rokh hits Draxan for 17: 1d8 = [8] -2 wooden +2 specialized +3 Arena Acting -1 the double spear's twirl +7 STR 19
+Thy'rokh attacks Draxan with Wooden Double Spear (1d8): d20 = 1 (natural 1), needs 5+ (80%), hits AC 11, target AC 7 -> miss
+    THAC0 15, +3 STR, -3 wooden, +1 specialized, +3 Arena Acting, -1 the double spear's twirl = 12
+  Draxan now 103/60 HP (-17)
+    Thy'rokh makes an extra attack with the double spear on Giant Snake, beside Draxan (weapon spec: for 1 less damage)
+Thy'rokh attacks Giant Snake with Wooden Double Spear (1d8): d20 = 12, needs 7+ (70%), hits AC 0, target AC 5 -> HIT
+    THAC0 15, +3 STR, -3 wooden, +1 specialized, +3 Arena Acting, -1 the double spear's twirl = 12
+  Thy'rokh hits Giant Snake for 10: 1d8 = [2] -2 wooden +2 specialized +3 Arena Acting -1 the double spear's twirl +7 STR 19 -1 second foe
+Thy'rokh attacks Draxan with its bite (1d4+1): d20 = 2, needs 6+ (75%), hits AC 11, target AC 7 -> miss
+    THAC0 15, +3 STR, -3 off-hand and other, +3 Arena Acting, -1 the double spear's twirl = 13
+  Giant Snake now 0/36 HP (-1)
+Giant Snake is killed
+XP for Giant Snake (worth 650):
+  Ar'Anda +59 XP (+5 bonus: Preserver, INT 18; Psionicist, CON 17 WIS 18; Thief, DEX 21)
+  Terrannus +178 XP (+16 bonus: Cleric, WIS 19)
+  Thy'rokh +178 XP (+16 bonus: Gladiator, STR 19)
+  Gerakis +178 XP (+16 bonus: Gladiator, STR 24)
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Draxan is right beside them
+Draxan's turn
+Draxan attacks Thy'rokh with Obsidian Short Sword +2 (1d6+2): d20 = 7, needs 15+ (30%), hits AC 8, target AC 0 -> miss
+    THAC0 14, +2 weapon, -2 two weapons, main hand at DEX 14, -1 the double spear's twirl = 15
+Draxan attacks Thy'rokh with Axe (1d8): d20 = 13, needs 19+ (10%), hits AC 6, target AC 0 -> miss
+    THAC0 14, -4 two weapons, off hand at DEX 14, -1 the double spear's twirl = 19
+Gerakis's turn
+Chosen with Tab: Draxan (150 HP), needs 12+ (45%) - Enter attacks it
+Gerakis attacks Draxan with Wooden Double Spear (1d8): d20 = 20 (natural 20), needs 12+ (45%), hits AC -7, target AC 1 -> HIT
+    THAC0 14, +6 STR, -3 wooden, +1 specialized, -3 Wild Fighting = 13
+  Gerakis hits Draxan for 20: 1d8 = [5] -2 wooden +2 specialized +3 Wild Fighting +12 STR 24
+Gerakis attacks Draxan with Wooden Double Spear (1d8): d20 = 9, needs 12+ (45%), hits AC 4, target AC 1 -> miss
+    THAC0 14, +6 STR, -3 wooden, +1 specialized, -3 Wild Fighting = 13
+  Draxan now 130/70 HP (-20)
+Gerakis attacks Draxan with Wooden Double Spear (1d8): d20 = 4, needs 12+ (45%), hits AC 9, target AC 1 -> miss
+    THAC0 14, +6 STR, -3 wooden, +1 specialized, -3 Wild Fighting = 13
+Terrannus's turn
+Message: Terrannus GUARDS
+Round 3: Thy'rokh 32, Draxan 31, Draxan 29, Gerakis 28, Terrannus 28, Ar'Anda 24
+    Thy'rokh 32 = 20 + 8 (0-9 roll) +4 DEX
+    Draxan 31 = 20 + 8 (0-9 roll) +3 DEX
+    Draxan 29 = 20 + 9 (0-9 roll)
+    Gerakis 28 = 20 + 8 (0-9 roll), tie broken by 84 (0-199 roll)
+    Terrannus 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 12 (0-199 roll)
+    Ar'Anda 24 = 20 + 0 (0-9 roll) +4 DEX
+Thy'rokh's turn
+Message: Thy'rokh GUARDS
+Draxan's turn
+Draxan attacks Gerakis with Stone Lotulis (1d10): d20 = 9, needs 4+ (85%), hits AC 2, target AC 7 -> HIT
+    THAC0 13, +3 STR, -2 stone, +1 specialized = 11
+  Draxan hits Gerakis for 10: 1d12 = [1] -1 stone +2 specialized (1d12 instead of 1d10: a large target) +8 STR 20
+Draxan attacks Gerakis with Stone Lotulis (1d10): d20 = 13, needs 4+ (85%), hits AC -2, target AC 7 -> HIT
+    THAC0 13, +3 STR, -2 stone, +1 specialized = 11
+  Draxan hits Gerakis for 13: 1d12 = [4] -1 stone +2 specialized (1d12 instead of 1d10: a large target) +8 STR 20
+  Gerakis now 240/250 HP (-10)
+  Gerakis now 227/250 HP (-13)
+Draxan's turn
+Draxan walks out of Ar'Anda's reach: an attack of opportunity (1 more this round)
+Ar'Anda attacks Draxan with Longsword +1 (1d8+1): d20 = 7, needs 8+ (65%), hits AC 8, target AC 7 -> miss
+    THAC0 17, +2 STR, +1 weapon, -1 the double spear's twirl = 15
+Draxan walks out of Gerakis's reach: an attack of opportunity (3 more this round)
+Gerakis attacks Draxan with Wooden Double Spear (1d8): d20 = 5, needs 6+ (75%), hits AC 8, target AC 7 -> miss
+    THAC0 14, +6 STR, -3 wooden, +1 specialized, -3 Wild Fighting = 13
+Draxan attacks Gerakis with Obsidian Short Sword +2 (1d6+2): d20 = 20 (natural 20), needs 8+ (65%), hits AC -5, target AC 7 -> HIT
+    THAC0 14, +2 weapon, -2 two weapons, main hand at DEX 14, -1 the double spear's twirl = 15
+  Draxan hits Gerakis for 5: 1d8 = [4] +2 weapon -1 the double spear's twirl (1d8 instead of 1d6: a large target)
+Draxan attacks Gerakis with Axe (1d8): d20 = 7, needs 12+ (45%), hits AC 12, target AC 7 -> miss
+    THAC0 14, -4 two weapons, off hand at DEX 14, -1 the double spear's twirl = 19
+  Gerakis now 222/250 HP (-5)
+Terrannus's turn
+Round 4: Draxan 32, Ar'Anda 30, Terrannus 29, Thy'rokh 28, Draxan 28, Gerakis 26
+    Draxan 32 = 20 + 9 (0-9 roll) +3 DEX
+    Ar'Anda 30 = 20 + 6 (0-9 roll) +4 DEX
+    Terrannus 29 = 20 + 7 (0-9 roll) +2 DEX
+    Thy'rokh 28 = 20 + 4 (0-9 roll) +4 DEX, tie broken by 133 (0-199 roll)
+    Draxan 28 = 20 + 8 (0-9 roll), tie broken by 6 (0-199 roll)
+    Gerakis 26 = 20 + 6 (0-9 roll)
+Draxan attacks Gerakis with Stone Lotulis (1d10): d20 = 8, needs 4+ (85%), hits AC 3, target AC 7 -> HIT
+    THAC0 13, +3 STR, -2 stone, +1 specialized = 11
+  Draxan hits Gerakis for 17: 1d12 = [8] -1 stone +2 specialized (1d12 instead of 1d10: a large target) +8 STR 20
+Draxan's turn
+Draxan attacks Gerakis with Stone Lotulis (1d10): d20 = 6, needs 4+ (85%), hits AC 5, target AC 7 -> HIT
+    THAC0 13, +3 STR, -2 stone, +1 specialized = 11
+  Draxan hits Gerakis for 20: 1d12 = [11] -1 stone +2 specialized (1d12 instead of 1d10: a large target) +8 STR 20
+  Gerakis now 205/250 HP (-17)
+  Gerakis now 185/250 HP (-20)
+Ar'Anda's turn
+Ar'Anda hides in shadows: d100 = 61, needs 39 or less (78, halved in daylight) -> seen
+Terrannus's turn
+Thy'rokh's turn
+Draxan's turn
+Draxan attacks Thy'rokh with Obsidian Short Sword +2 (1d6+2): d20 = 15, needs 14+ (35%), hits AC -1, target AC 0 -> HIT
+    THAC0 14, +2 weapon, -2 two weapons, main hand at DEX 14 = 14
+  Draxan hits Thy'rokh for 5: 1d8 = [3] +2 weapon (1d8 instead of 1d6: a large target)
+Draxan attacks Thy'rokh with Axe (1d8): d20 = 7, needs 18+ (15%), hits AC 11, target AC 0 -> miss
+    THAC0 14, -4 two weapons, off hand at DEX 14 = 18
+  Thy'rokh now 222/250 HP (-5)
+Gerakis's turn
+Chosen with Tab: Draxan (130 HP), needs 12+ (45%) - Enter attacks it
+Gerakis attacks Draxan with Stone Lotulis (1d10): d20 = 16, needs 12+ (45%), hits AC -4, target AC 0 -> HIT
+    THAC0 14, +6 STR, -2 stone, +1 specialized, -3 Wild Fighting = 12. AC 1, 1 better as Draxan parries with the lotulis = 0
+  Gerakis hits Draxan for 21: 1d10 = [5] -1 stone +2 specialized +3 Wild Fighting +12 STR 24
+Gerakis attacks Draxan with Stone Lotulis (1d10): d20 = 19, needs 12+ (45%), hits AC -7, target AC 0 -> HIT
+    THAC0 14, +6 STR, -2 stone, +1 specialized, -3 Wild Fighting = 12. AC 1, 1 better as Draxan parries with the lotulis = 0
+  Gerakis hits Draxan for 17: 1d10 = [1] -1 stone +2 specialized +3 Wild Fighting +12 STR 24
+  Draxan now 109/70 HP (-21)
+    Gerakis's last attack with the lotulis goes to Draxan, beside Draxan (weapon spec: the last attack goes to a second enemy)
+Gerakis attacks Draxan with Stone Lotulis (1d10): d20 = 1 (natural 1), needs 5+ (80%), hits AC 11, target AC 7 -> miss
+    THAC0 14, +6 STR, -2 stone, +1 specialized, -3 Wild Fighting = 12
+  Draxan now 92/70 HP (-17)
+Round 5: Ar'Anda 33, Thy'rokh 33, Draxan 32, Draxan 28, Terrannus 26, Gerakis 26
+    Ar'Anda 33 = 20 + 9 (0-9 roll) +4 DEX, tie broken by 67 (0-199 roll)
+    Thy'rokh 33 = 20 + 9 (0-9 roll) +4 DEX, tie broken by 57 (0-199 roll)
+    Draxan 32 = 20 + 9 (0-9 roll) +3 DEX
+    Draxan 28 = 20 + 8 (0-9 roll)
+    Terrannus 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 96 (0-199 roll)
+    Gerakis 26 = 20 + 6 (0-9 roll), tie broken by 3 (0-199 roll)
+Ar'Anda's turn
+Ar'Anda can't hide in shadows: Draxan is right beside them
+Thy'rokh's turn
+Draxan's turn
+Draxan attacks Gerakis with Stone Lotulis (1d10): d20 = 9, needs 5+ (80%), hits AC 2, target AC 6 -> HIT
+    THAC0 13, +3 STR, -2 stone, +1 specialized = 11. AC 7, 1 better as Gerakis parries with the lotulis = 6
+  Draxan hits Gerakis for 21: 1d12 = [12] -1 stone +2 specialized (1d12 instead of 1d10: a large target) +8 STR 20
+Draxan attacks Gerakis with Stone Lotulis (1d10): d20 = 15, needs 5+ (80%), hits AC -4, target AC 6 -> HIT
+    THAC0 13, +3 STR, -2 stone, +1 specialized = 11. AC 7, 1 better as Gerakis parries with the lotulis = 6
+  Draxan hits Gerakis for 12: 1d12 = [3] -1 stone +2 specialized (1d12 instead of 1d10: a large target) +8 STR 20
+  Gerakis now 164/250 HP (-21)
+  Gerakis now 152/250 HP (-12)
+Draxan's turn
+Draxan walks out of Terrannus's reach: an attack of opportunity (1 more this round)
+Terrannus attacks Draxan with Longsword +1 (1d8+1): d20 = 19, needs 5+ (80%), hits AC -7, target AC 7 -> HIT
+    THAC0 16, +3 STR, +1 weapon = 12
+  Terrannus hits Draxan for 14: 1d8 = [6] +1 weapon +7 STR 19
+  Draxan now 89/60 HP (-14)
+Draxan attacks Ar'Anda with Obsidian Short Sword +2 (1d6+2): d20 = 12, needs 10+ (55%), hits AC 2, target AC 4 -> HIT
+    THAC0 14, +2 weapon, -2 two weapons, main hand at DEX 14 = 14
+  Draxan hits Ar'Anda for 5: 1d6 = [3] +2 weapon
+Draxan attacks Ar'Anda with Axe (1d8): d20 = 6, needs 14+ (35%), hits AC 12, target AC 4 -> miss
+    THAC0 14, -4 two weapons, off hand at DEX 14 = 18
+  Ar'Anda now 43/48 HP (-5)
+Gerakis's turn
+Chosen with Tab: Draxan (92 HP), needs 12+ (45%) - Enter attacks it
+Gerakis attacks Draxan with Stone Lotulis (1d10): d20 = 5, needs 12+ (45%), hits AC 7, target AC 0 -> miss
+    THAC0 14, +6 STR, -2 stone, +1 specialized, -3 Wild Fighting = 12. AC 1, 1 better as Draxan parries with the lotulis = 0
+Gerakis attacks Draxan with Stone Lotulis (1d10): d20 = 6, needs 12+ (45%), hits AC 6, target AC 0 -> miss
+    THAC0 14, +6 STR, -2 stone, +1 specialized, -3 Wild Fighting = 12. AC 1, 1 better as Draxan parries with the lotulis = 0
+Gerakis attacks Draxan with Stone Lotulis (1d10): d20 = 20 (natural 20), needs 12+ (45%), hits AC -8, target AC 0 -> HIT
+    THAC0 14, +6 STR, -2 stone, +1 specialized, -3 Wild Fighting = 12. AC 1, 1 better as Draxan parries with the lotulis = 0
+  Gerakis hits Draxan for 25: 1d10 = [9] -1 stone +2 specialized +3 Wild Fighting +12 STR 24
+  Draxan now 67/70 HP (-25)
+Round 6: Draxan 30, Thy'rokh 30, Gerakis 29, Ar'Anda 27, Terrannus 22, Draxan 21
+    Draxan 30 = 20 + 7 (0-9 roll) +3 DEX, tie broken by 154 (0-199 roll)
+    Thy'rokh 30 = 20 + 6 (0-9 roll) +4 DEX, tie broken by 129 (0-199 roll)
+    Gerakis 29 = 20 + 9 (0-9 roll)
+    Ar'Anda 27 = 20 + 3 (0-9 roll) +4 DEX
+    Terrannus 22 = 20 + 0 (0-9 roll) +2 DEX
+    Draxan 21 = 20 + 1 (0-9 roll)
+Draxan's turn
+Draxan attacks Gerakis with Stone Lotulis (1d10): d20 = 16, needs 5+ (80%), hits AC -5, target AC 6 -> HIT
+    THAC0 13, +3 STR, -2 stone, +1 specialized = 11. AC 7, 1 better as Gerakis parries with the lotulis = 6
+  Draxan hits Gerakis for 12: 1d12 = [3] -1 stone +2 specialized (1d12 instead of 1d10: a large target) +8 STR 20
+Draxan attacks Gerakis with Stone Lotulis (1d10): d20 = 14, needs 5+ (80%), hits AC -3, target AC 6 -> HIT
+    THAC0 13, +3 STR, -2 stone, +1 specialized = 11. AC 7, 1 better as Gerakis parries with the lotulis = 6
+  Draxan hits Gerakis for 18: 1d12 = [9] -1 stone +2 specialized (1d12 instead of 1d10: a large target) +8 STR 20
+  Gerakis now 140/250 HP (-12)
+  Gerakis now 122/250 HP (-18)
+Thy'rokh's turn
+Gerakis's turn
+Chosen with Tab: Draxan (67 HP), needs 12+ (45%) - Enter attacks it
+Gerakis attacks Draxan with Stone Lotulis (1d10): d20 = 5, needs 12+ (45%), hits AC 7, target AC 0 -> miss
+    THAC0 14, +6 STR, -2 stone, +1 specialized, -3 Wild Fighting = 12. AC 1, 1 better as Draxan parries with the lotulis = 0
+Gerakis attacks Draxan with Stone Lotulis (1d10): d20 = 20 (natural 20), needs 12+ (45%), hits AC -8, target AC 0 -> HIT
+    THAC0 14, +6 STR, -2 stone, +1 specialized, -3 Wild Fighting = 12. AC 1, 1 better as Draxan parries with the lotulis = 0
+  Gerakis hits Draxan for 25: 1d10 = [9] -1 stone +2 specialized +3 Wild Fighting +12 STR 24
+Gerakis attacks Draxan with Stone Lotulis (1d10): d20 = 4, needs 12+ (45%), hits AC 8, target AC 0 -> miss
+    THAC0 14, +6 STR, -2 stone, +1 specialized, -3 Wild Fighting = 12. AC 1, 1 better as Draxan parries with the lotulis = 0
+  Draxan now 42/70 HP (-25)
+Ar'Anda's turn
+Ar'Anda hides in shadows: d100 = 73, needs 39 or less (78, halved in daylight) -> seen
+Terrannus's turn
+Draxan's turn
+Draxan attacks Gerakis with Obsidian Short Sword +2 (1d6+2): d20 = 17, needs 8+ (65%), hits AC -3, target AC 6 -> HIT
+    THAC0 14, +2 weapon, -2 two weapons, main hand at DEX 14 = 14. AC 7, 1 better as Gerakis parries with the lotulis = 6
+  Draxan hits Gerakis for 7: 1d8 = [5] +2 weapon (1d8 instead of 1d6: a large target)
+Draxan attacks Gerakis with Axe (1d8): d20 = 19, needs 12+ (45%), hits AC -1, target AC 6 -> HIT
+    THAC0 14, -4 two weapons, off hand at DEX 14 = 18. AC 7, 1 better as Gerakis parries with the lotulis = 6
+  Draxan hits Gerakis for 6: 1d10 = [6] (1d10 instead of 1d8: a large target)
+  Gerakis now 115/250 HP (-7)
+  Gerakis now 109/250 HP (-6)
+Round 7: Terrannus 31, Draxan 29, Draxan 29, Thy'rokh 27, Gerakis 26, Ar'Anda 25
+    Terrannus 31 = 20 + 9 (0-9 roll) +2 DEX
+    Draxan 29 = 20 + 6 (0-9 roll) +3 DEX, tie broken by 183 (0-199 roll)
+    Draxan 29 = 20 + 9 (0-9 roll), tie broken by 53 (0-199 roll)
+    Thy'rokh 27 = 20 + 3 (0-9 roll) +4 DEX
+    Gerakis 26 = 20 + 6 (0-9 roll)
+    Ar'Anda 25 = 20 + 1 (0-9 roll) +4 DEX
+Terrannus's turn
+Draxan attacks Gerakis with Stone Lotulis (1d10): d20 = 16, needs 5+ (80%), hits AC -5, target AC 6 -> HIT
+    THAC0 13, +3 STR, -2 stone, +1 specialized = 11. AC 7, 1 better as Gerakis parries with the lotulis = 6
+  Draxan hits Gerakis for 12: 1d12 = [3] -1 stone +2 specialized (1d12 instead of 1d10: a large target) +8 STR 20
+Draxan's turn
+Draxan attacks Gerakis with Stone Lotulis (1d10): d20 = 12, needs 5+ (80%), hits AC -1, target AC 6 -> HIT
+    THAC0 13, +3 STR, -2 stone, +1 specialized = 11. AC 7, 1 better as Gerakis parries with the lotulis = 6
+  Draxan hits Gerakis for 15: 1d12 = [6] -1 stone +2 specialized (1d12 instead of 1d10: a large target) +8 STR 20
+  Gerakis now 97/250 HP (-12)
+  Gerakis now 82/250 HP (-15)
+Draxan's turn
+Draxan walks out of Gerakis's reach: an attack of opportunity (3 more this round)
+Gerakis attacks Draxan with Stone Lotulis (1d10): d20 = 7, needs 5+ (80%), hits AC 5, target AC 7 -> HIT
+    THAC0 14, +6 STR, -2 stone, +1 specialized, -3 Wild Fighting = 12
+  Gerakis hits Draxan for 20: 1d10 = [4] -1 stone +2 specialized +3 Wild Fighting +12 STR 24
+  Draxan now 69/60 HP (-20)
+Draxan attacks Gerakis with Obsidian Short Sword +2 (1d6+2): d20 = 9, needs 8+ (65%), hits AC 5, target AC 6 -> HIT
+    THAC0 14, +2 weapon, -2 two weapons, main hand at DEX 14 = 14. AC 7, 1 better as Gerakis parries with the lotulis = 6
+  Draxan hits Gerakis for 3: 1d8 = [1] +2 weapon (1d8 instead of 1d6: a large target)
+Draxan attacks Gerakis with Axe (1d8): d20 = 5, needs 12+ (45%), hits AC 13, target AC 6 -> miss
+    THAC0 14, -4 two weapons, off hand at DEX 14 = 18. AC 7, 1 better as Gerakis parries with the lotulis = 6
+  Gerakis now 79/250 HP (-3)
+Thy'rokh's turn
+Ar'Anda's turn
+Ar'Anda hides in shadows: d100 = 55, needs 39 or less (78, halved in daylight) -> seen
+Round 8: Terrannus 29, Thy'rokh 29, Draxan 29, Ar'Anda 25, Draxan 23, Gerakis 23
+    Terrannus 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 121 (0-199 roll)
+    Thy'rokh 29 = 20 + 5 (0-9 roll) +4 DEX, tie broken by 119 (0-199 roll)
+    Draxan 29 = 20 + 6 (0-9 roll) +3 DEX, tie broken by 31 (0-199 roll)
+    Ar'Anda 25 = 20 + 1 (0-9 roll) +4 DEX
+    Draxan 23 = 20 + 3 (0-9 roll), tie broken by 65 (0-199 roll)
+    Gerakis 23 = 20 + 3 (0-9 roll), tie broken by 33 (0-199 roll)
+Terrannus's turn
+Thy'rokh's turn
+Draxan's turn
+Draxan attacks Gerakis with Stone Lotulis (1d10): d20 = 13, needs 5+ (80%), hits AC -2, target AC 6 -> HIT
+    THAC0 13, +3 STR, -2 stone, +1 specialized = 11. AC 7, 1 better as Gerakis parries with the lotulis = 6
+  Draxan hits Gerakis for 11: 1d12 = [2] -1 stone +2 specialized (1d12 instead of 1d10: a large target) +8 STR 20
+Draxan attacks Gerakis with Stone Lotulis (1d10): d20 = 20 (natural 20), needs 5+ (80%), hits AC -9, target AC 6 -> HIT
+    THAC0 13, +3 STR, -2 stone, +1 specialized = 11. AC 7, 1 better as Gerakis parries with the lotulis = 6
+  Draxan hits Gerakis for 18: 1d12 = [9] -1 stone +2 specialized (1d12 instead of 1d10: a large target) +8 STR 20
+  Gerakis now 68/250 HP (-11)
+  Gerakis now 50/250 HP (-18)
+Ar'Anda's turn
+Ar'Anda hides in shadows: d100 = 52, needs 39 or less (78, halved in daylight) -> seen
+Draxan's turn
+Draxan attacks Gerakis with Obsidian Short Sword +2 (1d6+2): d20 = 13, needs 8+ (65%), hits AC 1, target AC 6 -> HIT
+    THAC0 14, +2 weapon, -2 two weapons, main hand at DEX 14 = 14. AC 7, 1 better as Gerakis parries with the lotulis = 6
+  Draxan hits Gerakis for 6: 1d8 = [4] +2 weapon (1d8 instead of 1d6: a large target)
+Draxan attacks Gerakis with Axe (1d8): d20 = 2, needs 12+ (45%), hits AC 16, target AC 6 -> miss
+    THAC0 14, -4 two weapons, off hand at DEX 14 = 18. AC 7, 1 better as Gerakis parries with the lotulis = 6
+  Gerakis now 44/250 HP (-6)
+Gerakis's turn
+  Ar'Anda now 48/48 HP (+5)
+  Terrannus now 64/64 HP (+13)
+  Thy'rokh now 250/250 HP (+28)
+  Gerakis now 250/250 HP (+206)
+  Draxan now 1/70 HP (-41)
+  Draxan now 1/60 HP (-68)
+Chosen with Tab: Draxan (1 HP), needs 13+ (40%) - Enter attacks it
+Gerakis attacks Draxan with Wooden Double Spear (1d8): d20 = 1 (natural 1), needs 13+ (40%), hits AC 12, target AC 0 -> miss
+    THAC0 14, +6 STR, -3 wooden, +1 specialized, -3 Wild Fighting = 13. AC 1, 1 better as Draxan parries with the lotulis = 0
+Gerakis attacks Draxan with Wooden Double Spear (1d8): d20 = 19, needs 13+ (40%), hits AC -6, target AC 0 -> HIT
+    THAC0 14, +6 STR, -3 wooden, +1 specialized, -3 Wild Fighting = 13. AC 1, 1 better as Draxan parries with the lotulis = 0
+  Gerakis hits Draxan for 18: 1d8 = [3] -2 wooden +2 specialized +3 Wild Fighting +12 STR 24
+  Draxan now 0/70 HP (-1)
+Draxan is killed
+XP for Draxan (worth 4,000):
+  Ar'Anda +366 XP (+33 bonus: Preserver, INT 18; Psionicist, CON 17 WIS 18; Thief, DEX 21)
+  Terrannus +1,100 XP (+100 bonus: Cleric, WIS 19)
+  Thy'rokh +1,100 XP (+100 bonus: Gladiator, STR 19)
+  Gerakis +1,100 XP (+100 bonus: Gladiator, STR 24)
+Chosen with Tab: Draxan (1 HP), needs 6+ (75%) - Enter attacks it
+Gerakis attacks Draxan with Wooden Double Spear (1d8): d20 = 1 (natural 1), needs 6+ (75%), hits AC 12, target AC 7 -> miss
+    THAC0 14, +6 STR, -3 wooden, +1 specialized, -3 Wild Fighting = 13
+Round 9: Thy'rokh 30, Draxan 27, Terrannus 27, Ar'Anda 26, Gerakis 25
+    Thy'rokh 30 = 20 + 6 (0-9 roll) +4 DEX
+    Draxan 27 = 20 + 7 (0-9 roll), tie broken by 114 (0-199 roll)
+    Terrannus 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 92 (0-199 roll)
+    Ar'Anda 26 = 20 + 2 (0-9 roll) +4 DEX
+    Gerakis 25 = 20 + 5 (0-9 roll)
+Thy'rokh's turn
+Chosen with Tab: Draxan (1 HP), Wooden Double Spear needs 7+ (70%); Obsidian Chatchka +1 needs 3+ (90%) - Enter attacks it
+Thy'rokh attacks Draxan with Wooden Double Spear (1d8): d20 = 18, needs 7+ (70%), hits AC -4, target AC 7 -> HIT
+    THAC0 15, +3 STR, -3 wooden, +1 specialized = 14
+  Thy'rokh hits Draxan for 8: 1d8 = [1] -2 wooden +2 specialized +7 STR 19
+  Draxan now 0/60 HP (-1)
+Draxan is killed
+Ar'Anda's turn
+Ar'Anda hides in shadows: d100 = 63, needs 39 or less (78, halved in daylight) -> seen
+    Thy'rokh regains 8 PSP (61 -> 69)
+XP for Draxan (worth 4,000):
+  Ar'Anda +366 XP (+33 bonus: Preserver, INT 18; Psionicist, CON 17 WIS 18; Thief, DEX 21)
+  Terrannus +1,100 XP (+100 bonus: Cleric, WIS 19)
+  Thy'rokh +1,100 XP (+100 bonus: Gladiator, STR 19)
+  Gerakis +1,100 XP (+100 bonus: Gladiator, STR 24)
+Fight over: 9 rounds, 3 kills; the party dealt 300 damage and took 252
+    Thy'rokh: 4 of 8 attacks hit, 39 dealt, 2 kills, took 28
+    Gerakis: 10 of 21 attacks hit, 247 dealt, 1 kill, took 206
+    Terrannus: 1 of 1 attacks hit, 14 dealt, took 13
+    Ar'Anda: 0 of 1 attacks hit, took 5

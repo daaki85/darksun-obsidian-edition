@@ -1,0 +1,667 @@
+Guards!
+Jenna has learned Taunting.
+Jenna has learned Armor Skill.
+Jenna has learned Arena Acting.
+Jenna has learned Identify Weakness.
+  Jenna now 250/250 HP, was 24/24
+Jenna is now a 9th level Gladiator
+    max HP 24 -> 250 (+226)
+  Ester now 250/250 HP, was 25/25
+Ester has learned Taunting.
+Ester has learned Armor Skill.
+Ester has learned Arena Acting.
+Ester has learned Identify Weakness.
+Ester is now a 9th level Gladiator
+    max HP 25 -> 250 (+225)
+Jenna's Long Sword is put away in the backpack (it had been counted as held)
+Ester's Long Sword is put away in the backpack (it had been counted as held)
+  Lex now 220/220 HP (+192)
+  Seneca now 220/220 HP, was 21/21
+Jenna uses Armor Skill: d20 = 9, needs 18 or less (DEX 20 - 2) -> AC 1 better this fight
+Jenna uses Arena Acting: d20 = 1, needs 9 or less (CHA 10 - 1) -> +3 to hit and damage in round 2
+Jenna uses Identify Weakness: d20 = 15, needs 18 or less (WIS 20 - 2) -> double damage and -4 to hit in round 1
+Ester uses Armor Skill: d20 = 9, needs 19 or less (DEX 22 - 2) -> AC 1 better this fight
+Ester uses Arena Acting: d20 = 11, needs 5 or less (CHA 6 - 1) -> fails
+Ester uses Identify Weakness: d20 = 19, needs 17 or less (WIS 19 - 2) -> fails
+Round 1: Arena Guard 30, Arena Guard 30, Seneca 30, Jenna 28, Arena Guard 26, Lex 24, Ester 24, Arena Guard 22, Templar 22, Guard 21
+    Arena Guard 30 = 20 + 8 (0-9 roll) +2 DEX, tie broken by 118 (0-199 roll)
+    Arena Guard 30 = 20 + 8 (0-9 roll) +2 DEX, tie broken by 112 (0-199 roll)
+    Seneca 30 = 20 + 6 (0-9 roll) +4 DEX, tie broken by 71 (0-199 roll)
+    Jenna 28 = 20 + 5 (0-9 roll) +3 DEX
+    Arena Guard 26 = 20 + 4 (0-9 roll) +2 DEX
+    Lex 24 = 20 + 0 (0-9 roll) +4 DEX, tie broken by 180 (0-199 roll)
+    Ester 24 = 20 + 0 (0-9 roll) +4 DEX, tie broken by 91 (0-199 roll)
+    Arena Guard 22 = 20 + 0 (0-9 roll) +2 DEX, tie broken by 21 (0-199 roll)
+    Templar 22 = 20 + 2 (0-9 roll), tie broken by 4 (0-199 roll)
+    Guard 21 = 20 + 3 (0-9 roll) -2 Myrmidon
+Arena Guard's turn
+Arena Guard attacks Ester with Wooden Bow (1d8): d20 = 11, needs 15+ (30%), hits AC 5, target AC 1 -> miss
+    THAC0 18, +2 DEX = 16
+Arena Guard attacks Ester with Wooden Bow (1d8): d20 = 16, needs 15+ (30%), hits AC 0, target AC 1 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Ester for 1: 1d8 = [1]
+  Ester now 249/250 HP (-1)
+Arena Guard's turn
+Arena Guard attacks Lex with Wooden Bow (1d8): d20 = 15, needs 13+ (40%), hits AC 1, target AC 3 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Lex for 1: 1d8 = [1]
+Arena Guard attacks Lex with Wooden Bow (1d8): d20 = 9, needs 13+ (40%), hits AC 7, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+  Lex now 219/220 HP (-1)
+Seneca's turn
+Seneca hides in shadows: d100 = 89, needs 33 or less (57 +10 cloak = 67, halved in daylight) -> seen
+Message: Seneca GUARDS
+Jenna's turn
+  Arena Guard now 200/30 HP (+170)
+Chosen with Tab: Arena Guard (200 HP), needs 14+ (35%) - Enter attacks it
+    Jenna twirls the double spear: Arena Guard is at -1 to hit and damage this round and the next
+Jenna attacks Arena Guard with Wooden Double Spear (1d8): d20 = 9, needs 14+ (35%), hits AC 9, target AC 4 -> miss
+    THAC0 18, +3 STR, +1 specialized, -4 Identify Weakness = 18
+Jenna uses Taunting on Arena Guard: d20 = 10, needs 19 or less (WIS 20) -> no effect, Arena Guard has WIS 16
+Jenna attacks Arena Guard with Wooden Double Spear (1d8): d20 = 6, needs 14+ (35%), hits AC 12, target AC 4 -> miss
+    THAC0 18, +3 STR, +1 specialized, -4 Identify Weakness = 18
+Arena Guard's turn
+Arena Guard attacks Seneca with Wooden Bow (1d8): d20 = 3, needs 15+ (30%), hits AC 14, target AC 2 -> miss
+    THAC0 18, +2 DEX, -1 the double spear's twirl = 17
+Arena Guard attacks Seneca with Wooden Bow (1d8): d20 = 1 (natural 1), needs 15+ (30%), hits AC 16, target AC 2 -> miss
+    THAC0 18, +2 DEX, -1 the double spear's twirl = 17
+Lex's turn
+Message: Lex GUARDS
+Ester's turn
+  Arena Guard now 150/30 HP (+120)
+Chosen with Tab: Arena Guard (150 HP), needs 11+ (50%) - Enter attacks it
+    Ester twirls the double spear: Arena Guard is at -1 to hit and damage this round and the next
+Ester attacks Arena Guard with Wooden Double Spear (1d8): d20 = 16, needs 11+ (50%), hits AC -1, target AC 4 -> HIT
+    THAC0 19, +3 STR, +1 specialized = 15
+Ester uses Taunting on Arena Guard: d20 = 12, needs 19 or less (WIS 19) -> no effect, Arena Guard has WIS 16
+  Ester hits Arena Guard for 14: 1d8 = [4] +2 specialized +8 STR 20
+Ester attacks Arena Guard with Wooden Double Spear (1d8): d20 = 17, needs 11+ (50%), hits AC -2, target AC 4 -> HIT
+    THAC0 19, +3 STR, +1 specialized = 15
+  Ester hits Arena Guard for 11: 1d8 = [1] +2 specialized +8 STR 20
+  Arena Guard now 136/30 HP (-14)
+    Ester makes an extra attack with the double spear on Arena Guard, beside Arena Guard (weapon spec: for 1 less damage)
+Ester attacks Arena Guard with Wooden Double Spear (1d8): d20 = 13, needs 9+ (60%), hits AC 2, target AC 6 -> HIT
+    THAC0 19, +3 STR, +1 specialized = 15
+  Ester hits Arena Guard for 14: 1d8 = [5] +2 specialized +8 STR 20 -1 second foe
+  Arena Guard now 125/30 HP (-11)
+  Arena Guard now 186/30 HP (-14)
+Arena Guard's turn
+Arena Guard attacks Jenna with Wooden Bow (1d8): d20 = 12, needs 14+ (35%), hits AC 4, target AC 2 -> miss
+    THAC0 18, +2 DEX = 16
+Arena Guard attacks Jenna with Wooden Bow (1d8): d20 = 13, needs 14+ (35%), hits AC 3, target AC 2 -> miss
+    THAC0 18, +2 DEX = 16
+Templar's turn
+    Cause Fear lasts 3 rounds (caster level 8: 3 from the dice; dice 1d4 = [3])
+Jenna's saving throw vs Cause Fear from Templar (spell): d20 = 17 +4 WIS 20 = 21, needs 16 (45% to save) -> saved
+Guard's turn
+Round 2: Seneca 32, Arena Guard 29, Lex 29, Ester 28, Arena Guard 28, Arena Guard 28, Jenna 26, Arena Guard 24, Templar 20, Guard 18
+    Seneca 32 = 20 + 8 (0-9 roll) +4 DEX
+    Arena Guard 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 45 (0-199 roll)
+    Lex 29 = 20 + 5 (0-9 roll) +4 DEX, tie broken by 11 (0-199 roll)
+    Ester 28 = 20 + 4 (0-9 roll) +4 DEX, tie broken by 111 (0-199 roll)
+    Arena Guard 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 66 (0-199 roll)
+    Arena Guard 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 62 (0-199 roll)
+    Jenna 26 = 20 + 3 (0-9 roll) +3 DEX
+    Arena Guard 24 = 20 + 2 (0-9 roll) +2 DEX
+    Templar 20 = 20 + 0 (0-9 roll)
+    Guard 18 = 20 + 0 (0-9 roll) -2 Myrmidon
+Seneca's turn
+Seneca can't hide in shadows: Arena Guard is right beside them
+Message: Seneca GUARDS
+Arena Guard's turn
+Arena Guard attacks Jenna with Wooden Bow (1d8): d20 = 11, needs 14+ (35%), hits AC 5, target AC 2 -> miss
+    THAC0 18, +2 DEX = 16
+Arena Guard attacks Jenna with Wooden Bow (1d8): d20 = 16, needs 14+ (35%), hits AC 0, target AC 2 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Jenna for 4: 1d8 = [4]
+  Jenna now 246/250 HP (-4)
+Lex's turn
+Message: Lex GUARDS
+Ester's turn
+Chosen with Tab: Arena Guard (125 HP), needs 11+ (50%) - Enter attacks it
+  Arena Guard now 1/30 HP (-185)
+Paralyzed on Arena Guard: loses its turns, can't move, fails every saving throw
+Ester attacks Arena Guard with Wooden Double Spear (1d8): d20 = 19, needs 11+ (50%), hits AC -4, target AC 4 -> HIT
+    THAC0 19, +3 STR, +1 specialized = 15
+  Ester hits Arena Guard for 16: 1d8 = [6] +2 specialized +8 STR 20
+Ester attacks Arena Guard with Wooden Double Spear (1d8): d20 = 3, needs 11+ (50%), hits AC 12, target AC 4 -> miss
+    THAC0 19, +3 STR, +1 specialized = 15
+  Arena Guard now 109/30 HP (-16)
+    Ester makes an extra attack with the double spear on Arena Guard, beside Arena Guard (weapon spec: for 1 less damage)
+Ester attacks Arena Guard with Wooden Double Spear (1d8): d20 = 5, needs 9+ (60%), hits AC 10, target AC 6 -> HIT (Paralyzed)
+    THAC0 19, +3 STR, +1 specialized = 15
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Ester hits Arena Guard for 16: 1d8 = [7] +2 specialized +8 STR 20 -1 second foe
+  Arena Guard now 0/30 HP (-1)
+Paralyzed ends on Arena Guard
+Arena Guard is killed
+Arena Guard's turn
+XP for Arena Guard (worth 120):
+  Lex +16 XP (+1 bonus: Fighter, STR 20; Preserver, INT 20)
+  Jenna +33 XP (+3 bonus: Gladiator, STR 20)
+  Ester +33 XP (+3 bonus: Gladiator, STR 20)
+  Seneca +16 XP (+1 bonus: Thief, DEX 22; Fighter, STR 18)
+Arena Guard attacks Lex with Wooden Bow (1d8): d20 = 5, needs 13+ (40%), hits AC 11, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+Arena Guard attacks Lex with Wooden Bow (1d8): d20 = 3, needs 13+ (40%), hits AC 13, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+Jenna's turn
+Message: Jenna GUARDS
+Arena Guard attacks Ester with Obsidian Long Sword (1d8): d20 = 16, needs 19+ (10%), hits AC 4, target AC 1 -> miss
+    THAC0 18, +1 STR, -2 obsidian, -1 the double spear's twirl = 20
+Arena Guard's turn
+Templar's turn
+Lex, on Guard, strikes Templar as it steps into reach
+Lex attacks Templar with Bone Short Sword (1d6): d20 = 15, needs 12+ (45%), hits AC 1, target AC 4 -> HIT
+    THAC0 18, +3 STR, -1 bone = 16
+  Lex hits Templar for 9: 1d6 = [1] -1 bone (raised to the minimum of 1) +8 STR 20
+Templar attacks Lex with Obsidian Bloodwrath +1 (1d8+1): d20 = 6, needs 14+ (35%), hits AC 11, target AC 3 -> miss
+    THAC0 18, +1 weapon = 17
+  Templar now 32/41 HP (-9)
+Guard's turn
+Guard attacks Lex with Wooden Club (1d6): d20 = 4, needs 12+ (45%), hits AC 11, target AC 3 -> miss
+    THAC0 17, +3 STR, -2 two weapons, main hand at DEX 14, +1 specialized = 15
+Guard attacks Lex with Wooden Club (1d6): d20 = 16, needs 14+ (35%), hits AC 1, target AC 3 -> HIT
+    THAC0 17, +3 STR, -4 two weapons, off hand at DEX 14, +1 specialized = 17
+  Guard hits Lex for 12: 1d6 = [2] +2 specialized +8 STR 20
+  Lex now 207/220 HP (-12)
+Templar's turn
+Round 3: Templar 29, Lex 28, Seneca 27, Arena Guard 26, Arena Guard 25, Jenna 24, Ester 24, Arena Guard 23, Guard 20
+    Templar 29 = 20 + 9 (0-9 roll)
+    Lex 28 = 20 + 4 (0-9 roll) +4 DEX
+    Seneca 27 = 20 + 3 (0-9 roll) +4 DEX
+    Arena Guard 26 = 20 + 4 (0-9 roll) +2 DEX
+    Arena Guard 25 = 20 + 3 (0-9 roll) +2 DEX
+    Jenna 24 = 20 + 1 (0-9 roll) +3 DEX, tie broken by 106 (0-199 roll)
+    Ester 24 = 20 + 0 (0-9 roll) +4 DEX, tie broken by 104 (0-199 roll)
+    Arena Guard 23 = 20 + 1 (0-9 roll) +2 DEX
+    Guard 20 = 20 + 2 (0-9 roll) -2 Myrmidon
+Templar's turn
+Ester's saving throw vs Hold Person from Templar (spell): d20 = 7 +4 WIS 19 = 11, needs 15 (50% to save) -> failed
+Templar gives Paralyzed to Ester: loses its turns, can't move, fails every saving throw
+Lex's turn
+Message: Lex GUARDS
+Seneca's turn
+Seneca can't hide in shadows: Arena Guard is right beside them
+Message: Seneca GUARDS
+Arena Guard attacks Ester with Obsidian Long Sword (1d8): d20 = 5, needs 18+ (15%), hits AC 14, target AC 1 -> HIT (Paralyzed)
+    THAC0 18, +1 STR, -2 obsidian = 19
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Arena Guard hits Ester for 2: 1d8 = [2] -1 obsidian +1 STR 17
+Arena Guard's turn
+  Ester now 247/250 HP (-2)
+Arena Guard's turn
+Arena Guard attacks Lex with Wooden Bow (1d8): d20 = 5, needs 13+ (40%), hits AC 11, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+Arena Guard attacks Lex with Wooden Bow (1d8): d20 = 17, needs 13+ (40%), hits AC -1, target AC 3 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Lex for 4: 1d8 = [4]
+  Lex now 203/220 HP (-4)
+Jenna's turn
+Chosen with Tab: Arena Guard (109 HP), needs 10+ (55%) - Enter attacks it
+Jenna attacks Arena Guard with Wooden Double Spear (1d8): d20 = 5, needs 10+ (55%), hits AC 9, target AC 4 -> miss
+    THAC0 18, +3 STR, +1 specialized = 14
+Jenna attacks Arena Guard with Wooden Double Spear (1d8): d20 = 7, needs 10+ (55%), hits AC 7, target AC 4 -> miss
+    THAC0 18, +3 STR, +1 specialized = 14
+Arena Guard's turn
+Arena Guard attacks Jenna with Wooden Bow (1d8): d20 = 20 (natural 20), needs 14+ (35%), hits AC -4, target AC 2 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Jenna for 8: 1d8 = [8]
+Arena Guard attacks Jenna with Wooden Bow (1d8): d20 = 6, needs 14+ (35%), hits AC 10, target AC 2 -> miss
+    THAC0 18, +2 DEX = 16
+  Jenna now 238/250 HP (-8)
+Guard's turn
+Guard attacks Lex with Wooden Club (1d6): d20 = 17, needs 12+ (45%), hits AC -2, target AC 3 -> HIT
+    THAC0 17, +3 STR, -2 two weapons, main hand at DEX 14, +1 specialized = 15
+  Guard hits Lex for 16: 1d6 = [6] +2 specialized +8 STR 20
+Guard attacks Lex with Wooden Club (1d6): d20 = 12, needs 12+ (45%), hits AC 3, target AC 3 -> HIT
+    THAC0 17, +3 STR, -2 two weapons, main hand at DEX 14, +1 specialized = 15
+  Guard hits Lex for 14: 1d6 = [4] +2 specialized +8 STR 20
+  Lex now 187/220 HP (-16)
+Guard attacks Lex with Wooden Club (1d6): d20 = 11, needs 14+ (35%), hits AC 6, target AC 3 -> miss
+    THAC0 17, +3 STR, -4 two weapons, off hand at DEX 14, +1 specialized = 17
+  Lex now 173/220 HP (-14)
+Round 4: Ester 33, Lex 31, Jenna 30, Seneca 30, Arena Guard 29, Arena Guard 28, Arena Guard 27, Templar 27, Guard 21
+    Ester 33 = 20 + 9 (0-9 roll) +4 DEX
+    Lex 31 = 20 + 7 (0-9 roll) +4 DEX
+    Jenna 30 = 20 + 7 (0-9 roll) +3 DEX, tie broken by 191 (0-199 roll)
+    Seneca 30 = 20 + 6 (0-9 roll) +4 DEX, tie broken by 156 (0-199 roll)
+    Arena Guard 29 = 20 + 7 (0-9 roll) +2 DEX
+    Arena Guard 28 = 20 + 6 (0-9 roll) +2 DEX
+    Arena Guard 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 151 (0-199 roll)
+    Templar 27 = 20 + 7 (0-9 roll), tie broken by 118 (0-199 roll)
+    Guard 21 = 20 + 3 (0-9 roll) -2 Myrmidon
+Lex's turn
+Message: Lex GUARDS
+Jenna's turn
+  Arena Guard now 140/30 HP (+110)
+Chosen with Tab: Arena Guard (109 HP), needs 12+ (45%) - Enter attacks it
+Jenna attacks Arena Guard with Stone Lotulis (1d10): d20 = 13, needs 12+ (45%), hits AC 3, target AC 4 -> HIT
+    THAC0 18, +3 STR, -2 stone, +1 specialized = 16
+  Jenna hits Arena Guard for 18: 1d10 = [9] -1 stone +2 specialized +8 STR 20
+    Jenna's last attack with the lotulis goes to Arena Guard, beside Arena Guard (weapon spec: the last attack goes to a second enemy)
+Jenna attacks Arena Guard with Stone Lotulis (1d10): d20 = 20 (natural 20), needs 10+ (55%), hits AC -4, target AC 6 -> HIT
+    THAC0 18, +3 STR, -2 stone, +1 specialized = 16
+  Jenna hits Arena Guard for 16: 1d10 = [7] -1 stone +2 specialized +8 STR 20
+  Arena Guard now 91/30 HP (-18)
+  Arena Guard now 124/30 HP (-16)
+Seneca's turn
+Seneca can't hide in shadows: Arena Guard is right beside them
+Message: Seneca GUARDS
+Arena Guard's turn
+Arena Guard attacks Ester with Wooden Bow (1d8): d20 = 9, needs 15+ (30%), hits AC 7, target AC 1 -> HIT (Paralyzed)
+    THAC0 18, +2 DEX = 16
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Arena Guard hits Ester for 6: 1d8 = [6]
+Arena Guard attacks Ester with Wooden Bow (1d8): d20 = 17, needs 15+ (30%), hits AC -1, target AC 1 -> HIT
+    THAC0 18, +2 DEX = 16
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Arena Guard hits Ester for 4: 1d8 = [4]
+  Ester now 241/250 HP (-6)
+  Ester now 237/250 HP (-4)
+Arena Guard's turn
+Arena Guard attacks Jenna with Wooden Bow (1d8): d20 = 17, needs 14+ (35%), hits AC -1, target AC 2 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Jenna for 4: 1d8 = [4]
+Arena Guard attacks Jenna with Wooden Bow (1d8): d20 = 15, needs 14+ (35%), hits AC 1, target AC 2 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Jenna for 2: 1d8 = [2]
+  Jenna now 234/250 HP (-4)
+  Jenna now 232/250 HP (-2)
+Arena Guard's turn
+Arena Guard attacks Lex with Obsidian Long Sword (1d8): d20 = 18, needs 16+ (25%), hits AC 1, target AC 3 -> HIT
+    THAC0 18, +1 STR, -2 obsidian = 19
+  Arena Guard hits Lex for 5: 1d8 = [5] -1 obsidian +1 STR 17
+  Lex now 168/220 HP (-5)
+Templar's turn
+    Cause Fear lasts 3 rounds (caster level 8: 3 from the dice; dice 1d4 = [3])
+Templar gives Afraid to Ester: the computer controls it; can't attack or cast spells (undead are immune; Bravery stops it)
+Guard's turn
+Guard attacks Lex with Wooden Club (1d6): d20 = 4, needs 12+ (45%), hits AC 11, target AC 3 -> miss
+    THAC0 17, +3 STR, -2 two weapons, main hand at DEX 14, +1 specialized = 15
+Guard attacks Lex with Wooden Club (1d6): d20 = 9, needs 14+ (35%), hits AC 8, target AC 3 -> miss
+    THAC0 17, +3 STR, -4 two weapons, off hand at DEX 14, +1 specialized = 17
+Round 5: Lex 32, Seneca 32, Arena Guard 28, Jenna 27, Arena Guard 27, Templar 26, Ester 26, Arena Guard 22, Guard 19
+    Lex 32 = 20 + 8 (0-9 roll) +4 DEX, tie broken by 166 (0-199 roll)
+    Seneca 32 = 20 + 8 (0-9 roll) +4 DEX, tie broken by 90 (0-199 roll)
+    Arena Guard 28 = 20 + 6 (0-9 roll) +2 DEX
+    Jenna 27 = 20 + 4 (0-9 roll) +3 DEX, tie broken by 101 (0-199 roll)
+    Arena Guard 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 14 (0-199 roll)
+    Templar 26 = 20 + 6 (0-9 roll), tie broken by 197 (0-199 roll)
+    Ester 26 = 20 + 2 (0-9 roll) +4 DEX, tie broken by 125 (0-199 roll)
+    Arena Guard 22 = 20 + 0 (0-9 roll) +2 DEX
+    Guard 19 = 20 + 1 (0-9 roll) -2 Myrmidon
+Lex's turn
+Message: Lex GUARDS
+Seneca's turn
+Seneca hides in shadows: d100 = 96, needs 33 or less (57 +10 cloak = 67, halved in daylight) -> seen
+Message: Seneca GUARDS
+Arena Guard attacks Ester with Wooden Bow (1d8): d20 = 7, needs 15+ (30%), hits AC 9, target AC 1 -> HIT (Paralyzed)
+    THAC0 18, +2 DEX = 16
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Arena Guard hits Ester for 6: 1d8 = [6]
+Arena Guard's turn
+Arena Guard attacks Ester with Wooden Bow (1d8): d20 = 9, needs 15+ (30%), hits AC 7, target AC 1 -> HIT (Paralyzed)
+    THAC0 18, +2 DEX = 16
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Arena Guard hits Ester for 7: 1d8 = [7]
+  Ester now 231/250 HP (-6)
+  Ester now 224/250 HP (-7)
+Jenna's turn
+Arena Guard's turn
+Arena Guard attacks Jenna with Wooden Bow (1d8): d20 = 4, needs 14+ (35%), hits AC 12, target AC 2 -> miss
+    THAC0 18, +2 DEX = 16
+Arena Guard attacks Jenna with Wooden Bow (1d8): d20 = 1 (natural 1), needs 14+ (35%), hits AC 15, target AC 2 -> miss
+    THAC0 18, +2 DEX = 16
+Templar's turn
+    Cause Fear lasts 3 rounds (caster level 8: 3 from the dice; dice 1d4 = [3])
+Jenna's saving throw vs Cause Fear from Templar (spell): d20 = 18 +4 WIS 20 = 22, needs 16 (45% to save) -> saved
+Arena Guard attacks Lex with Wooden Bow (1d8): d20 = 14, needs 13+ (40%), hits AC 2, target AC 3 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Lex for 6: 1d8 = [6]
+Arena Guard's turn
+Arena Guard attacks Lex with Wooden Bow (1d8): d20 = 1 (natural 1), needs 13+ (40%), hits AC 15, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+  Lex now 162/220 HP (-6)
+Guard attacks Jenna with Wooden Club (1d6): d20 = 13, needs 14+ (35%), hits AC 2, target AC 1 -> miss
+    THAC0 17, +3 STR, -2 two weapons, main hand at DEX 14, +1 specialized = 15. AC 2, 1 better as Jenna parries with the lotulis = 1
+Guard's turn
+Guard attacks Jenna with Wooden Club (1d6): d20 = 6, needs 14+ (35%), hits AC 9, target AC 1 -> miss
+    THAC0 17, +3 STR, -2 two weapons, main hand at DEX 14, +1 specialized = 15. AC 2, 1 better as Jenna parries with the lotulis = 1
+Guard attacks Jenna with Wooden Club (1d6): d20 = 16, needs 16+ (25%), hits AC 1, target AC 1 -> HIT
+    THAC0 17, +3 STR, -4 two weapons, off hand at DEX 14, +1 specialized = 17. AC 2, 1 better as Jenna parries with the lotulis = 1
+  Guard hits Jenna for 15: 1d6 = [5] +2 specialized +8 STR 20
+  Jenna now 217/250 HP (-15)
+Round 6: Ester 33, Jenna 32, Arena Guard 29, Templar 29, Guard 27, Lex 27, Seneca 26, Arena Guard 25, Arena Guard 22
+    Ester 33 = 20 + 9 (0-9 roll) +4 DEX
+    Jenna 32 = 20 + 9 (0-9 roll) +3 DEX
+    Arena Guard 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 177 (0-199 roll)
+    Templar 29 = 20 + 9 (0-9 roll), tie broken by 20 (0-199 roll)
+    Guard 27 = 20 + 9 (0-9 roll) -2 Myrmidon, tie broken by 159 (0-199 roll)
+    Lex 27 = 20 + 3 (0-9 roll) +4 DEX, tie broken by 50 (0-199 roll)
+    Seneca 26 = 20 + 2 (0-9 roll) +4 DEX
+    Arena Guard 25 = 20 + 3 (0-9 roll) +2 DEX
+    Arena Guard 22 = 20 + 0 (0-9 roll) +2 DEX
+Jenna's turn
+  Guard now 200/50 HP (+150)
+Arena Guard's turn
+Arena Guard attacks Jenna with Wooden Bow (1d8): d20 = 7, needs 14+ (35%), hits AC 9, target AC 2 -> miss
+    THAC0 18, +2 DEX = 16
+Arena Guard attacks Jenna with Wooden Bow (1d8): d20 = 7, needs 14+ (35%), hits AC 9, target AC 2 -> miss
+    THAC0 18, +2 DEX = 16
+Templar's turn
+Lex, on Guard, strikes Templar as it steps into reach
+Lex attacks Templar with Bone Short Sword (1d6): d20 = 9, needs 12+ (45%), hits AC 7, target AC 4 -> miss
+    THAC0 18, +3 STR, -1 bone = 16
+Templar attacks Lex with Obsidian Bloodwrath +1 (1d8+1): d20 = 16, needs 14+ (35%), hits AC 1, target AC 3 -> HIT
+    THAC0 18, +1 weapon = 17
+  Templar hits Lex for 7: 1d8 = [6] +1 weapon
+Guard's turn
+    Guard twirls the double spear: Seneca is at -1 to hit and damage this round and the next
+Guard attacks Seneca with Wooden Double Spear (1d8): d20 = 15, needs 17+ (20%), hits AC 4, target AC 2 -> miss
+    THAC0 17, +3 STR, -2 two weapons, main hand at DEX 14, +1 specialized, -4 target tumbles = 19
+Seneca uses Tumbling: d20 = 9, needs 19 or less (DEX 22) -> AC 4 better against Guard's attack
+  Lex now 155/220 HP (-7)
+    Guard makes an extra attack with the double spear on Jenna, beside Seneca (weapon spec: for 1 less damage)
+    Guard twirls the double spear: Jenna is at -1 to hit and damage this round and the next
+Guard attacks Jenna with Wooden Double Spear (1d8): d20 = 18, needs 14+ (35%), hits AC -3, target AC 1 -> HIT
+    THAC0 17, +3 STR, -2 two weapons, main hand at DEX 14, +1 specialized = 15. AC 2, 1 better as Jenna parries with the lotulis = 1
+  Guard hits Jenna for 13: 1d8 = [4] +2 specialized +8 STR 20 -1 second foe
+Guard attacks Seneca with Wooden Club (1d6): d20 = 10, needs 16+ (25%), hits AC 8, target AC 2 -> miss
+    THAC0 17, +3 STR, -4 two weapons, off hand at DEX 14 = 18
+  Jenna now 204/250 HP (-13)
+Seneca's turn
+Seneca can't hide in shadows: Guard is right beside them
+Chosen with Tab: Guard (200 HP), Metal Shadowseeker +1 needs 6+ (75%); Bone Hayneedle +1 needs 7+ (70%) - Enter attacks it
+Seneca attacks Guard with Shadowseeker +1 (1d6+1): d20 = 19, needs 6+ (75%), hits AC -3, target AC 10 -> HIT
+    THAC0 19, +2 STR, +1 weapon, +1 specialized, -1 the double spear's twirl = 16
+  Seneca hits Guard for 13: 1d8 = [7] +1 weapon +2 specialized -1 the double spear's twirl (1d8 instead of 1d6: a large target) +4 STR 18
+  Guard now 187/50 HP (-13)
+Guard's saving throw vs Poison (10 damage) from Seneca (paralysis/poison/death): d20 = 3 +1 CON 20 = 4, needs 13 (45% to save) -> failed
+Seneca attacks Guard with Bone Hayneedle +1 (1d4+1): d20 = 12, needs 7+ (70%), hits AC 5, target AC 10 -> HIT
+    THAC0 19, +2 STR, +1 weapon, -1 the double spear's twirl = 17
+  Seneca hits Guard for 5: 1d3 = [1] +1 weapon -1 the double spear's twirl (1d3 instead of 1d4: a large target) +4 STR 18
+  Guard takes 5 from Poison (10 damage) and 5 from the hit, now 177/50 HP
+Guard's saving throw vs Poison (10 damage) from Seneca (paralysis/poison/death): d20 = 6 +1 CON 20 = 7, needs 13 (45% to save) -> failed
+  Guard takes 5 from Poison (10 damage), now 172/50 HP
+  Guard takes 10 from Poison (10 damage), now 162/50 HP
+Arena Guard's turn
+Arena Guard attacks Lex with Wooden Bow (1d8): d20 = 2, needs 13+ (40%), hits AC 14, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+Arena Guard attacks Lex with Wooden Bow (1d8): d20 = 4, needs 13+ (40%), hits AC 12, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+Arena Guard's turn
+Arena Guard attacks Ester with Wooden Bow (1d8): d20 = 1 (natural 1), needs 15+ (30%), hits AC 15, target AC 1 -> HIT (Paralyzed)
+    THAC0 18, +2 DEX = 16
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Arena Guard hits Ester for 7: 1d8 = [7]
+Arena Guard attacks Ester with Wooden Bow (1d8): d20 = 6, needs 15+ (30%), hits AC 10, target AC 1 -> HIT (Paralyzed)
+    THAC0 18, +2 DEX = 16
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Arena Guard hits Ester for 7: 1d8 = [7]
+  Ester now 217/250 HP (-7)
+  Ester now 210/250 HP (-7)
+Afraid ends on Ester
+Round 7: Seneca 33, Ester 33, Lex 29, Arena Guard 29, Templar 28, Arena Guard 28, Arena Guard 27, Jenna 27, Guard 22
+    Seneca 33 = 20 + 9 (0-9 roll) +4 DEX, tie broken by 117 (0-199 roll)
+    Ester 33 = 20 + 9 (0-9 roll) +4 DEX, tie broken by 92 (0-199 roll)
+    Lex 29 = 20 + 5 (0-9 roll) +4 DEX, tie broken by 196 (0-199 roll)
+    Arena Guard 29 = 20 + 7 (0-9 roll) +2 DEX, tie broken by 24 (0-199 roll)
+    Templar 28 = 20 + 8 (0-9 roll), tie broken by 138 (0-199 roll)
+    Arena Guard 28 = 20 + 6 (0-9 roll) +2 DEX, tie broken by 46 (0-199 roll)
+    Arena Guard 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 77 (0-199 roll)
+    Jenna 27 = 20 + 4 (0-9 roll) +3 DEX, tie broken by 18 (0-199 roll)
+    Guard 22 = 20 + 4 (0-9 roll) -2 Myrmidon
+Seneca's turn
+Seneca can't hide in shadows: Guard is right beside them
+Chosen with Tab: Guard (162 HP), Metal Shadowseeker +1 needs 7+ (70%); Bone Hayneedle +1 needs 8+ (65%) - Enter attacks it
+Seneca attacks Guard with Shadowseeker +1 (1d6+1): d20 = 1 (natural 1), needs 7+ (70%), hits AC 15, target AC 9 -> miss
+    THAC0 19, +2 STR, +1 weapon, +1 specialized, -1 the double spear's twirl = 16. AC 10, 1 better as Guard parries with the lotulis = 9
+Seneca attacks Guard with Shadowseeker +1 (1d6+1): d20 = 18, needs 7+ (70%), hits AC -2, target AC 9 -> HIT
+    THAC0 19, +2 STR, +1 weapon, +1 specialized, -1 the double spear's twirl = 16. AC 10, 1 better as Guard parries with the lotulis = 9
+  Seneca hits Guard for 11: 1d8 = [5] +1 weapon +2 specialized -1 the double spear's twirl (1d8 instead of 1d6: a large target) +4 STR 18
+Seneca attacks Guard with Bone Hayneedle +1 (1d4+1): d20 = 1 (natural 1), needs 8+ (65%), hits AC 16, target AC 9 -> miss
+    THAC0 19, +2 STR, +1 weapon, -1 the double spear's twirl = 17. AC 10, 1 better as Guard parries with the lotulis = 9
+  Guard now 151/50 HP (-11)
+Lex's turn
+Message: Lex GUARDS
+Arena Guard's turn
+Arena Guard attacks Jenna with Wooden Bow (1d8): d20 = 2, needs 14+ (35%), hits AC 14, target AC 2 -> miss
+    THAC0 18, +2 DEX = 16
+Arena Guard attacks Jenna with Wooden Bow (1d8): d20 = 7, needs 14+ (35%), hits AC 9, target AC 2 -> miss
+    THAC0 18, +2 DEX = 16
+Templar's turn
+Templar walks out of Lex's reach: an attack of opportunity (2 more this round)
+Lex attacks Templar with Bone Short Sword (1d6): d20 = 20 (natural 20), needs 12+ (45%), hits AC -4, target AC 4 -> HIT
+    THAC0 18, +3 STR, -1 bone = 16
+  Lex hits Templar for 12: 1d6 = [5] -1 bone +8 STR 20
+  Templar now 20/41 HP (-12)
+Templar attacks Lex with Obsidian Bloodwrath +1 (1d8+1): d20 = 7, needs 14+ (35%), hits AC 10, target AC 3 -> miss
+    THAC0 18, +1 weapon = 17
+Arena Guard's turn
+Arena Guard attacks Ester with Wooden Bow (1d8): d20 = 19, needs 15+ (30%), hits AC -3, target AC 1 -> HIT
+    THAC0 18, +2 DEX = 16
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Arena Guard hits Ester for 5: 1d8 = [5]
+Arena Guard attacks Ester with Wooden Bow (1d8): d20 = 14, needs 15+ (30%), hits AC 2, target AC 1 -> HIT (Paralyzed)
+    THAC0 18, +2 DEX = 16
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Arena Guard hits Ester for 2: 1d8 = [2]
+  Ester now 205/250 HP (-5)
+  Ester now 203/250 HP (-2)
+Arena Guard attacks Lex with Wooden Bow (1d8): d20 = 2, needs 13+ (40%), hits AC 14, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+Arena Guard's turn
+Arena Guard attacks Lex with Wooden Bow (1d8): d20 = 13, needs 13+ (40%), hits AC 3, target AC 3 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Lex for 1: 1d8 = [1]
+  Lex now 154/220 HP (-1)
+Jenna's turn
+Chosen with Tab: Arena Guard (91 HP), needs 13+ (40%) - Enter attacks it
+Jenna attacks Arena Guard with Stone Lotulis (1d10): d20 = 15, needs 13+ (40%), hits AC 2, target AC 4 -> HIT
+    THAC0 18, +3 STR, -2 stone, +1 specialized, -1 the double spear's twirl = 17
+  Jenna hits Arena Guard for 14: 1d10 = [6] -1 stone +2 specialized -1 the double spear's twirl +8 STR 20
+    Jenna's last attack with the lotulis goes to Guard, beside Arena Guard (weapon spec: the last attack goes to a second enemy)
+Jenna attacks Guard with Stone Lotulis (1d10): d20 = 10, needs 8+ (65%), hits AC 7, target AC 9 -> HIT
+    THAC0 18, +3 STR, -2 stone, +1 specialized, -1 the double spear's twirl = 17. AC 10, 1 better as Guard parries with the lotulis = 9
+  Jenna hits Guard for 9: 1d10 = [1] -1 stone +2 specialized -1 the double spear's twirl +8 STR 20
+  Arena Guard now 77/30 HP (-14)
+  Guard now 142/50 HP (-9)
+Guard's turn
+Guard attacks Seneca with Stone Lotulis (1d10): d20 = 17, needs 15+ (30%), hits AC 0, target AC 2 -> HIT
+    THAC0 17, +3 STR, -2 stone, -2 two weapons, main hand at DEX 14, +1 specialized = 17
+  Guard hits Seneca for 18: 1d10 = [9] -1 stone +2 specialized +8 STR 20
+    Guard's last attack with the lotulis goes to Jenna, beside Seneca (weapon spec: the last attack goes to a second enemy)
+Guard attacks Jenna with Stone Lotulis (1d10): d20 = 5, needs 16+ (25%), hits AC 12, target AC 1 -> miss
+    THAC0 17, +3 STR, -2 stone, -2 two weapons, main hand at DEX 14, +1 specialized = 17. AC 2, 1 better as Jenna parries with the lotulis = 1
+  Seneca now 202/220 HP (-18)
+Guard attacks Seneca with Wooden Club (1d6): d20 = 20 (natural 20), needs 16+ (25%), hits AC -2, target AC 2 -> HIT
+    THAC0 17, +3 STR, -4 two weapons, off hand at DEX 14 = 18
+  Guard hits Seneca for 11: 1d6 = [3] +8 STR 20
+  Seneca now 191/220 HP (-11)
+Round 8: Jenna 31, Ester 28, Arena Guard 27, Lex 27, Seneca 26, Arena Guard 26, Arena Guard 22, Guard 20, Templar 20
+    Jenna 31 = 20 + 8 (0-9 roll) +3 DEX
+    Ester 28 = 20 + 4 (0-9 roll) +4 DEX
+    Arena Guard 27 = 20 + 5 (0-9 roll) +2 DEX, tie broken by 169 (0-199 roll)
+    Lex 27 = 20 + 3 (0-9 roll) +4 DEX, tie broken by 4 (0-199 roll)
+    Seneca 26 = 20 + 2 (0-9 roll) +4 DEX, tie broken by 181 (0-199 roll)
+    Arena Guard 26 = 20 + 4 (0-9 roll) +2 DEX, tie broken by 12 (0-199 roll)
+    Arena Guard 22 = 20 + 0 (0-9 roll) +2 DEX
+    Guard 20 = 20 + 2 (0-9 roll) -2 Myrmidon, tie broken by 72 (0-199 roll)
+    Templar 20 = 20 + 0 (0-9 roll), tie broken by 54 (0-199 roll)
+Jenna's turn
+Chosen with Tab: Arena Guard (77 HP), needs 10+ (55%) - Enter attacks it
+Jenna attacks Arena Guard with Wooden Double Spear (1d8): d20 = 14, needs 10+ (55%), hits AC 0, target AC 4 -> HIT
+    THAC0 18, +3 STR, +1 specialized = 14
+  Jenna hits Arena Guard for 14: 1d8 = [4] +2 specialized +8 STR 20
+Jenna attacks Arena Guard with Wooden Double Spear (1d8): d20 = 2, needs 10+ (55%), hits AC 12, target AC 4 -> miss
+    THAC0 18, +3 STR, +1 specialized = 14
+  Arena Guard now 63/30 HP (-14)
+    Jenna makes an extra attack with the double spear on Guard, beside Arena Guard (weapon spec: for 1 less damage)
+    Jenna twirls the double spear: Guard is at -1 to hit and damage this round and the next
+Jenna attacks Guard with Wooden Double Spear (1d8): d20 = 6, needs 5+ (80%), hits AC 8, target AC 9 -> HIT
+    THAC0 18, +3 STR, +1 specialized = 14. AC 10, 1 better as Guard parries with the lotulis = 9
+  Jenna hits Guard for 12: 1d8 = [3] +2 specialized +8 STR 20 -1 second foe
+  Guard now 130/50 HP (-12)
+Arena Guard's turn
+Arena Guard attacks Ester with Wooden Bow (1d8): d20 = 3, needs 16+ (25%), hits AC 13, target AC 0 -> HIT (Paralyzed)
+    THAC0 18, +2 DEX = 16
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Arena Guard hits Ester for 2: 1d8 = [2]
+Arena Guard attacks Ester with Wooden Bow (1d8): d20 = 8, needs 16+ (25%), hits AC 8, target AC 0 -> HIT (Paralyzed)
+    THAC0 18, +2 DEX = 16
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Arena Guard hits Ester for 8: 1d8 = [8]
+  Ester now 201/250 HP (-2)
+  Ester now 193/250 HP (-8)
+Lex's turn
+  Arena Guard now 1/30 HP (-29)
+  Arena Guard now 1/30 HP (-29)
+  Arena Guard now 1/30 HP (-29)
+  Arena Guard now 1/30 HP (-29)
+  Templar now 1/16 HP (-15)
+  Legcrusher now 1/50 HP (-49)
+  Arena Guard now 1/30 HP (-62)
+  Templar now 1/41 HP (-19)
+  Arena Guard now 1/30 HP (-29)
+  Guard now 1/50 HP (-49)
+  Zombie now 1/10 HP (-9)
+  Arena Guard now 1/30 HP (-29)
+  Arena Guard now 1/30 HP (-29)
+  Guard now 1/50 HP (-49)
+  Guard now 1/50 HP (-129)
+  Arena Guard now 1/30 HP (-123)
+  Arena Guard now 1/30 HP (-29)
+Seneca's turn
+Seneca can't hide in shadows: Guard is right beside them
+Seneca walks out of Guard's reach: an attack of opportunity (2 more this round)
+Guard attacks Seneca with Stone Lotulis (1d10): d20 = 15, needs 16+ (25%), hits AC 3, target AC 2 -> miss
+    THAC0 17, +3 STR, -2 stone, -2 two weapons, main hand at DEX 14, +1 specialized, -1 the double spear's twirl = 18
+Seneca attacks Templar with Leather Sling (1d4): d20 = 11, needs 10+ (55%), hits AC 3, target AC 4 -> HIT
+    THAC0 19, +1 halfling, +4 DEX = 14
+  Seneca hits Templar for 2: 1d4 = [2]
+  Templar now 0/41 HP (-1)
+Templar is killed
+Arena Guard's turn
+Arena Guard attacks Lex with Wooden Bow (1d8): d20 = 4, needs 13+ (40%), hits AC 12, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+Arena Guard attacks Lex with Wooden Bow (1d8): d20 = 10, needs 13+ (40%), hits AC 6, target AC 3 -> miss
+    THAC0 18, +2 DEX = 16
+XP for Templar (worth 1,400):
+  Lex +192 XP (+17 bonus: Fighter, STR 20; Preserver, INT 20)
+  Jenna +385 XP (+35 bonus: Gladiator, STR 20)
+  Ester +385 XP (+35 bonus: Gladiator, STR 20)
+  Seneca +192 XP (+17 bonus: Thief, DEX 22; Fighter, STR 18)
+Arena Guard's turn
+Arena Guard attacks Jenna with Wooden Bow (1d8): d20 = 7, needs 15+ (30%), hits AC 9, target AC 1 -> miss
+    THAC0 18, +2 DEX = 16
+Arena Guard attacks Jenna with Wooden Bow (1d8): d20 = 8, needs 15+ (30%), hits AC 8, target AC 1 -> miss
+    THAC0 18, +2 DEX = 16
+Round 9: Lex 28, Seneca 26, Arena Guard 25, Ester 24, Arena Guard 23, Jenna 23, Arena Guard 23, Guard 21
+    Lex 28 = 20 + 4 (0-9 roll) +4 DEX
+    Seneca 26 = 20 + 2 (0-9 roll) +4 DEX
+    Arena Guard 25 = 20 + 3 (0-9 roll) +2 DEX
+    Ester 24 = 20 + 0 (0-9 roll) +4 DEX
+    Arena Guard 23 = 20 + 1 (0-9 roll) +2 DEX, tie broken by 199 (0-199 roll)
+    Jenna 23 = 20 + 0 (0-9 roll) +3 DEX, tie broken by 91 (0-199 roll)
+    Arena Guard 23 = 20 + 1 (0-9 roll) +2 DEX, tie broken by 16 (0-199 roll)
+    Guard 21 = 20 + 3 (0-9 roll) -2 Myrmidon
+Lex's turn
+Lex attacks Arena Guard with Bone Short Sword (1d6): d20 = 12, needs 12+ (45%), hits AC 4, target AC 4 -> HIT
+    THAC0 18, +3 STR, -1 bone = 16
+  Lex hits Arena Guard for 9: 1d6 = [2] -1 bone +8 STR 20
+  Arena Guard now 0/30 HP (-1)
+Arena Guard's turn
+Seneca attacks Arena Guard with Shadowseeker +1 (1d6+1): d20 = 6, needs 11+ (50%), hits AC 9, target AC 4 -> miss
+    THAC0 19, +2 STR, +1 weapon, +1 specialized = 15
+Seneca attacks Arena Guard with Shadowseeker +1 (1d6+1): d20 = 12, needs 11+ (50%), hits AC 3, target AC 4 -> HIT
+    THAC0 19, +2 STR, +1 weapon, +1 specialized = 15
+  Seneca hits Arena Guard for 12: 1d6 = [5] +1 weapon +2 specialized +4 STR 18
+Seneca attacks Guard with Bone Hayneedle +1 (1d4+1): d20 = 8, needs 7+ (70%), hits AC 8, target AC 9 -> HIT
+    THAC0 19, +2 STR, +1 weapon = 16
+  Seneca hits Guard for 8: 1d3 = [3] +1 weapon (1d3 instead of 1d4: a large target) +4 STR 18
+Arena Guard attacks Jenna with Wooden Bow (1d8): d20 = 16, needs 15+ (30%), hits AC 0, target AC 1 -> HIT
+    THAC0 18, +2 DEX = 16
+  Arena Guard hits Jenna for 3: 1d8 = [3]
+  Arena Guard now 0/30 HP (-1)
+  Guard now 0/50 HP (-1)
+Arena Guard is killed
+Guard is killed
+Arena Guard is killed
+Arena Guard attacks Jenna with Wooden Bow (1d8): d20 = 3, needs 15+ (30%), hits AC 13, target AC 1 -> miss
+    THAC0 18, +2 DEX = 16
+  Jenna now 201/250 HP (-3)
+XP for Arena Guard x2 (worth 240), Guard (worth 1,000):
+  Lex +170 XP (+15 bonus: Fighter, STR 20; Preserver, INT 20)
+  Jenna +341 XP (+31 bonus: Gladiator, STR 20)
+  Ester +341 XP (+31 bonus: Gladiator, STR 20)
+  Seneca +170 XP (+15 bonus: Thief, DEX 22; Fighter, STR 18)
+Jenna's turn
+Jenna attacks Arena Guard with Wooden Bow (1d8): d20 = 8, needs 11+ (50%), hits AC 7, target AC 4 -> miss
+    THAC0 18, +3 DEX = 15
+Jenna attacks Arena Guard with Wooden Bow (1d8): d20 = 4, needs 11+ (50%), hits AC 11, target AC 4 -> miss
+    THAC0 18, +3 DEX = 15
+  Jenna regenerates 1 HP (CON 20), now 202/250 HP
+  Jenna regenerates 1 HP (CON 20), now 203/250 HP
+Round 10: Lex 32, Arena Guard 30, Ester 29, Seneca 27, Jenna 23
+    Lex 32 = 20 + 8 (0-9 roll) +4 DEX
+    Arena Guard 30 = 20 + 8 (0-9 roll) +2 DEX
+    Ester 29 = 20 + 5 (0-9 roll) +4 DEX
+    Seneca 27 = 20 + 3 (0-9 roll) +4 DEX
+    Jenna 23 = 20 + 0 (0-9 roll) +3 DEX
+Lex's turn
+Lex attacks Arena Guard with Wooden Bow (1d8): d20 = 8, needs 9+ (60%), hits AC 5, target AC 4 -> miss
+    THAC0 18, +4 DEX, +1 specialized = 13
+Lex attacks Arena Guard with Wooden Bow (1d8): d20 = 18, needs 9+ (60%), hits AC -5, target AC 4 -> HIT
+    THAC0 18, +4 DEX, +1 specialized = 13
+  Lex hits Arena Guard for 7: 1d8 = [5] +2 specialized
+Shocking Grasp damage: 1d8 = [8] +2 = 10 (1d8 + 1 for each caster level: 2 at caster level 2)
+  Arena Guard now 0/30 HP (-1)
+Arena Guard is killed
+XP for Arena Guard (worth 120):
+  Lex +16 XP (+1 bonus: Fighter, STR 20; Preserver, INT 20)
+  Jenna +33 XP (+3 bonus: Gladiator, STR 20)
+  Ester +33 XP (+3 bonus: Gladiator, STR 20)
+  Seneca +16 XP (+1 bonus: Thief, DEX 22; Fighter, STR 18)
+    Jenna regains 24 PSP (47 -> 71)
+    Ester regains 24 PSP (49 -> 73)
+Paralyzed ends on Ester
+Round 11: Ester 32, Seneca 28, Lex 28, Jenna 23
+    Ester 32 = 20 + 8 (0-9 roll) +4 DEX
+    Seneca 28 = 20 + 4 (0-9 roll) +4 DEX, tie broken by 117 (0-199 roll)
+    Lex 28 = 20 + 4 (0-9 roll) +4 DEX, tie broken by 100 (0-199 roll)
+    Jenna 23 = 20 + 0 (0-9 roll) +3 DEX
+Fight over: 11 rounds, 6 kills; the party dealt 214 damage and took 201
+    Ester: 4 of 5 attacks hit, 56 dealt, 1 kill, took 57
+    Lex: 4 of 6 attacks hit, 23 dealt, 1 kill, took 66
+    Jenna: 6 of 13 attacks hit, 83 dealt, took 49
+    Seneca: 6 of 9 attacks hit, 52 dealt, 4 kills, took 29
+Message: GAME SAVED
+Jenna's saving throws worked out again: PPD 13 to 8, RSW 15 to 10, PP 14 to 9, BW 16 to 9, SP 16 to 11.
+Ester's saving throws worked out again: PPD 10 to 8, RSW 14 to 10, PP 13 to 9, BW 16 to 9, SP 15 to 11.
+Ester walks out of Jaguar's reach: an attack of opportunity (2 more this round)
+Jaguar attacks Ester: d20 = 8, needs 12+ (45%), hits AC 5, target AC 1 -> miss
+    THAC0 13 = 13
+Jenna uses Armor Skill: d20 = 3, needs 18 or less (DEX 20 - 2) -> AC 1 better this fight
+Jenna uses Arena Acting: d20 = 6, needs 9 or less (CHA 10 - 1) -> +3 to hit and damage in round 2
+Jenna uses Identify Weakness: d20 = 19, needs 18 or less (WIS 20 - 2) -> fails
+Ester uses Armor Skill: d20 = 19, needs 19 or less (DEX 22 - 2) -> AC 1 better this fight
+Ester uses Arena Acting: d20 = 15, needs 5 or less (CHA 6 - 1) -> fails
+Ester uses Identify Weakness: d20 = 7, needs 17 or less (WIS 19 - 2) -> double damage and -4 to hit in round 1
+Round 1: Jenna 31, Lex 31, Ester 29, Seneca 28, Jaguar 23
+    Jenna 31 = 20 + 8 (0-9 roll) +3 DEX, tie broken by 144 (0-199 roll)
+    Lex 31 = 20 + 7 (0-9 roll) +4 DEX, tie broken by 81 (0-199 roll)
+    Ester 29 = 20 + 5 (0-9 roll) +4 DEX
+    Seneca 28 = 20 + 4 (0-9 roll) +4 DEX
+    Jaguar 23 = 20 + 1 (0-9 roll) +2 DEX
+Jenna's turn
+Chosen with Tab: Jaguar (76 HP), Wooden Double Spear needs 12+ (45%); Wooden Bow needs 13+ (40%) - Enter attacks it
+Jenna attacks Jaguar with Wooden Double Spear (1d8): d20 = 7, needs 12+ (45%), hits AC 7, target AC 2 -> miss
+    THAC0 18, +3 STR, +1 specialized = 14
+Jenna uses Taunting on Jaguar: d20 = 16, needs 19 or less (WIS 20) -> works
+Jaguar's save against paralysis: d20 = 6, needs 9+ -> failed, enraged this fight: 2 worse to hit, AC 1 worse, +1 damage
+Jenna attacks Jaguar with Wooden Double Spear (1d8): d20 = 19, needs 12+ (45%), hits AC -5, target AC 2 -> HIT
+    THAC0 18, +3 STR, +1 specialized = 14
+  Jenna hits Jaguar for 15: 1d8 = [5] +2 specialized +8 STR 20
+  Jaguar now 61/76 HP (-15)
+Lex's turn
