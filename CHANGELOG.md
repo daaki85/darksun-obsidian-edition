@@ -66,6 +66,7 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Changed**: on **Items**, material, slot, power and the classes that can use an item go by name, with what the base item has. On **Hours**, people and maps do.
 - **New**: over a script, the names of the numbers in the line the cursor is on, and a **Maps** button for `move`.
 - **Dev**: `areanames.py` (what each number means), `areaeditnames.py` (the lists). Layout files are as they were, and a number without a name is shown and kept.
+
 **Six things made simpler in the area editor** (both games, branch `claude/map-editor-names`; Daaki's card, 2027-01-01)
 
 - **New**: **On the map** beside each box for a square, a patch or a lane: click or drag it on the map in place of typing numbers.
@@ -82,6 +83,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 - **New**: **Start blank** in the area editor's **New map** keeps a game map's colors and plain ground, open from edge to edge, with nothing on it.
 - **Dev**: `areablank.py`. `fill` in a layout can be rows of tiles to repeat, and `open` makes the filled ground walkable.
+
+**No flash of daylight at night** (both games, branch `claude/release-3-0-8`; Codex's playtest)
+
+- **Fixed**: the Loader turned the night's colors off for an instant to put in new ones, as at the start of a fight, and whatever the game drew
+  just then showed in daylight for a moment. The same for a lamp's or fire's light as those round it changed.
+- **Dev**: `nighttint.update` writes tables and profiles with `NIGHT_ON` and `WORLD_ON` left on; off only when the light goes. No helper changes.
 
 **Dead companions gain no hit points** (both games, branch `claude/release-3-0-8`; issue #2049, Codex's playtest)
 

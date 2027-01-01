@@ -522,6 +522,31 @@ class LoaderTests(unittest.TestCase):
         nt.update(gd, HDR, True, 1, 1.0)
         self.assertEqual(nt.lit, set())
 
+    def test_the_light_stays_on_while_it_changes(self):
+        """A new table, hour or lamp goes in with the night pass on: what the game draws meanwhile is never in daylight
+        (Codex's playtest of 3.0.8 filmed it once, in a night fight). Off only when the light itself goes."""
+        gd = game(MIDNIGHT)
+        gd.guest.write(TAIL * 16 + NIGHT - 10, b"LIGHTNIGHT")
+        gd.guest.write(TAIL * 16 + NIGHT + nighttint.LIGHT_BYTES, b"WLD1")
+        nt = nighttint.NightTint()
+        on, world = TAIL * 16 + NIGHT, TAIL * 16 + NIGHT + nighttint.LIGHT_BYTES + 4
+        with patch.object(nighttint.worldlights, "profiles", return_value=nighttint.worldlights.EMPTY) as profiles, \
+                patch.object(nighttint.worldlights, "lit_things", return_value=set()):
+            nt.update(gd, HDR, True, 1, 1.0)
+            self.assertEqual(gd.guest.read(on, 1), b"\1")
+            for tick, kind in enumerate((1, 2, 1), 2):
+                profiles.return_value = bytes((kind, 8)) + nighttint.worldlights.EMPTY[2:]
+                gd.guest.write(FAR * 16 + DAC, bytes((tick * 9 + i) % 64 for i in range(768)))
+                before = self.at(gd, 257)
+                gd.guest.writes.clear()
+                nt.update(gd, HDR, True, tick, float(tick))
+                self.assertNotEqual(self.at(gd, 257), before)
+                self.assertNotIn((on, b"\0"), gd.guest.writes)
+                self.assertNotIn((world, b"\0"), gd.guest.writes)
+                self.assertEqual(gd.guest.read(world, 1), b"\1")
+        nt.update(gd, HDR, False, 5, 9.0)
+        self.assertEqual(gd.guest.read(on, 1), b"\0")
+
     def test_recompiled_told_the_light(self):
         """Dark Sun Recompiled is told the hour's light once for each light, and nothing is written without its mark."""
         at, size = nighttint.EXACT_AT, nighttint.EXACT_SIZE

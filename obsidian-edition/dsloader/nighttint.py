@@ -486,14 +486,16 @@ class NightTint:
                 if shroud:
                     dark = dark_tables(palette, rgb, self.keep)
                     if dark != self._dark_table:
-                        guest.write(at, bytes(1))
                         guest.write(at + 1 + 256 * DARK_PAGE, dark)
                         self._dark_table = dark
                         changed = True
             if table != self._table or self._written is None:
-                guest.write(at, bytes(1))
+                # (one night's table over another with the pass left on: what the game drew with it off showed
+                # in daylight until the view was drawn again)
                 if table:
                     guest.write(at + 1, table)
+                else:
+                    guest.write(at, bytes(1))
                 self._table = table
                 changed = True
             self._written = want
@@ -505,12 +507,10 @@ class NightTint:
             self.lit = set()
         marked = worldlights.with_lit(world, self.lit, self.dark, self.eyes) if self.world_capable else world
         if self.world_capable and (world != self._world or marked != self._marked):
-            # (the lights themselves changed: WORLD_ON off while the profiles are written, and the view drawn
-            # again; only who stands in them: the bits written, nothing drawn)
+            # (the lights themselves changed: the view drawn again, WORLD_ON left as it is meanwhile, or the lights
+            # would go out for a moment; only who stands in them: the bits written, nothing drawn)
             dest = at + LIGHT_BYTES + 4
-            if world != self._world:
-                guest.write(dest, bytes(1))
-                changed = True
+            changed |= world != self._world
             guest.write(dest + 1, marked)
             guest.write(dest, bytes([world != worldlights.EMPTY]))
             self._world, self._marked = world, marked
