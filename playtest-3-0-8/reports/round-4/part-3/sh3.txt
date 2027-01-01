@@ -1,0 +1,99 @@
+  Jenna now 173/200 HP (-7)
+Lex uses Alertness: d20 = 2, needs 19 or less (WIS 25 + 1) -> +2 initiative in round 1
+Lex uses Hunting: d20 = 17, needs 19 or less (WIS 25 - 1) -> +4 damage to species enemies this fight
+Jenna uses Alertness: d20 = 7, needs 19 or less (WIS 25 + 1) -> +2 initiative in round 1
+Jenna uses Hunting: d20 = 17, needs 19 or less (WIS 25 - 1) -> +2 damage to species enemies this fight
+Ester uses Armor Skill: d20 = 17, needs 19 or less (DEX 22 - 2) -> AC 1 better this fight
+Ester uses Arena Acting: d20 = 8, needs 5 or less (CHA 6 - 1) -> fails
+Ester uses Identify Weakness: d20 = 11, needs 17 or less (WIS 19 - 2) -> double damage and -4 to hit in round 1
+Round 1: Lex 28, Tari 27, Jenna 26, Ester 24
+    Lex 28 = 20 + 3 (0-9 roll) +3 DEX +2 Alertness
+    Tari 27 = 20 + 7 (0-9 roll)
+    Jenna 26 = 20 + 0 (0-9 roll) +4 DEX +2 Alertness
+    Ester 24 = 20 + 0 (0-9 roll) +4 DEX
+Lex's turn
+Lex hides in shadows: d100 = 21, needs 31 or less (63, halved away from the wilds for a ranger) -> hidden
+  Lex moves silently: d100 = 85, needs 70 or less -> heard
+Jenna gives Afraid to Tari: the computer controls it; can't attack or cast spells (undead are immune; Bravery stops it)
+Tari's turn
+Jenna's turn
+Jenna hides in shadows: d100 = 12, needs 41 or less (83, halved away from the wilds for a ranger) -> hidden
+  Jenna moves silently: d100 = 44, needs 95 or less -> unheard: their next attack this turn is from behind
+Ester's turn
+Round 2: Jenna 33, Ester 29, Lex 25, Tari 22
+    Jenna 33 = 20 + 9 (0-9 roll) +4 DEX
+    Ester 29 = 20 + 5 (0-9 roll) +4 DEX
+    Lex 25 = 20 + 2 (0-9 roll) +3 DEX
+    Tari 22 = 20 + 2 (0-9 roll)
+Jenna's turn
+Jenna hides in shadows: d100 = 49, needs 41 or less (83, halved away from the wilds for a ranger) -> seen
+Ester's turn
+Lex's turn
+Lex hides in shadows: d100 = 71, needs 31 or less (63, halved away from the wilds for a ranger) -> seen
+Tari's turn
+Round 3: Lex 30, Ester 30, Jenna 29, Tari 29
+    Lex 30 = 20 + 7 (0-9 roll) +3 DEX, tie broken by 162 (0-199 roll)
+    Ester 30 = 20 + 6 (0-9 roll) +4 DEX, tie broken by 119 (0-199 roll)
+    Jenna 29 = 20 + 5 (0-9 roll) +4 DEX, tie broken by 119 (0-199 roll)
+    Tari 29 = 20 + 9 (0-9 roll), tie broken by 94 (0-199 roll)
+Lex's turn
+Lex hides in shadows: d100 = 81, needs 31 or less (63, halved away from the wilds for a ranger) -> seen
+Ester's turn
+Jenna's turn
+Jenna hides in shadows: d100 = 85, needs 41 or less (83, halved away from the wilds for a ranger) -> seen
+Tari's turn
+Lex's turn
+Lex can't try to hide again this round
+Lex uses Tend Wounds: d20 = 10, needs 19 or less (WIS 25 - 2) -> heals 2d3 each: Lex +1, Jenna +5, Ester +6
+Jenna uses Tend Wounds: d20 = 20, needs 19 or less (WIS 25 - 2) -> fails
+Lex uses Alertness: d20 = 19, needs 19 or less (WIS 25 + 1) -> +2 initiative in round 1
+Lex uses Hunting: d20 = 19, needs 19 or less (WIS 25 - 1) -> +4 damage to species enemies this fight
+Jenna uses Alertness: d20 = 8, needs 19 or less (WIS 25 + 1) -> +2 initiative in round 1
+Jenna uses Hunting: d20 = 19, needs 19 or less (WIS 25 - 1) -> +2 damage to species enemies this fight
+Ester uses Armor Skill: d20 = 17, needs 19 or less (DEX 22 - 2) -> AC 1 better this fight
+Ester uses Arena Acting: d20 = 18, needs 5 or less (CHA 6 - 1) -> fails
+Ester uses Identify Weakness: d20 = 12, needs 17 or less (WIS 19 - 2) -> double damage and -4 to hit in round 1
+  Lex now 200/200 HP (+1)
+  Jenna now 178/200 HP (+5)
+  Ester now 231/250 HP (+6)
+Round 1: Jenna 34, Ester 33, Tari 28, Lex 27
+    Jenna 34 = 20 + 8 (0-9 roll) +4 DEX +2 Alertness
+    Ester 33 = 20 + 9 (0-9 roll) +4 DEX
+    Tari 28 = 20 + 8 (0-9 roll)
+    Lex 27 = 20 + 2 (0-9 roll) +3 DEX +2 Alertness
+Jenna's turn
+Jenna hides in shadows: d100 = 68, needs 41 or less (83, halved away from the wilds for a ranger) -> seen
+Ester's turn
+Tari's turn
+Lex's turn
+Lex hides in shadows: d100 = 36, needs 31 or less (63, halved away from the wilds for a ranger) -> seen
+Round 2: Jenna 32, Lex 32, Ester 27, Tari 21
+    Jenna 32 = 20 + 8 (0-9 roll) +4 DEX, tie broken by 153 (0-199 roll)
+    Lex 32 = 20 + 9 (0-9 roll) +3 DEX, tie broken by 29 (0-199 roll)
+    Ester 27 = 20 + 3 (0-9 roll) +4 DEX
+    Tari 21 = 20 + 1 (0-9 roll)
+Jenna's turn
+Jenna hides in shadows: d100 = 56, needs 41 or less (83, halved away from the wilds for a ranger) -> seen
+Lex's turn
+Lex hides in shadows: d100 = 25, needs 31 or less (63, halved away from the wilds for a ranger) -> hidden
+  Lex moves silently: d100 = 50, needs 70 or less -> unheard: their next attack this turn is from behind
+Ester's turn
+Tari's turn
+Round 3: Ester 32, Jenna 29, Lex 27, Tari 23
+    Ester 32 = 20 + 8 (0-9 roll) +4 DEX
+    Jenna 29 = 20 + 5 (0-9 roll) +4 DEX
+    Lex 27 = 20 + 4 (0-9 roll) +3 DEX
+    Tari 23 = 20 + 3 (0-9 roll)
+Ester's turn
+Jenna's turn
+Jenna hides in shadows: d100 = 31, needs 41 or less (83, halved away from the wilds for a ranger) -> hidden
+  Jenna moves silently: d100 = 45, needs 95 or less -> unheard: their next attack this turn is from behind
+Lex's turn
+Lex hides in shadows: d100 = 9, needs 31 or less (63, halved away from the wilds for a ranger) -> hidden
+  Lex moves silently: d100 = 72, needs 70 or less -> heard
+Tari's turn
+Fight over: 6 rounds, 0 kills; the party dealt 0 damage and took 0
+Lex uses Tend Wounds: d20 = 13, needs 19 or less (WIS 25 - 2) -> heals 2d3 each: Jenna +6, Ester +4
+Jenna uses Tend Wounds: d20 = 14, needs 19 or less (WIS 25 - 2) -> heals 3d3 each: Jenna +6, Ester +8
+  Jenna now 190/200 HP (+12)
+  Ester now 243/250 HP (+12)

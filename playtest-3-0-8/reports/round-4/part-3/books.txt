@@ -1,0 +1,147 @@
+~ Detect Invisible on Ar'Anda
+~ Terrannus has learned Tumbling.
+~ Gerakis has learned Tumbling.
+~ Terrannus is now a 21st level Thief
+~ Terrannus has learned Blind-fighting.
+~ Gerakis is now a 21st level Thief
+~ Gerakis has learned Blind-fighting.
+~ Gerakis's Spellbook is now counted as worn (it had been counted as held)
+~ Gerakis's Spellbook is now counted as worn (it had been counted as held)
+~ Terrannus can't learn Charm Person from the scroll: not one of a thief's spells (the scroll is kept)
+~ Message: YOU CAN NOT LEARN THAT SPELL
+~ Terrannus reads the scroll of Color Spray: read languages d100 = 41, needs 80 or less -> read; d100 = 7, needs 50 or less (INT 12) -> learnt
+~ Message: YOU LEARN THE SPELL
+~ Terrannus reads the scroll of Wall of Fog: read languages d100 = 70, needs 80 or less -> read; d100 = 97, needs 50 or less (INT 12) -> not learnt (the scroll is used up)
+~ Message: YOU FAIL TO LEARN THE SPELL
+~ Terrannus reads the scroll of Invisibility: read languages d100 = 86, needs 80 or less -> can't read it (the scroll is used up)
+~ Message: YOU CAN NOT READ THE BOOK
+~ Gerakis can't learn Magic Missile from the scroll: not one of a Shinobi's spells (the scroll is kept)
+~ Message: THAT IS NOT A SHINOBI SPELL
+~ Gerakis reads the scroll of Wall of Fog: read languages d100 = 92, needs 80 or less -> can't read it (the scroll is used up)
+~ Message: YOU CAN NOT READ THE BOOK
+~ Gerakis reads the scroll of Charm Person: read languages d100 = 66, needs 80 or less -> read; d100 = 59, needs 55 or less (INT 13) -> not learnt (the scroll is used up)
+~ Message: YOU FAIL TO LEARN THE SPELL
+~ Gerakis reads the scroll of Invisibility: read languages d100 = 92, needs 80 or less -> can't read it (the scroll is used up)
+~ Message: YOU CAN NOT READ THE BOOK
+~     Gerakis's INT 13 -> 19
+~ Ar'Anda's Spellbook is put away in the backpack (it had been counted as held)
+~ Ar'Anda's Spellbook is put away in the backpack (it had been counted as held)
+~ Ar'Anda's Spellbook is put away in the backpack (it had been counted as held)
+~ Terrannus's Spellbook is put away in the backpack (it had been counted as held)
+~ Gerakis reads the scroll of Blur: read languages d100 = 3, needs 90 or less -> read; d100 = 10, needs 95 or less (INT 19) -> learnt
+~ Message: YOU LEARN THE SPELL
+~ Gerakis reads the scroll of Mirror Image: read languages d100 = 63, needs 90 or less -> read; d100 = 64, needs 95 or less (INT 19) -> learnt
+~ Message: YOU LEARN THE SPELL
+~ Gerakis reads the scroll of Color Spray: read languages d100 = 21, needs 90 or less -> read; d100 = 37, needs 95 or less (INT 19) -> learnt
+~ Message: YOU LEARN THE SPELL
+~ Message: GAME SAVED
+~ Terrannus's saving throws worked out again: PPD 7 to 8, RSW 11 to 4, PP 10 to 7, BW 13 to 11, SP 12 to 5.
+~ Gerakis's saving throws worked out again: PPD 10 to 8, RSW 12 to 4, PP 11 to 7, BW 12 to 11, SP 13 to 5.
+~ Message: YOU ALREADY KNOW THIS SPELL
+T[10024] Welcome! Welcome to the Harbinger's Roost. You look like you could use a room to rest. I won't ask how you got hurt. It's none of my business. I am Reyhan, owner of this inn.
+    1.   I would like to rent a room.
+    2.   Tell me about your inn.
+    3.   I want to ask you a few questions.
+    4.   Are there any interesting rumors in town?
+    5. Goodbye.
+T[10024] Ah, very good. A room costs 25$ a night.
+    1.   That's too expensive for a room!
+    2.   I want a room for more than one night.
+    3.   I'll take the room for one night.
+    4. Never mind, I don't want a room.
+T[10024] Very good. You can take the room at the end of the corridor, second door on your left.
+    1.   Tell me about your inn.
+    2.   I want to ask you a few questions.
+    3.   Are there any interesting rumors in town?
+    4. Goodbye.
+T[10024] Goodbye.
+~ At rest: Thy'rokh casts Cure Serious Wounds on Terrannus (4th-level slots: 1 left)
+~ Cure Serious Wounds: 2d8 = [4 + 7] +1 = 12
+~ At rest: Thy'rokh casts Cure Serious Wounds on Terrannus (4th-level slots: 0 left)
+~ Cure Serious Wounds: 2d8 = [2 + 2] +1 = 5
+~ At rest: Thy'rokh casts Cure Light Wounds on Terrannus (1st-level slots: 5 left)
+~ Cure Light Wounds: 1d8 = [7] = 7
+~ At rest: Thy'rokh casts Cure Light Wounds on Terrannus (1st-level slots: 4 left)
+~ Cure Light Wounds: 1d8 = [2] = 2
+~ At rest: Thy'rokh casts Cure Light Wounds on Terrannus (1st-level slots: 3 left)
+~ Cure Light Wounds: 1d8 = [5] = 5
+~   Terrannus regains 31 HP from Cure Serious Wounds and Cure Light Wounds, now 32/64 HP
+~ At rest: Thy'rokh casts Cure Light Wounds on Terrannus (1st-level slots: 2 left)
+~ Cure Light Wounds: 1d8 = [7] = 7
+~ At rest: Thy'rokh casts Cure Light Wounds on Terrannus (1st-level slots: 1 left)
+~ Cure Light Wounds: 1d8 = [5] = 5
+~ At rest: Thy'rokh casts Cure Light Wounds on Gerakis (1st-level slots: 0 left)
+~ Cure Light Wounds: 1d8 = [4] = 4
+~   Terrannus regains 12 HP from Cure Light Wounds, now 44/64 HP
+~   Gerakis regains 4 HP from Cure Light Wounds, now 147/165 HP
+~ Message: THE PARTY RESTS
+~ At rest: Ar'Anda casts Cellular Adjustment on Terrannus (93 PSP left)
+~ Cell Adjustment: 1d4 = 2 -> Terrannus healed 2 HP
+~ At rest: Ar'Anda casts Cellular Adjustment on Terrannus (88 PSP left)
+~ Cell Adjustment: 1d4 = 4 -> Terrannus healed 4 HP
+~ At rest: Ar'Anda casts Cellular Adjustment on Gerakis (83 PSP left)
+~ Cell Adjustment: 1d4 = 2 -> Gerakis healed 2 HP
+~ At rest: Ar'Anda casts Cellular Adjustment on Gerakis (78 PSP left)
+~ Cell Adjustment: 1d4 = 4 -> Gerakis healed 4 HP
+~ At rest: Ar'Anda casts Cellular Adjustment on Terrannus (73 PSP left)
+~ Cell Adjustment: 1d4 = 4 -> Terrannus healed 4 HP
+~ At rest: Ar'Anda casts Cellular Adjustment on Gerakis (68 PSP left)
+~ Cell Adjustment: 1d4 = 4 -> Gerakis healed 4 HP
+~ At rest: Ar'Anda casts Cellular Adjustment on Terrannus (63 PSP left)
+~ Cell Adjustment: 1d4 = 4 -> Terrannus healed 4 HP
+~ At rest: Ar'Anda casts Cellular Adjustment on Gerakis (58 PSP left)
+~ Cell Adjustment: 1d4 = 2 -> Gerakis healed 2 HP
+~ At rest: Ar'Anda casts Cellular Adjustment on Terrannus (53 PSP left)
+~ Cell Adjustment: 1d4 = 3 -> Terrannus healed 3 HP
+~ At rest: Ar'Anda casts Cellular Adjustment on Gerakis (48 PSP left)
+~ Cell Adjustment: 1d4 = 1 -> Gerakis healed 1 HP
+~   Terrannus regains 17 HP from Cellular Adjustment, now 61/64 HP
+~   Gerakis regains 13 HP from Cellular Adjustment, now 160/165 HP
+~     Ar'Anda spends 50 PSP (98 -> 48)
+~ Ar'Anda rests 8 hours: already at full health, now 48/48 HP
+~     Ar'Anda regains 50 PSP (48 -> 98)
+~ Terrannus rests 8 hours: +3, +2 (CON 18) = +5 (+3 was enough for full health), now 64/64 HP
+~ Thy'rokh rests 8 hours: already at full health, now 75/75 HP
+~ Gerakis rests 8 hours: +3, +2 (CON 22) = +5, now 165/165 HP
+~ Ar'Anda uses Meditative Focus: d20 = 15, needs 19 or less (WIS 18 + 1) -> power scores 1 better until the next rest
+~ The party rested 8 hours.
+~     Blur lasts 19 rounds (caster level 16: 1 for each caster level = 16 + 3)
+~ Blurry on Gerakis
+~     Mirror Image has 7 charges (caster level 16: 1 for each 3 caster levels = 5 + 2 from the dice; dice 1d4 = [2])
+~ Mirror Images on Gerakis: a hit, or a foe's spell aimed at this creature alone, has a 75% chance (50% with Reflected Image) to strike an image instead; that image vanishes
+~ Terrannus gives Paralyzed to Thy'rokh: loses its turns, can't move, fails every saving throw
+~     Color Spray lasts 5 rounds (caster level 7: 5 from the dice; dice 2d4 = [3 + 2])
+~ Thy'rokh's saving throw vs Color Spray from Terrannus (spell): none allowed (cannot save) -> failed
+~     Color Spray lasts 5 rounds (caster level 7: 5 from the dice; dice 2d4 = [3 + 2])
+~ Prosser's saving throw vs Color Spray from Terrannus (spell): none allowed (cannot save) -> failed
+~ Terrannus gives Paralyzed to Prosser: loses its turns, can't move, fails every saving throw
+Round 1: Terrannus 29, Prosser 28, Ar'Anda 27, Gerakis 26, Thy'rokh 26
+    Terrannus 29 = 20 + 7 (0-9 roll) +2 DEX
+    Prosser 28 = 20 + 8 (0-9 roll)
+    Ar'Anda 27 = 20 + 3 (0-9 roll) +4 DEX
+    Gerakis 26 = 20 + 6 (0-9 roll), tie broken by 161 (0-199 roll)
+    Thy'rokh 26 = 20 + 2 (0-9 roll) +4 DEX, tie broken by 35 (0-199 roll)
+Terrannus's turn
+Terrannus hides in shadows: d100 = 4, needs 47 or less (95, halved in daylight) -> hidden
+  Terrannus moves silently: d100 = 57, needs 95 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+  Prosser takes 29 from Color Spray (Paralyzed: the most the dice can do), now 1/30 HP
+Chosen with Tab: Prosser (1 HP), hits whatever the roll (Paralyzed) - Enter attacks it
+Terrannus attacks Prosser BACKSTAB: d20 = 4, needs 4+ (85%), hits AC 5, target AC 5 -> HIT
+    THAC0 16, +2 from behind, +2 backstab, +3 STR = 9
+    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)
+  Terrannus hits Prosser for 12: 1d1 = [1] +7 STR 19 +4 backstab (the dice 1 x5 = 5)
+  Prosser now 0/30 HP (-1)
+Prosser is killed
+Ar'Anda's turn
+Ar'Anda hides in shadows: d100 = 47, needs 73 or less (73, not halved in daylight for the Elven Shadow-walker) -> hidden
+  Ar'Anda moves silently: d100 = 10, needs 85 or less -> unheard: their next attack this turn is from behind (a backstab, if the weapon can do one)
+    Terrannus regains 56 PSP (59 -> 115)
+    Gerakis regains 52 PSP (63 -> 115)
+Paralyzed ends on Thy'rokh, Prosser
+XP for Prosser (worth 3,000):
+  Ar'Anda +275 XP (+25 bonus: Preserver, INT 18; Psionicist, CON 17 WIS 18; Thief, DEX 21)
+  Terrannus +825 XP (+75 bonus: Thief, DEX 17)
+  Thy'rokh +393 XP (+18 bonus, Fighter: STR 19)
+  Gerakis +750 XP
+Fight over: 1 round, 1 kill; the party dealt 30 damage and took 0
+    Terrannus: 1 of 1 attacks hit, 30 dealt, 1 kill

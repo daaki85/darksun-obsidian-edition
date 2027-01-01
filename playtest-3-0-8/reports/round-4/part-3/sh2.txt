@@ -1,0 +1,86 @@
+    Lex: 1 of 1 attacks hit, 1 dealt, 1 kill
+  Seneca now 0/220 HP (-220)
+Seneca has died
+  Lex now 199/200 HP (-1)
+  Jenna now 170/200 HP (-30)
+  Ester now 215/250 HP (-35)
+Lex uses Alertness: d20 = 1, needs 19 or less (WIS 25 + 1) -> +2 initiative in round 1
+Lex uses Hunting: d20 = 8, needs 19 or less (WIS 25 - 1) -> +4 damage to species enemies this fight
+Jenna uses Alertness: d20 = 10, needs 19 or less (WIS 25 + 1) -> +2 initiative in round 1
+Jenna uses Hunting: d20 = 17, needs 19 or less (WIS 25 - 1) -> +2 damage to species enemies this fight
+Ester uses Armor Skill: d20 = 14, needs 19 or less (DEX 22 - 2) -> AC 1 better this fight
+Ester uses Arena Acting: d20 = 10, needs 5 or less (CHA 6 - 1) -> fails
+Ester uses Identify Weakness: d20 = 12, needs 17 or less (WIS 19 - 2) -> double damage and -4 to hit in round 1
+Round 1: Jenna 32, Lex 29, Ester 28, Dune Reaper 20
+    Jenna 32 = 20 + 6 (0-9 roll) +4 DEX +2 Alertness
+    Lex 29 = 20 + 4 (0-9 roll) +3 DEX +2 Alertness
+    Ester 28 = 20 + 4 (0-9 roll) +4 DEX
+    Dune Reaper 20 = 20 + 0 (0-9 roll)
+Jenna's turn
+Jenna can't hide in shadows: Dune Reaper is right beside them
+  Dune Reaper now 1/40 HP (-39)
+Chosen with Tab: Dune Reaper (1 HP), needs 13+ (40%) - Enter attacks it
+Jenna attacks Dune Reaper with Wooden Double Spear (1d8): d20 = 7, needs 13+ (40%), hits AC 8, target AC 2 -> miss
+    THAC0 18, +3 STR = 15
+Jenna attacks Dune Reaper with Wooden Double Spear (1d8): d20 = 2, needs 13+ (40%), hits AC 13, target AC 2 -> miss
+    THAC0 18, +3 STR = 15
+Lex's turn
+Lex hides in shadows: d100 = 3, needs 31 or less (63, halved away from the wilds for a ranger) -> hidden
+  Lex moves silently: d100 = 36, needs 70 or less -> unheard: their next attack this turn is from behind
+Chosen with Tab: Dune Reaper (1 HP), Bone Short Sword needs 13+ (40%) from behind; Wooden Bow needs 12+ (45%) unseen - Enter attacks it
+Lex attacks Dune Reaper from behind with Bone Short Sword (1d6): d20 = 4, needs 13+ (40%), hits AC 11, target AC 2 -> miss
+    THAC0 18, +1 from behind (Rescuer), +3 STR, -1 bone = 15
+Ester's turn
+Chosen with Tab: Dune Reaper (1 HP), Wooden Double Spear needs 17+ (20%), from behind 15+ (30%); Wooden Bow needs 16+ (25%) - Enter attacks it
+Ester attacks Dune Reaper with Wooden Double Spear (1d8): d20 = 12, needs 17+ (20%), hits AC 7, target AC 2 -> miss
+    THAC0 19, +3 STR, +1 specialized, -4 Identify Weakness = 19
+Ester uses Taunting on Dune Reaper: d20 = 14, needs 19 or less (WIS 19) -> works
+Dune Reaper's save against paralysis: d20 = 17, needs 11+ -> saved, no effect
+Ester attacks Dune Reaper with Wooden Double Spear (1d8): d20 = 11, needs 17+ (20%), hits AC 8, target AC 2 -> miss
+    THAC0 19, +3 STR, +1 specialized, -4 Identify Weakness = 19
+Dune Reaper attacks Lex: d20 = 6, needs 9+ (60%), hits AC 7, target AC 4 -> miss
+    THAC0 13 = 13
+Dune Reaper's turn
+Dune Reaper attacks Lex: d20 = 4, needs 9+ (60%), hits AC 9, target AC 4 -> miss
+    THAC0 13 = 13
+Dune Reaper attacks Lex: d20 = 14, needs 9+ (60%), hits AC -1, target AC 4 -> HIT
+    THAC0 13 = 13
+  Dune Reaper hits Lex for 10: 3d6 = [3 + 4 + 3]
+Dune Reaper attacks Lex: d20 = 6, needs 9+ (60%), hits AC 7, target AC 4 -> miss
+    THAC0 13 = 13
+  Lex now 189/200 HP (-10)
+Dune Reaper attacks Lex: d20 = 18, needs 9+ (60%), hits AC -5, target AC 4 -> HIT
+    THAC0 13 = 13
+  Dune Reaper hits Lex for 6: 2d6 = [4 + 2]
+  Lex now 183/200 HP (-6)
+Round 2: Ester 32, Lex 25, Jenna 24, Dune Reaper 23
+    Ester 32 = 20 + 8 (0-9 roll) +4 DEX
+    Lex 25 = 20 + 2 (0-9 roll) +3 DEX
+    Jenna 24 = 20 + 0 (0-9 roll) +4 DEX
+    Dune Reaper 23 = 20 + 3 (0-9 roll)
+Ester's turn
+Chosen with Tab: Dune Reaper (1 HP), needs 13+ (40%) - Enter attacks it
+Ester attacks Dune Reaper with Wooden Double Spear (1d8): d20 = 2, needs 13+ (40%), hits AC 13, target AC 2 -> miss
+    THAC0 19, +3 STR, +1 specialized = 15
+Ester attacks Dune Reaper with Wooden Double Spear (1d8): d20 = 18, needs 13+ (40%), hits AC -3, target AC 2 -> HIT
+    THAC0 19, +3 STR, +1 specialized = 15
+  Ester hits Dune Reaper for 18: 1d8 = [8] +2 specialized +8 STR 20
+  Dune Reaper now 0/40 HP (-1)
+Dune Reaper is killed
+XP for Dune Reaper (worth 4,000):
+  Lex +732 XP (+66 bonus: Cleric, WIS 25; Ranger, STR 19 DEX 19 WIS 25)
+  Jenna +1,466 XP (+133 bonus: Ranger, STR 19 DEX 22 WIS 25)
+  Ester +1,466 XP (+133 bonus: Gladiator, STR 20)
+Round 3: Ester 32, Lex 26, Jenna 24
+    Ester 32 = 20 + 8 (0-9 roll) +4 DEX
+    Lex 26 = 20 + 3 (0-9 roll) +3 DEX
+    Jenna 24 = 20 + 0 (0-9 roll) +4 DEX
+Fight over: 3 rounds, 1 kill; the party dealt 1 damage and took 16
+    Jenna: 0 of 2 attacks hit
+    Lex: 0 of 1 attacks hit, took 16
+    Ester: 1 of 4 attacks hit, 1 dealt, 1 kill
+Lex uses Tend Wounds: d20 = 18, needs 19 or less (WIS 25 - 2) -> heals 2d3 each: Lex +4, Jenna +5, Ester +5
+Jenna uses Tend Wounds: d20 = 18, needs 19 or less (WIS 25 - 2) -> heals 3d3 each: Lex +4, Jenna +5, Ester +5
+  Lex now 191/200 HP (+8)
+  Jenna now 180/200 HP (+10)
+  Ester now 225/250 HP (+10)

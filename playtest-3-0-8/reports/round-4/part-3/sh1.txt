@@ -1,0 +1,37 @@
+  Seneca now 220/220 HP (+29)
+Lex uses Alertness: d20 = 16, needs 19 or less (WIS 25 + 1) -> +2 initiative in round 1
+Lex uses Hunting: d20 = 5, needs 19 or less (WIS 25 - 1) -> +4 damage to species enemies this fight
+Jenna uses Alertness: d20 = 1, needs 19 or less (WIS 25 + 1) -> +2 initiative in round 1
+Jenna uses Hunting: d20 = 8, needs 19 or less (WIS 25 - 1) -> +2 damage to species enemies this fight
+Ester uses Armor Skill: d20 = 20, needs 19 or less (DEX 22 - 2) -> fails
+Ester uses Arena Acting: d20 = 14, needs 5 or less (CHA 6 - 1) -> fails
+Ester uses Identify Weakness: d20 = 19, needs 17 or less (WIS 19 - 2) -> fails
+Round 1: Lex 34, Seneca 31, Jenna 28, Screamer Beetle 28, Ester 25
+    Lex 34 = 20 + 9 (0-9 roll) +3 DEX +2 Alertness
+    Seneca 31 = 20 + 7 (0-9 roll) +4 DEX
+    Jenna 28 = 20 + 2 (0-9 roll) +4 DEX +2 Alertness, tie broken by 135 (0-199 roll)
+    Screamer Beetle 28 = 20 + 8 (0-9 roll), tie broken by 131 (0-199 roll)
+    Ester 25 = 20 + 1 (0-9 roll) +4 DEX
+Lex's turn
+Lex hides in shadows: d100 = 35, needs 31 or less (63, halved away from the wilds for a ranger) -> seen
+  Screamer Beetle now 1/15 HP (-14)
+Chosen with Tab: Screamer Beetle (1 HP), Bone Short Sword needs 14+ (35%); Wooden Bow needs 13+ (40%) - Enter attacks it
+Lex attacks Screamer Beetle with Bone Short Sword (1d6): d20 = 16, needs 14+ (35%), hits AC 0, target AC 2 -> HIT
+    THAC0 18, +3 STR, -1 bone = 16
+  Lex hits Screamer Beetle for 9: 1d6 = [3] -1 bone +7 STR 19
+  Screamer Beetle now 0/15 HP (-1)
+Screamer Beetle is killed
+    Lex regains 61 PSP (21 -> 82)
+    Jenna regains 11 PSP (71 -> 82)
+Round 2: Jenna 30, Seneca 28, Lex 28, Ester 26
+    Jenna 30 = 20 + 6 (0-9 roll) +4 DEX
+    Seneca 28 = 20 + 4 (0-9 roll) +4 DEX, tie broken by 182 (0-199 roll)
+    Lex 28 = 20 + 5 (0-9 roll) +3 DEX, tie broken by 79 (0-199 roll)
+    Ester 26 = 20 + 2 (0-9 roll) +4 DEX
+XP for Screamer Beetle (worth 175):
+  Lex +23 XP (+2 bonus: Cleric, WIS 25; Ranger, STR 19 DEX 19 WIS 25)
+  Jenna +47 XP (+4 bonus: Ranger, STR 19 DEX 22 WIS 25)
+  Ester +47 XP (+4 bonus: Gladiator, STR 20)
+  Seneca +23 XP (+2 bonus: Thief, DEX 22; Fighter, STR 18)
+Fight over: 2 rounds, 1 kill; the party dealt 1 damage and took 0
+    Lex: 1 of 1 attacks hit, 1 dealt, 1 kill

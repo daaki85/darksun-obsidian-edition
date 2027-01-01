@@ -1,0 +1,53 @@
+    Ar'Anda: 1 of 1 attacks hit, 1 dealt, 1 kill
+~   Gerakis now 0/250 HP (-250)
+~ Gerakis has died
+~   Ar'Anda now 199/200 HP (-1)
+~   Terrannus now 160/200 HP (-40)
+~ Thy'rokh attacks Earth Elemental with Obsidian Chatchka +1 (1d6+3): d20 = 8, needs 8+ (65%), hits AC 2, target AC 2 -> HIT
+~     THAC0 15, +4 DEX, +1 weapon = 10
+~   Thy'rokh hits Earth Elemental for 7: 1d4 = [4] +3 weapon (1d4 instead of 1d6: a large target)
+~ Thy'rokh attacks Earth Elemental with Obsidian Chatchka +1 (1d6+3): d20 = 18, needs 8+ (65%), hits AC -8, target AC 2 -> HIT
+~     THAC0 15, +4 DEX, +1 weapon = 10
+~   Thy'rokh hits Earth Elemental for 5: 1d4 = [2] +3 weapon (1d4 instead of 1d6: a large target)
+~   Earth Elemental now 53/60 HP (-7)
+  Earth Elemental now 48/60 HP (-5)
+Ar'Anda uses Alertness: d20 = 6, needs 19 or less (WIS 25 + 1) -> +2 initiative in round 1
+Ar'Anda uses Camouflage: d20 = 6, needs 19 or less (WIS 25) -> +10 to the chance to hide this fight
+Ar'Anda uses Hunting: d20 = 4, needs 19 or less (WIS 25 - 1) -> +4 damage to species enemies this fight
+Terrannus uses Alertness: d20 = 19, needs 19 or less (WIS 25 + 1) -> +2 initiative in round 1
+Terrannus uses Camouflage: d20 = 20, needs 19 or less (WIS 25) -> fails
+Terrannus uses Hunting: d20 = 14, needs 19 or less (WIS 25 - 1) -> +2 damage to species enemies this fight
+Thy'rokh uses Arena Acting: d20 = 19, needs 14 or less (CHA 15 - 1) -> fails
+Thy'rokh uses Identify Weakness: d20 = 4, needs 17 or less (WIS 19 - 2) -> double damage and -4 to hit in round 1
+Round 1: Terrannus 31, Ar'Anda 30, Earth Elemental 29, Thy'rokh 24
+    Terrannus 31 = 20 + 5 (0-9 roll) +4 DEX +2 Alertness
+    Ar'Anda 30 = 20 + 5 (0-9 roll) +3 DEX +2 Alertness
+    Earth Elemental 29 = 20 + 9 (0-9 roll)
+    Thy'rokh 24 = 20 + 0 (0-9 roll) +4 DEX
+Terrannus's turn
+Terrannus hides in shadows: d100 = 92, needs 83 or less (83, a ranger under the open sky) -> seen
+  Earth Elemental now 1/60 HP (-47)
+Chosen with Tab: Earth Elemental (1 HP), unarmed needs 11+ (50%); Wooden Bow needs 10+ (55%), with Strong Draw 7+ (70%) - Enter attacks it
+Terrannus attacks Earth Elemental: d20 = 14, needs 11+ (50%), hits AC -1, target AC 2 -> HIT
+    THAC0 16, +3 STR = 13
+  Terrannus hits Earth Elemental for 8: 1d1 = [1] +7 STR 19
+Ar'Anda's turn
+Ar'Anda hides in shadows: d100 = 63, needs 73 or less (63, a ranger under the open sky; +10 Camouflage) -> hidden
+  Ar'Anda moves silently: d100 = 13, needs 70 or less -> unheard: their next attack this turn is from behind
+Chosen with Tab: Earth Elemental (1 HP), Metal Longsword +1 needs 8+ (65%) a backstab; Obsidian Dagger needs 15+ (30%), from behind 14+ (35%); Leather Sling needs 11+ (50%) unseen - Enter attacks it
+Ar'Anda attacks Earth Elemental BACKSTAB with Longsword +1 (1d8+1): d20 = 9, needs 8+ (65%), hits AC 1, target AC 2 -> HIT
+    THAC0 17, +1 from behind (Rescuer), +2 backstab, +3 STR, +1 weapon = 10
+  Ar'Anda hits Earth Elemental for 30: 1d12 = [11] +1 weapon (1d12 instead of 1d8: a large target) +7 STR 19 +11 backstab (the dice 11 x2 = 22)
+  Earth Elemental now 0/60 HP (-1)
+Earth Elemental is killed
+XP for Earth Elemental (worth 7,000):
+  Ar'Anda +1,282 XP (+116 bonus: Cleric, WIS 25; Ranger, STR 19 DEX 19 WIS 25)
+  Terrannus +2,566 XP (+233 bonus: Ranger, STR 19 DEX 22 WIS 25)
+  Thy'rokh +2,566 XP (+233 bonus: Gladiator, STR 19)
+Fight over: 1 round, 1 kill; the party dealt 1 damage and took 0
+    Terrannus: 1 of 1 attacks hit, 1 dealt, 1 kill
+    Ar'Anda: 1 of 1 attacks hit
+Ar'Anda uses Tend Wounds: d20 = 4, needs 19 or less (WIS 25 - 2) -> heals 2d3 each: Ar'Anda +1, Terrannus +3
+Terrannus uses Tend Wounds: d20 = 2, needs 19 or less (WIS 25 - 2) -> heals 3d3 each: Terrannus +9
+  Ar'Anda now 200/200 HP (+1)
+  Terrannus now 172/200 HP (+12)

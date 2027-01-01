@@ -1,0 +1,46 @@
+  Gerakis now 218/250 HP (+7)
+~   Ar'Anda now 200/200 HP (+18)
+~   Terrannus now 200/200 HP (+20)
+~   Gerakis now 250/250 HP (+32)
+~ Thy'rokh attacks Water Elemental with Obsidian Chatchka +1 (1d6+3): d20 = 19, needs 8+ (65%), hits AC -9, target AC 2 -> HIT
+~     THAC0 15, +4 DEX, +1 weapon = 10
+~   Thy'rokh hits Water Elemental for 5: 1d4 = [2] +3 weapon (1d4 instead of 1d6: a large target)
+~ Thy'rokh attacks Water Elemental with Obsidian Chatchka +1 (1d6+3): d20 = 19, needs 8+ (65%), hits AC -9, target AC 2 -> HIT
+~     THAC0 15, +4 DEX, +1 weapon = 10
+~   Thy'rokh hits Water Elemental for 4: 1d4 = [1] +3 weapon (1d4 instead of 1d6: a large target)
+~   Water Elemental now 55/60 HP (-5)
+  Water Elemental now 51/60 HP (-4)
+Ar'Anda uses Alertness: d20 = 14, needs 19 or less (WIS 25 + 1) -> +2 initiative in round 1
+Ar'Anda uses Camouflage: d20 = 5, needs 19 or less (WIS 25) -> +10 to the chance to hide this fight
+Ar'Anda uses Hunting: d20 = 6, needs 19 or less (WIS 25 - 1) -> +4 damage to species enemies this fight
+Terrannus uses Alertness: d20 = 4, needs 19 or less (WIS 25 + 1) -> +2 initiative in round 1
+Terrannus uses Camouflage: d20 = 13, needs 19 or less (WIS 25) -> +10 to the chance to hide this fight
+Terrannus uses Hunting: d20 = 20, needs 19 or less (WIS 25 - 1) -> fails
+Thy'rokh uses Arena Acting: d20 = 13, needs 14 or less (CHA 15 - 1) -> +3 to hit and damage in round 2
+Thy'rokh uses Identify Weakness: d20 = 6, needs 17 or less (WIS 19 - 2) -> double damage and -4 to hit in round 1
+Gerakis uses Armor Skill: d20 = 6, needs 13 or less (DEX 15 - 2) -> AC 1 better this fight
+Gerakis uses Arena Acting: d20 = 9, needs 13 or less (CHA 14 - 1) -> +3 to hit and damage in round 2
+Gerakis uses Identify Weakness: d20 = 2, needs 13 or less (WIS 15 - 2) -> double damage and -4 to hit in round 1
+Round 1: Ar'Anda 33, Terrannus 31, Thy'rokh 30, Gerakis 29, Water Elemental 25
+    Ar'Anda 33 = 20 + 8 (0-9 roll) +3 DEX +2 Alertness
+    Terrannus 31 = 20 + 5 (0-9 roll) +4 DEX +2 Alertness
+    Thy'rokh 30 = 20 + 6 (0-9 roll) +4 DEX
+    Gerakis 29 = 20 + 9 (0-9 roll)
+    Water Elemental 25 = 20 + 5 (0-9 roll)
+Gerakis fights wild: d20 = 12, needs 18 or less (CON 22 -4) -> 1 more melee attack a round and +3 damage, -3 to hit and AC 3 worse (10 at worst) for the fight
+Ar'Anda's turn
+Ar'Anda hides in shadows: d100 = 86, needs 73 or less (63, a ranger under the open sky; +10 Camouflage) -> seen
+  Water Elemental now 1/60 HP (-50)
+Chosen with Tab: Water Elemental (1 HP), Metal Longsword +1 needs 11+ (50%); Obsidian Dagger needs 15+ (30%); Leather Sling needs 12+ (45%) - Enter attacks it
+Ar'Anda attacks Water Elemental with Longsword +1 (1d8+1): d20 = 15, needs 11+ (50%), hits AC -2, target AC 2 -> HIT
+    THAC0 17, +3 STR, +1 weapon = 13
+  Ar'Anda hits Water Elemental for 9: 1d12 = [1] +1 weapon (1d12 instead of 1d8: a large target) +7 STR 19
+  Water Elemental now 0/60 HP (-1)
+Water Elemental is killed
+XP for Water Elemental (worth 7,000):
+  Ar'Anda +962 XP (+87 bonus: Cleric, WIS 25; Ranger, STR 19 DEX 19 WIS 25)
+  Terrannus +1,925 XP (+175 bonus: Ranger, STR 19 DEX 22 WIS 25)
+  Thy'rokh +1,925 XP (+175 bonus: Gladiator, STR 19)
+  Gerakis +1,925 XP (+175 bonus: Gladiator, STR 24)
+Fight over: 1 round, 1 kill; the party dealt 1 damage and took 0
+    Ar'Anda: 1 of 1 attacks hit, 1 dealt, 1 kill
