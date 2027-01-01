@@ -71,3 +71,5 @@ Found on the way, both in Draw, Cliffs on a blank map started from a Silt Sea ma
 
 - The foot of each cliff shows slivers of silt on the plain ground, because those rock pictures have silt painted into them.
 - With silt painted first, High ground says it is drawn, and nothing shows until the silt is picked as the low ground.
+
+Both are mended for 3.0.8 in pull request 2062: the plain ground shows at the cliff's foot, and the editor asks for the low ground.
