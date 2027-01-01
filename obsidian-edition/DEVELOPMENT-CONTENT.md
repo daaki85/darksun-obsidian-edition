@@ -124,17 +124,17 @@ after the `ns_list_` patches):
   - Barkskin (57), Flesh Armor (59) and Magical Vestments (60) are named with the
     armour AC they give, BARKSKIN (AC 3) (`STATS_ARMOUR`, bytes 25-27, -128 for
     none, from `GameData.armour_spells_ac`), as the AC routine (7C557h) works it out: at most 6 - L/4, at
-    most 10 - L (Flesh Armor's, by the power check's roll with no psionicist level: below), and 5 less
+    most 10 - L (Flesh Armor's: by the power check's roll, below), and 5 less
     (L - 5)/3 above 5th. L is the effect's level as 7678Ch sums it (`GameData.effect_level`), each
     at its caster's level by 81B16h: a spell's as Dispel Magic weighs it, a psionic
     power's (138-171) the psionicist level, spell 190's the best of classes 1-4,
     anything else's the best of the sheet's three.
-- **Flesh Armor without psionicist levels** (Daaki's choice, 2026-12-30). The AC is 10 less the
-  psionicist level, so somebody without any paid 8 PSP for AC 10. Now the power check's d20 picks it by the book's
+- **Flesh Armor by the power check** (Daaki's choices: 2026-12-30, and 2027-01-01 for psionicists too). The game makes the AC 10
+  less the psionicist level, so somebody without any paid 8 PSP for AC 10. Now the power check's d20 picks it for everyone by the book's
   table (The Complete Psionics Handbook, p. 60). Both helpers share the code (`SHARED_flesh_armor`), at three sites: the check
   that worked (5D6F1h, the sequel's 61E84h) keeps the strength in `flesh_next`, the routine adding an effect
   (`ACID_ROUNDS`) puts it in the record's last byte (+9, unused by the effect), and the AC routine (7C650h, 85CA6h) takes it
-  where the level is 0. A kept-up power is put on anew each round without a check, so its upkeep (5CE2Dh, 619C0h) hands
+  in place of the level, which counts only where the record holds nothing (put on before the mod kept it). A kept-up power is put on anew each round without a check, so its upkeep (5CE2Dh, 619C0h) hands
   the old record's strength on. No other power's strength reads the psionicist level.
 - **Share Strength's end** (5CEECh-5CF34h): the loop over the effects records
   removed each record of the power cast by DI with 598:48h (owner, handle), but

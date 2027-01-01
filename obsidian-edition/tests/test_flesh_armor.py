@@ -1,6 +1,6 @@
-"""SHARED_flesh_armor, both helpers: without psionicist levels the power check's d20 picks Flesh Armor's armour
+"""SHARED_flesh_armor, both helpers: the power check's d20 picks Flesh Armor's armour
 by the book's table (The Complete Psionics Handbook, p. 60), the effect's record keeps it from round to round, and
-a psionicist's stays the psionicist level. The routines run in the emulator on the game's memory as both games lay
+a psionicist's goes by it too (the level counts only where the record holds nothing). The routines run in the emulator on the game's memory as both games lay
 it out, checked against the table written out here and the Loader's own rule."""
 import shutil
 import struct
@@ -101,9 +101,10 @@ class FleshArmorTests(unittest.TestCase):
                 m = self.machine(name)
                 self.records(m, (self.OTHER, m["effect"], 3), (self.USER, m["effect"], 6))
                 self.assertEqual(self.call(m, "flesh_level_t", ax=0, thing=self.USER), (10, 6))
-                self.assertEqual(self.call(m, "flesh_level_t", ax=9, thing=self.USER), (10, 9))  # (a psionicist's level)
+                self.assertEqual(self.call(m, "flesh_level_t", ax=9, thing=self.USER), (10, 6))  # (a psionicist's too)
                 self.records(m, (self.USER, m["effect"], 77))  # (nothing the power check gives)
                 self.assertEqual(self.call(m, "flesh_level_t", ax=0, thing=self.USER), (10, 0))
+                self.assertEqual(self.call(m, "flesh_level_t", ax=9, thing=self.USER), (10, 9))  # (then the level)
                 self.records(m)
                 self.assertEqual(self.call(m, "flesh_level_t", ax=0, thing=self.USER), (10, 0))
 

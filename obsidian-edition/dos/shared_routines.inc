@@ -4898,8 +4898,8 @@ KILL_DEAD equ 5                         ; (a creature's status from Dead on: nei
 %%out:
 %endmacro
 
-; FLESH ARMOR by the power check (Daaki's choice, 2026-12-30): the games take the armour of a creature with no
-; psionicist level as AC 10, none at all; the Complete Psionics Handbook (p. 60) has the power check's d20 choose it.
+; FLESH ARMOR by the power check (Daaki's choices, 2026-12-30 and, for psionicists too, 2027-01-01): the games make the AC
+; 10 less the psionicist level, none at all without one; the Complete Psionics Handbook (p. 60) has the power check's d20 choose it.
 ; %1 the effects' segment below DS, %2 their offset in it, %3 their count (DS), %4 the effect, %5 the first psionic
 ; power's spell number. The tail's, near; BP and the registers the game's. The strength kept is 10 less the AC, 1 to 8,
 ; in the effect record's amount (+9, the game's 0 for this effect), which the games' saves keep.
@@ -4907,8 +4907,8 @@ KILL_DEAD equ 5                         ; (a creature's status from Dead on: nei
 ;   strength of 1, 2, 3-4, 5-6, 7-8, 9-10 and 11 or more is 1 to 7, and 1 more for the score rolled exactly.
 ; - FLESH_KEEP: "mov ax,di / add ax,first power" where a kept-up power (DI) of member SI is put on again for its next
 ;   round: the game takes the old record out first, so its strength is read here for the new one.
-; - FLESH_LEVEL: "mov dx,ax / mov ax,10" in the AC routine, AX the psionicist level of creature [BP+6]'s Flesh Armor: at
-;   none the strength kept.
+; - FLESH_LEVEL: "mov dx,ax / mov ax,10" in the AC routine, AX the psionicist level of creature [BP+6]'s Flesh Armor: the
+;   strength kept instead, and the level only where the record has none (put on before the mod kept it). DX it, AX 10.
 FLESH_POWER equ 16                      ; (Flesh Armor among the powers, both games)
 FLESH_TABLE equ 7                       ; (the table's best: plate mail, AC 3)
 %macro SHARED_foe_ways 3
@@ -4980,12 +4980,13 @@ flesh_keep_t:
         add ax, %5
         ret
 flesh_level_t:
-        or ax, ax
-        jnz %%level
+        xchg ax, dx
         mov ax, [bp + 6]
         call flesh_strength
+        or ax, ax
+        jz %%level
+        xchg ax, dx
 %%level:
-        mov dx, ax
         mov ax, 10
         ret
 flesh_strength:                         ; (AX the strength of thing AX's Flesh Armor, 0 without one)

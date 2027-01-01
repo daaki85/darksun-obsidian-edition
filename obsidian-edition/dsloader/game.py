@@ -1131,8 +1131,7 @@ FLESH_ARMOR_BEST = 8  # (the best the power check rolls: AC 2)
 
 
 def flesh_armor_roll(roll: int, score: int) -> int:
-    """How far below AC 10 a power check that works puts the Flesh Armor of someone without psionicist
-    levels, by the book's table (The Complete Psionics Handbook, p. 60): a 1 AC 9, a 2 AC 8, 3-4 AC 7, 5-6
+    """How far below AC 10 a power check that works puts its user's Flesh Armor, by the book's table (The Complete Psionics Handbook, p. 60): a 1 AC 9, a 2 AC 8, 3-4 AC 7, 5-6
     AC 6, 7-8 AC 5, 9-10 AC 4, 11 and up AC 3; the power score itself 1 better (SHARED_flesh_armor)."""
     return (1 if roll == 1 else min((roll + 3) // 2, 7)) + (roll == score)
 # the others the game's AC routine counts (7C557h: GameData.attack_ac)
@@ -2816,10 +2815,11 @@ class GameData:
         return self.effect_level(creature, ENLARGE_EFFECT) or 0
 
     def flesh_armor_strength(self, creature: int) -> Optional[int]:
-        """How far below 10 the Flesh Armor on a creature puts its AC: the caster's psionicist levels,
-        or for one without any what the power check rolled, which the helpers keep in the effect's
-        record (+9: SHARED_flesh_armor); None without one."""
-        return self.effect_level(creature, EFFECT_FLESH_ARMOR) or self.flesh_armor_rolled(creature)
+        """How far below 10 the Flesh Armor on a creature puts its AC: what the power check rolled, which
+        the helpers keep in the effect's record (+9: SHARED_flesh_armor), or the psionicist levels where
+        the record has none (put on before the helpers kept it); None without one."""
+        rolled = self.flesh_armor_rolled(creature)
+        return rolled or self.effect_level(creature, EFFECT_FLESH_ARMOR) or rolled
 
     def flesh_armor_rolled(self, creature: int) -> Optional[int]:
         """What the power check rolled for the Flesh Armor on a creature (1 to 8, below AC 10), 0 where

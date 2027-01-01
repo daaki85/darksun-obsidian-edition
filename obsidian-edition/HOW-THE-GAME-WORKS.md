@@ -595,8 +595,8 @@ rounds (Afraid)` ([where in the code](https://github.com/daaki85/darksun-obsidia
 Psionic powers go through the same code as the spells, with the same kind of records for damage, saves and
 effects. So the dice log treats them like spells. Some things are their own:
 
-- **Level.** Only Flesh Armor grows with the psionicist level. The other
-  powers work the same for everyone who has them, though a power of a higher
+- **Level.** In the original games only Flesh Armor grows with the psionicist level. With
+  the mod it goes by the roll of its power check. The other powers work the same for everyone who has them, though a power of a higher
   level stands up better to Dispel Magic.
 - **PSP.** A power costs its PSP to use. Kept-up powers (Inertial Barrier,
   Biofeedback, Graft Weapon...) cost more PSP at the start of each round. When the PSP run short, the
@@ -652,7 +652,7 @@ the save if the power allows one.
 | Cell Adjustment | heals wounds, cures diseases | heals 2 HP (the mod: 1d4) and ends Diseased | the HP regained, the 1d4 and the cure |
 | Displacement | attacks miss the image; AC −2 | AC −2 | the effect |
 | Enhanced Strength | STR up to 24, cost twice the points | STR 24 (a higher one kept), cost (24 − STR) × 2 | the effect and the PSP |
-| Flesh Armor | armour by level, no penalties | AC 10 − psionicist level at best; without psionicist levels it does nothing (the mod: [the power check picks the AC](MAGIC.md#psionics)) | the effect with its AC, and the AC the check gave |
+| Flesh Armor | armour by level, no penalties | AC 10 − psionicist level at best; without psionicist levels it does nothing (the mod, for everyone: [the power check picks the AC](MAGIC.md#psionics)) | the effect with its AC, and the AC the check gave |
 | Graft Weapon | +1 to hit, can't switch weapons | +1 to hit and +1 damage; stops picking pockets, locks and climbing | the effect, and both bonuses |
 | Lend Health | gives HP, within both maximums | gives the target's missing HP, keeping the user at 5 or more | the HP both ways |
 | Share Strength | gives STR at 2 for 1 | target + a, user − 2a (a up to 24 − its STR and (the user's STR − 3) / 2) | the effects (not the amount) |
