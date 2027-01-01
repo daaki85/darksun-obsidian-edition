@@ -23,7 +23,7 @@ The row numbers match the checklist. I counted the same live roll message with d
 * [Tyr](shelf.SAV) for the Night Trader and the shelf. I left and re-entered Tyr at night. I called the shelf event directly after jumping, so I didn't test its approach on foot. [Spilled pile](spill.png).
 * I staged items, classes, levels and spells in memory for the boxes. I moved a Dark Spider into reach for Project Force, passed turns through a failed cast and interruptions, then reduced the spider to 1 HP after the damage check to finish the fight. For the first-build prompt I used a separate copy built without the games linked and stopped at the choice.
 
-The item setups included changing type and name numbers on loose copies. I did not change the descriptions. I followed up the missing captions on the same pinned builds while testing the inventory windows. Meteor Metal split its name between two stat rows twice.
+The item setups included changing type and name numbers on loose copies. I did not change the descriptions. I followed up the missing captions on the same pinned builds while testing the inventory windows. [Meteor Metal](https://github.com/daaki85/darksun-recompiled/issues/562) split its name between two stat rows twice. Rainbow also lacked its sentence in both inspections.
 
 | Row | No. | Target | Result | In play |
 |---|---|---|---|---|
@@ -55,7 +55,7 @@ The item setups included changing type and name numbers on loose copies. I did n
 | 74 | 6.5 | Meteor metal | not seen | [Meteor Metal](box74.png) had a blank heading, “Hands Meteor” and “Material Metal.” I initially misread the rows. The [second check](meteor-again.png) with giveobj.py on K’ratchek gave the same result. |
 | 77 | 6.9 | Flame Blade | [seen](p5-77.png) | Full spell provenance below light radius. |
 | 78 | 6.9 | Spiritual Hammer | [seen](p5-78.png) | Both sentences fit below the damage dice. |
-| 79 | 6.9 | Rainbow | not seen | Wake [2 Handed +2 Rainbow](box79.png) gave damage only. |
+| 79 | 6.9 | Rainbow | not seen | Wake [2 Handed +2 Rainbow](box79.png) gave damage only. Same on [Terrannus](rainbow-again.png). [Info](rainbow-info.png) added usability only. |
 | 80 | 6.10 | Inixhide | [seen](p5-80.png) | Both sentences fit below AC bonus 2. |
 | 82 | 6.4 | Reflected Image | [seen](p5-82.png) | Cermak, Mage level 1. Whole description including replacement by Mirror Image. |
 | 83 | 6.4 | Ballistic Attack | [seen](p5-83.png) | K’ratchek, Kinetics. Included the attack roll and 1 to 6 damage. |
