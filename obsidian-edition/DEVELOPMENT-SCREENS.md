@@ -1589,7 +1589,7 @@ Over a screen, a talk or a typed name (`MAP_OPEN`) they are the game's.
 - **J, C, O and K** put the number of their page's button (8001h, 8002h, 8004h, 8005h) into the [game menu's
   word](#the-game-menu), so the Loader opens the page as after a click, and are made `KEY_NONE` (FFFFh), which `OUR_KEY` takes. With the
   Loader silent for 5 seconds they are the game's again: O opens the overhead map.
-- **W, A, S and D** are made the arrow keys, but in a fight (`PP_FIGHTING`), where W is Wait and A the animations. The game takes a step for
+- **W, A, S and D** are made the arrow keys, but in a fight (`PP_FIGHTING`), where W is Wait and A does nothing. The game takes a step for
   each key it reads and knows no keys held together, so two of them make no diagonal, as two arrows make none. In Dark Sun Recompiled a held
   walk key's repeats reach the game at least 220 ms apart, on the map outside a fight (`walks_on` in its `runtime/host.c`), as DOS
   repeats it.
@@ -1597,6 +1597,10 @@ Over a screen, a talk or a typed name (`MAP_OPEN`) they are the game's.
   it opened the page closes nothing.
 - **The game's C**, which opened the spells, is taken out: its place in the table of letters leads to the routine's end
   (`gamepatch.spell_key`), so C on the inventory does nothing either. U opens them.
+- **F6 switches the animations, and A no more** (Daaki, 2027-01-01). Both led to one toggle (SL 715CDh, the flag `DS:11ACh`; the sequel 79BD4h, `DS:1437h`)
+  in the table of the map's keys. A's two places lead to the routine's end now (`gamepatch.animation_key`). In Shattered Lands another table of keys is
+  asked first (1BC5Bh) and had F6 too, only to draw the view again, so F6 never came to the toggle; its place there leads where a key the table hasn't
+  got goes (`animation_key_f6`).
 
 Tests: `test_map_keys.py`, `test_pagescreen.py`.
 
@@ -1957,7 +1961,7 @@ holds the policy; DSCLOG has two small parts, `QS_KEY` and `SAVE_TICK`.
 
 **The game's own keys.** On the map the game reads F1 (the SAVE window, the game going on
 after), F2 (the LOAD window), F3 (quit), F4 (music on and off) and, from its key table at
-DSUN.EXE 1BC5Bh, F5, F6, F9 and F10. F5 (1B811h) draws the view again and nothing else; F9 (an
+DSUN.EXE 1BC5Bh, F5, F6, F9 and F10. F5 (1B811h) draws the view again and nothing else, as F6 did ([above](#a-key-opens-a-screen-and-closes-it-again)); F9 (an
 overlay's entry, 810DCh) breaks the camp the game's rest routine at 80Fxxh makes (the party's
 creature records' +1Dh 4, a fire and bedrolls put on the map), and does nothing otherwise. Neither
 showed anything on the map in the pens. So F5 and F9 are the two keys, and while the party camps

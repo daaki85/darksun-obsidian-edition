@@ -576,6 +576,10 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   what called it runs on with its registers and stack. Call a near routine (RET) instead; `test_interrupt_hygiene` holds BOX_NUDGE to it. To find the part
   at fault, build the helper with it switched off (a copy of `obsidian-edition` and of `playtest/` side by side, `tools/build_mod.sh` on the copy, 9 minutes)
   and play the step again.
+- **A patch must never drop its return address** (`pop ax`, then a jump to its caller's exit): right in DOSBox, but the program's routines are C functions,
+  so the caller goes on with its stack a frame off and sooner or later writes over DS:0000, where the Loader knows the game by
+  ([log](logs/2027-01-01-codex-round-three-faults.md)). Answer in a flag and let the caller jump. Recompiled's `tools/lift.py --spcheck`, in a build of its
+  own, names the routine.
 - **A number wrong only on the program may be the game reading its stack unset**: Merzol's AC of -21876 in the pens was a limit set only with one effect,
   whose leftover was harmless in DOSBox (`ac_limit_unset` mends it). To see inside a lifted routine:
   1. Find it in `build/ds1o/gen/recomp_*.c`: search its INT site, `int_handler(cpu, 0x81)`, or a distinctive constant.

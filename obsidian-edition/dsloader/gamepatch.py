@@ -785,6 +785,13 @@ def spell_key(at: int, screen: int, end: int) -> "Patch":
     return Patch("spell_key_c", at, struct.pack("<H", screen), struct.pack("<H", end))
 
 
+def animation_key(at: int, toggle: int, end: int) -> "Patch":
+    """A switches the animations no more (Daaki, 2027-01-01): it walks on the map, and F6 switches them in both games.
+    AT: the places of A and a in the table of what the map's keys do. Both held TOGGLE, which F6 leads to too, and are END
+    now, the routine's end."""
+    return Patch("animation_key_a", at, struct.pack("<2H", toggle, toggle), struct.pack("<2H", end, end))
+
+
 def menu_map_button(at: int, call: bytes, off: bytes) -> "Patch":
     """The map's own menu button (28 by 16 at 10, 10) taken off the picture as the bigger menu opens: a part of it showed
     between the points of the menu's corner. The menu's opening drew it lit by the CALL at AT, its words the picture (1),
@@ -2382,6 +2389,11 @@ PATCHES = (
     *big_menu(0x61B20, 0x61B46, 0x580, 0x98, 0x616C3, 0x46F, 0x61AAB, 0x61A57, 0x61ABF, MENU_WORD),
     *menu_key(0x71669, 0x716DF, 0x712D5, 0x71C69, 0x14FB, 0x1DD0),
     spell_key(0x71BE3, 0x19D5, 0x1DD0),
+    animation_key(0x71C77, 0x17FD, 0x1DD0),
+    # F6 switches the animations, as the manual and the sequel have it (Daaki, 2027-01-01). Another table of keys was asked
+    # first (1BC5Bh) and had F6 as well, only to draw the view again (1B81Eh), so the key never came to the map's. Its
+    # place leads where a key that the table hasn't got goes (1BB92h).
+    Patch("animation_key_f6", 0x1BCA7, bytes.fromhex("ae0b"), bytes.fromhex("220f")),
     menu_map_button(0x61B05, bytes.fromhex("666a016a019a7e03"), bytes.fromhex("666a006a019add07")),
     # Exit's or Saves' question left for the menu: closing it had drawn the map's button under the menu's corner again.
     # Both end in the same code, written twice (61794h, 61867h): the menu's window drawn, then its buttons. The second is now

@@ -1077,7 +1077,7 @@ map_key:
         mov bh, [cs:map_keys + 1 + si]
         test bh, 0x40
         jz .page
-        call pp_fighting                ; (W is Wait in a fight, and A the animations)
+        call pp_fighting                ; (W is Wait in a fight, and A nothing)
         jne .made
         mov ah, bh
         mov al, 0
