@@ -398,3 +398,21 @@ def without(objects, stock) -> Dict[Tuple[str, int], bytes]:
                 rdff = dataitems.with_items_removed(rdff, lambda r: item_type(r) == SHIELD)
             out[key] = rdff
     return out
+
+
+def again(objects, undone, plain) -> Dict[Tuple[str, int], bytes]:
+    """UNDONE, the people's records that `without` made PLAIN, as they go back in OBJECTS once the mod's maps are built. A
+    map that took something from one of them (areastory.world_gift) keeps it: theirs has the items it left."""
+    shielded = {obj for change in SL for obj in change.shield}
+    out = {}
+    for key, rdff in undone.items():
+        if objects[key] != plain[key]:
+            first = dataitems.records(rdff)[0]
+            recs, end = dataitems.records(objects[key])
+            recs = [rec._replace(data=first[i].data) if i < 2 else rec for i, rec in enumerate(recs)]
+            shield = next((r for r in dataitems.items_of(rdff) if item_type(r) == SHIELD), None)
+            rdff = dataitems.chunk(recs, end)
+            if key[1] in shielded and shield is not None:
+                rdff = _given(rdff, shield, objects, False)
+        out[key] = rdff
+    return out
