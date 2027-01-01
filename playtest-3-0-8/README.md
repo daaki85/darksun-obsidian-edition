@@ -27,6 +27,18 @@ git -C darksun-obsidian-edition checkout --detach $(sed -n 's/^commit=//p' darks
 Write both commits in every report and issue. Stay on them for a whole part. Before the next part look again, and take the newer build if there is
 one. If a branch is gone, stop and say so.
 
+## Changed since the first build (1 January 2027)
+
+These came in after the playtest began. Play them in builds of Recompiled 81ae0015 or newer.
+
+- **Strong Draw** (rangers from level 9): a check of STR -8 for every arrow, no longer one check a fight. The combat log shows it under each
+  shot. Results for bows from an older build show the old rule: play them again.
+- **The Justifier** never learns Camouflage. Strong Draw is no longer harder for that kit.
+- **Identify Weakness** is the new name of Weakness Identification. The skill is the same.
+- **Shattered Lands' searches**: each junk pile and haystack has six finds, each wardrobe six searches, and each hole and grate of the sewer
+  temple one find. Before, one count served them all.
+- **The combat log**: the line about a last attack with a double spear or lotulis names the person who struck.
+
 ## Set up (Linux)
 
 ```sh
