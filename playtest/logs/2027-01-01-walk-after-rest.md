@@ -23,4 +23,5 @@ fire ring's menu, twice, four seconds apart. No right-click after the choice.
 - While a talk or the ring's menu is up the pointer's mode reads 0. The look comes back as it closes, so the change waits for the
   map's main loop (`REST_DUE`), not for the rest's end.
 - The sequel's ring at `startat.py --rav 51 8 63`: 6, three squares up, then the ring's stones at game (126, 146).
-- DSCLOG2's tail has 32 bytes left of its 64 KB. This change took none of them: its own 24 bytes came out of `SPREAD_CALL`.
+- Room: joined with the skipped psionic picks (#2103), Shattered Lands' helper is at its upper memory's margin (32 paragraphs). This change takes none of it:
+  what it adds to `MAP_TURN_FAR` came out of that routine and `FL_PLAN_FAR`. The sequel's tail keeps its 32 free bytes; its segment gave 16.

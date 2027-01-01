@@ -14,7 +14,10 @@ their ENEMY_HIT adds the 4 to every attack that member makes, with a weapon or w
 
 Where it is chosen: a window of the game's own (specieswindow.py), which the helpers' ENEMY_ASK opens for a new ranger at
 creation's DONE, at a level gained as a ranger (so at the 2nd after a change of class) and on the map when the Loader asks
-it to (Asking: a ranger of an older save, or one new to the sequel)."""
+it to (Asking: a ranger of an older save, or one new to the sequel).
+
+The same four bytes keep the psionic picks a psionicist skipped at a level up (later_of), which the game lost. Asking has
+the helper open PICK A PSIONIC POWER with them once a load, until they are used (Daaki, 2027-01-01)."""
 
 import struct
 from typing import Dict, List, Optional, Tuple
@@ -76,13 +79,19 @@ def choices(kit_ids) -> Tuple[int, ...]:
 
 SHEET_VALUE = 4  # (four bytes)
 OURS_SHIFT, OURS = 30, 1  # (bits 30 and 31: 01 for a value of the mod's)
-ENEMY_SHIFT, ENEMY_MASK = 22, 0x1F  # (bits 22-26: the enemy's kind, 0 none; 0-21 are kept free for weapon
+ENEMY_SHIFT, ENEMY_MASK = 22, 0x1F  # (bits 22-26: the enemy's kind, 0 none; 0-15 are kept free for weapon
 #                                       proficiencies, 27 is a psionicist's Meditative Focus, mindskills.FOCUS_BIT, and 28-29 are free)
+LATER_SHIFT, LATER_MASK = 16, 0x3F  # (bits 16-21: the psionic picks skipped at level ups, the helpers' PSI_LATER)
 
 
 def enemy_of(value: int) -> int:
     """The enemy's kind in a member's VALUE (its sheet's +4), 0 when none was chosen."""
     return value >> ENEMY_SHIFT & ENEMY_MASK if value >> OURS_SHIFT == OURS else 0
+
+
+def later_of(value: int) -> int:
+    """The psionic picks skipped, in a member's VALUE."""
+    return value >> LATER_SHIFT & LATER_MASK if value >> OURS_SHIFT == OURS else 0
 
 
 def with_enemy(value: int, kind: int) -> int:
@@ -135,6 +144,13 @@ def without(gd) -> List[int]:
     return [m for m in range(game.PARTY_SIZE)
             if gd.in_party(m)  # (an empty place's sheet is member 0's)
             and gd.class_awake(m, game.RANGER_CLASSES) and not enemy_of(value_of(gd, m)) and not just_changed(gd.sheet(m))
+            and gd.creature(m)[game.CREATURE_STATUS] in game.STATUS_ABLE]
+
+
+def skipped(gd) -> List[int]:
+    """The party's psionicists on their feet with psionic picks skipped."""
+    return [m for m in range(game.PARTY_SIZE)
+            if gd.in_party(m) and gd.class_awake(m, (game.PSIONICIST,)) and later_of(value_of(gd, m))
             and gd.creature(m)[game.CREATURE_STATUS] in game.STATUS_ABLE]
 
 
@@ -203,25 +219,29 @@ class Enemies:
 
 
 ASK_WAIT = 1.0  # seconds the map must have been up
+PICKS_MOST = 31  # (the psionic picks a request holds)
 
 
 class Asking:
     """The window asked for on the map, once a load for each ranger with no species enemy, and what was chosen on it or on
-    the ones the helper opens by itself, for the log."""
+    the ones the helper opens by itself, for the log. And the window for the psionic picks skipped before the load."""
 
     def __init__(self):
         self.load = None  # (the load the rest is of)
         self.up: Optional[float] = None  # (since when the map has been up)
         self.had: Dict[Tuple[int, str], int] = {}  # (each member's enemy at the last look)
+        self.picks: Optional[List[int]] = None  # (who is still to be asked for skipped psionic picks; None: not looked yet)
 
-    def look(self, gd, load, at: Optional[int], ready: bool, now: float, allow=lambda ranges: None) -> List[str]:
+    def look(self, gd, load, at: Optional[int], ready: bool, now: float, allow=lambda ranges: None,
+             enemies: bool = True) -> List[str]:
         """The lines for the enemies chosen since the last look, and the helper asked (AT: its ENEMY_BITS) to open the
-        window where it is due. LOAD: a mark of the game loaded; READY: the map is up, with nothing going on."""
+        window where it is due. LOAD: a mark of the game loaded; READY: the map is up, with nothing going on; ENEMIES: the
+        species enemies are switched on."""
         fresh, had = load != self.load, self.had
         self.had = {(m, gd.creature_name(m)): enemy_of(value_of(gd, m)) for m in range(game.PARTY_SIZE)
                     if gd.in_party(m) and gd.class_awake(m, game.RANGER_CLASSES)}
         if fresh:
-            self.load, self.up = load, None
+            self.load, self.up, self.picks = load, None, None
         said = [] if fresh else [f"{name}'s species enemy: {KINDS[kind]}. +4 to hit them from now on."
                                  for (m, name), kind in self.had.items()
                                  if kind in KINDS and had.get((m, name)) == 0]
@@ -233,8 +253,15 @@ class Asking:
         self.up = (now if self.up is None else self.up) if ready else None
         if self.up is not None and now - self.up >= ASK_WAIT:
             request, asked = struct.unpack("<BH", gd.guest.read(at + REQUEST, 3))
-            due = [m for m in without(gd) if not asked >> m & 1]
-            if due and not request:
-                gd.guest.write(at + REQUEST, bytes([due[0] + 1]))
-                self.up = None
+            if self.picks is None:  # (those a level up in this load leaves wait for the next)
+                self.picks = skipped(gd)
+            due = [m for m in without(gd) if not asked >> m & 1] if enemies else []
+            later = [m for m in skipped(gd) if m in self.picks]
+            if request or not due and not later:
+                return said
+            if later:
+                picks = min(later_of(value_of(gd, later[0])), PICKS_MOST)
+                self.picks.remove(later[0])
+            gd.guest.write(at + REQUEST, bytes([later[0] + 1 | picks << 3 if later else due[0] + 1]))
+            self.up = None
         return said

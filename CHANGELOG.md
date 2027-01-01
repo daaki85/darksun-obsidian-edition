@@ -80,6 +80,11 @@ Releases, newest first (2.20.0 and older in the archive):
   switches them in a fight, in either game (Daaki's choice, 2027-01-01).
 - **Docs**: the villagers at work in Teaquetzl never stop, in the unchanged game too.
 
+**Psionic picks skipped at a level up come back** (both games, branch `claude/skipped-psionic-picks`; Daaki's card, 2027-01-01)
+
+- **Changed**: EXIT on PICK A PSIONIC POWER with picks left lost them for good, as in the unchanged games. Now the window opens again with them each time the game is loaded, until they are used.
+- **Dev**: the count is in bits 16-21 of the sheet's +4, beside the species enemy. The level up's pop-up is the helpers' call now (`PSI_LEVEL`).
+
 **The Mind Warrior picks one power a level and has full PSP** (both games, branch `claude/mind-warrior-one-pick`; Daaki's card, 2027-01-01)
 
 - **Changed**: a Mind Warrior picks 1 power at every new level, where other psionicists pick 2 at 4th level and at each odd level. A new one picks 9 in Shattered Lands, not 10, and 13 in Wake
