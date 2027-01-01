@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The walk arrow comes back after a rest** (both games, branch `claude/walk-after-rest`; Daaki's ask, 2027-01-01)
+
+- **Changed**: after a rest or a wait at a fire ring the pointer goes from the eye back to the walk arrow. The games stop the clock while the eye is up, so
+  a party that had rested stood in a paused game until the player right-clicked. `REST_DUE` in both helpers.
+
 **Three faults from Codex's playtest of 3.0.8** (both games, branch `claude/codex-round-three-faults`; issues #2077, #2078 and Dark Sun Recompiled's #549)
 
 - **Fixed: the combat log vanished in a fight** (Wake of the Ravager on Dark Sun Recompiled): Tab stopped and the Loader lost the game once a script put a

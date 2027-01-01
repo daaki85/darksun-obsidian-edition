@@ -339,6 +339,8 @@ Outside combat, click a fire ring with the Look pointer (the eye) and choose:
 - **Wait until dusk** (18:00) or **until dawn** (06:00). A wait of eight hours or more counts as one rest.
 - **Wait a few hours**: one, two or four. This brings back PSP but no spells, and no health unless Constitution is 20 or higher.
 
+After a rest or a wait, the pointer changes back to Walk, so time goes on.
+
 In Wake you can also pay for a room at an inn. Click the fire in the room with the look pointer, and your rest starts at once.
 Read [the volcano warning](RAVAGER.md#the-volcano) before you rest there (story spoilers).
 
