@@ -59,6 +59,31 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Names in place of numbers in the area editor** (both games, pull request #2050, in 3.0.8; Daaki's ask, 2027-01-01)
+
+- **Changed**: the character sheet picks race, sex, class, kit, alignment and side by name, and class flags by ticks. The flags follow the classes until other ones are ticked.
+- **New**: each slot on the sheet's Gear tab has **Find**, which lists what goes in that slot, and shows its item by name.
+- **Changed**: on **Items**, material, slot, power and the classes that can use an item go by name, with what the base item has. On **Hours**, people and maps do.
+- **New**: over a script, the names of the numbers in the line the cursor is on, and a **Maps** button for `move`.
+- **Dev**: `areanames.py` (what each number means), `areaeditnames.py` (the lists). Layout files are as they were, and a number without a name is shown and kept.
+
+**Six things made simpler in the area editor** (both games, pull request #2050, in 3.0.8; Daaki's card, 2027-01-01)
+
+- **New**: **On the map** beside each box for a square, a patch or a lane: click or drag it on the map in place of typing numbers.
+- **Changed**: the sheet has five tabs in plain words (Character, Fighting, Magic, Gear, More). A button fills in THAC0 and the saves, and AC and the rest follow.
+- **New**: **Add** over a script lists every step by what it does, with boxes to fill in. It takes the place of the item, sound and map buttons.
+- **New**: **Ready-made** on Placement sets up a person who wants an item brought back or a group beaten, an ambush, a shopkeeper, two questions or a locked chest.
+- **Changed**: a script or a quest may name a flag that doesn't exist yet, and the editor offers to make it. Visits, Hours and Nightfall make their flags by themselves.
+- **Changed**: seven pages in front (Placement, Triggers, Items, Quest flags, Quests, This map, More). The rest are under **More**.
+- **Fixed**: Hours could pick a flag that a visit used, and a visit one that Hours used.
+- **Fixed**: a locked chest put its items in the pack without saying what they were. It names them now.
+- **Dev**: `areaeditsquares.py`, `areaeditsheet.py`, `areaeditadd.py`, `areaeditready.py`, `areaeditflags.py`.
+
+**A blank map to start from** (both games, pull request #2050, in 3.0.8; Daaki, 2027-01-01)
+
+- **New**: **Start blank** in the area editor's **New map** keeps a game map's colors and plain ground, open from edge to edge, with nothing on it.
+- **Dev**: `areablank.py`. `fill` in a layout can be rows of tiles to repeat, and `open` makes the filled ground walkable.
+
 **No flash of daylight at night** (both games, branch `claude/release-3-0-8`; Codex's playtest)
 
 - **Fixed**: the Loader turned the night's colors off for an instant to put in new ones, as at the start of a fight, and whatever the game drew

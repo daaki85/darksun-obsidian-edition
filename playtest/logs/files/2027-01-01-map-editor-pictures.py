@@ -1,8 +1,10 @@
-"""The area editor's pictures talk.png, lights.png and nightfall.png, taken from the program itself.
+"""The area editor's pictures talk, add-step, ready-made, sheet, lights, nightfall and trigger (.png), taken from the
+program itself. In place of 2026-12-25-docs-review-editor-pictures.py: the pages and the sheet are others since then.
 
 Run with a Python that has tkinter, on an Xvfb of 1440x900, from a scratch copy of obsidian-edition/:
 
-    python 2026-12-25-docs-review-editor-pictures.py /tmp/copy/obsidian-edition /tmp/playtest/inst OUT
+    python 2027-01-01-map-editor-pictures.py /tmp/copy/obsidian-edition /tmp/playtest/inst OUT
+    python 2027-01-01-map-editor-pictures.py /tmp/copy/obsidian-edition /tmp/playtest/rav OUT wotr   (trigger.png)
 
 On an Xvfb of 1440x1100 it takes modal-sl-free.png instead, the list of map numbers, which is too long for the other.
 The game folder must have had a Loader start. Nothing is saved: the map lives in the window alone.
@@ -14,11 +16,11 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import ttk
 
-MOD, GAME, OUT = sys.argv[1:]
+MOD, GAME, OUT, *WAKE = sys.argv[1:]
 sys.path.insert(0, MOD)
 from PIL import Image  # noqa: E402
 
-from dsloader import areas, editor  # noqa: E402
+from dsloader import areaeditadd, areaeditready, areaeditsheet, areas, editor  # noqa: E402
 from dsloader.areaeditstory import StoryDialog  # noqa: E402
 
 TALK = """Line Raiders approach. Will you guard the north passage?
@@ -30,7 +32,8 @@ Line Good. Take a weapon from the chest and walk north."""
 
 root = tk.Tk()
 window = editor.Editor(root)
-window.start(areas.Stock(GAME, "sl"), dict(game="sl", source=2, area=17, version=1))
+window.start(areas.Stock(GAME, "wotr" if WAKE else "sl"),
+             dict(game="wotr", source=50, area=53, version=1, name="Tyr Gardens") if WAKE else dict(game="sl", source=2, area=17, version=1))
 
 
 def settle(ms=150):
@@ -48,6 +51,9 @@ def within(widget, *kinds):
 
 
 def press(widget, text):
+    if text in ("Visits", "Nightfall", "Hours", "Rest") and not any(
+            b.cget("text") == text and b.winfo_viewable() for b in within(widget, tk.Button)):
+        press(widget, "More")
     next(b for b in within(widget, tk.Button) if b.cget("text") == text and b.winfo_viewable()).invoke()
     settle()
 
@@ -93,18 +99,64 @@ if root.winfo_screenheight() > 1000:
     window.free_areas()
     root.mainloop()
     sys.exit()
+if WAKE:
+    press(root, "Objects")
+    window.map.yview_moveto(1)
+    window.map.xview_moveto(.6)
+    window.layout["triggers"] = [{"rect": [74, 88, 3, 1], "if": "The watch", "actions": [
+        {"message": "You kept your word. The passage is safe."}, {"clear": "The watch"}]}]
+    window.layout["flags"] = {"The watch": {"number": 1, "bit": 0}}
+    page = StoryDialog(window, editor.ERRORS)
+    press(page.window, "Triggers")
+    keep(shot(), "trigger.png")
+    root.destroy()
+    sys.exit()
+
+
+def opened(kind, make):
+    """The window of class KIND that MAKE opens."""
+    found, first = [], kind.__init__
+    kind.__init__ = lambda self, *a: (found.append(self), first(self, *a))[1]
+    make()
+    kind.__init__ = first
+    settle()
+    return found[0]
+
+
 press(root, "Objects")
 window.brush.set("6")
 plain = {**window.layout, "objects": [[None, [379, 386, 0, 0, -6]]]}
 
 page = scripts()
-add(page, "The watch")
-press(page.window, "Placement")
 press(page.window, "Talk")
 page.text.delete("1.0", "end")
 page.text.insert("1.0", TALK)
 page.relist()
 keep(shot(), "talk.png")
+page.text.mark_set("insert", "3.0")
+steps = opened(areaeditadd.Add, lambda: press(page.window, "Add"))
+for box, row in ((steps.groups, "The party"), (steps.names, "Give an item")):
+    box.selection_clear(0, "end")
+    box.selection_set(box.get(0, "end").index(row))
+    box.event_generate("<<ListboxSelect>>")
+    settle()
+steps.form.fields["item"].set(1183)
+keep(shot(steps.window), "add-step.png")
+steps.window.destroy()
+page.window.destroy()
+
+page = scripts()
+ready = opened(areaeditready.Ready, lambda: press(page.window, "Ready-made"))
+ready.form.fields["item"].set(1183)
+ready.fill()
+keep(shot(ready.window), "ready-made.png")
+ready.window.destroy()
+press(page.window, "Attack on sight")
+sheet = opened(areaeditsheet.Sheet, lambda: press(page.window, "Sheet"))
+sheet.tabs.select(1)
+sheet.fill()
+keep(shot(sheet.window), "sheet.png")
+sheet.window.destroy()
 page.window.destroy()
 
 page = scripts()

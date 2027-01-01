@@ -359,8 +359,12 @@ CHARACTERS, KITS, CONTENT, GRAPHICS, SCREENS and AREAS.
 | `editormenu.py` | the editor's menu, its bitmaps, lettering and textures from the open game | [AREAS: the editor and its files](DEVELOPMENT-AREAS.md#the-editor-and-its-files) |
 | `areaeditmenus.py` | the editor's menus, the keys that do the same, and the short bar of buttons | [AREAS: the editor and its files](DEVELOPMENT-AREAS.md#the-editor-and-its-files) |
 | `areaeditmaps.py` | the games' maps by name, and the window that picks one by its picture | [AREAS: the editor and its files](DEVELOPMENT-AREAS.md#the-editor-and-its-files) |
+| `areaeditsquares.py` | squares, a box or lanes chosen on a picture of any map, for a box of numbers or a script's line | [AREAS: the editor and its files](DEVELOPMENT-AREAS.md#the-editor-and-its-files) |
 | `areaeditplace.py` | doors and triggers drawn on the map | [AREAS: the editor and its files](DEVELOPMENT-AREAS.md#the-editor-and-its-files) |
 | `areaeditstory.py` | the editor's script pages and their line-by-line editing format | [AREAS: area scripts](DEVELOPMENT-AREAS.md#area-scripts) |
+| `areaeditadd.py` | the Add window of a script box: every step by what it does (`STEPS`), with boxes, and the line it makes | [AREAS: area scripts](DEVELOPMENT-AREAS.md#area-scripts) |
+| `areaeditready.py` | Ready-made on Placement (`KINDS`): a talk, script, flags and quest from a few boxes | [AREAS: area scripts](DEVELOPMENT-AREAS.md#area-scripts) |
+| `areaeditflags.py` | flags and counters made where they are first named, and the ones nothing names yet | [AREAS: area scripts](DEVELOPMENT-AREAS.md#area-scripts) |
 | `areaeditstock.py` | the story window's pages on the game's own scripts: Read scripts and Original scenes | [AREAS: linked maps and the clock](DEVELOPMENT-AREAS.md#linked-maps-and-the-clock) |
 | `areaeditpages.py` | the story window's pages for a whole map: its sky, neighbours and shared flags, its visits, nightfall and people's hours, and a merchant's talk | [AREAS: linked maps and the clock](DEVELOPMENT-AREAS.md#linked-maps-and-the-clock) |
 | `layoutfile.py` | the one format a layout's JSON is saved in; `python -m dsloader.layoutfile FILE...` rewrites files in it | [AREAS: what the layout records](DEVELOPMENT-AREAS.md#what-the-layout-records) |
@@ -373,6 +377,7 @@ CHARACTERS, KITS, CONTENT, GRAPHICS, SCREENS and AREAS.
 | `areahooks.py` | a layout's `hooks`, and `questions` that read its flags: additions to stock scripts in either game | [AREAS: linked maps and the clock](DEVELOPMENT-AREAS.md#linked-maps-and-the-clock) |
 | `areaweather.py` | a Shattered Lands layout's `sky` (open or roofed) and its `night flag`, read by the clock pass | [AREAS: linked maps and the clock](DEVELOPMENT-AREAS.md#linked-maps-and-the-clock) |
 | `areamap.py` | the overhead map's picture (M) for a layout in a free Shattered Lands slot | [AREAS: the overhead map](DEVELOPMENT-AREAS.md#the-overhead-map) |
+| `areablank.py` | New map's Start blank: a game map's plain ground from edge to edge, with nothing on it | [AREAS: the editor and its files](DEVELOPMENT-AREAS.md#the-editor-and-its-files) |
 | `areacheck.py` | Check area's advisory checks on a layout | [AREAS: talks and checks](DEVELOPMENT-AREAS.md#talks-and-checks) |
 | `areatry.py` | Try the talk: a conversation run as the compiled script would run it, with the story and the party as ticks and numbers | [AREAS: talks and checks](DEVELOPMENT-AREAS.md#talks-and-checks) |
 | `areaedittry.py` | its window: the words, five replies and MORE, and what the talk asks about | [AREAS: talks and checks](DEVELOPMENT-AREAS.md#talks-and-checks) |
@@ -399,12 +404,14 @@ CHARACTERS, KITS, CONTENT, GRAPHICS, SCREENS and AREAS.
 | `areanumbers.py` | the numbers saves know a map's parts by, kept from start to start (`areas/sl-numbers.json` for the maps that ship: the Grey Isles and Draj) | [AREAS: game commands and saves](DEVELOPMENT-AREAS.md#game-commands-and-saves) |
 | `areaitems.py` | an area's named items, their build numbers reserved across starts | [AREAS: named items and placement sheets](DEVELOPMENT-AREAS.md#named-items-and-placement-sheets) |
 | `areamade.py`, `areaeditpicker.py` | the mod's own items for a layout, read from the finished objects file, and the editor's item list with pictures | [AREAS: named items and placement sheets](DEVELOPMENT-AREAS.md#named-items-and-placement-sheets) |
+| `areanames.py`, `areaeditnames.py` | what the numbers in a sheet, an item and a script stand for, by name, and the editor's lists that show the name and keep the number | [AREAS: named items and placement sheets](DEVELOPMENT-AREAS.md#named-items-and-placement-sheets) |
 | `areaeditmedia.py`, `areasounds.py` | the editor's choosers for a talk's face, a script's sound and a map's music: where the game's scripts and spells play each sound, and playing one | [AREAS: talks and checks](DEVELOPMENT-AREAS.md#talks-and-checks) |
 | `arealights.py` | the torch or lantern in a placed person's hand: an actor's `light`, kept in the installed maps' marker for `npclights.py` | [AREAS: what goes in a layout](DEVELOPMENT-AREAS.md#what-goes-in-a-layout) |
 | `areaquests.py` | a map's own Journal quests, from its layout to `quests.py`'s table, and the maps' names for the Journal's headings | [AREAS: talks and checks](DEVELOPMENT-AREAS.md#talks-and-checks) |
 | `areamusic.py` | a map's own song or CD tracks, from its layout to the copies of `RESOURCE.GFF` or `DJ.DAT`, and the songs in words for the editor | [AREAS: the maps' music](DEVELOPMENT-AREAS.md#the-maps-music) |
 | `areacasts.py`, `areaeditspells.py` | a placed creature's own spells: which it can have, how the computer picks them, the lists written to the helpers; and the editor's window for them | [AREAS: a creature's own spells](DEVELOPMENT-AREAS.md#a-creatures-own-spells) |
 | `areasheet.py` | the editable fields of a placement's own RDFF | [AREAS: named items and placement sheets](DEVELOPMENT-AREAS.md#named-items-and-placement-sheets) |
+| `areaeditsheet.py` | the sheet's window: one box for each thing a player knows, the rest under More (`FOLLOWS`) | [AREAS: named items and placement sheets](DEVELOPMENT-AREAS.md#named-items-and-placement-sheets) |
 | `areapowers.py` | the NPC casting lists, read from the installed program | [AREAS: NPC spell selection](DEVELOPMENT-AREAS.md#npc-spell-selection) |
 | `areaart.py` | art references resolved against the two installations | [AREAS: borrow pictures from the other game](DEVELOPMENT-AREAS.md#borrow-pictures-from-the-other-game) |
 | `ssiart.py` | SSI's pictures with no stock placement, and the talk faces the editor offers | [AREAS: unused SSI art](DEVELOPMENT-AREAS.md#unused-ssi-art) |

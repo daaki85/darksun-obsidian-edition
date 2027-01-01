@@ -132,7 +132,7 @@ class F(D):
         lb.see(i); lb.update_idletasks(); b = lb.bbox(i)
         return s.glide(lb.winfo_rootx()+min(b[0]+70, lb.winfo_width()-30), lb.winfo_rooty()+b[1]+b[3]//2, 'sleep','0.1','click','1') + 300
     def combo(s, c, start):
-        """a drop-down opened and its line taken"""
+        """a drop-down opened and its line taken (the names shown, where the list keeps numbers)"""
         if s.reveal(c): yield 300
         vals = list(map(str, c['values'])); i = next(i for i, v in enumerate(vals) if v.startswith(str(start)))
         yield s.glide(c.winfo_rootx()+c.winfo_width()-10, c.winfo_rooty()+c.winfo_height()//2, 'sleep','0.08','click','1') + 350
@@ -142,7 +142,7 @@ class F(D):
             x = int(c.tk.call('winfo','rootx',lst))+30; y = int(c.tk.call('winfo','rooty',lst))+int(b[1])+int(b[3])//2
             yield s.glide(x, y, 'sleep','0.12','click','1') + 300
         except Exception as e: print('   COMBO', e)
-        if c.winfo_exists() and c.get() != vals[i]: print('   COMBO set', c.get(), '->', vals[i]); c.current(i); c.event_generate('<<ComboboxSelected>>'); yield 80
+        if c.winfo_exists() and str(c.tk.call(c, 'get')) != vals[i]: print('   COMBO set', c.get(), '->', vals[i]); c.current(i); c.event_generate('<<ComboboxSelected>>'); yield 80
     def story(s): return next(w for w in s.tops() if w.title() == 'Area scripts')
     def text(s): return s.kind(tk.Text)[0]
     def entries(s, w=None): return s.kind(tk.Entry, w)

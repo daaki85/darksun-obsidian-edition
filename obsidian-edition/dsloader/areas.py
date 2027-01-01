@@ -39,6 +39,14 @@ def square(x, y):
     return number(y, 0, ROWS - 1) * COLS + number(x, 0, COLS - 1)
 
 
+def filled(layout):
+    """The ground of a map with "fill": one tile of the source map, or rows of them to repeat from the top left."""
+    rows = layout["fill"] if isinstance(layout["fill"], list) else [[layout["fill"]]]
+    if not rows or not all(isinstance(row, list) and row for row in rows):
+        raise ValueError("Give the ground to fill with as rows of tiles")
+    return bytes(number(rows[y % len(rows)][x % len(rows[y % len(rows)])], 1, 255) for y in range(ROWS) for x in range(COLS))
+
+
 def anchor(record, refs=None):
     """How a layout names a placement elsewhere, as for its shadow: its pixel and its object."""
     obj = record[4]
@@ -420,9 +428,9 @@ class Stock:
         ground = bytearray(region[self.ground, src])
         # A new map can use just the template's palette and tile bank.
         if "fill" in layout:
-            t = number(layout["fill"], 1, 255)
-            self.tile(src, t, palette)
-            ground[:] = bytes([t]) * len(ground)
+            ground[:] = filled(layout)
+            for t in set(ground):
+                self.tile(src, t, palette)
         # Reserve every tile still needed before reusing an unused id on a full map.
         edits = {square(x, y): (a, t) for x, y, a, t in self.tiles(layout)}
         used = {t for i, t in enumerate(ground) if i not in edits}
@@ -470,7 +478,7 @@ class Stock:
         region[self.ground, src] = bytes(ground)
         grid = bytearray(region["GMAP", src])
         if "fill" in layout:
-            grid[:] = bytes([192]) * len(grid)
+            grid[:] = bytes([0 if layout.get("open") else 192]) * len(grid)
         # Recompute the footprint on every build so a move or deletion leaves no
         # invisible barrier. Explicit grid strokes can open a passage through it.
         for _, placement in layout.get("objects", []):

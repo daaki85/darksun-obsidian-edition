@@ -220,7 +220,7 @@ def designs(stock, layout):
     """The different tile pictures a layout's map holds, as the build counts them."""
     src = layout["source"]
     region = stock.region(src)
-    base = bytes([layout["fill"]]) * (COLS*ROWS) if "fill" in layout else region[stock.ground, src]
+    base = areas.filled(layout) if "fill" in layout else region[stock.ground, src]
     blocks = stock.grounds(layout)
     edits = {areas.square(x, y): (a, t) for x, y, a, t in stock.tiles(layout)}
     recasts = arearecast.load(stock, layout)

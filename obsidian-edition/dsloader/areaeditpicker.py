@@ -6,7 +6,7 @@ from typing import NamedTuple
 
 from PIL import Image, ImageTk
 
-from . import areaitems, dataitems, gff, regionmap as art
+from . import areaitems, areanames, dataitems, gff, regionmap as art
 from .editormenu import AMBER, INK, NIGHT, WELL
 
 SIZE = 26  # pixels a row
@@ -45,8 +45,8 @@ def fits(stock, n):
 class Items(ttk.Treeview):
     """Rows as a Tk list box has them, by their place (curselection)."""
 
-    def __init__(self, page, parent, stock_only, local, pictures_only=False):
-        self.pictures_only = pictures_only
+    def __init__(self, page, parent, stock_only, local, pictures_only=False, slot=None):
+        self.pictures_only, self.slot, self.slots = pictures_only, slot, {}
         self.page, self.stock = page, page.stock
         self.values, self.photos, self.due, self.sight = [], {}, {}, None
         self.shown = Shown(page.data)
@@ -137,9 +137,36 @@ class Items(ttk.Treeview):
         where, _, name = self.page.item(value).partition("   ")
         return name, where
 
+    def worn(self, value):
+        """Whether VALUE goes in the slot asked for. One whose slot can't be read stays in the list."""
+        if self.slot is None:
+            return True
+        key = repr(value)
+        if key not in self.slots:
+            try:
+                self.slots[key] = self.slot_of(value)
+            except (*ERRORS, TypeError):
+                self.slots[key] = self.slot
+        return self.slots[key] == self.slot
+
+    def slot_of(self, value):
+        """Its type's equipment class (areanames.SLOTS)."""
+        if isinstance(value, dict) and "item" in value:
+            value = Elsewhere("", value["item"], self.page.data["items"][value["item"]])
+        if isinstance(value, Elsewhere):
+            kind = value.spec.get("type")
+            if kind:
+                return areanames.type_slot(self.stock, areaitems.LOADER_TYPES[kind])
+            return value.spec.get("slot", areanames.item_rules(self.stock, value.spec["base"])["slot"])
+        if isinstance(value, dict) and "made" in value:
+            return areanames.type_slot(self.stock, self.stock.made[0][value["made"]].kind)
+        if isinstance(value, dict):
+            return areanames.item_rules(self.stock.other, value["object"])["slot"]
+        return areanames.item_rules(self.stock, value)["slot"]
+
     def find(self, event=None):
         needle = self.search.get().lower().strip()
-        rows = sorted(((*self.words(v), v) for v in self.values), key=lambda row: row[0].casefold())
+        rows = sorted(((*self.words(v), v) for v in self.values if self.worn(v)), key=lambda row: row[0].casefold())
         rows = [row for row in rows if needle in f"{row[1]} {row[0]}".lower()]
         self.shown[:] = [value for *_, value in rows]
         self.delete(*self.get_children())

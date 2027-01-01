@@ -6,6 +6,7 @@ from tkinter import ttk, messagebox, simpledialog, filedialog
 from dsloader import editor, areaeditstory, areas, areacheck
 OUT = pathlib.Path('/tmp/film/out'); OUT.mkdir(parents=True, exist_ok=True)
 boxes, answers = [], []
+ask = messagebox.askyesno  # (the real one, for the question about a new flag)
 def record(kind, default):
     def box(title, text='', **k):
         a = answers.pop(0) if answers else default
@@ -14,6 +15,8 @@ def record(kind, default):
     return box
 for kind, d in (('showerror','ok'),('showinfo','ok'),('showwarning','ok'),('askyesno',False),('askyesnocancel',None),('askokcancel',False)):
     f = record(kind, d); setattr(messagebox, kind, f)
+told = messagebox.askyesno
+messagebox.askyesno = lambda title, text='', **k: (ask if title.startswith('A new ') else told)(title, text, **k)
 class D:
     def __init__(s, root): s.root = root; s.ed = editor.Editor(root); s.logf = []
     def every(s, w=None):

@@ -4,8 +4,7 @@ import tkinter as tk
 from PIL import Image, ImageTk
 
 from . import areapiece, areas, ravlog
-from .areaeditstory import StoryDialog
-from .editormenu import GOLD, NIGHT, WELL
+from .editormenu import GOLD, INK, NIGHT, WELL
 
 # Shattered Lands' maps have numbers alone. These are the places' names as players know them.
 SL = {2: "Silt Sea north", 3: "Gedron", 4: "Arant's camp", 5: "Silt Sea south", 6: "Gem fields",
@@ -39,8 +38,10 @@ def number(text):
     return int(text.split()[0])
 
 
-def pick(menu, root, stock, title, prompt, numbers, first, errors):
-    """The number of the map chosen from NUMBERS, or None."""
+def pick(menu, root, stock, title, prompt, numbers, first, errors, other=None):
+    """The number of the map chosen from NUMBERS, or None. OTHER, (a second button, what it does): the answer is then
+    (the number, whether that button was pressed)."""
+    from .areaeditstory import StoryDialog  # (it has the pages that name maps)
     window, body = menu.dialog(root, title)
     menu.label(body, prompt, GOLD).grid(row=0, column=0, columnspan=2, pady=(0, 8))
     side = tk.Frame(body, bg=NIGHT)
@@ -63,13 +64,18 @@ def pick(menu, root, stock, title, prompt, numbers, first, errors):
         if box.curselection():
             paint(numbers[box.curselection()[0]])
 
-    def accept(event=None):
+    def accept(event=None, second=False):
         if box.curselection():
-            result.append(numbers[box.curselection()[0]])
+            n = numbers[box.curselection()[0]]
+            result.append((n, second) if other else n)
             window.destroy()
+    if other:
+        menu.label(body, other[1], INK).grid(row=2, column=0, columnspan=2, pady=(8, 0))
     foot = tk.Frame(body, bg=NIGHT)
-    foot.grid(row=2, column=0, columnspan=2, pady=(12, 0))
+    foot.grid(row=3, column=0, columnspan=2, pady=(12, 0))
     menu.button(foot, "Choose", accept, active=True).pack(side="left", padx=8)
+    if other:
+        menu.button(foot, other[0], lambda: accept(second=True)).pack(side="left", padx=8)
     menu.button(foot, "Cancel", window.destroy).pack(side="left", padx=8)
     at = numbers.index(first) if first in numbers else 0
     box.selection_set(at)
