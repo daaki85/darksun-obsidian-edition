@@ -698,8 +698,8 @@ earn their place (one is the window over the creation screen with its title, the
 other shows the greying for a multiclass and the pointer's naming line); `magic-glint.gif` and `dust.png` taken in
 the slave pens show what their captions say.
 
-- FIXED. `docs/ravager-small-portraits.png`: half of it was the message box before the empty frame got its emblem,
-  and its caption said so; cut to the talk box (969 by 136). `docs/ravager-shop-panel.png`: the middle panel was a
+- FIXED. `docs/developers/ravager-small-portraits.png`: half of it was the message box before the empty frame got its emblem,
+  and its caption said so; cut to the talk box (969 by 136). `docs/developers/ravager-shop-panel.png`: the middle panel was a
   first try no longer in the Loader; now Shattered Lands' panel and the sequel's with the Loader (572 by 600).
 - FIXED. `docs/items/wotr-bracers.png`, `-plus1.png`, `-plus3.png` showed the Bracers of Defense as they were before
   the mod redrew them; regenerated. #404 then drew all three anew (the plain one's leather cuffs, the AC 4 and AC 2

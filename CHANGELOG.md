@@ -797,7 +797,7 @@ Obsidian Edition 3.0.4 ([release notes](release-notes/v3.0.4.md)).
 **Four high spells for Wake's clerics** (Wake of the Ravager, branch `claude/high-priest-spells`; Daaki's picks, from the *Tome of Magic* and *Dragon Kings*)
 
 - **New**: the earth, fire and water clerics had no 9th-level spell, and none but the air's had a 10th. Mountainous Barrier (earth 9th), Shooting Stars
-  (fire 9th), Storm of Vengeance (water 9th) and Elemental Swarm (every element, 10th) fill them (`ravpriest.py`, [MAGIC](obsidian-edition/MAGIC.md#other-high-spells-in-wake)).
+  (fire 9th), Storm of Vengeance (water 9th) and Elemental Swarm (every element, 10th) fill them (`ravpriest.py`, [MAGIC](obsidian-edition/MAGIC.md#levels-8-to-10-in-wake)).
 - **New**: Codex's drawings for their icons, the rain of stars, the storm's four stages and the rising rock (`priestart.py`).
 - **Fixed: the game**: Volcanic Circle's fire crowded toward the middle of its area; it is spread evenly now. The difference is small, and what it burns is the same.
 - **Dev**: DSCLOG and DSCLOG2 change, so Recompiled needs new entry lists.
@@ -2312,7 +2312,7 @@ Nobody has to die. 5,000 XP and Ular's Collar (what it does now is above). [DRAJ
 
 - **New: Shapeshift**, a green button on a druid's USE screen in a fight: a wyvern from 7th level, a mastyrial from 12th, in Wake of the
   Ravager a fire drake from 17th. Three changes a day, each taking the turn and healing 10 to 60% of the druid's wounds, and
-  again on changing back ([the rules](obsidian-edition/PLAYER-GUIDE.md#shapeshift)). Icons drawn by Codex (#1658).
+  again on changing back ([the rules](obsidian-edition/CHARACTERS.md#shapeshift)). Icons drawn by Codex (#1658).
 - **New: the change is seen** (branch `claude/shapeshift-change-seen`): the druid crouches, dust coils up and the beast grows out of it, and
   the same backwards on changing back. Every druid's figure has its own frames for each beast (`shapeanim.py`).
 - **Fixed: the Loader** (both games, found on the way): a save made without the mod's figures, loaded with them, had the party stand

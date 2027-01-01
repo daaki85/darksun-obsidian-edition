@@ -34,6 +34,20 @@ name belongs to several kinds of creature, the brackets tell you where each is m
 **Alhena** isn't in the tables. She visits the Elven Caravan after the victory, and she has Katura's figure. After his
 vision, three **Tribesmen** join Ssovan in the salt flats.
 
+### Monster attacks in Shattered Lands
+
+These creatures have special attacks. HD means [hit dice](PLAYER-GUIDE.md#glossary).
+
+- **Shadows** take no harm from cold, and only a weapon of +1 or better hurts them. Each of their hits drains 1 STR for 20 to 80 rounds, with no save.
+  The losses add up, but STR never falls below 3. A Shadow does 1d4+1. A Greater Shadow (6 HD, AC 4, THAC0 15) attacks twice for 2d6.
+- **Babau** have a touch that can eat away the armour you wear or the weapon in your hand.
+- **Blue Slaads** can give you a disease with one hit in ten.
+- **Tari** bite for 1d3. One bite in 20 carries a disease, which a save against poison avoids.
+  They have 3 HD, THAC0 17 and AC 6 before their armour.
+- **Styrs** breathe fire in one turn of four, for 3d6. A save halves it. Only weapons of +1 or better hurt them.
+  They have 14 HD, THAC0 7, AC 0, 30% magic resistance and four attacks of 2d10.
+- **Djinn** begin their first turn with Improved Invisibility for 14 rounds, and with 1d4+3 mirror images.
+
 ### People in Shattered Lands
 
 | Figure | Creature | Race | Size | Cahulaks can tangle it | Carries |

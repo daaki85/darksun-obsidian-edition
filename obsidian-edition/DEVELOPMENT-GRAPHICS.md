@@ -1,10 +1,12 @@
 # Development: graphics
 
-*Part of the [development notes](DEVELOPMENT.md). For developers working on what the game draws: how the magic items'
-shine and the item pictures, the party's map figures dressed in what they wear, the elves' and half-elves' own figures,
-shadows, dust, see-through figures, and day and night on the map with its lights are done: where the patched game calls
-DSCLOG, and what the Loader reads and writes. A graphics bug of the game's own (figures disappearing in a busy area) is
-with the others on [the spells, items and people page](DEVELOPMENT-CONTENT.md#graphics-disappearing-in-a-busy-area). Most headings name the section of a player's page they explain (the [features page](FEATURES.md), the [README](README.md), [items](ITEMS.md), [kits](KITS.md), [bugs fixed](GAME-BUGS.md), [how the game works](HOW-THE-GAME-WORKS.md), [the dice log](DICE-LOG.md)); the rest, a part of one or a note of their own, say which at their start.*
+*Part of the [development notes](DEVELOPMENT.md). For developers working on what the game draws: item icons, the party's
+figures and their gear, shadows, dust, see-through figures, figures that move while they stand, and day and night with its
+lights. Each section says where the patched game calls DSCLOG (DSCLOG2 in Wake of the Ravager), and what the Loader reads and
+writes. The link under a heading is to the same thing on a player's page.*
+
+*Figures disappearing in a busy area is a bug of the game's, so it is on
+[the spells, items and people page](DEVELOPMENT-CONTENT.md#graphics-disappearing-in-a-busy-area).*
 
 ## Contents
 
@@ -16,168 +18,148 @@ with the others on [the spells, items and people page](DEVELOPMENT-CONTENT.md#gr
 - [See-through figures](#see-through-figures)
 - [Figures that move while they stand](#figures-that-move-while-they-stand)
 - [Day and night, and lights](#day-and-night-and-lights)
+- [Wake portrait, animation and furniture comparisons](#wake-portrait-animation-and-furniture-comparisons)
+- [Shattered Lands icon colours and drawing credits](#shattered-lands-icon-colours-and-drawing-credits)
+- [Wake item picture sources](#wake-item-picture-sources)
+- [Legacy item substitutions in CHARTRAN](#legacy-item-substitutions-in-chartran)
 
 ## Magic items' shine and item pictures
 
-How a magic item's icon shines in a shop and in both games, and how Wake of the Ravager's item
-pictures are matched to Shattered Lands' (`ravshine.py`, `ravicons.py`, `ravglow.py`). The mod's
-named weapons, shields and each tier of Bracers of Defense (the AC 9 pair, the sequel's plain Bracer's, among
-them) have icons drawn pixel by pixel (by Codex) in
-`namedicons.py`: each character of a pattern is one game pixel (`INK`, the palette's shades), and
-`sprite` walks the marked edge in the same diagonal phases as `icons.glow`. For players: [magic
-items' icons](FEATURES.md#magic-items-icons) and [icons and names](ITEMS.md#icons-and-names).
+How a magic item's icon shines in a shop and in the pack, and how the two games' item pictures are matched. For
+players: [magic items' icons](FEATURES.md#magic-items-icons) and [icons and names](ITEMS.md#icons-and-names).
 
-- **How much glows** (the user's ask, 2026-11-30: the glows that were all glow, a whole blade or head, too
-  strong; the others fine). Both games' own magic items (every one measured) shine in 3 to 12 in a hundred of
-  the icon's pixels. Every glow the Loader draws goes through `icons.glint`, called by `icons.glow`,
-  `icons.shining`, `namedicons.sprite`, `ravicons.own` and `sequelicons.look`, so it holds in both games and for
-  every builder (the SHINE items, ravshine's, ravglow's, ravgear's): a glow lights at most `GLINT_SHARE` (15 in
-  a hundred) of the icon's drawn pixels (`GLINT_LEAST`, 4, at least; less what already shines in the run); one
-  that asks for more lights that many spread evenly along it (by x + y), sparks from one end to the other; the
-  rest keep their colour (a sprite's marked edge the ink beside it). 59 Shattered Lands icons were over it
-  (the Great Swords, Trikals, Lotulis, Double Spears, Searing Blade, Kreenfang, most SHINE items); the rest
-  are as they were. What the stock picture already cycles is left (the sequel's darts' flights, the
-  Flameblade). Tests: `tests/test_icons.py` (`test_glow_sparks`, and every Loader magic icon at 4 to its
-  `glint_budget` with the game's files).
+Both games animate a few colours of the palette by turning them round (*cycled* colours, in short *runs*). A pixel in such a
+colour shimmers: that is all a glow is. The runs differ:
 
-- **Icons drawn as pictures** (`itemart.py`, by Codex): some items have a picture for each game,
-  `art/item-icons/sl/NAME.chunk` and `wr/NAME.chunk`, in that game's colours. `icons.py` gives a Shattered Lands item its
-  own with `itemart.drawing`. When a party takes the item into the sequel, it shows the `wr` picture
-  (`itemart.sequel_pictures`), not the other one in the nearest colours. The sequel's own gear with such a picture is in
+| | Green | Violet | Water's blue | Fire |
+| --- | --- | --- | --- | --- |
+| Shattered Lands | 1-5 | 6-10 | 11-15 | 240-248 |
+| Wake of the Ravager | 11-15 | 6-10 | 1-5 and 24-31 | 16-23 |
+
+`ravshine.sequel_colour` turns one game's into the other's. Shattered Lands' 16-31 are still greys, so its pictures can't be
+copied as they are: El's Shield would flicker fire all over.
+
+Where the pictures come from:
+
+- **`namedicons.py`** has the mod's named weapons, shields and Bracers of Defense, drawn pixel by pixel (by Codex). Each character
+  of a pattern is one pixel (`INK` has the shades), and `sprite` walks the marked edge in the same diagonal steps as
+  `icons.glow`.
+- **`itemart.py`** has the items with a picture for each game, `art/item-icons/sl/NAME.chunk` and `wr/NAME.chunk` (by Codex).
+  `icons.py` gives a Shattered Lands item its own with `itemart.drawing`. An item taken into the sequel shows the `wr`
+  picture (`itemart.sequel_pictures`), not the other one in the nearest colours. The sequel's gear with such a picture is in
   `ravgear.ART`.
+- **`icons.py`** changes the game's pictures: `SHINE` lists the 33 that lay still or had too small a glint.
+- **`ravshine.py`, `ravicons.py` and `ravglow.py`** do the same for the sequel's ([below](#the-sequels-item-pictures)).
 
-- **A shop's magic items shine.** The colour cycler (22F8h; its table at
-  CS:6, 16 x 8 bytes, set up by the region's load at 1CECFh: colours 1-5,
-  6-10, 11-15 and 240-248) turns only from the map's main loop (1A935h:
-  DS:1194h, set by the timer every 8 ticks, then a far call to 22F8h:047Ch,
-  then 1194h cleared). A shop, opened from a conversation, runs its own loop
-  (7DDE4h, while DS:11B2h is 1: a character's screen open) and, as the
-  pointer stands on some things, waits in the game's wait for an event
-  (2531:083Ch), so 1194h stayed 1 and the glow stood still. DSCLOG's
-  `SHOP_LOOP` (7DE11h, the loop's "cmp word [11B2h],1") and `SHOP_SHINE`
-  (2AFA6h, the wait's "or di,di / jz 084Fh") do as the main loop while 11B2h
-  is 1, then the replaced test. `SHOP_LOOP` also stamps the BIOS tick in
-  `shop_at` (header +1858), so S counts only on a shop's screen, and shows the
-  sell box for an S counted (`SELL_ASK`,
-  [DEVELOPMENT-SCREENS](DEVELOPMENT-SCREENS.md#selling-plain-gear-s)).
-- **In Wake of the Ravager** the same: its map loop turns the cycles (1CF0Eh: "cmp byte [1424h],0 / jz /
-  call far 2796:047C / mov byte [1424h],0"; the cycler at 2CFDCh is SL's, its runs 1-5, 6-10, 11-15,
-  16-23 and 24-31), its shop's loop (88D52h, while byte [143Dh] is 1) and the game's wait (its test "or
-  di,di / jz" at 2F7BEh) don't. DSCLOG2's SHOP_LOOP (site 82, already there for S) and SHOP_SHINE (site
-  163, `shop_shine`: the jump made by moving the way back 4Ah, as the site's INT returns past its byte)
-  call SHINE_TURN; header `shine_turns` +1982 counts the turns. **Twelve of the sequel's magic items had
-  fewer than three pixels in a cycled run** (eight none; objects 733, 853, 30010 and 30012 two, one, two and
-  two: a survey of OBJEX.GFF's item records with a plus or a power): the Loader's
-  copy of OBJEX.GFF (`ravager.objects_fixed`, step `item_shine`) has their icons, each its object's own,
-  with every other pixel of their blade, metal or brightest shades in a run (`dsloader/ravshine.py`:
-  Dragonsbane and the Chatchka +1 the water's blue, as in Shattered Lands; the Toothed Club and the Boots
-  green; the Amulet's gold the fire's; the rest the water's blue-greys; an icon another object shows too,
-  as modified files may have it, left as it is), written in Shattered Lands' kind of picture, which the sequel draws as its own. Saved games
-  shine too (the icons are read from the copy). `RAV_SKIP=item_shine` (`playtest/ravstart.sh`) leaves them
-  out: the control. Played:
-  [log](../playtest/logs/2026-11-26-ravager-shine.md).
-  Tests: `tests/test_ravshine.py`, `tests/test_ravshopshine.py`.
-- **The sequel's item pictures match Shattered Lands'** (Daaki's approval, 2026-11-28; the comparison of all 428
-  carried items' pictures, every verdict and the sheets: `reports/ravager-item-icons/`). The Loader's copy of
-  OBJEX.GFF (`ravager.objects_fixed`, step `item_icons`, after `item_shine`; `dsloader/ravicons.py`) changes 73
-  pictures in place, each its one item's (the One-use Scroll's 39), so saves and the ground show them too. **62
-  swaps** (`ravicons.SWAPS`): the sequel's own drawings where Shattered Lands has the item (body armour by place
-  and material, boots, bracers, belt, gloves, the plain bow, club and stone daggers, the obsidian sword and axe,
-  the pick, javelins, the spell weapons, scroll, rope, hook, bags, SL's heirlooms) take SL's picture from the
-  player's SEGOBJEX.GFF (the Loader's own SL pictures among them), each colour the nearest stable one; the
-  Twohand Sword its own, its blade three steps longer, as SL shows it. A magic item's colours that SL cycles go
-  to its run at the same place along it (`ravshine.sequel_colour`: the two games cycle other numbers, SL's 1-5
-  green, 6-10 violet, 11-15 the water's blue and 240-248 fire, the sequel's 1-5 blue, 6-10 violet, 11-15 green,
-  16-23 fire and 24-31 the water's; SL's 16-31 are still greys, which kept as they were would make El's Shield, the
-  bracers, gloves and necklace flicker fire all over) and, with fewer than three, it shines in the
-  run its own picture had (else the fire for weapons, the water for the rest; SL's heirlooms and the spells'
-  weapons their SL colour; ravshine's four in ravshine's run); a plain item's lie still. **11 redraws** (Life Stealer, three
-  pants, hats and sandals, the Stalker Cloak) are the mod's own art in `dsloader/ravager-item-icons.txt`, in
-  the sequel's palette numbers (Life Stealer's glints and the cloak in cycled greens and blues). Without
-  Shattered Lands, the redraws and Darts +1 (below) alone. `RAV_SKIP=item_icons` leaves them all out. Tests:
-  `tests/test_ravicons.py`.
-- **Four more pictures, for magic items the game gave none** (#392). The Metal Dagger +1 and +2 (objects 731,
-  745), Darts +1 (732) and the Net +1 (735) have an item record and no OJFF, as the crystal rod, so a slot
-  holding one looked empty. The object mend `pictureless_items` (`ravobjects.PICTURELESS`, with the crystal
-  rod's in `OBJECT_MENDS`) gives each an OJFF, a copy of a like object's (the stone Dagger +1's and +2's, the
-  Darts'), with a picture number of its own (3990 to 3993), and `item_icons` then draws them
-  (`objects_fixed` hands it the pictures the mends added): three more swaps, so `ravicons.SWAPS` holds 65
-  (the mod's Metal Dagger in the fire and the violet the sequel's stone Dagger +1 and +2 shine in, and Darts +1
-  the sequel's own darts, the picture it was given a copy of, with their points and their flights in the green:
-  `ravicons.OWN`, read from the sequel alone, so it needs no Shattered Lands, and `sequelicons.look` gives
-  Shattered Lands' Darts +1 the same pixels), and a twelfth redraw in the art
-  file, the net (a rope mesh, its knots in the violet run). So the copy has 77 pictures of the Loader's: 73
-  changed in place and these four. `RAV_SKIP=pictureless_items` leaves them out. Played (the net thrown, its
-  picture on View Character): [log](../playtest/logs/2026-11-29-ravager-net.md). Tests:
-  `tests/test_ravager.py` (`test_pictureless_items`), `tests/test_ravicons.py`.
-- **Magic items glow alike in both games** (the user's ask, 2026-11-29: every magic item of the sequel shining
-  as SL's, and an item both games have in the same colour). A survey of the Loader's two copies (every SL magic
-  item with what the transfer gives it in the sequel, every sequel magic item) found four gaps, mended:
-  (1) `ravitems.picture` (the transfer's own objects for what the sequel lacks, the mod's gear, ravgear, and the
-  spell arrows, ravarrows) turned SL's cycled colours into still ones, so Bloodwrath, Greenbright, Hayneedle,
-  the mod's 14 magic weapons and the rest lay still; it now gives them the sequel's of the same colour
-  (`ravshine.sequel_colour`). (2) The sequel's objects SL's magic items cross into (ITEMS.BIN) often shine in
-  another colour (the Mace +2, Gythka +3 and Dragonsbane fire for SL's blue, the arrows, sling, chatkcha, rings,
-  gloves and the Living Cloak's cloak): the Loader's copy (`ravager.objects_fixed`, step `shine_match`, after
-  `item_icons`; `dsloader/ravglow.py`) moves their cycled pixels to SL's colour (`ravshine.COLOUR`: the sequel's
-  two blues are one), and gives a shine where fewer than three; most are the sequel's own items too, so they
-  glow so wherever found. (3) SSI's pairs that give an SL magic item a plain sequel object (the Bow +2 a plain
-  Bow, Tanelyv's arm and leg pieces plain chain, the Silk Armor +2 a plain Brigandine Armor) and Soulcrusher
-  (into the Axe +1, as SL's Axe +1) are made as the Loader's own objects instead (`ravtransfer.loader_pairs`,
-  `PAIR_DROPS`), their type still the pair's (a wearable chain arm piece); the Helm of Contemplation, which
-  ITEMS.BIN made a Brigandine chest piece, is the sequel's Helm of its power (837, `PAIR_FIXES`). Since 2026-12-24 the
-  items SSI's pairs turn into something else are too (`PAIR_DROPS`, the Light of Dawn's Rod among them), but the
-  sequel's objects they were keep the colour given here (`PICTURE_DROPS`), as older crossings have them. (4) Magic items
-  with a glint of one or two cycled pixels, too small to see, shine as the rest, in their own colour: in SL
-  twelve (`icons.SHINE`'s last: the Helm of Might, Soulcrusher, the magic arrows, El's Drinker, Balk's Staff,
-  El's Shield, the Helm of Contemplation, the Quicksilver Glove, three wands' and necklaces'), in the sequel
-  every such magic item (`ravglow`'s WEAK: the Cahulaks +3, Bloodletter, the Helm of Domination, Promere's
-  Armor, the Fire Ruby...). Potions, fruit, doors, spellbooks and scrolls were left as both games have them; those that lay still shine since 2026-12-29 (below).
-  `RAV_SKIP=shine_match` leaves (2) and the sequel's (4) out. Tests: `tests/test_ravglow.py` (with both games:
-  every paired item's colour checked in the copy).
-- **The last magic items without a shine** (Daaki's ask, 2026-12-29): `dsloader/stillshine.py` gives a few cycled dots to every magic
-  item that still has fewer than three: Shattered Lands' spell scrolls, 15 magic fruits, six psionic rings and two Helms +1, the sequel's one-use
-  scrolls, 15 fruits and a potion, and six of the areas' own items (`areaitems.shining`). Scrolls shine blue at the ends of their rods, as the
-  sequel's spell scrolls do; psionic rings violet; the rest in the color nearest their own, and a fruit both games have alike in both. Nothing a plain item shows changes: the spell scrolls and the Helm +1, whose pictures plain letters and
-  a plain Helm share, get copies (pictures 2970 and 2971). Celgor's six scrolls have no record in the objects file, so `stillshine.CELGORS` names their objects. An area's item shines only if it is magic, so the Old Metal Helm keeps its secret, though it is drawn as Grey's Scale's
-  helm. Doors, walls, traps and the Grappling hook stay still. Tests: `tests/test_stillshine.py`.
-- **No magic item fire by default** (the user's ask, 2026-11-29: an earlier audit found too many of SL's in fire;
-  the user: SL's colour wins, but an item SL has from the sequel keeps the sequel's). A survey of the stock
-  pictures showed the fire left came from the Loader's own choices (`icons.ICONS`, `icons.SHINE`, `ravgear.MAGIC`,
-  `ravshine.SHINE`), not the games': each now takes its story's colour (fire kept for the burning, the drakes'
-  and gold: the Searing Blade, Emberlash, Nightsliver, Drakejaw, Headsman, the Burning Arrows, the
-  Drake Armor, the Golden Torque's gold), else the colour the sequel gives its own of
-  that item or kind (Blackmace the sequel's Mace's green, Light of Dawn its Rod's blue, the great axes violet,
-  the Cahulaks +1 and the mod's cahulaks fire as the sequel's), else one of the four spread among the kind's
-  (the short swords and picks, which the sequel hasn't). Where a game's own picture had a glint (the twelve weak
-  ones, El's Drinker, the rings), its colour is kept: it is SSI's. The sequel's own Javelin +2, Helm +1 and
-  Helm +3 shine in their own picture's colour (green, fire, fire: `ravicons.SWAPS`); the sequel's weapons the
-  Loader brought to SL keep the sequel's colour (`icons.RAVAGER_SHINE`, unchanged), and none crosses back into
-  a sequel object of another colour (`ravglow`'s pairs hold none of them).
+### How much of an icon glows
+
+A glow lights at most 15 in a hundred of an icon's drawn pixels, and at least four (`GLINT_SHARE`, `GLINT_LEAST`). The games' own
+magic items were measured at 3 to 12 in a hundred, and a whole blade or head that glowed was too strong (Daaki's ask, 2026-11-30).
+
+Every glow the Loader draws goes through `icons.glint`, so the limit holds in both games and for every builder (`icons.glow`,
+`icons.shining`, `namedicons.sprite`, `ravicons.own`, `sequelicons.look`). One that asks for more gets sparks spread evenly along
+the shape, by x + y, and the other pixels keep their colour. What the stock picture already cycles is left (the sequel's darts'
+flights, the Flameblade). Tests: `tests/test_icons.py` (`test_glow_sparks`, and every Loader magic icon against its
+`glint_budget`, with the game's files).
+
+### Which colour an item shines in
+
+- **A game's own picture keeps its colour.** An item both games have shines in Shattered Lands' colour in both; one that Shattered
+  Lands has from the sequel keeps the sequel's (`icons.RAVAGER_SHINE`).
+- **The mod's items are never in fire by default** (Daaki's ask, 2026-11-29: too many were). Each takes its story's colour: fire
+  for the burning, the drakes' and gold. Without one it takes the colour the sequel gives its own of that kind, and failing that
+  one of the four, spread among the kind's. The choices are in `icons.ICONS`, `icons.SHINE`, `ravgear.MAGIC` and
+  `ravshine.SHINE`; [the list](#shattered-lands-icon-colours-and-drawing-credits).
+- **The last ones without a shine** (`stillshine.py`) are the items nobody had drawn a glow for. Shattered Lands' are the spell
+  scrolls, 15 fruits, six psionic rings and two Helms +1. The sequel's are the one-use scrolls, 15 fruits and a potion. Six of the
+  areas' own items have it too (`areaitems.shining`). Scrolls shine blue at the ends of their rods, psionic rings violet, the
+  rest in the colour nearest their own.
+  - A picture that a plain item shows too isn't changed: the spell scrolls and the Helm +1 get copies (pictures 2970 and 2971).
+  - Celgor's six scrolls have no record in the objects file, so `stillshine.CELGORS` names their objects.
+  - An area's item shines only if it is magic, so the Old Metal Helm keeps its secret, though it is drawn as Grey's Scale's helm.
+  - Doors, walls, traps and the Grappling hook stay still.
+
+  Tests: `tests/test_stillshine.py`.
+
+### A shop's magic items shine
+
+The game turns its cycled colours only in the map's main loop. A shop, opened from a conversation, runs a loop of its own, so there the glow
+stood still.
+
+- **Shattered Lands.** The cycler is at 22F8h, its table at CS:6 (16 x 8 bytes, set up by the region's load at 1CECFh). The main
+  loop calls it at 1A935h: DS:1194h is set by the timer every 8 ticks, then comes a far call to 22F8h:047Ch, then 1194h is cleared. The
+  shop's loop is at 7DDE4h (while DS:11B2h is 1: a character's screen open), and as the pointer stands on some things it
+  waits in the game's wait for an event (2531:083Ch). DSCLOG's `SHOP_LOOP` (7DE11h, the loop's "cmp word [11B2h],1") and
+  `SHOP_SHINE` (2AFA6h, the wait's "or di,di / jz 084Fh") do as the main loop while 11B2h is 1, then the replaced test.
+  `SHOP_LOOP` also stamps the BIOS tick in `shop_at` (header +1858), so S counts only on a shop's screen, and it shows the sell
+  box for an S counted (`SELL_ASK`, [DEVELOPMENT-SCREENS](DEVELOPMENT-SCREENS.md#selling-plain-gear-s)).
+- **Wake of the Ravager.** The cycler is at 2CFDCh and the map loop turns it at 1CF0Eh ("cmp byte [1424h],0 / jz / call far
+  2796:047C / mov byte [1424h],0"). The shop's loop (88D52h, while byte [143Dh] is 1) and the game's wait (its test "or di,di / jz"
+  at 2F7BEh) don't. DSCLOG2's SHOP_LOOP (site 82, already there for S) and SHOP_SHINE (site 163, `shop_shine`) call SHINE_TURN;
+  the jump is made by moving the way back 4Ah, as the site's INT returns past its byte. The header's `shine_turns` (+1982) counts the
+  turns.
+
+Tests: `tests/test_ravshopshine.py`. Played: [log](../playtest/logs/2026-11-26-ravager-shine.md).
+
+### The sequel's item pictures
+
+The Loader's copy of OBJEX.GFF (`ravager.objects_fixed`) has its pictures changed in four steps, in this order. Each can be left
+out for a control with `RAV_SKIP=STEP` (`playtest/ravstart.sh`). Saved games show the change too: icons are read from the copy.
+
+1. **`pictureless_items`** and **`crystal_rod_picture`** (`ravobjects.OBJECT_MENDS`). Five items have a record and no OJFF, so a slot
+   holding one looked empty: the Metal Dagger +1 and +2 (objects 731, 745), Darts +1 (732), the Net +1 (735) and the crystal rod
+   (30046). Each gets a like object's OJFF; the first four have picture numbers of their own (3990 to 3993).
+   [Played](../playtest/logs/2026-11-29-ravager-net.md).
+2. **`item_shine`** (`ravshine.py`). Twelve magic items had fewer than three pixels in a run (eight had none). Every other pixel of their
+   blade, metal or brightest shades is put in one: the water's blue for Dragonsbane and the Chatchka +1, as in Shattered Lands;
+   green for the Toothed Club and the Boots; fire for the Amulet's gold; the water's blue-greys for the rest. An icon that another
+   object shows too, as modified files may have it, is left alone.
+3. **`item_icons`** (`ravicons.py`). The pictures that don't match Shattered Lands' are replaced, each its one item's (the One-use
+   Scroll's 39). [Every verdict and the sheets](../reports/ravager-item-icons/README.md).
+   - **62 swaps** (`SWAPS`, with step 1's three 65) take Shattered Lands' picture from the player's SEGOBJEX.GFF: body armour,
+     boots, bracers, the plain bow and club, and so on. Each colour becomes the nearest stable one, and the cycled ones go to the run of
+     the same colour. A magic item with fewer than three cycled pixels shines in the run its old picture had.
+   - **11 redraws**, with the net 12, are the mod's own art in `dsloader/ravager-item-icons.txt`, in the sequel's palette numbers: Life
+     Stealer, three pants, hats and sandals, the Stalker Cloak.
+   - Darts +1 is made from the sequel alone (`ravicons.OWN`), so it and the redraws need no Shattered Lands.
+4. **`shine_match`** (`ravglow.py`, its test with both games every paired item's colour). Magic items glow alike in both games:
+   - The sequel's objects that Shattered Lands' magic items cross into are moved to Shattered Lands' colour (`ravshine.COLOUR`; the
+     sequel's two blues count as one). Most are the sequel's items too, so they glow so wherever they are found.
+   - Every other magic item of the sequel with a glint of one or two cycled pixels gets a whole one, in the same colour.
+
+Two more parts of the match are in the transfer itself:
+
+- `ravitems.picture` keeps the cycled colours cycled for the objects the transfer makes: what the sequel lacks, the mod's gear, the spell
+  arrows.
+- Where SSI's table turned a magic item into a plain or a different one, the Loader makes an object of its own
+  (`ravtransfer.loader_pairs`, `PAIR_DROPS`), of the pair's type. The Helm of Contemplation, which ITEMS.BIN made a Brigandine
+  chest piece, is the sequel's Helm of its power (837, `PAIR_FIXES`). The sequel's objects that such items used to become
+  keep the colour given here, for parties that crossed earlier. [What SSI's table gave](#legacy-item-substitutions-in-chartran).
+
+Tests: `tests/test_ravshine.py`, `tests/test_ravicons.py`, `tests/test_ravglow.py`, `tests/test_ravager.py`
+(`test_pictureless_items`).
 
 ## What the party wears
 
 ([In the features page](FEATURES.md#what-the-party-wears).)
 
-Much of the outfits' and paintings' art is Codex's ([which](OUTFITS.md#the-pictures-on-this-page)); the
-code that dresses the figures is below.
+Much of the outfits' and paintings' art is Codex's ([which](OUTFITS.md#the-pictures-on-this-page)); this is the code that dresses
+the figures.
 
-How: the party's figures are objects 300 to 313 in `SEGOBJEX.GFF` (300 and the
-figure picked at character creation). The Loader's copy of the file (see
-[Icons and names](ITEMS.md#icons-and-names)) gives each its own walking and fighting
-pictures, the game's with room round them for gear (frame by frame, as much as the
-longest weapon needs there: `partyweapons.room`), and free
-space after each in the file. The game draws a figure's whole picture at every
-step, so each picture is exactly as long as it needs to be. While the game
-runs, when someone's worn items change, the Loader draws their pictures anew
-(`dsloader/spritegear.py`, from where `dsloader/spriteparts.py` finds the
-head, hair, hands and the rest in each frame), writes them into its copy of
-the file ([how](#a-picture-changed-while-the-game-runs)), and empties the
-figure's slot on the map: the game draws the new pictures at once, in a few
-thousandths of a second (`dsloader/sprites.py`). When the Loader writes its copy anew (the next start,
-a copy with more room), `Dresser._check_copy` forgets what it had shown and built for the old copy:
-plain pictures chosen to fit the old copy's room would otherwise be kept and the outfit never drawn
-(Codex's #846, `tests/test_sprites.py`).
+The party's figures are objects 300 to 313 in `SEGOBJEX.GFF` (300 and the figure picked at character creation). The game draws a
+figure's whole picture at every step, so gear can't be a layer of its own: the picture itself is drawn anew.
+
+1. At the start the Loader's copy of the file (see [Icons and names](ITEMS.md#icons-and-names)) gives each figure its own walking and
+   fighting pictures. They are the game's with room round them for gear, frame by frame, as much as the longest weapon needs there
+   (`partyweapons.room`), and free space after each in the file.
+2. While the game runs and someone's worn items change, `spritegear.py` draws their pictures anew. `spriteparts.py` finds the head,
+   hair, hands and the rest in each frame.
+3. `sprites.py` writes them into the copy ([how](#a-picture-changed-while-the-game-runs)) and empties the figure's slot on the map. The
+   game draws the new pictures at once, in a few thousandths of a second.
+
+When the Loader writes its copy anew (the next start, or a copy with more room), `Dresser._check_copy` forgets what it had shown and
+built for the old one. Otherwise plain pictures chosen to fit the old copy's room would be kept and the outfit never drawn
+(`tests/test_sprites.py`).
 
 ### A picture changed while the game runs
 
@@ -206,15 +188,9 @@ One case is left: the free slot, from an earlier area, holds just this picture's
 begins to load the picture in the thousandth of a second in which the Loader looks. `tests/test_loadgate.py` runs both games' own loaders with the
 write tried all through a load.
 
-For the party in class outfits, both games use the same fitted equipment before
-Wake converts the palette. `spriterelease.py` replaces the bow in the three
-shooting frames (9–11) for a javelin, dart, chatkcha, sling or staff sling.
-The grip table uses the outfit layer, including the two half-elf layers.
-Real bows keep their original pictures. In Tyr the ordinary javelin (type 59)
-also needs a close attack. `ravdress.Sources.pictures` supplies it to the
-combat drawing only if neither hand has gear. It leaves the inventory alone.
+### The weapons in the hand
 
-**The weapons in the hand** (`partyweapons.py`, its drawings in `party-weapons.txt`). The games' own
+`partyweapons.py` draws them, from the drawings in `party-weapons.txt`. The games' own
 armed people stand and strike in the party's poses, nearly to the pixel, so the party's weapons are
 lifted from theirs, frame by frame: the sword of picture 246, the axe of 239, the club of 1742, the staff
 of 1179, the gythka of the thri-kreen 2331. The kinds nobody carries (the mace, the pick, the polearm, the
@@ -261,6 +237,14 @@ Cahulaks hang low from the fists while walking. Rules a change here must keep:
 The wider pictures don't slow the walk in either game: measured with the longest weapon's room on four
 members. The [DOSBox checks](../playtest/logs/2026-12-23-weapons-in-hand.md).
 
+**Shooting and throwing.** Both games use the same fitted equipment for a party in class outfits, before Wake converts the palette.
+`spriterelease.py` replaces the bow in the three shooting frames (9 to 11) for a javelin, dart, chatkcha, sling or staff sling; real bows
+keep their original pictures. Its grip table uses the outfit layer, the two half-elf layers too. In the sequel the ordinary javelin
+(type 59) also needs a close attack: `ravdress.Sources.pictures` supplies it to the combat drawing only if neither hand has gear, and
+leaves the inventory alone.
+
+### Bare skin
+
 Bare skin under an outfit (the Gladiator's arms and chest, #1226) is drawn by `spriteskin.py`.
 `spritegear` tags every skin pixel of the undressed figure with a `spriteskin.Skin`. The tag keeps the
 old colour index for fitting gear and carries the new shade: the stroke and dark contour of the race's
@@ -270,53 +254,63 @@ Tyr); a weapon painted in the same colour replaces the tag. The half-giants keep
 the halfling man keeps his. `tests/test_spriteskin.py`; the measurements and DOSBox comparison are in
 the [play log](../playtest/logs/2026-12-21-skin.md).
 
-`outfitrepairs.py` repairs the class outfits by the pixel after their layers are read: `SPOTS` for every
-outfit of a figure (the game's own white dots, holes), `PATCHES` for the outfits named (a piece one pose
-left out, a loose scrap). A patch joins its region, so armour covers it like the cloth round it; one marked
-`CLOTH` joins the outfit's own cape or hood, which a worn cloak dyes. Draw a patch with the light of the body
-under it and an uneven edge, and look at it in both games' colours: Wake of the Ravager shows 53 to 56 as teal
-and 188 and 189 as leaf green, so a fold needs 53 between them. (`ravdress.Colours.CLOTH` gives 53 to 56 four teals from
-dark to light. By distance alone 55 and 56 were one colour.) Where a figure of the game's own
-wears the garment on that body, recolour it rather than draw one. The Druids' cape, in the outfit archives, comes from two
-such figures. One is the caped old man (pictures 2123 and 2124), who stands on the human man's body. The other is the
-human woman's own green cape (2099 and 2100), which the two women keep from the side and from behind. To put the old man's
-cape on another body, the human man's plain picture (2095 and 2096) was bent, pixel by pixel, until it lay on that
-body in the same pose, with the wristbands matched first; the same bend then carried the cape. Each of its colours became
-the green of about the same light, up to the palest. Over and under it each figure keeps the cloth it had: the human man's
-leafy collar lies on the cape, and the Mul's tunic leaves one shoulder bare. The cape's folds are the outfit's `cloak`, so
-a worn cloak dyes them; the black lining (254) is not dyed. A worn belt lies under it (the archive's `-belt` layers leave
-the cape out). An outfit's image and its dye may be wider and taller than its masks, for a cape
-that reaches further than the body. Points are in the game's own picture; `Frame.corner` says where that picture begins on the layer's
-wider image. To see one picture of an outfit in the running game, use `playtest/outfitpose.py`
-([play log](../playtest/logs/2026-12-22-outfit-pixels.md)).
+### Outfits repaired by the pixel
 
-The game keeps every picture it loads in a table of 300 slots and a store of
-a fixed 741,376 bytes (1,789,952 with the mod), appends a slot (and the room after the last) for each
-picture number it hasn't got, and gives neither back until an area loads. So
-the Loader puts each new picture where the game already keeps one
-(`Dresser._in_store`), finding a picture by its number as the game does: a
-slot it took out earlier that holds exactly this picture (an outfit changed
-back) is given the number back; else the picture's own slot, when it isn't in
-memory (the inventory open lets every picture go), has the new picture
-written into the store at its place; else the smallest slot taken out earlier,
-not in memory, with room for it, gets the picture and the number. The old
-slot is taken out of the table (its number changed: the game frees its
-memory itself, as any it no longer draws). Only with no such slot does the
-game load the new picture into a new slot, and then only while the store and
-the table keep room for it and the game's own (64 KB and 24 slots,
-`_room_for`); else the figure stays as it was until the next area. The store
-is a handle of the game's paged memory manager whose pages are in XMS
-(`sprites.Store`: the handle at DS:4C33h, the handle table at DS:47FAh, the
-page directory at DS:42D2h, backend 0's XMS move at 1187:04B0h); in DOSBox the
-XMS block is ordinary memory above 1 MB, found by an in-memory picture's
-bytes. Nothing in memory is written (the game moves its pictures' memory when
-it makes room), nor a slot's length (the memory the game frees with it), and
-DOSBox is held still for the writes. Where the store isn't found (another
-memory backend, Dark Sun Recompiled), each new outfit takes a new slot as
-before, under the same room check. It then has DSCLOG draw the view again (see
-[Shadows](FEATURES.md#shadows)), so the shadows show the new outfit too. A
-picture the game loads later (in a fight, in another area) comes dressed, from
-the file.
+`outfitrepairs.py` mends the class outfits after their layers are read:
+
+- `SPOTS` is for every outfit of a figure: the game's own white dots, holes.
+- `PATCHES` is for the outfits named: a piece one pose left out, a loose scrap. A patch joins its region, so armour covers it like the
+  cloth round it. One marked `CLOTH` joins the outfit's own cape or hood, which a worn cloak dyes.
+
+Points are in the game's own picture; `Frame.corner` says where that picture begins on the layer's wider image. An outfit's image and its
+dye may be wider and taller than its masks, for a cape that reaches further than the body. To see one picture of an outfit in the running
+game, use `playtest/outfitpose.py` ([play log](../playtest/logs/2026-12-22-outfit-pixels.md)).
+
+When you draw a patch:
+
+- Give it the light of the body under it and an uneven edge, and look at it in both games' colours.
+- Wake of the Ravager shows 53 to 56 as teal and 188 and 189 as leaf green, so a fold needs 53 between them.
+  (`ravdress.Colours.CLOTH` gives 53 to 56 four teals from dark to light: by distance alone 55 and 56 were one colour.)
+- Where a figure of the game's own wears the garment on that body, recolour it rather than draw one.
+
+**The Druids' cape**, in the outfit archives, comes from two such figures: the caped old man (pictures 2123 and 2124), who stands on the
+human man's body, and the human woman's own green cape (2099 and 2100), which the two women keep from the side and from behind. To put the
+old man's cape on another body, the human man's plain picture (2095 and 2096) was bent, pixel by pixel, until it lay on that body in the
+same pose, the wristbands matched first; the same bend then carried the cape.
+
+- Each of its colours became the green of about the same light, up to the palest.
+- Each figure keeps the cloth it had over and under the cape: the human man's leafy collar lies on it, and the Mul's tunic leaves one
+  shoulder bare.
+- Its folds are the outfit's `cloak`, so a worn cloak dyes them; the black lining (254) is not dyed.
+- A worn belt lies under it (the archive's `-belt` layers leave the cape out).
+
+### Where a new picture goes in the game's memory
+
+The game keeps every picture it loads in a table of 300 slots and a store of 741,376 bytes (1,789,952 with the mod). For each picture
+number it hasn't got it appends a slot, and room after the last, and it gives neither back until an area loads. So the Loader puts each
+new picture where the game already keeps one (`Dresser._in_store`). It finds a picture by its number, as the game does, and takes the
+first of these that it can:
+
+1. a slot it took out earlier that holds exactly this picture (an outfit changed back): the slot is given the number back;
+2. the picture's own slot, when it isn't in memory (the inventory open lets every picture go): the new picture is written into the
+   store at its place;
+3. the smallest slot taken out earlier, not in memory, with room for it: it gets the picture and the number;
+4. a new slot, into which the game loads the picture, only while the store and the table keep room for it and for the game's own
+   (64 KB and 24 slots, `_room_for`).
+
+If none will do, the figure stays as it was until the next area. A slot taken out of the table only has its number changed: the
+game frees its memory itself, as any it no longer draws.
+
+- **Finding the store** (`sprites.Store`). It is a handle of the game's paged memory manager whose pages are in XMS: the handle at
+  DS:4C33h, the handle table at DS:47FAh, the page directory at DS:42D2h, backend 0's XMS move at 1187:04B0h. In DOSBox the XMS
+  block is ordinary memory above 1 MB, found by an in-memory picture's bytes. Where the store isn't found (another memory backend,
+  Dark Sun Recompiled), each new outfit takes a new slot, under the same room check.
+- **Never write a picture that is in memory**, for the game moves it when it makes room, nor a slot's length, which is the memory the
+  game frees with it. DOSBox is held still for the writes.
+- DSCLOG then draws the view again (see [Shadows](#shadows)), so the shadows show the new outfit too. A picture the game loads later (in a
+  fight, in another area) comes dressed, from the file.
+
+### Colours that no area changes
 
 Every pixel the outfits and the gear add is drawn in a palette entry no area
 changes (`spritegear.steadied`, the last step of `Pictures.build`). The class
@@ -327,13 +321,17 @@ plums magenta and their teal red in the desert, and their pinks dark red in the
 slave pens. So each such pixel becomes the nearest entry of 16-79 and 128-222
 outside those (`STEADY`) in the portraits' palette; the game's own pixels keep
 theirs (its figures use only 29 of them), and the colours the game cycles (0-15
-and 240-248, the magic glows) are left as they are. The copy also has a spare pair of pictures for each party place.
+and 240-248, the magic glows) are left as they are.
+
+**Two members of one figure.** The copy also has a spare pair of pictures for each party place.
 Each thing on the map names the picture it is drawn with and the slot in the
 game's picture table it is drawn from; for a second member of the same figure
 the Loader names their spare there and empties the slot, and the game loads
 the picture and fills it.
 
-The creation screen's figure is drawn in the outfit of the class chosen
+### The creation screen, the small figures and the paintings
+
+**The creation screen's figure** is drawn in the outfit of the class chosen
 (`dsloader/creationfigure.py`). At start-up the game reads frame 0 of each
 creation figure's walking picture (from the Loader's copy) into a handle of
 its own (DS:4C2Fh, entries listed at DS:543Dh), and draws the figure from
@@ -343,10 +341,10 @@ and draws the figure again when the class or the figure changes (`FIG_WAIT`,
 after every click on the screen), and when the screen opens: the game gives
 a new character its class only after it first draws the figure.
 
-Each party member's small figure (the inventory's party column) is drawn by a
+**Each party member's small figure** (the inventory's party column) is drawn by a
 routine of the game's (67964h) from the same handle's entry for the figure
-(20h + the figure), read once at start-up, so it kept the game's own clothes
-and two members of one figure showed the same. DSCLOG's `SMALL_FIGURE` hooks
+(20h + the figure). That is read once at start-up, so it would keep the game's own clothes
+and show two members of one figure the same. DSCLOG's `SMALL_FIGURE` hooks
 the line that picks the entry: with the creature one of the party's (0-3), it
 asks instead for the walking picture the Loader names for that member in
 `SMALL_PICS` (+1893, `Dresser.write_small`: their figure's pair, or their
@@ -356,26 +354,25 @@ so the small figure is the member's map figure, standing, in their class
 outfit and what they wear. A 0 there (no Loader, not dressed yet, the creation
 screen) or a failed read draws the handle's entry as before.
 
-The inventory's full-length painting is dressed too (`dsloader/inventoryart.py`): each figure's painting
-for each class combination is a layer in `dsloader/inventory-garments.zip` (`{figure}/body{classes}`) laid
-over the game's stock painting from the player's RESOURCE.GFF, written into the Loader's copy as a picture
-of its own (`inventoryart.picture_id`: `FIRST` + the figure x 256 + a bit for each class). DSCLOG's
-`CREATION_PORTRAIT` shows the creation screen the painting for the classes being picked, and the
-inventory the selected member's (`INVENTORY_FIGURE`), both read from the copy by `INVENTORY_LOAD`. In Wake of the Ravager the same pictures
-(`inventoryart.rav_chunks`, in the sequel's stable colours: each the nearest by plain RGB distance,
-`ravitems.picture`, where the map figures take the nearest in Lab, `ravdress.Colours`, so one Shattered
-Lands colour can come out differently in a painting and on the map: the gold 181 is the sequel's red-orange 178
-in a painting and its tan 205 on a map figure) are read by DSCLOG2's `INV_FIGURE` and
-`INV_LOAD`; with no class picked its creation screen asks for the class-less key (`CR_KEY`), which holds
-Shattered Lands' stock painting of the figure, as Shattered Lands shows (#371). The thri-kreen's class-less key
-is its one painting in both games (`inventoryart.KREEN`; Shattered Lands' `CREATION_PORTRAIT` fell back to the
-stock figure there, another pose, so the picture changed as a class was picked or dropped).
+**The inventory's full-length painting** is dressed too (`dsloader/inventoryart.py`). Each figure's painting for each class combination is a
+layer in `dsloader/inventory-garments.zip` (`{figure}/body{classes}`), laid over the game's stock painting from the player's RESOURCE.GFF. It
+goes into the Loader's copy as a picture of its own (`inventoryart.picture_id`: `FIRST` + the figure x 256 + a bit for each class).
+
+- In Shattered Lands, DSCLOG's `CREATION_PORTRAIT` shows the creation screen the painting for the classes being picked, and the inventory
+  the selected member's (`INVENTORY_FIGURE`). `INVENTORY_LOAD` reads both from the copy.
+- In Wake of the Ravager, DSCLOG2's `INV_FIGURE` and `INV_LOAD` read the same pictures (`inventoryart.rav_chunks`) in the sequel's stable
+  colours. A painting takes the nearest by plain RGB distance (`ravitems.picture`), a map figure the nearest in Lab
+  (`ravdress.Colours`), so one Shattered Lands colour can come out differently: the gold 181 is red-orange (178) in a painting and tan
+  (205) on the map.
+- With no class picked, the sequel's creation screen asks for the class-less key (`CR_KEY`): Shattered Lands' stock painting of the
+  figure, as Shattered Lands shows. The thri-kreen's is its one painting in both games (`inventoryart.KREEN`), or the picture would
+  change pose as a class was picked or dropped.
 
 ## Elves and half-elves
 
 ([In the features page](FEATURES.md#elves-and-half-elves).)
 
-How: elves (objects 304 and 305) get pointed ears (`dsloader/figures.py`): 2
+Elves (objects 304 and 305) get pointed ears (`dsloader/figures.py`): 2
 pixels wide and 3 rows tall, a salmon inside, a rose rim and tip. Their place
 is read from each frame's parts (beside the head, two rows above the eyes from
 the front; at the eyes from behind; behind the face from the side), or set by
@@ -432,7 +429,7 @@ the game draws her as an elf from its next area or load
 
 ([In the features page](FEATURES.md#shadows).)
 
-How: the Loader's copy of `DSUN.EXE` (see [How the dice log
+The Loader's copy of `DSUN.EXE` (see [How the dice log
 works](DEVELOPMENT-INTERNALS.md#how-the-dice-log-works)) calls DSCLOG when the game draws the floor of
 the view or of a rectangle of it. DSCLOG then lays each casting figure's current
 picture, flattened and stretched, onto the floor just drawn, darkening each
@@ -460,113 +457,109 @@ kept). A creature drawn as two map things casts from both: the Tarrasque's front
 is a thing of its own, not a creature, whose map record's +23h names the thing it is part of (the back
 half, the creature); `FIG_ALIVE` asks after that one.
 
-**Pictures out of memory.** The shadow is traced from the figure's picture in the game's picture
-cache, and in a big fight (the arena, ten monsters) the game lets go of most pictures between
-drawings: in a save in the arena every figure but one had its picture out of memory as the floor was
-drawn, so no shadow. Loading one from here, in the middle of a drawing, could push out or move a
-picture the game is about to draw, so instead DSCLOG keeps each frame's shadow as it draws it
-(`SC_START`, `SC_PUT`, `SC_END`: the runs that cast a shadow, three bytes each, at most 64, under
-the picture's number from the cache slot's `+6` and the frame) in 80 slots of 208 bytes in DSCLOG's far block (`SC_SEG`, at `FAR_SC`: see [the far block](DEVELOPMENT-INTERNALS.md#the-far-block)),
-the oldest given up first. A figure
-whose picture is out casts its frame's kept shadow, or another frame's of the same picture
-(`SC_FIND`). Measured in the arena: 74 slots filled in a few rounds, the party and the monsters seen
-in memory once casting shadows after; one whose picture was never in memory at a floor drawing still
-has none. Only pictures already in the game's cache cast one: never have the game load a missing one
-(1DF3:2A3Ah) in the middle of drawing the floor (DSCLOG did before 2.6.0), which can push out or move
-another picture while the game is drawing; a freeze report of 2026-10-21 has a figure's picture
-unpacked from garbage, the row decoder (0980:709Ch, into a 5,408-byte buffer at 0980:11BCh) never
-meeting its row's end and copying over the code after it, itself included, with the game's data
-segment then overwritten by its stack. A figure whose picture isn't loaded gets its shadow when the
-game has loaded it to draw the figure, a frame later; one the game leaves undrawn (its map thing's
-80h bit) or with no picture at all (FFFFh in its cache place) casts none (`shadow_of`). The Loader
-keeps DSCLOG's list of who casts one (`dsloader/shadows.py`) and has DSCLOG draw the view again when
-it changes (from the game's main loop, as centring the view does: marking the figures changed
-instead, as the game's own code does to draw one again, can set one in a fight walking again).
+**Pictures out of memory.** The shadow is traced from the figure's picture in the game's picture cache. In a big fight (the arena, ten
+monsters) the game lets go of most pictures between drawings: in one save there every figure but one had its picture out of memory as the
+floor was drawn.
 
-The list can be up to half a second old, so as it draws DSCLOG also checks
-the creature's status (`SHADOW_GONE`: the things table, then the creature's
-`+1Ch`) and gives a dying (4) or dead (5) one no shadow. Otherwise it would
-load the dying creature's new pictures through the game's picture loader from
-inside the floor drawing, the most likely cause of a crash seen in the arena
-as a creature died (not reproduced).
+- **Never have the game load a missing picture** (1DF3:2A3Ah) in the middle of drawing the floor: it can push out or move another that the
+  game is about to draw. A freeze report of 2026-10-21 shows where that leads: a figure's picture unpacked from garbage, the row
+  decoder (0980:709Ch, into a 5,408-byte buffer at 0980:11BCh) never meeting its row's end and copying over the code after it, and the
+  game's data segment overwritten by its stack.
+- **DSCLOG keeps each frame's shadow as it draws it** (`SC_START`, `SC_PUT`, `SC_END`): the runs that cast one, three bytes each, at most
+  64, under the picture's number from the cache slot's `+6` and the frame. They are in 80 slots of 208 bytes in the far block (`SC_SEG`, at
+  `FAR_SC`: see [the far block](DEVELOPMENT-INTERNALS.md#the-far-block)), the oldest given up first. A figure whose picture is out casts
+  its frame's kept shadow, or another frame's of the same picture (`SC_FIND`). In the arena 74 slots filled in a few rounds.
+- **Who casts none** (`shadow_of`): a figure whose picture was never in memory at a floor drawing (it gets its shadow a frame later, when
+  the game has loaded it to draw the figure), one the game leaves undrawn (its map thing's 80h bit), and one with no picture at all (FFFFh in
+  its cache place).
 
-**In Wake of the Ravager** (DSCLOG2's FIGURE SHADOWS, `dos/dsclog2.asm`): the same shadows, drawn in the floor
-pass the walls' shadows already hook (sites 40 and 41 at 2B81Ch and 2B97Fh, FLOOR_POST), after the walls' and
-before the squares and rings, through the walls' DARK (WS_DARKEN, WS_FLUSH). DSCLOG2 picks the casters itself, no
-table from the Loader: each draw list entry (DS:67B7h far, DS:264Eh of them, 8 bytes: SL's) whose thing is a
-creature in the things table (load + 3F49h:0C33h, 3 bytes) with a status (+14h of its 31h-byte record, DS:19C9h
-far) neither dying 4, dead 7 nor gone 8, so a creature's death takes its shadow off at the next drawing. The map
-thing is 25h bytes at DS:67BBh (its picture's slot +10h, the frame +12h, SL's +0Fh and +11h; the placed entry's y
-less a word at +8, SL's byte); the picture cache's slot is SL's (+6 the number, +0Ah the picture, +0Eh bit 2 in
-memory) at load + 42A2h:0CA8h. The sequel's figures are runs as SL's (OBJEX.GFF: every picture of 8 frames or
-more; its planar "PLNR" pictures cast since 2026-11-28, as **Big figures** above has it, its "PLAN" ones none). **The sequel lets a picture go from memory as soon as it
-wants the room** (the slot's +0Eh bit 2 cleared, its memory given to another; in Tyr's street the leader's
-picture was out at nearly every floor drawing), so SL's shadow cache is here from the start and filled where the
-picture is sure to be in memory: as the thing drawer (2A28Fh) calls the picture routine for it (`call far
-1D40:3BEC` at 2A347h, its first three bytes site 162, FIG_KEEP, which then makes the call itself, the segment
-word left for the load's relocation), each living creature's frame is kept: 64 slots of 152 bytes in the far
-block (`FAR_SC`, 9,728 bytes: in the HMA in a GOG start), each the picture's key (the slot's number, +0, and the
-low word of its place in the store, +6), the frame, its width and bottom row, and up to 48 casting runs (how far
-up, x, pixels). A figure whose picture is out casts its frame's kept shadow, or another frame's of the picture.
-The two redraws reach further right and down:
-the redraw of what moved at its first push (2868Ch, "push word [bp+8] / push di", its rectangle at [BP-0Ch] to
-[BP-12h]: site 160, FIG_WIDE_ALL) and the rectangle's (21E0:128C, 2828Ch: site 161, FIG_WIDE). Header (its own,
-well past the other ports' fields): `fig_shadows` +1960 (1 on), `fig_passes` +1962, `fig_drawn` +1964,
-`fig_wides` +1966, `fig_kept` +1968, `fig_from_kept` +1970, `fig_other` +1978 (cast from another frame of the
-picture), `fig_missed` +1980 (none: the picture out and nothing of it kept) (`playtest/ravfig.py` reads them). A copy without the
-three sites (`RAV_SKIP=fig_wide_all,fig_wide,fig_keep`) draws none: the control. Played:
-[log](../playtest/logs/2026-11-26-ravager-figure-shadows.md).
-Tests: `tests/test_ravshadows.py`.
+The Loader keeps DSCLOG's list of who casts a shadow (`dsloader/shadows.py`) and has DSCLOG draw the view again when it changes, from the
+game's main loop, as centring the view does. Don't mark the figures changed instead, as the game's own code does to draw one again: that can
+set one in a fight walking again.
 
-**On Dark Sun Recompiled** shade, dust and see-through figures are shown in full color ([its
+The list can be up to half a second old, so as it draws DSCLOG also checks the creature's status (`SHADOW_GONE`: the things table,
+then the creature's `+1Ch`) and gives a dying (4) or dead (5) one no shadow.
+
+**In Wake of the Ravager** (DSCLOG2's FIGURE SHADOWS, `dos/dsclog2.asm`) the shadows are the same, with these differences:
+
+- **Where they are drawn**: in the floor pass that the walls' shadows already hook (sites 40 and 41 at 2B81Ch and 2B97Fh, FLOOR_POST), after
+  the walls' and before the squares and rings, through the walls' DARK (WS_DARKEN, WS_FLUSH).
+- **Who casts one**: DSCLOG2 picks them itself, with no table from the Loader. It goes through the draw list (DS:67B7h far, DS:264Eh
+  entries of 8 bytes, as Shattered Lands') for each creature in the things table (load + 3F49h:0C33h, 3 bytes) whose status (+14h of its
+  31h-byte record, DS:19C9h far) is not dying 4, dead 7 or gone 8. So a creature's death takes its shadow off at the next drawing.
+- **The records**: the map thing is 25h bytes at DS:67BBh, its picture's slot at +10h and the frame at +12h (Shattered Lands' are at +0Fh and
+  +11h); the placed entry's y less a word at +8 (there a byte). The picture cache's slot is as Shattered Lands' (+6 the number, +0Ah the
+  picture, +0Eh bit 2 in memory), at load + 42A2h:0CA8h.
+- **Which pictures**: the figures are runs as Shattered Lands' (every picture of 8 frames or more in OBJEX.GFF) or planar "PLNR" ones, as
+  **Big figures** above has it. The "PLAN" ones cast none.
+- **Kept shadows**: the sequel lets a picture go as soon as it wants the room (the slot's +0Eh bit 2 cleared), and in Tyr's street the
+  leader's was out at nearly every floor drawing. So each living creature's frame is kept where its picture is sure to be in memory: as
+  the thing drawer (2A28Fh) calls the picture routine for it (`call far 1D40:3BEC` at 2A347h; site 162, FIG_KEEP, on its first three bytes,
+  makes the call itself and leaves the segment word for the load's relocation). There are 64 slots of 152 bytes in the far block
+  (`FAR_SC`, 9,728 bytes: in the HMA in a GOG start). Each has the picture's key (the slot's number, +0, and the low word of its place
+  in the store, +6), the frame, its width and bottom row, and up to 48 casting runs (how far up, x, pixels).
+- **The redrawn rectangles** reach further right and down: that of what moved at its first push (2868Ch, "push word [bp+8] / push di", its
+  rectangle at [BP-0Ch] to [BP-12h]: site 160, FIG_WIDE_ALL) and the other at 21E0:128C (2828Ch: site 161, FIG_WIDE).
+
+The header's counters, which `playtest/ravfig.py` reads:
+
+| Field | At | What it is |
+| --- | --- | --- |
+| `fig_shadows` | +1960 | 1 when on |
+| `fig_passes`, `fig_drawn`, `fig_wides` | +1962, +1964, +1966 | passes, shadows drawn, rectangles widened |
+| `fig_kept`, `fig_from_kept` | +1968, +1970 | frames kept, shadows cast from a kept one |
+| `fig_other` | +1978 | cast from another frame of the picture |
+| `fig_missed` | +1980 | none: the picture out and nothing of it kept |
+
+A copy without the three sites (`RAV_SKIP=fig_wide_all,fig_wide,fig_keep`) draws no shadows: the control.
+[Played](../playtest/logs/2026-11-26-ravager-figure-shadows.md). Tests: `tests/test_ravshadows.py`.
+
+**On Dark Sun Recompiled** shade, dust and see-through figures are shown in full colour ([its
 notes](https://github.com/daaki85/darksun-recompiled/blob/main/docs/SHATTERED-LANDS-WIDE.md#soft-shade-dust-and-see-through-figures)).
 It knows them by how they are drawn: a dot read and written in place, one plane at a time, with DS:BX on DARK (`SPANS_FLUSH`, `WS_FLUSH`), FS
-the far block and ES:BP the dot (`PUFF_DRAW`), or BL the color under and BH the figure's (`GHOST_DRAW`, whose arguments it reads at [BP+6] on).
+the far block and ES:BP the dot (`PUFF_DRAW`), or BL the colour under and BH the figure's (`GHOST_DRAW`, whose arguments it reads at [BP+6] on).
 Change one of these and `soft_mark` or `see_through_dot` there needs the same change, or that effect falls back to the nearest of the 256.
 
 ## Dust
 
 ([In the features page](FEATURES.md#dust).)
 
-How: DSCLOG notes, each time round the game's main loop, how far each figure
-that casts a shadow has walked, and raises a puff a little behind and to one
-side of its feet every 6 pixels (the feet in turn). It keeps 24 puffs, each
-living a second (18 ticks of the clock); while the oldest is still in its life,
-no puff is raised and every walker's step grows a pixel, shrinking a pixel back
-(to 6) with each puff raised, so a game walking fast (Dark Sun Recompiled, a
-fast CPU in DOSBox) raises fewer puffs, from all its walkers alike, rather than
-cutting each one short before it spreads and fades (`PUFF_RAISE`, `d_step`:
-taking over the oldest instead left Recompiled's puffs short of half their life, solid
-pale dashes in rows behind the party). The puffs are drawn on the
-floor after the shadows, lightening it through a table of each colour's lighter
-one, which the Loader makes from the area's palette (`dsloader/dust.py`):
-only warm, middling colours (sand, dirt) have one, so stone, water and the
-figures take none. Each puff is dithered thinner toward its edge and as it
-fades, by a pattern fixed to the map, so a puff looks the same however much of
-it the game draws again. While anyone walks, the rectangle the game draws again
-round what moved is made to take the puffs in; once everyone stands, DSCLOG has
-the view drawn again a few times a second until the last puff is gone.
+DSCLOG notes, each time round the game's main loop, how far each figure that casts a shadow has walked. Every 6 pixels it raises a puff
+a little behind and to one side of its feet, the feet in turn.
 
-**In Wake of the Ravager** (DSCLOG2's DUST, `dos/dsclog2.asm`): SL's code (DUST_TICK, DUST_NUDGE, DUST_UNION,
-DUST_PASS, PUFF_DRAW, DUST_BUILD) on the figures' shadows' ground: the walkers are the draw list's living creatures
-(FIG_ALIVE, no Loader table), the feet the list's entries (DS:67B7h, DS:264Eh of them); DUST_TICK runs in the main
-loop's PROBE_SCROLL, the puffs are drawn after the figures' shadows in the walls' floor pass (DUST_FLOOR), and
-DUST_UNION widens the redraw of what moved at site 160 (FIG_WIDE_ALL, its rectangle at [BP-0Ch] to [BP-12h]). The
-far block holds the puffs (`FAR_PUFFS`), the dither table (`FAR_DUST`, 2,688 bytes) and each thing's last place and
-walk (`FAR_LAST_X`, `FAR_LAST_Y`, `FAR_WALKED`). LIGHT is the squares' (header +1926), made by the Loader from the
-palette whenever DSCLOG2 reads it again (`ravlog._dust_pass`), which then sets `dust_on` (+1972; `dust_puffs`
-+1974 counts the puffs, `dust_sig` +1976 marks a helper that has DUST). **The sequel's dirt is darker than SL's
-sand** (Tyr's 56,44,28 to 85,73,52 of 255): `dust.light_table` takes it with a least value of 0.2 (SL's 0.4) and a
-step of 0.2 toward white (SL's 0.45, which gave it near-white puffs), `ravlog.DUST_LEAST` and `DUST_LIGHTER`, and the
-squares' LIGHT is made the same way. `RAV_NO_DUST=1` (`playtest/ravdice.py`) clears `dust_on`: the control. Played:
-[log](../playtest/logs/2026-11-26-ravager-dust.md). Tests:
+- **How many.** It keeps 24 puffs, each living a second (18 ticks of the clock). While the oldest is still in its life no puff is raised and
+  every walker's step grows by a pixel; it shrinks back (to 6) with each puff raised (`PUFF_RAISE`, `d_step`). So a game that walks
+  fast (Dark Sun Recompiled, a fast CPU in DOSBox) raises fewer puffs, from all its walkers alike. Taking over the oldest instead
+  cuts each puff short before it spreads and fades, and leaves rows of pale dashes behind the party.
+- **How they are drawn.** On the floor after the shadows, lightening it through a table of each colour's lighter one, which the Loader makes
+  from the area's palette (`dsloader/dust.py`). Only warm, middling colours (sand, dirt) have a lighter one, so stone, water and the
+  figures take none. Each puff is dithered thinner toward its edge and as it fades, by a pattern fixed to the map, so it looks the
+  same however much of it the game draws again.
+- **When.** While anyone walks, the rectangle the game draws again round what moved is made to take the puffs in. Once everyone stands,
+  DSCLOG has the view drawn again a few times a second until the last puff is gone.
+
+**In Wake of the Ravager** DSCLOG2's DUST (`dos/dsclog2.asm`) is the same code (DUST_TICK, DUST_NUDGE, DUST_UNION, DUST_PASS, PUFF_DRAW,
+DUST_BUILD), on what the figures' shadows use:
+
+- The walkers are the draw list's living creatures (FIG_ALIVE, no table of the Loader's) and the feet the list's entries.
+- DUST_TICK runs in the main loop's PROBE_SCROLL. The puffs are drawn after the figures' shadows in the walls' floor pass (DUST_FLOOR), and
+  DUST_UNION widens the rectangle of what moved at site 160 (FIG_WIDE_ALL).
+- The far block holds the puffs (`FAR_PUFFS`), the dither table (`FAR_DUST`, 2,688 bytes) and each thing's last place and walk
+  (`FAR_LAST_X`, `FAR_LAST_Y`, `FAR_WALKED`).
+- LIGHT is the squares' (header +1926), made by the Loader from the palette whenever DSCLOG2 reads it again (`ravlog._dust_pass`), which then
+  sets `dust_on` (+1972; `dust_puffs` +1974 counts the puffs, `dust_sig` +1976 marks a helper that has DUST).
+- **The sequel's dirt is darker than Shattered Lands' sand** (Tyr's 56,44,28 to 85,73,52 of 255), so `dust.light_table` takes it with a
+  least value of 0.2 (`ravlog.DUST_LEAST`; Shattered Lands' 0.4) and a step of 0.2 toward white (`DUST_LIGHTER`; there 0.45, which
+  gave near-white puffs here). The squares' LIGHT is made the same way.
+
+`RAV_NO_DUST=1` (`playtest/ravdice.py`) clears `dust_on`: the control. [Played](../playtest/logs/2026-11-26-ravager-dust.md). Tests:
 `tests/test_ravshadows.py` (DustTests), `tests/test_dust.py`.
 
 ## See-through figures
 
 ([In the features page](FEATURES.md#see-through-figures).)
 
-How: the game draws each thing on the map through one call, `call far 1A0A:3180` in its routine
+The game draws each thing on the map through one call, `call far 1A0A:3180` in its routine
 at 25E0Ch (25EBEh; DI the thing, the call's arguments the page, x, y, mirrored, the picture and
 the frame). Gamepatch's `ghost` puts DSCLOG's `INT 80h` (`PROBE_GHOST`) over it. A thing that is
 neither a hidden party member (its `STEALTH` bit, which `PROBE_STEALTH` clears at the attack) nor
@@ -591,130 +584,148 @@ psurlons turn invisible: their psionic list (37F0:001Ch, list 8) has Superior In
 puts on effect 23. No foe's spell list (3FB9:0110h) has an invisibility spell, and no script or
 item makes a creature invisible.
 
-`dsloader/ghost.py` keeps `GHOST_TAB` (520 bits) from the game's effects: a party member with effect
-23 always, anyone else only while no party member has effect 15. It makes `REP` (the palette's
-colours 16-223, the ones the game doesn't animate, cut into 32 boxes by median cut) and `BLEND` (32
-x 256) from DSCLOG's copy of the palette each time DSCLOG reads it again with `DARK` (0.2 s of
-Python, in a thread), keeps the last eight by the colours the game never cycles (`ghost.key`: every
-colour but the cycled 1-15 and 240-248, as 224-239 differ between areas; `MADE_KEPT`: the whole
-palette changes every 30 s where the game cycles fire's or water's colours, and each change once
-made them again, solid meanwhile), and writes them into DSCLOG's block, 885 paragraphs of upper
-memory taken at `KEEP` (`GHOST_SEG`, header +1826; none, no see-through figures). `GHOST_ON` (+1828)
-is 0 until they are written. The view is drawn again when a figure turns see-through or solid
-(`TSR_VIEW_REDRAW`). That is done from the map's main loop, which doesn't run in the enemies' turns,
-so a thief whose turn had ended kept the see-through picture until a party member's turn (about 1.4
-s, seen 2026-11-06). So `PROBE_GHOST` notes each party member it draws see-through while hidden
-(`GH_SHOWN`), and `GHOST_UNION`, in `PROBE_REDRAW_ALL` (the game's drawing again of what moved, at
-each step of anyone's), has the whole view drawn once when one of them is hidden no longer: solid at
-the enemies' first step (test `test_solid_at_turn_end`). The same once the Loader writes GHOST_TAB
-anew (it sets `GH_CHANGED`, the room's last byte): an invisibility ending in the enemies' turns
-shows at once (test `test_whole_view_when_the_table_changes`; verified: [log](../playtest/logs/2026-11-07-review-fixes.md)). Verified: [log](../playtest/logs/2026-11-05-fight-test.md).
+`dsloader/ghost.py` keeps three tables in DSCLOG's block:
 
-**In Wake of the Ravager** DSCLOG2 has the same code (`GHOST_WANTED`, `GHOST_DRAW`, `GHOST_UNION`), on the
-sites the figures' shadows already use: FIG_KEEP (site 162, the drawer's picture call at 2A347h) draws a
-see-through figure itself instead of calling the game, and `GHOST_UNION` follows `DUST_UNION` in the
-redraws widened at site 160 (the whole view: the sequel's rectangle at [bp-0Ch]..[bp-12h]). **Its tables
-live in the far block**, not in the upper memory block: `BLEND` (32 x 256, as SL's), `REP` (256) and
-`GHOST_TAB` (80 bytes, `GH_CHANGED` its last) from `FAR_GH_BLEND` (the HMA in a GOG start: 8,528 bytes of
-its last 9.3 KB), so the upper memory block (`GHOST_SEG`, header +1984, `umb_alloc` at install; none, no
-see-through figures) holds only the figure's pixels and runs (4,096 + 192 x 8 = 5,632 bytes, SL's 885
-paragraphs less the 8.5 KB of tables). The blend itself is SL's, unshrunk. Header: `ghost_on` +1986,
-the tables' offsets in the far block +1988, +1990, +1992 (the Loader writes there), `ghost_draws` +1994
-(counted). The hidden bit is the STEALTH word DSCLOG2 already has (+204). The Loader's `RavGhosts`
-(`dsloader/ravlog.py`, on `ghost.Ghosts`, its colours parameterised): the sequel cycles 1-31, so REP is
-made of 32-255; Invisible is effect 53 and Detect Invisibility 25; the dice log's `_ghost_pass` writes the
-tables after the dust's. `RAV_NO_GHOST=1` (`playtest/ravdice.py`) leaves them unwritten: the control.
-Memory at the port (2026-11-26; DSCLOG2.EXE is far bigger now): DSCLOG2.EXE 55,840 bytes, 94,512 bytes of upper memory left (the shine's build: 100,832). Without
-an HMA the far block, 8.5 KB bigger, goes to upper memory too. Played:
-[log](../playtest/logs/2026-11-26-ravager-see-through.md).
+- **`GHOST_TAB`** (520 bits), from the game's effects: a party member with effect 23 always, anyone else only while no party member has
+  effect 15.
+- **`REP`**: the palette's colours 16-223, the ones the game doesn't animate, cut into 32 boxes by median cut.
+- **`BLEND`** (32 x 256), made with it from DSCLOG's copy of the palette each time DSCLOG reads that again with `DARK` (0.2 s of Python, in a
+  thread). The last eight are kept (`MADE_KEPT`), by the colours the game never cycles (`ghost.key`: every colour but 1-15 and 240-248, as
+  224-239 differ between areas). Without that they would be made again every 30 s, where the game cycles fire's or water's colours and the
+  whole palette changes, and figures would be solid meanwhile.
+
+The block is 885 paragraphs of upper memory taken at `KEEP` (`GHOST_SEG`, header +1826; without it there are no see-through figures).
+`GHOST_ON` (+1828) is 0 until the tables are written.
+
+**When a figure turns see-through or solid** the view is drawn again (`TSR_VIEW_REDRAW`) from the map's main loop. That doesn't run in the
+enemies' turns, so two things have the whole view drawn there too, at the enemies' first step (`GHOST_UNION`, in `PROBE_REDRAW_ALL`, the
+game's drawing again of what moved):
+
+- a hidden party member who is hidden no longer: `PROBE_GHOST` notes each it draws see-through (`GH_SHOWN`; `test_solid_at_turn_end`);
+- a `GHOST_TAB` written anew, as when an invisibility ends: the Loader sets `GH_CHANGED`, the room's last byte
+  (`test_whole_view_when_the_table_changes`; [log](../playtest/logs/2026-11-07-review-fixes.md)).
+
+Played: [log](../playtest/logs/2026-11-05-fight-test.md).
+
+**In Wake of the Ravager** DSCLOG2 has the same code (`GHOST_WANTED`, `GHOST_DRAW`, `GHOST_UNION`), with these differences:
+
+- **Sites**: those of the figures' shadows. FIG_KEEP (site 162, the drawer's picture call at 2A347h) draws a see-through figure itself
+  instead of calling the game, and `GHOST_UNION` follows `DUST_UNION` in the redraws widened at site 160 (the whole view: the sequel's
+  rectangle at [bp-0Ch]..[bp-12h]).
+- **The tables are in the far block**: `BLEND`, `REP` (256 bytes) and `GHOST_TAB` (80 bytes, `GH_CHANGED` its last) from `FAR_GH_BLEND`
+  (8,528 bytes, in the HMA in a GOG start). So the upper memory block (`GHOST_SEG`, header +1984, `umb_alloc` at install; without it
+  there are no see-through figures) holds only the figure's pixels and runs: 4,096 + 192 x 8 = 5,632 bytes.
+- **Header**: `ghost_on` +1986, the tables' offsets in the far block +1988, +1990, +1992 (the Loader writes there), `ghost_draws` +1994
+  (counted). The hidden bit is the STEALTH word DSCLOG2 already has (+204).
+- **Colours and effects**: the sequel cycles 1-31, so REP is made of 32-255. Invisible is effect 53 and Detect Invisibility 25.
+- **The Loader's part** is `RavGhosts` (`dsloader/ravlog.py`, on `ghost.Ghosts`); the dice log's `_ghost_pass` writes the tables after the
+  dust's.
+
+`RAV_NO_GHOST=1` (`playtest/ravdice.py`) leaves them unwritten: the control. [Played](../playtest/logs/2026-11-26-ravager-see-through.md).
 Tests: `tests/test_ravghost.py`.
 
 ## Figures that move while they stand
 
 ([In Dark Sun Recompiled's page](RECOMPILED.md#figures-that-move-while-they-stand).)
 
-**Dark Sun Recompiled only** (`idle.held`): a start in DOSBox or DOSBox-X gets neither the patches (`idle.PATCH_NAMES`) nor the
-frames and the moving scripts, so there the game is as it would be without `idle.py`. Dark Sun Recompiled redraws a small part of
-its map for such a figure; DOSBox draws its whole view again.
+People breathe, shift their weight and look about; beasts move in their own ways. **This is for Dark Sun Recompiled only** (`idle.held`). A
+start in DOSBox or DOSBox-X gets neither the patches (`idle.PATCH_NAMES`) nor the frames and the moving scripts, so the game there is as it
+would be without `idle.py`: Dark Sun Recompiled redraws a small part of its map for such a figure, where DOSBox draws its whole view again.
 
-How the game animates: a figure's script (SCMD: 36 words, the step each animation starts at, then steps of 8 bytes: frame,
-wait, flags, movement, foot, sound) is run by one routine (Shattered Lands' at 256D9h, the sequel's at 29837h). A stance is one step
-with the end flag (2), and the routine passes over a figure at rest, so it can't move.
+A figure is animated by a script (SCMD): 36 words, the step each animation starts at, then steps of 8 bytes (frame, wait, flags,
+movement, foot, sound). One routine runs them all (Shattered Lands' at 256D9h, the sequel's at 29837h). In the games a stance is one
+step with the end flag (2), and the routine passes over a figure at rest, so it can't move.
 
-- **The routine** is written again, shorter, in its own place (`playtest/idle/stepper.asm`; `build.py` makes `idle.py`'s
-  bytes), with room for one more thing: a step with the flag 8 (`IDLE`) goes on to the next while the figure is at rest.
-  Such a step has the end flag too, so to the rest of the game the figure rests all the while: a blow that waits for a
-  figure's script to end, a save, a walk that begins. Only a figure in view is moved, and only with animations on; how wide the view
-  is, Dark Sun Recompiled says in four words at 0040:00F4h (its `runtime/wide_view.h`). The game puts every script out of memory now and then (a new area, a big picture): a figure
-  that moves has its own loaded again.
-- **What stands the party** (#1722): each pass of its main loop the game looks up the stance for the side a figure looks to, for each
-  of the party walking about (Shattered Lands' 1C6E0h, the sequel's 1FC11h) and for the one whose turn it is in a fight (1C324h,
-  1F78Ah), and starts it unless the figure is on that very step. A breath is four steps, so it was cut short at its second, every
-  time. Both places are written again, shorter, in their own room (`playtest/idle/stance.asm`): they go back from the figure's step
-  while the steps have the flag 8, and leave alone one that comes to the stance's first.
-- **What begins at once**: a figure keeps the wait of the step it was on, and both games count that wait again from the start of the
-  next script they start it on. Their own figures rest on steps without a wait; ours rest on steps of up to a second, and a walk's last stride
-  on one of 12 ticks (`idle.SETTLE`). So in 3.0.0 every square of a walk waited 125 ms (the party went at a third of its pace in Shattered
-  Lands, under half in the sequel), and the first step, or a blow, up to a second. The routine that starts a script (25690h, the
-  sequel's 2971Eh, and 297A8h for what is tied to a figure) is written again, shorter, in its own place (`playtest/idle/start.asm`): a figure at rest whose wait
-  is over 10 ticks begins with none (the games' own people and beasts rest on 10 at most, a few of the sequel's doors on more). `tests/test_idlestart.py` runs it.
-- **Who is in front**: both games draw the figures from a list, back to front, in the order of the row of their feet, the column and the height
-  (Shattered Lands' at DS:6690h, the sequel's at DS:67B7h, 8 bytes an entry). Each step took the figure out of the list and put it in again, and
-  the search for its place ends at any of those with the same three. So two on the very same spot, as the party often stands in a narrow place,
-  changed places with every breath. That routine (1AAE4h, the sequel's 1DD04h, the same bytes) is written again, shorter, in its own place
-  (`playtest/idle/order.asm`): a figure whose spot is the same is written over its old entry.
-- **The scripts**: each of the four stances becomes a loop of such steps, added at the script's end (`idling`), and every walk and blow
+### What changes in the game's routines
+
+Each is written again, shorter, in its own place; `playtest/idle/build.py` makes `idle.py`'s bytes from the `.asm` files there.
+
+- **The step routine** (`stepper.asm`) has room for one more thing: a step with the flag 8 (`IDLE`) goes on to the next while the figure is at
+  rest. Such a step has the end flag too, so to the rest of the game the figure rests all the while: a blow that waits for a figure's
+  script to end, a save, a walk that begins.
+  - Only a figure in view is moved, and only with animations on. Dark Sun Recompiled says how wide the view is in four words at
+    0040:00F4h (its `runtime/wide_view.h`).
+  - The game puts every script out of memory now and then (a new area, a big picture): a figure that moves has its own loaded again.
+- **What stands the party** (`stance.asm`, #1722). At each pass of its main loop the game looks up the stance for the side a figure looks to, and
+  starts it unless the figure is on that very step. It does so for each of the party walking about (Shattered Lands' 1C6E0h, the
+  sequel's 1FC11h) and for the one whose turn it is in a fight (1C324h, 1F78Ah). That would cut a breath of four steps short at its second.
+  Both places now go back from the figure's step while the steps have the flag 8, and leave alone one that comes to the stance's first.
+- **What starts a script** (`start.asm`: 25690h, the sequel's 2971Eh, and 297A8h for what is tied to a figure). A figure keeps the wait of the step
+  it was on, and both games count that wait again from the start of the next script. Their own figures rest on steps without a wait;
+  ours rest on steps of up to a second, and a walk's last stride on one of 12 ticks (`idle.SETTLE`). Every square of a walk then waited 125 ms,
+  and a blow up to a second. So a figure at rest whose wait is over 10 ticks begins with none. (The games' own people and
+  beasts rest on 10 at most, a few of the sequel's doors on more.) Test: `tests/test_idlestart.py`.
+- **Who is in front** (`order.asm`: 1AAE4h, the sequel's 1DD04h, the same bytes). Both games draw the figures from a list, back to front, in the order
+  of the row of their feet, the column and the height (Shattered Lands' at DS:6690h, the sequel's at DS:67B7h, 8 bytes an entry). Each
+  step took the figure out of the list and put it in again, so two on the very same spot, as the party often stands in a narrow
+  place, changed places with every breath. Now a figure whose spot is the same is written over its old entry.
+- **Leaving an area in mid-stride** (`leave_in_stride`, gamepatch.py). As the party leaves, the game takes each figure off the map and plays the
+  walk of one in mid-stride to its end first (23FCCh). By then the figure's record holds its script's number below 0, for the save.
+  Shattered Lands took that for a place in its table of loaded scripts and looked for the walk's end in some other part of memory. The
+  game's own 256 numbers all lead to the interrupt table, where an end is always found; 23 of our 53 from 20000 on didn't, and the game
+  stood still at PLEASE WAIT. Now a number below 0 is passed by, as the sequel's own test does (279FAh).
+  [Played](../playtest/logs/2026-12-26-leave-in-stride.md).
+
+### The scripts and the frames
+
+- **The scripts**: each of the four stances becomes a loop of `IDLE` steps, added at the script's end (`idling`). Every walk and blow
   that ended in a stance goes on into the loop: the step it ended on becomes a jump with the flag 80h (`THERE`), which the
-  routine follows for a figure that is on that very step too, as in a save made before. Many figures of Shattered Lands share script 2, so there a picture that
-  moves gets a script of its own, numbered 20000 and the picture's number: a saved game keeps that number, so it mustn't change with the
-  other figures. The sequel's scripts are each one picture's already.
-- **Leaving an area in mid-stride** (`leave_in_stride`, gamepatch.py): as the party leaves, the game takes each figure off the map and plays the
-  walk of one in mid-stride to its end first (23FCCh). By then the figure's record holds its script's number below 0, for the save,
-  and Shattered Lands took that for a place in its table of loaded scripts and looked for the walk's end in some other part of memory. The game's
-  own 256 numbers all lead to the interrupt table, where an end is always found. 23 of our 53 from 20000 on led to places with none, and the game
-  stood still at PLEASE WAIT. Now a number below 0 is passed by, as the sequel's own test does (279FAh). [Played](../playtest/logs/2026-12-26-leave-in-stride.md).
-- **The frames**: the mastyrial's are its standing ones with parts moved; the jaguar has frames of its own (`idle` in its art folder). The
-  wyvern goes round its own four with eight between them, twelve a beat. Those are bent from its own frames, root first and tip last, and
-  `wing-beats.zip` holds only where each dot comes from (frame, column, row), no colour: the Loader puts them together from the player's
-  file. `playtest/idle/wings.py` makes the zip. The wyvern's
-  steps have the flag 40h and a foot point each (in the zip): both games stand a frame on its last row otherwise, and the wing tips, which
-  reach the ground in one frame and not in the next, had the body jump 12 and 16 dots. It rises and sinks 3 now, from every side. A
-  figure that should hang in the air does the same: `idling`'s `points`. People get two
-  new frames for each side they stand on, made from the standing one (`idlebreath.py`, below), and three more for what else a person does
-  (below). Each picture has a pace of its own. `people` finds them by their size and their walk; `LARGE` names those as big as a beast, `STILL` those that don't
-  breathe. The maps' own people come into the copy later, so `areas.py` has it gone over again (`chunks` passes by what moves already).
-- **The glide**: Dark Sun Recompiled's wide view fades each dot that changed on a standing figure from the old frame to the new over the step's own wait,
-  0.06 to 0.3 seconds (its `runtime/wide_ease.h`), which moves a part by less than a dot at a time. Walks, blows and turns change at once. So a
-  breath's two steps between rest and full (`idlepeople.Pace`'s `rise`) last as long as the longest glide. More drawings between them were tried for people:
-  over one dot there is nothing left between them, and mixed ones lose the eyes. The wyvern's wings go far, and have 12 drawings a beat.
-- **What comes next** as a figure stands is picked by chance (`idlerounds.py`): below.
-- **A frame's place**: both games stand a frame without the flag 40h on the middle of its last row, but only when its step names another
-  foot point than the figure has. The jaguar's third frame from the front named the point the second had been given, so it hung five dots
-  low for a moment, once a round. The steps name the true point now (`grounded`).
-  With the flag it stands on the step's own point. Facing west the picture is turned round and the point isn't: the step names it from the
-  turned picture's left edge (its width less the point's column), as those with a spear or a staff do (`isles.PLACED`; `aside` here).
-- **How large a picture may be** (`picturelimit.py`): Wake of the Ravager draws no picture over 37,600 bytes and Shattered Lands none over
-  60,000, and neither says so: the figure can be talked to and can't be seen. Each compares the chunk's length as it loads it (`LIMIT`).
-  Of a picture of the sequel's over it, the frames its script never comes to are emptied (`lean`): a figure redrawn with its weapon in hand
-  has the game's own frames before the new ones, a third of the picture or more. One that is still over it gets fewer new frames, or none
-  (`idle.tries`, the one with the most first: a person gives up two of the three poses, then the
-  third, then the breath), and stands still. The sequel's half-giants in the party have one pose (`idlepeople.party_poses`): with a great weapon in
-  each hand, as they may have, three were too many. `within` goes over all that is written to either game's copy, the maps' own
-  people too. More frames for anybody: see that `tests/test_idle.py`'s `test_none_is_too_large_to_be_drawn` passes, and look at them in the game.
-  The wyvern and the jaguar have fewer drawings in the sequel for this (`SPARE`; the jaguar's `idle` in `wr`), in a round as long.
-- **Creatures with a movement of their own** (`idlebeasts.py`), where a person's breath doesn't suit the body: below.
+  routine follows for a figure that is on that very step too, as in a save made before.
+  - Many figures of Shattered Lands share script 2, so there a picture that moves gets a script of its own, numbered 20000 and the
+    picture's number. A saved game keeps that number, so it mustn't change with the other figures. The sequel's scripts are each one
+    picture's already.
+- **What comes next** as a figure stands is picked by chance (`idlerounds.py`): [below](#what-comes-next-is-left-to-chance).
+- **People** get two new frames for each side they stand on, made from the standing one (`idlebreath.py`,
+  [below](#a-persons-breath)), and three more for what else a person does. Each picture has a pace of its own. `people` finds them by
+  their size and their walk; `LARGE` names those as big as a beast, `STILL` those that don't breathe. The maps' own people come into the
+  copy later, so `areas.py` has it gone over again (`chunks` passes by what moves already).
 - **The party's** new frames are made with the rest of its picture as it dresses (`sprites.Pictures.build`), and the room kept
   for each picture grows by them.
+- **The mastyrial's** frames are its standing ones with parts moved; the jaguar has frames of its own (`idle` in its art folder).
+- **The wyvern** goes round its own four with eight between them, twelve a beat. Those are bent from its own frames, root first and tip
+  last. `wing-beats.zip` holds only where each dot comes from (frame, column, row), no colour: the Loader puts them together from
+  the player's file. `playtest/idle/wings.py` makes the zip. Its steps have the flag 40h and a foot point each (in the zip). Both games
+  stand a frame on its last row otherwise, and the wing tips reach the ground in one frame and not in the next, so the body jumped 12
+  and 16 dots. A figure that should hang in the air does the same: `idling`'s `points`.
+- **Other creatures** have a movement of their own, where a person's breath doesn't suit the body (`idlebeasts.py`):
+  [below](#creatures-with-a-movement-of-their-own).
+- **The glide**: Dark Sun Recompiled's wide view fades each dot that changed on a standing figure from the old frame to the new over the
+  step's own wait, 0.06 to 0.3 seconds (its `runtime/wide_ease.h`), which moves a part by less than a dot at a time. Walks, blows and
+  turns change at once. So a breath's two steps between rest and full (`idlepeople.Pace`'s `rise`) last as long as the longest glide.
+  More drawings between them don't help people: over one dot there is nothing left between them, and mixed ones lose the eyes.
+
+### A frame's place and a picture's size
+
+- **The foot point**: both games stand a frame without the flag 40h on the middle of its last row, but only when its step names another
+  foot point than the figure has. A frame that named the point its neighbour had been given hung five dots low for a moment (the jaguar's).
+  So the steps name the true point (`grounded`).
+- **With the flag** a frame stands on the step's own point. Facing west the picture is turned round and the point isn't: the step names it from
+  the turned picture's left edge (its width less the point's column), as those with a spear or a staff do (`isles.PLACED`; `aside`
+  here).
+- **How large a picture may be** (`picturelimit.py`): Wake of the Ravager draws no picture over 37,600 bytes and Shattered Lands none over
+  60,000. Neither says so: the figure can be talked to and can't be seen. Each compares the chunk's length as it loads it (`LIMIT`).
+  `within` goes over all that is written to either game's copy, the maps' own people too:
+  1. Of a picture of the sequel's over the limit, the frames its script never comes to are emptied (`lean`). A figure redrawn with its weapon
+     in hand has the game's own frames before the new ones, a third of the picture or more.
+  2. One that is still over it gets fewer new frames, or none, and stands still (`idle.tries`, the one with the most first). A person gives up
+     two of the three poses, then the third, then the breath.
+  - The sequel's half-giants in the party have one pose (`idlepeople.party_poses`): with a great weapon in each hand, as they may have,
+    three were too many. The wyvern and the jaguar have fewer drawings in the sequel for this (`SPARE`; the jaguar's `idle` in
+    `wr`), in a round as long.
+  - If you give anybody more frames, see that `tests/test_idle.py`'s `test_none_is_too_large_to_be_drawn` passes, and look at them in the game.
+
+### Beasts' shapes, old saves and DOSBox
+
 - **A druid's beast** needs the script and the steps the copy has for it: `beastforms.shown` reads them there, and
   `Shape._stance` finds which way a druid looks whose own stance is a loop.
-- **A game saved before all this** keeps its people on a step of the game's own script, at rest: once a second `Waker`, which the party's
+- **A game saved before 3.0.0** keeps its people on a step of the game's own script, at rest: once a second `Waker`, which the party's
   dressers run, puts each on our step for the same stance and has the script run.
 - **A game saved with this and opened in DOSBox**: DOSBox's copy has Shattered Lands' scripts of ours too, each the game's own there. A step
-  past the script's end does no harm (the routine takes the script's first), but a figure showing a new frame was drawn as nobody
+  past the script's end does no harm (the routine takes the script's first), but a figure showing a new frame would be drawn as nobody
   until it moved. Within a second of the load `Waker.settle` puts it on the game's own stance for the side it looks to. Don't put
   the new frames in DOSBox's pictures as places that point back at the standing one: tried, and the next fight stopped Shattered Lands.
 
-Its cost on Dark Sun Recompiled: that program's `docs/SHATTERED-LANDS-WIDE.md`. Played: [log](../playtest/logs/2026-12-26-idle-figures.md). Tests: `tests/test_idle.py`,
+What it costs on Dark Sun Recompiled is in that program's `docs/SHATTERED-LANDS-WIDE.md`. Played: [log](../playtest/logs/2026-12-26-idle-figures.md). Tests: `tests/test_idle.py`,
 `tests/test_idlebreath.py`, `tests/test_shapeshift.py`. With the games' files `test_idle.py` looks through every figure of both for a part that came loose.
 
 ### A person's breath
@@ -729,8 +740,8 @@ new frame a dot of each column is left out at the neck and one is drawn twice at
   before and 147 are now, none of them a face's by eye.
 - **Where the head starts** (`stands`): a raised weapon beside the head doesn't count, or the neck's seam would run through the eyes.
 - **Where it ends** (`chin`): the first 29 in a hundred of a standing figure. Neither the neck's seam nor the turn of the head cuts above
-  that row, except where a fist is held up beside the face. Up to 3.0.4 the turning part was 18 (half-giants) to 25 in a hundred, which ran
-  through many faces: the forehead went aside and the mouth stayed. Rather a row of the chest too many than a row of the face too few.
+  that row, except where a fist is held up beside the face. Less runs through many faces: the forehead goes aside and the mouth stays. Rather a row of the chest too many than a row of the
+  face too few.
 - **What the party carries** is moved whole. `Pictures.build` draws the member without it (`Load`: the bare figure, and with what hangs
   on it), the seams bend only that, and each thing is put back on: a weapon or shield up with the hand (`held`), one that stands on
   the ground not at all, a bow, quiver or lantern as the body beside it (`hung`).
@@ -760,21 +771,27 @@ both stood. The game has no chance in a script, so the step routine got one:
 - **A step is one byte**: a script has 256 of them at most. One without the room gets two rounds, and one with less still a plain loop
   (`TooLong`). Without that, Wake's giants stood still.
 - **What a person does** (`idlepeople.py`): a breath and a smaller one; a look one way and the other; the weight shifted one way
-  and the other; a long rest. No round ends and the next begins with a deep breath (Codex's review, #1982). A person has
-  `POSES` new poses a side, or `SUDDEN` or `FEWER` where the picture has no room for them. The new frames are made from the standing one. `build` follows the body up from the belly to find the head, which goes a
-  dot aside whole, down to its `chin` and without the shoulders beside it (`head`); who has a head outside what `build` measured (a slaad's
-  snout, a thri-kreen from the side) doesn't turn it; for the shift everything over the hips goes, with whatever hangs or is held there (`leaning`: a hand, a cloth, a shaft with
-  its blade, also where it crosses a leg: `shafts` finds it beside the body, `lower` follows it down to its foot a row at a time). The party needs no such guess: its frames are made
-  from the member without gear, and what they carry is put on whole (`carrying`). `EMPTY_HANDED` rest longer, `GIANTS` are slower,
-  `ONLY_BREATHE` have no head to turn. A new map's people belong in one of the first two if they are peaceful or huge.
-- **A head that turns** (`facing.py`): a person looks about by turning the head halfway, by a smaller step, hair, hood and helmet with it. The games drew
-  everybody from the front, the side and behind, and a turned head is made of two of those: the front's head with every dot two columns over, the side view's hair
-  behind it, or the back's hair with a little of the side view's cheek. Never further: a whole side view on shoulders seen from the front looked wrong (Daaki,
-  2026-12-30). All of a face goes equally far, a column at a time, or an eye seems to stay behind, and the light stays on its side: a mirrored head put the eyes back
-  where they had been (`turned`). `facing.json` has the 35 head shapes, measured by hand: the first and last column of head and face in each row, no dot of the games. What hangs under the head between the shoulders,
-  a chin or a beard, goes with it: `c` for all heads of a shape, `beards` for one head, known by the digest of its rows (`facing.digest`). A
-  shape is known by the front view's top five rows, and the side and the back must fit too (`unlike`): the lizard people have a man's outline from the front and a snout from the
-  side. Who has no such shape moves the head aside as before. For a new figure's head, add its shape, and look at every figure that has the same outline.
+  and the other; a long rest. No round ends and the next begins with a deep breath. A person has `POSES` (6) new poses a side, or
+  `SUDDEN` (4) or `FEWER` (3) where the picture has no room for them. All are made from the standing frame:
+  - **The head** goes a dot aside whole, down to its `chin` and without the shoulders beside it. `build` follows the body up from the belly
+    to find it. Who has a head outside what `build` measured (a slaad's snout, a thri-kreen from the side) doesn't turn it.
+  - **The shift** takes everything over the hips, with whatever hangs or is held there (`leaning`): a hand, a cloth, a shaft with its
+    blade, also where it crosses a leg. `shafts` finds it beside the body, and `lower` follows it down to its foot a row at a time.
+  - **The party** needs no such guess: its frames are made from the member without gear, and what they carry is put on whole (`carrying`).
+  - `EMPTY_HANDED` rest longer, `GIANTS` are slower, `ONLY_BREATHE` have no head to turn. A new map's people belong in one of the first two
+    if they are peaceful or huge.
+- **A head that turns** (`facing.py`): a person looks about by turning the head halfway, by a smaller step, hair, hood and helmet with it. The
+  games drew everybody from the front, the side and behind, and a turned head is made of two of those: the front's head with every dot two
+  columns over, and the side view's hair behind it, or the back's hair with a little of the side view's cheek.
+  - Never turn it further: a whole side view on shoulders seen from the front looks wrong (Daaki, 2026-12-30). All of a face goes equally
+    far, a column at a time, or an eye seems to stay behind, and the light stays on its side (`turned`): a mirrored head puts the eyes
+    back where they had been.
+  - `facing.json` has the 35 head shapes, measured by hand: the first and last column of head and face in each row, no dot of the games.
+    What hangs under the head between the shoulders, a chin or a beard, goes with it: `c` for all heads of a shape, `beards` for one head,
+    known by the digest of its rows (`facing.digest`).
+  - A shape is known by the front view's top five rows, and the side and the back must fit too (`unlike`): the lizard people have a man's
+    outline from the front and a snout from the side. Who has no such shape moves the head aside as above. For a new figure's head, add
+    its shape, and look at every figure that has the same outline.
 - **Nobody looks about in a fight**: the head turns in the second half of a stance's rounds (`Rounds.looks`), and a jump's second byte says which bits of its goal
   are left to chance in a fight (`chosen` in `stepper.asm`). A round begun before the fight is played to its end, so the head turns back and doesn't jump. A walk starts at once, as from any pose.
   The routine reads the fight's state, not `IN_COMBAT`, which stays up after a load until the party has walked together.
@@ -819,176 +836,210 @@ hour's rules: [DEVELOPMENT-CHARACTERS](DEVELOPMENT-CHARACTERS.md#day-and-night-r
 **Day and night** (`night_tint` in the settings, on by default; the dice log's `night_tint` property sets
 `stealth.CLOCK` with it).
 
-**The hour's colours** (`nighttint.py`). The game's clock has no time of day; the Loader reads it
-(`game_time`, 0 is 08:00 of the game's opening day, `game.CLOCK_START`, as the combat log's header and the save names count it too) and, every quarter of an hour of it (`STEP`), makes a table
-of 256 colours: each palette colour's nearest among the palette's own to itself in the hour's light (`night_table`,
-`WEIGHTS` and `HUE`, which keeps grey streets from going violet). A colour
-with next to no blue of its own gets some first, by its brightness and by how blue the hour's light is (`MOONLIT`): the light only takes
-colours down, so orange sand and pure green leaves stayed orange and green all night among blue ground (2026-12-27). The palette itself is never changed, so the
-interface, portraits and screens keep their colours. DSCLOG's `NIGHT_PASS` (SL: `NIGHT_SITE`, `NS_IMAGE` + 147, at
-six `add sp,8` after the game's map drawing calls, `gamepatch.NIGHT_SITES`; the sequel's site 128) puts each pixel
-of the map the game has just drawn through the table, before its boxes and the pointer go on. The cycled colours
-(0-15 water and glints, 240-248 fire, `CYCLED`) are kept, so fires and magic still glow. The table lives in the
-helper's tail after the mark `NIGHT` (the header's `NIGHT_OFF`, +1901, gives its offset); the Loader rewrites it
-as the hour or the palette changes, and has the view drawn again 0.3 s after a new one (`REDRAW_AFTER`). Open sky follows the
-clock (`OPEN_SKY`: the region maps read from the RGN files, any case, by `files.find_file`; the slave pens, the
-Gemfields and the serfs' field count as open); roofed rooms and caves take the fixed warm `INDOOR_NIGHT` from 18:00
-to 06:00 and the plain palette by day. The leader's square decides for the whole view.
+### The hour's colours
 
-**Going to another area** (`areapalette.py`). The helper reads the palette off the screen, so its copy is the last
-area's until the new one has been drawn, and its main loop stands still through the load. The new area's first pictures then went through
-the last area's table: Draj's palettes have 35 unused colours of bright pink, and its sand flashed pink (2026-12-23).
-The game writes the new region's number some 5 to 7 seconds before it draws, so the Loader makes the table from the region's own
-palette meanwhile: `PAL ` of the region's number, in GPLDATA.GFF in Shattered Lands (the Loader's copy has the added
-areas') and in the region's RGN file in the sequel. Once the helper's copy has the same colours, in any order, it is
-used again, since an area may cycle colours beyond `CYCLED` (the sequel's mosaic museum: 32-36). The combat log's
-picture is drawn anew in that palette too, the panel hidden or not (`Panel.stale`): DSCLOG puts the picture it has back on
-the new area's first view. The same in a fade inside an
-area (the sequel's mine cars): a copy darker than `FADED` of the area's own is a step of the fade, and the file's is used.
+`nighttint.py` colours the map for the time of day. The game's clock has none, so the Loader reads it from `game_time` (0 is 08:00 of the
+game's opening day, `game.CLOCK_START`, as the combat log's header and the save names count it too). Every quarter of an hour of the
+game's time (`STEP`) it makes a table of 256 colours: each palette colour's nearest, among the palette's own, to itself in the
+hour's light (`night_table`).
 
-**Carried lights.** Five new items, drawn once for both games (`lightart.py`: objects 2750 torch, 2752 lantern,
-2754 Eternal Light Coin, 2758 and 2760 the Lanterns of Continual Light and Continual Darkness, 8-bit indexed PNGs beside the module; the sequel's own numbers through
-`ravitems.own_object`). Where each counts (`lightslot.SLOTS`): a torch in either hand, the lantern in its own
-square or, in an older save, the girdle, the coin at the neck. `nighttint.carriers` gives each of the four party
-figures its strongest (1 torch, 2 lantern, 3 coin); the helpers draw a pool round each (`dos/carrier_light.inc`, SL;
-`dos/rav_light_row.inc`, the sequel, which finds a party figure's draw-list entry by its map thing's +1),
-radii 30, 44 and 60 pixels, through five brighter tables the Loader writes after the hour's (`light_tables`: two
-warm bands for a flame, two cool ones for the coin, the outer edge the hour's own hue). Every source's three
-radii and tables, the map's wicks (4) and coals (5) too, are `dos/light_sizes.inc`'s, set right after
-`WORLD_PROFILES` in both tails, where Recompiled's wide view (`runtime/wide.c`, `light_world`) reads them to draw
-the same pools over the whole wider map. The sequel's one-light stamp
-covers the torch and the lantern (`STAMP_KINDS`, sized by the lantern's radius); a lone coin goes the way of two
-lights, `light_row`.
+- `WEIGHTS` and `HUE` keep grey streets from going violet. A colour with next to no blue of its own gets some first, by its brightness and by
+  how blue the hour's light is (`MOONLIT`). The light only takes colours down, so without that orange sand and green leaves stay bright
+  all night among blue ground.
+- The palette itself is never changed, so the interface, portraits and screens keep their colours. The cycled colours (0-15 water and
+  glints, 240-248 fire, `CYCLED`) are kept, so fires and magic still glow.
+- DSCLOG's `NIGHT_PASS` puts each pixel of the map the game has just drawn through the table, before its boxes and the pointer go on
+  (Shattered Lands: `NIGHT_SITE`, `NS_IMAGE` + 147, at six `add sp,8` after the game's map drawing calls, `gamepatch.NIGHT_SITES`; the
+  sequel's site 128).
+- The table is in the helper's tail after the mark `NIGHT` (the header's `NIGHT_OFF`, +1901, gives its offset). The Loader rewrites it as the hour
+  or the palette changes, and has the view drawn again 0.3 s after a new one (`REDRAW_AFTER`).
+- Open sky follows the clock (`OPEN_SKY`: the region maps read from the RGN files; the slave pens, the Gemfields and the serfs' field
+  count as open). Roofed rooms and caves take the fixed warm `INDOOR_NIGHT` from 18:00 to 06:00 and the plain palette by day. The leader's
+  square decides for the whole view.
 
-**Gear that gives light** (`gearlight.py`). Weapons with a fire spell (`SL_FIRE`, `RAV_FIRE`) and the spells' blades are
-kind 1, the sequel's Fire Ruby kind 2. Kinds 7 and 8 (`COOL_TORCH`, `COOL_LANTERN`) have the coin's tables at a torch's
-and a lantern's size, for the Crystal Sword and the Light of Dawn: `light_row` takes the radius of the kind less 6. A
-helper without the mark `COOL` in `light_sizes.inc` gets the warm kinds in their place. `carriers` asks for the party,
-`bearers` for a foe, `stealth.carried_light` for a hider.
+**Going to another area** (`areapalette.py`). The helper reads the palette off the screen, so its copy is the last area's until the new one
+has been drawn, and its main loop stands still through the load. Without more, the new area's first pictures go through the last area's
+table, and Draj's sand flashes pink. The game writes the new region's number some 5 to 7 seconds before it draws, so the Loader makes the
+table from the region's own palette meanwhile: `PAL ` of the region's number, in GPLDATA.GFF in Shattered Lands (the Loader's copy has the
+added areas') and in the region's RGN file in the sequel.
 
-**Continual light and darkness.** The Lantern of Continual Light is the coin's kind (3). Continual darkness is kind 6:
-its radii are the coin's (`dark_radius`, after the mark `DARK` in `light_sizes.inc`; a helper without the mark gets no
-dark), its tables the ninth to eleventh pages (`DARK_PAGE`; `nighttint.DARK_BANDS`: 0.6, 0.46 and 0.36 of the hour's
-colour, edge to core). `dark_row` runs after `light_row` has put the row's lights in: it marks continual light's
-pixels, darkens the rest and puts a pixel in both back to the hour's own table. The pass runs by day too while anyone
-wears the dark. Outside the party, `nighttint.bearers` gives the light to every living foe that wears one (`people.py` puts
-it on in Shattered Lands; the sequel's people aren't dressed by the Loader, so there a foe that carries one counts),
-never to a neutral, who may be a merchant with one the party sold. `worldlights.dark_things` marks who stands in it with
-40h (`IN_DARK`) in the thing's kind byte ([the rules](DEVELOPMENT-CHARACTERS.md#day-and-night-rules)).
-The night pass keeps bit 40h of the graphics controller's mode register set while it reads and writes the planes
-(`4005h`, not `0005h`): with it off the VGA isn't in 256 colours, and a pass as long as the dark's now and then showed a
-frame of stripes in DOSBox.
+- Once the helper's copy has the same colours, in any order, it is used again, since an area may cycle colours beyond `CYCLED` (the sequel's
+  mosaic museum: 32-36).
+- The combat log's picture is drawn anew in that palette too, the panel hidden or not (`Panel.stale`): DSCLOG puts the picture it has back on
+  the new area's first view.
+- In a fade inside an area (the sequel's mine cars), a copy darker than `FADED` of the area's own is a step of the fade, and the
+  file's is used.
 
-**The lantern square** (`lightslot.py`, `dos/inventory_light.inc`). The inventory (`WIND` 13500) gets a 15th
-worn square: form `APFM` 11271 at (57,141) below the waist, a copy of the girdle's form (11221), item slot 55
-(`game.LIGHT_SLOT`), the inventory's square 59; it takes lanterns only. Its empty picture is frame 23 added to
-`BMP` 13007 (the lantern's outline in the colour of an empty worn square), not painted into the stone picture
-13001, which the creation screen shares (#591). The game's code knows 14 worn squares: twelve patch sites send it
-to the new square (`gamepatch.LIGHT_SITE`, 244-255, and `light_empty_frame`, `light_bind`, `light_hover_next`,
-`light_hover_name` and the rest; `gamepatch.light_hover_jumps` mends the stock labels' jumps the hover patch moved).
-The site numbers are kept at the top of the byte so a new `NS_IMAGE` site can never take one; DSCLOG's build fails
-if its table reaches them (they were 199-210 until the psionic defence took 199, and the inventory then ran the
-psionic defence: #590). The sequel's sites were never shared with another rule's. No change to the save
-format.
+### Lights that are carried
 
-**Torch fuel** (`torchfuel.py`). A torch's minutes left are its record's charges byte (+0Eh), 60 when new
-(`fresh`). As the game's minutes pass, with Day and night on, `burn` takes them off each torch held in a hand (the
-item gate held), and a spent torch is unlinked ("Dag's torch burns out."). A completed rest refills every party
-torch, worn or packed (`relight`); a rest broken by a fight does not.
-A jump of the clock of more than 10 minutes (a rest, a wait, a trip) burns none.
+Five new items are drawn once for both games, as 8-bit indexed PNGs beside `lightart.py`: objects 2750 torch, 2752 lantern, 2754 Eternal Light
+Coin, 2758 and 2760 the Lanterns of Continual Light and Continual Darkness (the sequel's own numbers through `ravitems.own_object`).
+`lightslot.SLOTS` says where each counts: a torch in either hand, a lantern in its own square or, in an older save, the girdle, the coin at the
+neck.
 
-**World lights** (`worldlights.py`). Each pass the Loader reads the area's map things in one go and gives each a
-light profile by the picture the game is drawing (`SL`, `RAV`: 1 torch, 2 lantern, 4 a wick, 5 banked coals, and
-the flame's height below the picture's top); an empty wall bracket, a cold tripod or a candle put out stays dark (`DARK`), and a fire elemental (`ELEMENTALS`) only while alive. Only things on the game's draw list
-(`listed`) and with their picture loaded count, as the helpers' `WORLD_COLLECT` draws them: the list holds the
-whole area in both games, so the view panning changes nothing (#1162). The helpers draw them as the carried
-ones, from the block after the mark `WLD1` in the tail (a helper without it gets no world lights). At night the
-top bit of a thing's kind byte (`LIT`) says it stands in a light, for the shot rule `NIGHT_HIT`
-([CHARACTERS](DEVELOPMENT-CHARACTERS.md#day-and-night-rules)); `lit_things` sets it and the light code masks it off.
-**Recompiled's wider light** (2026-12-29): while its wide map draws the *Player's Handbook*'s reaches (p. 118, Table 63) it writes `BOOK` at FFFE4h
-(`nighttint.BOOK_AT`), and `lit_things` and `dark_things` take `worldlights.BOOK` for the radii, with campfires and bonfires told by picture
-(`BOOK_FIRES`; keep it the same as `fire_kind` in Recompiled's `runtime/wide_glow.h`). No mark, as in DOSBox: the helper's `light_sizes.inc`.
-**Walls stop Recompiled's light** (2026-12-30): while they do, the program writes `WALL` at FFFD4h (`nighttint.WALLS_AT`), and `lit_things` gets the
-game's map of ways (`squares.walk_map`). A light then counts for a combatant only if at least two of five places in their square have a clear line
-to it (`worldlights.sees`): a wall or a shut door is C0h there, and a window open to sight is not. A flame on a wall counts from the ground before
-it, as the program draws it (`runtime/wide_walls.c`); keep the two the same. The shadows of things and people are the look alone.
-**Recompiled's moving shadows** (2026-12-30, `sunshade.py`): each start writes `SUNSHADE.DAT` (the sequel's `SUNSHAD2.DAT`) beside the copies, and
-`_tell_hour` the hour at FFFE8h where the program has put `SUN1`. The file says, for each map under the open sky, where its sky is, what ground its
-walls stand on, and which colors are the shade painted beside them (`LIFTS`, SL's seven walled maps); and for all, which pictures cast (`CASTS`).
-A new map's things cast by themselves; a new picture casts once it is listed, and not if shade is drawn in it.
+`nighttint.carriers` gives each of the four party figures its strongest light, by kind, and the helpers draw a pool round each through brighter
+tables that the Loader writes after the hour's (`light_tables`: two warm bands for a flame, two cool ones for the coin, the outer edge the
+hour's own hue).
 
-**People's lights** (`npclights.py`). 49 placements (30 in SL, 19 in the sequel), keyed by the region, the
-placement's number in the region's `ETAB` and its stock object, with the light's profile and its square; read from
-the region copy the game opens (`region_homes`), and matched to the living creature by its slot
-(`_CREATURE_ROSTERS` for the scripted reinforcements). A friendly bearer's light is drawn only; a foe's is a real
-item: while it fights, `give_loot` stages a torch or lantern (from `SEGOBJEX.GFF`, the sequel's `OBJEX2.GFF`) so
-the game's own death pass leaves it in the body's pack, with an hour of fuel. A guard's light follows the guard.
-Bands (`SL_BANDS`, `RAV_BANDS`: object to profile) light one in `BAND_SHARE` (3) of a kind's people in the area,
-script-made ones too, keyed `(BAND, map thing)`: the lowest creature numbers first, kept while any of the band
-is left (a dead bearer stays dark); a band with none of the old left is a new one. Not where the object has a
-placement. `SL_SHOW` lights the arena's opening show's Defiler (area 2Ah, object 296) with a torch, keyed as a band,
-only while the party's leader stands on the neutral side (the show's spectators): 296 is also the champions'
-Defiler's and the pens' defiler's object, fought with the party on its side.
+| Kind | Light | Radius in pixels |
+| --- | --- | --- |
+| 1 | a torch, a weapon with a fire spell | 30 |
+| 2 | a lantern, the sequel's Fire Ruby | 44 |
+| 3 | the Eternal Light Coin, the Lantern of Continual Light | 60 |
+| 4 | the map's wicks | 18 |
+| 5 | the map's banked coals | 24 |
+| 6 | continual darkness | 60 |
+| 7, 8 | the coin's light at a torch's and a lantern's size (`COOL_TORCH`, `COOL_LANTERN`): the Crystal Sword, the Light of Dawn | 30, 44 |
+
+- The drawing is `dos/carrier_light.inc` in Shattered Lands and `dos/rav_light_row.inc` in the sequel, which finds a party figure's draw-list
+  entry by its map thing's +1. The sequel's one-light stamp covers the torch and the lantern (`STAMP_KINDS`, sized by the lantern's
+  radius); a lone coin goes the way of two lights, `light_row`.
+- The sizes are in `dos/light_sizes.inc`, right after `WORLD_PROFILES` in both tails. Recompiled's wide view (`runtime/wide.c`,
+  `light_world`) reads them there, to draw the same pools over the whole wider map.
+
+**Gear that gives light** (`gearlight.py`): `SL_FIRE` and `RAV_FIRE` list the weapons with a fire spell; the spells' blades count as one too.
+`light_row` takes kinds 7 and 8's radius from the kind less 6; a helper without the mark `COOL` in `light_sizes.inc` gets the warm kinds
+in their place. `carriers` asks for the party, `bearers` for a foe, `stealth.carried_light` for a hider.
+
+**Continual darkness** takes the coin's radii (`dark_radius`, after the mark `DARK` in `light_sizes.inc`; a helper without the mark gets no
+dark). Its tables are the ninth to eleventh pages (`DARK_PAGE`; `nighttint.DARK_BANDS`: 0.6, 0.46 and 0.36 of the hour's colour, edge to
+core).
+
+- `dark_row` runs after `light_row` has put the row's lights in. It marks continual light's pixels, darkens the rest, and puts a pixel in both
+  back to the hour's own table. The pass runs by day too while anyone wears the dark.
+- Outside the party, `nighttint.bearers` gives the light to every living foe that wears one (`people.py` puts it on in Shattered Lands; the
+  sequel's people aren't dressed by the Loader, so there a foe that carries one counts). It never does to a neutral, who may be a merchant with
+  one the party sold.
+- `worldlights.dark_things` marks who stands in it with 40h (`IN_DARK`) in the thing's kind byte
+  ([the rules](DEVELOPMENT-CHARACTERS.md#day-and-night-rules)).
+- The night pass keeps bit 40h of the graphics controller's mode register set while it reads and writes the planes (`4005h`, not `0005h`).
+  With it off the VGA isn't in 256 colours, and a pass as long as the dark's now and then shows a frame of stripes in DOSBox.
+
+**Torch fuel** (`torchfuel.py`). A torch's minutes left are its record's charges byte (+0Eh), 60 when new (`fresh`). As the game's minutes
+pass, with Day and night on, `burn` takes them off each torch held in a hand (the item gate held), and a spent torch is unlinked ("Dag's
+torch burns out."). A completed rest refills every party torch, worn or packed (`relight`); a rest broken by a fight does not. A
+jump of the clock of more than 10 minutes (a rest, a wait, a trip) burns none.
+
+### The lantern's square
+
+The inventory (`WIND` 13500) gets a 15th worn square (`lightslot.py`, `dos/inventory_light.inc`), for lanterns only: form `APFM` 11271 at (57,141)
+below the waist, a copy of the girdle's form (11221), item slot 55 (`game.LIGHT_SLOT`), the inventory's square 59. The save format is unchanged.
+
+- Its empty picture is frame 23, added to `BMP` 13007: the lantern's outline in the colour of an empty worn square. It isn't painted into the
+  stone picture 13001, which the creation screen shares (#591).
+- The game's code knows 14 worn squares, so twelve patch sites send it to the new one (`gamepatch.LIGHT_SITE`, 244-255, and
+  `light_empty_frame`, `light_bind`, `light_hover_next`, `light_hover_name` and the rest; `gamepatch.light_hover_jumps` mends the stock
+  labels' jumps that the hover patch moved).
+- The site numbers are at the top of the byte so that a new `NS_IMAGE` site can never take one, and DSCLOG's build fails if its table reaches
+  them. (A number shared with the psionic defence once had the inventory run the psionic defence: #590.) The sequel's sites were never
+  shared with another rule's.
+
+### The map's lights
+
+Each pass `worldlights.py` reads the area's map things in one go and gives each a light profile by the picture the game is drawing (`SL`, `RAV`: a
+kind from the table above and the flame's height below the picture's top). An empty wall bracket, a cold tripod or a candle put out stays dark
+(`DARK`), and a fire elemental (`ELEMENTALS`) gives light only while alive.
+
+- Only things on the game's draw list (`listed`) and with their picture loaded count, as the helpers' `WORLD_COLLECT` draws them. The list
+  holds the whole area in both games, so the view panning changes nothing (#1162).
+- The helpers draw them as the carried ones, from the block after the mark `WLD1` in the tail (a helper without it gets no world lights).
+- At night the top bit of a thing's kind byte (`LIT`) says it stands in a light, for the shot rule `NIGHT_HIT`
+  ([CHARACTERS](DEVELOPMENT-CHARACTERS.md#day-and-night-rules)). `lit_things` sets it and the light code masks it off.
+
+**In Dark Sun Recompiled** the light reaches further, walls stop it and shadows move. The program and the Loader tell each other so through a
+few marks in the game's memory. Without them, as in DOSBox, the helper's `light_sizes.inc` holds.
+
+- **The books' reaches.** While its wide map draws the *Player's Handbook*'s (p. 118, Table 63) the program writes `BOOK` at FFFE4h
+  (`nighttint.BOOK_AT`). `lit_things` and `dark_things` then take `worldlights.BOOK` for the radii, with campfires and bonfires told by picture
+  (`BOOK_FIRES`; keep it the same as `fire_kind` in Recompiled's `runtime/wide_glow.h`).
+- **Walls.** While they stop light, the program writes `WALL` at FFFD4h (`nighttint.WALLS_AT`), and `lit_things` gets the game's map of ways
+  (`squares.walk_map`). A light then counts for a combatant only if at least two of five places in their square have a clear line to it
+  (`worldlights.sees`): a wall or a shut door is C0h there, and a window open to sight is not. A flame on a wall counts from the ground before
+  it, as the program draws it (`runtime/wide_walls.c`); keep the two the same. The shadows of things and people change no rule.
+- **Moving shadows** (`sunshade.py`). Each start writes `SUNSHADE.DAT` (the sequel's `SUNSHAD2.DAT`) beside the copies, and `_tell_hour` puts the
+  hour at FFFE8h where the program has put `SUN1`. For each map under the open sky the file says where its sky is, what ground its walls
+  stand on, and which colours are the shade painted beside them (`LIFTS`, for Shattered Lands' seven walled maps). For all maps it says which
+  pictures cast a shadow (`CASTS`). A new map's things cast by themselves, and a new picture casts once it is listed there. If shade is drawn in the
+  picture itself, list the shade's colours in `SHADES` too: the program takes those dots out.
+
+### People's lights
+
+`npclights.py` lights 49 placements (30 in Shattered Lands, 19 in the sequel), keyed by the region, the placement's number in the region's `ETAB` and
+its stock object, with the light's profile and its square. They are read from the region copy the game opens (`region_homes`), and matched to
+the living creature by its slot (`_CREATURE_ROSTERS` for the scripted reinforcements). A guard's light follows the guard.
+
+- **A friendly bearer's** light is drawn only. **A foe's** is a real item: while it fights, `give_loot` stages a torch or lantern (from
+  `SEGOBJEX.GFF`, the sequel's `OBJEX2.GFF`), so the game's own death pass leaves it in the body's pack, with an hour of fuel.
+- **Bands** (`SL_BANDS`, `RAV_BANDS`: object to profile) light one in `BAND_SHARE` (3) of a kind's people in the area, script-made ones
+  too, keyed `(BAND, map thing)`: the lowest creature numbers first, kept while any of the band is left (a dead bearer stays dark). A band with
+  none of the old left is a new one. A kind whose object has a placement in the area gets no band there.
+- **`SL_SHOW`** lights the arena's opening show's Defiler (area 2Ah, object 296) with a torch, keyed as a band, only while the party's leader
+  stands on the neutral side (the show's spectators). 296 is also the champions' Defiler's and the pens' defiler's object, fought with the
+  party on its side.
 
 Tests: `tests/test_nighttint.py`, `test_daynight.py`, `test_lightart.py`, `test_npc_lights.py`,
 `test_torch_rest.py`, `test_stealth.py` (the switch reaching the clock).
 
 ## Wake portrait, animation and furniture comparisons
 
-- **Talk portraits at Shattered Lands' size**: the sequel's faces in its talk and message boxes were 72 by
-  72 in a box 72 high, the text starting a quarter of the way across. The Loader's copy draws them as
-  Shattered Lands does: a 32 by 32 face in a 48-pixel stone frame at the box's top left, the box 58 high
-  and the text from the same place as Shattered Lands' (five lines, as there). The empty frame at the end
-  of a fight ("Each party member receives ... experience points!") and the merchant's face in a shop are
-  the smaller size too. The faces are the sequel's own made smaller
-  ([side by side](docs/ravager-portrait-resample.png)), the eyes, nose and mouth touched up so they read at
-  that size.
-  ![Uhubito's talk box: the sequel's own, with its 72 by 72 face (left), and the Loader's, with the face at Shattered Lands' size (right)](docs/ravager-small-portraits.png)
-  With no speaker the frame holds Shattered Lands' stone dark-sun emblem, as there (or the sequel's grey
-  wash, with the box for Shattered Lands' screens and icons unticked), and the shop's
-  right-hand panel is laid out as Shattered Lands': the merchant's face at the top, SELL under it, MORE
-  alone at the bottom.
-  ![The no-speaker frame: Shattered Lands' (left) and the sequel's with the Loader (right)](docs/ravager-no-speaker.png)
-  ![The shop's right-hand panel: Shattered Lands' (left) and the sequel's with the Loader (right)](docs/ravager-shop-panel.png)
+The Loader draws the sequel's talk boxes, figures and furniture at Shattered Lands' size. These pictures show the two side by side.
 
-![Eight of the sequel's monsters, the sequel's figure above and the redraw below: the Umber Hulk, the Mind Flayer, the Yuan-ti, the Giant Snake, the Shambling Mound, the Revenant, the Skeleton Warrior and the Magma Golem, each smaller, darker and more outlined when redrawn](docs/ravager-redraws-1.png)
+**Talk portraits.** The sequel's faces in its talk and message boxes are 72 by 72 in a box 72 high, the text starting a quarter of the
+way across. The Loader's copy draws them as Shattered Lands does: a 32 by 32 face in a 48-pixel stone frame at the box's top left, the
+box 58 high, with five lines of text from the same place. The empty frame at the end of a fight ("Each party member receives ...
+experience points!") and the merchant's face in a shop are the smaller size too. The faces are the sequel's own made smaller
+([side by side](docs/developers/ravager-portrait-resample.png)), the eyes, nose and mouth touched up so they read at that size.
 
-![Eight more: the Intellect Devourer, the Fire Elemental, the Jann, the Ptar, the Snappersaw, the Sundew, the Shadow and the Obsidian Golem, the sequel's figure above and the redraw below](docs/ravager-redraws-2.png)
+![Uhubito's talk box: the sequel's own, with its 72 by 72 face (left), and the Loader's, with the face at Shattered Lands' size (right)](docs/developers/ravager-small-portraits.png)
+
+With no speaker the frame holds Shattered Lands' stone dark-sun emblem, or the sequel's grey wash when the box for Shattered Lands'
+screens and icons is unticked. The shop's right-hand panel is laid out as Shattered Lands': the merchant's face at the top, SELL under
+it, MORE alone at the bottom.
+
+![The no-speaker frame: Shattered Lands' (left) and the sequel's with the Loader (right)](docs/developers/ravager-no-speaker.png)
+
+![The shop's right-hand panel: Shattered Lands' (left) and the sequel's with the Loader (right)](docs/developers/ravager-shop-panel.png)
+
+**The monsters redrawn.** The sequel's figure is above, the redraw below.
+
+![Eight of the sequel's monsters, the sequel's figure above and the redraw below: the Umber Hulk, the Mind Flayer, the Yuan-ti, the Giant Snake, the Shambling Mound, the Revenant, the Skeleton Warrior and the Magma Golem, each smaller, darker and more outlined when redrawn](docs/developers/ravager-redraws-1.png)
+
+![Eight more: the Intellect Devourer, the Fire Elemental, the Jann, the Ptar, the Snappersaw, the Sundew, the Shadow and the Obsidian Golem, the sequel's figure above and the redraw below](docs/developers/ravager-redraws-2.png)
 
 **Rising.** In the Crypt the Giant Skeletons lie as piles of bones until the scene wakes them, and
 each rises from the floor. Recorded in the game, the sequel on the left and the Loader's redraw on the
 right, slowed down so the rise can be seen:
 
-![The Crypt in the game, the party by the stone portal: on the left the sequel's piles of bones rise into tall white skeletons with glowing yellow ribcages; on the right the same piles rise into the redraw, smaller grey skeletons with a sword and a round shield at Shattered Lands' size](docs/ravager-skeleton-rising.gif)
+![The Crypt in the game, the party by the stone portal: on the left the sequel's piles of bones rise into tall white skeletons with glowing yellow ribcages; on the right the same piles rise into the redraw, smaller grey skeletons with a sword and a round shield at Shattered Lands' size](docs/developers/ravager-skeleton-rising.gif)
 
 The rise up close, at the game's size, from the design study made before the redraw went in: the
 sequel's skeleton and the redraw in the Crypt, and the redraw beside a Shattered Lands creature (the
 Outcast) for scale:
 
-![A pile of bones rising, frame by frame: on the left the sequel's tall white skeleton in the Crypt ("Ravager in the Crypt"); in the middle the redraw in the same place ("Obsidian Edition in the Crypt"); on the right the redraw alone ("The redraw") beside Shattered Lands' Outcast, the two the same size](docs/ravager-skeleton-rising-close.gif)
+![A pile of bones rising, frame by frame: on the left the sequel's tall white skeleton in the Crypt ("Ravager in the Crypt"); in the middle the redraw in the same place ("Obsidian Edition in the Crypt"); on the right the redraw alone ("The redraw") beside Shattered Lands' Outcast, the two the same size](docs/developers/ravager-skeleton-rising-close.gif)
 
 **Moving.** The sequel's figure above and the redraw below, in each facing, standing, walking and
 attacking:
 
-![The Skeleton Warrior, a skeleton in a red cloak with a curved sword: above, the sequel's figure; below, the redraw at Shattered Lands' size, walking and striking in each facing](docs/ravager-skeleton-warrior.gif)
+![The Skeleton Warrior, a skeleton in a red cloak with a curved sword: above, the sequel's figure; below, the redraw at Shattered Lands' size, walking and striking in each facing](docs/developers/ravager-skeleton-warrior.gif)
 
-![The Umber Hulk, a horned grey beast with green eyes: above, the sequel's big smooth figure; below, the redraw, smaller and outlined, walking and striking in each facing](docs/ravager-umber-hulk.gif)
+![The Umber Hulk, a horned grey beast with green eyes: above, the sequel's big smooth figure; below, the redraw, smaller and outlined, walking and striking in each facing](docs/developers/ravager-umber-hulk.gif)
 
 **In their fights.** The same moment in each game, the sequel's figure on the left and the redraw on
 the right:
 
-![The sequel's air drakes in their fight at the Cloud, the same moment of the fight in each game: on the left the sequel's own figures, long cyan and white serpents; on the right the Loader's redraw, winged grey drakes with teal wings at Shattered Lands' scale around the party](docs/ravager-air-drakes.gif)
+![The sequel's air drakes in their fight at the Cloud, the same moment of the fight in each game: on the left the sequel's own figures, long cyan and white serpents; on the right the Loader's redraw, winged grey drakes with teal wings at Shattered Lands' scale around the party](docs/developers/ravager-air-drakes.gif)
 
-![The Aurumvorax prowling the room behind the Templars' offices in Limbo: on the left the sequel's own figure, a spiky golden blob; on the right the Loader's redraw, a golden badger-like beast with legs, head and tail at Shattered Lands' scale](docs/ravager-aurumvorax.gif)
+![The Aurumvorax prowling the room behind the Templars' offices in Limbo: on the left the sequel's own figure, a spiky golden blob; on the right the Loader's redraw, a golden badger-like beast with legs, head and tail at Shattered Lands' scale](docs/developers/ravager-aurumvorax.gif)
 
 **The Tarrasque.** The cinematic of the Tarrasque rising before its fight, the sequel's on the left
 and the redraw on the right, frame by frame:
 
-![The Tarrasque's cinematic: on the left the sequel's pale, rounded beast with a curled tail; on the right the redraw, a darker, more muscled Tarrasque with tusks, its tail sweeping and its head lunging toward the viewer](docs/ravager-tarrasque-cinematic.gif)
+![The Tarrasque's cinematic: on the left the sequel's pale, rounded beast with a curled tail; on the right the redraw, a darker, more muscled Tarrasque with tusks, its tail sweeping and its head lunging toward the viewer](docs/developers/ravager-tarrasque-cinematic.gif)
 
-The redraws are of the people lying or sitting in its scenes too, a mul or an elf of the sequel on the
-same body as Shattered Lands', and its elementals Shattered Lands' own; the redrawn Elderbrain appears in
-its tank and when the glass breaks, and freeing Kovar leaves his shackles on the wall.
+**The rest.** The people who lie or sit in its scenes are redrawn too, a mul or an elf on the same body as Shattered Lands'. Its
+elementals are Shattered Lands' own. The redrawn Elderbrain appears in its tank and when the glass breaks, and freeing Kovar leaves his
+shackles on the wall.
 
 **The furniture.** The sequel's tables, beds, chests, jars and thrones were drawn for its bigger
 people, so beside the redrawn party they stood too tall. The Loader lowers them for Shattered Lands'
@@ -998,7 +1049,7 @@ meeting; the Mines' dining room is laid out again for its smaller furniture, fiv
 the seated mind flayers. The sequel's room before, the same room after, and a Shattered Lands room for
 scale:
 
-![Three rooms of the sequel before and after, with a Shattered Lands room beside each: the Forest dining room, its table, chairs and pot lowered; the Veiled Alliance's crate and vase, smaller; the throne in the third mine, shorter and narrower; and beside them Gedron's table, the upper castle's chest and Gedron's throne from Shattered Lands](docs/ravager-furniture-squash.png)
+![Three rooms of the sequel before and after, with a Shattered Lands room beside each: the Forest dining room, its table, chairs and pot lowered; the Veiled Alliance's crate and vase, smaller; the throne in the third mine, shorter and narrower; and beside them Gedron's table, the upper castle's chest and Gedron's throne from Shattered Lands](docs/developers/ravager-furniture-squash.png)
 
 Every room checked in play: [the furniture review](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/ravager-furniture/README.md).
 
@@ -1006,16 +1057,19 @@ Every room checked in play: [the furniture review](https://github.com/daaki85/da
 
 The [item tables](ITEMS.md#every-magic-item) show each magic item's inventory icon. Many adapt the
 plain item's picture. The named weapons, shields and each tier of Bracers of Defense are
-drawn pixel by pixel (Codex drew the named weapons, the worn items and the bracers; Claude drew Last Word). Each shimmers in its story colour as the game cycles its palette. No glow
-covers more than about 15% of an icon (a small one keeps at least four pixels): where a whole blade or head would glow, sparks run along it.
+drawn pixel by pixel (Codex drew the named weapons, the worn items and the bracers; Claude drew Last Word). Each shimmers in the colour of its
+story ([the rules](#which-colour-an-item-shines-in)):
 
-Bloodwrath is the original game's fire example. In the mod, the Searing Blade, Emberlash,
-Nightsliver, Drakejaw, Headsman, the Obsidian Lotulis +1 and the Drake Armor also use fire. Kreenfang, Thornwall, Gutterknot, Deepbiter, Inixhide, Hornblade, Blackmace,
-the Boots of Speed, the Sling +1, Greenbright, Ironbulwark and Last Word (all three from the Green Age) shine green. Silk Armor, the Living Cloak
-and the cloak and boots of Elvenkind share that green. Glasshewer, the Terror Blade, Dag's
-Dagger and Mindshard shine violet. Linebreaker, Gutterward, Dunesong, Light of Dawn, the
-arena's Ring of Protection +1, Stillwater, Hayneedle, the Cloak of Displacement and the Manual of Quickness in Action use water blue. The Ring of Fire Resistance's stone burns with fire. Windlash, Galefang
-and Skycutter pair that blue with the white of air. Shadowseeker keeps its dark night-steel blade. The Bracers of Defense take the two colours the sequel gave its own bracers: green for AC 9, AC 8, AC 6 and AC 5, water blue for AC 4 and AC 2.
+| Colour | Items |
+| --- | --- |
+| Fire | the Searing Blade, Emberlash, Ironwhirl, Nightsliver, Drakejaw, Headsman, Arrowbane, the Obsidian Lotulis +1, the Drake Armor, the Warden's pieces, the Sunking Crown, the Ashen Robe, the stone of the Ring of Fire Resistance (Bloodwrath is the game's own) |
+| Green | Kreenfang, Thornwall, Gutterknot, Deepbiter, Inixhide, Hornblade, Blackmace, the Chitinward pieces, the Boots of Speed, the Sling +1, the Silk Armor, the Living Cloak, the cloak and boots of Elvenkind, and three from the Green Age: Greenbright, Ironbulwark and Last Word |
+| Violet | Glasshewer, the Terror Blade, Dag's Dagger, Mindshard |
+| Water's blue | Linebreaker, Gutterward, Dunesong, Light of Dawn, Stillwater, Hayneedle, the rings and the Cloak of Protection +1, the Veiled Robe, both magic girdles, the Amulet of Magic Resistance, the Cloak of Displacement, the Manual of Quickness in Action |
+| Blue and the white of air | Windlash, Galefang, Skycutter |
+| The sequel's two for its bracers | Bracers of Defense AC 9, 8, 6 and 5 green; AC 4 and 2 water's blue |
+
+Shadowseeker keeps its dark night-steel blade, with a glint of the water's blue.
 
 The imported weapon kinds follow the sequel's colours. The Lotulis +1, Double Spear +1,
 Darts +1 and Javelin +1 shine green. The Lotulis +2, Trikals and Great Swords shine water
@@ -1032,10 +1086,7 @@ Dawn, El's Ring and the Orb of Knowledge. The three that shared a plain item's p
 their own, and the Silk Armor and the Living Cloak shimmer green. Twelve more had a glint of a pixel
 or two, too small to see; they get a shine as the rest, in the same colour: the Helm of Might,
 Soulcrusher, the magic arrows, El's Drinker, Balk's Staff, El's Shield, the Helm of Contemplation, the
-Quicksilver Glove, the Wand of Missiles, the Wildwynd Wand and two necklaces. The mod's own magic
-items are never in fire by default: they shine as their story has it (fire for the burning ones,
-such as the Searing Blade), else in the colour Wake of the Ravager gives its own of that kind (water's
-blue, the air's white and blue, violet or green). Most of the games' own glows cover 3 to 20% of an icon.
+Quicksilver Glove, the Wand of Missiles, the Wildwynd Wand and two necklaces.
 
 ## Wake item picture sources
 
@@ -1048,6 +1099,9 @@ but for 62 that are Shattered Lands' picture of the same item and 11 redrawn in 
 Claude and Codex ([the comparison](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/ravager-item-icons/README.md)).
 
 ## Legacy item substitutions in CHARTRAN
+
+CHARTRAN is SSI's program that takes a Shattered Lands party into Wake of the Ravager. Its table turned these items into something else or
+took their power away. The Loader makes them again as they were (`ravtransfer.PAIR_DROPS`), so this is what the game does without it.
 
 | Shattered Lands' item | What SSI's transfer made of it |
 | --- | --- |

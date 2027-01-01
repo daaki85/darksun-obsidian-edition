@@ -25,7 +25,7 @@ to 88E67h. Control: `RAV_SKIP=small_portraits`.
    first run: **no frame at all**: the game draws BMP 12000's *frame 1* (the frame round a grey wash) there,
    and the first smaller 12000 had one frame. Made with two (the frame alone, and the frame round the wash
    cut to 32 by 32), the control (RAV_SKIP=small_portraits) and the new build side by side: the 73 by 73
-   frame with its wash, and now Shattered Lands' 48-wide one. Picture: `obsidian-edition/docs/ravager-small-portraits.png`.
+   frame with its wash, and now Shattered Lands' 48-wide one. Picture: `obsidian-edition/docs/developers/ravager-small-portraits.png`.
 
 Edits made for the test (never saved): the party's HP 250 and the Draxans' 1 in the creature records, the
 fight then won by Computer Control. RAV_POKE 88E6F=33f690 (every face the empty one) for one look: a talk out

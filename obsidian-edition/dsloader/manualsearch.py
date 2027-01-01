@@ -20,7 +20,7 @@ FILE = "search.js"  # (beside the pages)
 HEADINGS = ("h2", "h3", "h4", "h5", "h6")
 SKIP = ("script", "style")
 GLOSSARY = "glossary"  # (the anchor of the section whose table's rows are entries of their own, each term a heading)
-ROW = 7  # (a glossary term's level: below any heading's)
+ROW = 7  # (a glossary term's level, and a named row's: below any heading's)
 
 # A word a player may type (in the singular), and the manual's own words for it, split by "|". The search looks for
 # both. Every one of the manual's words must be in the manual: test_manual_search.py checks them.
@@ -77,6 +77,7 @@ class _Sections(HTMLParser):
         self.trail: List[Tuple[int, str]] = []
         self.skip = 0
         self.row = False  # (at the start of a glossary row, before its first cell)
+        self.first = 0  # (in a row's first cell, before its text: 1 from <tr> to <td>, then 2)
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
@@ -95,9 +96,12 @@ class _Sections(HTMLParser):
         elif tag == "td" and self.row:
             self.row = False
             self.heading = (ROW, GLOSSARY, [])
+        elif tag == "a" and self.first == 2 and a.get("id") and not self.heading:
+            self.heading = (ROW, a["id"], [])  # (a row with an anchor, as the features': an entry of its own)
         elif tag in ("p", "li", "tr", "td", "th", "br", "div", "pre", "blockquote"):
             self._text(" ")
             self.row = tag == "tr" and self.out[-1][0] == GLOSSARY
+            self.first = 1 if tag == "tr" else 2 if tag == "td" and self.first == 1 else 0
         elif tag == "img" and a.get("alt"):
             self._text(" " + a["alt"] + " ")
 
@@ -117,6 +121,7 @@ class _Sections(HTMLParser):
 
     def handle_data(self, data):
         if self.depth and not self.skip:
+            self.first = 0
             self._text(data)
 
     def _text(self, data):
