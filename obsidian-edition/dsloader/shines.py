@@ -28,10 +28,18 @@ MOST = 1 << 25  # (what the program reads)
 HEAD, DOT = struct.Struct("<IHHHBBBB"), struct.Struct("<H5B")
 GLINT, FIRE, WATER, VIOLET, SPARKS = range(5)
 STEP = 0.75  # (the program's step along an item, in dots)
-OWN_WAYS = (FIRE, SPARKS, VIOLET, WATER, WATER)  # (each of the runs' own movement)
+OWN_WAYS = (FIRE, SPARKS, VIOLET, WATER, WATER, SPARKS, VIOLET, WATER)  # (each of the runs' own movement, MORE's too)
 # The colors each game cycles, in spritegear.GLOWS' order: fire, green, violet, blue (and Wake's other blue)
 RUNS = {False: (tuple(range(240, 249)), tuple(range(1, 6)), tuple(range(6, 11)), tuple(range(11, 16))),
         True: (tuple(range(16, 24)), tuple(range(11, 16)), tuple(range(6, 11)), tuple(range(24, 32)), tuple(range(1, 6)))}
+
+# More colors for an item a map's maker made (areaitems' "shine"), on Recompiled alone: each the run of the games' nearest to it, which
+# its picture has and DOSBox shows, and its numbers in each game's palette from dark to light, the same in every area
+# (paints._steady). In the file's three last runs.
+MORE = {"gold": (0, ((64, 65, 167, 66, 67, 68), (205, 100, 96))),
+        "red": (0, ((202, 222, 32, 221), (190, 188, 186, 185, 184))),
+        "silver": (3, ((211, 213, 214, 215, 216, 217), (250, 247, 245, 243, 241, 240)))}
+MORE_FIRST = 5
 
 # The items with a story of their own, by their objects in Shattered Lands (the Loader's and the areas' too) ...
 STORY = {
@@ -126,7 +134,7 @@ def has_story(obj: int, sequel: bool) -> bool:
 
 def way_of(obj: int, kind: int, run: int, sequel: bool, moves: Optional[str] = None) -> Optional[int]:
     """How the item of object OBJ and type KIND shines in RUN; None: as the game has it. MOVES: what the map's maker
-    chose for it (areaitems.MOVES)."""
+    chose for it (stillshine.MOVES)."""
     if moves == "glint":
         return GLINT
     if moves or has_story(obj, sequel):
@@ -200,6 +208,16 @@ def dots(rows, cells: Sequence[Tuple[int, int]], run: Sequence[int], way: int, h
     return out
 
 
+def apart(rows, cells: Iterable[Tuple[int, int]], run: Sequence[int], code: int) -> None:
+    """ROWS made unlike the same picture with another CODE, which would have the same record (Recompiled knows a picture by its
+    numbers): CODE's digits are steps along the RUN for the first of CELLS in it. The game cycles them, so it looks the same."""
+    for x, y in sorted(c for c in cells if rows[c[1]][c[0]] in run):
+        if not code:
+            return
+        code, step = divmod(code, len(run))
+        rows[y][x] = run[(run.index(rows[y][x]) + step) % len(run)]
+
+
 def _length(marks) -> int:
     return max((m[0] for m in marks.values()), default=0)
 
@@ -216,12 +234,13 @@ def mark(rows, cells: Iterable[Tuple[int, int]], glow, hand=None) -> None:
     for x, y in cells:  # (drawn over another item's: this one's now)
         if type(rows[y][x]) is Lit:
             rows[y][x] = int(rows[y][x])
+    apart(rows, cells, glow, 2 * max(0, glow.run - MORE_FIRST + 1) + glow.story)
     marks = dots(rows, cells, glow, way, hand)
     if way == SPARKS:
         left, top = min(x for x, _ in cells), min(y for _, y in cells)
         moved = dots([[*row[left:]] for row in rows[top:]], [(x - left, y - top) for x, y in cells], glow, way, None)
         marks = {(x + left, y + top): m for (x, y), m in moved.items()}  # (the same sparks wherever it is in the frame)
-    item = Item(way, glow.run, 64 * glow.run, min(255, _length(marks)) if way != SPARKS else 0)
+    item = Item(way, glow.run, 64 * glow.run & 255, min(255, _length(marks)) if way != SPARKS else 0)
     for (x, y), (a, b, c, under) in marks.items():
         rows[y][x] = Lit(rows[y][x], item, (a, b, c), under)
 
@@ -282,13 +301,18 @@ class Added:
 
 def start(sequel: bool) -> bytes:
     """What a file begins with: the runs."""
-    runs = list(RUNS[sequel]) + [()] * (8 - len(RUNS[sequel]))
+    runs = [*RUNS[sequel], *[()] * (MORE_FIRST - len(RUNS[sequel])), *(numbers[sequel] for _, numbers in MORE.values())]
     return MAGIC + b"".join(bytes((min(8, len(r)), *_evenly(r))).ljust(9, b"\0") for r in runs)
 
 
 def _evenly(run: Sequence[int]) -> Sequence[int]:
     """RUN, or eight of its numbers if it has more (Shattered Lands' fire has nine)."""
     return run if len(run) <= 8 else [run[round(i * (len(run) - 1) / 7)] for i in range(8)]
+
+
+def more_run(shine: Optional[str], run: int) -> int:
+    """The file's run for the color SHINE, if it is one of MORE; else RUN."""
+    return MORE_FIRST + list(MORE).index(shine) if shine in MORE else run
 
 
 def surface(rows, palette, run: Sequence[int]) -> List[Tuple[int, int]]:
@@ -313,17 +337,21 @@ def surface(rows, palette, run: Sequence[int]) -> List[Tuple[int, int]]:
     return out if len(out) - len(lit) >= max(12, len(shown) // 6) else sorted(lit.union(any_bright))
 
 
-def icon(rows, obj: int, kind: int, palette, sequel: bool, moves: Optional[str] = None) -> bytes:
-    """The record of the icon ROWS of an item (object OBJ, type KIND), b"" if it keeps the game's shine or has none."""
+def icon(rows, obj: int, kind: int, palette, sequel: bool, moves: Optional[str] = None, shine: Optional[str] = None) -> bytes:
+    """The record of the icon ROWS of an item (object OBJ, type KIND), b"" if it keeps the game's shine or has none. MOVES and
+    SHINE: what the map's maker chose for it."""
     runs = RUNS[sequel]
     counts = [sum(p in run for row in rows for p in row if p is not None) for run in runs]
     run = max(range(len(runs)), key=counts.__getitem__)
-    way = way_of(obj, kind, run, sequel, moves)
+    color = more_run(shine, run)
+    way = way_of(obj, kind, color, sequel, moves)
+    if way is None and color != run:  # (a ring or a gem, which the game alone would leave in its run's color)
+        way = GLINT
     if way is None or not counts[run]:
         return b""
     cells = surface(rows, palette, runs[run])
     marks = dots(rows, cells, runs[run], way)
-    item = Item(way, run, obj * 97 & 255, min(255, _length(marks)) if way != SPARKS else 0)
+    item = Item(way, color, obj * 97 & 255, min(255, _length(marks)) if way != SPARKS else 0)
     head, width = owncolors._head(rows)
     return _records(head, width, {item: [(x, y, *m, 0) for (x, y), m in sorted(marks.items())]})
 
@@ -360,6 +388,7 @@ def write(folder: str, copy: str, game_dir: str, sequel: bool) -> int:
     game file that can't be read: none, the icons as the game has them."""
     from . import areaitems, icons, ravshine, sequelicons
     out: Dict[int, bytes] = {}
+    pictures = set()
     decode = sequelicons.decode if sequel else icons.decode
     try:
         palette = _palette(game_dir, sequel)
@@ -372,10 +401,11 @@ def write(folder: str, copy: str, game_dir: str, sequel: bool) -> int:
                 continue
             try:
                 record = icon(decode(chunks["BMP ", number]), obj, kind, palette, sequel,
-                              made.get(str(obj), {}).get("moves"))
+                              made.get(str(obj), {}).get("moves"), made.get(str(obj), {}).get("shine"))
             except (ValueError, IndexError, struct.error):
                 continue
-            if record:
+            if record and record[:8] not in pictures:  # (two items with the same picture: one record, or both would play on it)
+                pictures.add(record[:8])
                 out[number] = record
     except (OSError, TypeError, KeyError, ValueError, IndexError, struct.error, gff.GffError) as e:
         files.without(e)

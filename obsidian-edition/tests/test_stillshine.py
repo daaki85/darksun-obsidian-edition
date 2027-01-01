@@ -42,7 +42,7 @@ class DotsTest(unittest.TestCase):
         ripple = [[224 + (x + y) % 16 if x < 4 else 150 + y for x in range(8)] for y in range(8)]
         for sequel in (False, True):
             for rows in (self.ROWS, shining[sequel], ripple):
-                for color, chosen in enumerate(still.SHINES):
+                for chosen, color in still.SHINES.items():
                     picture = still.area_icon(icons.encode(rows), None, palette, sequel, chosen)
                     made = (sequelicons if sequel else icons).decode(picture)
                     with self.subTest(sequel=sequel, chosen=chosen):
@@ -110,3 +110,17 @@ class GameTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_each_choice_has_a_picture_of_its_own():
+    """Recompiled knows a picture by its numbers: two blades alike but for their shine blended (2027-01-01)."""
+    from dsloader import icons, sequelicons
+    palette = [(i, i, i) for i in range(256)]
+    for sequel in (False, True):
+        for run in still.runs(sequel):
+            picture = icons.encode([[None] * 16] + [[None, *run[:5], *range(200, 206), *[None] * 4] for _ in range(6)] + [[None] * 16] * 9)
+            made = [still.area_icon(picture, None, palette, sequel, shine, moves)
+                    for shine in (None, *still.SHINES) if shine != "none" for moves in (None, *still.MOVES)]
+            assert len(set(made)) == len(made) == 24
+            rows = (sequelicons.decode if sequel else icons.decode)(made[-1])
+            assert {p for row in rows for p in row if p is not None and p < 200} <= set(still.runs(sequel)[still.BLUE])

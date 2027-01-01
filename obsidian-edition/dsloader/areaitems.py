@@ -25,7 +25,6 @@ RULES = {"weight": (4, 65535), "material": (8, 15), "slot": (9, 12), "sides": (1
 INSTANCE = {"value": (6, 65535), "charges": (14, 255), "bonus": (20, 127), "power": (15, 255)}
 # "shine": a magic item's color (stillshine.SHINES), its picture's own or the nearest without it. "moves": how that moves
 # on Recompiled, a glint running along it or its color's movement (shines.OWN_WAYS); by its kind without it (shines.way_of).
-MOVES = ("glint", "color")
 # A new item's object is OBJECT_FIRST + its slot (4600..4899 are unused in both stock object and resource picture
 # tables). In Shattered Lands an item whose type the layout changes takes type TYPE_FIRST + its slot, and every new
 # item the name SL_NAME_FIRST + its slot (finish). The party transfer reads them back (sl_made).
@@ -142,7 +141,7 @@ def shining(imports, picture, spec, record):
         return picture
     source, key = (imports.stock.resources, ("PAL ", 1000)) if rav else (imports.stock.scripts, ("PAL ", art.PORTRAIT_PALETTE))
     palette = art.palette_colours(source[key]) if key in source else []
-    return stillshine.area_icon(picture, spec.get("icon"), palette, rav, spec.get("shine"))
+    return stillshine.area_icon(picture, spec.get("icon"), palette, rav, spec.get("shine"), spec.get("moves"))
 
 
 def elsewhere(game, data):
@@ -216,8 +215,8 @@ def prepare(imports, layout):
         for option in ("edit", "quest", "shared"):
             if type(spec.get(option, False)) is not bool:
                 raise ValueError(f"{option} must be true or false")
-        for option, known in ("shine", stillshine.SHINES), ("moves", MOVES):
-            if spec.get(option, known[0]) not in known:
+        for option, known in ("shine", stillshine.SHINES), ("moves", stillshine.MOVES):
+            if option in spec and spec[option] not in known:
                 raise ValueError(f"{option} must be one of {', '.join(known)}")
         base = areas.number(spec["base"], 1, 32767)
         areastory.item(stock.objects, base)

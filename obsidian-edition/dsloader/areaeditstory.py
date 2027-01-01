@@ -395,7 +395,8 @@ def role(actor):
 
 # The items page's rules chosen by name. A power is the stock's (areanames.powers), a class a bit.
 # The boxes of an item's shine (areaitems): what the layout says and its words
-SHINES = {"shine": {"": "As the picture", "fire": "Fire", "green": "Green", "violet": "Violet", "blue": "Blue", "none": "No shine"},
+SHINES = {"shine": {"": "As the picture", "fire": "Fire", "green": "Green", "violet": "Violet", "blue": "Blue",
+                    "gold": "Gold", "red": "Red", "silver": "Silver", "none": "No shine"},
           "moves": {"": "By kind of item", "glint": "Running glint", "color": "Color's movement"}}
 RULE_NAMES = {"material": areanames.MATERIALS, "slot": areanames.SLOTS, "power": {}, "classes": {}}
 PLAIN = SAMPLE, HEALER, {"actions": [{"message": "You search."}]}  # what a choice on the Placement page starts with
