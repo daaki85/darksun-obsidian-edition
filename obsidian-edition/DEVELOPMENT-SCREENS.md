@@ -2133,7 +2133,7 @@ A New character counts as Okay wherever the game tests for Okay: a jump each
 
 ([In the features page](FEATURES.md#game-speed).)
 
-The [speed presets](PLAYING-WITH-THE-MOD.md#speed-presets-by-engine) give cycles per millisecond. DOSBox-X uses the normal core at 8,000 and a dynamic core for Faster and Fastest. Its
+The [speed presets](PLAYING-WITH-THE-MOD.md#game-speed) give cycles per millisecond. DOSBox-X uses the normal core at 8,000 and a dynamic core for Faster and Fastest. Its
 higher settings make up for less work per cycle than GOG's DOSBox 0.74 (`dosboxx.SPEEDS`).
 
 Measured in the slave pens with the whole party walking and everything on

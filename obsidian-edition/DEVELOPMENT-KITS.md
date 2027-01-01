@@ -618,7 +618,7 @@ sheet to tell it from one made new.
 ### How a druid becomes a beast
 
 `shapeshift.py`, with the helpers' `SHAPESHIFT` section (`shared_routines.inc`) and `tests/test_shapeshift.py`. The
-player's rules are in [the player's guide](PLAYER-GUIDE.md#shapeshift).
+player's rules are in [the player's guide](CHARACTERS.md#shapeshift).
 
 **The change.** The Loader writes the beast's numbers over the druid's in the game's own records (`Shape._written`):
 the map thing's picture, animation script and stance, the hands' and worn items' lists, STR and DEX, AC and movement,

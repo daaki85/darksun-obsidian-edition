@@ -376,7 +376,7 @@ better: 100%" means that only magical weapons hurt the monster. The game's 14 cl
 - Its hits also use a power on the target: 2d6 cold, 2d6 or 20 acid, paralysis, poison of 10 or 30 damage, a
   deadly Poison, or disease on 1 hit in 10. The 20 acid (the Rampager's) and the Babau's corroding touch can also destroy a worn item
   ([Items saving against acid](FEATURES.md#items-saving-against-acid)). (The mod changes [some of
-  them](PLAYER-GUIDE.md#monster-attacks-in-shattered-lands): the shadows drain STR in place of cold and paralysis.)
+  them](CREATURES.md#monster-attacks-in-shattered-lands): the shadows drain STR in place of cold and paralysis.)
 
 **Undead** (race 9 on the character sheet) take nothing from poison and
 draining, and mind-affecting spells, charms and holds don't work on them.
@@ -620,7 +620,7 @@ effects. So the dice log treats them like spells. Some things are their own:
   - A monster defends with its level if that is better.
   - The game rolls twice from 1 to the defence number. If both rolls are higher than the attacker's own roll for the power, the defender
     resists it.
-  - (The mod: a party member [defends with their best defence mode](PLAYER-GUIDE.md#psionics), as the manual says.)
+  - (The mod: a party member [defends with their best defence mode](MAGIC.md#psionics), as the manual says.)
 - **Mind Bar** adds 75% magic resistance against mind-affecting spells: charms, holds, Scare, Confusion, Chaos, Feeblemind and Minor Malison.
   It counts against Domination and Mass Domination too. Lower Resistance halves the total. (The mod: it takes 30% + 1% a caster level off instead.)
 - **Body Weaponry** makes unarmed attacks 2d4, and **Animal Affinity** at least
@@ -652,7 +652,7 @@ the save if the power allows one.
 | Cell Adjustment | heals wounds, cures diseases | heals 2 HP (the mod: 1d4) and ends Diseased | the HP regained, the 1d4 and the cure |
 | Displacement | attacks miss the image; AC −2 | AC −2 | the effect |
 | Enhanced Strength | STR up to 24, cost twice the points | STR 24 (a higher one kept), cost (24 − STR) × 2 | the effect and the PSP |
-| Flesh Armor | armour by level, no penalties | AC 10 − psionicist level at best; without psionicist levels it does nothing (the mod: [the power check picks the AC](PLAYER-GUIDE.md#psionics)) | the effect with its AC, and the AC the check gave |
+| Flesh Armor | armour by level, no penalties | AC 10 − psionicist level at best; without psionicist levels it does nothing (the mod: [the power check picks the AC](MAGIC.md#psionics)) | the effect with its AC, and the AC the check gave |
 | Graft Weapon | +1 to hit, can't switch weapons | +1 to hit and +1 damage; stops picking pockets, locks and climbing | the effect, and both bonuses |
 | Lend Health | gives HP, within both maximums | gives the target's missing HP, keeping the user at 5 or more | the HP both ways |
 | Share Strength | gives STR at 2 for 1 | target + a, user − 2a (a up to 24 − its STR and (the user's STR − 3) / 2) | the effects (not the amount) |
@@ -662,12 +662,12 @@ the save if the power allows one.
 | Superior Invisibility | unseen; ends if it attacks | Invisible through 15 blows of its user's | the effect |
 | Ego Whip | stunned 1d4 rounds | can't attack or cast harmful spells for 1d4 rounds; psionic defence, no save | the defence and the effect |
 | Id Insinuation | paralyzed 1d4 rounds; combat only | Paralyzed 1d4 rounds; psionic defence, no save; combat only | the defence and the effect |
-| Psionic Blast | believes it has lost 80% of its HP | psionic defence first; then, on a failed save vs paralysis/poison/death, the target really loses HP down to a fifth of its maximum (the mod: a party member [gets them back when the fight ends](PLAYER-GUIDE.md#psionics)) | the defence, save, HP lost and given back |
+| Psionic Blast | believes it has lost 80% of its HP | psionic defence first; then, on a failed save vs paralysis/poison/death, the target really loses HP down to a fifth of its maximum (the mod: a party member [gets them back when the fight ends](MAGIC.md#psionics)) | the defence, save, HP lost and given back |
 | Mind Bar | 75% resistance to mind spells | the same, and to Domination and Mass Domination | the resistance roll |
 | Synaptic Static | no one nearby can use psionics | its keeper can't use another; anyone else within 90 yards must beat the static (above) | the contest |
 | Tower of Iron Will, Intellect Fortress, Mental Barrier, Mind Blank, Thought Shield | defences against psionic attacks; Mind Blank always on, at no cost | defence modes (above), which you must put up beforehand. At rank 1 they score 4, 3, 2, 1 and 1, so Mind Blank and Thought Shield never beat the WIS − 7 that everyone has (the mod: [the best one counts by itself](FEATURES.md#psionic-defence-modes)) | the defence rolls, and the mode used |
 
-What each power costs to use and to keep up is in [the player's guide](PLAYER-GUIDE.md#psionics). Domination and Mass Domination
+What each power costs to use and to keep up is in [the player's guide](MAGIC.md#psionics). Domination and Mass Domination
 cost 3, 8, 13 or 18 PSP by the target's level (below 6, below 11, below 16, and up).
 
 ## How the game works out thief skills

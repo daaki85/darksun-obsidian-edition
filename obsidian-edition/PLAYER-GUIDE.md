@@ -8,7 +8,7 @@ These rules cover **Shattered Lands** and **Wake of the Ravager** (Wake) with th
 - [Healing and poison](#healing-and-poison), [playing](#playing), [the keys](#the-games-keys) and [ending a turn](#how-to-end-a-turn)
 - [Worth knowing](#worth-knowing), [common questions](#common-questions) and [glossary](#glossary)
 - [Fighting](#fighting), [hiding](#hiding-in-shadows), [saving throws](#saving-throws) and [death](#falling-dying-and-raising-the-dead)
-- [Thief skills](#thieves-skills-and-picking-pockets), [shapeshifting](#shapeshift), [psionics](#psionics) and [equipment](#equipment)
+- [Thief skills](#thieves-skills-and-picking-pockets), [magic, powers and changing shape](#magic-powers-and-changing-shape) and [equipment](#equipment)
 
 ## Healing and poison
 
@@ -27,7 +27,7 @@ If you have none of these, load the save from before the fight. The poison doesn
 
 ## Playing
 
-Right-click on the map to switch between **Walk**, **Attack** and **Look**. Left-click to act.
+<a id="getting-started"></a>Right-click on the map to switch between **Walk**, **Attack** and **Look**. Left-click to act.
 
 - **Walk** to a spot by clicking the ground. Outside a fight the whole party follows.
   Press **1** to **4** to choose who leads. In a fight you move one person at a time.
@@ -132,7 +132,7 @@ plays. **Space** takes everybody back at once.
 | **Caster level** | The level that decides how much a spell does and how long it lasts. |
 | **Ceramic pieces** | Money. |
 | **Difficulty** | A [setting](#difficulty) that makes everyone outside your party weaker or stronger. |
-| **Discipline** | One of the three groups of [mental powers](#psionics). |
+| **Discipline** | One of the three groups of [mental powers](MAGIC.md#psionics). |
 | **Dual class** | A human who left one class for another. |
 | **HD** | [Hit dice](CHARACTERS.md#hit-points), which are rolled for hit points. For a monster without a class they count as its level. |
 | **HP** | Hit points: how much harm somebody can still take. |
@@ -451,28 +451,14 @@ A party that came over from Shattered Lands some time ago may still be on Hideou
 [Look at a monster](PLAYING-WITH-THE-MOD.md#looking-at-a-monster) before you spend a spell on it.
 Only magic weapons hurt some of them, and others take no harm from fire, cold or mind spells. Poison, draining and mind spells do nothing to the undead.
 If enemy casters are too strong for you, [an option](FEATURES.md#the-enemies-strongest-spells) takes their strongest spells away.
-
-#### Monster attacks in Shattered Lands
-
-**Spoilers:** these creatures have special attacks. HD means [hit dice](#glossary).
-
-- **Shadows** take no harm from cold, and only a weapon of +1 or better hurts them. Each of their hits drains 1 STR for 20 to 80 rounds, with no save.
-  The losses add up, but STR never falls below 3. A Shadow does 1d4+1. A Greater Shadow (6 HD, AC 4, THAC0 15) attacks twice for 2d6.
-- **Babau** have a touch that can eat away the armour you wear or the weapon in your hand.
-- **Blue Slaads** can give you a disease with one hit in ten.
-- **Tari** bite for 1d3. One bite in 20 carries a disease, which a save against poison avoids.
-  They have 3 HD, THAC0 17 and AC 6 before their armour.
-- **Styrs** breathe fire in one turn of four, for 3d6. A save halves it. Only weapons of +1 or better hurt them.
-  They have 14 HD, THAC0 7, AC 0, 30% magic resistance and four attacks of 2d10.
-- **Djinn** begin their first turn with Improved Invisibility for 14 rounds, and with 1d4+3 mirror images.
+<a id="monster-attacks-in-shattered-lands"></a>In Shattered Lands some of them have [special attacks](CREATURES.md#monster-attacks-in-shattered-lands) (spoilers).
 
 ## Thieves' skills and picking pockets
 
 Each skill has a percentage, which is your chance that it works. The game rolls a d100 whenever the skill is needed,
 for example at a lock, a trap or a wall. The roll must be no higher than your percentage.
 
-The percentage comes from your thief level, with the changes for race and DEX below. Reading languages uses Intelligence (INT) instead of DEX.
-For a score outside a table, take the nearest one. The result is never more than 95%, even where a table has 99.
+The percentage comes from your thief level, your race and your DEX ([the tables](CHARACTERS.md#thief-skills-by-level)). It is never more than 95%.
 Only a spell can do better: with Find Traps on you, you always find the trap, and when you are invisible, you always hide.
 
 - **Armour**: a thief with another class loses every skill in armour heavier than leather, hide or silk. A helmet counts too.
@@ -506,59 +492,6 @@ Loading a save from before the try undoes all of it.
 - **Who can't pick pockets**: a cleric/thief in Wake, and anyone who is Slowed or has Fire Shield on.
 - **The Trustee** (a spoiler for Shattered Lands) is different: you pick his pocket while you talk to him. Night and hiding don't help you there. If you fail, he blames your leader.
 
-| Thief level | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Pick pockets | 30 | 35 | 40 | 45 | 50 | 55 | 60 | 65 | 70 | 80 | 90 | 95 | 99 |
-| Open locks | 25 | 29 | 33 | 37 | 42 | 47 | 52 | 57 | 62 | 67 | 72 | 77 | 82 |
-| Find/remove traps | 20 | 25 | 30 | 35 | 40 | 45 | 50 | 55 | 60 | 65 | 70 | 75 | 80 |
-| Move silently | 15 | 21 | 27 | 33 | 40 | 47 | 55 | 62 | 70 | 78 | 86 | 94 | 99 |
-| Hide in shadows | 10 | 15 | 20 | 25 | 31 | 37 | 43 | 49 | 56 | 63 | 70 | 77 | 85 |
-| Hear noise | 10 | 10 | 15 | 15 | 20 | 20 | 25 | 25 | 30 | 30 | 35 | 35 | 40 |
-| Climb walls | 85 | 86 | 87 | 88 | 90 | 92 | 94 | 96 | 98 | 99 | 99 | 99 | 99 |
-| Read languages | 0 | 0 | 0 | 20 | 25 | 30 | 35 | 40 | 45 | 50 | 55 | 60 | 65 |
-
-In Wake the table goes on to level 17 and stays there.
-
-| Thief level | 14 | 15 | 16 | 17 |
-|---|---|---|---|---|
-| Pick pockets | 99 | 99 | 99 | 99 |
-| Open locks | 87 | 92 | 97 | 99 |
-| Find/remove traps | 85 | 90 | 95 | 99 |
-| Move silently | 99 | 99 | 99 | 99 |
-| Hide in shadows | 93 | 99 | 99 | 99 |
-| Hear noise | 40 | 50 | 50 | 55 |
-| Climb walls | 99 | 99 | 99 | 99 |
-| Read languages | 70 | 75 | 80 | 80 |
-
-| Race | Pick pockets | Open locks | Find/remove traps | Move silently | Hide in shadows | Hear noise | Climb walls | Read languages |
-|---|---|---|---|---|---|---|---|---|
-| Dwarf | 0 | +10 | +15 | 0 | 0 | 0 | −10 | −5 |
-| Elf | +5 | −5 | 0 | +5 | +10 | +5 | 0 | 0 |
-| Half-elf | +10 | 0 | 0 | 0 | +5 | 0 | 0 | 0 |
-| Halfling | +5 | +5 | +5 | +10 | +15 | +5 | −15 | −5 |
-| Mul | 0 | −5 | 0 | +5 | 0 | 0 | +5 | −5 |
-
-Humans, half-giants and thri-kreen have no changes.
-
-| DEX | Pick pockets | Open locks | Find/remove traps | Move silently | Hide in shadows |
-|---|---|---|---|---|---|
-| 9 | −15 | −10 | −10 | −20 | −10 |
-| 10 | −10 | −5 | −10 | −15 | −5 |
-| 11 | −5 | 0 | −5 | −10 | 0 |
-| 12 | 0 | 0 | 0 | −5 | 0 |
-| 13-15 | 0 | 0 | 0 | 0 | 0 |
-| 16 | 0 | +5 | 0 | 0 | 0 |
-| 17 | +5 | +10 | 0 | +5 | +5 |
-| 18 | +10 | +15 | +5 | +10 | +10 |
-| 19 | +15 | +20 | +10 | +15 | +15 |
-| 20 | +20 | +25 | +12 | +20 | +17 |
-| 21 | +25 | +27 | +15 | +25 | +20 |
-| 22 | +27 | +30 | +17 | +30 | +22 |
-
-| INT | 8 or less | 9 | 10 | 11-17 | 18 | 19 | 20 | 21 | 22 |
-|---|---|---|---|---|---|---|---|---|---|
-| Read languages | −15 | −10 | −5 | 0 | +5 | +10 | +12 | +15 | +17 |
-
 ### Fast-talking
 
 A thief who is caught tries an excuse, and the game rolls a d20. The victim believes it if the roll is no higher than the thief's Charisma (CHA),
@@ -579,130 +512,16 @@ changed by the victim's own INT and Wisdom (WIS) as below. A 20 always fails, an
 Some kits change the number too. A Swashbuckler has +2 and a Shadowblade +1. A Ghetto Fighter has −3 with guards, wardens, templars and soldiers,
 a Wayfinder −2 with other dwarves, and a Poisoner −2 with anyone but halflings.
 
-## Shapeshift
+## Magic, powers and changing shape
 
-From level 7 a druid can fight in the shape of a beast. On the druid's turn in a fight, press **U** and click the green paw.
-To change back, click the standing person that takes the paw's place. Your level decides which beast you become.
+<a id="psionics"></a><a id="shapeshift"></a>[Magic](MAGIC.md) has all the rules for spells and mental powers:
 
-These are the rules for a druid without a kit. Each [druid kit](KITS.md#druid-kits) changes some of them, such as the number of changes or the healing.
+- [how to cast a spell](MAGIC.md#casting-a-spell) and [how many you can cast](MAGIC.md#spell-slots) before you must [rest](MAGIC.md#resting)
+- [what stops a spell](MAGIC.md#how-spells-work), and [how a preserver learns new ones](MAGIC.md#learning-preserver-spells)
+- [psionics](MAGIC.md#psionics), the powers of the mind, which everyone in the party has
+- [turning the undead](MAGIC.md#turning-the-undead), for clerics
 
-![Changing shape on USE](docs/shapeshift.png)
-
-| Druid level | Beast | AC | Movement | Attacks a round | Its poison |
-|---|---|---|---|---|---|
-| 2nd, a [Shapeshifter](KITS.md#shapeshifter) only | jaguar | 6 | 15 | two claws 1d3, a bite 1d8 | |
-| 7th | wyvern | 3 | 24, on the ground | a bite 2d8, a sting 1d6 | the sting kills its target, unless the target saves against poison |
-| 12th | mastyrial | 0 | 15 | two pincers 1d10, a bite 2d6, a sting 1d6 | the sting does 30 damage more, unless the target saves against poison |
-| 17th, in Wake of the Ravager | fire drake | −3 | 12 | two claws 1d10+10, a bite 3d8, a tail 4d8 | |
-
-- **How often**: you can become a beast three times a day, or four with a Wyrm Silk Robe. The paw's name shows how many changes are left.
-  Changing back doesn't count.
-- **Time**: each change takes your whole turn, and so does changing back.
-- **Healing**: each change gives you back 10 to 60% (1d6 × 10%) of the hit points you have lost. Changing back does too.
-- **How long**: you stay a beast until you change back, the fight ends or you fall to 0 HP. Dispel Magic can't end it.
-- **What stays the same**: your hit points, THAC0 and saves.
-- **What a beast can't do**: cast spells, use powers or use items.
-- **Your gear** does nothing until you change back, but nothing can destroy it either. A weapon that a spell put in your hand is gone.
-- **Spells on you**, such as Bless and Haste, still work. Armor and Barkskin count if they give a better AC than the beast's.
-  Graft Weapon's bonuses count for the beast's attacks. Erdlu Claw, Animal Affinity and Body Weaponry help only the jaguar's claws.
-- **As a mastyrial** you also heal 3 HP every round, and crushing weapons don't hurt you.
-
-While the computer controls a druid, the druid never changes shape.
-
-## Psionics
-
-Psionics are powers of the mind, and everyone in the party has some. You [pick them when you make a character](CHARACTERS.md#on-the-creation-screen)
-and [use them like spells](MAGIC.md#casting-a-spell). Each use costs psionic strength points (PSP).
-A psionicist's [proficiencies](CHARACTERS.md#proficiencies) can raise the scores, the PSP and the damage.
-
-Every power has a score, and the game rolls a d20 for each use. The power works if the roll is no higher than the score.
-A 1 always works and a 20 always fails. If it fails, you pay half the cost.
-The tables below give the score. "CON − 3" means your [Constitution](CHARACTERS.md#ability-scores) minus 3, so with CON 15 the power works on a roll of 12 or less.
-If you pick a power that you already know, its score goes up by 1.
-
-Some powers also cost PSP each round, until you [stop them](PLAYING-WITH-THE-MOD.md#what-the-screens-show) or run short.
-You get back 1 PSP every five minutes of game time, also when you travel or wait. A [rest](MAGIC.md#resting) gives you all of them back.
-
-The powers come in three disciplines:
-
-*Psychokinesis.* Mind over matter. The psionicist throws force at a foe, hurls things or tears
-them apart, holds a body still, and raises a barrier against blows.
-
-*Psychometabolism.* Mind over body. The psionicist turns flesh into armour or a weapon, grows
-stronger and faster, heals wounds and disease, and draws life from others or lends it to them.
-
-*Telepathy.* Mind against mind. The psionicist dominates foes or strikes at their minds, defends
-against such attacks, and hides from sight.
-
-The costs are the same in both games. Some [psionicist kits](KITS.md#psionicist-kits) change them.
-Domination costs more against a target of a higher level, and USE shows the least it can cost.
-
-**Psychokinesis**
-
-| Power | Score | PSP | Per round | Effect |
-|---|---|---|---|---|
-| Detonate | CON − 3 | 18 | | Does 1d10 to one target. The most fragile thing the target wears may break. A plain item breaks 70% of the time. |
-| Disintegrate | WIS − 4 | 40 | | Kills the target with 10,000 damage, unless it saves against death. |
-| Project Force | CON − 2 | 10 | | Does 1d6 plus the target's AC, or half if it saves against breath. |
-| Ballistic Attack | CON − 2 | 5 | | Does 1d6 if you hit. |
-| Control Body | CON − 2 | 8 | | The target fights for you for five rounds at −6 to hit, unless it saves against paralysis. |
-| Inertial Barrier | CON − 3 | 7 | 5 | [Weakens missiles, fire, acid, gas and some breath](MAGIC.md#wizard-spells) for everyone within 3 yards. |
-
-**Psychometabolism**
-
-| Power | Score | PSP | Per round | Effect |
-|---|---|---|---|---|
-| Animal Affinity | CON − 4 | 15 | 4 | You grow claws that do at least 1d10 damage. |
-| Energy Containment | CON − 2 | 10 | | For ten rounds, a save stops all damage from fire, cold and electricity. Your save's d20 counts double, and a failed save still halves the damage. |
-| Life Draining | CON − 3 | 11 | | Takes 1d6 HP from a victim and heals you. If that is more than you need, you have up to 10 HP above your maximum for an hour. |
-| Absorb Disease | CON − 3 | 12 | | Moves somebody's disease to you. |
-| Adrenalin Control | CON − 3 | 8 | 4 | [Raises your STR](MAGIC.md#wizard-spells). |
-| Biofeedback | CON − 2 | 6 | 3 | Your AC is 1 better, and each hit does 2 less damage to you, but at least 1. |
-| Body Weaponry | CON − 3 | 9 | 4 | Your bare arm does as much damage as a broadsword: 2d4, or 1d6+1 against a large foe. |
-| Cell Adjustment | CON − 3 | 5 | | Heals 1d4 and cures disease. |
-| Displacement | CON − 3 | 6 | 3 | Your AC is 2 better. |
-| Enhanced Strength | WIS − 3 | (24 − STR) × 2 | 8 | Raises your STR to 24, unless it is higher already. |
-| Flesh Armor | CON − 3 | 8 | 4 | Your skin turns into armour. It counts if it is better than the armour you wear. The table below gives its AC. |
-| Graft Weapon | CON − 5 | 10 | 1 | Your weapon has +1 to hit and +1 damage. Meanwhile you can't pick pockets or locks, or climb. |
-| Lend Health | CON − 1 | 4 | | Heals somebody with your own HP. You keep at least 5. |
-| Share Strength | CON − 4 | 6 | 2 | Until it ends, you give up 2 STR for each point somebody else gains. You keep at least 3, and they can't pass 24. |
-
-**Telepathy**
-
-| Power | Score | PSP | Per round | Effect |
-|---|---|---|---|---|
-| Domination | WIS − 4 | 3, 8, 13 or 18 | | In a fight, charms the target for five rounds unless it saves. |
-| Mass Domination | WIS − 6 | 3, 8, 13 or 18 | | Up to five targets fight for you for ten rounds. Each can save. You pay once. |
-| Psychic Crush (attack) | WIS − 4 | 7 | | The target takes 1d8, unless it saves. |
-| Superior Invisibility | INT − 5 | 5 | 5 | You stay invisible until you have attacked 15 times. |
-| Ego Whip (attack) | WIS − 3 | 4 | | The target can't attack or cast harmful spells for 1d4 rounds. |
-| Id Insinuation (attack) | WIS − 4 | 5 | | Paralyses the target for 1d4 rounds of a fight. |
-| Mind Bar | INT − 2 | 6 | 4 | Three times in four, a spell or power aimed at your mind does nothing. |
-| Psionic Blast (attack) | WIS − 5 | 10 | | The target falls to one fifth of its maximum HP, unless it saves. See below. |
-| Synaptic Static | INT − 4 | 15 | 10 | Any power that a friend or a foe uses within 90 yards may fail. You can't use your other powers meanwhile. |
-
-A thri-kreen's Animal Affinity and Body Weaponry change its claws, not its bite.
-The victim of Psionic Blast only imagines the damage. When the fight ends, party members who are Okay or Out Cold get the HP back.
-Until then, a hit that would kill them only knocks them out. Disintegrate still kills them.
-
-**Flesh Armor's AC** depends on your class. A psionicist has AC 10 minus their psionicist level, so AC 4 at level 6. For everyone else it depends on the d20 that you
-roll to use the power. If you roll exactly your score, the AC is 1 better than in this table:
-
-| Your roll | 1 | 2 | 3–4 | 5–6 | 7–8 | 9–10 | 11 or more |
-|---|---|---|---|---|---|---|---|
-| AC | 9 | 8 | 7 | 6 | 5 | 4 | 3 |
-
-**Telepathic defences** work by themselves against the four powers marked "attack". You don't have to use them.
-For each attack the game takes the best one that guards the victim and can be paid for. If two are equally good, it takes the cheaper.
-Everyone has Mind Blank, which costs nothing.
-
-| Defence | Score | PSP | Guards |
-|---|---|---|---|
-| Tower of Iron Will | WIS − 2 | 6 | its owner |
-| Mental Barrier | WIS − 2 | 3 | its owner |
-| Intellect Fortress | WIS − 3 | 4 | its owner, and the party members a square from it (its owner pays) |
-| Thought Shield | WIS − 3 | 1 | its owner |
-| Mind Blank | WIS − 7 | none | everyone, always on |
+From level 7 a druid can also [fight in the shape of a beast](CHARACTERS.md#shapeshift).
 
 ## Equipment
 

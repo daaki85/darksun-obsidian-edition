@@ -48,10 +48,10 @@ wrong](https://github.com/daaki85/darksun-recompiled/blob/main/docs/PLAYING.md#w
 **Updating?** Unzip the new version into a folder of its own, not over the old one: `C:\Games\Recompiled-0.3.8`, say,
 with your old folder still in `C:\Games`. When you click a game marked OBSIDIAN EDITION, Dark Sun Recompiled asks
 about the old folder. Choose **New version**, and it first copies your options, Journal, named saves and the maps you made. If it doesn't
-ask, or you play in DOSBox, [copy them yourself](obsidian-edition/README.md#updating).
+ask, or you play in DOSBox, [copy them yourself](obsidian-edition/SAVES.md#updating).
 
 **Do you change between DOSBox and Dark Sun Recompiled?** They may read [different copies of the same
-save](obsidian-edition/README.md#where-your-saves-are). Back up both games before you change.
+save](obsidian-edition/SAVES.md#where-your-saves-are). Back up both games before you change.
 
 ## Documentation
 

@@ -277,9 +277,9 @@ See [falling, dying and raising the dead](PLAYER-GUIDE.md#falling-dying-and-rais
 | `Cilla knows Armor.` | A spell that one of that party starts with. |
 | `Gerakis's Leg Armor is now counted as worn (it had been counted as held, and gave no AC)` | An older version of the mod had stored it wrongly. Now it protects Gerakis. |
 | `Tamar, a Healer, knows the spells of the sphere of the cosmos: Abjure, Cloak of Bravery, ...` | The spells that the kit adds to an older character. |
-| `Memory is running low: 23 KB spare with the map open. When it runs out, the game stops with "Out of memory". Save and restart the game soon, and all of it is free again.` | Save and restart soon. See [troubleshooting](README.md#when-something-goes-wrong). |
+| `Memory is running low: 23 KB spare with the map open. When it runs out, the game stops with "Out of memory". Save and restart the game soon, and all of it is free again.` | Save and restart soon. See [troubleshooting](SAVES.md#troubleshooting). |
 | `Memory is in pieces: 40 KB spare with the map open, but the largest piece is 20,000 bytes. ...` | There is enough memory, but only in small pieces. Save and restart soon. |
-| `Dark Sun Recompiled's window has stopped answering (8 s). A freeze report is saved in ...` | The game has frozen. Please [send the report](README.md#crash-freeze-and-item-reports). |
+| `Dark Sun Recompiled's window has stopped answering (8 s). A freeze report is saved in ...` | The game has frozen. Please [send the report](SAVES.md#crash-freeze-and-item-reports). |
 | `AC of Gerakis against Wild Mul: 8 (base 10, armour -1, DEX -1, other +0)` | How the game worked out this AC. This line and the rolls below it show only with **Show unlabelled rolls** on. |
 | `Dice: 1d8 = [3] = 3` | Dice that the log couldn't match to anything. |
 | `Script roll: 0-9 = 4 (script position 1234)` | A roll in the story. It starts at 0. |
@@ -288,7 +288,7 @@ See [falling, dying and raising the dead](PLAYER-GUIDE.md#falling-dying-and-rais
 | `(The Loader blocked a faulty change to the game's memory: ...)` | The Loader refused to make an unsafe change. Please put this line in a report. |
 | `Loader error in the dice log: ...; it carries on` | The log may have a gap here. Please report it if it comes back. `(12 rolls came too fast to record)` is a gap too. |
 
-If an item vanishes in either game, the log warns you: `Obsidian Dagger is gone from Ar'Anda's left hand: ... An item report is saved in ...`. The line names the item's last place and the file. Please [send us the report](README.md#crash-freeze-and-item-reports).
+If an item vanishes in either game, the log warns you: `Obsidian Dagger is gone from Ar'Anda's left hand: ... An item report is saved in ...`. The line names the item's last place and the file. Please [send us the report](SAVES.md#crash-freeze-and-item-reports).
 
 ## In Wake of the Ravager
 

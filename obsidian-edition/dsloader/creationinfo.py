@@ -1,7 +1,7 @@
 """The text of the wide character creation's information panel (Dark Sun Recompiled), read from
 the manual itself so the two never differ: each class's line and "How it plays" from
-CHARACTERS.md's class sections, each kit's description from its "Kits." paragraphs and the
-multiclass kits' section, and each kit's gains and costs from KITS.md's tables.
+CHARACTERS.md's class sections, each kit's description from the line in italics under its heading in
+KITS.md, and its gains and costs from that page's tables.
 
 The program shows the entry of the character being made, as its sheet has it: a kit when one is
 chosen, else its class (or classes). The index is plain ASCII in the game's letters, one record a
@@ -90,9 +90,9 @@ def entries(characters: Optional[str] = None, kits_md: Optional[str] = None) -> 
     with open(characters or os.path.join(HERE, "CHARACTERS.md"), encoding="utf-8") as f:
         g = f.read().splitlines()
     with open(kits_md or os.path.join(HERE, "KITS.md"), encoding="utf-8") as f:
-        rows = _rows(f.read().splitlines())
+        kits = f.read().splitlines()
+    rows = _rows(kits)
     out: List[Tuple[str, Dict[str, str]]] = []
-    descriptions: Dict[str, str] = {}
     for cls, name in game.CREATION_CLASS_NAMES.items():
         body = _section(g, "### " + name)
         paras = _paragraphs(body)
@@ -103,17 +103,6 @@ def entries(characters: Optional[str] = None, kits_md: Optional[str] = None) -> 
         out.append(("class %d" % cls, {
             "title": name, "text": plain(plays[len("**How it plays.**"):]),
             "need": plain("; ".join(need) + "; hit die " + fields[0])}))
-        if "**Kits.**" in body:
-            for p in _paragraphs(body[body.index("**Kits.**") + 1:]):
-                m = re.match(r"\*([^*]+)\.\* (.*)", p)
-                if m:
-                    descriptions[m.group(1)] = m.group(2)
-    for p in _paragraphs(_section(g, "### Multiclass kits")):
-        names = re.findall(r"\*([^*]+)\*", p.split("(")[0])
-        m = re.match(r"(?:\*[^*]+\*(?: and )?)+ \([^)]*\)\. (.*)", p)
-        if names and m:
-            for n in names:
-                descriptions[n] = m.group(1)
     for group, names in kitpages.KITS.items():
         if group in kitpages.MULTI:
             race, classes = kitpages.MULTI[group]
@@ -123,8 +112,9 @@ def entries(characters: Optional[str] = None, kits_md: Optional[str] = None) -> 
         for n, name in enumerate(names, 1):
             cells = rows[name]
             need = cells[0] if group in kitpages.MULTI else game.CREATION_CLASS_NAMES[group]
+            about = next(p for p in _paragraphs(_section(kits, "#### " + name)) if re.fullmatch(r"\*[^*]+\*", p))
             out.append(("%s %d" % (key, n), {
-                "title": name, "text": _sentences(plain(descriptions[name]), 2), "need": plain(need),
+                "title": name, "text": _sentences(plain(about), 2), "need": plain(need),
                 "gives": plain(cells[-2]), "costs": plain(cells[-1])}))
     return out
 
@@ -201,13 +191,13 @@ def _weapons(wield: str) -> str:
 
 
 def spheres_and_disciplines(characters: Optional[str] = None,
-                            guide: Optional[str] = None) -> List[Tuple[str, Dict[str, str]]]:
+                            magic: Optional[str] = None) -> List[Tuple[str, Dict[str, str]]]:
     """The priests' spheres (a short description, what each may wield) and the psionic disciplines
     (a short description), from CHARACTERS.md's Cleric section and its weapons by sphere, and
-    PLAYER-GUIDE.md's Psionics section."""
+    MAGIC.md's Psionics section."""
     with open(characters or os.path.join(HERE, "CHARACTERS.md"), encoding="utf-8") as f:
         g = f.read().splitlines()
-    with open(guide or os.path.join(HERE, "PLAYER-GUIDE.md"), encoding="utf-8") as f:
+    with open(magic or os.path.join(HERE, "MAGIC.md"), encoding="utf-8") as f:
         rules = f.read().splitlines()
     out: List[Tuple[str, Dict[str, str]]] = []
     cleric = _section(g, "### Cleric")

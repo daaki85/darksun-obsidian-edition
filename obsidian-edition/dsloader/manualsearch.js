@@ -18,7 +18,7 @@
   window.addEventListener("resize", fit);
   if (window.ResizeObserver) new ResizeObserver(fit).observe(bar);  // (the fonts loaded, the row wrapped)
 
-  // The bar's drop-down menus: one open at a time, closed by a click elsewhere or Escape.
+  // The bar's drop-down menus: one open at a time, closed by a click elsewhere, on one of its links or by Escape.
   var menus = document.querySelectorAll("details.menu");
   menus.forEach(function (m) {
     m.addEventListener("toggle", function () {
@@ -30,7 +30,7 @@
     });
   });
   document.addEventListener("click", function (ev) {
-    menus.forEach(function (m) { if (m.open && !m.contains(ev.target)) m.open = false; });
+    menus.forEach(function (m) { if (m.open && (!m.contains(ev.target) || ev.target.closest("a"))) m.open = false; });
   });
   document.addEventListener("keydown", function (ev) {
     if (ev.key === "Escape") menus.forEach(function (m) { if (m.open) { m.open = false; m.querySelector("summary").focus(); } });

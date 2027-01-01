@@ -26,7 +26,7 @@ The light at the top tells you how things stand:
 - **Amber**: Dark Sun Recompiled is building the game. The line beside the light shows how far it is and the time left. If the build stops, the window of Dark Sun Recompiled says why.
 - **Green**: the Loader is connected to the game. If the light stays dark while you play, click **Reconnect**.
 
-The top bar also sets the size of the game window and of the text. **Help** opens this manual. In the Journal, in the dice log while you play, or in a section of Options, it opens at the part about it. **Freeze report** makes a [report](README.md#crash-freeze-and-item-reports) of a game that hangs.
+The top bar also sets the size of the game window and of the text. **Help** opens this manual. In the Journal, in the dice log while you play, or in a section of Options, it opens at the part about it. **Freeze report** makes a [report](SAVES.md#crash-freeze-and-item-reports) of a game that hangs.
 
 ### The Characters tab
 
@@ -79,13 +79,13 @@ The games number their save files, so you can't tell them apart in the folder. T
 
 - **To see the copies**, open **Options → Saves** and click **Open Shattered Lands' saves** or **Open Wake of the Ravager's saves**.
 - **When you save over a slot**, its old copy moves to **Earlier saves**, with the date in its name. The Loader never deletes a copy, so remove the ones you don't need yourself.
-- **To put a save back**, click **Put a save in a slot...** and pick a copy or any other [save of either game](README.md#compatibility-with-older-saves). Then choose the page and slot. If the slot is taken, the Loader asks first and moves its save to **Earlier saves**. It refuses a save that is cut short, and the slot stays as it was.
+- **To put a save back**, click **Put a save in a slot...** and pick a copy or any other [save of either game](SAVES.md#compatibility-with-older-saves). Then choose the page and slot. If the slot is taken, the Loader asks first and moves its save to **Earlier saves**. It refuses a save that is cut short, and the slot stays as it was.
 
 If a copy fails, because the drive is full for example, the line at the top of the Loader tells you. Without the Loader window, look in `play.log`. See also [saves in Wake](RAVAGER.md#saves-in-the-sequel).
 
 ### New versions
 
-A line under the title tells you when a newer version is out. Click **Open its page** to go to the download page. [Updating](README.md#updating) has the steps. The Loader never installs anything by itself. If you use Dark Sun Recompiled, the mod comes with it, and its start screen may show the line instead.
+A line under the title tells you when a newer version is out. Click **Open its page** to go to the download page. [Updating](SAVES.md#updating) has the steps. The Loader never installs anything by itself. If you use Dark Sun Recompiled, the mod comes with it, and its start screen may show the line instead.
 
 **Stop telling me** hides the line. Turn it back on under **Options → What runs the game**.
 

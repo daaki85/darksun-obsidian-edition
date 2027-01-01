@@ -2297,7 +2297,7 @@ Nobody has to die. 5,000 XP and Ular's Collar (what it does now is above). [DRAJ
 
 - **New: Shapeshift**, a green button on a druid's USE screen in a fight: a wyvern from 7th level, a mastyrial from 12th, in Wake of the
   Ravager a fire drake from 17th. Three changes a day, each taking the turn and healing 10 to 60% of the druid's wounds, and
-  again on changing back ([the rules](obsidian-edition/PLAYER-GUIDE.md#shapeshift)). Icons drawn by Codex (#1658).
+  again on changing back ([the rules](obsidian-edition/CHARACTERS.md#shapeshift)). Icons drawn by Codex (#1658).
 - **New: the change is seen** (branch `claude/shapeshift-change-seen`): the druid crouches, dust coils up and the beast grows out of it, and
   the same backwards on changing back. Every druid's figure has its own frames for each beast (`shapeanim.py`).
 - **Fixed: the Loader** (both games, found on the way): a save made without the mod's figures, loaded with them, had the party stand

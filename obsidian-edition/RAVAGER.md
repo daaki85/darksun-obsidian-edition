@@ -43,7 +43,7 @@ The Loader can use 16 places of Wake's list for a transfer, and the four charact
 - **Gear.** Weapons, armour and magic items keep their powers. A scroll becomes Wake's scroll or spellbook of the same spell. Quest items, and scrolls of spells that Wake hasn't got, become keepsakes, which you can only carry and sell. You can still read letters: right-click one and press **USE**. Only weapons made by a spell stay behind. [What becomes of each item](ITEMS-RAVAGER.md#shattered-lands-items-in-the-sequel) (spoilers).
 - **Your story.** The people in Wake don't speak of what you did in Shattered Lands. Maps that players make for Wake can.
 
-**Don't delete `RAVITEMS.GFF`.** It holds the items that the Loader made for Wake, and it lies beside Wake's saves. Without it your party would lose them. If it's missing, the Loader names the characters and saves that need it. [Updating from 2.21.7 or older?](README.md#updating) Copy it from the old Loader's `dos` folder.
+**Don't delete `RAVITEMS.GFF`.** It holds the items that the Loader made for Wake, and it lies beside Wake's saves. Without it your party would lose them. If it's missing, the Loader names the characters and saves that need it. [Updating from 2.21.7 or older?](SAVES.md#updating) Copy it from the old Loader's `dos` folder.
 
 **Did your party cross before 3.0.0?** Their letters can be read now. For their money, their story and items that a map maker changed, take them across again and start a new game. If a dead member shows as **Animated** there, load the game once. That makes them Dead, and then you can try Raise Dead.
 
@@ -98,9 +98,17 @@ Everything in [Features and changes](FEATURES.md) works in both games, unless an
 ### Travelling and shopping
 
 - For the forest, take the road to Humbleton, which is two hours from Tyr. For the Jann Oasis, ask the caravan master at Tyr's main gate. The caravan takes ten days, and ten more to come back.
-- After dark, feyrs hunt in the streets of Tyr. In Shadow Square elves trade and gamble until morning.
 - You can rest at a fire ring, or in a room that you have paid for [at an inn](MAGIC.md#resting).
 - Shops take 10% off on festival days. Some shopkeepers have another reason to lower the price: Tasarla does it for friends of the Veiled Alliance. That comes on top of the discount for your leader's Charisma.
+
+### Tyr at night
+
+This happens only with the option [Day and night](PLAYING-WITH-THE-MOD.md#day-and-night) on, between 18:00 and 06:00.
+
+- **Feyrs.** Once a night one to four feyrs hunt in Tyr, near the Pyramid, in the middle street or on the south road. Each has 18 HP and AC 2, bites for 1d4 and is worth 975 XP. If you fail a save against spells, you flee from them for 2d6 rounds.
+- **The Great Feyr.** Every third night, but never the first time, one Great Feyr comes instead. It has 100 HP, AC −2 and four bites for 2d6, and is worth 13,000 XP.
+- At dawn those that are left disappear, and give no XP. Once the Mistress of the Garden is dead, no more come.
+- **Shadow Square.** Elves dance there, while the usual shops and quests go on. The Elven Gambler bets you 5, 20 or 50 ceramic pieces on two dice each, and wins a tie. South of the fire, the Night Trader sells [twelve things](ITEMS-RAVAGER.md#scrolls-spellbooks-bracelets-potions-and-fruit-in-the-sequel), new ones each evening. If you attack one elf, they all run. They come back at night, once you have been there by day.
 
 ### House Gazit
 

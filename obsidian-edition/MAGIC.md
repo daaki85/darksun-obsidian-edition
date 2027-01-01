@@ -9,13 +9,14 @@ This page tells how to cast spells, who can learn which, and what each one does.
 - [Who can resist a spell, and when it can miss](#how-spells-work)
 - [Wizard spells, level by level](#wizard-spells)
 - [Priest spells](#priest-spells): [who gets which](#who-gets-which-priest-spells) and [what they do](#what-priest-spells-do)
-- [Turn the undead](#turning-the-undead) and [look up an effect](#status-effects)
+- [Turn the undead](#turning-the-undead)
+- [Psionic powers](#psionics)
+- [Look up an effect](#status-effects)
 - [The spells that the mod adds](#the-mods-new-spells)
-- [Psionic powers](PLAYER-GUIDE.md#psionics)
 
 ## Casting a spell
 
-1. In a fight, wait for the turn of the person who is to cast. Then press **U** or click **USE**. Outside a fight, press **U** and click
+1. <a id="magic"></a><a id="quick-reference"></a><a id="choosing-a-spell-in-combat"></a>In a fight, wait for the turn of the person who is to cast. Then press **U** or click **USE**. Outside a fight, press **U** and click
    the person's portrait in the window.
 2. Choose **MAGE** for wizard spells, **CLERIC** for priest spells or **PSIONIC** for mental powers. Click **LEVEL** until you
    see the page you want. The game remembers your last page.
@@ -29,7 +30,7 @@ This page tells how to cast spells, who can learn which, and what each one does.
    - For a spell that works by touch, stand next to the creature first.
    - In Wake of the Ravager a wall needs two clicks, one for each end.
 
-You can look up every [wizard spell](#wizard-spells), [priest spell](#what-priest-spells-do) and [psionic power](PLAYER-GUIDE.md#psionics) by name.
+You can look up every [wizard spell](#wizard-spells), [priest spell](#what-priest-spells-do) and [psionic power](#psionics) by name.
 
 ### Spell slots
 
@@ -217,7 +218,7 @@ less from it.
   the THAC0 of a fighter of your level.
 - **Hostile touches:** Chill Touch, Shocking Grasp, Vampiric Touch, the Cause Wounds spells, Cause Disease and Poison. Your STR counts for them.
 - **No attack roll** is needed for Magic Missile, Flame Arrow, a spell over an area or in a cone, a touch on one of your side or a psionic power
-  other than Ballistic Attack. There can still be a saving throw, and a psionic power needs [a power check](PLAYER-GUIDE.md#psionics).
+  other than Ballistic Attack. There can still be a saving throw, and a psionic power needs [a power check](#psionics).
 
 **Some creatures are immune to a spell.** It then does nothing, and no saving throw is rolled. The dice log tells why.
 
@@ -228,9 +229,17 @@ less from it.
   against illusions.
 - **A fire cleric** of level 5 or more takes no harm from fire in Shattered Lands. Poison, draining and mind spells [do nothing to the undead](PLAYER-GUIDE.md#monsters).
 
+#### Haste and age
+
+**Haste can kill.** It is a shock to the body, and everyone it speeds up must survive it. The chance depends on CON: 85% at 13, 88% at 14,
+90% at 15, 95% at 16, 97% at 17 and 99% from 18 to 24. At 25 it is certain. A party member who survives is a year older.
+
+Restore Youth takes back years that magic added, up to one for each level of the caster. The character must survive the same shock, or die.
+If magic has added no years, nothing happens.
+
 ## Wizard spells
 
-Preservers learn these. In the tables "level" means your [caster level](#how-spells-work), and the damage of a spell counts it only up to 10. Words like Stuck are under
+<a id="spell-effects"></a>Preservers learn these. In the tables "level" means your [caster level](#how-spells-work), and the damage of a spell counts it only up to 10. Words like Stuck are under
 [status effects](#status-effects). The mod adds the spells in ***bold italics***.
 
 Some spells are only in one of the two games, and have its name after them. Some names differ a little in Wake. Flame Arrow is Flaming Arrow there, for example.
@@ -294,7 +303,7 @@ Preservers can cast these from class level 5.
 | Dispel Magic | Tries to end each magical effect on everyone in its area, your friends too, one by one. |
 | Fireball | Does 1d6 fire damage per level to everyone in its area, or half with a save. |
 | Flame Arrow | Shoots one bolt for every five levels, and at least one. You choose a target for each. A bolt does 1d6 damage and 4d6 fire damage, and the target gets no save. |
-| Haste | Your side has twice the movement and attacks and +2 initiative, for three rounds and one more per level. Each of them [grows a year older, and it can kill them](CHARACTERS.md#ages). |
+| Haste | Your side has twice the movement and attacks and +2 initiative, for three rounds and one more per level. Each of them [grows a year older, and it can kill them](#haste-and-age). |
 | Hold Person | Up to four people can't move for two rounds per level, unless they save. It [doesn't work on monsters](#how-spells-work). |
 | Hold Undead | Holds up to three undead of your level or lower for 1d4 rounds and one more per level. Each gets a save. |
 | Lightning Bolt | Does 1d6 lightning damage per level to everyone in its path, or half with a save. |
@@ -473,7 +482,7 @@ The spray also blinds creatures below 8 hit dice for 2 to 8 rounds. Your party r
 
 ### Who gets which priest spells
 
-Clerics, druids and rangers cast priest spells. They get the common spells in the first table, and those of their element in the second. Three kits change that:
+<a id="cleric-spells"></a><a id="spell-lists"></a>Clerics, druids and rangers cast priest spells. They get the common spells in the first table, and those of their element in the second. Three kits change that:
 
 - An [Elementalist](KITS.md#elementalist) gets two elements.
 - A [Healer](KITS.md#healer), a cleric of water, gets the druids' column as well, but never learns Cause Wounds, Poison and [spells like them](KITS.md#healer).
@@ -501,7 +510,7 @@ Clerics, druids and rangers cast priest spells. They get the common spells in th
 
 #### Priest lists in Wake of the Ravager
 
-Priests have the common spells above and these more:
+<a id="wake-of-the-ravager"></a>Priests have the common spells above and these more:
 
 | Level | Every priest, more | Druids only, more |
 |---|---|---|
@@ -608,7 +617,7 @@ Clerics and druids can cast these ten from class level 11. Shattered Lands has t
   target 1 to 4 hit points short of full health.
 - **Harm** (by touch) leaves the victim with 1d4 hit points and a disease. There is no save. [Healers](KITS.md#healer) and
   [Lifebinders](KITS.md#lifebinder) never learn it.
-- **Restore Youth** (by touch) takes back up to one year that magic added for each caster level. [It can kill, as Haste can](CHARACTERS.md#ages).
+- **Restore Youth** (by touch) takes back up to one year that magic added for each caster level. [It can kill, as Haste can](#haste-and-age).
 - **Blade Barrier** does 8d8 damage to everyone in it or going through it, unless they save. It hurts your party too, and
   stays for 3 rounds per caster level.
 - **Whirlwind** stays in one place for a round per caster level, and nothing can be shot or cast through it. When it appears, and at the start of
@@ -626,7 +635,7 @@ Clerics and druids can cast these ten from class level 11. Shattered Lands has t
 
 #### Priest spells only in Wake
 
-| Spell | What it does |
+| <a id="cleric-spells-only-in-wake"></a>Spell | What it does |
 |---|---|
 | Air Lens | Burns a target with gathered sunlight. |
 | Altruism | Gives your hit points to somebody else. You keep at least 5. |
@@ -666,7 +675,7 @@ Clerics and druids can cast these ten from class level 11. Shattered Lands has t
 
 #### Levels 8 to 10 in Wake
 
-- **Reverse Winds** gives every missile shot into, out of or inside its area −5 to hit, for 100 rounds per caster level. Neither side is spared.
+- <a id="other-high-spells-in-wake"></a>**Reverse Winds** gives every missile shot into, out of or inside its area −5 to hit, for 100 rounds per caster level. Neither side is spared.
 - **Disruption** stops the enemies it reaches from casting for the rest of the fight, with no save. It spreads from the point you click, so aim at
   the middle of them.
 - **Insect Host** does 5 damage each round to everyone in its area, and they can't cast in that round.
@@ -682,7 +691,7 @@ Clerics and druids can cast these ten from class level 11. Shattered Lands has t
 
 ## Turning the undead
 
-A cleric can drive the undead away. Click **Turn Undead** in the USE window. It uses no slot, but it takes the whole turn, and outside a
+<a id="adds-turning-table"></a>A cleric can drive the undead away. Click **Turn Undead** in the USE window. It uses no slot, but it takes the whole turn, and outside a
 fight it starts one.
 
 The game rolls a d20 for each undead in reach. To see what it needs, find the undead's [hit dice](PLAYER-GUIDE.md#glossary) on the left of
@@ -708,6 +717,101 @@ the table and your cleric's level at the top. At night every undead counts as on
 | 10 | --- | --- | --- | --- | --- | --- | 20 | 19 | 16 | 13 | 10 | 7 |
 | 11 or more | --- | --- | --- | --- | --- | --- | --- | 20 | 19 | 16 | 13 | 10 |
 
+## Psionics
+
+Psionics are powers of the mind, and everyone in the party has some. You [pick them when you make a character](CHARACTERS.md#on-the-creation-screen)
+and [use them like spells](#casting-a-spell). Each use costs psionic strength points (PSP).
+A psionicist's [proficiencies](CHARACTERS.md#proficiencies) can raise the scores, the PSP and the damage.
+
+Every power has a score, and the game rolls a d20 for each use. The power works if the roll is no higher than the score.
+A 1 always works and a 20 always fails. If it fails, you pay half the cost.
+The tables below give the score. "CON − 3" means your [Constitution](CHARACTERS.md#ability-scores) minus 3, so with CON 15 the power works on a roll of 12 or less.
+If you pick a power that you already know, its score goes up by 1.
+
+Some powers also cost PSP each round, until you [stop them](PLAYING-WITH-THE-MOD.md#what-the-screens-show) or run short.
+You get back 1 PSP every five minutes of game time, also when you travel or wait. A [rest](#resting) gives you all of them back.
+
+The powers come in three disciplines:
+
+*Psychokinesis.* Mind over matter. The psionicist throws force at a foe, hurls things or tears
+them apart, holds a body still, and raises a barrier against blows.
+
+*Psychometabolism.* Mind over body. The psionicist turns flesh into armour or a weapon, grows
+stronger and faster, heals wounds and disease, and draws life from others or lends it to them.
+
+*Telepathy.* Mind against mind. The psionicist dominates foes or strikes at their minds, defends
+against such attacks, and hides from sight.
+
+The costs are the same in both games. Some [psionicist kits](KITS.md#psionicist-kits) change them.
+Domination costs more against a target of a higher level, and USE shows the least it can cost.
+
+**Psychokinesis**
+
+| Power | Score | PSP | Per round | Effect |
+|---|---|---|---|---|
+| Detonate | CON − 3 | 18 | | Does 1d10 to one target. The most fragile thing the target wears may break. A plain item breaks 70% of the time. |
+| Disintegrate | WIS − 4 | 40 | | Kills the target with 10,000 damage, unless it saves against death. |
+| Project Force | CON − 2 | 10 | | Does 1d6 plus the target's AC, or half if it saves against breath. |
+| Ballistic Attack | CON − 2 | 5 | | Does 1d6 if you hit. |
+| Control Body | CON − 2 | 8 | | The target fights for you for five rounds at −6 to hit, unless it saves against paralysis. |
+| Inertial Barrier | CON − 3 | 7 | 5 | [Weakens missiles, fire, acid, gas and some breath](#wizard-spells) for everyone within 3 yards. |
+
+**Psychometabolism**
+
+| Power | Score | PSP | Per round | Effect |
+|---|---|---|---|---|
+| Animal Affinity | CON − 4 | 15 | 4 | You grow claws that do at least 1d10 damage. |
+| Energy Containment | CON − 2 | 10 | | For ten rounds, a save stops all damage from fire, cold and electricity. Your save's d20 counts double, and a failed save still halves the damage. |
+| Life Draining | CON − 3 | 11 | | Takes 1d6 HP from a victim and heals you. If that is more than you need, you have up to 10 HP above your maximum for an hour. |
+| Absorb Disease | CON − 3 | 12 | | Moves somebody's disease to you. |
+| Adrenalin Control | CON − 3 | 8 | 4 | [Raises your STR](#wizard-spells). |
+| Biofeedback | CON − 2 | 6 | 3 | Your AC is 1 better, and each hit does 2 less damage to you, but at least 1. |
+| Body Weaponry | CON − 3 | 9 | 4 | Your bare arm does as much damage as a broadsword: 2d4, or 1d6+1 against a large foe. |
+| Cell Adjustment | CON − 3 | 5 | | Heals 1d4 and cures disease. |
+| Displacement | CON − 3 | 6 | 3 | Your AC is 2 better. |
+| Enhanced Strength | WIS − 3 | (24 − STR) × 2 | 8 | Raises your STR to 24, unless it is higher already. |
+| Flesh Armor | CON − 3 | 8 | 4 | Your skin turns into armour. It counts if it is better than the armour you wear. The table below gives its AC. |
+| Graft Weapon | CON − 5 | 10 | 1 | Your weapon has +1 to hit and +1 damage. Meanwhile you can't pick pockets or locks, or climb. |
+| Lend Health | CON − 1 | 4 | | Heals somebody with your own HP. You keep at least 5. |
+| Share Strength | CON − 4 | 6 | 2 | Until it ends, you give up 2 STR for each point somebody else gains. You keep at least 3, and they can't pass 24. |
+
+**Telepathy**
+
+| Power | Score | PSP | Per round | Effect |
+|---|---|---|---|---|
+| Domination | WIS − 4 | 3, 8, 13 or 18 | | In a fight, charms the target for five rounds unless it saves. |
+| Mass Domination | WIS − 6 | 3, 8, 13 or 18 | | Up to five targets fight for you for ten rounds. Each can save. You pay once. |
+| Psychic Crush (attack) | WIS − 4 | 7 | | The target takes 1d8, unless it saves. |
+| Superior Invisibility | INT − 5 | 5 | 5 | You stay invisible until you have attacked 15 times. |
+| Ego Whip (attack) | WIS − 3 | 4 | | The target can't attack or cast harmful spells for 1d4 rounds. |
+| Id Insinuation (attack) | WIS − 4 | 5 | | Paralyses the target for 1d4 rounds of a fight. |
+| Mind Bar | INT − 2 | 6 | 4 | Three times in four, a spell or power aimed at your mind does nothing. |
+| Psionic Blast (attack) | WIS − 5 | 10 | | The target falls to one fifth of its maximum HP, unless it saves. See below. |
+| Synaptic Static | INT − 4 | 15 | 10 | Any power that a friend or a foe uses within 90 yards may fail. You can't use your other powers meanwhile. |
+
+A thri-kreen's Animal Affinity and Body Weaponry change its claws, not its bite.
+The victim of Psionic Blast only imagines the damage. When the fight ends, party members who are Okay or Out Cold get the HP back.
+Until then, a hit that would kill them only knocks them out. Disintegrate still kills them.
+
+**Flesh Armor's AC** depends on your class. A psionicist has AC 10 minus their psionicist level, so AC 4 at level 6. For everyone else it depends on the d20 that you
+roll to use the power. If you roll exactly your score, the AC is 1 better than in this table:
+
+| Your roll | 1 | 2 | 3–4 | 5–6 | 7–8 | 9–10 | 11 or more |
+|---|---|---|---|---|---|---|---|
+| AC | 9 | 8 | 7 | 6 | 5 | 4 | 3 |
+
+**Telepathic defences** work by themselves against the four powers marked "attack". You don't have to use them.
+For each attack the game takes the best one that guards the victim and can be paid for. If two are equally good, it takes the cheaper.
+Everyone has Mind Blank, which costs nothing.
+
+| Defence | Score | PSP | Guards |
+|---|---|---|---|
+| Tower of Iron Will | WIS − 2 | 6 | its owner |
+| Mental Barrier | WIS − 2 | 3 | its owner |
+| Intellect Fortress | WIS − 3 | 4 | its owner, and the party members a square from it (its owner pays) |
+| Thought Shield | WIS − 3 | 1 | its owner |
+| Mind Blank | WIS − 7 | none | everyone, always on |
+
 ## Status effects
 
 ![Active spells on the Effects screen](docs/new-spells-effects.png)
@@ -715,7 +819,7 @@ the table and your cleric's level at the top. At night every undead counts as on
 | Effect | What it does |
 |---|---|
 | Blessed, Cursed | Bless gives +1 to hit and on saves. A curse ends it and gives −1 to hit, until Remove Curse. A Bless cast on somebody cursed makes up for the −1 while it lasts. |
-| Hasted | You have twice the movement and attacks, and +2 initiative. [Haste can kill](CHARACTERS.md#ages). |
+| Hasted | You have twice the movement and attacks, and +2 initiative. [Haste can kill](#haste-and-age). |
 | Slowed | You have half the movement and attacks, and lose every other turn. You have −4 to hit and −2 initiative, and your AC is 4 worse. |
 | Paralyzed | You lose every turn and fail every save. Every attack on you hits. |
 | Petrified (in Wake of the Ravager) | You are made of stone and lose every turn [until you are freed](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead). |
@@ -735,7 +839,7 @@ the table and your cleric's level at the top. At night every undead counts as on
 
 ## The mod's new spells
 
-The mod adds 30 spells to the games. They are in ***bold italics*** in the tables above.
+<a id="new-wizard-spells"></a><a id="new-wizard-spells-in-wake"></a><a id="new-priest-spells"></a>The mod adds 30 spells to the games. They are in ***bold italics*** in the tables above.
 
 | Game | Wizard spells | Priest spells of level 6 |
 |---|---|---|

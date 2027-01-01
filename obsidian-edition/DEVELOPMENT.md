@@ -215,7 +215,7 @@ python -c "from dsloader import ravager, ravspells; ravager.write_patched('WOTR_
 
 | Page | Made by | From |
 |---|---|---|
-| the manual, `manual/` | `python -m dsloader.manual` | the nineteen Markdown files in `manual.PAGES` |
+| the manual, `manual/` | `python -m dsloader.manual` | the twenty-one Markdown files in `manual.MENUS` |
 | the area editor's guide, `area-editor.html` | the same command | `AREA-EDITOR.md` |
 | the patch notes, `../patch-notes.html` | `python -m dsloader.patchnotes` | `../PATCH-NOTES.md` |
 
@@ -223,11 +223,14 @@ python -c "from dsloader import ravager, ravspells; ravager.write_patched('WOTR_
   `index.html`, made from `README.md`. It goes through a small page, `help-PART.html`, because Windows opens a file's
   address without its `#part`. **F1** in the area editor opens its guide, which stands outside the manual.
 - **Each page** has a bar of all the pages (the spoiler pages marked), a search box and an index of its sections. The bar
-  stays at the window's top as the page scrolls, in one row at every width: `manual.SHORT` has the names for a narrow
-  screen. `manualsearch.py` writes every section's text and the script that searches it into `manual/search.js`.
+  stays at the window's top as the page scrolls, in one row (two on a phone): `manual.MENUS` has the six menus, their names for a
+  narrow screen and their pages, and the eight tables of `FEATURES.md` stand in the **Mod features** menu (`manual.OPENED`).
+  `manualsearch.py` writes every section's text and the script that searches it into `manual/search.js`. A table's row that
+  starts with an anchor, as a feature's does, is an entry of its own.
 - **Links.** The generator rewrites them, not the Markdown: a link to another page of the manual goes to its HTML file, a
   picture to `../docs/`, and anything else of the repository to its GitHub address at the release's tag. Headings keep
-  GitHub's anchors (a repeated one `-1`, `-2`).
+  GitHub's anchors (a repeated one `-1`, `-2`). `<a id="NAME"></a>` in a line or at a row's start is an anchor too. When a
+  section moves or changes its name, leave its old anchor on the line that points to the new place, so old links still work.
 - **Markdown the generator doesn't know** shows raw. `tests/test_manual.py` looks for that, and for links that don't land.
 - **The patch notes' page** is one file to share, with a button that copies the Markdown. It goes to the release as an
   asset of its own.
@@ -509,10 +512,12 @@ sides must change together, take the signature up (`sig` in `dsclog.asm` and `HD
 
 ### A page or a section of the documentation
 
-- **A page of the manual** needs a row in `manual.PAGES` (its HTML name, its Markdown, its name in the
+- **A page of the manual** needs a row in `manual.MENUS`, in its menu (its HTML name, its Markdown, its name in the
   bar, and "spoilers" if it has them), `test_manual`'s count of pages, a link to it from the README,
   and `python -m dsloader.manual`. A page that should not ship goes in `.gitattributes` with
   `export-ignore` instead, and in `test_doclinks`' list of them.
+- **A feature** is a row in one of the tables of `FEATURES.md`: an anchor of its name (`<a id="cahulaks"></a>**Cahulaks**`), what you get with
+  a link to the page that tells more, what the original games did, the game, and whether it can be turned off. Keep each cell to a line or two.
 - **A section a player's page explains** has its explanation under a `##` heading of the same name
   on a DEVELOPMENT page, and the player's section links to it. For Features, put the link in [Feature
   notes](#feature-notes) (`test_doclinks` checks).
@@ -661,6 +666,7 @@ These notes follow the [player list](FEATURES.md) in order.
 - [Shadows](DEVELOPMENT-GRAPHICS.md#shadows)
 - [Dust](DEVELOPMENT-GRAPHICS.md#dust)
 - [See-through figures](DEVELOPMENT-GRAPHICS.md#see-through-figures)
+- [Figures that move while they stand](DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand)
 - [Choosing an enemy: Tab, Enter and the rings](DEVELOPMENT-SCREENS.md#choosing-an-enemy-tab-enter-and-the-rings)
 - [Scrolling the map](DEVELOPMENT-SCREENS.md#scrolling-the-map)
 - [The view in fights](DEVELOPMENT-SCREENS.md#the-view-in-fights)
@@ -700,7 +706,7 @@ The first rows are in the Loader's own folder. From **your saves** on they are i
 | `area-test-saves` | only from the area editor's **Test from here**: your saves while a test runs, put back when it ends (or at the next start, if it was cut short). `made-in-test` in it keeps what was saved during your tests, and `from-before` your saves from before one, by name, if the Loader can't be sure the folder is still the tested game's or one of the kept copies is damaged |
 | `area-recovery-....json` | only from the area editor: a copy of a map not saved yet, offered at its next start if the editor was cut off; and beside it a small `area-editor-....lock`, by which the Loader knows that the editor still runs |
 | `play.log` | what went wrong, when the game was started with `Play Shattered Lands (no Loader window).bat` or `Play Wake of the Ravager (no Loader window).bat` |
-| `dos` | the Loader's helpers, and the patched copy of the game (`DSUNLOG.EXE`) with copies of its data; `PREPCACHE.JSON` notes what each copy was made from, so a copy whose game files, options and mod version are unchanged is kept for the next start instead of being made again. Some files in it are yours ([updating](README.md#updating)): `RAVITEMS.GFF`, the items made for Wake of the Ravager when a party is taken across, and `sl-area-items.json` and `wotr-area-items.json`, the numbers of the items you made for maps of your own |
+| `dos` | the Loader's helpers, and the patched copy of the game (`DSUNLOG.EXE`) with copies of its data; `PREPCACHE.JSON` notes what each copy was made from, so a copy whose game files, options and mod version are unchanged is kept for the next start instead of being made again. Some files in it are yours ([updating](SAVES.md#updating)): `RAVITEMS.GFF`, the items made for Wake of the Ravager when a party is taken across, and `sl-area-items.json` and `wotr-area-items.json`, the numbers of the items you made for maps of your own |
 | `game.lock`, `settings.lock` | the first keeps a second window of this Loader off the game being played, the second keeps two of them from saving your options at once. They stay there, empty |
 | `layouts`, `.dsloader-search.json` | only from the Memory tools ([DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#mapping-memory)) |
 | your saves, in the game folder and its `cloud_saves` if it has one | page 1 in the game's own `SAVE` files, pages 2 to 4 as `SAVB`, `SAVC` and `SAVD`, the quick saves and autosaves as `SAVQ` |

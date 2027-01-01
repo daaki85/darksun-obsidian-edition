@@ -8,23 +8,23 @@ and **Wake of the Ravager**, and says where the two differ.
 - [Making a party](#making-a-party)
   - [Ability scores](#ability-scores)
   - [Races](#races)
-  - [Ages](#ages)
   - [More than one class](#more-than-one-class)
-  - [On the creation screen](#on-the-creation-screen), [the ready-made party](#the-ready-made-party)
+  - [On the creation screen](#on-the-creation-screen), [the ready-made party](#the-ready-made-party), [adding characters](#adding-characters)
 - [The classes](#the-classes)
   - [What each class may use](#what-each-class-may-use), [starting gear](#starting-gear)
   - [Proficiencies](#proficiencies)
   - [Fighter](#fighter), [Gladiator](#gladiator), [Ranger](#ranger),
     [Thief](#thief), [Preserver](#preserver), [Cleric](#cleric),
     [Druid](#druid), [Psionicist](#psionicist)
+  - [Species enemies](#species-enemies), [thief skills by level](#thief-skills-by-level), [shapeshift](#shapeshift)
 - [Kits](#kits)
-  - [Multiclass kits](#multiclass-kits)
 - [Weapon specialization and attacks](#weapon-specialization-and-attacks)
 - [Experience and levels](#experience-and-levels)
   - [XP stops at the cap](#xp-stops-at-the-cap)
   - [In Wake of the Ravager](#in-wake-of-the-ravager)
   - [Hit points](#hit-points)
   - [THAC0 by level](#thac0-by-level)
+- [Ages](#ages)
 
 ## Making a party
 
@@ -45,7 +45,7 @@ You can leave everyone on **NO KIT** while you learn. If you'd like a kit, try [
 
 1. Pick a [race](#races). Left-click the large painting for the next race and right-click it for the one before. The race sets which [classes](#the-classes) you can choose.
 2. Click a class, or [more than one](#more-than-one-class). To change your mind, click it again first. Pick an [alignment](#races) too, which describes the character's values.
-3. The list under the classes has several pages, and its last line turns to the next. Pick a [discipline](PLAYER-GUIDE.md#psionics) there, a group of mental powers.
+3. The list under the classes has several pages, and its last line turns to the next. Pick a [discipline](MAGIC.md#psionics) there, a group of mental powers.
    Clerics, druids and rangers also pick an element, called a [sphere](#cleric). If you want [a kit](#kits), turn to the page called **KITS**.
 4. Click the die until you like the [scores](#ability-scores).
 5. Click **DONE** and [make the choices that follow](#on-the-creation-screen).
@@ -83,10 +83,7 @@ again, and press **RECALL** if you liked the stored one better. Changing the rac
 
 ![Store and recall a roll](docs/creation-store-recall.png)
 
-**A shop's prices** depend on your leader's CHA, so put somebody with charm in front. You pay 5% less at CHA 18, and another 5% less for
-each point above it. A [festival day](PLAYING-WITH-THE-MOD.md#festivals) takes off another 10%. The most that a shop takes off is 40%. In Wake of the
-Ravager some shopkeepers also lower the price for people they have a reason to like. When you sell, you get 60% of an item's price. A shop keeps the
-magic items you sell and the Eternal Light Coin, so you can buy those back. Anything else you sell is gone.
+[Shops ask less](PLAYING-WITH-THE-MOD.md#shops) if your leader has a CHA of 18 or more.
 
 ### Races
 
@@ -150,39 +147,6 @@ A tick shows a class that the race can take.
 
 **Alignment** describes a character's values. Lawful characters follow rules, and chaotic ones prize freedom. A character can be
 good or neutral, but not evil. A ranger must be good and a druid true neutral. A thief can't be lawful good.
-
-### Ages
-
-Every character has an age. The game rolls it with the scores, and **DONE** keeps it. A character from before the mod had ages
-gets one from the Loader. In the table, 2d4 means two dice with four sides. The last column is rolled in secret: it is the
-age at which the character dies.
-
-| Race | Starting age | Middle age | Old age | Venerable | Most it lives |
-|---|---|---|---|---|---|
-| Human | 15 + 1d8 | 40 | 53 | 80 | 80 + 2d20 |
-| Dwarf | 25 + 4d6 | 100 | 133 | 200 | 200 + 3d20 |
-| Elf | 15 + 3d4 | 50 | 67 | 100 | 100 + 2d20 |
-| Half-elf | 15 + 2d4 | 45 | 60 | 90 | 90 + 2d20 |
-| Half-giant | 20 + 5d4 | 60 | 80 | 120 | 120 + 1d100 |
-| Halfling | 25 + 3d6 | 45 | 60 | 90 | 90 + 4d12 |
-| Mul | 15 + 1d6 | 40 | 53 | 80 | 80 + 1d10 |
-| Thri-kreen | 6 | – | – | 25 | 25 + 1d10 |
-
-A new age changes the scores for good, and the changes add up:
-
-- **Middle age** brings grey streaks, −1 STR and CON, and +1 INT and WIS.
-- **Old age** brings grey hair, −2 STR and DEX, −1 CON, and +1 WIS.
-- **Venerable** characters have white hair, −1 STR, DEX and CON, and +1 INT and WIS. A thri-kreen has only this age, and loses 1 STR and 1 DEX.
-  Dwarves, muls and thri-kreen have no hair to turn grey.
-
-The inventory and the Loader's Characters tab show a character's age. The tab, and the inventory in Dark Sun Recompiled's wide view, also show the
-[birthday](PLAYING-WITH-THE-MOD.md#the-merchants-calendar), on which the character turns a year older.
-
-**Haste can kill.** It is a shock to the body, and everyone it speeds up must survive it. The chance depends on CON: 85% at 13, 88% at 14,
-90% at 15, 95% at 16, 97% at 17 and 99% from 18 to 24. At 25 it is certain. A party member who survives is a year older.
-
-Restore Youth takes back years that magic added, up to one for each level of the caster. The character must survive the same shock, or die.
-If magic has added no years, nothing happens.
 
 ### More than one class
 
@@ -284,6 +248,14 @@ In Wake of the Ravager you get [four other adventurers](RAVAGER.md#the-sequels-r
 ![Cilla's Armor spell](docs/default-party-armor.png)
 
 ![Gerakis's starting weapons](docs/default-party-gerakis.png)
+
+### Adding characters
+
+Right-click an empty place on View Character and choose ADD.
+Click a name to see that character's portrait, race, sex, levels and scores. The list goes on when you scroll.
+It holds the characters that you made or dropped from the party: up to 29 in Shattered Lands (19 without the Loader) and 39 in Wake.
+
+![Preview before adding a character](docs/add-list.png)
 
 ## The classes
 
@@ -447,18 +419,9 @@ in melee from level 13, and 7/2 times from level 21. The attacks in the table ar
 different rates.
 
 More: [weapon specs](WEAPON-SPECS.md#who-picks-what), [attacks a round](WEAPON-SPECS.md#attacks-a-round),
-[fighting with two weapons](PLAYER-GUIDE.md#two-weapons), [fighter kits](KITS.md#fighter-kits).
+[fighting with two weapons](PLAYER-GUIDE.md#two-weapons).
 
-**Kits.**
-
-*Myrmidon.* Drilled in a sorcerer-king's legions, where a soldier who falls out of step is left for
-the kanks. Years of orders have left their minds open to any voice that commands.
-
-*Sentinel.* Caravan guards and gate wardens who live behind their shields and are lost without one. They trust
-bone and obsidian over sorcery, and have little defence against it.
-
-*Ravager.* Raiders of the wastes who fight half-naked under the crimson sun. Their scarred hides harden with
-every season.
+**[Fighter kits](KITS.md#fighter-kits).** [Myrmidon](KITS.md#myrmidon), [Sentinel](KITS.md#sentinel) and [Ravager](KITS.md#ravager).
 
 ### Gladiator
 
@@ -506,21 +469,9 @@ Armor Skill adds to it for the fights in which its check succeeds. Gladiators ne
 melee. [Bows and other missile weapons](WEAPON-SPECS.md#attacks-a-round) have different rates.
 
 More: [weapon specs](WEAPON-SPECS.md#who-picks-what), [attacks a round](WEAPON-SPECS.md#attacks-a-round),
-[lotulis, double spear and trikal](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal), [gladiator kits](KITS.md#gladiator-kits).
+[lotulis, double spear and trikal](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal).
 
-**Kits.**
-
-*Arena Champion.* Crowd favourites of the fighting pits, schooled to turn every
-blow with a shield and answer it before the cheering dies. Without one they
-feel naked on the sand, and fight like it.
-
-*Twin-blade.* Showfighters who carry a weapon in each hand and make the crowd
-count the blows. They have no use for a shield, nor for a weapon so heavy it
-needs both hands.
-
-*Brute.* Pit fighters bought for size and fed for strength, swinging great axes
-that can end a bout in one blow. Anything smaller looks like a toy in
-their hands, and they treat it like one.
+**[Gladiator kits](KITS.md#gladiator-kits).** [Arena Champion](KITS.md#arena-champion), [Twin-blade](KITS.md#twin-blade) and [Brute](KITS.md#brute).
 
 ### Ranger
 
@@ -569,19 +520,9 @@ The attacks in the table are those in melee. A [Seeker](KITS.md#seeker) has weap
 [have other limits](KITS.md#ranger-kits).
 
 More: [species enemies](#species-enemies), [weapon specs](WEAPON-SPECS.md#who-picks-what), [hiding indoors and outside](PLAYER-GUIDE.md#hiding-in-shadows),
-[seeing in the dark](PLAYER-GUIDE.md#hitting), [spell slots](MAGIC.md#spell-slots), [priest spells](MAGIC.md#who-gets-which-priest-spells), [ranger kits](KITS.md#ranger-kits).
+[seeing in the dark](PLAYER-GUIDE.md#hitting), [spell slots](MAGIC.md#spell-slots), [priest spells](MAGIC.md#who-gets-which-priest-spells).
 
-**Kits.**
-
-*Stalker.* Hunters of the scrub and the city's shadowed alleys alike, moving
-where no one is watching and striking before anyone knows they are there. Heavy
-armour would only slow them down and give them away.
-
-*Justifier.* Hunters hired to deal with whatever is too dangerous for anyone else: a tribe's chieftain, a
-defiler's lair, a beast that has emptied a village. They learn to kill first, and their prayers come late.
-
-*Seeker.* Wanderers on a lifelong pilgrimage through the wastes, looking for the spirit that still lives in
-Athas's broken land. As they come to understand it, the elements begin to answer them.
+**[Ranger kits](KITS.md#ranger-kits).** [Stalker](KITS.md#stalker), [Justifier](KITS.md#justifier) and [Seeker](KITS.md#seeker).
 
 #### Species enemies
 
@@ -615,11 +556,11 @@ backstab their enemies. They wear only light armour (leather, hide or silk), wit
 any weapon but the double spear, trikal and javelin.
 
 **As you gain levels.** With one class, a thief can reach level 13 in Shattered Lands and level 28 in Wake of the Ravager. Your
-[thief skills](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) get better as you gain levels. The last ones improve at level 17.
+[thief skills](#thief-skills-by-level) get better as you gain levels. The last ones improve at level 17.
 
 | Level | XP | THAC0 | Backstab | What is new |
 |---|---|---|---|---|
-| 1 | 0 | 20 | ×2 | You have all [the thief skills](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) except reading languages. You know [Tumbling](#proficiencies). |
+| 1 | 0 | 20 | ×2 | You have all [the thief skills](#thief-skills-by-level) except reading languages. You know [Tumbling](#proficiencies). |
 | 2 | 1,250 | 20 | ×2 | |
 | 3 | 2,500 | 19 | ×2 | |
 | 4 | 5,000 | 19 | ×2 | You can try to read languages. |
@@ -657,20 +598,68 @@ Backstab shows how many times [the weapon's dice](PLAYER-GUIDE.md#from-behind-an
 [illusion](MAGIC.md#spell-slots), a wizard spell, at each new level. For a Shinobi, and for a thief who is also a preserver, the rules are different.
 
 More: [pockets, traps and locks](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets), [backstabs](PLAYER-GUIDE.md#from-behind-and-backstabs),
-[hiding](PLAYER-GUIDE.md#hiding-in-shadows), [seeing in the dark](PLAYER-GUIDE.md#hitting), [thief kits](KITS.md#thief-kits).
+[hiding](PLAYER-GUIDE.md#hiding-in-shadows), [seeing in the dark](PLAYER-GUIDE.md#hitting).
 
-**Kits.**
+**[Thief kits](KITS.md#thief-kits).** [Swashbuckler](KITS.md#swashbuckler), [Assassin](KITS.md#assassin) and [Shinobi](KITS.md#shinobi).
 
-*Swashbuckler.* Swaggering rogues of the merchant houses and the elven markets, as handy with a blade as any
-soldier. Their luck comes and goes: a lock that opens for them one day sticks the next.
+#### Thief skills by level
 
-*Assassin.* Knives for hire in the templars' cities, where a noble house pays
-well to see a rival fall. They never cared much for locks and purses.
+Each number is the percentage for that skill. Add the changes for race and for DEX to it. Reading languages uses INT instead of DEX.
+For a score outside a table, take the nearest one. The result is never more than 95%, even where a table has 99.
+[The player's guide](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) tells how to use the skills.
 
-*Shinobi.* Spies trained in secret by the Veiled Alliance, who carry a few spells beside their
-knives. Their masters teach them only what they need. They learn from a scroll only if they can make
-out its script. The Effects screen (Current Spell Effects) shows a Shinobi's chance to read a scroll
-under its kit ([the Effects screen's kit line](KITS.md#the-kits-in-play)).
+| Thief level | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Pick pockets | 30 | 35 | 40 | 45 | 50 | 55 | 60 | 65 | 70 | 80 | 90 | 95 | 99 |
+| Open locks | 25 | 29 | 33 | 37 | 42 | 47 | 52 | 57 | 62 | 67 | 72 | 77 | 82 |
+| Find/remove traps | 20 | 25 | 30 | 35 | 40 | 45 | 50 | 55 | 60 | 65 | 70 | 75 | 80 |
+| Move silently | 15 | 21 | 27 | 33 | 40 | 47 | 55 | 62 | 70 | 78 | 86 | 94 | 99 |
+| Hide in shadows | 10 | 15 | 20 | 25 | 31 | 37 | 43 | 49 | 56 | 63 | 70 | 77 | 85 |
+| Hear noise | 10 | 10 | 15 | 15 | 20 | 20 | 25 | 25 | 30 | 30 | 35 | 35 | 40 |
+| Climb walls | 85 | 86 | 87 | 88 | 90 | 92 | 94 | 96 | 98 | 99 | 99 | 99 | 99 |
+| Read languages | 0 | 0 | 0 | 20 | 25 | 30 | 35 | 40 | 45 | 50 | 55 | 60 | 65 |
+
+In Wake the table goes on to level 17 and stays there.
+
+| Thief level | 14 | 15 | 16 | 17 |
+|---|---|---|---|---|
+| Pick pockets | 99 | 99 | 99 | 99 |
+| Open locks | 87 | 92 | 97 | 99 |
+| Find/remove traps | 85 | 90 | 95 | 99 |
+| Move silently | 99 | 99 | 99 | 99 |
+| Hide in shadows | 93 | 99 | 99 | 99 |
+| Hear noise | 40 | 50 | 50 | 55 |
+| Climb walls | 99 | 99 | 99 | 99 |
+| Read languages | 70 | 75 | 80 | 80 |
+
+| Race | Pick pockets | Open locks | Find/remove traps | Move silently | Hide in shadows | Hear noise | Climb walls | Read languages |
+|---|---|---|---|---|---|---|---|---|
+| Dwarf | 0 | +10 | +15 | 0 | 0 | 0 | −10 | −5 |
+| Elf | +5 | −5 | 0 | +5 | +10 | +5 | 0 | 0 |
+| Half-elf | +10 | 0 | 0 | 0 | +5 | 0 | 0 | 0 |
+| Halfling | +5 | +5 | +5 | +10 | +15 | +5 | −15 | −5 |
+| Mul | 0 | −5 | 0 | +5 | 0 | 0 | +5 | −5 |
+
+Humans, half-giants and thri-kreen have no changes.
+
+| DEX | Pick pockets | Open locks | Find/remove traps | Move silently | Hide in shadows |
+|---|---|---|---|---|---|
+| 9 | −15 | −10 | −10 | −20 | −10 |
+| 10 | −10 | −5 | −10 | −15 | −5 |
+| 11 | −5 | 0 | −5 | −10 | 0 |
+| 12 | 0 | 0 | 0 | −5 | 0 |
+| 13-15 | 0 | 0 | 0 | 0 | 0 |
+| 16 | 0 | +5 | 0 | 0 | 0 |
+| 17 | +5 | +10 | 0 | +5 | +5 |
+| 18 | +10 | +15 | +5 | +10 | +10 |
+| 19 | +15 | +20 | +10 | +15 | +15 |
+| 20 | +20 | +25 | +12 | +20 | +17 |
+| 21 | +25 | +27 | +15 | +25 | +20 |
+| 22 | +27 | +30 | +17 | +30 | +22 |
+
+| INT | 8 or less | 9 | 10 | 11-17 | 18 | 19 | 20 | 21 | 22 |
+|---|---|---|---|---|---|---|---|---|---|
+| Read languages | −15 | −10 | −5 | 0 | +5 | +10 | +12 | +15 | +17 |
 
 ### Preserver
 
@@ -715,18 +704,9 @@ Only Wake of the Ravager has these levels:
 | 22–25 | 375,000 more for each | 14 | |
 
 More: [learning spells](MAGIC.md#learning-preserver-spells), [spell slots](MAGIC.md#spell-slots), [the spells of each level](MAGIC.md#wizard-spells),
-[how spells work](MAGIC.md#how-spells-work), [preserver kits](KITS.md#preserver-kits).
+[how spells work](MAGIC.md#how-spells-work).
 
-**Kits.**
-
-*Scholar.* Keepers of forbidden lore who have spent more time in hidden libraries than learning to
-hold a weapon.
-
-*Battle Mage.* Preservers of the arena and the legions, where a spell is no use if you are dead before
-you finish it. They keep casting even while bleeding.
-
-*Arcanist.* Scholars of the Veiled Alliance who live for the Art, hoarding spells while their bodies wither
-from years of study in hiding. Their spells are as strong as those of a preserver one level higher.
+**[Preserver kits](KITS.md#preserver-kits).** [Scholar](KITS.md#scholar), [Battle Mage](KITS.md#battle-mage) and [Arcanist](KITS.md#arcanist).
 
 ### Cleric
 
@@ -795,25 +775,16 @@ Only Wake of the Ravager has these levels:
 | 26 | 4,050,000 | 8 | You can cast spells of level 10. |
 | 27–30 | 225,000 more for each | 8 | |
 
-More: [spell slots](MAGIC.md#spell-slots), [spells by sphere](MAGIC.md#who-gets-which-priest-spells), [turning the undead](MAGIC.md#turning-the-undead), [cleric kits](KITS.md#cleric-kits).
+More: [spell slots](MAGIC.md#spell-slots), [spells by sphere](MAGIC.md#who-gets-which-priest-spells), [turning the undead](MAGIC.md#turning-the-undead).
 
-**Kits.**
-
-*Elementalist.* Priests who have bargained with two of the elemental lords at once and wield both powers.
-Serving two lords takes time, so they can cast fewer spells than other clerics.
-
-*Healer.* Water priests who walk the caravan roads and city gates, tending the dying. They pray to
-the cosmos as well as to water. They keep their other hand free of weapons for the work.
-
-*Crusader.* Warrior priests who carry their element's anger into battle, as
-deadly with a weapon as any soldier. Their prayers are fewer for it.
+**[Cleric kits](KITS.md#cleric-kits).** [Elementalist](KITS.md#elementalist), [Healer](KITS.md#healer) and [Crusader](KITS.md#crusader).
 
 ### Druid
 
 *d8 · WIS, CHA · not dwarf, elf or half-giant · true neutral*
 
 **How it plays.** A priest of the land and one element, with more of the common priest spells than a cleric
-has. Druids reach 7th level before any other class. From then on they can [change into a beast](PLAYER-GUIDE.md#shapeshift)
+has. Druids reach 7th level before any other class. From then on they can [change into a beast](#shapeshift)
 in a fight, three times a day. They have +2 on saves against fire and electricity. They can't use shields, armour
 other than magic robes, or the double spear, trikal, great axe and two-handed sword.
 
@@ -828,7 +799,7 @@ level up to 15 you can [cast more often](MAGIC.md#spell-slots).
 | 4 | 7,500 | 18 | Your saves get better. |
 | 5 | 12,500 | 18 | You can cast spells of level 3. When the party [rests](MAGIC.md#resting), its diseases, curses and paralysis are cured without a spell. |
 | 6 | 20,000 | 18 | |
-| 7 | 35,000 | 16 | You can cast spells of level 4. You can [shapeshift](PLAYER-GUIDE.md#shapeshift) into a wyvern. When the party rests, poison is cured without a spell too. Your saves get better. |
+| 7 | 35,000 | 16 | You can cast spells of level 4. You can [shapeshift](#shapeshift) into a wyvern. When the party rests, poison is cured without a spell too. Your saves get better. |
 | 8 | 60,000 | 16 | |
 | 9 | 90,000 | 16 | You can cast spells of level 5. |
 | 10 | 125,000 | 14 | Your saves get better. |
@@ -848,18 +819,39 @@ Only Wake of the Ravager has these levels:
 | 19 | 5,000,000 | 8 | Your saves get better. |
 | 20 | 5,500,000 | 8 | |
 
-More: [shapeshift](PLAYER-GUIDE.md#shapeshift), [spell slots](MAGIC.md#spell-slots), [priest spells](MAGIC.md#who-gets-which-priest-spells), [druid kits](KITS.md#druid-kits).
+More: [shapeshift](#shapeshift), [spell slots](MAGIC.md#spell-slots), [priest spells](MAGIC.md#who-gets-which-priest-spells).
 
-**Kits.**
+**[Druid kits](KITS.md#druid-kits).** [Grove Warden](KITS.md#grove-warden), [Lifebinder](KITS.md#lifebinder) and [Shapeshifter](KITS.md#shapeshifter).
 
-*Grove Warden.* Guardians of an oasis or a hidden grove, whose skin toughens like bark the longer
-they keep watch. They take up only the weapons their element allows.
+#### Shapeshift
 
-*Lifebinder.* Druids who care for the little life that defilers have left behind. They mend wounds as they
-would mend a dying field.
+From level 7 a druid can fight in the shape of a beast. On the druid's turn in a fight, press **U** and click the green paw.
+To change back, click the standing person that takes the paw's place. Your level decides which beast you become.
 
-*Shapeshifter.* Druids more at home in a beast's skin than in their own. They change so often that
-sometimes the beast won't let go.
+These are the rules for a druid without a kit. Each [druid kit](KITS.md#druid-kits) changes some of them, such as the number of changes or the healing.
+
+![Changing shape on USE](docs/shapeshift.png)
+
+| Druid level | Beast | AC | Movement | Attacks a round | Its poison |
+|---|---|---|---|---|---|
+| 2nd, a [Shapeshifter](KITS.md#shapeshifter) only | jaguar | 6 | 15 | two claws 1d3, a bite 1d8 | |
+| 7th | wyvern | 3 | 24, on the ground | a bite 2d8, a sting 1d6 | the sting kills its target, unless the target saves against poison |
+| 12th | mastyrial | 0 | 15 | two pincers 1d10, a bite 2d6, a sting 1d6 | the sting does 30 damage more, unless the target saves against poison |
+| 17th, in Wake of the Ravager | fire drake | −3 | 12 | two claws 1d10+10, a bite 3d8, a tail 4d8 | |
+
+- **How often**: you can become a beast three times a day, or four with a Wyrm Silk Robe. The paw's name shows how many changes are left.
+  Changing back doesn't count.
+- **Time**: each change takes your whole turn, and so does changing back.
+- **Healing**: each change gives you back 10 to 60% (1d6 × 10%) of the hit points you have lost. Changing back does too.
+- **How long**: you stay a beast until you change back, the fight ends or you fall to 0 HP. Dispel Magic can't end it.
+- **What stays the same**: your hit points, THAC0 and saves.
+- **What a beast can't do**: cast spells, use powers or use items.
+- **Your gear** does nothing until you change back, but nothing can destroy it either. A weapon that a spell put in your hand is gone.
+- **Spells on you**, such as Bless and Haste, still work. Armor and Barkskin count if they give a better AC than the beast's.
+  Graft Weapon's bonuses count for the beast's attacks. Erdlu Claw, Animal Affinity and Body Weaponry help only the jaguar's claws.
+- **As a mastyrial** you also heal 3 HP every round, and crushing weapons don't hurt you.
+
+While the computer controls a druid, the druid never changes shape.
 
 ### Psionicist
 
@@ -870,11 +862,11 @@ each odd level, and one at the other levels. Using a power costs PSP. They have 
 spells that work on the mind. They can wear light armour or a robe. Their weapons are daggers, darts, bone and obsidian
 short swords, clubs, chatkchas and bows.
 
-At a new level you can make a power you know [stronger](PLAYER-GUIDE.md#psionics) in place of learning another. Once you know all 34, every pick does that. All other classes
+At a new level you can make a power you know [stronger](MAGIC.md#psionics) in place of learning another. Once you know all 34, every pick does that. All other classes
 have one discipline.
 
 **As you gain levels.** With one class, a psionicist can reach level 11 in Shattered Lands and level 27 in Wake of the Ravager. The table shows how
-many [powers](PLAYER-GUIDE.md#psionics) you pick at each level.
+many [powers](MAGIC.md#psionics) you pick at each level.
 
 | Level | XP | THAC0 | New powers | What is new |
 |---|---|---|---|---|
@@ -914,77 +906,14 @@ Only Wake of the Ravager has these levels:
 The first four are what you know at level 1. A psionicist who starts at a higher level [picks a few more](#on-the-creation-screen). At every
 new level you also get 10 PSP, and 1 more for each point of WIS above 15.
 
-More: [what each power does](PLAYER-GUIDE.md#psionics), [psionicist kits](KITS.md#psionicist-kits).
+More: [what each power does](MAGIC.md#psionics).
 
-**Kits.**
-
-*Mind Bender.* Masters of other minds, at ease reaching into thoughts and
-bending wills. Moving the world with thought alone comes harder to them.
-
-*Mind Warrior.* Students of the Way who turned their discipline to the body,
-fighting like trained soldiers with minds as sharp as their blades. Their
-training leaves them with less psionic strength.
-
-*Kineticist.* Psionicists who move the world with their minds, throwing stone
-and flame with a thought. Reaching into another mind costs them more.
+**[Psionicist kits](KITS.md#psionicist-kits).** [Mind Bender](KITS.md#mind-bender), [Mind Warrior](KITS.md#mind-warrior) and [Kineticist](KITS.md#kineticist).
 
 ## Kits
 
-A [kit](KITS.md#choosing-a-kit) is a special version of a class. It gives some things and takes others away. A character has one kit or none.
-Each class above tells you its kits.
-
-### Multiclass kits
-
-Each of these kits is for one race, with all the named classes taken at once. "Under the
-open sky" is an outdoor map, or open ground outside a city's buildings. The
-roofless slave pens, the Gemfields and the serfs' trading field count as under a roof.
-
-*Battle Dancer* (elf cleric/fighter). Elven warrior-priests who fight as they
-dance, to a rhythm only they hear. A good start carries them through the next
-rounds. A stumble costs them dearly.
-
-*Shadowblade* (half-elf fighter/thief). Half-elves who learned that nobody notices someone who belongs
-nowhere.
-
-*Military Scout* (half-elf fighter/thief). Scouts who range ahead of armies and caravans. They are at home in
-the open, and less so under a roof.
-
-*Wilderness Avenger* (half-elf druid/fighter). Sworn to the land, they hunt down anyone who harms it, as quiet
-in the wild as any ranger. They can't heal with spells, but their wounding spells cut deeper.
-
-*Rescuer* (half-elf cleric/ranger). Priests who bring the lost back from the wastes alive. They heal well and
-move quickly in a fight, with no shield to slow them.
-
-*Ghetto Fighter* (dwarf fighter/thief). Dwarves who grew up in the cities' poorest quarters, where a dagger in
-each hand settles most arguments.
-
-*Wayfinder* (dwarf fighter/thief). Dwarves who have made finding hidden roads their focus. They slip past
-unseen, and a party with one to guide it acts sooner in a fight.
-
-*Spellarcher* (half-elf fighter/preserver). Half-elf freedom fighters who weave a little magic into
-their arrows. The bow is their only weapon spec, and they wear no armour. Outside a fight they can use up
-a spell slot to put a touch spell on an arrow. They start with a Fine Bow, and with arrows of the touch
-spells they picked ([spell arrows](KITS.md#spellarcher)).
-
-*Titan Mind* (half-giant fighter/psionicist). Half-giants who turned the Way inward, to their own great
-bodies. Other minds remain a puzzle to them.
-
-*Poisoner* (halfling fighter/thief). Halfling hunters of the Forest Ridge whose blades carry its
-venoms.
-
-*Spirit Caller* (halfling cleric/psionicist). Shamans of the halfling tribes,
-who speak to the spirits of sky and land. Under the open sky the spirits answer
-loudly; behind walls, hardly at all.
-
-*Wasteland Seer* (thri-kreen druid/fighter/psionicist). Thri-kreen who read the wastes as
-others read books. The open land lends their spells and their minds its strength; walls
-dull both.
-
-*Wild Fury* (mul druid/fighter). Muls who broke out of the fighting pits for the wastes, and found the land's
-own fury waiting there. They call on it when the blood starts to flow, and some days it only makes them
-reckless.
-
-What each gives and costs is under [multiclass kits](KITS.md#multiclass-kits).
+<a id="multiclass-kits"></a>A [kit](KITS.md) is a special version of a class. It gives some things and takes others away. A character has one kit or none.
+Each class above names its kits, and there are [thirteen for characters with several classes](KITS.md#multiclass-kits).
 
 ## Weapon specialization and attacks
 
@@ -1007,7 +936,7 @@ classes, each one adds its part of the 10%. If only the extra XP takes you past 
 The [table of each class](#the-classes) shows the XP for every level and what it brings. Besides that, a new level gives everyone:
 
 - **Hit points**, by [a roll of the hit die](#hit-points) up to a certain level and a fixed number after that.
-- **PSP** for [mental powers](PLAYER-GUIDE.md#psionics). A psionicist gets 10 or more at each psionicist level. Everyone else gets 4 each time their highest class goes up. A Mind Warrior has [a fifth less](KITS.md#mind-warrior).
+- **PSP** for [mental powers](MAGIC.md#psionics). A psionicist gets 10 or more at each psionicist level. Everyone else gets 4 each time their highest class goes up. A Mind Warrior has [a fifth less](KITS.md#mind-warrior).
 - **A better THAC0 and better saves**, at the levels that the class's table shows.
 
 ### XP stops at the cap
@@ -1083,3 +1012,32 @@ Every class starts at 20. [The class tables](#the-classes) show it for each leve
 | Cleric, druid | It gets 2 better at every third level, from level 4. | 8, at level 19 |
 | Thief, psionicist | It gets 1 better at every second level, from level 3. | 11, at level 19 |
 | Preserver | It gets 1 better at every third level, from level 4. | 14, at level 19 |
+
+## Ages
+
+Every character has an age. The game rolls it with the scores, and **DONE** keeps it. A character from before the mod had ages
+gets one from the Loader. In the table, 2d4 means two dice with four sides. The last column is rolled in secret: it is the
+age at which the character dies.
+
+| Race | Starting age | Middle age | Old age | Venerable | Most it lives |
+|---|---|---|---|---|---|
+| Human | 15 + 1d8 | 40 | 53 | 80 | 80 + 2d20 |
+| Dwarf | 25 + 4d6 | 100 | 133 | 200 | 200 + 3d20 |
+| Elf | 15 + 3d4 | 50 | 67 | 100 | 100 + 2d20 |
+| Half-elf | 15 + 2d4 | 45 | 60 | 90 | 90 + 2d20 |
+| Half-giant | 20 + 5d4 | 60 | 80 | 120 | 120 + 1d100 |
+| Halfling | 25 + 3d6 | 45 | 60 | 90 | 90 + 4d12 |
+| Mul | 15 + 1d6 | 40 | 53 | 80 | 80 + 1d10 |
+| Thri-kreen | 6 | – | – | 25 | 25 + 1d10 |
+
+A new age changes the scores for good, and the changes add up:
+
+- **Middle age** brings grey streaks, −1 STR and CON, and +1 INT and WIS.
+- **Old age** brings grey hair, −2 STR and DEX, −1 CON, and +1 WIS.
+- **Venerable** characters have white hair, −1 STR, DEX and CON, and +1 INT and WIS. A thri-kreen has only this age, and loses 1 STR and 1 DEX.
+  Dwarves, muls and thri-kreen have no hair to turn grey.
+
+The inventory and the Loader's Characters tab show a character's age. The tab, and the inventory in Dark Sun Recompiled's wide view, also show the
+[birthday](PLAYING-WITH-THE-MOD.md#the-merchants-calendar), on which the character turns a year older.
+
+[Haste](MAGIC.md#haste-and-age) makes a character a year older, and the spell Restore Youth takes such years back.

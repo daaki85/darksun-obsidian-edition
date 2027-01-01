@@ -36,6 +36,7 @@ def ships(path: str) -> bool:
 
 
 def anchors(path: str) -> set:
+    """What a link to the Markdown page at PATH can name: its headings, and the anchors of its table rows and lines."""
     seen, out = collections.Counter(), set()
     with open(path, encoding="utf-8") as f:
         for line in f:
@@ -44,6 +45,7 @@ def anchors(path: str) -> set:
                 s = slug(m.group(1))
                 out.add(s if not seen[s] else f"{s}-{seen[s]}")
                 seen[s] += 1
+            out |= set(re.findall(r'<a (?:name|id)="([^"]+)"', line))
     return out
 
 
@@ -132,8 +134,6 @@ class DocLinkTests(unittest.TestCase):
         def has_anchor(dest, frag):
             if dest not in found:
                 found[dest] = anchors(dest)
-                with open(dest, encoding="utf-8") as f:
-                    found[dest] |= set(re.findall(r'<a (?:name|id)="([^"]+)"', f.read()))
             # (GitHub keeps a heading's underscores; slug() drops them with the emphasis marks)
             return frag in found[dest] or frag.replace("_", "") in found[dest]
 
@@ -231,16 +231,17 @@ class DocLinkTests(unittest.TestCase):
             notes = f.read().split("### Feature notes\n")[1].split("\n## ")[0]
         links = re.findall(r"^- \[(.+)\]\((DEVELOPMENT[^)]+)\)", notes, re.M)
         self.assertGreaterEqual(len(set(links)), 106)
-        features = dict(sections(os.path.join(HERE, "FEATURES.md")))
+        features = anchors(os.path.join(HERE, "FEATURES.md"))  # (a row of its tables each)
         for heading, target in links:
-            self.assertIn(heading, features)
-            self.assertNotIn("DEVELOPMENT", features[heading])
-        missing = [heading for page in ("README.md", "FIRST-EVENING.md", "ENGINES.md", "RECOMPILED.md", "LOADER.md", "FEATURES.md", "ITEMS.md", "ITEMS-RAVAGER.md", "KITS.md", "RAVAGER.md",
+            self.assertIn(slug(heading), features)
+        with open(os.path.join(HERE, "FEATURES.md"), encoding="utf-8") as f:
+            self.assertNotIn("DEVELOPMENT", f.read())
+        missing = [heading for page in ("README.md", "FIRST-EVENING.md", "ENGINES.md", "RECOMPILED.md", "LOADER.md", "SAVES.md", "ITEMS.md", "ITEMS-RAVAGER.md", "KITS.md", "RAVAGER.md",
                                         "PEOPLE.md", "GAME-BUGS.md", "HOW-THE-GAME-WORKS.md")
                    for heading, body in sections(os.path.join(HERE, page))
-                   if heading in explained and not (
-                       (heading, explained[heading]) in links if page == "FEATURES.md"
-                       else explained[heading] in body)]
+                   if heading in explained and explained[heading] not in body]
+        missing += [heading for heading in explained
+                    if slug(heading) in features and (heading, explained[heading]) not in links]
         self.assertEqual(missing, [])
 
 

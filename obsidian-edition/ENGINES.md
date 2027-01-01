@@ -26,7 +26,7 @@ The engine is the program that runs your game. There are three: Dark Sun Recompi
 
 To see which engine is next, look at the **What runs the game** section. The dice log names it as the game starts.
 
-Before you change engines, read [where your saves are](README.md#where-your-saves-are): Shattered Lands may read them from another folder.
+Before you change engines, read [where your saves are](SAVES.md#where-your-saves-are): Shattered Lands may read them from another folder.
 
 **If the Loader doesn't find Dark Sun Recompiled**, [show it where the program is](RECOMPILED.md#if-the-program-is-somewhere-else). The Loader
 looks in its folder, beside it, and where the program was last time. A copy that can't run Wake isn't used for Wake.
@@ -106,4 +106,4 @@ Your saves work on both, and so does everything in the mod. These things differ:
 - **A DOSBox-X from Flatpak or Snap**, or the Steam Deck's, hasn't been tried either. It may not be able to share the game's memory with the
   Loader.
 
-If DOSBox-X doesn't work for you, choose **DOSBox 0.74, which comes with the game** and [tell us what happened](README.md#reporting-a-problem).
+If DOSBox-X doesn't work for you, choose **DOSBox 0.74, which comes with the game** and [tell us what happened](SAVES.md#reporting-a-problem).

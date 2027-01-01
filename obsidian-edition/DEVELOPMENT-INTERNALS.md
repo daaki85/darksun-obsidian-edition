@@ -617,7 +617,7 @@ map is open while the byte DS:265Ch is 1. It has no line about one large piece, 
 
 The Loader makes three reports for a bug: what the game said as it crashed, where it was as it froze,
 and which of the party's items went missing. The player's side is the README's [Crash, freeze and item
-reports](README.md#crash-freeze-and-item-reports).
+reports](SAVES.md#crash-freeze-and-item-reports).
 
 ### The crash report
 

@@ -11,7 +11,7 @@ now. The [rules the games got wrong](#rules-it-got-wrong) have a short list of t
 - **Where the fixes are.** The Loader (the program that starts the games with the mod) makes them in a patched copy of each
   game. Your game's files stay as they are.
 - **No new game is needed.** The fixes work from the moment a saved game is loaded. What a bug has already done stays in the save,
-  unless the row says otherwise ([your saved games](README.md#compatibility-with-older-saves)).
+  unless the row says otherwise ([your saved games](SAVES.md#compatibility-with-older-saves)).
 
 **How to read the tables.** All but the last section are Shattered Lands' bugs, and their last column says how each stands in Wake of
 the Ravager ([what its words mean](#shattered-lands-fixes-in-the-sequel)). [The sequel's own bugs](#the-sequels-own-bugs) are at

@@ -36,7 +36,7 @@ class DocIconsTests(unittest.TestCase):
             self.assertTrue(os.path.exists(os.path.join(ROOT, "docs", "items", name + ".png")), name)
 
     def test_no_unused_icons(self):
-        """Every picture in docs/items is shown by the README, the features page, the item tables or the player's guide."""
+        """Every picture in docs/items is shown by one of the manual's pages."""
         shown = set()
         for doc in ("README.md", "FEATURES.md", "ITEMS.md", "ITEMS-RAVAGER.md", "PLAYER-GUIDE.md", "CHARACTERS.md", "MAGIC.md",
                     "PLAYING-WITH-THE-MOD.md"):

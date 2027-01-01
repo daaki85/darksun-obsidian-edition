@@ -22,6 +22,8 @@ Celgor, Semyon and the cooked vulture can each be turned off under **Options →
 - [Legcrusher at the fountain](#legcrusher-at-the-fountain)
 - [Kurzak sells weapons](#kurzak-sells-weapons)
 - [Uses for leftover items](#uses-for-leftover-items)
+- [Festival prizes](#festival-prizes)
+- [Who comes out at night](#who-comes-out-at-night)
 - [The Grey Isles road](#the-grey-isles-road)
   - [Hadra, Garr and Toma](#hadra-garr-and-toma)
   - [The Old Watcher](#the-old-watcher)
@@ -163,6 +165,37 @@ In the original game nobody wants these four things. In the mod somebody does. T
 | Sword Blank | on the floor of the Subterranean Temple, beside a weapon rack | **Elliam**, the smith and stable master in Korbnor's palace. Show him the blank, and bring Shadowseeker for him to work on | He works the blank into the blade: **Shadowseeker is +2** from then on, in Wake of the Ravager too. If you don't have the sword with you, he asks for it, and you keep the blank |
 | Skull | the slave pens, Undermountain, Dagolar's tunnels, the sewers' drains | the **Guardian** at the Tari's Skull Temple, once he agrees to talk | He puts it beside the Elders, and you get **500 XP**. This works only once |
 | Degula's Tear | Kel sells it, 1,000 ceramic | the **well in Cedrilte**, which the bandits spoiled | The water runs clean, you can drink it, and you get **1,000 XP**. The villagers stop warning you about it. If you haven't won the war against Draj yet, the first one you talk to thanks you |
+
+## Festival prizes
+
+Each [festival](PLAYING-WITH-THE-MOD.md#festivals) in the first year that you play, and the Highest Sun that follows it, also brings a pair of prizes.
+On your first visit to the arena during the festival, they lie at your leader's feet.
+Once you have a hut in Teaquetzl, the prizes that you didn't win in the arena wait there, by the big chests.
+Chahl tells you which festival it is.
+
+| Festival | Prizes |
+|---|---|
+| Dessalia | Dunesong (a bow +1), Leather Helm +1 |
+| Lowest Sun | Double Spear +1, Cloak of Protection +1 |
+| Assalia | Cloak of Elvenkind, Boots of Elvenkind |
+| Zenalia | Mace +2, El's Shield |
+| Highest Sun | Great Sword +2, Bracers of Defense AC 5 |
+
+From your 1,000th arena visit on, the first visit on a festival day brings the king's gifts: El's Drinker +2 and the Bone Gythka +3.
+
+## Who comes out at night
+
+This happens only with the option [Day and night](PLAYING-WITH-THE-MOD.md#day-and-night) on. Wake has [night visitors](RAVAGER.md#tyr-at-night) too.
+
+- **In the wilderness** you are twice as likely to meet wandering foes between 18:00 and 06:00, and only then does the wild rampager hunt. Fights in
+  the arena and the story stay as they are. If you switch Day and night on or off, this changes the next time you start the game.
+- **In Arant's camp** ten of the twelve guards sleep at night, so a raid is easier, but you get no XP for the sleepers. Once you have attacked the
+  camp, the hour no longer matters there.
+- **At the Elven Caravan** elves dance after dark, while the usual shops and quests go on. The Elven Gambler bets you 5, 20 or 50 ceramic pieces on two
+  dice each, and wins a tie. Madame Larissa sells you a clue for 50 ceramic pieces. If she has none left, you pay nothing. If you attack one elf, they
+  all run. They come back at night, once you have been there by day.
+
+In a save made at the caravan with an older version of the mod, leave the area and come back to find the elves.
 
 ## The Grey Isles road
 

@@ -25,7 +25,7 @@ it turns your copy of a game into a Windows or Linux program, which takes a few 
 
 **It's still an alpha.** Not every part of the games has been tried on it ([how
 far](https://github.com/daaki85/darksun-recompiled#status-alpha)), so a game may stop with an error. [Back up your
-saves](README.md#files-backups-and-recovery) first. If it doesn't start, see [Troubleshooting](README.md#troubleshooting).
+saves](SAVES.md#back-up-first) first. If it doesn't start, see [Troubleshooting](SAVES.md#troubleshooting).
 
 **To start with it**
 
@@ -57,7 +57,7 @@ is](#if-the-program-is-somewhere-else).
 
 **Updating.** Keep your old folder until you have checked the new one. If the program finds an older copy of the mod, choose **New
 version**. It first copies your options, named saves, Journal and the maps you made from there. If it doesn't ask, [copy them
-yourself](README.md#updating) (step 3). [Dark Sun Recompiled's
+yourself](SAVES.md#updating) (step 3). [Dark Sun Recompiled's
 guide](https://github.com/daaki85/darksun-recompiled/blob/HEAD/docs/PLAYING.md#the-obsidian-edition-that-comes-with-it) has every case.
 
 Update the program and the mod together. The mod needs Dark Sun Recompiled 0.3.0 or later and warns you about an older one. Choose
@@ -77,12 +77,12 @@ On Linux, type `python3` in place of `py -3-64`, here and in these pages' other 
 
 ### Saves, options and controller
 
-**Your saves** are in one of two places ([the whole list](README.md#where-your-saves-are)):
+**Your saves** are in one of two places ([the whole list](SAVES.md#where-your-saves-are)):
 
 - **You start through RecompLauncher, or with a data folder (`--data`):** in that folder, under `saves/shatteredlands-obsidian` or
   `saves/wakeofravager-obsidian`. When the mod starts, it copies saves there that only the game's folder has.
 - **You start any other way:** in the game's folder. DOSBox may keep Shattered Lands' saves in a folder called `cloud_saves`
-  instead. Such a save shows here once you [copy it](README.md#where-your-saves-are) to the game's folder.
+  instead. Such a save shows here once you [copy it](SAVES.md#where-your-saves-are) to the game's folder.
 
 **Your options** count here too, except the speed, picture and music of DOSBox. In their place Dark Sun Recompiled has [its own
 options](#its-options) and widescreen window sizes.
@@ -206,7 +206,7 @@ In the original games somebody who isn't walking or fighting is a still picture.
 - **Beasts and monsters** move as their kind does. A wyvern beats its wings, a mastyrial works its pincers, a jaguar swings its tail and a
   giant snake flicks its tongue.
 - **Skeletons, zombies, golems and earth elementals** don't breathe, so they stand still.
-- **A druid changed into a beast** ([Shapeshift](PLAYER-GUIDE.md#shapeshift)) moves as the beast does.
+- **A druid changed into a beast** ([Shapeshift](CHARACTERS.md#shapeshift)) moves as the beast does.
 
 **F6** stops all this and starts it again. In a fight **A** does the same. In DOSBox the figures stand still, except the arena's crowd and its Announcer. The same save plays in both.
 ([Developer notes](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand).)
@@ -217,7 +217,7 @@ In the original games somebody who isn't walking or fighting is a still picture.
 
 ## Its options
 
-They are on the Loader's Options tab, in the section **Dark Sun Recompiled**, and count for both games the next time you start one. DOSBox doesn't use
+<a id="its-switches-on-the-options-tab"></a>They are on the Loader's Options tab, in the section **Dark Sun Recompiled**, and count for both games the next time you start one. DOSBox doesn't use
 them. All are on at first, except where it says so.
 
 - **Wide view**: the map fills a 16:9 window. Without it you see the original 4:3 picture, and **Game window** offers its sizes.
