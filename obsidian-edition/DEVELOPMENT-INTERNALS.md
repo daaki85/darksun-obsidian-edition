@@ -256,7 +256,7 @@ the one place for the sizes; the sections after them name the symbols only.
 | Conventional (0-9FFFh) | 640 KB | DOS and the shell 8 KB; the game the rest: 97 KB free with the map open (the unmodded game's 57 KB) |
 | C000h-C7FFh | 32 KB | the video BIOS (ROM) |
 | C800h-C9FFh | 8 KB | DOSBox's own tables (`DOS_PRIVATE_SEGMENT`, handed out from C800h up: to C8C0h with the game running) |
-| CA00h-EFFFh | 152 KB | upper memory, with `UMBPLUS.COM` (else D000h-EFFFh, 128 KB): DSCLOG 93.5 KB (95,728 bytes with its PSP and its tail, (10h + `KEPT_PARAS` 174Fh) paragraphs, the committed build's), the game's overlay buffer 32.2 KB, its music buffer 11.7 KB, the see-through figures' tables 13.8 KB. `UMB_KEPT`'s spare, [below](#the-limits), is what is left free |
+| CA00h-EFFFh | 152 KB | upper memory, with `UMBPLUS.COM` (else D000h-EFFFh, 128 KB): DSCLOG 93.5 KB (95,744 bytes with its PSP and its tail, (10h + `KEPT_PARAS` 1750h) paragraphs, the committed build's), the game's overlay buffer 32.2 KB, its music buffer 11.7 KB, the see-through figures' tables 13.8 KB. `UMB_KEPT`'s spare, [below](#the-limits), is what is left free |
 | F000h-FFFFh | 64 KB | the BIOS (ROM) |
 | 1 MB-1 MB+64 KB | 64 KB | the HMA (A20 on): DSCLOG's [far block](#the-far-block), 65,484 bytes, 36 free |
 | above | 31 MB (`memsize=32`) | XMS: the game's memory layer (VMEM) |
@@ -286,7 +286,7 @@ So DSCLOG's needs (`UMB_NEED`, sized for D00Ah-F000h) fit with about 10 KB less 
 ### The limits
 
 Each fails the build when passed (a negative `times`). The figures are the committed `dos/DSCLOG.EXE`'s,
-95,504 bytes: the 32-byte header, the segment's image of 64,960 and the tail's 30,512 (`TAIL_BYTES`).
+95,520 bytes: the 32-byte header, the segment's image of 64,832 and the tail's 30,656 (`TAIL_BYTES`).
 `test_dsclog_room` fails when this page gives another build's (`test_the_page_gives_this_builds_room`,
 which names each figure to write), so a change to the helper brings them level in the same commit.
 What each change took or gave back is in the [CHANGELOG](../CHANGELOG.md) (2.20.0 and older: its
@@ -294,10 +294,10 @@ What each change took or gave back is in the [CHANGELOG](../CHANGELOG.md) (2.20.
 
 | Limit | Used | Room | Spare |
 |---|---|---|---|
-| [DSCLOG's segment](#dsclogs-segment): `kept_end` (`resident_end` 63,968 + `AFTER_INSTALL` 992) | 64,960 bytes | 65,536 | 576 bytes: 320 past `test_dsclog_room`'s margin of 256 |
+| [DSCLOG's segment](#dsclogs-segment): `kept_end` (`resident_end` 63,840 + `AFTER_INSTALL` 992) | 64,832 bytes | 65,536 | 704 bytes: 448 past `test_dsclog_room`'s margin of 256 |
 | [the far block](#the-far-block): `FAR_END` (its buffers from `FAR_RING`, 10h: 65,484 bytes) | 65,500 | 65,536 | 36 bytes |
-| upper memory as DSCLOG loads, its tail and stack too, with the overlay buffer: `UMB_NEED` (the header's +372; `test_fits_upper_memory` checks it too) | 8,063 paragraphs | 8,182 (`UMB_PLAIN`: D00Ah to F000h, upper memory without `UMBPLUS.COM`, so the helper loads high on any DOSBox) | 119 |
-| upper memory once installed: `UMB_KEPT` (DSCLOG, the overlay buffer, the music buffer and the see-through figures' tables, with their MCBs) | 9,685 paragraphs | 9,718 (`UMB_ROOM`: CA0Ah to F000h, the room the Loader really gives it, DOSBox 0.74 with `UMBPLUS.COM`, measured; DOSBox-X's block, to FBFFh, is bigger) | 33 (about 0.5 KB; `test_dsclog_room` keeps 32) |
+| upper memory as DSCLOG loads, its tail and stack too, with the overlay buffer: `UMB_NEED` (the header's +372; `test_fits_upper_memory` checks it too) | 8,064 paragraphs | 8,182 (`UMB_PLAIN`: D00Ah to F000h, upper memory without `UMBPLUS.COM`, so the helper loads high on any DOSBox) | 118 |
+| upper memory once installed: `UMB_KEPT` (DSCLOG, the overlay buffer, the music buffer and the see-through figures' tables, with their MCBs) | 9,686 paragraphs | 9,718 (`UMB_ROOM`: CA0Ah to F000h, the room the Loader really gives it, DOSBox 0.74 with `UMBPLUS.COM`, measured; DOSBox-X's block, to FBFFh, is bigger) | 32 (about 0.5 KB; `test_dsclog_room` keeps 32) |
 | DSCLOG's PSP from 5Ch (the FCBs and the command line, of no use once it stays resident): `SQ_MAP` | 130 bytes | 164 (5Ch to FFh) | 34 bytes |
 | the Loader's item names and types: `NAMES_EXTRA` and `TYPES_EXTRA` (`names.EXTRA` and `len(npcitems.TYPES)`) | 64 names, 50 types | the same | 0: a new one raises both sides' count |
 
@@ -498,8 +498,8 @@ names. So the gap holds code, `SPEC_OF_SHEET`, `FIG_OF` and `GHOST_DRAW` (1,424 
 there takes their place: move one of them out first.
 
 **Now** (the committed build's figures: `test_dsclog2_room` fails when this page gives another's):
-`IMAGE_END` 63,248, so 2,288 bytes of the segment free, 240 past `MARGIN`; `UMB_NEED` 8,125 paragraphs of the 8,182 (`UMB_PLAIN`) and `UMB_KEPT` 8,408 of the 9,718 (`UMB_ROOM`);
-the tail 65,360 bytes of its own 65,536, so 176 free. The segment and the tail's own 64 KB are the nearest limits, then `UMB_NEED`: 57 paragraphs, 912 bytes, for both together. A port that needs more of the segment
+`IMAGE_END` 63,264, so 2,272 bytes of the segment free, 224 past `MARGIN`; `UMB_NEED` 8,136 paragraphs of the 8,182 (`UMB_PLAIN`) and `UMB_KEPT` 8,419 of the 9,718 (`UMB_ROOM`);
+the tail 65,520 bytes of its own 65,536, so 16 free. The segment and the tail's own 64 KB are the nearest limits, then `UMB_NEED`: 46 paragraphs, 736 bytes, for both together. A port that needs more of the segment
 moves a table or a routine to the tail first.
 
 **To make room for a port**: put a table or buffer that only a few routines read in the tail (a

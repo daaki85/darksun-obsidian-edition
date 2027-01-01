@@ -2252,6 +2252,12 @@ prof_damage_w:
         call prof_damage_t
         pop gs
         ret
+prof_catch_w:
+        push gs
+        call seg_gs
+        call prof_catch_t
+        pop gs
+        ret
 prof_swing_w:
         push gs
         call seg_gs
@@ -5232,6 +5238,9 @@ held_hit_storm:
         pop bx
         iret
         SHARED_held_hit
+caught: push word prof_catch_w  ; (the proficiencies': PROFICIENCIES THAT CLASSES LEARN)
+        call tail_call
+        ret
 ; CLOAK OF DISPLACEMENT (the Grey Isles', the maze ruler's; the user's item, 2026-12-22, by the DMG): worn on the
 ; back, an item whose power is Displacement. The game's effect of it (29) makes AC 2 better; here the rest,
 ; while that effect is on:

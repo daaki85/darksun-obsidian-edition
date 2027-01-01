@@ -367,9 +367,16 @@ Thieves and rangers also have [Night Vision](PLAYER-GUIDE.md#hitting) from the s
 Power Manipulation counts for Ballistic Attack, Detonate, Life Draining, Project Force and Psychic Crush. You need the 5 PSP on top of the
 power's cost. Without them, you don't roll.
 
-**Thieves** know **Tumbling** from the start. When somebody attacks you in melee and you haven't acted yet in the round, you roll against your DEX.
-If it succeeds, your AC is 4 better against that attack. You roll for the first such attack in a round only. **WAIT** doesn't count as acting. You need
-light armour or none. **Fighters** and thieves learn **Blind-fighting** at level 12.
+**Thieves**
+
+| Level | Proficiency | Check | What it does |
+|---|---|---|---|
+| 1 | Tumbling | DEX, for the first melee attack on you in a round | Your AC is 4 better against that attack, if you haven't acted yet in the round. **WAIT** doesn't count as acting. |
+| 3 | Juggling | DEX −2, for the first throw or shot in a round that would hit you | You catch a dart, a chatkcha, a sling stone or a thrown dagger, and take no damage. You can't catch arrows and javelins. |
+| 6 | Close-quarter Fighting | DEX | +2 to hit for the fight, only indoors or underground. It counts with your fists, club, dagger, short sword, mace, pick, quarterstaff, gythka or cahulaks. |
+| 12 | Blind-fighting | none | The dark hinders you half as much when Night Vision fails. |
+
+Tumbling and Juggling need light armour or none. **Fighters** learn **Blind-fighting** at level 12 too.
 
 ### Fighter
 
@@ -560,10 +567,10 @@ any weapon but the double spear, trikal and javelin.
 |---|---|---|---|---|
 | 1 | 0 | 20 | ×2 | You have all [the thief skills](#thief-skills-by-level) except reading languages. You know [Tumbling](#proficiencies). |
 | 2 | 1,250 | 20 | ×2 | |
-| 3 | 2,500 | 19 | ×2 | |
+| 3 | 2,500 | 19 | ×2 | You learn [Juggling](#proficiencies). |
 | 4 | 5,000 | 19 | ×2 | You can try to read languages. |
 | 5 | 10,000 | 18 | ×3 | Your saves get better. |
-| 6 | 20,000 | 18 | ×3 | |
+| 6 | 20,000 | 18 | ×3 | You learn [Close-quarter Fighting](#proficiencies). |
 | 7 | 40,000 | 17 | ×3 | |
 | 8 | 70,000 | 17 | ×3 | |
 | 9 | 110,000 | 16 | ×4 | Your saves get better. |

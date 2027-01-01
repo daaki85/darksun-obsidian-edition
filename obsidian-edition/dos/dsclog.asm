@@ -179,7 +179,7 @@ LBL_H_MOST equ 11       ; its rows at most
 LBL_MASK   equ LBL_ROW * LBL_H_MOST
 LBL_SIZE   equ 8 + LBL_MASK         ; (the ink's mask; the edge's is worked out: LP_VROW)
 STACK   equ 256         ; bytes of stack while installing
-SWAP_SIZE  equ 64       ; (the buffers in the header's room from +374: SWAP_MATCH's,
+SWAP_SIZE  equ 32       ; (the buffers in the header's room from +374: SWAP_MATCH's,
 PICK_SIZE  equ 240      ;   PICK_TEXT's,
 STATS_SIZE equ 34       ;   each member's STATS',
 LOOK_FULL_SIZE equ 700  ;   LOOK_FULL's)
@@ -296,7 +296,7 @@ swap_on    dw 0                 ; +190 the Loader sets 1 to have the next dialog
                                 ;      starts with SWAP_MATCH shown as SWAP_TEXT instead (once)
 swap_seq   dw 0                 ; +192 counted up when it has been
 swap_off   dw swap_match        ; +194 offset of SWAP_MATCH (SWAP_SIZE bytes, NUL-terminated),
-                                ;      then SWAP_TEXT (TSIZE_SWAP bytes)
+                                ;      then SWAP_TEXT (112 bytes)
 thing_gone dw 0                 ; +196 the Loader sets a thing's number to have it taken off the map
                                 ;      (THING_GONE; 0: none). Until 2026-12-20 NAMES_OFF, unused since
                                 ;      the seventh memory pass (the names are in the Loader's GPLDATA)
@@ -433,7 +433,7 @@ umb_need   dw UMB_NEED          ; +372 paragraphs the helper puts in upper memor
                                 ;      fields after keep their offsets (LBL_SLOTS was here: the
                                 ;      tail's now, the header's +1838)
 swap_match times SWAP_SIZE db 0 ;      (SWAP_OFF's: SWAP_MATCH, then SWAP_TEXT)
-swap_text  times 240 db 0
+swap_text  times 112 db 0
 pick_text  times PICK_SIZE db 0 ;      (PICK_OFF's)
 stats      times 4 * STATS_SIZE db 0 ; (STATS_OFF's)
 ; (LOOK_FULL was here: the tail's now, the header's +158. The room it left holds code: the Loader
@@ -703,6 +703,58 @@ war_hit:
         pop si
         pop cx
         pop bx
+        ret
+; (here for the room: HELD's and the CLOAK OF DISPLACEMENT's)
+        SHARED_held_hit
+caught: call tail_go            ; (the proficiencies': PROFICIENCIES THAT CLASSES LEARN)
+        dw prof_catch_far
+        ret
+held_now:                           ; CF if the attack's target (TARGET) is helpless:
+        push ax                     ;   Paralyzed or Out Cold. DS the game's; all kept.
+        mov ax, [TARGET]
+        call helpless_of
+        cmp al, 1                   ; (CF: none)
+        cmc
+        pop ax
+        ret
+helpless_of:                        ; AL: combatant AX helpless to the game, 1 Paralyzed, 2 Out Cold, else
+        push bx                     ;   0 (79B0Ch's and 79C46h's test). DS the game's; others kept.
+        push cx
+        push dx
+        push es
+        cmp ax, MAP_COUNT
+        jae .no
+        mov dx, ax
+        mov cl, HELD_EFFECT
+        call ns_has
+        mov al, 1
+        je .out
+        mov ax, dx
+        call combatant_creature
+        jc .no
+        call creature_at_ax
+        mov al, 2
+        cmp byte [es:bx + 0x1C], HELD_OUT_COLD
+        je .out
+.no:    mov al, 0
+.out:   pop es
+        pop dx
+        pop cx
+        pop bx
+        ret
+; CLOAK_DISPLACES: CF set if combatant AX wears it, its effect on. DS the game's; all registers kept.
+cloak_displaces:
+        push cx
+        mov cl, DISPLACED_FX
+        call ns_has
+        pop cx
+        je .worn
+        clc
+        ret
+.worn:  push dx
+        mov dx, DISPLACED_POWER
+        call cloak_power
+        pop dx
         ret
         times 1814 - ($ - hdr) db 0
 blast_hp   times 4 dw 0         ; +1814 the hit points Psionic Blast took
@@ -17388,7 +17440,6 @@ sl_bonus  dw 0
 ;   next): AX the damage, never doubled (the game doubles it).
 ; Both sides alike: a monster's blow on a held party member too. The dice log says it (dicelog.py).
 HELD_OUT_COLD equ 3                 ; (a creature's +1Ch: Out Cold)
-        SHARED_held_hit
 ; CLOAK OF DISPLACEMENT (the Grey Isles', the maze ruler's; the user's item, 2026-12-22, by the DMG): worn on the
 ; back, an item whose power is Displacement. The game's effect of it (58) makes AC 2 better; here the rest,
 ; while that effect is on:
@@ -17400,20 +17451,6 @@ DISPLACED_POWER equ 153             ; (an item's +2: the spell, 152, + 1)
 DISPLACED_SAVE  equ 2
 DISPLACED_BYTES equ (MAP_COUNT + 15) / 16 * 2
         SHARED_displaced_first
-; CLOAK_DISPLACES: CF set if combatant AX wears it, its effect on. DS the game's; all registers kept.
-cloak_displaces:
-        push cx
-        mov cl, DISPLACED_FX
-        call ns_has
-        pop cx
-        je .worn
-        clc
-        ret
-.worn:  push dx
-        mov dx, DISPLACED_POWER
-        call cloak_power
-        pop dx
-        ret
 ; CLOAK_POWER: CF set if combatant AX wears on the back an item of power DX. DS the game's; all registers kept.
 cloak_power:
         mov [cs:cloak_want], dx
@@ -18180,39 +18217,6 @@ f10_pin:
         pop cx
         pop bp
 .out:   iret
-held_now:                           ; CF if the attack's target (TARGET) is helpless:
-        push ax                     ;   Paralyzed or Out Cold. DS the game's; all kept.
-        mov ax, [TARGET]
-        call helpless_of
-        cmp al, 1                   ; (CF: none)
-        cmc
-        pop ax
-        ret
-helpless_of:                        ; AL: combatant AX helpless to the game, 1 Paralyzed, 2 Out Cold, else
-        push bx                     ;   0 (79B0Ch's and 79C46h's test). DS the game's; others kept.
-        push cx
-        push dx
-        push es
-        cmp ax, MAP_COUNT
-        jae .no
-        mov dx, ax
-        mov cl, HELD_EFFECT
-        call ns_has
-        mov al, 1
-        je .out
-        mov ax, dx
-        call combatant_creature
-        jc .no
-        call creature_at_ax
-        mov al, 2
-        cmp byte [es:bx + 0x1C], HELD_OUT_COLD
-        je .out
-.no:    mov al, 0
-.out:   pop es
-        pop dx
-        pop cx
-        pop bx
-        ret
 cah_extra  dw 0                     ; how much worse the off head's swing is than the main head's
 cah_who    dw -1                    ; ... for this attacker (a combatant; -1 none)
 
@@ -31801,7 +31805,7 @@ av_heal_t:
 %endrep
 %endmacro
         PROF_FAR prof_focus, prof_shield, prof_more, prof_round, prof_hit, prof_damage, prof_double, prof_attacks, prof_off, prof_ac, prof_init
-        PROF_FAR prof_stab, prof_swing, prof_rear
+        PROF_FAR prof_stab, prof_swing, prof_rear, prof_catch
         SHARED_prof_far 0x12, 0x14, 0x0A, 0x0C, THINGS_SEG, THINGS, ITEMS, 0x15, 0x11, {word [0x55A]}
         PROF_FAR heads_more, heads_turn, heads_side, heads_swing
         SHARED_heads_far 0x14, 0x0A, 8, THINGS_SEG, THINGS, MAP_COUNT, DISTANCE_SEG - DGROUP_SEG
