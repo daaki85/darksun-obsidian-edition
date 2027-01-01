@@ -2252,6 +2252,12 @@ prof_damage_w:
         call prof_damage_t
         pop gs
         ret
+prof_catch_w:
+        push gs
+        call seg_gs
+        call prof_catch_t
+        pop gs
+        ret
 prof_swing_w:
         push gs
         call seg_gs
@@ -5232,6 +5238,9 @@ held_hit_storm:
         pop bx
         iret
         SHARED_held_hit
+caught: push word prof_catch_w  ; (the proficiencies': PROFICIENCIES THAT CLASSES LEARN)
+        call tail_call
+        ret
 ; CLOAK OF DISPLACEMENT (the Grey Isles', the maze ruler's; the user's item, 2026-12-22, by the DMG): worn on the
 ; back, an item whose power is Displacement. The game's effect of it (29) makes AC 2 better; here the rest,
 ; while that effect is on:
@@ -19176,7 +19185,7 @@ section image
 scout_bits dw SCOUT_SKILLS
 
 ; KIT_REAR (from MISSILE_REAR, after the game's and the stealth rule's from behind and backstab; SI the
-; attacker's combatant): a Military Scout's backstab taken back ([BP-21h] cleared, its 2 off THAC0 given
+; attacker's combatant): a Military Scout's backstab under a roof taken back ([BP-21h] cleared, its 2 off THAC0 given
 ; back), a Rescuer's attack from behind 1 better to hit, not 2 (kits.backstabs, kits.REAR). All kept.
 kit_rear:
         test word [cs:rules_hi], RULE_HI_KITS
@@ -19192,6 +19201,8 @@ kit_rear:
         call cr_is
         db KIT_SCOUT
         jne .rescuer
+        bt [cs:kit_outdoors], ax
+        jc .rescuer
         mov byte [bp - 0x21], 0
         add word [bp - 0x1E], 2
         inc word [cs:kit_rears]

@@ -30,7 +30,7 @@ class LearningTests(unittest.TestCase):
         self.assertEqual(most[p.RELENTLESS], 21)
         self.assertEqual(p.learned({RANGER: 18}, []), {p.ALERTNESS: 3, p.CAMOUFLAGE: 5, p.HUNTING: 7, p.DRAW: 9, p.BLIND: 12,
                                                        p.SEASONED: 15, p.OFF_HAND: 18})
-        self.assertEqual(p.learned({FIGHTER: 11, THIEF: 12}, []), {p.TUMBLING: 1, p.BLIND: 12})
+        self.assertEqual(p.learned({FIGHTER: 11, THIEF: 12}, []), {p.TUMBLING: 1, p.JUGGLING: 3, p.CLOSE: 6, p.BLIND: 12})
         self.assertEqual(p.learned({1: 20, PSIONICIST: 2}, []), {})
 
     def test_the_kits(self):
@@ -47,6 +47,11 @@ class LearningTests(unittest.TestCase):
         self.assertEqual((p.change(p.DRAW, []), p.change(p.DRAW, [kits.JUSTIFIER])), (-8, -8))
         self.assertNotIn(p.CAMOUFLAGE, p.learned({RANGER: 18}, [kits.JUSTIFIER]))
         self.assertEqual(p.change(p.RELENTLESS, []), -8)
+        thief = lambda *kids: p.learned({THIEF: 12}, kids)
+        self.assertEqual(thief().keys() - thief(kits.ASSASSIN).keys(), {p.JUGGLING})
+        self.assertEqual(thief().keys() - thief(kits.SCOUT).keys(), {p.CLOSE})
+        self.assertEqual([(p.change(p.JUGGLING, [k]), p.change(p.CLOSE, [k])) for k in (kits.SWASHBUCKLER, kits.SHINOBI, kits.GHETTO)],
+                         [(-2, 0), (0, -2), (-2, 2)])
 
     def test_a_natural_20_always_fails(self):
         self.assertTrue(p.Check(p.HUNTING, p.WIS, 24, -1, 19).made)
@@ -96,7 +101,7 @@ class Side(Party):
     combatant_name = property(lambda self: self.creature_name)
     in_combat = property(lambda self: lambda: self.fight)
     is_foe = staticmethod(lambda rec: rec[game.CREATURE_SIDE] == 2)
-    sides, statuses, sky = {}, {}, True
+    sides, statuses, sky, beasts = {}, {}, True, {}
     outdoors = property(lambda self: lambda i: self.sky)
     helpless = staticmethod(lambda i: None)
     holds_shield = staticmethod(lambda i: False)
@@ -347,7 +352,7 @@ class RowTests(unittest.TestCase):
         helped.go(gd)
         said = helped.begin(gd)
         self.assertFalse(any(p.DRAW in line for line in said))
-        ready = list(helped._draws[0])
+        ready = list(helped._arrows.next[0])
         self.assertEqual(gd.guest.read(AT + p.DRAWS, 1)[0], sum(1 << n for n, d20 in enumerate(ready) if d20 <= 10))
         gd.guest.bytes[AT + p.ARROWS] = 2
         helped.sync(gd)
@@ -363,7 +368,7 @@ class RowTests(unittest.TestCase):
         gd.guest.bytes[AT + p.ARROWS] = 3  # (shot since the pass began)
         self.assertEqual(helped.arrow(gd, 0, True).d20, ready[2])
         gd.guest.bytes[AT + p.ARROWS] = 4  # (its line lost: not the next one's)
-        for _ in range(p.ARROW_PASSES + 1):
+        for _ in range(p.AHEAD_PASSES + 1):
             helped.sync(gd)
         self.assertIsNone(helped.arrow(gd, 0, True))
         self.assertIsNone(helped.arrow(gd, 1, True))
@@ -382,9 +387,64 @@ class RowTests(unittest.TestCase):
         gd = four("Fayna", 1, [THIEF])
         rolls = iter([3] * 1000)
         e, said = self.effects(gd, lambda a, b: next(rolls))
-        self.assertEqual((e.tumble, e.flags, said), (0xFF, p.PF_TUMBLER, []))
+        self.assertEqual((e.tumble, e.flags, said), (0xFF, p.PF_TUMBLER | p.PF_JUGGLER, []))
         gd.heavy = True
         self.assertEqual(self.effects(gd)[0].flags, 0)
+
+    def test_close_quarters(self):
+        """A thief's from level 6, rolled only away from the open sky; not for a beast's claws."""
+        gd = four("Fayna", 1, [THIEF])
+        e, said = self.effects(gd)
+        self.assertEqual((e.flags & p.PF_CLOSE, said), (0, []))
+        gd.sky = False
+        e, said = self.effects(gd)
+        self.assertEqual((e.flags & p.PF_CLOSE, e.makers()), (p.PF_CLOSE, {p.CLOSE}))
+        self.assertEqual(said, ["Fayna uses Close-quarter Fighting: d20 = 3, needs 16 or less (DEX 16) -> "
+                                "+2 to hit this fight with fists and piercing or bludgeoning melee weapons"])
+        self.assertEqual(self.effects(gd, lambda a, b: 17)[0].flags & p.PF_CLOSE, 0)
+        gd.beasts = {0: "wyvern"}
+        self.assertEqual(self.effects(gd)[0].flags & p.PF_CLOSE, 0)
+
+    def test_close_quarters_weapons(self):
+        gd = four("Fayna", 1, [THIEF])
+        gd.sky, helped = False, Helped()
+        helped.go(gd)
+        helped.begin(gd)
+        types = {specialize.kind_of(t): t for t in range(100) if specialize.kind_of(t) is not None}
+        works = {kind for kind, t in types.items() if helped.close(0, t, False)}
+        self.assertEqual(works, p.CLOSE_WEAPONS & types.keys())
+        self.assertNotIn(specialize.KINDS.index("long sword"), works)
+        self.assertEqual(helped.close(0, None, False), [(p.CLOSE, 2)])  # (fists)
+        self.assertEqual(helped.close(0, types[specialize.KINDS.index("dagger")], True), [])  # (thrown)
+        self.assertEqual(helped.close(1, None, False), [])
+        gd = four("Fayna", 1, [THIEF], kit=[kits.GHETTO])
+        gd.sky, helped = False, Helped()
+        helped.go(gd)
+        self.assertTrue(helped.begin(gd)[0].endswith("needs 18 or less (DEX 16 + 2) -> +2 to hit this fight with daggers in melee"))
+        self.assertEqual({kind for kind, t in types.items() if helped.close(0, t, False)}, {kits.DAGGER})
+        self.assertEqual(helped.close(0, None, False), [])
+
+    def test_a_catch(self):
+        """Each catch tried has a check rolled before it, and is told with the throw's line."""
+        gd, rolled = four("Fayna", 1, [THIEF]), iter([14, 15] * 1000)
+        dagger, bow = (next(t for t in range(100) if specialize.kind_of(t) == specialize.KINDS.index(k)) for k in ("dagger", "bow"))
+        helped = Helped(lambda a, b: next(rolled))
+        helped.go(gd)
+        helped.begin(gd)
+        self.assertEqual(helped.of(0).flags, p.PF_TUMBLER | p.PF_JUGGLER)
+        ready = list(helped._catches.next[0])
+        self.assertEqual(gd.guest.read(AT + p.CATCHES, 1)[0], sum(1 << n for n, d20 in enumerate(ready) if d20 <= 14))
+        self.assertIsNone(helped.caught(gd, 0, dagger))  # (none tried)
+        gd.guest.bytes[AT + p.TOSSES] = 2
+        self.assertIsNone(helped.caught(gd, 0, bow))
+        self.assertIsNone(helped.caught(gd, 1, dagger))
+        self.assertEqual(sorted(helped.caught_text(helped.caught(gd, 0, dagger)) for _ in range(2)),
+                         ["Juggling: d20 = 14, needs 14 or less (DEX 16 - 2) -> caught, no damage",
+                          "Juggling: d20 = 15, needs 14 or less (DEX 16 - 2) -> fails"])
+        self.assertIsNone(helped.caught(gd, 0, dagger))
+        gd.heavy = True
+        helped.go(gd)
+        self.assertEqual(helped.of(0).flags, 0)
 
     def test_over_and_the_next(self):
         gd, helped = four("Darok", 1, [GLADIATOR]), Helped()
@@ -580,11 +640,15 @@ class HelperTests(unittest.TestCase):
         for asm in Attack.SLOTS:
             exe, sym = build(str(Path(DOS) / asm))
             image = exe[struct.unpack_from("<H", exe, 8)[0] * 16:]
+            for name, weapons in (("close_kinds", {-1} | p.CLOSE_WEAPONS), ("catch_kinds", p.CAUGHT_WEAPONS)):
+                bits, = struct.unpack_from("<I", image, sym[name])
+                self.assertEqual({n - 1 for n in range(32) if bits >> n & 1}, weapons, name)  # (-1: no weapon)
             base = sym["enemy_bits"] + speciesenemy.PART
             self.assertEqual(image[base:base + 5], p.MARK)
             for name, at in (("prof_next", 0), ("prof_rows", p.NOW), ("prof_fights", p.FIGHTS), ("prof_taunt", p.TAUNT),
                              ("prof_tried", p.TRIED), ("prof_by", p.BY), ("prof_at", p.AT), ("prof_round", p.ROUND),
-                             ("prof_seen", p.SEEN), ("prof_bows", p.BOWS), ("prof_draws", p.DRAWS), ("prof_arrows", p.ARROWS)):
+                             ("prof_seen", p.SEEN), ("prof_bows", p.BOWS), ("prof_draws", p.DRAWS), ("prof_arrows", p.ARROWS),
+                             ("prof_catch", p.CATCHES), ("prof_tosses", p.TOSSES)):
                 self.assertEqual(sym[name], base + 5 + at, (asm, name))
 
     def test_a_round_begins(self):
@@ -752,6 +816,66 @@ class HelperTests(unittest.TestCase):
             a.frame(-a.at["swing"], 1)
             a.frame(-a.at["made"], 1)
             self.assertEqual(swing(), 12)
+
+    def test_close_quarters(self):
+        """To hit as the log has it, with every kind of weapon."""
+        for a in self.both():
+            kinds = bytes(a.cpu.mem_read(a.label("kind_of_type"), 155))
+            self.addCleanup(setattr, specialize, "KIND_OF_TYPE", specialize.KIND_OF_TYPE)  # (each game's types, as its layout has them)
+            specialize.KIND_OF_TYPE = {n: kind - 1 for n, kind in enumerate(kinds) if kind}
+            members = {1: p.Effects(flags=p.PF_CLOSE), 2: p.Effects(flags=p.PF_CLOSE | p.PF_DAGGERS)}
+            a.rows(p.Effects(), *members.values())
+            loader = p.Proficiencies()
+            loader.now = p.Fight(p.Dice([], []), effects=members)
+            a.round(1)
+            for member in (0, 1, 2, 5):
+                a.frame(0x0E, member)
+                a.frame(0x18, member)
+                for kind in sorted({*kinds} - {0}):
+                    for missile in (False, True):
+                        a.frame(0x16, 5 if missile else 1)
+                        a.frame(0x14, kinds.index(kind))
+                        after, before = a.call("prof_hit_w" if a.wake else "prof_hit_t", ax=0)
+                        want = sum(n for _, n in loader.close(member, kinds.index(kind), missile))
+                        self.assertEqual(after, dict(before, ax=want), (member, kind, missile))
+                a.frame(0x12, -1)  # (fists)
+                a.frame(0x16, 1)
+                want = sum(n for _, n in loader.close(member, None, False))
+                self.assertEqual(a.call("prof_hit_w" if a.wake else "prof_hit_t", ax=0)[0]["ax"], want)
+                a.frame(0x12, 5)
+
+    def test_a_catch(self):
+        for a in self.both():
+            kinds = bytes(a.cpu.mem_read(a.label("kind_of_type"), 155))
+            kind = lambda name: kinds.index(specialize.KINDS.index(name) + 1)
+            a.rows(p.Effects(), p.Effects(flags=p.PF_JUGGLER))
+            a.cpu.mem_write(a.label("prof_catch"), bytes([0xFF, 0b1101, 0xFF, 0xFF]))
+            a.cpu.mem_write(a.label("prof_caught"), bytes(4))
+            count = lambda: a.cpu.mem_read(a.label("prof_tosses") + 1, 1)[0]
+
+            def thrown(number, d20=10, what="dagger", target=1, mode=5):
+                a.round(number)
+                a.frame(-6, d20)
+                a.frame(0x0A, 12)  # (needs 10: AC 2)
+                a.frame(0x0C, 2)
+                a.frame(0x14, kind(what))
+                a.frame(0x16, mode)
+                a.ds(a.at["target"], target)
+                after, before = a.call("prof_catch_w" if a.wake else "prof_catch_t")
+                self.assertEqual(after, before)
+                return bool(a.cpu.reg_read(reg.UC_X86_REG_EFLAGS) & 1)
+
+            for no in (dict(d20=9), dict(d20=1), dict(what="bow"), dict(what="javelin"), dict(what="club"), dict(target=0),
+                       dict(target=5), dict(mode=1)):
+                self.assertFalse(thrown(1, **no), no)
+            self.assertEqual(count(), 0)
+            self.assertTrue(thrown(1))
+            self.assertFalse(thrown(1))  # (one a round)
+            self.assertFalse(thrown(2, what="darts"))  # (its check failed)
+            self.assertEqual(count(), 2)
+            self.assertTrue(thrown(3, 20, "staff sling"))
+            self.assertTrue(thrown(4, 12, "chatkcha"))
+            self.assertEqual(count(), 4)
 
 
 if __name__ == "__main__":

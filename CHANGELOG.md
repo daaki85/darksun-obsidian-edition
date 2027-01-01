@@ -59,6 +59,15 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Thieves learn Juggling and Close-quarter Fighting** (both games, branch `claude/thief-juggling-close-quarter`; Daaki, 2027-01-01)
+
+- **New**: Juggling from thief level 3: once a round, a dart, chatkcha, sling stone or thrown dagger that would hit the thief is caught on a DEX -2 check (Player's Handbook p. 82, Skills & Powers p. 145).
+- **New**: Close-quarter Fighting from thief level 6: a DEX check as a fight starts indoors or underground, +2 to hit for the fight with fists and piercing or bludgeoning melee weapons (The Complete
+  Book of Humanoids p. 93).
+- **Changed: kits** (Daaki's cards): an Assassin never learns Juggling. A Shinobi's check for it is 2 easier and the one for Close-quarter Fighting 2 harder. A Ghetto Fighter's check for
+  Close-quarter Fighting is 2 easier, and it works only with daggers. A Military Scout backstabs under the open sky, and never learns Close-quarter Fighting.
+  A Swashbuckler whose weapon of choice is the dagger parries with it: AC 1 better against melee attacks while holding one.
+- **Dev**: DSCLOG's text swap keeps only the room its one message needs, and the held target's code stands in the header's room.
 **Gerakis's double spear, and Thornwall with it** (both games, branch `claude/gerakis-double-spear`; Daaki's ask, 2027-01-01)
 
 - **Changed**: in a new game the ready-made Gerakis has a double spear in his right hand and its weapon spec, in place of the bone gythka and the gythka's. The long sword stays in his left. Games

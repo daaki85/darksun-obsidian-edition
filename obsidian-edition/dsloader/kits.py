@@ -675,9 +675,9 @@ def backstab_times(kid: int, times: int) -> int:
     return times + 1 if kid == ASSASSIN else times
 
 
-def backstabs(kid: int) -> bool:
-    """Whether a character of kit KID can backstab (KIT_REAR: a Military Scout can't)."""
-    return kid != SCOUT
+def backstabs(kid: int, outdoors: bool) -> bool:
+    """Whether a character of kit KID can backstab (KIT_REAR: a Military Scout only under the open sky, OUTDOORS)."""
+    return kid != SCOUT or outdoors
 
 
 GHETTO_OTHER_TO_HIT = -1  # (a Ghetto Fighter with anything but a dagger, melee or missile: KIT_TO_HIT)

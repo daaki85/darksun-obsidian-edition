@@ -728,7 +728,8 @@ so it is no weapon spec in either game. The traits use the cahulaks' sites:
   creature's to hit and damage are 1 worse in that round and the next (`PROF_HIT_T`, `PROF_DAMAGE_T`). `HD_DULL`, which the Loader keeps, has a bit for each
   creature too dull for it: a name that can't be fast-talked (`fasttalk.NO_TALK`, and two of the Isles') or INT 3 or less. A party member never is.
 - **The lotulis' parry** (`HEADS_SWING` too): the target's AC is 1 better for a melee attack while its bit in `HD_PARRY` is set. The Loader sets it for
-  whoever holds a lotulis in a weapon hand with its weapon spec (`twoheads.parries`).
+  whoever holds a lotulis in a weapon hand with its weapon spec, and for a Swashbuckler with a dagger in hand
+  that is its weapon of choice (`twoheads.parries`).
 - **For both sides**: foes do all of this too, by their sheets' weapon specs.
 - **Wake of the Ravager's double spear** (its type 39) had a range of 2, and the Loader's copy makes it 1 (`ravager.RAV_RANGES`,
   `RAV_SKIP` name `melee_range`). The game takes a swing from 2 squares as a shot: the type's shots a round, DEX to hit and no STR on the

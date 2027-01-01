@@ -312,6 +312,9 @@ An arena wave is a fight too: the one before it ends with its Tend Wounds and Re
   goes on from fight to fight, and changes that arrow's THAC0 and damage. The bonuses are read from `PROF_NEXT`, so they
   count for the shot that begins a fight in the sequel too. The Loader sees the count move, keeps those rolls for the log's
   lines (`arrow`) and rolls new ones. The chance shown before a shot leaves the bonus out and names it beside.
+- **Juggling** works the same way (`Ahead` does both): `PROF_CATCH` has the checks made and `PROF_TOSSES` counts the tries.
+  `prof_catch_t` runs in `HELD_HIT`, after the d20: a throw that would hit becomes a 1, so nothing that comes with a hit
+  happens. `PROF_CAUGHT` keeps it to one a round. A helpless thief, or one in heavy armour, doesn't try.
 
 **How some of them meet the other rules:**
 
@@ -319,6 +322,8 @@ An arena wave is a fight too: the one before it ends with its Tend Wounds and Re
   does.
 - **Identify Weakness's −4** counts only in the rounds of double damage, so a failed check costs nothing. The doubling
   (`HELD_DAMAGE`) is of the whole hit after its bonuses.
+- **Close-quarter Fighting** counts by the weapon's kind (`CLOSE_KINDS`, `CLOSE_WEAPONS`): those the books give no slashing
+  damage, and no weapon at all. Roof or sky is as `outdoors` has it when the fight begins. A druid's beast shape has none of it.
 - **Blind-fighting** halves toward 0: −1 to 0, −3 to −1, magical darkness's −4 to −2.
 - **The Stalker's backstab** uses the thief's code.
 - **A Seeker's bow** is allowed by `PROF_BOWS` (the switch) and the level, in `kit_forbids_one` and `kits.forbids`.

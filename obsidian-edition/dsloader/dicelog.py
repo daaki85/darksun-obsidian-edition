@@ -88,7 +88,7 @@ USE_ASK, PICK_BUTTON = 1, 2  # (TSR_PICK_ON: items used on the map asked about; 
 PICKED_BY = 0xFF00  # (TSR_USE_ITEM: the Pick Pockets button's pick, the thief its low byte)
 PICK_CAUGHT = 3  # (USE_TAKEN, PICK_TAKEN: the thief was caught, and is attacked once the words are read)
 TSR_USE_SEQ, TSR_USE_REPLY, TSR_USE_WHO, TSR_USE_TAKEN, TSR_USE_ITEM = 180, 182, 184, 186, 188
-TSR_SWAP_ON, TSR_SWAP_SEQ, TSR_SWAP_OFF, SWAP_SIZE, SWAP_TEXT_SIZE = 190, 192, 194, 64, 240
+TSR_SWAP_ON, TSR_SWAP_SEQ, TSR_SWAP_OFF, SWAP_SIZE, SWAP_TEXT_SIZE = 190, 192, 194, 32, 112
 RULE_HELMS = game.RULE_HELMS
 SLOT_KINDS = {"Wizard": "WIZ", "Priest": "PRI"}
 RAND_PATCHED = b"\xcd\x60"  # INT 60h at the start of rand() in DSUNLOG.EXE
@@ -4757,7 +4757,8 @@ class DiceLog:
             attack = self._attack(e)
             out += attack
             self.deaths.bleeding.acted(e.arg(0x18))
-            if attack and attack[0].endswith(("-> miss", "-> miss (Cloak of Displacement)", "-> miss (Storm of Vengeance)")):
+            if attack and attack[0].endswith(("-> miss", "-> miss (Cloak of Displacement)", "-> miss (Storm of Vengeance)",
+                                              f"-> miss ({proficiencies.JUGGLING})")):
                 self._float(e.glob[0], labels.MISS, labels.MISS_INK, now)
             self._arrows_left(e, now)
             return out
@@ -5188,6 +5189,11 @@ class DiceLog:
         if held and not hit and not why:  # (what let a d20 too low hit)
             hit, why = True, held
         hit = hit and (not why or why == held)
+        catch = None  # (Juggling: PROF_CATCH_T)
+        if hit and not why and mode is not None and mode > 1:
+            catch = self.proficient.caught(g, target_combatant, item_type)
+            if catch is not None and catch.made:
+                hit, why = False, proficiencies.JUGGLING
         note = " (natural 20)" if d20 == 20 else " (natural 1)" if d20 == 1 else ""
 
         self._last_attacker = g.creature_name(attacker)
@@ -5245,6 +5251,7 @@ class DiceLog:
         prof_parts = self.proficient.to_hit(attacker, attacker_combatant, target_combatant,
                                             number)
         prof_parts += self.two_heads.confused(attacker, number)
+        prof_parts += self.proficient.close(attacker, None if bare else item_type, mode is None or mode > 1)
         shot = self.proficient.arrow(g, attacker, self._bow_shot(item, item_type, mode))  # (PROF_SWING_T's too)
         if shot is not None and shot.made:
             kit_parts.append((proficiencies.DRAW, self.proficient.drawn(attacker)[0]))
@@ -5266,6 +5273,8 @@ class DiceLog:
             out.append("    Cloak of Displacement: the first attack on its wearer in a fight misses")
         elif spoiled:
             out.append(f"    {spoiled}: no missile hits in its winds")
+        elif catch is not None:
+            out.append(f"    {self.proficient.caught_text(catch)}")
         elif held:
             out.append(f"    {held}: the attack hits automatically, for normal damage (AD&D's rule for a held target)")
         return out + self.proficient.attacked(g, attacker, target_combatant, getattr(self.guest, "allow", lambda ranges: None))
