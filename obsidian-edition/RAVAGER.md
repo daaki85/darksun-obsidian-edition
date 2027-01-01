@@ -12,7 +12,7 @@ On Windows you can also double-click `Play Wake of the Ravager (no Loader window
 
 ### Your sequel saves are converted
 
-A saved character in Wake has no room for the weapons that the mod lets you [choose](WEAPON-SPECS.md). So the Loader makes that room at every start. It changes the list of characters (`CHARSAVE.GFF`), `DARKRUN.GFF`, `DARKSAVE.GFF` and every save, quick saves too. **From then on play Wake only from the Loader.** Started any other way, the game shows the mod's items as money bags and can stop in the middle of a fight.
+Wake's files have no place to note a character's [chosen weapons](WEAPON-SPECS.md), so the Loader adds one. It does this at every start, to every save, quick saves too, and to the list of characters (`CHARSAVE.GFF`), `DARKRUN.GFF` and `DARKSAVE.GFF`. **From then on play Wake only from the Loader.** Started any other way, the game shows the mod's items as money bags and can stop in the middle of a fight.
 
 The Loader copies each file before it changes it. The copy has `.42H` at the end of its name, and the next one replaces it, so make a backup yourself too.
 
@@ -43,7 +43,7 @@ The Loader can use 16 places of Wake's list for a transfer, and the four charact
 - **Gear.** Weapons, armour and magic items keep their powers. A scroll becomes Wake's scroll or spellbook of the same spell. Quest items, and scrolls of spells that Wake hasn't got, become keepsakes, which you can only carry and sell. You can still read letters: right-click one and press **USE**. Only weapons made by a spell stay behind. [What becomes of each item](ITEMS-RAVAGER.md#shattered-lands-items-in-the-sequel) (spoilers).
 - **Your story.** The people in Wake don't speak of what you did in Shattered Lands. Maps that players make for Wake can.
 
-**Don't delete `RAVITEMS.GFF`.** It holds the items that the Loader made for Wake, and it lies beside Wake's saves. Without it your party would lose them. If it's missing, the Loader names the characters and saves that need it. [Updating from 2.21.7 or older?](README.md#updating) Copy it from the old Loader's `dos` folder.
+**Don't delete `RAVITEMS.GFF`.** It holds the items that the Loader made for Wake, and it lies beside Wake's saves. Without it your party would lose them. If it's missing, the Loader names the characters and saves that need it. [Updating from 2.21.7 or older?](SAVES.md#updating) Copy it from the old Loader's `dos` folder.
 
 **Did your party cross before 3.0.0?** Their letters can be read now. For their money, their story and items that a map maker changed, take them across again and start a new game. If a dead member shows as **Animated** there, load the game once. That makes them Dead, and then you can try Raise Dead.
 
@@ -79,17 +79,17 @@ Most of the mod works the same way in both games, [the keys](PLAYER-GUIDE.md#the
 - **Names.** Many people in Wake share a face, so the Loader's Journal may show the wrong name. Put it right with **Name speaker...**.
 - **Music** comes from the game's CD, so choosing a music device, MT-32 or GUS changes nothing.
 
-[The levels](CHARACTERS.md#in-wake-of-the-ravager) go up to 30, and [the spells](MAGIC.md#wake-of-the-ravager) to the tenth. The Grey Isles and the City of Draj are in Shattered Lands only.
+[The levels](CHARACTERS.md#in-wake-of-the-ravager) go up to 30, and [the spells](MAGIC.md#wizard-spells-of-level-6) to the tenth. The Grey Isles and the City of Draj are in Shattered Lands only.
 
 ### Every feature in the sequel
 
-Everything in [Features and changes](FEATURES.md) works in both games, unless an entry names only one. These are different in Wake. **Spoilers:** they name some places and finds.
+[Mod features](FEATURES.md) tells for each feature which game has it. Most work in both, but these are different in Wake. **Spoilers:** they name some places and finds.
 
 - **Hiding.** Tyr's streets, the forest, the Jann's desert, the Silt Sea Islands, the Clouds and Limbo count as the open sky. [Ranger Boots](ITEMS-RAVAGER.md#other-worn-items-in-the-sequel) help you to move silently and the [Drakeclaw Glove](ITEMS-RAVAGER.md#shields-and-gloves-in-the-sequel) to climb.
 - **Picking pockets.** A cleric who is also a thief can't do it in Wake: the USE screen has room only for Turn Undead.
 - **Two books.** Read the Tome of Understanding and the Manual of Quickness in Action **during a fight**, on their reader's turn. Right-click the book in the pack, then click its icon.
 - **Spells.** Lower Resistance lasts ten rounds and one more for each level. Heat Exhaustion lasts ten rounds for each level. An item that casts Focus Heat deals 2d6+6 damage.
-- **Scrolls that teach** are spellbooks here. [Any defiler can drop one](FEATURES.md#defilers-scrolls).
+- **Scrolls that teach** are spellbooks here. [Some defilers](#other-deadlines-and-encounters) may drop one.
 
 ## Places and deadlines
 
@@ -98,9 +98,17 @@ Everything in [Features and changes](FEATURES.md) works in both games, unless an
 ### Travelling and shopping
 
 - For the forest, take the road to Humbleton, which is two hours from Tyr. For the Jann Oasis, ask the caravan master at Tyr's main gate. The caravan takes ten days, and ten more to come back.
-- After dark, feyrs hunt in the streets of Tyr. In Shadow Square elves trade and gamble until morning.
 - You can rest at a fire ring, or in a room that you have paid for [at an inn](MAGIC.md#resting).
 - Shops take 10% off on festival days. Some shopkeepers have another reason to lower the price: Tasarla does it for friends of the Veiled Alliance. That comes on top of the discount for your leader's Charisma.
+
+### Tyr at night
+
+This happens only with the option [Day and night](PLAYING-WITH-THE-MOD.md#day-and-night) on, between 18:00 and 06:00.
+
+- **Feyrs.** Once a night one to four feyrs hunt in Tyr, near the Pyramid, in the middle street or on the south road. Each has 18 HP and AC 2, bites for 1d4 and is worth 975 XP. If you fail a save against spells, you flee from them for 2d6 rounds.
+- **The Great Feyr.** Every third night, but never the first time, one Great Feyr comes instead. It has 100 HP, AC −2 and four bites for 2d6, and is worth 13,000 XP.
+- At dawn those that are left disappear, and give no XP. Once the Mistress of the Garden is dead, no more come.
+- **Shadow Square.** Elves dance there, while the usual shops and quests go on. The Elven Gambler bets you 5, 20 or 50 ceramic pieces on two dice each, and wins a tie. South of the fire, the Night Trader sells [twelve things](ITEMS-RAVAGER.md#scrolls-spellbooks-bracelets-potions-and-fruit-in-the-sequel), new ones each evening. If you attack one elf, they all run. They come back at night, once you have been there by day.
 
 ### House Gazit
 

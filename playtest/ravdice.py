@@ -35,6 +35,8 @@ PT = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join
 from dsloader.__main__ import connect
 from dsloader import game, launch, ravlog
 WORK = os.environ.get('PLAYTEST_WORK', '/tmp/playtest')
+if os.environ.get('PT_TARGET') == 'recomp':   # (the party's pictures made anew for a changed class as the program's: without it they stood black, 2027-01-01)
+    launch.RECOMPILED_NOW = os.environ.get('DSUN')
 show_all = '--all' in sys.argv; numbers = '--numbers' in sys.argv
 args = [a for a in sys.argv[1:] if a not in ('--all', '--numbers')]
 secs = float(args[0]); out = open(args[1], 'a') if len(args) > 1 else None

@@ -1426,6 +1426,10 @@ PATCHES: Tuple[Patch, ...] = (
     # imul dx,dx,31h" after its "div ebx", SL's 228BFh) and CON's save adjustment (1D36Bh, "mov bx,ax /
     # mov al,[bx+880h]", SL's 5EAA1h): DSCLOG2's REGEN_SITE and CON_SAVE
     Patch("regen_rate", 0x26599, bytes.fromhex("8bd16bd231"), _site(35, 5)),
+    gamepatch.regen_dead(wake=True),
+    # ... the new HP against the most with their signs, as SL has it: "jbe" took a dying member's -3 for 65533, more than the
+    # most, and set them to full HP
+    Patch("regen_signed", 0x265D4, b"\x76\x1d", b"\x7e\x1d"),
     Patch("con_save", 0x1D36B, bytes.fromhex("8bd88a878008"), _site(36, 6)),
     # Dark Sun's racial bonus on a save (SL's race_save): the save modifiers' (83A56h) and the poison
     # check's (8E067h), each up to its CON adjustment's push (DSCLOG2's RACE_SAVE and RACE_POISON)

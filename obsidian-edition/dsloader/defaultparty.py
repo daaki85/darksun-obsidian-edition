@@ -1,4 +1,4 @@
-"""The game's own party, the one START GAME plays when no party has been made: made ready for
+"""The ready-made party, the one START GAME plays when no party has been made: made ready for
 the rule changes, once, while the game is new (tools.new_game: its first hour, in the arena).
 
 They are the game's objects (32000 to 32003, and 300, 307, 308 and 313 for their figures), a

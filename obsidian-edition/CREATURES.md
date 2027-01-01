@@ -34,12 +34,26 @@ name belongs to several kinds of creature, the brackets tell you where each is m
 **Alhena** isn't in the tables. She visits the Elven Caravan after the victory, and she has Katura's figure. After his
 vision, three **Tribesmen** join Ssovan in the salt flats.
 
+### Monster attacks in Shattered Lands
+
+These creatures have special attacks. HD means [hit dice](PLAYER-GUIDE.md#glossary).
+
+- **Shadows** take no harm from cold, and only a weapon of +1 or better hurts them. Each of their hits drains 1 STR for 20 to 80 rounds, with no save.
+  The losses add up, but STR never falls below 3. A Shadow does 1d4+1. A Greater Shadow (6 HD, AC 4, THAC0 15) attacks twice for 2d6.
+- **Babau** have a touch that can eat away the armour you wear or the weapon in your hand.
+- **Blue Slaads** can give you a disease with one hit in ten.
+- **Tari** bite for 1d3. One bite in 20 carries a disease, which a save against poison avoids.
+  They have 3 HD, THAC0 17 and AC 6 before their armour.
+- **Styrs** breathe fire in one turn of four, for 3d6. A save halves it. Only weapons of +1 or better hurt them.
+  They have 14 HD, THAC0 7, AC 0, 30% magic resistance and four attacks of 2d10.
+- **Djinn** begin their first turn with Improved Invisibility for 14 rounds, and with 1d4+3 mirror images.
+
 ### People in Shattered Lands
 
 | Figure | Creature | Race | Size | Cahulaks can tangle it | Carries |
 |---|---|---|---|---|---|
 | ![](docs/creatures/announcer-human.png) | Announcer | human | M | yes | Bone Dagger, Ring ×2, Scroll (Stoneskin), Gem ×3 |
-| ![](docs/creatures/arant-human.png) | Arant | human | M | yes | Obsidian Long Sword, Bow, Arrows ×48, Greenbright +2, Bone Cahulaks +1, Brigandine Armor (chest), Wooden Shield, Grey's Scale +2 (arms, legs) |
+| ![](docs/creatures/arant-human.png) | Arant | human | M | yes | Obsidian Long Sword, Bow, Arrows ×48, Bone Cahulaks +1, Brigandine Armor (chest), Grey's Scale +2 (arms, legs) |
 | ![](docs/creatures/arants-guard-human.png) | Arant's Guard | human | M | yes | Bone Long Sword, Bow, Arrows ×48, Leather Armor (chest, arms); some also: Double Spear +2 |
 | ![](docs/creatures/arena-guard-human.png) | Arena Guard | human | M | yes | Obsidian Long Sword, Bow, Arrows ×24, Leather Armor (chest, arms) |
 | ![](docs/creatures/armor-merchant-human.png) | Armor Merchant | human | M | yes | Leather Armor (chest ×2, arms ×2, legs ×2), Ring Armor (chest ×2, arms ×2, legs), Leather Helm ×2, Chain Armor (legs), Brigandine Armor (chest, arms, legs), Cloak ×2, Hooded Lantern, Torch |
@@ -57,7 +71,7 @@ vision, three **Tribesmen** join Ssovan in the salt flats.
 | ![](docs/creatures/churrr-human.png) | Churrr | human | M | yes | Club, Gutterknot +1, Leather Armor (chest, arms, legs) |
 | ![](docs/creatures/council-member-human.png) | Council Member | human | M | yes | Obsidian Long Sword, Leather Armor (chest, legs) |
 | ![](docs/creatures/dag-prisoner-human.png) | Dag Prisoner | human | M | yes | nothing |
-| ![](docs/creatures/dagger-human.png) | Dagger | human | M | yes | Obsidian Lotulis +1, Leather Armor (chest, arms), Boots of Speed |
+| ![](docs/creatures/dagger-human.png) | Dagger | human | M | yes | Obsidian Lotulis +1, Leather Armor (chest, arms) |
 | ![](docs/creatures/dagolar-human.png) | Dagolar | human | M | yes | Quarterstaff, Lemon; some also: Dag's Dagger +3, Stone Dagger, Bracers of Defense (AC 5), Living Cloak, Hound Necklace, Dagolar's Wand, Grapes, another Lemon |
 | ![](docs/creatures/dagolar-guard-human.png) | Dagolar Guard | human | M | yes | Bone Long Sword, Leather Armor (chest, arms), Boots, Hound Necklace |
 | ![](docs/creatures/dakaren-human.png) | Dakaren | human | M | yes | Quarterstaff, Bone Great Sword +1, Shimmer Armor +3, Pear, Banana, Statue Piece |
@@ -128,13 +142,13 @@ vision, three **Tribesmen** join Ssovan in the salt flats.
 | ![](docs/creatures/slaver-guard-human.png) | Slaver Guard | human | M | yes | Arrows ×24, Bow, Leather Armor (chest, arms); some also: Metal Axe, Bone Long Sword, Trikal +1 |
 | ![](docs/creatures/tara-human.png) | Tara | human | M | yes | nothing |
 | ![](docs/creatures/tari-human.png) | Tari | human | S | yes | Club, Leather Armor (chest); some also: Obsidian Mace, Bone Axe |
-| ![](docs/creatures/templar-human.png) | Templar | human | M | yes | some: Bone Long Sword, Searing Blade +2, Bloodwrath +1, Bone Mace, Metal Mace, Glasshewer +2, Stone Lotulis, Drake Shield +1, Scale Armor (chest), Brigandine Armor (chest, arms, legs), Leather Shield, Wooden Shield, Chain Armor (arms), Ring of Protection +1, Guava ×4, Grapes, Slave pen key, Pear |
+| ![](docs/creatures/templar-human.png) | Templar | human | M | yes | some: Bone Long Sword, Searing Blade +2, Bloodwrath +1, Bone Mace, Metal Mace, Glasshewer +2, Stone Lotulis, Drake Shield +1, Scale Armor (chest), Brigandine Armor (chest, arms, legs), Leather Shield, Wooden Shield, Chain Armor (arms), Guava ×4, Grapes, Slave pen key, Pear |
 | ![](docs/creatures/thrikreen-thri-kreen.png) | Thrikreen | thri-kreen | L | no: too big | some: Skycutter +2, Chitinward Legs |
 | ![](docs/creatures/tied-up-prisoner-human.png) | Tied-up Prisoner | human | M | yes | nothing |
 | ![](docs/creatures/tobrian-elf.png) | Tobrian | elf | M | yes | Stone Dagger, Metal Dagger, Leather Armor (chest, arms) |
 | ![](docs/creatures/tohr-kreen-thri-kreen.png) | Tohr-kreen | thri-kreen | L | no: too big | Gythka |
 | ![](docs/creatures/toonuu-human.png) | Toonuu | human | M | yes | nothing |
-| ![](docs/creatures/troop-leader-human.png) | Troop Leader | human | M | yes | Quarterstaff, Linebreaker +2, Necklace, Girdle of Back Defense, Guava, Lemon |
+| ![](docs/creatures/troop-leader-human.png) | Troop Leader | human | M | yes | Quarterstaff, Necklace, Girdle of Back Defense, Guava, Lemon |
 | ![](docs/creatures/trustee-human.png) | Trustee | human | M | yes | Club, Slave pen key |
 | ![](docs/creatures/uskuye-human.png) | Uskuye | human | M | yes | Metal Long Sword, Obsidian Long Sword, Scale Armor (chest, arms, legs), Boots |
 | ![](docs/creatures/uzoma-human.png) | Uzoma | human | M | yes | Bow, Arrows ×24, Metal Axe, Emberlash +1, Brigandine Armor (arms), Ring Armor (chest) |

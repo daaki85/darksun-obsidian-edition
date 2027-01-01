@@ -719,6 +719,7 @@ class DiceLog:
         self._held_cure: Optional[PendingCure] = None
         self._cure_due: Optional[Tuple[int, float]] = None  # (what a cure's dice gave, and when: not yet seen in anyone's HP)
         self._held_force: Optional[HeldForce] = None  # (a Project Force's save, waiting for the target's AC)
+        self._dead: Dict[int, bool] = {}  # ... and Dead
         self._out_cold: Dict[int, bool] = {}  # creature index -> Out Cold when last looked at
         self._psp: Dict[int, int] = {}  # party member -> PSP when last looked at
         # party member -> (name, scores) last reported, and a change seen once (reported when it holds)
@@ -2331,7 +2332,7 @@ class DiceLog:
             return []
         return changes + self._blast.tick(self.game, self.tsr_hdr, now)
 
-    LAST_SEEN = ("_hp", "_hp_who", "_hp_most", "_out_cold", "_psp")  # (what hp_changes and psp_changes compare with)
+    LAST_SEEN = ("_hp", "_hp_who", "_hp_most", "_out_cold", "_dead", "_psp")  # (what hp_changes and psp_changes compare with)
 
     def _on_the_map(self, changes: Callable[[], List[str]]) -> List[str]:
         """CHANGES' lines, but none while a map is read, nor where one began to be read as they were worked out: what
@@ -3361,6 +3362,8 @@ class DiceLog:
                 self._aided.discard(combatant)  # (its end is this look's alone: what is lost later isn't Aid's)
             was_out_cold = self._out_cold.get(index, False)
             self._out_cold[index] = rec[game.CREATURE_STATUS] == game.OUT_COLD
+            was_dead = self._dead.get(index, False)
+            self._dead[index] = game.STATUS_NAMES.get(rec[game.CREATURE_STATUS]) == "Dead"
             before, mended = self._hp.get(index), self._shape.mended.pop(index, 0)
             if quiet or self._hp_who.get(index, (None, name))[1] != name:
                 continue  # (first seen: the creation screen's, a record given to someone new)
@@ -3373,6 +3376,8 @@ class DiceLog:
                            f"each round, now {before}" + (f"/{most} HP" if most and most > 0 else " HP"))
             if before is None or before == hp or not -100 <= before <= 2000:
                 continue  # unchanged, or a record still being loaded
+            if was_dead and self._dead[index] and hp < before:
+                continue  # (regen_dead: what an older save's dead companion had from a rest, taken back)
             up = index < game.PARTY_SIZE and before <= 0 and hp == 1  # (the game's own, as a fight ends: no spell's)
             if up and all(self._hp.get(i, 0) <= 0 for i in range(game.PARTY_SIZE)):
                 continue  # (the whole party down, and lost: nobody got up)
@@ -4557,8 +4562,9 @@ class DiceLog:
         first_strike = {(None, game.SURPRISE_TIE, thing, 0, 0) for thing in g.surprisers(combatants, table)}  # (no rolls of theirs came: #1992)
         for roll, tie, combatant, _, _ in (*pairs, *sorted(first_strike, key=lambda pair: pair[2])):
             if combatant is None:
-                combatant = next((c for c, i in sorted(combatants.items())
-                                  if i not in used and i < len(table) and table[i][1] == tie), None)
+                # (the sequel's helper gives the roll alone. Those on their feet first: the fallen keep their last tie-break)
+                combatant = min((c for c, i in combatants.items() if i not in used and i < len(table) and table[i][1] == tie),
+                                key=lambda c: (struct.unpack_from("<h", g.creature(combatants[c]), 0)[0] <= 0, c), default=None)
             index = combatants.get(combatant)
             if index is None or index in used:
                 continue  # (someone gone by now: "? 25" told nothing)
@@ -4898,7 +4904,10 @@ class DiceLog:
         if e.raw == MANUAL_SECOND:
             weapon, less = ("double spear", ", for 1 less damage") if c else ("lotulis", "")
             self._second_head = (who, a, False) if c else None
-            return [f"    {self._name(a)}'s last attack with the {weapon} goes to {name}, beside {self._name(b)} "
+            # (the swing before it is the same attacker's. The game numbers the things on the map anew as people move,
+            # so by now A can be somebody else's number: a Gladiator's second foe was told as Merzol's, 2026-12-31)
+            wielder = self._last_attacker or self._name(a)
+            return [f"    {wielder}'s last attack with the {weapon} goes to {name}, beside {self._name(b)} "
                     f"(weapon spec: the last attack goes to a second enemy{less})"]
         if e.raw == MANUAL_STINK:
             if b == STINK_SAVES:  # (the game's save line next, named for it: _save_line)
@@ -5197,7 +5206,10 @@ class DiceLog:
         kit_parts += self.proficient.blind(attacker, dark)
         number = self._prof_round()  # (the proficiencies': PROF_HIT_T, and PROF_SWING_T's tumble)
         prof_parts = self.proficient.to_hit(attacker, attacker_combatant, target_combatant,
-                                            self._bow_shot(item, item_type, mode), number)
+                                            number)
+        shot = self.proficient.arrow(g, attacker, self._bow_shot(item, item_type, mode))  # (PROF_SWING_T's too)
+        if shot is not None and shot.made:
+            kit_parts.append((proficiencies.DRAW, self.proficient.drawn(attacker)[0]))
         if mode is not None and mode <= 1:
             kit_parts += self.proficient.tumbled(g, target_combatant, attacker_combatant, number)
         hated = self._enemy_hit(attacker, target_combatant)
@@ -5207,6 +5219,8 @@ class DiceLog:
         breakdown = self._thac0_breakdown(e, thac0, attacker, attacker_combatant, target_combatant, weapon, mode, item_type,
                                           (specialize.SKILL_NAMES.get(skill, ""), specialize.to_hit(skill)),
                                           kit_parts)
+        if shot is not None:
+            breakdown += ". " + self.proficient.arrow_text(attacker, shot)
         out = [head, "    " + breakdown]
         if e.displaced:
             out.append("    Cloak of Displacement: the first attack on its wearer in a fight misses")

@@ -7,7 +7,7 @@ Under test: branch claude/audit-cleanups (the talk faces bundled as picture chun
   click on him at (215,163) (the Look box: "Caravan Master, LEVEL: 3, Longsword"), its first button (119,188):
   his greeting with the 32 by 32 face in Shattered Lands' 48-wide frame, the touched-up face (#502).
 - The control, `RAV_SKIP=small_portraits`, the same clicks: the sequel's own 72 by 72 face.
-- `obsidian-edition/docs/ravager-small-portraits.png`: the two talk boxes' left 484 by 170 of the 640 by 480
+- `obsidian-edition/docs/developers/ravager-small-portraits.png`: the two talk boxes' left 484 by 170 of the 640 by 480
   window side by side (control left), replacing the 2026-11-27 picture, which showed the face before the
   touch-up.
 

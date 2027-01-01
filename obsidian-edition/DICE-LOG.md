@@ -2,7 +2,7 @@
 
 Open [the dice log](LOADER.md#the-dice-log) in the Loader. It works the same way in both games. **Story spoilers** follow, including rewards and encounters.
 
-In **Readable layout**, start with the result. In `● Seneca hits Arena Guard for 11 — backstab, Bone Hayneedle +1`, Seneca did 11 damage. Read across to see the guard's health and the roll.
+In **Readable layout**, each line starts with the result. `● Gerakis hits Arena Guard for 11 — Long Sword` means that Gerakis hit the guard with a long sword and did 11 damage. Read across to see the guard's health and the roll.
 
 - `19/30 (−11)` means 19 hit points (HP) left out of 30. A coral **!** marks a party member down to a third or less.
 - `d20 15 vs 4+ (85%)` means a roll of 15 on a twenty-sided die. A 4 or higher would hit. The chance was 85%.
@@ -14,10 +14,11 @@ Turn on **Show details** to see how the game worked out the result.
 To read the lines as they appear in **Save...** and in reports, turn off **Readable layout**.
 Events start on the left. Results start two spaces in and details four spaces in.
 
-In the examples, X acts on Y. What comes after an arrow is the result.
+The tables below explain the lines as they stand without **Readable layout**. In the examples, X acts on Y. What comes after an arrow is the result.
 
 ## Contents
 
+- [Lines to act on](#lines-to-act-on)
 - [Fights](#fights)
 - [Spells, saves and effects](#spells-saves-and-effects)
 - [Checks, thief skills and searches](#checks-thief-skills-and-searches)
@@ -29,16 +30,28 @@ In the examples, X acts on Y. What comes after an arrow is the result.
 - [Everything else](#everything-else)
 - [In Wake of the Ravager](#in-wake-of-the-ravager)
 
+## Lines to act on
+
+| Line | What to do |
+|---|---|
+| `Memory is running low: 23 KB spare with the map open. When it runs out, the game stops with "Out of memory". Save and restart the game soon, and all of it is free again.` | Save and restart soon. See [troubleshooting](SAVES.md#troubleshooting). |
+| `Memory is in pieces: 40 KB spare with the map open, but the largest piece is 20,000 bytes. ...` | There is enough memory, but only in small pieces. Save and restart soon. |
+| `Dark Sun Recompiled's window has stopped answering (8 s). A freeze report is saved in ...` | The game has frozen. Please [send the report](SAVES.md#crash-freeze-and-item-reports). |
+| `(The Loader blocked a faulty change to the game's memory: ...)` | The Loader refused to make an unsafe change. Please put this line in a report. |
+| `Loader error in the dice log: ...; it carries on` | The log may have a gap here. Please report it if it comes back. `(12 rolls came too fast to record)` is a gap too. |
+
+If an item vanishes in either game, the log warns you: `Obsidian Dagger is gone from Ar'Anda's left hand: ... An item report is saved in ...`. The line names the item's last place and the file. Please [send us the report](SAVES.md#crash-freeze-and-item-reports).
+
 ## Fights
 
 | Line | Meaning |
 |---|---|
-| `Round 2: K'ratchek 32, Cermak 31, Cilla 30, Gerakis 26, Slig 26` | A new round, and the order everybody acts in, highest first. Above the log, the same names stand under Now, Still to act, Done and Down. The details show each [initiative](PLAYER-GUIDE.md#initiative), such as `Gerakis 26 = 20 + 6 (0-9 roll), tie broken by 38 (0-199 roll)`. If logging begins in the middle of a fight, some rolls are missing. |
-| `Initiative: K'ratchek 32, Cermak 31, ...` | The same order, when the log doesn't know which round it is. |
+| `Round 2: K'ratchek 32, Cermak 31, Cilla 30, Gerakis 26, Slig 26` | A new round, and the order everybody acts in, highest first. Above the log, the same names stand under Now, Still to act, Done and Down. The details show each [initiative](PLAYER-GUIDE.md#initiative), such as `Gerakis 26 = 20 + 6 (0-9 roll), tie broken by 38 (0-199 roll)`. If logging begins in the middle of a fight, some rolls are missing. When the log doesn't know the round, the line begins with `Initiative:`. |
 | `    Skel. Warrior 30 = 30 for surprise, no roll` | In Wake of the Ravager, enemies who surprise the party don't roll in the first round. They count as 30 and win ties. |
 | `Rounds 4-5 go by at once: no one in the fight can act` | Nobody could act, so the game played these rounds at once. The next list shows the order now. |
 | `X attacks Y with Long Sword +1 (1d8+1): d20 = 14, needs 12+ (45%), hits AC 1, target AC 3 -> HIT` | The sword does one eight-sided die plus 1. The roll of 14 is more than the 12 needed, so it hits. It would have hit even armour class (AC) 1, which is harder than the target's 3. |
 | `    THAC0 19, +1 Blessed, +2 STR, +1 weapon = 15` | How the attacker got to a THAC0 of 15, the roll needed to hit AC 0. Every bonus lowers it. Take the target's AC off it, and you have the roll needed here. See [hitting](PLAYER-GUIDE.md#hitting). |
+| `    THAC0 12, +3 DEX, +2 Strong Draw = 7. Strong Draw: d20 = 5, needs 10 or less (STR 18 - 8) -> +2 to hit and +4 damage` | The same for an arrow of a ranger with [Strong Draw](CHARACTERS.md#proficiencies), and the check it was shot with. |
 | `    THAC0 19 base, +4 in bonuses = 15` | The same, when the log can't tell the bonuses apart. The bonus of [a weapon spec](WEAPON-SPECS.md) is still shown apart. |
 | `  X hits Y for 11: 1d8 = [6] +1 weapon +4 STR 18` | The brackets show what the die rolled. The bonuses of the weapon and of Strength bring the 6 up to 11. |
 | `  X hits Y for 27: 1d8 = [5] +12 STR 24 +10 backstab (the dice 5 x3 = 15)` | The [backstab](PLAYER-GUIDE.md#from-behind-and-backstabs) multiplies the roll of 5 by three, and that makes 15. The 12 of Strength are added after that. |
@@ -57,7 +70,7 @@ In the examples, X acts on Y. What comes after an arrow is the result.
 | `Mistra dances: d20 = 3, needs 18 or less (DEX 22 -4) -> +1 to hit and damage, AC 1 better for 15 rounds` | The dance worked. The line shows its bonuses and how long they last. |
 | `Halton fights wild: d20 = 9, needs 11 or less (CON 15 -4) -> 1 more melee attack a round and +3 damage, -3 to hit and AC 3 worse (10 at worst) for the fight` | Wild Fighting worked. Its penalties come whether it works or not. |
 | `Mistra dances: d20 = 20, needs 18 or less (DEX 22 -4) -> stumbles: -1 to hit and damage, AC 1 worse for 3 rounds (d8 = 3)` | The dance failed, and it brings penalties instead. `Mistra's dance is over` comes when they end. |
-| `Chosen with Tab: Guard (50 HP), needs 14+ (35%) - Enter attacks it` | The enemy you chose, its hit points and your chance to hit it. Enter attacks it. The chance can be better from behind. |
+| `Chosen with Tab: Guard (50 HP), needs 14+ (35%) - Enter attacks it` | The enemy you chose, its hit points and your chance to hit it. Enter attacks it. The chance can be better from behind, or for an arrow with [Strong Draw](CHARACTERS.md#proficiencies). |
 | `Look: Mountain Stalker: HP 38/60, AC 4, THAC0 11, chaotic evil.` | What the eye shows of a monster in a fight: health, defence, attack score and alignment. |
 | `Seneca walks out of Templar's reach: an attack of opportunity (1 more this round)` | Seneca walked away from an enemy, and the enemy strikes for free. It can do that once more this round. Shooting or fighting bare-handed beside an enemy brings the same. |
 | `Seneca, on Guard, strikes Templar as it steps into reach` | Seneca was on Guard and strikes the first enemy who steps close. |
@@ -83,7 +96,6 @@ A bonus from a [kit](KITS.md) has the kit's name, such as `+1 Healer`. An Arcani
 | `Harm: leaves the target only 1d4 hit points (...)` | The spell leaves the target with as many HP as the die shows. |
 | `    Slig is swept off its feet: loses its next turn` | Slig failed its save against Whirlwind and loses its next turn. |
 | `  Wall of Thorns' damage goes by AC, not by the dice: 8 + AC 3 = 11` | The damage goes by the target's AC here, not by the dice. |
-| `Strength: 1d6 = 5 -> Cilla's STR +5 while it lasts (at most 24)` | The spell adds 5 to Strength, but never past the limit in brackets. |
 | `Y magic resistance 30% vs Fireball: d100 = 71 -> not resisted` | A 30 or less would have stopped the spell. This one gets through, and the saving throw comes next. |
 | `Chill Touch on Zombie, undead: no damage, no STR lost; Afraid 1d4 = 3 rounds instead` | Some creatures feel a spell differently. The line shows what happens instead. |
 | `    Jenna takes 14 damage: Rainbow Pattern's hold on it ends` | Damage broke the hold. |
@@ -130,14 +142,14 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 | `    K'ratchek spends 16 PSP (52 -> 36)` | Powers cost psionic strength points (PSP). The brackets show the points before and after. |
 | `    Flesh Armor gives AC 6 by the roll (no psionicist levels)` | A roll of 5 gave AC 6. If your armour is better, you keep its AC. |
 | `  Terrannus's psionic defence (Intellect Fortress from Gerakis, 4 PSP): d19 = 13, needs over 17 (the attacker's power check d20) -> not resisted` | The defender's roll must be higher than the attacker's. Here it wasn't. Gerakis lent the defence and paid 4 PSP for it. |
-| `Cilla picks Tobrian's pocket: d100 = 23, needs 45 or less -> success` | The [pickpocket](FEATURES.md#picking-pockets) succeeded. |
+| `Cilla picks Tobrian's pocket: d100 = 23, needs 45 or less -> success` | The [theft](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) succeeded. |
 | `  Cilla lifts Stone Dagger from Tobrian unnoticed.` | What the thief took. Nobody noticed. |
 | `  ceramic pieces: 3d4+3 (2 to 5 for each of 3 thief levels) = 11` | The coins in the purse. A thief of a higher level finds more. |
 | `Daaki hides in shadows: d100 = 12, needs 55 or less (55, in the dark of night) -> hidden` | In the dark a thief has the full chance to hide. |
 | `Jenna's species enemy: Lizards and serpents. +4 to hit them from now on.` | The ranger picked a [species enemy](CHARACTERS.md#species-enemies). `+4 species enemy` then stands among the bonuses of Jenna's attacks on them. |
-| `Cilla uses Night Vision: d20 = 9, needs 12 or less (WIS 14 - 2) -> sees in the dark this fight` | A thief's or a ranger's eyes adjusted as a fight started at night. The [dark](PLAYER-GUIDE.md#hitting) doesn't hinder Cilla until the fight ends. |
-| `Darok has learned Weakness Identification.` | A new level brought a [proficiency](CHARACTERS.md#proficiencies). |
-| `Darok uses Weakness Identification: d20 = 7, needs 12 or less (WIS 14 - 2) -> double damage and -4 to hit in round 1` | A proficiency's check as a fight starts. `x2 Weakness Identification` then stands on the damage lines of the first round. `-> fails` means that it does nothing in this fight. |
+| `Jenna uses Night Vision: d20 = 9, needs 12 or less (WIS 14 - 2) -> sees in the dark this fight` | A thief's or a ranger's eyes adjusted as a fight started at night. The [dark](PLAYER-GUIDE.md#hitting) doesn't hinder Jenna until the fight ends. |
+| `Darok has learned Identify Weakness.` | A new level brought a [proficiency](CHARACTERS.md#proficiencies). |
+| `Darok uses Identify Weakness: d20 = 7, needs 12 or less (WIS 14 - 2) -> double damage and -4 to hit in round 1` | A proficiency's check as a fight starts. `x2 Identify Weakness` then stands on the damage lines of the first round. `-> fails` means that it does nothing in this fight. |
 | `Zombie saves against paralyzation: d20 = 3, needs 12+ -> failed, enraged this fight: 2 worse to hit, AC 1 worse, +1 damage` | A gladiator taunted Zombie, and it lost its temper. |
 | `Cilla uses Tumbling: d20 = 9, needs 17 or less (DEX 17) -> AC 4 better against Zombie's attack` | A thief who hasn't acted yet dodges the first attack of the round. |
 | `Jenna uses Tend Wounds: d20 = 3, needs 12 or less (WIS 14 - 2) -> heals 3d3 each: Lex +9, Wulf +2` | A Seeker treats the party after a fight. |
@@ -148,7 +160,7 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 | `Cilla fast-talks Tobrian: d20 = 9, needs 10 or less (CHA 13, Tobrian's WIS 17 -3) -> talks their way out of it` | A caught thief tries to talk their way out of trouble. The roll must be no higher than Charisma, less what a wise listener takes off it. |
 | `Cilla tries to open locks: d100 = 40 -> failure (Cilla already failed this lock, and can try again after gaining a thief level)` | Cilla has failed this lock before. Let another thief try, or come back after Cilla's next thief level. |
 | `Tezral hides in shadows: d100 = 21, needs 27 or less (54, halved in daylight) -> hidden` | Daylight halved the chance before the roll. |
-| `Cilla sneaks past Merzol to his hay, hiding in shadows: d100 = 42, needs 50 or less (50, not halved in daylight for the Elven Shadow-walker) -> hidden` | The kit lets this thief keep the full chance. |
+| `Cilla sneaks past Merzol to his hay, hiding in shadows: d100 = 42, needs 50 or less (50, not halved in daylight for the Elven Shadow-walker) -> hidden` | Daylight doesn't halve the chance of Cilla, the thief in [the ready-made party](CHARACTERS.md#the-ready-made-party). |
 | `    X's special effect on Y: d10 = 1, works on a 1 -> it works` | An extra effect of the hit, such as a disease. It works one time in ten. A second roll or a saving throw can still stop some effects. |
 | `    X's Bone Long Sword nearly broke: rolled 0 on 0-7, then 12 on 0-19 (two 0s break it)` | The second roll spared the weapon. |
 | `    X's Bone Long Sword BREAKS: rolled 0 on 0-7, then 0 on 0-19 (1 in 160 after each hit)` | Both rolls came up zero. Replace the weapon. |
@@ -166,8 +178,7 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 | `Plain weapons left: Wooden Club` | **Shift+T** left the ordinary weapons behind. |
 | `No room in the backpacks for: Leather Chest Armour` | These didn't fit. Make room and try again. |
 | `Into the purse: 2,350 ceramic pieces` | Coins go straight to the party's money. |
-| `Gerakis sells 9 things for 95 ceramic pieces: Wooden Club 1, Bone Axe 9, ...` | What was sold, piece by piece, and the total price. |
-| `Gerakis buys Leather Cloak for 24 ceramic pieces` | What was bought, and what was paid for it. |
+| `Gerakis sells 9 things for 95 ceramic pieces: Wooden Club 1, Bone Axe 9, ...` | What was sold, piece by piece, and the total price. A line with `buys` tells what was bought. |
 
 ## Hit points, kills and levels
 
@@ -176,7 +187,7 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 | `  Slig now 8/18 HP (-10)` | Current HP, maximum HP and change. |
 | `  Gerrard regenerates 1 HP (CON 22), now 16/35 HP` | A high Constitution gave Gerrard a point back. |
 | `  Ulf regenerates 8 HP (CON 20), now 72/76 HP` | The same after a rest or a journey: all the hours' points at once. |
-| `  Mastyrial regenerates 3 HP, now 13/60 HP` | A mastyrial's body heals 3 HP twice a round. |
+| `  Mastyrial regenerates 3 HP, now 13/60 HP` | A mastyrial heals 3 HP twice a round. A druid in its shape heals 3 HP once a round. |
 | `  Rampager now 69/72 HP (-3: 3 of the 7 rolled, non-magical weapons do half)` | Something about the monster stopped part of the damage. The line gives the reason. |
 | `Cilla shakes off Psionic Blast's imagined wounds as the fight ends: +23 HP, now 30/38` | The wounds from Psionic Blast were only imagined, and end with the fight. |
 | `Khamarr's 4 extra HP from Aid are gone, now 48/48 HP` | Aid has ended, and Khamarr lost the hit points above the normal maximum. |
@@ -188,7 +199,6 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 | `  Dag +137 XP (+12 bonus: Fighter, STR 17)` | 12 of the 137 are the bonus for a high score, which goes to one of Dag's classes. The combat log in the game shows only `Dag +137 (+12 bonus)`. |
 | `  Mirch +105 XP (+5 bonus, Fighter: STR 18)` | Mirch is a Fighter/Thief, and only the Fighter earned the bonus. The combat log names the class at its Detail setting. The 105 goes into Mirch's one XP total, which the two classes share. |
 | `Lex's XP held at the cap: 374,999 (749,999 shared by 2 classes); 15 not counted` | Lex has reached the most XP that count. The last number is what was lost. |
-| `Jenna is now a 3rd level Ranger` | Jenna has gained a level in this class. |
 | `Dag changes class from Gladiator to Preserver (1st level)` | Dag learns the new class from its 1st level on. |
 | `    max HP unchanged: the game divides the hit point total by the classes, ...` | Hit points are shared between the classes, so a low roll can leave no gain. |
 | `Jenna's 3rd Ranger level: hit points d10 = 2, raised to 3 for CON 21` | The die for the new level came up 2, and a Constitution of 21 makes it at least a 3. |
@@ -242,14 +252,11 @@ See [falling, dying and raising the dead](PLAYER-GUIDE.md#falling-dying-and-rais
 
 | Line | Meaning |
 |---|---|
-| `Jenna falls Out Cold, bleeding at -3 HP (dies at -10)` | Jenna is Out Cold with 3 points below 0. Without help she dies in seven rounds. |
-| `Jenna bleeds, now at -4` | A round went by without help, and she lost another point. |
+| `Jenna falls Out Cold, bleeding at -3 HP (dies at -10)` | Jenna is Out Cold with 3 points below 0. She loses 1 more each round, so without help she dies in seven rounds. |
 | `Jenna takes 4 more damage, bleeding at -8 HP` | Something hit Jenna while she was down, which costs her points too. |
 | `Jenna takes 30 more damage, now at -33 HP` | What hit Jenna while she was down killed her, for example the poison of the same sting. |
 | `Lex binds Jenna's wounds: Jenna stays at -8` | Lex spent the round beside Jenna and stopped the bleeding. She is still Out Cold. |
-| `Jenna is at -10: Jenna dies` | Jenna is dead, and only magic such as Raise Dead can bring her back. |
-| `Raising Cenna from the dead: d100 = 88, needs 98 or less (CON 17) -> survives` | Raise Dead worked, because the roll was 98 or less. A 99 or 100 would have lost Cenna for good. |
-| `Cenna is gone for good` | The roll was too high. Nothing can bring Cenna back now. |
+| `Raising Cenna from the dead: d100 = 88, needs 98 or less (CON 17) -> survives` | Raise Dead worked, because the roll was 98 or less. On a 99 or 100 the line would have been `Cenna is gone for good`, and nothing could bring Cenna back. |
 | `Cenna is raised with 1 less CON and 3 hit points less at full health, and can't act until a rest, Heal or Free Action` | This is what coming back costs. |
 | `Cenna can't attack until a rest, Heal or Free Action` | Cenna was raised from the dead and is still too weak. `Cenna can act again` tells you when that is over. |
 
@@ -260,7 +267,6 @@ See [falling, dying and raising the dead](PLAYER-GUIDE.md#falling-dying-and-rais
 | `Quick save: "Quick - 3 Dominary, 14:20" (the QUICK page, slot 2)` | Your save, and its place on the QUICK page. Autosaves have a line like it. |
 | `Quick save: not made, because the game was busy` | There is no new save. Wait a moment and press F5 again. Other lines like it give other reasons. |
 | `Quick load: no quick save or autosave yet` | There is nothing on QUICK to load. |
-| `Dice log attached.` | The log has begun. |
 | `Cilla's torch burns out.` | The light is gone. Take another if you need it. |
 | `Cilla takes the Ring of Protection +1 (+1 AC, +1 on saves) from the dead prisoner's body.` | Who has the ring now, and what it does. |
 | `Message: Long Sword is broken !` | A message that the game shows. |
@@ -271,23 +277,14 @@ See [falling, dying and raising the dead](PLAYER-GUIDE.md#falling-dying-and-rais
 | `Gerakis's chill arrows are put away in the backpack: only a Spellarcher readies them (24 arrows)` | Only a Spellarcher can use these arrows, so they are in the pack now. |
 | `Daaki adds one to the chill arrows in the quiver (1 of 24 now): a 1st-level slot used; ...` | A Spellarcher made an arrow. The line shows how many are in the stack and which slot it cost. |
 | `Daaki can't weave spell arrows in armour.` | Take the armour off first. |
-| `Gerakis specializes in the long sword and the gythka.` | The ready-made party gets the mod's weapon specs, gear and kits. This line tells one of those changes. |
-| `Cermak is an Arcanist.` | The kit of one of that party. |
-| `Cilla knows Armor.` | A spell that one of that party starts with. |
+| `Gerakis specializes in the long sword and the gythka.` | The ready-made party gets the mod's weapon specs, gear and kits. This line tells one of those changes. `Cermak is an Arcanist.` and `Cilla knows Armor.` are two more. |
 | `Gerakis's Leg Armor is now counted as worn (it had been counted as held, and gave no AC)` | An older version of the mod had stored it wrongly. Now it protects Gerakis. |
 | `Tamar, a Healer, knows the spells of the sphere of the cosmos: Abjure, Cloak of Bravery, ...` | The spells that the kit adds to an older character. |
-| `Memory is running low: 23 KB spare with the map open. When it runs out, the game stops with "Out of memory". Save and restart the game soon, and all of it is free again.` | Save and restart soon. See [troubleshooting](README.md#when-something-goes-wrong). |
-| `Memory is in pieces: 40 KB spare with the map open, but the largest piece is 20,000 bytes. ...` | There is enough memory, but only in small pieces. Save and restart soon. |
-| `Dark Sun Recompiled's window has stopped answering (8 s). A freeze report is saved in ...` | The game has frozen. Please [send the report](README.md#crash-freeze-and-item-reports). |
 | `AC of Gerakis against Wild Mul: 8 (base 10, armour -1, DEX -1, other +0)` | How the game worked out this AC. This line and the rolls below it show only with **Show unlabelled rolls** on. |
 | `Dice: 1d8 = [3] = 3` | Dice that the log couldn't match to anything. |
 | `Script roll: 0-9 = 4 (script position 1234)` | A roll in the story. It starts at 0. |
 | `    X's Bone Club can't break` | Clubs and quarterstaffs never break. |
 | `Check: d20 = 7`; `rand() = 12345  (at 1234:5678)` | A check and a random number that the log couldn't match to anything. |
-| `(The Loader blocked a faulty change to the game's memory: ...)` | The Loader refused to make an unsafe change. Please put this line in a report. |
-| `Loader error in the dice log: ...; it carries on` | The log may have a gap here. Please report it if it comes back. `(12 rolls came too fast to record)` is a gap too. |
-
-If an item vanishes in either game, the log warns you: `Obsidian Dagger is gone from Ar'Anda's left hand: ... An item report is saved in ...`. The line names the item's last place and the file. Please [send us the report](README.md#crash-freeze-and-item-reports).
 
 ## In Wake of the Ravager
 

@@ -1,11 +1,27 @@
 # Module map
 
-Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **Module** column.
-**What it does** is the docstring each module of `dsloader/` opens with, in short, and
-**Section** links to the notes that explain it. Short names such as RULES stand for the
-`DEVELOPMENT-*.md` pages (INTERNALS, RULES, CHARACTERS, KITS, CONTENT, GRAPHICS, SCREENS and AREAS).
+Part of the [developer's guide](DEVELOPMENT.md). Each Python module of `dsloader/` has a row here: what it
+does, in short, and the notes that explain it. The docstring a module opens with says more.
 
-**Core: starting the game, DSCLOG's side, memory**
+In the **Section** column, a name in capitals is a developers' page: INTERNALS is
+[DEVELOPMENT-INTERNALS.md](DEVELOPMENT-INTERNALS.md), RULES is [DEVELOPMENT-RULES.md](DEVELOPMENT-RULES.md), and so on for
+CHARACTERS, KITS, CONTENT, GRAPHICS, SCREENS and AREAS.
+
+## Contents
+
+- [Core: starting the game, DSCLOG's side, memory](#core-starting-the-game-dsclogs-side-memory)
+- [Game data: the games' files and records](#game-data-the-games-files-and-records)
+- [Rules](#rules)
+- [Kits](#kits)
+- [Content: items, people, scripts](#content-items-people-scripts)
+- [Graphics, light and sound](#graphics-light-and-sound)
+- [Screens: the game's screens and controls, and the Loader's window](#screens-the-games-screens-and-controls-and-the-loaders-window)
+- [Dark Sun Recompiled: what the Loader writes for it](#dark-sun-recompiled-what-the-loader-writes-for-it)
+- [Wake of the Ravager: the sequel's side](#wake-of-the-ravager-the-sequels-side)
+- [The area editor and the Grey Isles](#the-area-editor-and-the-grey-isles)
+- [Docs generation](#docs-generation)
+
+## Core: starting the game, DSCLOG's side, memory
 
 | Module | What it does | Section |
 |---|---|---|
@@ -15,13 +31,10 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `gamereports.py` | how a started game ended and what is told and kept of it: the log's lines, a first-start build's progress, the crash report | [INTERNALS: crash report](DEVELOPMENT-INTERNALS.md#the-crash-report) |
 | `bothgames.py` | both games needed, whichever is started: the missing one asked for before a start, and its folder remembered | [INTERNALS: both games](DEVELOPMENT-INTERNALS.md#both-games-needed) |
 | `askwindow.py` | a question before a start, over the Loader's window or, with none, on a hidden one | [INTERNALS: both games](DEVELOPMENT-INTERNALS.md#both-games-needed) |
-| `earlystart.py` | Dark Sun Recompiled started before the slow copies are made, so that it asks and builds beside their making; it starts the game on the Loader's word | [INTERNALS: Build both](DEVELOPMENT-INTERNALS.md#dark-sun-recompileds-settings) |
-| `oldrecompiled.py` | a Dark Sun Recompiled older than 0.3.0 told before a start on it, with the download page; the player can start anyway | [RECOMPILED](RECOMPILED.md) |
+| `earlystart.py` | Dark Sun Recompiled started before the slow copies are made, so that it asks and builds meanwhile; it waits for the Loader's word to start the game | [INTERNALS: Build both](DEVELOPMENT-INTERNALS.md#dark-sun-recompileds-settings) |
+| `oldrecompiled.py` | a warning before a start on a Dark Sun Recompiled older than 0.3.0, with the download page; the player can start anyway | [RECOMPILED](RECOMPILED.md) |
 | `releasecheck.py` | asks GitHub for the newest release's number, with nothing about the player; the same file as Dark Sun Recompiled's `tools/release_check.py`, to be changed in both | [LOADER: new versions](LOADER.md#new-versions) |
 | `newrelease.py` | the line in the Loader's window that a new version is out, its two buttons, and which download it names | [LOADER: new versions](LOADER.md#new-versions) |
-| `widesheet.py` | Dark Sun Recompiled's selected-party sheet text (`DSS1`: four rows, the natural attacks' THAC0, then each row's birthday and birth year, 24 + 40 bytes) and the wide item parchment's rows (`DSI4`: each item with a blurb, a weapon's kind, hands and trait; then `itempowers.py`'s), a private folder for each start | [README: Dark Sun Recompiled](RECOMPILED.md) |
-| `itempowers.py` | what each item does, as rows of a label and a few words for the wide item parchment (`PWR1`: by the item's type, name, power, charges and plus), read from its record as the games read it | [Dark Sun Recompiled: the item box](RECOMPILED.md#the-inventory-and-shops-in-the-wide-view) |
-| `creationinfo.py` | Dark Sun Recompiled's wide creation screen's information panel, read from CHARACTERS.md, PLAYER-GUIDE.md (the psionic disciplines) and KITS.md at run time (the class lines, "How it plays", kit, race and sphere text and the multiclass table: reword those with this module beside you) | [README: Dark Sun Recompiled](RECOMPILED.md) |
 | `prepcache.py` | the start's slow copies kept from one start to the next while nothing they are made from changes (both games) | [Glossary: the Loader's copy](DEVELOPMENT.md#glossary) |
 | `midiout.py` | the music device: where DOSBox sends the game's General MIDI music (the picture's lines are `launch.display_lines`) | [SCREENS: picture and music](DEVELOPMENT-SCREENS.md#picture-and-music) |
 | `gamepatch.py` | the patched game, DSUNLOG.EXE: `PATCHES` | [INTERNALS: the dice log](DEVELOPMENT-INTERNALS.md#how-the-dice-log-works) |
@@ -48,7 +61,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `ownfiles.py` | reads, lists and deletes the player's own files that aren't saves (maps, settings, the Journal), tried again for a moment | the module's note |
 | `ownsaves.py` | the mod's saves in a folder of their own, for Dark Sun Recompiled started by RecompLauncher (`DS_LOADER_SAVES`) | the module's note |
 
-**Game data: the game's files and records**
+## Game data: the games' files and records
 
 | Module | What it does | Section |
 |---|---|---|
@@ -62,10 +75,6 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `values.py` | the value types layouts and searches use (u8 to s32, str) | [INTERNALS: mapping memory](DEVELOPMENT-INTERNALS.md#mapping-memory) |
 | `search.py` | the Memory tools' value search | [INTERNALS: command-line mapping tools](DEVELOPMENT-INTERNALS.md#command-line-mapping-tools) |
 | `monsters.py` | what the game knows of a monster but never shows (what hurts it) | [SCREENS: the Look box](DEVELOPMENT-SCREENS.md#what-hurts-a-monster-the-look-box) |
-| `resistance.py` | the magic resistance a spell meets, for the dice log and the Look box | [SCREENS: the Look box](DEVELOPMENT-SCREENS.md#what-hurts-a-monster-the-look-box) |
-| `acidbreath.py` | the braxat's acid breath: its power's numbers, the fire breath's burst in green | [RULES: the braxat's acid breath](DEVELOPMENT-RULES.md#the-braxats-acid-breath) |
-| `bookpowers.py` | the books' attacks of the Isles' creatures: paralysis, thrown rocks, the obsidian golem's smash | [RULES: the attacks of the Isles' creatures](DEVELOPMENT-RULES.md#the-attacks-of-the-isles-creatures) |
-| `sizes.py` | AD&D's size for each creature | [RULES: creature size](DEVELOPMENT-RULES.md#creature-size) |
 | `tracker.py` | kills, XP and level-ups noted | [DICE-LOG](DICE-LOG.md) |
 | `searches.py` | searching junk, hay and wardrobes: the rolls' lines | [INTERNALS: searching](DEVELOPMENT-INTERNALS.md#searching-junk-hay-and-wardrobes) |
 | `pilesearches.py` | a count for each pile, wardrobe and temple hole searched | [INTERNALS: searching](DEVELOPMENT-INTERNALS.md#searching-junk-hay-and-wardrobes) |
@@ -73,7 +82,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `scriptchecks.py` | the scripts' ability checks made with the random command | [INTERNALS: ability checks](DEVELOPMENT-INTERNALS.md#ability-checks-in-the-scripts-conditions) |
 | `itemtables.py` | the game's item types and names, with the Loader's after them, in its copy of GPLDATA.GFF | [INTERNALS: the limits](DEVELOPMENT-INTERNALS.md#the-limits) |
 
-**Rules**
+## Rules
 
 | Module | What it does | Section |
 |---|---|---|
@@ -82,17 +91,6 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `deathrules.py` | the fallen bleeding, wounds bound, and Raise Dead by the book | [RULES: bleeding](DEVELOPMENT-RULES.md#bleeding-and-raise-dead) |
 | `aging.py` | ages and magical aging | [RULES: ages](DEVELOPMENT-RULES.md#ages-and-magical-aging) |
 | `tyrcalendar.py` | the Merchants' Calendar: year names, months, each character's birthday and birth year | [RULES: natural aging](DEVELOPMENT-RULES.md#natural-aging) |
-| `calendarboard.py` | the Merchants' Calendar's pages (each month, today marked), drawn from the player's copy of the game, for the paused game and Dark Sun Recompiled's own window | [SCREENS: the Merchants' Calendar](DEVELOPMENT-SCREENS.md#the-merchants-calendar-from-the-date) |
-| `calendarscreen.py` | the calendar opened from a click on the combat log's date: its pages and their buttons | [SCREENS: the Merchants' Calendar](DEVELOPMENT-SCREENS.md#the-merchants-calendar-from-the-date) |
-| `buttonlook.py` | how a button of those pages looks under the pointer and pressed | [SCREENS: pages over the paused game](DEVELOPMENT-SCREENS.md#pages-over-the-paused-game) |
-| `pagescreen.py` | pages of ours over the paused game (the calendar, the world map, the Journal, the keys): a window over DOSBox, or a packet for Dark Sun Recompiled | [SCREENS: pages over the paused game](DEVELOPMENT-SCREENS.md#pages-over-the-paused-game) |
-| `worldmap.py` | the world map's places, their areas, and which of them the party has been to (the running file's `RGxx` chunks) | [SCREENS: the world map](DEVELOPMENT-SCREENS.md#the-world-map) |
-| `worldmapart.py` | the world map's drawing for a party, from our own pictures in `art/world-map/` | [SCREENS: the world map](DEVELOPMENT-SCREENS.md#the-world-map) |
-| `worldmapscreen.py` | the world map's pages: the stone board, its bars and buttons | [SCREENS: the world map](DEVELOPMENT-SCREENS.md#the-world-map) |
-| `travel.py` | travel by the world map: the roads, their scripts, what refuses a trip, and the trip itself | [SCREENS: travel by the world map](DEVELOPMENT-SCREENS.md#travel-by-the-world-map) |
-| `saidin.py` | which of the game's scripts a line of talk is from, by its words | [SCREENS: dialogue and speakers' names](DEVELOPMENT-SCREENS.md#dialogue-and-speakers-names) |
-| `journalscreen.py` | the game menu's Journal: the quests and the talks as a list beside a page, and its buttons | [SCREENS: the game menu's Journal](DEVELOPMENT-SCREENS.md#the-game-menus-journal) |
-| `journalboard.py` | the drawing of it: its sheets, tabs, faces and text, in the player's own copy's art | [SCREENS: the game menu's Journal](DEVELOPMENT-SCREENS.md#the-game-menus-journal) |
 | `festivals.py` | the Merchants' Calendar's festivals: the day's festival in a game number, Shattered Lands' arena on a festival day (its words in the Loader's script 225, twice the purses, the first year's prizes, the king's gifts) | [CONTENT: festivals](DEVELOPMENT-CONTENT.md#festivals) |
 | `greyhair.py` | grey hair on the map figures as they age | [RULES: grey hair](DEVELOPMENT-RULES.md#grey-hair-on-the-map) |
 | `cahulaks.py` | the cahulaks' tangle, and who is too big for it | [RULES: cahulaks](DEVELOPMENT-RULES.md#cahulaks) |
@@ -100,12 +98,9 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `specialize.py` | weapon specialization: the kinds and the item types in each | [CHARACTERS: weapon specialization](DEVELOPMENT-CHARACTERS.md#weapon-specialization) |
 | `weaponchoice.py` | new characters' weapon kinds and starting weapon | [CHARACTERS: weapon specialization](DEVELOPMENT-CHARACTERS.md#weapon-specialization) |
 | `weaponpages.py` | the weapon window and the creation panel's lettering | [CHARACTERS: weapon specialization](DEVELOPMENT-CHARACTERS.md#weapon-specialization) |
-| `speciesenemy.py` | a ranger's species enemy: the nine kinds and which creature is of each, where the choice is kept, the helpers' table, the map's question | [CHARACTERS: species enemies](DEVELOPMENT-CHARACTERS.md#species-enemies) |
 | `oldclass.py` | a human's old class resting after a change of class: the games' level routine | [RULES: dual-classing](DEVELOPMENT-RULES.md#dual-classing-as-the-manual-has-it) |
-| `computercontrol.py` | Computer Control kept as the player set it when an effect ends | [SCREENS: the computer's turn](DEVELOPMENT-SCREENS.md#the-computers-turn-and-the-pointer) |
-| `specieswindow.py` | the window a ranger picks it on, in both games' copies of RESOURCE.GFF | [CHARACTERS: species enemies](DEVELOPMENT-CHARACTERS.md#species-enemies) |
 | `startgear.py` | new characters' starting gear filled out | [CHARACTERS: fuller starting gear](DEVELOPMENT-CHARACTERS.md#fuller-starting-gear) |
-| `defaultparty.py` | the games' own parties made ready for the rules (Shattered Lands' four, and the sequel's: `RAV_PARTY`) | [CHARACTERS: the ready-made party](DEVELOPMENT-CHARACTERS.md#the-ready-made-party) |
+| `defaultparty.py` | the ready-made parties brought up to the mod's rules (Shattered Lands' four, and the sequel's: `RAV_PARTY`) | [CHARACTERS: the ready-made party](DEVELOPMENT-CHARACTERS.md#the-ready-made-party) |
 | `rollstore.py` | STORE and RECALL on the creation screen | [CHARACTERS: STORE and RECALL](DEVELOPMENT-CHARACTERS.md#store-and-recall-on-the-creation-screen) |
 | `prices.py` | the leader's CHA and shop prices | [CHARACTERS: CHA at shops](DEVELOPMENT-CHARACTERS.md#the-leaders-cha-at-shops) |
 | `buyback.py` | magical items sold kept, to buy back | [CHARACTERS: buying back](DEVELOPMENT-CHARACTERS.md#buying-back-magical-items) |
@@ -118,8 +113,22 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `sounds.py` | the mod's sounds for hiding and picking pockets | [CHARACTERS: sounds](DEVELOPMENT-CHARACTERS.md#sounds-for-hiding-and-picking-pockets) |
 | `savemend.py` | the party's saving throws worked out again when a game is loaded (both games) | [RULES: AD&D's class tables](DEVELOPMENT-RULES.md#adds-class-tables) |
 | `aoo.py` | the threatened squares: a walk that draws an attack of opportunity, marked among the squares in reach and counted over the member | [RULES: attacks of opportunity](DEVELOPMENT-RULES.md#attacks-of-opportunity) |
+| `sizes.py` | AD&D's size for each creature | [RULES: creature size](DEVELOPMENT-RULES.md#creature-size) |
+| `acidbreath.py` | the braxat's acid breath: its power's numbers, the fire breath's burst in green | [RULES: the braxat's acid breath](DEVELOPMENT-RULES.md#the-braxats-acid-breath) |
+| `bookpowers.py` | the books' attacks of the Isles' creatures: paralysis, thrown rocks, the obsidian golem's smash | [RULES: the attacks of the Isles' creatures](DEVELOPMENT-RULES.md#the-attacks-of-the-isles-creatures) |
+| `enemyspells.py` | the strongest spells of the games' own enemies, which the games never let them cast (the Options tab's box) | [RULES: the enemies' strongest spells](DEVELOPMENT-RULES.md#the-enemies-strongest-spells) |
+| `resistance.py` | the magic resistance a spell meets, for the dice log and the Look box | [SCREENS: the Look box](DEVELOPMENT-SCREENS.md#what-hurts-a-monster-the-look-box) |
+| `proficiencies.py` | what each class learns by level: the checks, their rolls, the helpers' rows and the log's parts | [CHARACTERS: proficiencies](DEVELOPMENT-CHARACTERS.md#proficiencies) |
+| `mindskills.py` | the psionicist's proficiencies: the rolls after a rest and a fight, the focus kept in the sheet, the games' code they change | [CHARACTERS: the psionicist's](DEVELOPMENT-CHARACTERS.md#the-psionicists-proficiencies) |
+| `psionicbook.py` | nine psionic powers by *The Complete Psionics Handbook*, both programs' patches | [RULES: nine psionic powers by the book](DEVELOPMENT-RULES.md#nine-psionic-powers-by-the-book) |
+| `psiblast.py` | Psionic Blast's imagined wounds healed as the fight ends | [CONTENT: Psionic Blast](DEVELOPMENT-CONTENT.md#worn-items-the-gladiators-armour-and-psionic-blast) |
+| `daynight.py` | the day and the night's rules: undead at night, attacks in the dark (moonlight, starlight), fire priests in the sun | [CHARACTERS: day and night rules](DEVELOPMENT-CHARACTERS.md#day-and-night-rules) |
+| `nightvision.py` | the party's thieves and rangers who see in the dark: the Shinobi, the Assassin, the Shadowblade and the Stalker always, the others by a roll as a fight starts | [CHARACTERS: day and night rules](DEVELOPMENT-CHARACTERS.md#day-and-night-rules) |
+| `camp.py` | the fire ring's question: the night's rest, or only a wait (both games) | [RULES: travel time and waiting](DEVELOPMENT-RULES.md#travel-time-and-waiting) |
+| `speciesenemy.py` | a ranger's species enemy: the nine kinds and which creature is of each, where the choice is kept, the helpers' table, the map's question | [CHARACTERS: species enemies](DEVELOPMENT-CHARACTERS.md#species-enemies) |
+| `specieswindow.py` | the window a ranger picks it on, in both games' copies of RESOURCE.GFF | [CHARACTERS: species enemies](DEVELOPMENT-CHARACTERS.md#species-enemies) |
 
-**Kits**
+## Kits
 
 | Module | What it does | Section |
 |---|---|---|
@@ -134,30 +143,17 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `druidicons.py` | the button's two green icons | [KITS: how a druid becomes a beast](DEVELOPMENT-KITS.md#how-a-druid-becomes-a-beast) |
 | `spellarrows.py` | the Spellarcher's spell arrows and starting gear | [KITS: spell arrows](DEVELOPMENT-KITS.md#spell-arrows) |
 
-**Content: items, people, scripts**
+## Content: items, people, scripts
 
 | Module | What it does | Section |
 |---|---|---|
-| `daynight.py` | the day and the night's rules: undead at night, attacks in the dark (moonlight, starlight), fire priests in the sun | [CHARACTERS: day and night rules](DEVELOPMENT-CHARACTERS.md#day-and-night-rules) |
-| `proficiencies.py` | what each class learns by level: the checks, their rolls, the helpers' rows and the log's parts | [CHARACTERS: proficiencies](DEVELOPMENT-CHARACTERS.md#proficiencies) |
-| `mindskills.py` | the psionicist's proficiencies: the rolls after a rest and a fight, the focus kept in the sheet, the games' code they change | [CHARACTERS: the psionicist's](DEVELOPMENT-CHARACTERS.md#the-psionicists-proficiencies) |
-| `nightvision.py` | the party's thieves and rangers who see in the dark: the Shinobi, the Assassin, the Shadowblade and the Stalker always, the others by a roll as a fight starts | [CHARACTERS: day and night rules](DEVELOPMENT-CHARACTERS.md#day-and-night-rules) |
-| `housegazit.py` | Wake of the Ravager: the second half of House Gazit's quest: Garzak, the psurlons' place, Oredon, the betrayal and Acar's last reward | [CHARACTERS: day and night rules](DEVELOPMENT-CHARACTERS.md#day-and-night-rules) |
-| `tyrfeyrs.py` | Wake of the Ravager: the common feyr, and its packs in three of Tyr's streets at night | [CHARACTERS: day and night rules](DEVELOPMENT-CHARACTERS.md#day-and-night-rules) |
-| `arantnight.py` | Arant's guards by the hour: ten of the twelve off the map at night, two on watch, all back by day | [CHARACTERS: day and night rules](DEVELOPMENT-CHARACTERS.md#day-and-night-rules) |
-| `elvenevenings.py` | both games: the elves' fire, dance, dice, moon reading and Night Trader, at the Elven Caravan and in Shadow Square from 18:00 to 06:00 | [CHARACTERS: day and night rules](DEVELOPMENT-CHARACTERS.md#day-and-night-rules) |
-| `camp.py` | the fire ring's question: the night's rest, or only a wait (both games) | [RULES: travel time and waiting](DEVELOPMENT-RULES.md#travel-time-and-waiting) |
+| `housegazit.py` | Wake of the Ravager: the second half of House Gazit's quest | [CHARACTERS: House Gazit's second half](DEVELOPMENT-CHARACTERS.md#house-gazits-second-half) |
+| `tyrfeyrs.py` | Wake of the Ravager: the common feyr, and the packs of feyrs in Tyr's streets at night | [CHARACTERS: feyrs in Tyr's streets](DEVELOPMENT-CHARACTERS.md#feyrs-in-tyrs-streets) |
+| `arantnight.py` | Arant's guards by the hour: ten of the twelve off the map at night, two on watch, all back by day | [CHARACTERS: Arant's camp by night](DEVELOPMENT-CHARACTERS.md#arants-camp-by-night) |
+| `elvenevenings.py` | the elves' evenings, 18:00 to 06:00: the Elven Caravan's in Shattered Lands, Shadow Square's in the sequel | [CHARACTERS: elven evenings](DEVELOPMENT-CHARACTERS.md#elven-evenings) |
 | `messengers.py` | Shattered Lands' four messengers, each with a letter of his own, and which letters the party stopped | [CONTENT: the four messengers](DEVELOPMENT-CONTENT.md#the-four-messengers) |
-| `nighthunters.py` | Shattered Lands' wandering foes by the hour: script 98's chance doubled at night, the Rampager only then | [CHARACTERS: day and night rules](DEVELOPMENT-CHARACTERS.md#day-and-night-rules) |
-| `nighttint.py` | day and night on the map: the map's colours for the hour (DSCLOG's `NIGHT_PASS`) | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
-| `areapalette.py` | an area's own palette from the game's files, for the hour's colours and the combat log while the area loads | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
-| `gearlight.py` | magic weapons and gear that give light (weapons of fire, the Fire Ruby, the Light of Dawn, the Crystal Sword) and how far | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
+| `nighthunters.py` | Shattered Lands' wandering foes by the hour: script 98's chance doubled at night, the Rampager only then | [CHARACTERS: hunters after dark](DEVELOPMENT-CHARACTERS.md#hunters-after-dark) |
 | `moonlight.py` | Moonlight, the sword of Draj's high templar: +2 by day, +4 and a second damage die at night, kept in the game's records for the hour (both games) | [AREAS: the City of Draj](DEVELOPMENT-AREAS.md#the-city-of-draj) |
-| `lightslot.py` | the inventory's light square and the worn places that light a carrier | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
-| `torchfuel.py` | a torch's minutes left, kept in the item's charges byte | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
-| `lightart.py` | the carried lights' pictures (both games use Shattered Lands' drawings) | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
-| `worldlights.py` | the light of things on the map, by the picture the game is drawing; which combatants stand in a light at night (`lit_things`, for the shot rule `NIGHT_HIT`) and which in magical darkness (`dark_things`) | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
-| `npclights.py` | the people who carry a light, by the region's placement number and stock object | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
 | `dataitems.py` | the new items written into the game's objects (SEGOBJEX) | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `worldgear.py` | new weapons and bracers in merchants' stock and people's packs | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `npcgear.py`, `npcloadouts.py` | weapon and shield pictures by creature and pack in both games (`npcgear.zip`), and empty hands for a new area's people (`npcunarmed.zip`) | [CONTENT: the game's people's gear](DEVELOPMENT-CONTENT.md#the-games-peoples-gear) |
@@ -165,7 +161,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `npckits.py` | classes, weapon specs, kits, scores and hit points of the people of both games, by object | [KITS: the people's kits](DEVELOPMENT-KITS.md#the-peoples-kits) |
 | `npcitems.py` | the Loader's items on people in the slave pens | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `arms.py` | two plain weapons made magic | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
-| `ring.py` | the Ring +1 on the arena's prisoner; the item-list helpers the other modules use (`Items`, `unlink`, `free`, a list emptied given back: `release_list`, `mend_empty_lists`) | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items); [INTERNALS: the save and records](DEVELOPMENT-INTERNALS.md#whats-known-of-the-save-and-records) |
+| `ring.py` | the Ring +1 on the arena's prisoner; the item-list helpers the other modules use (`Items`, `unlink`, `free`, `release_list`, `mend_empty_lists`) | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items); [INTERNALS: the save and records](DEVELOPMENT-INTERNALS.md#whats-known-of-the-save-and-records) |
 | `names.py` | names for the Loader's items past the game's 322 | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `alagorn.py` | Alagorn tells of the Loader's magic items | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `elvenleader.py` | the Elven Leader's gift, the Cloak of Elvenkind | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
@@ -178,14 +174,14 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `itemprices.py` | the prices set right in both games: each before and now, by item type and plus | [ITEMS](ITEMS.md#prices) (its docstring) |
 | `robes.py` | the magic robes for those who go without armour | [CONTENT: robes](DEVELOPMENT-CONTENT.md#robes) |
 | `pehtuclchest.py` | Pehtucl's chest, locked and trapped | [CONTENT: Pehtucl's chest](DEVELOPMENT-CONTENT.md#pehtucls-chest) |
-| `kalzith.py` | the pens' defiler (Celgor; Kalzith in the code, the defiler before him) | [CONTENT: The pens' defiler](DEVELOPMENT-CONTENT.md#the-pens-defiler) |
-| `kalzithface.py` | the pens' defiler's old face (portrait 101, unused since Celgor's own) | [CONTENT: The pens' defiler](DEVELOPMENT-CONTENT.md#the-pens-defiler) |
+| `kalzith.py` | the pens' defiler, Celgor (the code still has the name of Kalzith, the defiler before him) | [CONTENT: The pens' defiler](DEVELOPMENT-CONTENT.md#the-pens-defiler) |
 | `celgor.py` | Celgor in the arena's opening show (stronger, his win told, his walk to the pens) and in the slave pens | [CONTENT: Celgor](DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show) |
 | `ownsheet.py` | a creature on a character sheet of its own, where the game would share one: the pens' defiler, the Tari | [CONTENT: Celgor](DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show) |
 | `celgorart.py` | Celgor's own map figure (pictures 3150, 3151) and talk portrait (121), Codex's pictures | [CONTENT: Celgor](DEVELOPMENT-CONTENT.md#celgor-in-the-arenas-opening-show) |
+| `kalzithface.py` | the talk face of the defiler before Celgor (portrait 101), unused | [CONTENT: The pens' defiler](DEVELOPMENT-CONTENT.md#the-pens-defiler) |
 | `semyon.py` | Semyon in the slave pens after his fight | [CONTENT: Semyon](DEVELOPMENT-CONTENT.md#semyon) |
 | `storyitems.py` | missing Shattered Lands objects found by ElWardoLoco (Preserver Engine), built in the Loader's copy only (Katura's record and figure, a quirri feather, the ceramic sacks) | [CONTENT: restored people and answers](DEVELOPMENT-CONTENT.md#restored-people-and-answers) |
-| `pensasks.py` | Dinos and the Trustee asked about Celgor and Semyon; the Trustee's script fixes (his rounds, his busy line, his key before the way to Dinos, his attack on a caught thief) | [CONTENT: Dinos and the Trustee](DEVELOPMENT-CONTENT.md#what-dinos-and-the-trustee-say-about-them) |
+| `pensasks.py` | Dinos and the Trustee asked about Celgor and Semyon; the Trustee's script fixes: his busy line said once, no walk after a dropped key, his key given before the way to Dinos, a fight when a failed pick is noticed | [CONTENT: Dinos and the Trustee](DEVELOPMENT-CONTENT.md#what-dinos-and-the-trustee-say-about-them) |
 | `champions.py` | the champions' bout after Scar | [CONTENT: the champions' bout](DEVELOPMENT-CONTENT.md#the-champions-bout) |
 | `arenafoes.py` | the Isles' creatures in the arena's fights | [CONTENT: our creatures in the arena](DEVELOPMENT-CONTENT.md#our-creatures-in-the-arena) |
 | `bodyart.py` | the pictures of what a dead Tohr-kreen champion, Draj's golem and a braxat leave | [CONTENT: the champions' bout](DEVELOPMENT-CONTENT.md#the-champions-bout) |
@@ -200,13 +196,9 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `mirlon.py` | Mirlon once Pehtucl is dead or Semyon free | [CONTENT: Mirlon](DEVELOPMENT-CONTENT.md#the-games-script-bugs) |
 | `leftovers.py` | uses for the Sword Blank, a skull and Degula's Tear | [CONTENT: leftover items](DEVELOPMENT-CONTENT.md#the-games-script-bugs) |
 | `stuckwalk.py` | people whose scripted walk stopped for good set walking again | [GAME-BUGS](GAME-BUGS.md#scripts-that-stuck-or-ran-twice) (its docstring) |
-| `psionicbook.py` | nine psionic powers by *The Complete Psionics Handbook*, both programs' patches | [RULES: nine psionic powers by the book](DEVELOPMENT-RULES.md#nine-psionic-powers-by-the-book) |
-| `psiblast.py` | Psionic Blast's imagined wounds healed as the fight ends | [CONTENT: Psionic Blast](DEVELOPMENT-CONTENT.md#worn-items-the-gladiators-armour-and-psionic-blast) |
-| `quiver.py` | a party archer's arrows left, over its figure | [CONTENT: an archer's last arrow](DEVELOPMENT-CONTENT.md#an-archers-last-arrow-and-a-dry-quiver) |
-| `manualcheck.py` | no manual check: the copy protection's question taken out | [SCREENS: no manual check](DEVELOPMENT-SCREENS.md#no-manual-check) |
 | `spelltexts.py` | the descriptions the game reads from RESOURCE.GFF for what the mod adds | [CONTENT: new spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest) |
 
-**Graphics and sound**
+## Graphics, light and sound
 
 | Module | What it does | Section |
 |---|---|---|
@@ -217,16 +209,16 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `sequelicons.py` | Wake of the Ravager's weapon and great axe icons, from the player's copy | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `ashart.py` | Wall of Ash in Wake of the Ravager | [CONTENT: spell areas](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest) |
 | `whirlart.py` | Whirlwind's picture on the ground | [CONTENT: new spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest) |
-| `priestart.py` | the four high priest spells' pictures: Codex's drawings (`priest-graphics.zip`) as the areas' objects 8435-8437, and their icons' frames | [CONTENT: new spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest) |
+| `priestart.py` | the four high priest spells' pictures (`priest-graphics.zip`), as the areas' objects 8435-8437, and their icons' frames | [CONTENT: new spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest) |
 | `sprites.py` | the party's map figures with what each wears | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
 | `spriteparts.py` | where each part of a figure is, frame by frame | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
 | `spritegear.py` | worn gear drawn on the figures | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
 | `spritegrips.py`, `spritegiantgrips.py`, `spritehips.py`, `spritehipcover.py`, `spritebelts.py`, `spritebracers.py`, `spritegreaves.py`, `spritemissiles.py` | where the gear sits on each figure, frame by frame: the hands (the half-giants' apart), the hips and what covers a sling or a chatkcha there, belts, wristbands, leg armour, missile gear | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
 | `partyweapons.py`, `spriteshields.py`, `spriterelease.py` | what the party holds: the weapons lifted from the games' own people (`party-weapons.txt`), the shields, and the missile in the three shooting frames | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
-| `spriteskin.py` | bare skin under an outfit shaded like the race's own party figure | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
+| `spriteskin.py` | bare skin under an outfit, shaded as the game's figure of that race | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
 | `classoutfits.py` | the class outfits' layers on the human, dwarf, elf and half-elf map poses | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
 | `outfitrepairs.py` | the class outfits' repairs by the pixel: stray dots, holes, pieces a pose left out | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
-| `humanarmordye.py`, `dwarfarmordye.py`, `elfarmordye.py`, `humanpriestplate.py`, `elfclericplate.py`, `halfelfgarments.py` | `classoutfits`' pixel data: the human's, the dwarf's and the elf's garment details and insignia that keep their own dye under armour, the elf cleric's and the human priest's plate, the garment under each half-elf multiclass drawing (the `*_outfit_layers.zip` files beside them are the layers) | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
+| `humanarmordye.py`, `dwarfarmordye.py`, `elfarmordye.py`, `humanpriestplate.py`, `elfclericplate.py`, `halfelfgarments.py` | `classoutfits`' pixel data: the garment details that keep their dye under armour, two plates, and the garment under each half-elf multiclass drawing (the `*_outfit_layers.zip` files beside them are the layers) | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
 | `creationfigure.py` | the creation screen's figure in the outfit of the class chosen | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
 | `inventoryart.py` | every race's inventory painting dressed for the character's classes (`inventory-garments.zip`) | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
 | `figures.py` | the elves' ears and the half-elves' own figures | [GRAPHICS: elves and half-elves](DEVELOPMENT-GRAPHICS.md#elves-and-half-elves) |
@@ -238,39 +230,51 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `facing.py` | the turned heads of standing figures, made from their front, side and back views by the shapes in `facing.json` | [GRAPHICS: what comes next](DEVELOPMENT-GRAPHICS.md#what-comes-next-is-left-to-chance) |
 | `idlebeasts.py` | creatures with a movement of their own while they stand: a beetle's jaws, a floater's hover, flames that burn | [GRAPHICS: creatures with a movement of their own](DEVELOPMENT-GRAPHICS.md#creatures-with-a-movement-of-their-own) |
 | `idlecrowds.py` | creatures that come in numbers, each in its own time: a soldier kank's feelers, a spider's hind part, a Sand Howler's eyes | [GRAPHICS: what comes next](DEVELOPMENT-GRAPHICS.md#what-comes-next-is-left-to-chance) |
-| `idledrawn.py` | the eight creatures drawn after the books: how they go on moving while they stand, in drawings made for it | [GRAPHICS: creatures with a movement of their own](DEVELOPMENT-GRAPHICS.md#creatures-with-a-movement-of-their-own) |
+| `idledrawn.py` | the eight creatures drawn after the books, and their drawings for moving while they stand | [GRAPHICS: creatures with a movement of their own](DEVELOPMENT-GRAPHICS.md#creatures-with-a-movement-of-their-own) |
 | `arenabox.py` | the arena's callers move in their stone box: the old Announcer, whom the game painted into it, and Papan | [the arena's box](art/grey-isles/README.md#papan-in-the-arenas-box) |
 | `picturelimit.py` | no picture larger than its game draws: frames nobody sees left out, or the figure as it was | [GRAPHICS: how large a picture may be](DEVELOPMENT-GRAPHICS.md#figures-that-move-while-they-stand) |
 | `halfelf.py` | half-elves' own colours on the map | [GRAPHICS: elves and half-elves](DEVELOPMENT-GRAPHICS.md#elves-and-half-elves) |
 | `shadows.py` | shadows under the figures | [GRAPHICS: shadows](DEVELOPMENT-GRAPHICS.md#shadows) |
 | `dust.py` | dust raised by walking figures | [GRAPHICS: dust](DEVELOPMENT-GRAPHICS.md#dust) |
 | `ghost.py` | see-through figures | [GRAPHICS: see-through figures](DEVELOPMENT-GRAPHICS.md#see-through-figures) |
-| `labels.py` | names floating over figures | [SCREENS: names over figures](DEVELOPMENT-SCREENS.md#names-over-figures) |
-| `rings.py` | the ring under the enemy chosen with Tab, and the gold ones under what can be used | [SCREENS: choosing an enemy](DEVELOPMENT-SCREENS.md#choosing-an-enemy-tab-enter-and-the-rings) |
-| `combatlog.py` | the combat log's panel in the game | [SCREENS: the combat log](DEVELOPMENT-SCREENS.md#the-panel) |
-| `smallfont.py` | the panel's small font | [SCREENS: the combat log](DEVELOPMENT-SCREENS.md#the-panel) |
 | `art.py` | the game's portraits and font, read from the installed game | [SCREENS: the combat log](DEVELOPMENT-SCREENS.md#what-the-game-allows) |
-| `spellgrid.py` | CHOOSE A SPELL's icons in a centred grid | [SCREENS: CHOOSE A SPELL](DEVELOPMENT-SCREENS.md#choose-a-spells-grid) |
-| `scenepointer.py` | the game's own pointer in the scenes | [SCREENS: the pointer](DEVELOPMENT-SCREENS.md#the-pointer-in-scenes-and-where-it-starts) |
-| `sfxvolume.py` | the game menu's SOUND EFFECT VOLUME where both games start it, loud enough under the emulators; Shattered Lands' music volume and its bar's top kept at the game's 100 in the roster; Wake of the Ravager's difficulty at Balanced there until the first save | [GAME-BUGS: the sequel's own bugs](GAME-BUGS.md#the-sequels-own-bugs) |
+| `sfxvolume.py` | the sound volumes and the sequel's difficulty a game starts with, in the roster file | [GAME-BUGS: the sequel's own bugs](GAME-BUGS.md#the-sequels-own-bugs) |
+| `nighttint.py` | day and night on the map: the map's colours for the hour (DSCLOG's `NIGHT_PASS`) | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
+| `areapalette.py` | an area's own palette from the game's files, for the hour's colours and the combat log while the area loads | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
+| `gearlight.py` | magic weapons and gear that give light (weapons of fire, the Fire Ruby, the Light of Dawn, the Crystal Sword) and how far | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
+| `lightslot.py` | the inventory's light square and the worn places that light a carrier | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
+| `torchfuel.py` | a torch's minutes left, kept in the item's charges byte | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
+| `lightart.py` | the carried lights' pictures (both games use Shattered Lands' drawings) | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
+| `worldlights.py` | the light of things on the map, by the picture the game is drawing; which combatants stand in a light at night (`lit_things`) and which in magical darkness (`dark_things`) | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
+| `npclights.py` | the people who carry a light, by the region's placement number and stock object | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
+| `ravglow.py` | magic items glowing alike in both games | [GRAPHICS: magic items' shine and item pictures](DEVELOPMENT-GRAPHICS.md#magic-items-shine-and-item-pictures) |
+| `stillshine.py` | a shine for the magic items that lay still in the games: scrolls, fruits, psionic rings, a few more | [GRAPHICS: magic items' shine and item pictures](DEVELOPMENT-GRAPHICS.md#magic-items-shine-and-item-pictures) |
 
-**UI: controls and the Loader's window**
+## Screens: the game's screens and controls, and the Loader's window
 
 | Module | What it does | Section |
 |---|---|---|
 | `targeting.py` | Tab and Enter: choosing an enemy and attacking it | [SCREENS: choosing an enemy](DEVELOPMENT-SCREENS.md#choosing-an-enemy-tab-enter-and-the-rings) |
 | `foeways.py` | the squares beside a foe that whoever's turn it is can't get to, which a walk to strike it passes over | [SCREENS: choosing an enemy](DEVELOPMENT-SCREENS.md#choosing-an-enemy-tab-enter-and-the-rings) |
 | `formation.py` | the party standing still after a saved game is loaded: the way the leader faces worked out from where the party stands (both games) | [SCREENS: the whole party in view](DEVELOPMENT-SCREENS.md#the-whole-party-in-view) |
-| `hitchance.py` | the chance to hit shown before the swing, worked out as the game's attack does | [SCREENS: the chance to hit](DEVELOPMENT-SCREENS.md#the-chance-to-hit-before-the-attack) |
+| `hitchance.py` | the chance to hit shown before the attack, worked out as the game's attack does | [SCREENS: the chance to hit](DEVELOPMENT-SCREENS.md#the-chance-to-hit-before-the-attack) |
 | `hover.py` | the chance to hit floating over the enemy under the game's pointer, on a party member's turn | [SCREENS: under the pointer](DEVELOPMENT-SCREENS.md#under-the-pointer) |
 | `squares.py` | squares in reach: in a fight, a mark on each square the party member whose turn it is can still walk to, counted by the game's rules | [SCREENS: squares in reach](DEVELOPMENT-SCREENS.md#squares-in-reach) |
 | `keywatch.py` | the keys pressed in the game, read from the BIOS keyboard buffer: R, which shows and hides the squares in reach, at no cost to DSCLOG | [SCREENS: squares in reach](DEVELOPMENT-SCREENS.md#squares-in-reach) |
+| `computercontrol.py` | Computer Control kept as the player set it when an effect ends | [SCREENS: the computer's turn](DEVELOPMENT-SCREENS.md#the-computers-turn-and-the-pointer) |
 | `moveback.py` | F10 after the last step: the move taken back can be walked again | [SCREENS: F10 takes a whole move back](DEVELOPMENT-SCREENS.md#f10-takes-a-whole-move-back) |
-| `unreached.py` | spells cast in a fight that did nothing, or left somebody out (Bless and Aid beside an enemy, a cone that ends short of everyone), said in the dice log | [SCREENS: the dice log](DEVELOPMENT-SCREENS.md) |
-| `wards.py` | attacks a script turns away (the Announcer's ward, Dagolar's mirror, Wake's iron gate and Elder Brain): the dice log says their damage was not taken | [SCREENS: the dice log](DEVELOPMENT-SCREENS.md) |
+| `unreached.py` | spells cast in a fight that did nothing or left somebody out (Bless and Aid beside an enemy, a cone that ends short of everyone), for the dice log | the module's docstring |
+| `wards.py` | attacks a script turns away (the Announcer's ward, Dagolar's mirror, Wake's iron gate and Elder Brain), for the dice log | the module's docstring |
 | `usable.py` | showing what can be used: while Alt is held, a ring under every door, container, body, item and person in view, and the nearest ones' names | [SCREENS: showing what can be used](DEVELOPMENT-SCREENS.md#showing-what-can-be-used-alt) |
 | `covered.py` | a held thing used on a small item behind somebody (Balkazar's mixing bowl): an empty label over the item that takes the click | [SCREENS: a thing used on what is covered](DEVELOPMENT-SCREENS.md#a-thing-used-on-what-is-covered) |
-| `clicknear.py` | small things on the floor taken by their rings: the list a click goes through where the game's own finder finds nothing (DSCLOG's and DSCLOG2's `HIT_NEAR`), and the doors a held key is used on behind a member (`HIT_HELD`) | [SCREENS: showing what can be used](DEVELOPMENT-SCREENS.md#showing-what-can-be-used-alt) |
+| `labels.py` | names floating over figures | [SCREENS: names over figures](DEVELOPMENT-SCREENS.md#names-over-figures) |
+| `quiver.py` | a party archer's arrows left, over its figure | [CONTENT: an archer's last arrow](DEVELOPMENT-CONTENT.md#an-archers-last-arrow-and-a-dry-quiver) |
+| `rings.py` | the red ring under the enemy chosen with Tab, and the gold ones under what can be used | [SCREENS: choosing an enemy](DEVELOPMENT-SCREENS.md#choosing-an-enemy-tab-enter-and-the-rings) |
+| `combatlog.py` | the combat log's panel in the game | [SCREENS: the combat log](DEVELOPMENT-SCREENS.md#the-panel) |
+| `smallfont.py` | the panel's small font | [SCREENS: the combat log](DEVELOPMENT-SCREENS.md#the-panel) |
+| `spellgrid.py` | CHOOSE A SPELL's icons in a centred grid | [SCREENS: CHOOSE A SPELL](DEVELOPMENT-SCREENS.md#choose-a-spells-grid) |
+| `scenepointer.py` | the game's own pointer in the scenes | [SCREENS: the pointer](DEVELOPMENT-SCREENS.md#the-pointer-in-scenes-and-where-it-starts) |
+| `clicknear.py` | small things on the floor taken by their rings, where the game's finder finds nothing, and the door a held key is used on behind a member | [SCREENS: showing what can be used](DEVELOPMENT-SCREENS.md#showing-what-can-be-used-alt) |
 | `scrolling.py` | scrolling the map with the mouse | [SCREENS: scrolling the map](DEVELOPMENT-SCREENS.md#scrolling-the-map) |
 | `wheel.py` | the mouse wheel, for the combat log's panel | [SCREENS: the combat log](DEVELOPMENT-SCREENS.md#the-panel) |
 | `loot.py` | T and Shift+T: looting a body in one go | [SCREENS: looting](DEVELOPMENT-SCREENS.md#looting-a-body-t-and-shiftt) |
@@ -278,26 +282,51 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `seamless.py` | one of the games' stone or parchment pictures made bigger out of its own pieces, with no line where they meet | [SCREENS: the board](DEVELOPMENT-SCREENS.md#the-merchants-calendar-from-the-date) |
 | `menuwindow.py` | the bigger game menu: its window, frame and buttons in the copies of RESOURCE.GFF | [SCREENS: the game menu](DEVELOPMENT-SCREENS.md#the-game-menu) |
 | `keysscreen.py` | the game menu's Keys page: the keys and what they do | [SCREENS: the game menu](DEVELOPMENT-SCREENS.md#the-keys-page) |
+| `calendarboard.py` | the Merchants' Calendar's pages (each month, today marked), drawn from the player's copy of the game, for the paused game and Dark Sun Recompiled's own window | [SCREENS: the Merchants' Calendar](DEVELOPMENT-SCREENS.md#the-merchants-calendar-from-the-date) |
+| `calendarscreen.py` | the calendar opened from a click on the combat log's date: its pages and their buttons | [SCREENS: the Merchants' Calendar](DEVELOPMENT-SCREENS.md#the-merchants-calendar-from-the-date) |
+| `pagescreen.py` | pages of ours over the paused game (the calendar, the world map, the Journal, the keys): a window over DOSBox, or a packet for Dark Sun Recompiled | [SCREENS: pages over the paused game](DEVELOPMENT-SCREENS.md#pages-over-the-paused-game) |
+| `buttonlook.py` | how a button of those pages looks under the pointer and pressed | [SCREENS: pages over the paused game](DEVELOPMENT-SCREENS.md#pages-over-the-paused-game) |
+| `worldmap.py` | the world map's places, their areas, and which of them the party has been to (the running file's `RGxx` chunks) | [SCREENS: the world map](DEVELOPMENT-SCREENS.md#the-world-map) |
+| `worldmapart.py` | the world map's drawing for a party, from our own pictures in `art/world-map/` | [SCREENS: the world map](DEVELOPMENT-SCREENS.md#the-world-map) |
+| `worldmapscreen.py` | the world map's pages: the stone board, its bars and buttons | [SCREENS: the world map](DEVELOPMENT-SCREENS.md#the-world-map) |
+| `travel.py` | travel by the world map: the roads, their scripts, what refuses a trip, and the trip itself | [SCREENS: travel by the world map](DEVELOPMENT-SCREENS.md#travel-by-the-world-map) |
+| `saidin.py` | which of the game's scripts a line of talk is from, by its words | [SCREENS: dialogue and speakers' names](DEVELOPMENT-SCREENS.md#dialogue-and-speakers-names) |
+| `journalscreen.py` | the game menu's Journal: the quests and the talks as a list beside a page, and its buttons | [SCREENS: the game menu's Journal](DEVELOPMENT-SCREENS.md#the-game-menus-journal) |
+| `journalboard.py` | the drawing of it: its sheets, tabs, faces and text, in the player's own copy's art | [SCREENS: the game menu's Journal](DEVELOPMENT-SCREENS.md#the-game-menus-journal) |
 | `savepages.py` | PAGE 1 to PAGE 4 and QUICK in the save window | [SCREENS: more saves](DEVELOPMENT-SCREENS.md#more-saves) |
 | `addlist.py` | the ADD list's window and pictures, with room for the chosen character's card | [SCREENS: the ADD list's card](DEVELOPMENT-SCREENS.md#the-add-lists-card) |
 | `quicksave.py` | quick save, quick load and autosave: the QUICK page that fills itself | [SCREENS: quick save](DEVELOPMENT-SCREENS.md#quick-save-quick-load-and-autosave) |
 | `viewer.py` | the Loader's window | [INTERNALS: practising without the game](DEVELOPMENT-INTERNALS.md#practising-without-the-game) |
 | `partyview.py` | the Characters tab's cards | [LOADER: the Characters tab](LOADER.md#the-characters-tab) |
 | `startpanel.py` | the Start here panel over the cards until a game runs | [LOADER: the Characters tab](LOADER.md#the-characters-tab) |
-| `spellbook.py` | what each spell really does, read from its record (the Loader's Spells tab's until it was taken out; the dice log names damage kinds with it) | [RULES: spells as the manual describes them](DEVELOPMENT-RULES.md#spells-and-psionics-as-the-manual-describes-them) |
+| `spellbook.py` | what each spell really does, read from its record; the dice log names damage kinds with it | [RULES: spells as the manual describes them](DEVELOPMENT-RULES.md#spells-and-psionics-as-the-manual-describes-them) |
 | `ledger.py` | the dice log's lines laid out for reading | [DICE-LOG](DICE-LOG.md) |
 | `fighttally.py` | a fight's tally as it ends | [DICE-LOG](DICE-LOG.md) |
 | `theme.py` | the window's look | `test_theme` |
 | `palette.py` | the Loader's colours, sampled from the game's screens | `test_theme` |
+| `manualcheck.py` | no manual check: the copy protection's question taken out | [SCREENS: no manual check](DEVELOPMENT-SCREENS.md#no-manual-check) |
 
-**Wake of the Ravager: the sequel's side**
+## Dark Sun Recompiled: what the Loader writes for it
 
 | Module | What it does | Section |
 |---|---|---|
-| `ravager.py` | the sequel's side of the Loader: `PATCHES` (DSUNLOG2.EXE), the spell and object fixes, the copies of its files, its DOSBox lines | [the playtest guide's Ravager notes](../playtest/RESEARCH-RAVAGER.md); [RAVAGER: the mod in the sequel](RAVAGER.md#the-mod-in-the-sequel) |
+| `widesheet.py` | for the wide view: the selected member's sheet text (`DSS1`) and the item parchment's rows (`DSI4`), written to a folder made for each start | [RECOMPILED](RECOMPILED.md) |
+| `itempowers.py` | what each item does, as rows of a label and a few words for the item parchment (`PWR1`), read from the item's record as the games read it | [Dark Sun Recompiled: the item box](RECOMPILED.md#the-inventory-and-shops-in-the-wide-view) |
+| `creationinfo.py` | the wide creation screen's information panel, read at run time from CHARACTERS.md, PLAYER-GUIDE.md (the psionic disciplines) and KITS.md: change their class lines, "How it plays", kit, race and sphere texts and the multiclass table with this module beside you | [RECOMPILED](RECOMPILED.md) |
+| `owncolors.py` | the colours of Shattered Lands for the sequel's party (`OWNCOLOR.DAT`) and windows (`OWNSCRN.DAT`), and colours neither game has (`OURS`; Shattered Lands' file of them is `OWNHOME.DAT`) | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
+| `shines.py` | the magic items' livelier shine: which items, which way (`SHINES.DAT`, `SHINES2.DAT`) | [Recompiled: the wide view](RECOMPILED.md#the-inventory-and-shops-in-the-wide-view) |
+| `paints.py` | talk faces and inventory paintings in more colours than a palette holds (`PAINTS.DAT`, `PAINTS2.DAT`, made from the player's files and `paints.zip`); `python -m dsloader.paints export` or `import` turns them to PNGs and back | [Recompiled: the wide view](RECOMPILED.md#the-inventory-and-shops-in-the-wide-view) |
+| `colors.py` | the same for any other picture: figures, spells, icons, windows, scenes, films (`COLORS.DAT`, `COLORS2.DAT`); `python -m dsloader.colors export` or `import` | [Recompiled: the wide view](RECOMPILED.md#the-inventory-and-shops-in-the-wide-view) |
+| `sunshade.py` | what lets the shadows follow the clock: `SUNSHADE.DAT` (the sequel's `SUNSHAD2.DAT`) and the hour's record | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
+
+## Wake of the Ravager: the sequel's side
+
+| Module | What it does | Section |
+|---|---|---|
+| `ravager.py` | the sequel's `gamepatch.py` and more: `PATCHES` (DSUNLOG2.EXE), the spell and object fixes, the copies of its files, its DOSBox lines | [the playtest guide's Ravager notes](../playtest/RESEARCH-RAVAGER.md); [RAVAGER: the mod in the sequel](RAVAGER.md#the-mod-in-the-sequel) |
 | `ravlog.py` | the sequel's dice log, `RavDiceLog`, on DSCLOG2's header | [the playtest guide's Ravager notes](../playtest/RESEARCH-RAVAGER.md) |
-| `ravview.py` | Wake of the Ravager's view back on the party: after a load whose slot in the roster file holds another place's limits, and after a move from an added map into a map of rooms (`ravlog._view_pass`) | [GAME-BUGS](GAME-BUGS.md#in-wake-of-the-ravager) |
-| `ravtransfer.py` | the party's way from a Shattered Lands save into the sequel's roster, as SSI's CHARTRAN.EXE makes it, and each member's share of the party's ceramic pieces (the Loader's `CERA` chunk; the dice log's `_ceramics_pass` pays it) | [RAVAGER: taking the party](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) |
+| `ravview.py` | Wake of the Ravager's view put back on the party after a load or a move that left it elsewhere | [GAME-BUGS](GAME-BUGS.md#in-wake-of-the-ravager) |
+| `ravtransfer.py` | the party's way from a Shattered Lands save into the sequel's roster, as SSI's CHARTRAN.EXE makes it, and each member's share of the party's ceramic pieces | [RAVAGER: taking the party](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) |
 | `carried.py` | Wake of the Ravager: the story, the letters' words and the changed items a party brings from Shattered Lands, and the tests maps ask for them with | [CONTENT: what a party brings](DEVELOPMENT-CONTENT.md#what-a-party-brings-into-the-sequel) |
 | `ravitems.py` | the transfer's items the sequel lacks, made as the Loader's own objects | [RAVAGER: taking the party](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) |
 | `ravgear.py` | the mod's new items in the sequel: plain weapons, the Bone Helm, magic weapons for the weapon specs | [RAVAGER: the mod's gear](RAVAGER.md#the-mods-gear-in-the-sequel) |
@@ -317,19 +346,12 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `ravmaps.py` | the sequel's area maps that are larger than their frame, made to fit it | [GAME-BUGS: the sequel's own bugs](GAME-BUGS.md#the-sequels-own-bugs) |
 | `ravui.py` | Shattered Lands' interface in the sequel: its screens' pictures and icons, from the player's SL copy | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
 | `ravfigures.py` | the sequel's figures redrawn in Shattered Lands' style (`ravager-figures.zip`) | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
-| `owncolors.py` | Shattered Lands' own colors for the sequel's party (`OWNCOLOR.DAT`) and windows (`OWNSCRN.DAT`), and colors neither game has (`OURS`; Shattered Lands' own file: `OWNHOME.DAT`), for Dark Sun Recompiled | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
-| `shines.py` | the magic items' livelier shine for Dark Sun Recompiled: which items, which way, `SHINES.DAT` and `SHINES2.DAT` | [Recompiled: the wide view](RECOMPILED.md#the-inventory-and-shops-in-the-wide-view) |
-| `paints.py` | talk faces and inventory paintings in more colors than a palette holds, for Dark Sun Recompiled: `paints.zip` has how far each dot's color goes from the game's own, `PAINTS.DAT` and `PAINTS2.DAT` are made from the player's files; `python -m dsloader.paints` with `export` or `import`, `GAME_DIR WAKE_DIR FOLDER` gives the pictures as PNGs and takes them back painted | [Recompiled: the wide view](RECOMPILED.md#the-inventory-and-shops-in-the-wide-view) |
-| `colors.py` | any other picture (figures, spells, icons, windows, scenes, films) in more colors than a palette holds, for Dark Sun Recompiled: `COLORS.DAT` and `COLORS2.DAT`, with a color for each step of fire and water, and figures dressed anew added while the game runs. `colors.zip`, once a picture is painted, has only what the painting changes; `python -m dsloader.colors` with `export` or `import` gives a picture as PNGs and takes it back | [Recompiled: the wide view](RECOMPILED.md#the-inventory-and-shops-in-the-wide-view) |
-| `stillshine.py` | a shine for the magic items that lay still in the games: scrolls, fruits, psionic rings, a few more | [Graphics](DEVELOPMENT-GRAPHICS.md) |
 | `ravdress.py` | the class outfits on the sequel's party | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
-| `ravportraits.py` | the sequel's talk portraits at Shattered Lands' size: the touched-up 32×32 faces bundled in `ravager-talk-faces.zip` (a picture chunk a PORT, named by its number, as `inventory-garments.zip`'s layers; `python -m dsloader.ravportraits import PICTURES` puts 32×32 indexed PNGs in; a face not in it made smaller at the start) | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
+| `ravportraits.py` | the sequel's talk portraits at Shattered Lands' size, from `ravager-talk-faces.zip`; `python -m dsloader.ravportraits import PICTURES` puts PNGs in | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
 | `ravshine.py` | the sequel's magic items' shine | [GRAPHICS: magic items' shine and item pictures](DEVELOPMENT-GRAPHICS.md#magic-items-shine-and-item-pictures) |
 | `ravicons.py` | the sequel's item pictures made to match Shattered Lands' (`ravager-item-icons.txt`, its redraws) | [GRAPHICS: magic items' shine and item pictures](DEVELOPMENT-GRAPHICS.md#magic-items-shine-and-item-pictures) |
-| `sunshade.py` | what lets Dark Sun Recompiled's shadows follow the clock: `SUNSHADE.DAT` (the sequel's `SUNSHAD2.DAT`) and the hour's record | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
-| `ravglow.py` | magic items glowing alike in both games | [GRAPHICS: magic items' shine and item pictures](DEVELOPMENT-GRAPHICS.md#magic-items-shine-and-item-pictures) |
 
-**The area editor and the Grey Isles**
+## The area editor and the Grey Isles
 
 | Module | What it does | Section |
 |---|---|---|
@@ -383,7 +405,6 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `areaquests.py` | a map's own Journal quests, from its layout to `quests.py`'s table, and the maps' names for the Journal's headings | [AREAS: talks and checks](DEVELOPMENT-AREAS.md#talks-and-checks) |
 | `areamusic.py` | a map's own song or CD tracks, from its layout to the copies of `RESOURCE.GFF` or `DJ.DAT`, and the songs in words for the editor | [AREAS: the maps' music](DEVELOPMENT-AREAS.md#the-maps-music) |
 | `areacasts.py`, `areaeditspells.py` | a placed creature's own spells: which it can have, how the computer picks them, the lists written to the helpers; and the editor's window for them | [AREAS: a creature's own spells](DEVELOPMENT-AREAS.md#a-creatures-own-spells) |
-| `enemyspells.py` | the strongest spells of the games' own enemies, which the games never let them cast (the Options tab's box) | [RULES: the enemies' strongest spells](DEVELOPMENT-RULES.md#the-enemies-strongest-spells) |
 | `areasheet.py` | the editable fields of a placement's own RDFF | [AREAS: named items and placement sheets](DEVELOPMENT-AREAS.md#named-items-and-placement-sheets) |
 | `areapowers.py` | the NPC casting lists, read from the installed program | [AREAS: NPC spell selection](DEVELOPMENT-AREAS.md#npc-spell-selection) |
 | `areaart.py` | art references resolved against the two installations | [AREAS: borrow pictures from the other game](DEVELOPMENT-AREAS.md#borrow-pictures-from-the-other-game) |
@@ -393,7 +414,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `islesrules.py` | the Grey Isles' creature defaults, AD&D second edition | [AREAS: Grey Isles creatures](DEVELOPMENT-AREAS.md#grey-isles-creatures) |
 | `regionmap.py` | a region's ground, walls and objects drawn from the game's files, ported from John Glassmyer's region-tool (the editor's renderer) | [AREAS: what the layout records](DEVELOPMENT-AREAS.md#what-the-layout-records) |
 
-**Docs generation**
+## Docs generation
 
 | Module | What it does | Section |
 |---|---|---|

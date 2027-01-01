@@ -66,6 +66,57 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Changed**: on **Items**, material, slot, power and the classes that can use an item go by name, with what the base item has. On **Hours**, people and maps do.
 - **New**: over a script, the names of the numbers in the line the cursor is on, and a **Maps** button for `move`.
 - **Dev**: `areanames.py` (what each number means), `areaeditnames.py` (the lists). Layout files are as they were, and a number without a name is shown and kept.
+**Six things made simpler in the area editor** (both games, branch `claude/map-editor-names`; Daaki's card, 2027-01-01)
+
+- **New**: **On the map** beside each box for a square, a patch or a lane: click or drag it on the map in place of typing numbers.
+- **Changed**: the sheet has five tabs in plain words (Character, Fighting, Magic, Gear, More). A button fills in THAC0 and the saves, and AC and the rest follow.
+- **New**: **Add** over a script lists every step by what it does, with boxes to fill in. It takes the place of the item, sound and map buttons.
+- **New**: **Ready-made** on Placement sets up a person who wants an item brought back or a group beaten, an ambush, a shopkeeper, two questions or a locked chest.
+- **Changed**: a script or a quest may name a flag that doesn't exist yet, and the editor offers to make it. Visits, Hours and Nightfall make their flags by themselves.
+- **Changed**: seven pages in front (Placement, Triggers, Items, Quest flags, Quests, This map, More). The rest are under **More**.
+- **Fixed**: Hours could pick a flag that a visit used, and a visit one that Hours used.
+- **Dev**: `areaeditsquares.py`, `areaeditsheet.py`, `areaeditadd.py`, `areaeditready.py`, `areaeditflags.py`.
+
+**Dead companions gain no hit points** (both games, branch `claude/release-3-0-8`; issue #2049, Codex's playtest)
+
+- **Fixed: the game**: CON 20's regeneration looked at CON alone, so a rest gave a dead companion 8 HP and left them Dead, in the original games too. `regen_dead`
+  (228CAh, the sequel's 265A4h) passes the dead by, and puts what one has from an older save back to 0. No helper changes.
+- **Fixed: the game** (Wake of the Ravager): the same code compared HP with the most without the sign, so a dying member's -3 would have become full HP (`regen_signed`).
+
+**Four items are one of a kind again, and two saved numbers are kept** (branch `claude/release-3-0-8`; found by the docs review. Neither fault was in a release)
+
+- **Fixed** (Shattered Lands): since #2043 Arant, the Troop Leader, Dagger and Pehtucl kept Greenbright, Linebreaker, the Boots of Speed and a Ring of
+  Protection +1, which the Grey Isles and Draj give elsewhere, so each existed twice. `npckits.again` puts their classes and specs back on the record the maps
+  left, not on the one from before.
+- **Fixed** (Wake of the Ravager): the area editor offered a map maker the saved numbers 166 and 167, which keep Asquir's and the temple's story.
+- **Dev**: `test_start_files.py` looks at both in the finished copies: who carries a moved item, and every number the scripts use.
+
+**The combat log names the right attacker** (both games, branch `claude/release-3-0-8`; found playing the joined build, 2026-12-31)
+
+- **Fixed: the combat log**: "Merzol's last attack with the double spear goes to Cilla" told of a Gladiator's. The game numbers people anew as they move, and the log
+  looked the number up a moment later. It now names whoever struck just before, in the same attack.
+- **Fixed: the combat log** (Wake of the Ravager): a dead Clk'whrr stood in a round's order in place of Meggyn (Codex's playtest). The sequel's helper gives the
+  roll without the name, and the log took whoever had the same tie-break number first, a dead member's old one too. The living come first now.
+
+**Creature sizes checked against the 2nd edition books** (both games, #2042; Daaki's cards, 2026-12-31)
+
+- **Changed**: thri-kreen are large in both games, the party's too. No longer large: the five spiders, the Daggoran, the Fire Eel and the Screamer Beetle in Shattered Lands, and
+  the Great Feyr and the Giant Snake in Wake. Large or huge now in Wake: the kartang, Traxiss, Ptar and his friend, the silt giants, the Snappersaw and Garzak.
+- **Fixed: docs**: the sizes shown for half-giants, the Wyvern, the Tari and the Outcast. No fight changes by it.
+
+**Proficiencies** (both games, #2035 and #2037; Daaki's plan and cards, 2026-12-31)
+
+- **New**: gladiators, rangers, psionicists, thieves and fighters gain proficiencies as they level up
+  ([the lists](obsidian-edition/CHARACTERS.md#proficiencies)). Some kits change them. **Proficiencies** on the Options tab switches them off.
+- **Changed**: a psionicist's PSP above the most, from Harness Subconscious, stay until they are spent. The games cut them back each hour.
+- **Dev**: `proficiencies.py`, `mindskills.py`; `profset.py`, `profcheck.py`, `proffight.sh` and `ravproffight.sh` in the playtest kit. Dark Sun Recompiled needs its lists
+  made again. Played: [the classes](playtest/logs/2026-12-31-class-proficiencies.md), [the psionicist](playtest/logs/2026-12-31-psionicist-proficiencies.md).
+
+**Strong Draw for every arrow** (both games; Daaki's word and card, 2027-01-01)
+
+- **Changed**: Strong Draw is a STR −8 check for every arrow, where it was DEX −1 once a fight. The combat log shows it on the shot's line. A Justifier no longer has
+  it 2 harder, and doesn't learn Camouflage.
+- **Dev**: the helpers changed, so Dark Sun Recompiled needs its lists made again. `ravfight.py shoot`. [Played](playtest/logs/2027-01-01-strong-draw-every-arrow.md).
 
 **The area editor's item pictures and sheet tabs** (both games, branch `claude/map-editor-tutorial`; found while filming the tutorial, 2027-01-01)
 
@@ -770,7 +821,7 @@ Obsidian Edition 3.0.4 ([release notes](release-notes/v3.0.4.md)).
 **Four high spells for Wake's clerics** (Wake of the Ravager, branch `claude/high-priest-spells`; Daaki's picks, from the *Tome of Magic* and *Dragon Kings*)
 
 - **New**: the earth, fire and water clerics had no 9th-level spell, and none but the air's had a 10th. Mountainous Barrier (earth 9th), Shooting Stars
-  (fire 9th), Storm of Vengeance (water 9th) and Elemental Swarm (every element, 10th) fill them (`ravpriest.py`, [MAGIC](obsidian-edition/MAGIC.md#other-high-spells-in-wake)).
+  (fire 9th), Storm of Vengeance (water 9th) and Elemental Swarm (every element, 10th) fill them (`ravpriest.py`, [MAGIC](obsidian-edition/MAGIC.md#levels-8-to-10-in-wake)).
 - **New**: Codex's drawings for their icons, the rain of stars, the storm's four stages and the rising rock (`priestart.py`).
 - **Fixed: the game**: Volcanic Circle's fire crowded toward the middle of its area; it is spread evenly now. The difference is small, and what it burns is the same.
 - **Dev**: DSCLOG and DSCLOG2 change, so Recompiled needs new entry lists.
@@ -2285,7 +2336,7 @@ Nobody has to die. 5,000 XP and Ular's Collar (what it does now is above). [DRAJ
 
 - **New: Shapeshift**, a green button on a druid's USE screen in a fight: a wyvern from 7th level, a mastyrial from 12th, in Wake of the
   Ravager a fire drake from 17th. Three changes a day, each taking the turn and healing 10 to 60% of the druid's wounds, and
-  again on changing back ([the rules](obsidian-edition/PLAYER-GUIDE.md#shapeshift)). Icons drawn by Codex (#1658).
+  again on changing back ([the rules](obsidian-edition/CHARACTERS.md#shapeshift)). Icons drawn by Codex (#1658).
 - **New: the change is seen** (branch `claude/shapeshift-change-seen`): the druid crouches, dust coils up and the beast grows out of it, and
   the same backwards on changing back. Every druid's figure has its own frames for each beast (`shapeanim.py`).
 - **Fixed: the Loader** (both games, found on the way): a save made without the mod's figures, loaded with them, had the party stand

@@ -640,8 +640,8 @@ class Viewer:
                         variable=self.species_enemy, command=self._options_changed).pack(anchor="w", pady=(4, 0))
 
         self.proficiencies = tk.BooleanVar(value=proficiencies.on(settings))
-        ttk.Checkbutton(rules, text="Proficiencies: every class but the clerics, druids and preservers learns them by itself as "
-                                    "it gains levels. The dice for them are rolled in fights and after a rest.",
+        ttk.Checkbutton(rules, text="Proficiencies: gladiators, rangers, psionicists, thieves and fighters gain them as they "
+                                    "level up. The dice for them are rolled in fights and after a rest.",
                         variable=self.proficiencies, command=self._options_changed).pack(anchor="w", pady=(4, 0))
 
         self.content_vars: Dict[str, tk.BooleanVar] = {}

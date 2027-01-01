@@ -286,7 +286,7 @@ class AttackTests(unittest.TestCase):
         log, floated = make_game(), []
         log._float = lambda thing, text, colour, now: floated.append((thing, text))
         attack = log._attack
-        log._attack = lambda e: attack(e) + ["Dag's Weakness Identification"]
+        log._attack = lambda e: attack(e) + ["Dag's Identify Weakness"]
         log.describe(self.attack(5, 11, 2, 6, 10, after_f1=8, hit_bonus=-3, m1a=1))
         self.assertEqual(floated, [(0x29, "Miss")])
 
@@ -2237,6 +2237,16 @@ class SaveTests(unittest.TestCase):
         struct.pack_into("<h", m, stalker, 2)
         self.assertEqual(log.hp_changes(1.5), ["  Mountain Stalker regains 1 HP from Cure Light Wounds, now 2 HP"])
 
+    def test_the_dead_lose_a_rests_points_in_silence(self):
+        """An older save's dead companion with 8 HP goes back to 0 (gamepatch.regen_dead, issue 2049): no wound."""
+        log = make_game()
+        m, dag = log.guest.mem, CREATURES
+        struct.pack_into("<h", m, dag, 8)
+        m[dag + game.CREATURE_STATUS] = 5
+        log.hp_changes(0.5)
+        struct.pack_into("<h", m, dag, 0)
+        self.assertEqual(log.hp_changes(1.0), [])
+
     def test_regeneration_over_a_rest(self):
         """The hours of a rest give a CON of 20 its hit points at once, after the sleep's: said as regeneration, and no
         more of them than those hours give (Ulf's "+8", 2026-12-30)."""
@@ -3089,6 +3099,8 @@ class ManualGroup3Tests(unittest.TestCase):
                          ["    Dag's last attack with the lotulis goes to Mountain Stalker, beside Daaki "
                           "(weapon spec: the last attack goes to a second enemy)"])
         self.assertTrue(say(dicelog.MANUAL_SECOND, 0x29, 0, 1, 1)[0].endswith("(weapon spec: the last attack goes to a second enemy, for 1 less damage)"))
+        log._last_attacker = "Gladiator"  # (whose swing came before: the number in the record may be another's by now)
+        self.assertTrue(say(dicelog.MANUAL_SECOND, 0x29, 0, 1, 0)[0].startswith("    Gladiator's last attack"))
 
     def test_piercing_line(self):
         """The gythka's piercing attack's wound (KIND_MANUAL 18: target, attacker, wounds, the AC now)."""
@@ -3172,11 +3184,11 @@ class ManualGroup3Tests(unittest.TestCase):
 
     def test_second_head_doubled(self):
         """A gladiator's double damage (proficiencies.py) doubles the blow with the 1 already off it, of 1 at the least."""
-        for face, strength, want in ((5, 24, "for 34: (1d8 = [5] +1 weapon +12 STR 24) x2 Weakness Identification -2 second foe"),
+        for face, strength, want in ((5, 24, "for 34: (1d8 = [5] +1 weapon +12 STR 24) x2 Identify Weakness -2 second foe"),
                                      (1, 3, "for 2: ")):
             log = self.make()
             log.guest.mem[CREATURES + game.CREATURE_ABILITIES] = strength
-            log.proficient.doubles = lambda member, number: "Weakness Identification"
+            log.proficient.doubles = lambda member, number: "Identify Weakness"
             log.describe(entry(dicelog.MANUAL_SECOND, frame=words(0, 0, 0x29, 0, 1, 1), kind=dicelog.KIND_MANUAL))
             parent = words(0, 0, 0, 0, 10, 4, 0, 0, 5, game.DOUBLE_SPEAR_TYPE, 1)
             line = log.describe(entry(raw_for(face, 8), dicelog.DICE_SITE, words(0, 0, 1, 8, 1), parent, (0x29, 0, 0, 0),
@@ -4401,6 +4413,17 @@ class RoundAndTurnTests(unittest.TestCase):
         self.assertEqual(self.log.round_number, 4)
         self.assertTrue(combatlog.header(self.log.round_status()).startswith("Round 4"))
         self.assertEqual(self.log.last_ac[STALKER], 3)
+
+    def test_a_dead_members_old_tie_break_is_not_taken_for_a_roll(self):
+        """Wake's helper gives no combatant: a dead Clk'whrr stood in round 8's order with Meggyn's roll (Codex, 2027-01-01)."""
+        m = self.log.guest.mem
+        for creature, (score, hp) in enumerate(((-1, 0), (25, 34))):
+            struct.pack_into("<hh", m, self.table + creature * 4, score, 50)
+            struct.pack_into("<h", m, CREATURES + creature * game.CREATURE_SIZE, hp)
+        set_clock(self.log, 600)
+        self.log.describe(entry(raw_for(6, 10), dicelog.INITIATIVE_ROLL), now=1.0)
+        self.log.describe(entry(raw_for(51, 200), dicelog.INITIATIVE_TIE), now=1.0)
+        self.assertEqual(self.log.initiative_lines()[0], "Round 1: Daaki 25")
 
     def test_a_round_whose_rolls_come_slowly_has_one_heading(self):
         """The game finds each foe's way to the party before its roll: on a busy computer every foe's came

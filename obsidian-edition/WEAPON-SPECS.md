@@ -79,7 +79,7 @@ other weapon. The same holds for missiles: a 7th-level ranger shoots 3 arrows a 
 The original games don't work this way. In melee they give every fighter, gladiator and ranger the higher rate with any weapon. With missiles they
 have one rate for each weapon, whoever shoots it: 2 a round for a bow, and 1 for a sling, staff sling or chatkcha.
 
-Every missile weapon shoots or throws **at least once a turn**, in both games. In the original Wake, you could throw darts, nets and
+Every missile weapon shoots or throws **at least once a round**, in both games. In the original Wake, you could throw darts, nets and
 throwing daggers only every other round. With the mod you throw its darts twice a round, as in Shattered Lands.
 
 In the table, a **warrior** is a fighter, gladiator or ranger, and a **chosen weapon** is one that you have a weapon spec for or weapon expertise
@@ -131,8 +131,7 @@ At 9th level a fighter becomes a grand master of the chosen weapon. Each of the 
 this order: d2, d3, d4, d6, d8, d10, d12, d20. A long sword that did 1d8 now does 1d10. The same happens to the dice for a
 [large target](PLAYER-GUIDE.md#size). The weapon's plus, a weak material's penalty, Strength and mastery's +3 damage are added as before.
 
-The table shows a plain weapon of each kind. A fighter can't choose the double spear or the trikal. But a human gladiator who has one of them can
-change class to fighter and keep it. That character becomes a grand master of it at 9th fighter level, if that is higher than the gladiator level.
+The table shows a plain weapon of each kind. Only a human gladiator who becomes a fighter can be a grand master of the double spear or the trikal.
 
 | Weapon spec | Man-sized or smaller | Large | Grand mastery, man-sized or smaller | Grand mastery, large |
 |---|---|---|---|---|
@@ -165,24 +164,29 @@ staff sling throws [stinkpots](PLAYER-GUIDE.md#stinkpots), so its dice are the s
 
 ## Choosing at creation
 
-After you press **DONE** on the creation screen, the [weapon window](#at-a-level-gained) opens for every
+After you press **DONE** on the creation screen, the weapon window opens for every
 warrior, and for a Battle Mage, Crusader, Mind Warrior or Swashbuckler. You first pick a preserver's spells,
-everyone's [psionic powers](FEATURES.md#psionic-powers-at-creation) and a ranger's [species enemy](CHARACTERS.md#species-enemies). [Who picks what](#who-picks-what) has the
-number of weapons you pick. The window shows only the weapons that your character can use. A cleric or psionicist class leaves you fewer to pick from.
+everyone's [psionic powers](CHARACTERS.md#on-the-creation-screen) and a ranger's [species enemy](CHARACTERS.md#species-enemies). In Dark Sun Recompiled's wide view,
+the creation screen's **WEAPONS** button opens the same window before DONE.
 
-In Dark Sun Recompiled's wide view, the creation screen's **WEAPONS** button opens the same window before DONE.
-DONE then asks only for the weapons you haven't picked yet.
+Rest the pointer on a picture to read its name, and click it to choose. The words above the name tell you
+[which kind of choice](#who-picks-what) it is: **SPECIALIZE IN**, **EXPERT IN** or **WEAPON OF CHOICE**. The number beside **EXIT** shows how many
+weapons you can still pick.
 
-| Your warrior's classes | Weapons you can choose | First weapon |
+The window shows only the weapons that your character can use. A gladiator can choose all twenty-two, and a fighter or a ranger every one but the double
+spear and the trikal. A ranger isn't offered the bow, because every ranger already has expertise with it. A Seeker can choose only what the sphere
+allows, and that can include the bow. If your fighter or ranger is a psionicist or a cleric too, there are fewer to pick from:
+
+| The other class | Weapons you can choose | First weapon |
 |---|---|---|
-| a fighter, gladiator or ranger alone, or with a thief, preserver or druid class | A gladiator can choose all twenty-two. A fighter or a ranger can't choose the double spear or the trikal. A ranger isn't offered the bow, because every ranger already has expertise with it. A Seeker can choose only what the sphere allows, and that can include the bow. | the game's bone long sword |
-| with a psionicist, who uses small weapons | club, dagger, short sword, mace, chatkcha, bow, sling, darts | a wooden club |
-| with a cleric of air, who uses missile and thrown weapons, daggers and cahulaks | dagger, cahulaks, chatkcha, bow, sling, staff sling, javelin, darts | an obsidian dagger |
-| with a cleric of earth, who uses stone, obsidian, metal and wood | long sword, club, dagger, short sword, mace, axe, great axe, pick, quarterstaff, polearm, cahulaks, chatkcha, bow, two-handed sword, lotulis, javelin, darts. A gladiator can also choose the double spear and the trikal. The polearm must be metal and the cahulaks obsidian or metal, and the mod adds those | an obsidian long sword |
-| with a cleric of fire, who uses obsidian | long sword, dagger, short sword, mace, axe, great axe, cahulaks, chatkcha, two-handed sword, lotulis, javelin. The mod adds the obsidian cahulaks and lotulis | an obsidian long sword |
-| with a cleric of water, who uses bone and wood | long sword, club, dagger, short sword, mace, axe, great axe, quarterstaff, polearm, gythka, cahulaks, bow, two-handed sword, darts. A gladiator can also choose the double spear and the trikal. The mod adds the bone two-handed sword | the game's bone long sword |
+| a psionicist, who uses small weapons | club, dagger, short sword, mace, chatkcha, bow, sling, darts | a wooden club |
+| a cleric of air, who uses missile and thrown weapons, daggers and cahulaks | dagger, cahulaks, chatkcha, bow, sling, staff sling, javelin, darts | an obsidian dagger |
+| a cleric of earth, who uses stone, obsidian, metal and wood | long sword, club, dagger, short sword, mace, axe, great axe, pick, quarterstaff, polearm, cahulaks, chatkcha, bow, two-handed sword, lotulis, javelin, darts. The polearm must be metal and the cahulaks obsidian or metal, and the mod adds those | an obsidian long sword |
+| a cleric of fire, who uses obsidian | long sword, dagger, short sword, mace, axe, great axe, cahulaks, chatkcha, two-handed sword, lotulis, javelin. The mod adds the obsidian cahulaks and lotulis | an obsidian long sword |
+| a cleric of water, who uses bone and wood | long sword, club, dagger, short sword, mace, axe, great axe, quarterstaff, polearm, gythka, cahulaks, bow, two-handed sword, darts. The mod adds the bone two-handed sword | the game's bone long sword |
 
-The last column shows the weapon you start with if you pick the first one in the list. [Starting weapons](#starting-weapons) has the others.
+The last column shows the weapon you start with if you pick the first one in the list. For a warrior with none of these classes, that is the game's bone
+long sword. [Starting weapons](#starting-weapons) has the others.
 
 **EXIT** doesn't go back to the creation screen, because DONE has already made your character. The Loader then picks
 for you. It takes the kit's weapon if the kit has one, the chatkcha for a thri-kreen, or else the long sword. A
@@ -212,29 +216,20 @@ An asterisk (\*) marks a weapon that the mod adds.
 | great axe | bone\* | obsidian (fire, earth) |
 | pick | stone | — |
 | sling, staff sling | leather | — |
-| two-handed sword | obsidian | bone\* (water) |
-| javelin | obsidian | — |
-| lotulis | stone | obsidian\* (fire) |
-| double spear, trikal, darts | wooden | — |
+| two-handed sword | obsidian\* | bone\* (water) |
+| javelin | obsidian\* | — |
+| lotulis | stone\* | obsidian\* (fire) |
+| double spear, trikal, darts | wooden\* | — |
 
 If the weapon takes both hands, your starting shield goes into the backpack. A half-giant can [hold both](CHARACTERS.md#races).
 A bow or a staff sling goes into the missile slot, so the shield stays on your arm.
 
 ## At a level gained
 
-When a level brings a new weapon spec, the weapon window opens with a picture of each one you can choose. A
-gladiator gets one at 6th and one at 9th level. If you began the game without the mod, your warriors pick all the weapons for
+When a level brings a new weapon spec, [the same window](#choosing-at-creation) opens. A
+gladiator gets one at 6th and one at 9th level. If you leave the window before you have picked them all, it opens
+again at the next level. If you began the game without the mod, your warriors pick all the weapons for
 their levels at the first level they gain.
-
-Rest the pointer on a picture to read its name, and click it to choose. The words above the name tell you
-[which kind of choice](#who-picks-what) it is:
-
-- **SPECIALIZE IN** for a fighter, a gladiator or a [Justifier](KITS.md#justifier);
-- **EXPERT IN** for any other ranger, a Battle Mage, Crusader or Mind Warrior;
-- **WEAPON OF CHOICE** for a [Swashbuckler](KITS.md#swashbuckler).
-
-The number beside **EXIT** shows how many weapons you can still pick. If you leave the window before you have picked them all, it opens
-again at the next level.
 
 ![The weapon window of a fighter (left) and of a fighter/air cleric (right). Each shows only the weapon specs that the character can choose. The pointer is on the bow, which is lit, and the words under the pictures are SPECIALIZE IN / BOW. The number of picks left is beside EXIT](docs/weapon-picker-options.png)
 

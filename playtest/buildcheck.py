@@ -81,8 +81,9 @@ chunks = gff.read_gff(open(os.path.join(DOS, 'GPLDATA.GFF'), 'rb').read())  # (t
 far = lambda a: w(a + 2) * 16 + w(a)
 for what, ptr, chunk, note in (('types', 0x1669, itemtables.TYPES_CHUNK, 214), ('names', 0x166D, itemtables.NAMES_CHUNK, 200)):
     at, want = far(ds * 16 + ptr), chunks[chunk]
-    if len(want) != {'types': 20 * (115 + len(npcitems.TYPES)), 'names': 25 * (names.OWN + names.EXTRA)}[what]:
-        print('  %s: the copy\'s chunk is %d bytes, not the game\'s and the Loader\'s' % (what, len(want)))
+    # (longer with the Isles' or Draj's maps in the copy: their items' types and names come after the Loader's)
+    if len(want) < {'types': 20 * (115 + len(npcitems.TYPES)), 'names': 25 * (names.OWN + names.EXTRA)}[what]:
+        print('  %s: the copy\'s chunk is %d bytes, short of the game\'s and the Loader\'s' % (what, len(want)))
         bad += 1
     if what == 'types':  # (the staff sling's dice: STINK_SIDES's, as the rule has them)
         want = want[:0x0C] + mem[at + 0x0C:at + 0x0D] + want[0x0D:]

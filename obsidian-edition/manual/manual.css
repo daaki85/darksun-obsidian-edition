@@ -115,6 +115,8 @@ li > p { margin: 6px 0; }
 main img { max-width: 100%; height: auto; image-rendering: pixelated; vertical-align: middle; }
 main p > img, main li > img { display: block; margin: 12px 0; border: 1px solid var(--line); }
 td img { image-rendering: pixelated; }
+main a[id] { scroll-margin-top: 64px; }  /* (an anchor in a line: what stands over it shows too) */
+main tr:has(:target) td { background: color-mix(in srgb, var(--sun) 14%, transparent); }
 h5 { font: 700 15px var(--font-body); margin: 14px 0 4px; }
 .banner .intro > p { max-width: 64ch; font-size: 19px; margin: 18px 0; }
 .banner .intro > p.meta { font-size: 14px; margin: 6px 0; }
@@ -153,6 +155,7 @@ details.menu ol { list-style: none; margin: 0; position: absolute; z-index: 20; 
 details.menu.flip ol { left: auto; right: 0; }
 nav.manual li { margin: 0; }
 details.menu li a { display: inline-block; padding: 4px 8px; }
+details.menu li.part a { padding-left: 24px; }
 nav.manual a { color: var(--fg); text-decoration: none; }
 nav.manual a:hover { color: var(--sun); }
 nav.manual a[aria-current="page"] { color: var(--sun); text-decoration: underline; text-decoration-thickness: 2px; }
@@ -180,8 +183,8 @@ form.search input:focus { outline: 2px solid var(--sun); outline-offset: 1px; bo
 .search-more { margin: 8px 10px; font: 500 14px var(--font-body); color: var(--sun); background: none;
                border: 1px solid var(--sun); border-radius: 3px; padding: 4px 12px; cursor: pointer; }
 @media (max-width: 900px) { nav.index { max-height: none; } nav.index ol ol { display: none; } }
-/* On a narrow screen the bar is one row: the menus by their short names and a button that puts the search box in their place. */
-@media (max-width: 760px) {
+/* On a narrow screen the bar has the menus by their short names, in one row (two on a phone), and a button that puts the search box in their place. */
+@media (max-width: 980px) {
   nav.manual { gap: 6px; }
   nav.manual .menus { flex: 1 1 auto; flex-wrap: wrap; gap: 6px; }
   details.menu { position: static; flex: 1 1 auto; }
@@ -199,6 +202,7 @@ form.search input:focus { outline: 2px solid var(--sun); outline-offset: 1px; bo
   nav.manual .find .shut, nav.manual.searching .find .glass { display: none; }
   nav.manual.searching .find .shut { display: block; }
 }
+@media (max-width: 480px) { nav.manual .menus { display: grid; grid-template-columns: repeat(3, 1fr); } }  /* (a phone: two rows of three) */
 @media (max-width: 350px) {
   nav.manual, nav.manual .menus { gap: 4px; }
   details.menu summary { font-size: 14px; padding: 5px 1px; }

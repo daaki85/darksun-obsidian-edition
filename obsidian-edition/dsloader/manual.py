@@ -1,6 +1,6 @@
 """The manual: the player's pages as web pages that link to each other, in obsidian-edition/manual/,
 for the release zip. Each page is made from its Markdown, which stays the source (and reads the
-same on GitHub). PAGES lists the sources. The Loader's Help button opens the start page
+same on GitHub). MENUS lists the sources, menu by menu. The Loader's Help button opens the start page
 (index.html), made from README.md.
 
 Every page shares the manual's bar of pages (the one on show marked, the spoiler pages marked so)
@@ -22,7 +22,7 @@ date and that its links all land.
 The Markdown the pages use: headings, paragraphs, lists (nested, numbered, loose, with tables,
 pictures, code and paragraphs inside, and lazy continuation lines), tables (with pictures, and \\|
 in a cell), fenced code, block quotes, pictures, links and <https://...> addresses, code, bold,
-italic and both at once, and backslash escapes."""
+italic and both at once, backslash escapes, and <a id="..."></a>, an anchor in the text or at a table row's start."""
 
 import collections
 import html
@@ -65,39 +65,41 @@ DOCS = BLOB + "obsidian-edition/"
 ONLINE = "https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/"  # (the online manual, built from obsidian-edition:
 # the patch notes link its pages, which are never behind the work as main's copies are between releases)
 
-# (page, its Markdown from the repository's root, its name in the manual's bar, its spoiler mark)
-PAGES = (
-    ("index.html", "obsidian-edition/README.md", "Start here", ""),
-    ("first-evening.html", "obsidian-edition/FIRST-EVENING.md", "Quick start guide", ""),
-    ("engines.html", "obsidian-edition/ENGINES.md", "DOSBox-X or GOG's DOSBox", ""),
-    ("recompiled.html", "obsidian-edition/RECOMPILED.md", "Dark Sun Recompiled", ""),
-    ("loader.html", "obsidian-edition/LOADER.md", "The Loader", ""),
-    ("player-guide.html", "obsidian-edition/PLAYER-GUIDE.md", "Player's guide", ""),
-    ("characters.html", "obsidian-edition/CHARACTERS.md", "Characters", ""),
-    ("magic.html", "obsidian-edition/MAGIC.md", "Magic", ""),
-    ("playing-with-the-mod.html", "obsidian-edition/PLAYING-WITH-THE-MOD.md", "Playing with the mod", ""),
-    ("features.html", "obsidian-edition/FEATURES.md", "Features and changes", ""),
-    ("outfits.html", "obsidian-edition/OUTFITS.md", "Outfits and portraits", ""),
-    ("kits.html", "obsidian-edition/KITS.md", "Kits", ""),
-    ("ravager.html", "obsidian-edition/RAVAGER.md", "Wake of the Ravager", ""),
-    ("weapon-specs.html", "obsidian-edition/WEAPON-SPECS.md", "Weapon specs", ""),
-    ("items.html", "obsidian-edition/ITEMS.md", "Items", "spoilers"),
-    ("items-ravager.html", "obsidian-edition/ITEMS-RAVAGER.md", "Wake of the Ravager's items", "spoilers"),
-    ("creatures.html", "obsidian-edition/CREATURES.md", "Creatures", "spoilers"),
-    ("people.html", "obsidian-edition/PEOPLE.md", "People", "spoilers"),
-    ("dice-log.html", "obsidian-edition/DICE-LOG.md", "The dice log", ""),
+# The bar's drop-down menus: [(its name, its name on a narrow screen, a phone among them,
+# [(page, its Markdown in obsidian-edition/, its name in the bar, its spoiler mark)])]
+MENUS = (
+    ("Getting started", "Start", (
+        ("index.html", "README.md", "Start here", ""),
+        ("first-evening.html", "FIRST-EVENING.md", "Quick start guide", ""),
+        ("recompiled.html", "RECOMPILED.md", "Dark Sun Recompiled", ""),
+        ("loader.html", "LOADER.md", "The Loader", ""),
+        ("saves.html", "SAVES.md", "Saves, updating and trouble", ""),
+        ("engines.html", "ENGINES.md", "DOSBox: picture and music", ""))),
+    ("How to play", "Play", (
+        ("player-guide.html", "PLAYER-GUIDE.md", "Player's guide", ""),
+        ("playing-with-the-mod.html", "PLAYING-WITH-THE-MOD.md", "Playing with the mod", ""),
+        ("dice-log.html", "DICE-LOG.md", "The dice log", ""))),
+    ("Your characters", "Party", (
+        ("characters.html", "CHARACTERS.md", "Characters", ""),
+        ("magic.html", "MAGIC.md", "Magic", ""),
+        ("kits.html", "KITS.md", "Kits", ""),
+        ("weapon-specs.html", "WEAPON-SPECS.md", "Weapon specs", ""),
+        ("outfits.html", "OUTFITS.md", "Outfits and portraits", ""))),
+    ("Mod features", "Features", (
+        ("features.html", "FEATURES.md", "All the features", ""),
+        ("isles-and-draj.html", "ISLES-AND-DRAJ.md", "The Grey Isles and Draj", ""))),
+    ("Wake of the Ravager", "Wake", (
+        ("ravager.html", "RAVAGER.md", "Wake of the Ravager", ""),
+        ("items-ravager.html", "ITEMS-RAVAGER.md", "Wake of the Ravager's items", "spoilers"))),
+    ("Spoilers", "Spoilers", (
+        ("items.html", "ITEMS.md", "Items", "spoilers"),
+        ("creatures.html", "CREATURES.md", "Creatures", "spoilers"),
+        ("people.html", "PEOPLE.md", "People", "spoilers"))),
 )
-# The bar's drop-down menus: every page in one, in PAGES' order within each (tests/test_manual.py)
-GROUPS = (
-    ("Getting started", ("index.html", "first-evening.html", "engines.html", "recompiled.html", "loader.html",
-                         "player-guide.html")),
-    ("Rules and play", ("characters.html", "magic.html", "playing-with-the-mod.html", "features.html", "outfits.html",
-                        "kits.html", "weapon-specs.html", "dice-log.html")),
-    ("Wake of the Ravager", ("ravager.html", "items-ravager.html")),
-    ("Spoilers", ("items.html", "creatures.html", "people.html")),
-)
-# Each menu's name on a narrow screen, where the four stand in one row
-SHORT = {"Getting started": "Start", "Rules and play": "Rules", "Wake of the Ravager": "Ravager", "Spoilers": "Spoilers"}
+# The pages whose sections stand under them in their menu, each a link of its own (the user's choice, 2027-01-01)
+OPENED = ("features.html",)
+# Every page, in the menus' order: (page, its Markdown from the repository's root, its name, its spoiler mark)
+PAGES = tuple((page, "obsidian-edition/" + source, name, mark) for _, _, pages in MENUS for page, source, name, mark in pages)
 BY_SOURCE = {source: page for page, source, _, _ in PAGES}
 
 EXTRA_STYLE = """
@@ -107,6 +109,8 @@ li > p { margin: 6px 0; }
 main img { max-width: 100%; height: auto; image-rendering: pixelated; vertical-align: middle; }
 main p > img, main li > img { display: block; margin: 12px 0; border: 1px solid var(--line); }
 td img { image-rendering: pixelated; }
+main a[id] { scroll-margin-top: 64px; }  /* (an anchor in a line: what stands over it shows too) */
+main tr:has(:target) td { background: color-mix(in srgb, var(--sun) 14%, transparent); }
 h5 { font: 700 15px var(--font-body); margin: 14px 0 4px; }
 .banner .intro > p { max-width: 64ch; font-size: 19px; margin: 18px 0; }
 .banner .intro > p.meta { font-size: 14px; margin: 6px 0; }
@@ -145,6 +149,7 @@ details.menu ol { list-style: none; margin: 0; position: absolute; z-index: 20; 
 details.menu.flip ol { left: auto; right: 0; }
 nav.manual li { margin: 0; }
 details.menu li a { display: inline-block; padding: 4px 8px; }
+details.menu li.part a { padding-left: 24px; }
 nav.manual a { color: var(--fg); text-decoration: none; }
 nav.manual a:hover { color: var(--sun); }
 nav.manual a[aria-current="page"] { color: var(--sun); text-decoration: underline; text-decoration-thickness: 2px; }
@@ -172,8 +177,8 @@ form.search input:focus { outline: 2px solid var(--sun); outline-offset: 1px; bo
 .search-more { margin: 8px 10px; font: 500 14px var(--font-body); color: var(--sun); background: none;
                border: 1px solid var(--sun); border-radius: 3px; padding: 4px 12px; cursor: pointer; }
 @media (max-width: 900px) { nav.index { max-height: none; } nav.index ol ol { display: none; } }
-/* On a narrow screen the bar is one row: the menus by their short names and a button that puts the search box in their place. */
-@media (max-width: 760px) {
+/* On a narrow screen the bar has the menus by their short names, in one row (two on a phone), and a button that puts the search box in their place. */
+@media (max-width: 980px) {
   nav.manual { gap: 6px; }
   nav.manual .menus { flex: 1 1 auto; flex-wrap: wrap; gap: 6px; }
   details.menu { position: static; flex: 1 1 auto; }
@@ -191,6 +196,7 @@ form.search input:focus { outline: 2px solid var(--sun); outline-offset: 1px; bo
   nav.manual .find .shut, nav.manual.searching .find .glass { display: none; }
   nav.manual.searching .find .shut { display: block; }
 }
+@media (max-width: 480px) { nav.manual .menus { display: grid; grid-template-columns: repeat(3, 1fr); } }  /* (a phone: two rows of three) */
 @media (max-width: 350px) {
   nav.manual, nav.manual .menus { gap: 4px; }
   details.menu summary { font-size: 14px; padding: 5px 1px; }
@@ -264,6 +270,7 @@ def inline(text: str, link: Optional[Callable[[str], str]] = None) -> str:
     out = re.sub(r"<(https?://[^>\s]+)>",
                  lambda m: keep(f'<a href="{html.escape(link(m.group(1)))}">{html.escape(m.group(1), quote=False)}</a>'),
                  out)
+    out = re.sub(r'<a id="[\w-]+"></a>', lambda m: keep(m.group(0)), out)  # (an anchor: where a link to a place in a page lands)
     out = re.sub(r"\\([\\`*_\[\]()#|!.<>{}+-])", lambda m: keep(html.escape(m.group(1), quote=False)), out)
     out = html.escape(out, quote=False)
     out = re.sub(r"!\[([^\]]*)\]\(([^)\s]+)\)",
@@ -498,6 +505,12 @@ class Page:
         self.body = "\n".join(out)
 
 
+def parsed(source: str) -> Page:
+    """The manual's page made from SOURCE (a Markdown file, from the repository's root), taken apart."""
+    with open(os.path.join(ROOT, source), encoding="utf-8") as f:
+        return Page(f.read(), linker(source))
+
+
 def style() -> str:
     """The manual's style: the fonts, the patch notes' style (pagestyle.css), and what the manual adds."""
     with open(STYLE, encoding="utf-8") as f:
@@ -506,19 +519,20 @@ def style() -> str:
 
 def _bar(current: str) -> str:
     """The masthead (the manual's name and the latest releases), then the bar that stays in view: the pages
-    in their groups' drop-down menus (the group of the page on show marked), and the search box."""
-    names = {page: (name, spoilers) for page, _, name, spoilers in PAGES}
+    in their drop-down menus (the menu of the page on show marked), and the search box."""
     menus = []
-    for group, pages in GROUPS:
+    for group, short, pages in MENUS:
         links = []
-        for page in pages:
-            name, spoilers = names[page]
+        for page, source, name, spoilers in pages:
             mark = ' aria-current="page"' if page == current else ""
             note = f' <span class="spoil">({spoilers})</span>' if spoilers else ""
             links.append(f'<li><a href="{page}"{mark}>{html.escape(name)}</a>{note}</li>')
-        here = ' class="menu here"' if current in pages else ' class="menu"'
+            if page in OPENED:
+                links += [f'<li class="part"><a href="{page}#{anchor}">{html.escape(title)}</a></li>'
+                          for anchor, title, _ in parsed("obsidian-edition/" + source).sections]
+        here = ' class="menu here"' if current in [page for page, _, _, _ in pages] else ' class="menu"'
         menus.append(f'<details{here}><summary><span class="long">{html.escape(group)}</span>'
-                     f'<span class="short">{html.escape(SHORT[group])}</span></summary><ol>{"".join(links)}</ol></details>')
+                     f'<span class="short">{html.escape(short)}</span></summary><ol>{"".join(links)}</ol></details>')
     return ('<div class="masthead">\n'
             '  <a class="home" href="index.html">Obsidian Edition manual</a>\n'
             f'  <p class="get">Latest releases: <a href="{REPO}/releases/latest">Obsidian Edition</a> \u00b7 '
@@ -568,7 +582,7 @@ def _page(current: str, source: str, title: str, opening: str, index: str, conte
   </main>
 </div>
 <footer>
-  <p>Made from <code>{os.path.basename(source)}</code>, which reads the same on <a href="{BLOB}{source}">GitHub</a>. Obsidian Edition runs on Windows with the GOG release of Dark Sun: Shattered Lands, in DOSBox or on Dark Sun Recompiled. <a href="index.html">The manual's start page</a> · <a href="{REPO}/releases/latest">The latest release</a> · <a href="{REPO}">The project on GitHub</a></p>
+  <p>Made from <code>{os.path.basename(source)}</code>, which reads the same on <a href="{BLOB}{source}">GitHub</a>. Obsidian Edition runs on Windows with both Dark Sun games, in DOSBox or on Dark Sun Recompiled. <a href="index.html">The manual's start page</a> · <a href="{REPO}/releases/latest">The latest release</a> · <a href="{REPO}">The project on GitHub</a></p>
 </footer>
 </body>
 </html>
@@ -584,11 +598,9 @@ def _heading(title: str) -> str:
 def build(page: str) -> str:
     """The manual's page PAGE (index.html, kits.html, ...) as HTML."""
     source = next(s for p, s, _, _ in PAGES if p == page)
-    link = linker(source)
-    with open(os.path.join(ROOT, source), encoding="utf-8") as f:
-        parsed = Page(f.read(), link)
-    return _page(page, source, _heading(parsed.title), parsed.opening, _index(parsed.sections, link),
-                 parsed.body, "On this page")
+    made = parsed(source)
+    return _page(page, source, _heading(made.title), made.opening, _index(made.sections, linker(source)),
+                 made.body, "On this page")
 
 
 def help_page(where: str) -> str:

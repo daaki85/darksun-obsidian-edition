@@ -19,7 +19,7 @@ saved games out of your layout.
 - [Pieces of the games' own maps](#pieces-of-the-games-own-maps)
 - [Does it look like the game?](#does-it-look-like-the-game)
 - [Terrain brushes](#terrain-brushes) and [floor shadows](#floor-shadows)
-- [The Grey Isles](#the-grey-isles): Act 1's layouts, linked maps, encounters and rewards
+- [The Grey Isles](#the-grey-isles): where the layouts are, trying a staged map, the skimmer's crossing
 - [The City of Draj](#the-city-of-draj): the chapter after the last battle
 - [The editor and its files](#the-editor-and-its-files): launching, numbers, blocking bytes, the free areas, saves
 - [What's here](#whats-here): the marks over the game's own maps, and its scripts in plain words
@@ -28,6 +28,8 @@ saved games out of your layout.
 - [Grey Isles creatures](#grey-isles-creatures)
 - [What the layout records](#what-the-layout-records)
 - [Area scripts](#area-scripts): the layout's fields, the instructions, saved numbers, tests and counters, the compiled GPL
+- [Linked maps, visits and rewards](#linked-maps-visits-and-rewards): maps that need each other, additions to the games'
+  scripts, the clock, music, encounters, and finds that fit in the pack
 - [Named items and placement sheets](#named-items-and-placement-sheets)
 - [Check area and DOS limits](#check-area-and-dos-limits): the limits, use scripts, the overhead map, doors, water, shops and rest, NPC spells, room for worn gear
 
@@ -218,8 +220,11 @@ only applies to Shattered Lands. Neither DOS helper changes.
 Fifteen of the game's areas have their shade painted into the floor tiles, or have nothing a wall could shade (the
 clouds, the lava, the void). In the tents (3Bh) carpets cover most of the floor. A carpet is an
 object drawn over the floor, and Shattered Lands leaves it lit where it lies in shade (area 2Bh at 21 50, 0Eh at 9 5,
-1Ch at 10 22). So shade in the tents would show only in the gaps between carpets. `wallshade.OWN` lists these sixteen, and DSCLOG2 draws no wall shade there. Three areas get shade from us: the
-forest ruins (01h), Tyr (32h) and the ruined keep (37h). It is in a table, `dos/wall_shade.inc`, which DSCLOG2 and the editor's picture (`dsloader/wallshade.py`) both read.
+1Ch at 10 22). So shade in the tents would show only in the gaps between carpets. `wallshade.OWN` lists these sixteen
+and the Limbo (FFh), and DSCLOG2 draws no wall shade there.
+
+Three areas get shade from us: the forest ruins (01h), Tyr (32h) and the ruined keep (37h). It is in a table,
+`dos/wall_shade.inc`, which DSCLOG2 and the editor's picture (`dsloader/wallshade.py`) both read.
 `playtest/wallshade.py` makes it from the game's files:
 
     python3 playtest/wallshade.py /path/to/the/sequel          (--check only compares)
@@ -321,8 +326,7 @@ squares are chosen so that each of the four gets one of their own whichever way 
 - **The first drawing** comes before a script's first step, from the object's own anchor, so both are the same.
 - **Saves**: a save made on the way goes on with the ride when loaded. The autosave waits for the isle
   (`quicksave.Layout.passing`).
-- **Rolling off from the dock** was tried first. The party can't be taken off the map for it: with all four off, the
-  game says the party is defeated.
+- **The party stays on the map** for the whole ride. With all four taken off it, the game says the party is defeated.
 
 The same craft stands at the shores at full size with its sail rolled up: the `skimmer-parked-` pieces of
 `islesart.PARKED`, cut so that none reaches more than 64 pixels from its anchor. The game leaves out what is anchored
@@ -334,361 +338,6 @@ its anchor into columns, one with its anchor over 127 pixels down into an upper 
 huts and the merchants' warehouse are laid so. The anchor's rows are a signed byte when a save loads, and before the cut
 the chief's hut then stood 256 pixels too far south. A piece with a script can't be cut, and the build stops there. Each
 part has its own number in `sl-numbers.json` ("scenery chief-hut from 98 90": the part that starts 98 pixels across and 90 down).
-
-### Linked maps and the clock
-
-* A layout's optional `requires` lists sibling JSON filenames. Names must
-  match exactly. The Grey Isles' twelve files are all tied together this way. One missing or
-  rejected file leaves all of them out of the working copy, with
-  their doorways and questions. Check **Started without** after a start.
-* `fill` starts the map with one source tile and blocked ground. Tile,
-  placement and blocking edits then apply as usual. Remove unwanted
-  template placements explicitly. List incoming move destinations as
-  `arrivals` pairs so Check area can trace paths even on maps reached only
-  by a script.
-* SL layouts can opt into `"remap tiles": true`. When a ground tile
-  comes from another SL map with a different palette, the picker and
-  builder translate its colours into the template palette. The Far
-  Sands uses this for the ochre crossing and the tunnel uses it at
-  the mouth. Older layouts keep their original colour indices.
-* A free slot, in both games, can request `"sky":"open"` or `"sky":"roofed"`.
-  The optional `night flag` names a whole-word external flag. The installed
-  map marker tells the Loader's clock pass which words to refresh. From
-  18:00 up to 06:00 each reads 1, otherwise 0. The sky controls tint and
-  sun exposure. Time still passes under a roof.
-* On a walk trigger, `{"ambush":"Drifters"}` creates the group's custom
-  creatures with GPL 25h, then uses the ordinary fight orders. Leave the
-  placements peaceful. Guard the trigger with an `unless` flag and set
-  that flag before the ambush. These figures count toward Check area's
-  budget even though they start off the map.
-* `questions` identifies a stock menu by GPL number and the text of
-  one existing answer (`beside`). The chosen menu jumps to an extended
-  copy. All existing replies keep their destinations. Each new reply
-  returns with 15h. For the sage both menus are in 211, which calls the
-  new part of 212 with 14h. The script must fit the stock buffer and
-  the original answer must match exactly once.
-  * Wake's menu command is SL's (48h: file offset F1B8h, SL's CB5Bh).
-    Its scripts have no GPLX table. Every question there is built by
-    `areahooks.ask`, so `script` is refused.
-  * Both windows show ten answers at most and cut one of over 50 characters.
-    A Wake question can be 48 long, plus its two spaces. Avoid a menu that
-    can already show ten: its last answer would be lost.
-
-* A question can read and change the layout's flags. With any of `if`,
-  `unless`, `actions`, `ends` and `all` it is built with the layout's story
-  (`areahooks.ask`):
-  `{"menu":78,"beside":"Who are you?","question":"...","answer":"...","if":"Pact","unless":"Told","actions":[{"set":"Told"}]}`.
-  `"ends":true` closes the menu by its last reply's way out, past the
-  farewell. `"all":true` adds the question to every menu with those words.
-* `hooks` run actions before a command of a stock script, in both games:
-  `{"script":62,"before":2647,"if":"Pact","actions":[...]}`. `before` is the
-  offset **Read scripts** shows, or a line's exact words when the script says
-  it once. `"instead":true` ends the stock scene after the actions, the way the part it stands in for ends: 31h ends
-  everything, the area's arrival too, while 19h goes back to the script that called it (14h) and 15h to a call within the script (13h) (`areahooks.ending`).
-  A part called from another script that ends with 15h leaves its caller unfinished, silently. When the stock
-  script has no room for such a scene (11,376 bytes is the engine's limit, and the Loader's own patches fill the arena's
-  GPL 2 to 11,349), it goes in a script of its own.
-  Two hooks before the same command run newest map first, and an `instead` in that one shuts the other out: put both in one hook.
-* `{"spawn":{"group":"War band","at":[[87,20],[88,21]],"side":"ally"}}` creates
-  a group's custom figures on the map the party is on, with 25h, one square
-  each, and sets their side (22h 18). `{"send":{"group":"War band","to":[10,85,22]}}`
-  moves them. A death handler sits in the layout's own map, so in a stock scene
-  test `gone`, never `dead`.
-* `quests` are the map's rows of the Loader's Journal tab, in both games (`areaquests.py`): `{"name", "place", "told",
-  "ended", "given", "done", "steps"}`, the last three lists of flags, or `["Hides", 3]` for a counter at 3 or more.
-  `quests.table` reads them from the layouts in the `areas` folder after its own table. Nothing goes in the game's files.
-  A layout with a quest that can't be shown gives none, and **Check area** says why. The map still loads.
-* `"music":18` gives the map a song (1 to 23) in Shattered Lands, or a CD track in Wake. Wake also takes
-  `"fight music":21`. Without them nothing is written. See [the maps' music](#the-maps-music).
-* `shifts` keep some of the game's own people to hours, in both games
-  (`areahooks.shift`): `{"object":267,"area":4,"hours":[6,18],"flag":"Lazy away"}`.
-  From 06:00 up to 18:00 they stand where they do now. At other hours they
-  are off the map, or with `"away":[[91,28]]` on that square. `area` is the
-  layout's own if left out. `at` gives other daytime squares.
-  * The map's own script sees to it as the party arrives. Nobody moves
-    while the party stands on the map.
-  * Each shift needs a flag of its own. It remembers who we took off, so
-    someone dead or gone in the story is never made again.
-  * Everyone with the object number goes together: number 82 is twelve of
-    Arant's guards. `at` and `away` then need one square each. `"left":"Guards left"`, a counter of its own, keeps
-    how many went, so those the party has killed stay dead. The rest take
-    the first squares of the list. Without it the dead come back too.
-    One person alone needs no counter.
-  * With no `hours` but an `if` or `unless`, a shift takes them away for good once the test holds:
-    `{"object":[29,37],"if":{"fact":138}}` empties Draj's slave pens after the war. No flag is needed, and `object` can
-    be a list. SL's creature table has 42 rows, and those of the people sent away come free only once the party is there,
-    so a full map has room for few new people on that one arrival.
-  * The count is 22h action 20 (`20, area, 0, 0`): how many people are alive
-    on the map, read before and after they are taken off. Hostile ones count
-    too, and the dead don't (played in both games).
-  * They are made again with 25h before the rest of the map's script,
-    which then gives them their orders and talk. 5Eh doesn't bring back someone sent to area
-    255. To a square of the same map it only sets them walking straight at
-    it, and a wall stops them.
-* `obelisk` (SL) gives Llod's Rod a stop on the layout's map (`areahooks.obelisk`):
-  `{"flag":"Obelisk lit","reply":"Market of Draj.","name":"the market of Draj","at":[13,85]}`. Script 82 is
-  the Rod's. Once the flag is set its menu has the reply beside the game's six, the lit ones it senses are
-  one more, and the party can be sent to `at`. `name` goes in "You are already in ...". The stone and the gem
-  that lights it are a `use` node of the layout's own (Draj's market).
-* `speakers` names who speaks under a face from nowhere (`voice`), one of ours by its name or the game's by
-  its number: `{"tectuktitlay":"Tectuktitlay"}`. The talk log and the Journal name the layout's own talkers by their `face` and sheet
-  name without it (`speakers.new_maps`), as long as the party is on that map. Name both people for a face the
-  game's own people on the map use too: `{"82":"Captive / Bowyer"}`.
-* **The game clears every local when it loads another script, and again when
-  it comes back** (DSUN.EXE file offset D0BEh, called from 9BC8h, once any yes/no
-  local has been set). A 14h call from inside a stock talk made Laussa forget
-  which questions she still offers. So questions and hooks are written into the
-  stock script itself, and one that would change a local the script uses is
-  refused. A `member` test and a talk's item gift use locals.
-* Nobody is acting in a stock scene: `class`, `race`, `check` and `skill` are
-  refused there. Use `member`.
-
-### The maps' music
-
-`areamusic.py` puts the choice in a copy of the file each game reads. The addresses are file offsets in DSUN.EXE.
-
-**Shattered Lands: `RESOURCE.GFF`'s `RDAT` chunk, by area number.** The game reads it at 62A71h as the party arrives
-and starts the song at 62363h. The free numbers have chunks too.
-
-- +6: up to 10 words, the region's foes by object number. +26: a byte for each, how far it stirs the song up in a
-  fight. +46: the same for any other foe. +47: the song.
-- A song has its own number of steps (1 to 8). The game ignores a step the song lacks, and the fight stays calm. So the
-  copy takes +6 to +47 together from the first of the game's own maps that plays the song.
-- The start makes `RESOURCE.GFF`'s copy anew after this (`prepcache.forget`), so a map taken away leaves nothing.
-
-**Our own maps' songs** (the user's choice, 2026-12-24) each come from a map of the game that is the same kind of place. The
-other seven keep theirs: the Cliff 18, the Elven Slavers 5, the Fields 9, Teaquetzl 7, the Sewers 3, the Slave Pens 1 and
-the Arena 2.
-
-| Song | From | On |
-|---|---|---|
-| 5 | Messenger route, White sands | Far Sands |
-| 6 | Elven caravan | Merchants' Isle |
-| 8 | Gem fields, Lava rift | Giants' Isle |
-| 9 | Fields of Draj | Market of Draj |
-| 10 | Ssurran ruins | The Tribe's Village |
-| 13 | Undermountain | Collapsed Tunnel |
-| 14 | Upper and Lower castle | Tsalaxa Outpost, House Tsalaxa in Draj |
-| 16 | Korbnor | Curse Ruins |
-| 18 | Silt Sea | The Skimmer |
-| 20 | Wyrm temple, Temple ruins | The Pyramid |
-| 21 | Wyrm's belly | Fear Maze |
-| 23 | Salt oasis | Druid's Isle |
-
-- Give a new map a song of its own. The chunks of the free numbers 12, 16, 17, 19, 21 to 24, 32 and 36 ask for a step their song
-  lacks, so a fight there stays calm. `test_our_maps_fights_have_their_music` watches this on our maps.
-- Song 17 is the start menu's (17 seconds), and 7 has no steps for a fight.
-
-**Wake: `DJ.DAT`.** Read once as the game starts (1D97Bh), a track is chosen at 1D54Ch. A count byte (127 at most), the
-word 1000 (passes to wait after a failed chance), then rows of 6 bytes:
-
-| Byte | What it is |
-|---|---|
-| +0 | the area, or 255 for any. Areas 56 to 58 look for 56 |
-| +1 | the chance: 10 always, 9 always too, and N below that N + 1 in 10. Unused for kind 1 |
-| +2 | how hurt the party is, for kind 3 alone: 1, 2 or 3 |
-| +3 (a word) | the kind: 1 as the party arrives, 3 in a fight, 2 for walking once the area's own is over. The game's first test sent kind 2 away, so its 18 rows never played; the Loader's `quiet_tunes` (1D583h) lets them |
-| +5 | the track. The CD's own number is one more: track 1 is `Track02.ogg` |
-
-- The party's state is 10, less nine times its hit points over their full number (21784h): 1 to 3 reads the rows with
-  1, 4 to 7 those with 2, 8 to 10 those with 3. (At 8 the game took the first row with 1, whatever the area: the Loader's `fight_track_step`, 1D7D7h.)
-- An area's own row wins. With none, the game draws one of the others, but never the last (`dec ax` at 1D6BEh and
-  1D7E0h, then a remainder by it). So it never draws tracks 5, 9, 10 and 20.
-- For kind 3 that draw takes other areas' rows too. `areamusic.fights` puts a map's rows in the last place, where
-  the draw never comes. With two such maps the game's rows stand there ten times over, so the other map's track comes
-  up in about 1 fight in 30.
-- Every map with tracks of its own takes one row to walk to and three for fights. When 127 can't hold them all, the maps with the
-  highest numbers do without their fights' tracks, and the Loader names them under **Started without**.
-- DSCLOG2 opens `D:\DJ.DAT` for the game's own, if a map with music put it there.
-
-What plays now, in memory: in Shattered Lands the byte at DS:3D75h (the driver's song, FFh for none). In Wake the word
-at 0C3Bh in the segment 96Fh below DS (the CD's own number, FFFFh for none).
-
-### Encounters and linked rewards in the Act 1 layouts
-
-The [route notes](../reports/grey-isles-act-1-concepts/encounters.md)
-list the squares and optional checks. The editor's **Visits** page writes
-these fields, except `ready` and `repeat_after`, which it keeps. Test with a save made before visiting the route.
-
-* `"encounter":{"visit":"On watch","appeared":"Seen","chance":35,"group":"Soldiers"}`
-  reserves one flag for the visit and a separate permanent flag. The visit
-  flag can be a bit of a word the layout owns, so a roll needs no word of its own.
-  The area master calls a new routine with 14h. It sets the visit word
-  before rolling and the permanent flag before creating the group
-  with 25h. End this call with 19h so the master continues registering
-  sight orders and walk triggers. Hostile custom placements supply
-  the positions. Both the home doorway and outgoing moves clear the
-  visit word. The [stock survey](../reports/grey-isles-act-1-concepts/stock-encounters.md)
-  explains why the area 20 doorway opts into `"cleanup":true`.
-* `"encounter"` can be a list, each with its own visit flag. Add
-  `"every":true` for foes who come back: no permanent flag, the roll
-  runs on every visit, and every exit clears the word. Only those
-  dead or gone are placed: one left alive last time stays the one
-  there is. `"if"` and
-  `"unless"` take a flag the roll needs, such as `"unless":"Night"`
-  for a band that hunts by day. A visit that fails the test takes
-  away anyone of the group who is still there from an earlier one, so
-  the day's people don't stand among the night's. The Far Sands has both:
-  `{"visit":"Raid roll","every":true,"unless":"Night","chance":50,"group":"Runners"}`
-  sends the silt runners out on half the days.
-  `"if":{"gone":"Reapers"}` beside it keeps them away while the dune reapers of an earlier roll are there: the rolls run
-  in the list's order. Two `hour` tests
-  in `unless` leave the hours between them: `[{"hour":[8,17]},{"hour":[20,5]}]` is dusk and dawn.
-  An `"every"` group may be friendly too, with `"chance":100`: the
-  Cliff's `{"visit":"Sister roll","every":true,"if":"Told Hadra","unless":"Toma dead",...}`
-  puts Hadra by Toma on every visit once she knows where he is. The group
-  can be the game's own creatures as well as the new figures. `"group":["Traders","Folk"]` brings
-  several groups in by one flag and one roll.
-* **Wandering foes.** `"pack":[[70,22],[45,33],...]` on an `"every"` encounter makes the group hunt as the game's own
-  wandering foes do (Shattered Lands' GPL 98). One of the places is picked at random on each visit, and everyone is
-  put on that one square: the game stands each on the nearest free one, so they are in a tight knot. They see the party from
-  18 squares away, run at it by the game's own script 74, and the fight starts when one is 5 squares away. Those
-  left from the last visit go first. `"more":{"Third reaper":25}` is a group that comes with the pack that often in a hundred.
-  Give six to eight places over the whole map, each on open ground (two squares about it, which **Check area** looks for)
-  and mostly more than 18 squares from every arrival: a nearer pack runs in as soon as the party lands, as the game's own
-  can. Without `pack`, each stands where the layout put it and waits until the party
-  is 5 squares away, which suits a guard, or a foe that belongs to one place.
-* The game places people only when the party walks onto a map, so night falling or day breaking with the party
-  still there changes nobody by itself. `"dusk":{"flag":"Night rolled","night":"Night","lanes":[[36,37,72,1],...]}`
-  rolls every such encounter that has an `if` or `unless` again at the party's next step on one of the lanes
-  (walk-in strips), out of a fight: the night's people come and the day's go. FLAG, a free bit, keeps which half
-  of the day the map was last rolled for (arrival sets it); NIGHT is the test, a flag or `{"hour":[18,6]}`. Put
-  the lanes where the party passes but none of those people can be seen from them (12 squares across or 9 down,
-  `areacheck.lane_faults`, which **Check area** and `tests/test_dusk.py` go by), and apart from other triggers. The editor's
-  page for it is **Nightfall**. The tribe's village and Draj's market have them (Codex's
-  issue 1512). Someone killed comes back at the next turn of the day, as on the next visit.
-  Each one who comes gets their `sight` order again (and a hostile one theirs to fight), since an order given while they were
-  away is lost.
-* On the game's own maps an `"every"` encounter is tried each time the map's script runs, and its visit flag stays
-  untouched: the game's own ways out never clear it. (A saved game doesn't run that script when it loads.)
-* For scripted exits use
-  `"encounter":{"visit":"Hunt roll","ready":"Hunt ready","repeat_after":"Stone","group":"Hunters","chance":35}`.
-  The first entry spends the visit without rolling. Each outgoing
-  `move` checks every private member of both groups with 80h.
-  A distance of 999 means absent. When all are gone the exit sets
-  the ready flag and clears the visit word. The next entry rolls
-  once. Neither waiting nor crossing the bend makes another roll.
-  SL event 65h can fire on hits, so counting callbacks here would
-  allow a return hunt too early. Use the normal one-shot form
-  for a layout with a stock doorway.
-* Define a new quest item with the same key, identical definition and
-  `"shared":true` in both linked maps. This reserves one object identity
-  regardless of build order. Use `give @skimmer-key` in one and
-  `if has @skimmer-key` in the other. A search with just this condition
-  can set `pick` to the failure message. The alternate Open Locks
-  route calls the same once-only reward routine as the key.
-* A plain item of another map's can be in this one's `loot` too: define it with the same key and
-  words and `"of":42`, the other map's number. Both maps then give the one object, whichever is
-  built first. Draj's braxat carry their shield so in the arena or out in the fields. Name the other map in `requires`.
-* `"flag":"Tomb opened"` on a search marks the find with that flag, which can be
-  a bit, instead of a whole saved number of its own. `"closed":"The stand is
-  empty."` shows when its tests fail and after the find; `"empty":"..."` gives the time after the
-  find a line of its own.
-* `{"gone":"Spawn"}` holds when nobody in the group is on the map, in any form it
-  can be revealed in. It also holds before an ambush brings the group in, so test
-  the ambush's flag beside it. Use it, not `dead`, to end a story fight.
-  In the group's own `killed` handler it still fails at the last blow (the one struck is still on
-  the map then; played, 2026-12-23): there test `dead`, and keep a `gone` trigger the party must walk
-  through as well, for deaths no blow brings (the dock raid on the merchants' isle does both).
-* `{"member":"Druid"}` holds with one anywhere in the party. `class` asks about the
-  character acting, or the leader in a trigger.
-* A talk can give a world gift (`gift Linebreaker`) and test for it
-  (`has gift Linebreaker`). `{"rest":2}` rests two hours.
-* `"starlight flag"` names a whole external flag that the Loader sets from 00:00
-  to 03:00, as `"night flag"` is set from 18:00 to 06:00. The two must be different flags.
-* `"skill_xp":N` on a search with `pick` or `"trap":true` pays N XP to
-  the thief alone (21h on the acting character), never the party, and
-  names them ("Cilla gains 250 experience points!"). A thief who picks
-  the lock earns it once the find is kept. On a trap, a thief who opens
-  it rolls their own Remove Traps and earns it; anyone else leaves the
-  trap to the party's best for no XP. The XP comes once the find is
-  kept, so a full pack never pays twice. `"key_xp":N` beside `pick` is the
-  party award (N to each member) when the key opens it.
-* The SL search instructions `gift Hooded Lantern`, `gift Eternal
-  Light Coin`, `gift Lantern of Continual Light` and `gift Lantern of
-  Continual Darkness` use the existing loose lights, one more of each:
-  nobody loses theirs, and with new items off all four give a torch (1233).
-* `gift Windlash` and `gift Arrowbane` move the matching item from the
-  Bowyer and Kel respectively. `gift Amulet of Magic Resistance` takes
-  Kel's amulet, `gift Great Sword +2` the Upper
-  Castle body's sword and `gift Lotulis +1` the Hot Springs Guard's
-  (object 2624). Each copies the entire item record to a standalone
-  object and removes the original from its owner in the same build. A
-  weapon shares its picture's object with its kind, so it gets an object
-  of its own, counted down from 29999. If new items are off, these give
-  a staff sling (1016) and Arrows +2 (2274) for the rest.
-  The relic trader sells the Veiled Robe (from Kel), the Metal Great Sword
-  and Metal Lotulis (Melkor), and the Double Spear and Trikal (Jark). Hadra
-  gives Linebreaker (the Troop Leader's) and the matriarch Ironbulwark (the
-  Guardian's). The ruins, the maze, the house and Dirssa use `gift Greenbright`
-  (Arant's), `gift Boots of Speed` (Dagger's), `gift Headsman` (the arena
-  Announcer's), `gift Inixhide` (one more: Legcrusher keeps his) and
-  `gift Ring of Protection +1` (Pehtucl's), and Draj's villa `gift Great Sword +3`
-  (Balkazar's treasure chest's). Each has a stock piece of its
-  kind instead, the ring Arrows +2 (`areastory.GIFTS`). An owner drawn with
-  the item goes back to the figure that fits what is left (`npcgear`).
-  Act 1 uses Windlash at the camp, Arrowbane in the locker, the amulet on the
-  tunnel's earth elemental, the sword in the rubble at the fall and the lotulis under the jars by the
-  wreck. Removing the campaign restores every owner in a fresh build.
-* Words that describe a world gift need a plain version for new items off.
-  The layout's `"without gifts": {"Arrowbane": {"There's a silver circlet":
-  "There's a bundle of arrows"}}` puts the second words in place of the first in
-  every line and message when the gift gives its stock piece. The build
-  refuses words that no line says.
-* A search's `give` goes to the one searching, and the game drops it
-  without a word when that backpack is full. So a search counts the
-  party's copies of each item it gives (up to 4, in script locals 4-7)
-  before and after. The count is the query's second test, `(72, 3)`, as
-  the vase buyer's (GPL 71): without it the query answers only 1 or 0.
-  If any count did not rise, it takes back the rest,
-  leaves the search unused and says "<name> can't carry any more! You
-  put everything back.", with the searcher's name. Its items and the messages up to the last item come
-  first, in their order. Its other actions (money, XP, flags, counters,
-  fights), and any message after the last item, run only once every
-  item fits. So a search tried again pays them once and never announces
-  XP it didn't give.
-* A reply whose actions `move` the party to another map is left out of the menu during a fight.
-* A talk's `give` goes to the character talking, and a full pack drops
-  it without a word too. The talk then counts the party's copies and,
-  with none, says "<name> can't carry any more!". A talk can't take its
-  other actions back, so offer the item again while the party lacks
-  it (`"unless":{"has":{"item":...}}`), as Toma does on the Cliff.
-  When something changes hands for the item (a letter for a gem) or a
-  flag calls it given, use an `offer`:
-  `{"offer":{"give":[1500,1500],"actions":[{"take":30061},{"set":"Count helped"}],"else":[{"say":"Then make room."}]}}`.
-  It counts as a search does (1 to 4 items). If everything fits, its
-  `actions` run. If one item doesn't, all of them are put back and its
-  `else` runs, which it must have: the party keeps its letter and can
-  come back (Count Kalkin, issue #1455). It has no tests of its own and
-  works only in a talk.
-* The game's `take` reads the word at +2 of an item as its count, where a spell scroll keeps its spell. For one of
-  Shattered Lands' own scrolls (1400 to 1418) the build asks for that many, so the whole scroll goes: taking 1 of an
-  Enlarge scroll left it in the pack as a scroll of another spell (played, 2026-12-26). **Don't take object 1400**: a
-  scroll a defiler dropped has that number too, whatever its spell.
-  A full pack's put-back asks for the whole of what was given, since the fruits hold a spell there too (2026-12-28).
-* A `loot` or `shop` list, and a talk's `give`, also take `{"gift": name}`. Act 1's earth elemental
-  carries Kel's amulet this way and drops it where it dies. Loot needs a
-  hostile creature or a chest. A peaceful one may carry it only when a
-  `fight` instruction in the layout names its group, as the elemental's
-  walk trigger does.
-  Start from a save made before visiting them to avoid saved inventory.
-
-### Ssurran combat limits
-
-The three natural attack sets on the sheet give a rate and damage for
-every round. A second set would bite every round. Neither game's stock
-on-hit properties or encounter script events expose an extra physical
-strike conditioned on desperation. Tari bites and the damage riders in
-the [record survey](../reports/round-7-records.md#special-properties)
-are fixed effects. The editor retains the 1d8+4 claw. The conditional
-1d4+4 bite in *Terrors Beyond Tyr*, AD&D 2e p. 103, remains open.
-
-SL kind 19 halves fire. Wake's damage routine at 85052h selects shared
-immunity and half-damage masks at DS:2588h and DS:25ACh. The Magic panel
-already offers those classes. Class 1 adds poison immunity to half fire.
-Class 6 halves cold and electricity as well as fire. Neither gives a
-ssurran's exact protection, so the Wake default remains class 0 (normal
-fire damage). Changing a shared mask would affect stock creatures too.
 
 ## The City of Draj
 
@@ -894,117 +543,112 @@ private copy changes.
 
 ## Grey Isles creatures
 
-**Objects** → **Isles art** offers the original figures in
-`art/grey-isles`. **Edit** changes one placement. A placement and its
-actor anchor use the same reference in place of a signed object number.
-For example, Dirssa in Shattered Lands can use
+**Objects** → **Isles art** offers the mod's own figures, in `art/grey-isles`. The player's steps are under
+[Place a Grey Isles creature](AREA-EDITOR.md#place-a-grey-isles-creature). A placement and its actor anchor name the
+figure by the same reference, in place of a signed object number:
 `{"art":"grey-isles/dirssa","base":84,"stats":{"name":"Dirssa","hp":39}}`.
-A reference can omit the stats or override just some of them. The Loader
-and editor both clamp the values to the ranges beside the fields.
-A layout may also set `"abilities"`: STR, DEX, CON, INT, WIS and CHA, six
-numbers from 3 to 25 (the editor's window keeps them as they are). They work
-as on any sheet: STR to hit and damage, DEX on AC and initiative. Monsters
-stay at 12s when the book's attack already holds their strength (the giants'
-2d8+8); people who fight get scores (the house's soldiers, 17/18/18/12/16/12).
-A profile marked `armed` (the spearmen and leaders) strikes once with its
-weapon, the second set (the bite) beside it.
-A profile may have three sets of blows (the jaguar's front claws, hind claws
-and bite). A kank has the thri-kreen's race: from the 5th level its bite can
-paralyse, as that race's does in both games (`sizes.borrowed` keeps it a large
-monster everywhere else). Give a kank no goods: a dead creature of that race
-that carries something leaves a thri-kreen's body.
 
-The two columns of `isles.BASES` are the native object numbers in SL and
-Ravager, for 19 figures with a book profile. `isles.ART_BASES` holds the other figures (listed in the
-[art README](art/grey-isles/README.md#act-1-additions)). Nineteen of them, such as the silt runner, the captain
-and the jaguar, have a profile too (`islesrules.PROFILES`). The rest, such as the shaman and the relic trader,
-are art alone. They take the stock record's rules, so give them `stats`. The SL ssurran wears picture 280 on object 84. Ravager uses its
-yuan-ti (432) for that build. The people use local people and the giant
-uses a half-giant. The floater, kank and erdlu use an elemental, a dune reaper
-and a birdlike monster or their local counterparts. The wall-walker
-uses the Dark Spider (53) or Umber Hulk (403) as a record template.
-Its own banks show eight legs and a stinger. The attack uses claws
-and fangs. See the [book conversion](../reports/grey-isles-stats/README.md#act-1-on-the-sl-shore).
-Equipment and stock
-plot scripts stay behind. Side is the combat faction. The initial friendly
-settings are 4 in SL and 1 in Ravager. A fight switches to 2 or 7.
+**The stock record under a figure.** `base` is the game's creature whose record it takes:
 
-The Loader makes private OJFF and RDFF records and shares the pictures
-between placements of the same figure. SCMD uses the anchor of each
-frame. The adjacent SL picture holds the attacks, hit and death. In
-Ravager the combat bank is CBMP at the base number. The two versions
-of the pictures already use their own palette indices. Dirssa, the three
-merchant family members, the druid and Kivssan have talk portraits.
-`isles.EXTRA_FACES` adds the captain, son, giant chief, elder, ruler and the
-Old Watcher, `isles.MORE_FACES` the salt trader, salt guard, survivor, shaman and relic trader, `isles.DRAJ_FACES` Draj's
-people, `isles.KIND_FACES` the rest of the Isles' and `isles.LATE_FACES` those of the two optional fights.
+- The two columns of `isles.BASES` are those numbers in SL and Ravager, for 19 figures with a book profile.
+  `isles.ART_BASES` holds the other 40 (listed in the [art README](art/grey-isles/README.md#act-1-additions)).
+  Twenty-four of them, such as the silt runner, the captain and the jaguar, have a profile too (`islesrules.PROFILES`).
+  The rest, such as the shaman and the relic trader, are art alone. They take the stock record's rules, so give them
+  `stats`.
+- People use people of the same game and the giant a half-giant. The ssurran forms use object 84 in SL (it wears
+  picture 280) and the yuan-ti (432) in Ravager. The wall-walker uses the Dark Spider (53) or the Umber Hulk (403). Its
+  pictures show eight legs and a stinger, and its attack uses claws and fangs. See the [book
+  conversion](../reports/grey-isles-stats/README.md#act-1-on-the-sl-shore).
+- The stock creature's equipment and plot scripts stay behind.
 
-The ruler has a figure of its own. Use `reveal-ruler self` or
-`reveal-ruler groupname` to end a change in that form. An actor's optional
-`face` selects an Isles face by name or an installed portrait by number.
-The editor and compiler share `ssiart.FACES`. SL accepts 34, 89, 90 and
-111. Wake accepts 9, 13, 38, 53, 78, 85, 114, 148, 171, 172 and 174.
-The compiler checks that the destination GPLDATA contains the PORT
-and emits command 54h with that number.
+**Stats.** A reference can omit them or give just some. The Loader and the editor both keep the values to the ranges
+beside the fields (`isles.LIMITS`).
 
-The first 17 figures' base and combat banks (before the wall-walker and the
-Old Watcher) took 263,957 bytes in SL and 262,521 in Ravager. Placements of the same shape share those banks.
-In the [DOSBox tests](../playtest/logs/2026-12-17-area-creatures.md)
-with the original 16 on one map, the highest observed counts were 47 of 300
-picture slots in SL and 23 of 300 in Ravager. Other pictures on the
-map and spell effects also count against the store.
+- `side` is the combat faction: 4 in SL and 1 in Ravager for a friendly creature. A fight switches it to 2 or 7.
+- `"abilities"` are STR, DEX, CON, INT, WIS and CHA, six numbers from 3 to 25 (JSON only). They work as on any sheet.
+  Monsters stay at 12s when the book's attack already holds their strength (the giants' 2d8+8). People who fight get
+  scores (the house's soldiers, 17/18/18/12/16/12).
+- A profile may have three sets of blows, as the jaguar's front claws, hind claws and bite. One marked `armed` (the
+  spearmen and leaders) strikes once with its weapon, the second set (the bite) beside it.
+- A kank has the thri-kreen's race, so from the 5th level its bite can paralyse, as that race's does in both games.
+  `sizes.borrowed` keeps it a large monster everywhere else. Give a kank no goods: a dead creature of that race that
+  carries something leaves a thri-kreen's body.
+- A layout `sheet` whose `hp` is below its `max hp` puts somebody down hurt (Draj's drained templar, 24 of 100). Both
+  games fill everyone they put down to the most (SL 6836Ch, Wake 22996h), so the map's script writes the fewer points
+  afterwards (command 40h, `areastory.HIT_POINTS`). Wake's field is worked out from its tables, and no map uses it yet.
 
-The nine disguises with change banks are Dirssa, warrior, female, chief,
-patriarch, matriarch, daughter, guard and agent. The player's steps are
-under [Place a Grey Isles creature](AREA-EDITOR.md#place-a-grey-isles-creature).
-In JSON the action is `{"reveal":"self"}` or `{"reveal":"Masks"}` for a group.
-To change the speaker and a group together, name both in one action:
-`{"reveal":["self","Hall masks"]}` (`reveal self, Hall masks` in the editor).
-A `message` in a talk shows as narration, with no face, and the speaker's face
-comes back for the next line. Put it on a reply, before the next line, not between a line and its own
-replies: there it runs into the line's box, and a `say` after it is gone when the replies come up. A talk's `give` goes to the character who talks; a
-full pack refuses it. For a trade use an `offer`, which gives everything or
-nothing. For a gift, put the flag and the XP for a reward inside
-`{"when": {"if": {"has": {"item": "relic"}}, ...}}`, so the line is offered again.
-Two reveal actions in one script leave the first only half changed, as the game
-keeps one arrival routine. A layout `sheet` whose `hp` is below its `max hp` puts somebody down
-hurt (Draj's drained templar, 24 of 100). Both games fill everyone they put
-down to the most (SL 6836Ch, Wake 22996h), so the map's script writes the
-fewer points afterwards (command 40h, `areastory.HIT_POINTS`; Wake's field is
-worked out from its tables and no map uses it yet). An actor's `"unmasked"` gives its true form's stats,
-for example `{"level":9,"hp":65,"ac":0,"thac0":11,"xp":3000}` for the greater
-doppelgangers behind the patriarch and Dirssa. The `loot` of an actor with
-`unmasked` belongs to the true form: the disguise carries nothing, so nobody can
-pick its pocket, and the body has it after the fight (Dirssa's ring).
-In a list, `reveal-ruler` gives the ruler's form to the first name only; the
-others are his court and turn into doppelgangers. `reveal-bound` is the same with
-the actor's `"bound"` stats laid over the `"unmasked"` ones (`{"ac":2}` while the
-face-binder holds him). Each form is built once, however many reveals name it.
-In `attacked` and `killed` a reveal has no walk: each true form takes its disguise's place at once and the
-fight goes on (played, 2026-12-28). Give a disguise both, or one struck before its talk dies as the figure it
-wears, without the true form's treasure. In a talk or a trigger the change plays as a short walk one square south, so it needs that square
-open and the game running (the look pointer pauses it). The last walk's
-no-orders routine removes the temporary figures and starts the fight at the
-original squares.
+**Pictures.** The Loader makes private OJFF and RDFF records and shares the pictures between placements of the same
+figure. SCMD uses the anchor of each frame. In SL the adjacent picture holds the attacks, hit and death; in Ravager the
+combat bank is the CBMP of the same number. In the [DOSBox tests](../playtest/logs/2026-12-17-area-creatures.md), with 16
+figures on one map, the highest counts were 47 of 300 picture slots in SL and 23 of 300 in Ravager. Other pictures on
+the map and spell effects count too.
+
+**Faces.** An actor's optional `face` takes an Isles face by name or one of the game's portraits by number
+(`ssiart.FACES`): 34, 89, 90 and 111 in SL, and 9, 13, 38, 53, 78, 85, 114, 148, 171, 172 and 174 in Wake. The compiler
+checks that the destination's GPLDATA has the PORT and emits command 54h with that number. Our faces are in `isles.FACES`
+(Dirssa, the merchant family, the druid, Kivssan), `EXTRA_FACES`, `MORE_FACES`, `DRAJ_FACES`, `KIND_FACES` and
+`LATE_FACES` (the two optional fights').
+
+### Disguises that fall
+
+Nine figures have a second set of pictures, for the change into a doppelganger: Dirssa, warrior, female, chief,
+patriarch, matriarch, daughter, guard and agent.
+
+| Action | Editor | What it does |
+| --- | --- | --- |
+| `{"reveal":"self"}` | `reveal self` | The speaker changes. |
+| `{"reveal":"Masks"}` | `reveal Masks` | A group changes. |
+| `{"reveal":["self","Hall masks"]}` | `reveal self, Hall masks` | Both together. |
+| `reveal-ruler` | `reveal-ruler self` | The same, ending in the ruler's figure. In a list only the first name gets it: the others are his court and turn into doppelgangers. |
+| `reveal-bound` | `reveal-bound self` | As `reveal-ruler`, with the actor's `"bound"` stats laid over the `"unmasked"` ones (`{"ac":2}` while the face-binder holds him). |
+
+- **One reveal to a script.** A second leaves the first only half changed, as the game keeps one arrival routine.
+- **The true form's stats** are the actor's `"unmasked"`, for example `{"level":9,"hp":65,"ac":0,"thac0":11,"xp":3000}`
+  for the greater doppelgangers behind the patriarch and Dirssa. Each form is built once, however many reveals name it.
+- **The true form's goods.** The `loot` of an actor with `unmasked` belongs to the true form. The disguise carries
+  nothing, so nobody can pick its pocket, and the body has it after the fight (Dirssa's ring).
+- **In a talk or a trigger** the change plays as a short walk one square south. That square must be open and the game
+  running (the look pointer pauses it). The last walk's no-orders routine removes the temporary figures and starts the
+  fight at the original squares.
+- **In `attacked` and `killed`** there is no walk: each true form takes its disguise's place at once and the fight goes
+  on. Give a disguise both, or one struck before its talk dies as the figure it wears, without the true form's goods.
+
+### Ssurran combat limits
+
+The three natural attack sets on the sheet give a rate and damage for
+every round. A second set would bite every round. Neither game's stock
+on-hit properties or encounter script events expose an extra physical
+strike conditioned on desperation. Tari bites and the damage riders in
+the [record survey](../reports/round-7-records.md#special-properties)
+are fixed effects. The editor retains the 1d8+4 claw. The conditional
+1d4+4 bite in *Terrors Beyond Tyr*, AD&D 2e p. 103, remains open.
+
+SL kind 19 halves fire. Wake's damage routine at 85052h selects shared
+immunity and half-damage masks at DS:2588h and DS:25ACh. The Magic panel
+already offers those classes. Class 1 adds poison immunity to half fire.
+Class 6 halves cold and electricity as well as fire. Neither gives a
+ssurran's exact protection, so the Wake default remains class 0 (normal
+fire damage). Changing a shared mask would affect stock creatures too.
 
 ## What the layout records
 
-One version 1 JSON file per destination gives `game` (`sl` or `wotr`), `source`
-and `area`. Omitted edits keep the template. Each entry in `tiles` is
-`[column, row, stock area, tile number]`. The Loader reuses unused tile numbers
-for imports. Each `grid` entry is `[column, row, byte]`. A `walls` entry gives
-the local wall number, stock area and stock wall number, both wall numbers
-starting at 1. An `objects` entry pairs a zero-based stock placement index
-with `[x, y, height, flags, object]`. A null index adds a placement and a null
-record deletes one. New maps use drawing order. Existing maps keep the
-original order and put additions at the end. In Shattered Lands the Loader sets
-flag 08h on every placement it writes: every stock row has it, and the game stops
-reading an area's things at the first row without it. A thing's own record (OJFF, byte 10)
-can hold a height too. The game takes it off on the first visit only, so a thing laid at
-another height moved between the first visit and the second. The Loader lays such a thing as
-a copy without a height, at the place the layout gives (`areaart.Imports.level`). Wake of the
-Ravager also accepts `name` and `palette` entries of `[index, red, green, blue]`
-with colour components from 0 to 63.
+One version 1 JSON file per map. An edit left out keeps the template's.
+
+| Key | What it holds |
+| --- | --- |
+| `game`, `source`, `area` | `sl` or `wotr`, the stock map it starts from, and the number it is built under. |
+| `tiles` | `[column, row, stock area, tile number]` for each square changed. The Loader reuses unused tile numbers for tiles of other maps. |
+| `grid` | `[column, row, byte]`: what a square blocks. |
+| `walls` | `[local wall number, stock area, stock wall number]`, both wall numbers from 1. |
+| `objects` | `[index, [x, y, height, flags, object]]`, the index a stock placement's, from 0. A null index adds a placement and a null record deletes one. |
+| `name`, `palette` | Wake only takes palette entries of `[index, red, green, blue]`, each colour from 0 to 63. |
+
+- New maps use drawing order. Existing maps keep the original order and put additions at the end.
+- In Shattered Lands the Loader sets flag 08h on every placement it writes. The game stops reading an area's things at
+  the first row without it.
+- A thing's record (OJFF, byte 10) can hold a height too, which the game takes off on the first visit only. So a thing
+  laid at another height moved between the first visit and the second. The Loader lays such a thing as a copy without a
+  height, at the place the layout gives (`areaart.Imports.level`).
 
 The optional `grounds` lets a map use the game's own plain ground under our
 tiles, so none of its pixels sit in our files. An Isles set names one or
@@ -1158,18 +802,22 @@ thick, seed)` places it in clumps by the foot of its picture, nearer to walls as
 `areaeditcompare.py` is **Compare**; its figures come from `arealook.py`. `areastory.memory` counts the saved numbers for
 the bar in **Scripts**.
 
-The optional `door` names `from`, `outside`, `enter`, `inside` and `leave` in
-the order shown in the window, or is a list of such doors (`areas.doors` reads both). The Loader registers the two
-rectangles in the area scripts, adds party moves to an existing GPL script and gives each a
-GPLI entry so the return trip still works after loading. A save knows a door by that entry, so each door past the
-first has an `id` of its own that stays as others go (`areas.with_door`). `from` can be an added map: that one counts as
-required, whichever of the two is built first, and its encounters' visit flags are cleared on the way out as this map's
-are. No door may bring the party onto a door another map has there (`areas.apart`):
-the Loader leaves out the map built later, and the editor refuses the door and tells of one in **Check area**. The editor
-shows an added map as its file was saved (`areapiece.shown`). In Wake of the Ravager a map of rooms (the Mines)
-starts with its first room's view limits, and the game's own doors set the right room's after the move. For a party from
-an added map the Loader opens the limits to the whole map instead (`ravview.py`). A new area doesn't
-inherit the source's story scripts. Only commit layouts you made yourself.
+The optional `door` joins the map to another. It is one such entry or a list of them (`areas.doors` reads both), with
+`from`, `outside`, `enter`, `inside` and `leave` in the order the window shows.
+
+- The Loader registers the two rectangles in the area scripts and adds the party's moves to an existing GPL script. Each
+  gets a GPLI entry, so that the return trip still works after loading.
+- A save knows a door by that entry. So each door past the first has an `id` of its own that stays as others go
+  (`areas.with_door`).
+- `from` can be an added map. It then counts as required, whichever of the two is built first, and its encounters' visit
+  flags are cleared on the way out as this map's are. The editor shows an added map as its file was saved
+  (`areapiece.shown`).
+- No door may bring the party onto a door another map has there (`areas.apart`). The Loader leaves out the map built
+  later, and the editor refuses the door and tells of one in **Check area**.
+- In Wake a map of rooms (the Mines) starts with its first room's view limits, and the game's own doors set the right
+  room's after the move. For a party from an added map the Loader opens the limits to the whole map (`ravview.py`).
+
+A new area doesn't inherit the source's story scripts. Only commit layouts you made yourself.
 
 **Save** writes one format (`layoutfile.text`): short values on one line, long
 tables packed. A tool that writes layouts should use it too, or run
@@ -1321,7 +969,7 @@ a way out when all answers are conditional.
 | `walk 61 60` | The creature walks to that square. Only in its own talk or scripts. |
 | `if quantity 1011 >= 3` | True when the party carries that many of the item. `count` is for the layout's own counters. |
 | `move 2 61 60` | Move the party to area 2, column 61, row 60. Make sure the destination exists. |
-| `toggle 108 23` | Show the other frame of the usable scenery at that square: the closed and open pictures of a seal, a glyph door or barred hold. A second toggle shows the first again. The game keeps the frame shown, and squares unblocked, across other maps and through a save and load, so toggle once when the thing opens, never again on arrival (four doors on the Isles shut themselves on every second visit until the bug hunt of 2026-12-24). |
+| `toggle 108 23` | Show the other frame of the usable scenery at that square: the closed and open pictures of a seal, a glyph door or barred hold. A second toggle shows the first again. The game keeps the frame shown, and squares unblocked, across other maps and through a save and load. Toggle once when the thing opens, never again on arrival: a second toggle shuts a door the party opened. |
 | `show Crowd`, `hide Crowd` | Bring in a [group of pictures](#a-crowd), or take it off the map. Nobody is there until the first `show`. The save keeps which it was. |
 | `unblock 96 66`, `block 96 66` | Open or shut a square of this map for walking and sight. |
 | `when if Promised` ... `else` ... `end` | Run the rows inside only when the tests hold, and the rows after `else` when they don't. Indent the rows inside. Stack `if` and `unless` rows right under `when` for more tests. Blocks can nest. Give and take items outside a block. |
@@ -1338,12 +986,11 @@ The Sewers' wall and grate have SCMD 153 and 147 for this. Imported Grey Isles
 scenery named in `islesart.TOGGLES` gets a two-step SCMD of its own (slot 34
 shows frame 1); any other scenery has none, so `toggle` on it changes nothing.
 The game draws an object with an SCMD from the step's own offset (bytes 5 and 6)
-and ignores the OJFF's, so each step repeats the anchor. Before 2026-12-22 the
-steps held 0 and such scenery stood half its width right and its height down.
+and ignores the OJFF's, so each step repeats the anchor. Steps of 0 would stand
+the scenery half its width to the right and its height too low.
 A `switch` is built on the lever (SL 2243), which plays its object's SCMD at
 every Use. On such scenery the builder starts the switch's script with one more
-22h 5 to cancel that, so the picture changes only on a `toggle` (the glyph door
-flipped at every look before, 2026-12-21).
+22h 5 to cancel that, so the picture changes only on a `toggle`.
 
 `when ask Do you climb down?` puts a yes-or-no question to the player, as the
 game does at a way out (SL GPL 60 at 0A0Eh: the words, then command 38h). The
@@ -1362,6 +1009,11 @@ A branch is `{"when":{"if":"Promised","actions":[...],"else":[...]}}`, with
 `unless` beside or instead of `if`. The build refuses more than 28 tests inside one another (`areastory.DEEPEST`): at 32
 both games stop.
 
+A `message` in a talk shows as narration, with no face, and the speaker's face comes back for the next line. Put it on a
+reply, before the next line. Between a line and its replies it runs into the line's box, and a `say` after it is gone when
+the replies come up. For a gift, put the flag and the XP inside `{"when": {"if": {"has": {"item": "relic"}}, ...}}`, so
+that the line is offered again to a character whose pack was full ([when a pack is full](#when-a-pack-is-full)).
+
 ### Every key in JSON
 
 The Loader refuses a key it doesn't know in most of these places.
@@ -1377,7 +1029,7 @@ The Loader refuses a key it doesn't know in most of these places.
 | A `use` | `if` and `unless`, `actions`, `flag`, `closed`, `empty`, `trap`, `pick`, `skill_xp`, `key_xp`, and `again` (`{"actions":[...]}`): what every later search does once the find is made, in place of the closed line. It can't stand beside `empty` or in a `switch` or `door`. It gives no items and does nothing during a fight. JSON only: the editor keeps it when the search is edited. |
 | A creature's `stats` | `level`, `hp`, `ac`, `thac0`, `attacks`, `dice`, `sides`, `bonus`, `xp`, `side` (`isles.LIMITS` has their ranges) and `abilities`. |
 | `sheet` | `name` and the fields of `areasheet.FIELDS`, which has their ranges. |
-| An entry in `items` | `base`, `name` (15 characters in Wake, 24 in Shattered Lands), `edit`, `icon`, `worn`, `quest`, `shared`, `of`, `weight`, `material`, `slot`, `dice`, `sides`, `damage`, `classes`, `ac`, `value`, `charges`, `bonus`, `power` (the spell's number plus one), and `type` for [one of the Loader's own Shattered Lands types](#the-loaders-own-item-types): `javelin`, `bone short sword`, `obsidian short sword`, `metal short sword`, `bone helm`, `cloak of protection` or `moonlight`. |
+| An entry in `items` | `base`, `name` (15 characters in Wake, 24 in Shattered Lands), `edit`, `icon`, `worn`, `quest`, `shared`, `of`, `weight`, `material`, `slot`, `dice`, `sides`, `damage`, `classes`, `ac`, `value`, `charges`, `bonus`, `power` (the spell's number plus one), and `type` for [one of the Loader's own Shattered Lands types](#the-loaders-own-item-types). |
 
 ### Creatures that see, are attacked, catch a thief or are killed
 
@@ -1388,14 +1040,14 @@ and `actions`.
 | Page | JSON | When it runs |
 | --- | --- | --- |
 | **First sight** | `"sight":{"range":7,"unless":"Hailed","actions":[...]}` | Once a visit, when the party comes within `range` squares (1 to 20, 5 if omitted). Not during a fight. A creature that attacks on sight cannot have it. |
-| **When attacked** | `"attacked":{...}` | At each blow aimed at the creature, a miss too, that leaves it standing (played, 2026-12-22). |
+| **When attacked** | `"attacked":{...}` | At each blow aimed at the creature, a miss too, that leaves it standing. |
 | **Catching a thief** | `"caught":{...}` | When a pick of its pockets fails, in place of `attacked`. The fight starts by itself. Without this key, `attacked` runs. |
 | **When killed** | `"killed":{...}` | When a blow or a spell aimed at it takes it out of the fight. |
 
 The game runs the script at the end of an attack (Shattered Lands' file 58550h) and after each target of a hostile spell or
 power (755A2h). Nothing else runs it: not a cloud, a wall of fire or poison. A blow of a weapon that casts a spell on a hit
-(the Obsidian Chatkcha +1's Produce Fire) counts since 2026-12-24, in both games: the game's own spell cleared the dead away before
-the script's turn, and the helpers keep them until the attack is over (`DEAD_HELD` in `dos/shared_routines.inc`).
+(the Obsidian Chatkcha +1's Produce Fire) counts in both games, because the helpers keep the dead until the attack is over
+(`DEAD_HELD` in `dos/shared_routines.inc`): the game's own spell clears them away before the script's turn.
 
 A `fight` in `killed` calls everybody else in its groups who is still here, never the one killed, and starts nothing when
 nobody is left. A creature that falls at the first blow never runs `attacked`, so give a group that should fight for its weakest
@@ -1404,7 +1056,7 @@ both (Draj's sick wizards). `killed` with nobody else named to fight is refused.
 For somebody who gets away instead of dying, end `killed` with `"leave": true` and start nothing in it. The leaving takes the body away, but
 it also ends the fight if nobody else is in it, and a group spawned by the same script is gone. A `fight` before the leaving keeps
 the fight on and leaves the body lying. Bring in what comes next by a trigger where the party stands (Ular Lael's cat in
-`draj-hemp.json`, 2026-12-26).
+`draj-hemp.json`).
 
 An `every` encounter puts back the dead as well. To keep somebody dead, set a flag in `killed` and name it in the
 encounter's `unless`.
@@ -1525,28 +1177,31 @@ change to a shipped map**, bring them up to date and commit the file:
 python -m dsloader.areanumbers GAMEFOLDER --other OTHERFOLDER
 ```
 
-A player's own maps have theirs in `dos/sl-area-numbers.json` (`wotr` for
-Wake of the Ravager), in ranges of their own: people and things take `areanumbers.OWN_OBJECTS`, which no map that ships
-may use, doors pair up from the far end, and items without a type of their own go up from slot 200 after `OWN_LAST`. So neither side's
-numbers move when the other grows. The book also keeps each map's `file`: when two maps claim one area, the one that has its numbers
-stays in the game (`settle`), and a map saved under a new name or number takes its items' slots along (`inherit`). A friend's map
-can say that it had the same area, so the maps whose numbers are known are built first (`Book.turn`), and others get only what
-those leave. A map that says nothing of the kind gets no slot of an area that another says it had (`Book.was`): one made after an
-update, before the first start, would take an older map's items. A file's name can be another map's by now, a friend's under
-the old name of the player's renamed one, and 2.21.7's list names no files. So where several maps are or were on one area, the items'
-names as last built (`names` in `dos/sl-area-items.json`) tell whose the numbers are (`Book.recognise`): the one map that has
-such an item, unless a trigger or person of it is in another of them too, as in a copy put aside. A copy for
-2.21.7 beside it (`reserved`) lists the slots that ship as taken, without gaps, for a player who goes back. Each start copies that file beside the game's
-saves (`areanumbers.leave`) and first takes in the copy it finds there (`fetch`), so a new version
-in a new folder gives the maps the numbers the saves know. Where the two differ, the copy beside the saves wins.
-Where the saves have a folder of their own (RecompLauncher), the game folder's copy is taken in after it, for its saves are brought there.
-A numbers file that can't be read, or is damaged, is never taken for an empty one: the start stops and says so, or
-goes on without the new maps, and gives no new numbers.
-A number is never given to
-another part. A talk or trigger taken away leaves a row that runs nothing.
-Someone moved keeps their number. Someone taken away doesn't leave an object:
-a save made beside them may show a gap or worse, so hide a person of a shipped
-map with a flag instead of taking them out.
+**A player's own maps** have theirs in `dos/sl-area-numbers.json` (`wotr` for Wake of the Ravager), in ranges of their
+own, so neither side's numbers move when the other grows:
+
+- People and things take `areanumbers.OWN_OBJECTS`, which no map that ships may use. Doors pair up from the far end.
+  Items without a type of their own go up from slot 200, after `OWN_LAST`.
+- **Two maps on one area.** The book keeps each map's `file`. The one that has the area's numbers stays in the game
+  (`settle`), and a map saved under a new name or number takes its items' slots along (`inherit`).
+- **Which map had the numbers.** A friend's map can say that it had the same area, so the maps whose numbers are known are
+  built first (`Book.turn`), and others get only what those leave. A map that says nothing of the kind gets no slot of an
+  area that another says it had (`Book.was`).
+- **A file's name can be another map's by now**, and 2.21.7's list names no files. So where several maps are or were on one
+  area, the items' names as last built (`names` in `dos/sl-area-items.json`) tell whose the numbers are
+  (`Book.recognise`): the one map that has such an item, unless a trigger or person of it is in another of them too, as in
+  a copy put aside.
+
+**Where the book is kept.** Each start copies the file beside the game's saves (`areanumbers.leave`), and first takes in
+the copy it finds there (`fetch`), so a new version in a new folder gives the maps the numbers the saves know. Where the
+two differ, the copy beside the saves wins. Where the saves have a folder of their own (RecompLauncher), the game folder's
+copy is taken in after it. A second copy, for 2.21.7, lists the slots that ship as taken (`reserved`), for a player who
+goes back. A numbers file that can't be read is never taken for an empty one: the start stops and says so, or goes on
+without the new maps, and gives no new numbers.
+
+**A number is never given to another part.** A talk or trigger taken away leaves a row that runs nothing. Someone moved
+keeps their number. Someone taken away leaves no object, and a save made beside them may show a gap or worse: hide a
+person of a shipped map with a flag instead of taking them out.
 
 ### Sharing saved numbers
 
@@ -1561,12 +1216,11 @@ and its words 188–195, the story a party brings (`carried.WORDS`)
 | | Words | Long numbers | Flags in all |
 | --- | --- | --- | --- |
 | Shattered Lands | 147–189 and 194 (`SAVE` 30), 704 flags | 7–16 (`SAVE` 31), 320 | 1,024 |
-| Wake of the Ravager | 151–159 and 166–185 (`SAVE` 31), 464 flags | 16 (`SAVE` 32), 32 | 496 |
+| Wake of the Ravager | 151–159 and 168–185 (`SAVE` 31), 432 flags | 16 (`SAVE` 32), 32 | 464 |
 
 **Who has which.** The maps that ship take the long numbers first, then the words from the last (194, 189 and down), and
 leave 147 to 163 to a player's own: 2.21.7's editor gave those out from 147, and a save made on such a map would have its
-flags read as ours (`tests/test_areanumbers.py` keeps them free). They were packed so on 2026-12-26, before any of them was
-released: a new flag of a shipped map goes in a word that map has, else in the last free word, not the first. 2.21.7 also gave
+flags read as ours (`tests/test_areanumbers.py` keeps them free). A new flag of a shipped map goes in a word that map has, else in the last free word, not the first. 2.21.7 also gave
 out words that the Loader has a use for now (195 to 197 in Shattered Lands, 188 to 197 in Wake of the Ravager): the editor
 counts them as taken when it opens such a map, and offers free ones (`areastory.outside`).
 
@@ -1579,8 +1233,8 @@ and `{"number": 215, "bit": 0}` its bit 16. New flags fill the long numbers from
 counters need more. A counter, or a flag without a bit, takes a word while there is one, then a long number to
 itself, from the last: its number is the low half's (even), and the other half is taken with it. A `Finds` word
 (below) is one half. The quests read both kinds (`quests.State`: numbers 0 to 239).
-Until 2026-12-23 only the words were used. No layout or save needs a change: an older save has zeros in the long
-numbers, and a new game clears them with the flags and the words.
+An older save has zeros in the long numbers, and a new game clears them with the flags and the words.
+
 None of these flags goes from Shattered Lands to Ravager with a party. The Loader's transfer carries 47 deeds of the story instead,
 which a Ravager map asks for with `past` ([what a party brings](DEVELOPMENT-CONTENT.md#what-a-party-brings-into-the-sequel)); SSI's carries none.
 
@@ -1591,8 +1245,7 @@ Here is part of the [SL test layout](../playtest/areas/flags/desert.json).
 ```
 
 An integer keeps the original whole word and the same GPL assignments
-and comparisons to 1 and 0. There is no conversion of old layouts or saves.
-New flags use bits 0 through 15. Command 16h writes `word | mask` to set
+and comparisons to 1 and 0. New flags use bits 0 through 15. Command 16h writes `word | mask` to set
 a bit or `word & ~mask` to clear it (in a long number with 32-bit literals, 8Bh). Conditions compare `(word & mask)`
 to zero, using inequality for `if` and equality for `unless`. The top bit
 uses the signed literal −32768. Its clear mask is 32767. See SL GPL 80
@@ -1628,32 +1281,29 @@ private object number as `give` and `take`.
 | if class Ranger | `{"class":"Ranger"}` | GPL 69 at 115Fh, field 71 then 17 for class bits | GPL 11 at E6Fh, fields 15 and 40 |
 | if race Elf | `{"race":"Elf"}` | GPL 44 at 2F9h, fields 71 and 20 | GPL 89 at 84Eh, fields 15 and 41 |
 
-Declare `"counters":{"Blades":148,"Deaths: Raiders":149}` alongside
-`flags`. Each counter owns a whole word, or a whole long number. Never put a counter (a `Deaths: X` name
-above all) under `flags`: the builder refuses it, since a flag of that
-name beside the automatic counter crashed the game on entering the map. Use `add`, `sub` and `setcount`
-with a name and an amount from 0 to 32767. Arithmetic stops at either
-limit. Compare with `==`, `!=`, `>=`, `<=`, `>` or `<`. For `dead` the
-editor reserves the group's death counter on Apply. Each member gets a
-65h handler that increments it at the killing blow: 65h runs at every blow, a
-miss too, so the handler reads the status of the one struck, as the game's own
-counts do (SL GPL 154 at 94h). Check Area counts those increments
-wherever a `dead` test names the group, so a `count` test on
-`Deaths: <group>` is reachable. Keep group names and members stable while
-using a save.
+**Counters.** Declare `"counters":{"Blades":148,"Deaths: Raiders":149}` alongside `flags`. Each owns a whole word, or a
+whole long number.
 
-Until 2026-12-22 the counter rose at every blow (seen in the [tunnel
-playtest](../playtest/logs/2026-12-20-isles-review.md#why-the-crossing-has-its-own-flag)).
-A death that neither a blow nor an aimed spell brings [goes uncounted](#creatures-that-see-are-attacked-catch-a-thief-or-are-killed), so end a story fight with
-`gone`. For a fight that should start once, set a flag on the walk trigger
-before `fight` and guard the trigger with `unless` that flag.
+- Use `add`, `sub` and `setcount` with a name and an amount from 0 to 32767. Arithmetic stops at either limit. Compare
+  with `==`, `!=`, `>=`, `<=`, `>` or `<`.
+- Never put a counter (a `Deaths: X` name above all) under `flags`. The builder refuses it: a flag of that name beside the
+  automatic counter crashed the game on entering the map.
 
-A Search once object without a `flag` of its own marks itself with a bit
-of the layout's `Finds 0` word (`Finds 1` past sixteen searches, and so on),
-which it keeps from start to start (`areanumbers.py`): a word each ran SL's free words out
-once Acts 3 and 4 were placed (2026-12-22). A layout that names a search's
-word under `counters` (`Used <x> <y>`, or `Used <x> <y> <object>` for
-searches sharing an anchor) keeps that word, for saves made with it.
+**`dead`.** The editor reserves the group's death counter on **Apply**. Each member gets a 65h handler that adds one at the
+killing blow. 65h runs at every blow, a miss too, so the handler reads the status of the one struck, as the game's own
+counts do (SL GPL 154 at 94h).
+
+- **Check area** counts those additions wherever a `dead` test names the group, so a `count` test on `Deaths: <group>` is
+  reachable. Keep group names and members stable while using a save.
+- A death that neither a blow nor an aimed spell brings [goes uncounted](#creatures-that-see-are-attacked-catch-a-thief-or-are-killed),
+  so end a story fight with `gone`.
+- For a fight that should start once, set a flag on the walk trigger before `fight` and guard the trigger with `unless`
+  that flag.
+
+**Searches.** A **Search once** object without a `flag` of its own marks itself with a bit of the layout's `Finds 0` word
+(`Finds 1` past sixteen searches, and so on), which it keeps from start to start (`areanumbers.py`). A layout that names a
+search's word under `counters` (`Used <x> <y>`, or `Used <x> <y> <object>` for searches sharing an anchor) keeps that
+word, for saves made with it.
 
 The number after STR, DEX, CON, INT, WIS or CHA is the minimum score
 before any modifier. A d20 must then come up at or below the score plus
@@ -1679,20 +1329,18 @@ line. The first passing greeting runs. A direct answer link to a line with
 a failed test ends the talk. The outline lists destinations in answer
 order. Revisit an earlier line with `Answer 2`, for example.
 
-SL GPL 1 at 113h and Ravager GPL 2 at 424h put a menu (48h) between a
-63h exit and a 64h jump back. The editor uses that shape for the outer
-loop too. A reply leaves the next line in numeric local 2, then returns.
-Local 3 selects the line this turn. Kind 14 is for yes/no locals only.
-Over 8,192 bytes, the compiler groups complete lines in separate scripts
-called with 14h. No reply calls the next line recursively. Each call has
-its own locals. For a split talk the editor therefore reserves two whole
-numbers in `counters`, named `Talk: next line` and `Talk: current line`.
-All long conversations of every map use the same pair: the numbers only
-count while a talk is open. The shipped maps' pair is kept under area 0 of
-`areas/sl-numbers.json`. 2.21.7 gave each map a pair of its own: what a layout says of them is not used now, and of all those
-pairs one is kept free (`reservations`). Leave the automatic death counters in place when editing a saved layout.
-When typing a flag name that begins with a test word, use `if flag Has a
-blade` to keep the word “Has” as part of the name.
+**The compiled talk.** SL GPL 1 at 113h and Ravager GPL 2 at 424h put a menu (48h) between a 63h exit and a 64h jump back.
+The editor uses that shape for the outer loop too. A reply leaves the next line in numeric local 2, then returns. Local 3
+selects the line this turn. Kind 14 is for yes/no locals only. No reply calls the next line recursively.
+
+**A talk over 8,192 bytes** is compiled as groups of complete lines in separate scripts, called with 14h. Each call has
+locals of its own, so the editor reserves two whole numbers in `counters`, named `Talk: next line` and `Talk: current
+line`. All long talks of every map use the same pair, as the numbers only count while a talk is open. The shipped maps'
+pair is kept under area 0 of `areas/sl-numbers.json`. 2.21.7 gave each map a pair of its own: what a layout says of them
+is not used now, and one of those pairs is kept free (`reservations`).
+
+Leave the automatic death counters in place when editing a saved layout. When typing a flag name that begins with a test
+word, use `if flag Has a blade` to keep the word "Has" as part of the name.
 
 The Shattered Lands log recognises an acting character's random ability
 check at an unambiguous script offset. The Ravager log lacks that probe.
@@ -1703,8 +1351,8 @@ answer leads to if you want one throw per attempt.
 two or more others. `Shape` keeps, for each line, the facts that every road to it has settled (`known`), so two replies
 whose tests can't both hold are never counted together. It knows nothing of other maps or of what a story can't bring
 about, so its counts are the most that can show, never fewer. Each kind is told once for a talk. It is a hint,
-not an error: several talks of the maps that ship have one. With its help the eleven talks were rebuilt that
-[a comparison with the games' own](https://github.com/daaki85/darksun-obsidian-edition/issues/1580) put well behind.
+not an error: several talks of the maps that ship have one. [A comparison with the games'
+own](https://github.com/daaki85/darksun-obsidian-edition/issues/1580) shows what the games do.
 
 **Check area** starts at the entry square, stops at exit squares and
 checks placements, triggers and both arrivals. Two triggers on the same
@@ -1741,28 +1389,26 @@ saved numbers are free. From `obsidian-edition/`:
 python -m dsloader.areaset "C:/Games/Shattered Lands" --other "C:/Games/Wake of the Ravager"
 ```
 
-**Test from here** (`areatest.py`) starts `python -m dsloader play
---area-test PLAN`. The plan is a folder in the system's temporary folder
-with every layout (the open one as it stands) and `test.json` (area, square,
-hour, flags). `areas.install` reads the layouts from it and adds a script to
-the Loader's copy that writes the map's saved numbers (16h) and moves the
-party (5Eh). Once a save is loaded, the dice log moves the clock on to the
-hour and puts a box trigger that runs the script on the eight squares round
-the leader, once for each load. Only the leader's
-own step sets off such a box (its byte +0Ah is 0), and any member can lead,
-so they stand round `leader_square()` and follow it. A move to another map
-drops the boxes, but one within the same map leaves them. So the script also
-sets a saved number that nothing else uses (`Test.ran`, chosen from the finished
-copy) to 1, and once it is set the log takes the boxes off the list and makes it 2. A save made
-after that has the 2 in it, so the log puts no boxes and the party stays where it was saved. With no number
-free, a load is a clock that goes back, and a party already on the map stays where it was saved. The records'
-addresses are `playtest/startat.py`'s. The saves are copied to `area-test-saves` just before the game's
-program starts, or the test doesn't start, and put back with their dates when it closes, or at the
-Loader's next start if the test was cut short (`areatest.recover`). What the test left in the slots
-goes to `made-in-test` there. Which folders it may write in, and what it does with a game moved,
-replaced or in use since, is in [whose a save is](DEVELOPMENT-INTERNALS.md#whose-a-save-is-and-who-may-change-it).
+**Test from here** (`areatest.py`) starts `python -m dsloader play --area-test PLAN`. The plan is a folder in the system's
+temporary folder with every layout (the open one as it stands) and `test.json` (area, square, hour, flags).
 
-To share a flag between two maps, keep it in one layout's `flags` and
+1. `areas.install` reads the layouts from it and adds a script to the Loader's copy that writes the map's saved numbers
+   (16h) and moves the party (5Eh).
+2. Once a save is loaded, the dice log moves the clock on to the hour. It puts a box trigger that runs the script on the
+   eight squares round the leader, once for each load. Only the leader's own step sets off such a box (its byte +0Ah is
+   0), and any member can lead, so the boxes stand round `leader_square()` and follow it.
+3. A move to another map drops the boxes, but one within the same map leaves them. So the script also sets a saved number
+   that nothing else uses (`Test.ran`, chosen from the finished copy) to 1. Once it is set, the log takes the boxes off
+   and makes it 2. A save made after that has the 2 in it, so the party stays where it was saved. With no number free, a
+   load is a clock that goes back, and a party already on the map stays.
+
+The records' addresses are `playtest/startat.py`'s. **The saves** are copied to `area-test-saves` just before the game's
+program starts, or the test doesn't start. They are put back with their dates when it closes, or at the Loader's next start
+if the test was cut short (`areatest.recover`). What the test left in the slots goes to `made-in-test` there. Which folders
+it may write in, and what it does with a game moved, replaced or in use since, is in [whose a save
+is](DEVELOPMENT-INTERNALS.md#whose-a-save-is-and-who-may-change-it).
+
+**A flag of two maps.** Keep it in one layout's `flags` and
 name it in the other's `shared`, with the owning file:
 `"shared":{"Hired":"tsalaxa-outpost.json"}`. The second map reads and sets
 the owner's word and bit, and Check area treats the flag as set
@@ -1778,9 +1424,8 @@ it in combat. One that asks the player something (`when ask`, at any
 depth) or rests does nothing at all while a fight is on, and works again
 once it is over: the builder puts the games' own test (variable 89h, 32)
 round the whole script (`Story.walk`), as Wake's GPL 4 has it at 109h.
-So does one that starts a fight only once (an `ambush`, a reveal, or a `fight` with a `set` beside it): run in
-a fight it spent its flag and placed its foes mid-fight (the Isles' dock raid crossed while the masks fought,
-Codex's issue 1515). Everything else runs, so a trigger can bring people already there into a fight (Draj's villa
+So does one that starts a fight only once (an `ambush`, a reveal, or a `fight` with a `set` beside it). Run in
+a fight it would spend its flag and place its foes mid-fight. Everything else runs, so a trigger can bring people already there into a fight (Draj's villa
 door guards, tested by `gone`, come again at the next step). For words that belong after a fight (the Isles' dying
 raider), test `dead` for the group as well, and put the rectangle behind
 the party, where it walks only once the fight is over.
@@ -1811,6 +1456,313 @@ the party, where it walks only once the fight is over.
 Container contents use the game's item records in RDFF. The layout holds
 only their numbers. Never distribute the generated GFFs.
 
+## Linked maps, visits and rewards
+
+The keys a campaign of several maps uses, as the Grey Isles and Draj do. Most are JSON only, or have a page of the
+editor named beside them. Each can stand in any layout.
+
+### Linked maps and the clock
+
+| Key of the layout | What it does |
+| --- | --- |
+| `"requires":["cliff.json"]` | The sibling files this map can't do without. Names must match exactly. One missing or rejected file leaves out every map tied to it, with their doorways and questions: see **Started without** after a start. The Grey Isles' twelve are all tied together. |
+| `"fill":1` | Starts the map with that one tile of the source map everywhere, on blocked ground. Tiles, placements and blocking then apply as usual. Remove the template's placements that you don't want. |
+| `"arrivals":[[x, y], ...]` | Where other maps' moves land, so that **Check area** can trace paths on a map reached only by a script. |
+| `"remap tiles":true` | Shattered Lands: a ground tile from a map with another palette has its colours translated into the template's. The Far Sands uses it for the ochre crossing, the tunnel at its mouth. |
+| `"sky":"open"` or `"roofed"` | A new map's sky, in both games. It decides tint and sun. Time passes under a roof too. |
+| `"night flag"`, `"starlight flag"` | Two different whole-word flags, named under `external`. The Loader sets the first to 1 from 18:00 to 06:00 and the second from 00:00 to 03:00, and to 0 at other hours. |
+| `"music":18` | The map's song (1 to 23) in Shattered Lands, or its CD track in Wake, which also takes `"fight music":21`: [the maps' music](#the-maps-music). |
+| `quests` | The map's rows of the Loader's Journal tab, in both games (`areaquests.py`). |
+| `speakers` | Who speaks under a face: see below. |
+
+- **`quests`** rows are `{"name", "place", "told", "ended", "given", "done", "steps"}`. The last three are lists of
+  flags, or `["Hides", 3]` for a counter at 3 or more. `quests.table` reads them after its own table, and nothing goes
+  in the game's files. When one quest of a layout can't be shown, none of that layout's are, and **Check area** says
+  why. The map still loads.
+- **`speakers`** names who speaks under a face that no person on the map has (`voice`): one of ours by its name, the
+  game's by its number, as in `{"tectuktitlay":"Tectuktitlay"}`. The talk log and the Journal already name the layout's
+  own talkers by their `face` and sheet name, as long as the party is on that map (`speakers.new_maps`). Where the
+  game's own people on the map use the face too, name both: `{"82":"Captive / Bowyer"}`.
+
+### Additions to the games' own scripts
+
+`questions`, `hooks`, `shifts` and `obelisk` write into the stock scripts of the Loader's copy. Three rules hold for all:
+
+- Questions and hooks go into the stock script itself, never into a routine it calls. The game clears every local when
+  it loads another script, and again when it comes back (DSUN.EXE file offset D0BEh, called from 9BC8h, once any yes/no
+  local has been set). A 14h call from inside Laussa's talk made her forget which questions she still offers.
+- An addition that would change a local the script uses is refused. A `member` test and a talk's item gift use locals.
+- Nobody is acting in a stock scene, so `class`, `race`, `check` and `skill` are refused there. Use `member`.
+
+**`questions`** add replies to a stock menu:
+
+- A question names the menu's script by its GPL number and one existing answer by its words (`beside`), which must
+  match exactly once. The menu jumps to an extended copy, all existing replies keep their destinations, and each new
+  reply returns with 15h. The script must fit the stock buffer.
+- For the sage both menus are in 211, which calls the new part of 212 with 14h.
+- With any of `if`, `unless`, `actions`, `ends` and `all`, a question can read and change the layout's flags
+  (`areahooks.ask`):
+  `{"menu":78,"beside":"Who are you?","question":"...","answer":"...","if":"Pact","unless":"Told","actions":[{"set":"Told"}]}`.
+  `"ends":true` closes the menu by its last reply's way out, past the farewell. `"all":true` adds the question to every
+  menu with those words.
+- Wake's menu command is SL's (48h: file offset F1B8h, SL's CB5Bh), but its scripts have no GPLX table. So every
+  question there is built by `areahooks.ask`, and `script` is refused.
+- Both windows show ten answers at most and cut one of over 50 characters. A Wake question can be 48 long, plus its two
+  spaces. Avoid a menu that can already show ten: its last answer would be lost.
+
+**`hooks`** run actions before a command of a stock script, in both games:
+`{"script":62,"before":2647,"if":"Pact","actions":[...]}`.
+
+- `before` is the offset **Read scripts** shows, or a line's exact words when the script says it once.
+- `"instead":true` ends the stock scene after the actions, and must end it as the part it stands in for does
+  (`areahooks.ending`): 31h ends everything, the area's arrival too, 19h goes back to the script that called it (14h),
+  and 15h to a call within the script (13h). A part called from another script that ends with 15h leaves its caller
+  unfinished, silently.
+- A scene that doesn't fit in the stock script goes in a script of its own. The engine's limit is 11,376 bytes, and the
+  Loader's own patches already fill the arena's GPL 2 to 11,349.
+- Two hooks before the same command run newest map first, and an `instead` in that one shuts the other out. Put both
+  in one hook.
+
+**`spawn` and `send`** are actions for such a scene. `{"spawn":{"group":"War band","at":[[87,20],[88,21]],"side":"ally"}}`
+creates a group's custom figures on the map the party is on (25h), one square each, and sets their side (22h 18).
+`{"send":{"group":"War band","to":[10,85,22]}}` moves them. A death handler sits in the layout's own map, so in a stock
+scene test `gone`, never `dead`.
+
+**`shifts`** keep some of the game's own people to hours, in both games (`areahooks.shift`):
+`{"object":267,"area":4,"hours":[6,18],"flag":"Lazy away"}`.
+
+- From 06:00 up to 18:00 they stand where they do now. At other hours they are off the map, or on another square with
+  `"away":[[91,28]]`. `area` is the layout's own if left out, and `at` gives other daytime squares.
+- The map's own script sees to it as the party arrives. Nobody moves while the party stands on the map.
+- Each shift needs a flag of its own. It remembers whom we took off, so someone dead or gone in the story is never made
+  again.
+- Everyone with the object number goes together: number 82 is twelve of Arant's guards. `at` and `away` then need one
+  square each. `"left":"Guards left"`, a counter, keeps how many went, so those the party has killed stay dead and the
+  rest take the first squares of the list. Without it the dead come back too. One person alone needs no counter.
+- With no `hours` but an `if` or `unless`, a shift takes them away for good once the test holds:
+  `{"object":[29,37],"if":{"fact":138}}` empties Draj's slave pens after the war. That needs no flag, and `object` can
+  be a list. SL's creature table has 42 rows, and those of the people sent away come free only once the party is there,
+  so a full map has room for few new people on that one arrival.
+- The count is 22h action 20 (`20, area, 0, 0`): how many people are alive on the map, read before and after they are
+  taken off. Hostile ones count too, and the dead don't.
+- They are made again with 25h before the rest of the map's script, which then gives them their orders and talk. 5Eh
+  doesn't bring back someone sent to area 255. To a square of the same map it only sets them walking straight at it, and
+  a wall stops them.
+
+**`obelisk`** (Shattered Lands) gives Llod's Rod a stop on the layout's map (`areahooks.obelisk`):
+`{"flag":"Obelisk lit","reply":"Market of Draj.","name":"the market of Draj","at":[13,85]}`. Script 82 is the Rod's.
+Once the flag is set, its menu has the reply beside the game's six, the stones it senses are one more, and the party can
+be sent to `at`. `name` goes in "You are already in ...". The stone and the gem that lights it are a `use` of the
+layout's own (Draj's market).
+
+### The maps' music
+
+`areamusic.py` puts the choice in a copy of the file each game reads. The addresses are file offsets in DSUN.EXE.
+
+**Shattered Lands: `RESOURCE.GFF`'s `RDAT` chunk, by area number.** The game reads it at 62A71h as the party arrives
+and starts the song at 62363h. The free numbers have chunks too.
+
+- +6: up to 10 words, the region's foes by object number. +26: a byte for each, how far it stirs the song up in a
+  fight. +46: the same for any other foe. +47: the song.
+- A song has its own number of steps (1 to 8). The game ignores a step the song lacks, and the fight stays calm. So the
+  copy takes +6 to +47 together from the first of the game's own maps that plays the song.
+- The start makes `RESOURCE.GFF`'s copy anew after this (`prepcache.forget`), so a map taken away leaves nothing.
+
+**Our own maps' songs** each come from a map of the game that is the same kind of place. The
+other seven keep theirs: the Cliff 18, the Elven Slavers 5, the Fields 9, Teaquetzl 7, the Sewers 3, the Slave Pens 1 and
+the Arena 2.
+
+| Song | From | On |
+|---|---|---|
+| 5 | Messenger route, White sands | Far Sands |
+| 6 | Elven caravan | Merchants' Isle |
+| 8 | Gem fields, Lava rift | Giants' Isle |
+| 9 | Fields of Draj | Market of Draj |
+| 10 | Ssurran ruins | The Tribe's Village |
+| 13 | Undermountain | Collapsed Tunnel |
+| 14 | Upper and Lower castle | Tsalaxa Outpost, House Tsalaxa in Draj |
+| 16 | Korbnor | Curse Ruins |
+| 18 | Silt Sea | The Skimmer |
+| 20 | Wyrm temple, Temple ruins | The Pyramid |
+| 21 | Wyrm's belly | Fear Maze |
+| 23 | Salt oasis | Druid's Isle |
+
+- Give a new map a song of its own. The chunks of the free numbers 12, 16, 17, 19, 21 to 24, 32 and 36 ask for a step their song
+  lacks, so a fight there stays calm. `test_our_maps_fights_have_their_music` watches this on our maps.
+- Song 17 is the start menu's (17 seconds), and 7 has no steps for a fight.
+
+**Wake: `DJ.DAT`.** Read once as the game starts (1D97Bh), a track is chosen at 1D54Ch. A count byte (127 at most), the
+word 1000 (passes to wait after a failed chance), then rows of 6 bytes:
+
+| Byte | What it is |
+|---|---|
+| +0 | the area, or 255 for any. Areas 56 to 58 look for 56 |
+| +1 | the chance: 10 always, 9 always too, and N below that N + 1 in 10. Unused for kind 1 |
+| +2 | how hurt the party is, for kind 3 alone: 1, 2 or 3 |
+| +3 (a word) | the kind: 1 as the party arrives, 3 in a fight, 2 for walking once the area's own is over. The game's first test sent kind 2 away, so its 18 rows never played; the Loader's `quiet_tunes` (1D583h) lets them |
+| +5 | the track. The CD's own number is one more: track 1 is `Track02.ogg` |
+
+- The party's state is 10, less nine times its hit points over their full number (21784h): 1 to 3 reads the rows with
+  1, 4 to 7 those with 2, 8 to 10 those with 3. (At 8 the game took the first row with 1, whatever the area: the Loader's `fight_track_step`, 1D7D7h.)
+- An area's own row wins. With none, the game draws one of the others, but never the last (`dec ax` at 1D6BEh and
+  1D7E0h, then a remainder by it). So it never draws tracks 5, 9, 10 and 20.
+- For kind 3 that draw takes other areas' rows too. `areamusic.fights` puts a map's rows in the last place, where
+  the draw never comes. With two such maps the game's rows stand there ten times over, so the other map's track comes
+  up in about 1 fight in 30.
+- Every map with tracks of its own takes one row to walk to and three for fights. When 127 can't hold them all, the maps with the
+  highest numbers do without their fights' tracks, and the Loader names them under **Started without**.
+- DSCLOG2 opens `D:\DJ.DAT` for the game's own, if a map with music put it there.
+
+What plays now, in memory: in Shattered Lands the byte at DS:3D75h (the driver's song, FFh for none). In Wake the word
+at 0C3Bh in the segment 96Fh below DS (the CD's own number, FFFFh for none).
+
+### Encounters and nightfall
+
+An `encounter` decides, each time the party comes onto the map, whether a group is there. The game places people only
+then, so night falling with the party on the map changes nobody by itself. The editor's **Visits** page writes these
+fields, except `ready` and `repeat_after`, which it keeps. The [Act 1 notes](../reports/grey-isles-act-1-concepts/encounters.md)
+list the Isles' squares and optional checks. Test with a save made before visiting the map.
+
+- **Once for good.** `"encounter":{"visit":"On watch","appeared":"Seen","chance":35,"group":"Soldiers"}` keeps one flag
+  for the visit and a separate permanent one. The visit flag can be a bit of a word the layout owns. The area master
+  calls a new routine with 14h. It sets the visit flag before rolling and the permanent one before creating the group
+  with 25h, and ends with 19h, so that the master goes on to register sight orders and triggers. Hostile custom
+  placements supply the positions. The home doorway and outgoing moves clear the visit flag. The
+  [stock survey](../reports/grey-isles-act-1-concepts/stock-encounters.md) explains why the area 20 doorway opts into
+  `"cleanup":true`.
+- **Every visit.** `"every":true` is for those who come back: no permanent flag, and the roll runs on each visit. Only
+  the dead or gone are placed, and one left alive last time stays. The group may be friendly, with `"chance":100`, or
+  the game's own creatures. To keep somebody dead, see [the killed script](#creatures-that-see-are-attacked-catch-a-thief-or-are-killed).
+- **Several.** `"encounter"` can be a list, each with a visit flag of its own. The rolls run in the list's order.
+  `"group":["Traders","Folk"]` brings several groups in by one flag and one roll.
+- **Tests.** `"if"` and `"unless"` take a flag the roll needs. A visit that fails the test takes away anyone of the
+  group who is still there, so the day's people don't stand among the night's. Three from the Isles:
+  - `{"visit":"Raid roll","every":true,"unless":"Night","chance":50,"group":"Runners"}` sends the Far Sands' silt
+    runners out on half the days. `"if":{"gone":"Reapers"}` beside it keeps them away while the dune reapers of an
+    earlier roll are there.
+  - `{"visit":"Sister roll","every":true,"if":"Told Hadra","unless":"Toma dead",...}` puts Hadra by Toma on the Cliff on
+    every visit, once she knows where he is.
+  - `"unless":[{"hour":[8,17]},{"hour":[20,5]}]` leaves the hours between the two: dusk and dawn.
+- **On the game's own maps** an `"every"` encounter is tried each time the map's script runs, and its visit flag stays
+  untouched, as the game's own ways out never clear it. A saved game doesn't run that script when it loads.
+
+**Wandering foes.** `"pack":[[70,22],[45,33],...]` on an `"every"` encounter makes the group hunt as the game's own
+wandering foes do (Shattered Lands' GPL 98):
+
+- One of the places is picked at random on each visit, and everyone is put on that one square. The game stands each on
+  the nearest free one, so they are in a tight knot. Those left from the last visit go first.
+- They see the party from 18 squares away and run at it by the game's own script 74. The fight starts when one is 5
+  squares away.
+- `"more":{"Third reaper":25}` is a group that comes with the pack that often in a hundred.
+- Give six to eight places over the whole map, each with two squares of open ground about it (**Check area** looks).
+  Most should be more than 18 squares from every arrival: a nearer pack runs in as soon as the party lands.
+- Without `pack`, each foe stands where the layout put it and waits until the party is 5 squares away. That suits a
+  guard, or a foe that belongs to one place.
+
+**Nightfall.** `"dusk":{"flag":"Night rolled","night":"Night","lanes":[[36,37,72,1],...]}` makes the day's people leave
+and the night's come while the party is there. The editor's page is **Nightfall**. The tribe's village and Draj's market
+use it.
+
+- Every encounter with an `if` or `unless` is rolled again at the party's next step on a lane (a walk-in strip), out of
+  a fight.
+- `flag`, a free bit, keeps which half of the day the map was last rolled for. `night` is the test, a flag or
+  `{"hour":[18,6]}`.
+- Put the lanes where the party passes, apart from other triggers, and where none of those people can be seen from them:
+  12 squares across or 9 down (`areacheck.lane_faults`, for **Check area** and `tests/test_dusk.py`).
+- Someone killed comes back at the next turn of the day, as on the next visit.
+- Each one who comes gets their `sight` order again, and a hostile one theirs to fight. An order given while they were
+  away is lost.
+
+**Exits by a script.** A map without a stock doorway can roll again only once its foes are gone:
+`"encounter":{"visit":"Hunt roll","ready":"Hunt ready","repeat_after":"Stone","group":"Hunters","chance":35}`. The first
+entry spends the visit without rolling. Each outgoing `move` checks every private member of both groups with 80h, where
+a distance of 999 means absent. When all are gone, the exit sets the ready flag and clears the visit flag, and the next
+entry rolls once. Waiting doesn't roll again. Don't count deaths with event 65h for this: it runs at every blow, so the
+hunt would come back too early.
+
+**Ambushes.** `{"ambush":"Drifters"}` on a walk trigger creates the group's custom creatures with 25h, then uses the
+ordinary fight orders. Leave the placements peaceful. Guard the trigger with an `unless` flag and set that flag before
+the ambush. The figures count toward **Check area**'s budget even though they start off the map.
+
+### Tests that end a fight, and searches
+
+- `{"gone":"Spawn"}` holds when nobody in the group is on the map, in any form it can be revealed in. Use it, not
+  `dead`, to end a story fight. It also holds before an ambush brings the group in, so test the ambush's flag beside it.
+- In the group's own `killed` handler `gone` still fails at the last blow, as the one struck is still on the map then.
+  Test `dead` there, and keep a `gone` trigger the party must walk through as well, for deaths no blow brings. The dock
+  raid on the merchants' isle does both.
+- `{"member":"Druid"}` holds with one anywhere in the party. `class` asks about the character acting, or the leader in a
+  trigger.
+- `"flag":"Tomb opened"` on a search marks the find with that flag, which can be a bit, instead of a saved number of its
+  own. `"closed":"The stand is empty."` shows when its tests fail and after the find. `"empty":"..."` gives the time
+  after the find a line of its own.
+- `"skill_xp":N` on a search with `pick` or `"trap":true` pays N XP to the thief alone (21h on the acting character) and
+  names them: "Cilla gains 250 experience points!". On a trap, a thief who opens it rolls their own Remove Traps.
+  Anyone else leaves the trap to the party's best, for no XP. `"key_xp":N` beside `pick` pays N to each member when the
+  key opens it.
+- `{"rest":2}` rests two hours.
+- A reply whose actions `move` the party to another map is left out of the menu during a fight.
+
+### Items two maps share, and items from the game's world
+
+- **A quest item of two maps**: define it with the same key, the same definition and `"shared":true` in both. It is one
+  object, whichever map is built first. Use `give @skimmer-key` in one and `if has @skimmer-key` in the other. A search
+  with just that test can set `pick` to the failure message: the Open Locks way then calls the same once-only reward.
+- **A plain item of another map's** can be in this one's `loot`: define it with the same key and words and `"of":42`, the
+  other map's number, and name that map in `requires`. Draj's braxat carry their shield so in the arena or out in the
+  fields.
+- **A world gift** is one of the mod's magic items that somebody in the game's world has: `gift Windlash` as an
+  instruction, `{"gift":"Windlash"}` in a `loot` or `shop` list or a talk's `give`, and `has gift Linebreaker` as a test.
+  The build copies the whole item record to an object of its own, counted down from 29999, and takes the original from
+  its owner. An owner drawn with the item goes back to the figure that fits what is left (`npcgear`). Without the
+  campaign every owner has theirs.
+- **With new items off** a gift gives a stock piece of its kind (`areastory.GIFTS`). Words that describe the gift then
+  need a plain version: `"without gifts":{"Arrowbane":{"There's a silver circlet":"There's a bundle of arrows"}}` puts
+  the second words in place of the first in every line and message. The build refuses words that no line says.
+
+| Gift | Whose it was | Where it is now |
+| --- | --- | --- |
+| Windlash | the Bowyer | the Far Sands' camp |
+| Arrowbane | Kel | the locker on the Cliff |
+| Lotulis +1 | the Hot Springs Guard (object 2624) | under the jars by the wreck on the Cliff |
+| Linebreaker | the Troop Leader | Hadra, on the Cliff |
+| Amulet of Magic Resistance | Kel | the Collapsed Tunnel's earth elemental |
+| Great Sword +2 | the Upper Castle's body | the rubble at the tunnel's fall |
+| Greenbright | Arant | the Curse Ruins |
+| Boots of Speed | Dagger | the Fear Maze |
+| Ironbulwark | the Guardian | the matriarch, in the Tsalaxa Outpost |
+| Headsman, Inixhide | the arena's Announcer; one more Inixhide, as Legcrusher keeps his | the captain of the house's guards, in the Tsalaxa Outpost |
+| Ring of Protection +1 | Pehtucl | Dirssa, in the Tribe's Village |
+| Veiled Robe; Metal Great Sword, Metal Lotulis; Double Spear, Trikal | Kel; Melkor; Jark | the relic trader, on the Merchants' Isle |
+| Great Sword +3 | Balkazar's treasure chest | House Tsalaxa in Draj |
+| Hooded Lantern, Eternal Light Coin, the two Lanterns of Continual Light and Darkness | nobody: one more of each, a torch (1233) with new items off | the Far Sands and the relic trader, the Giants' Isle, the tunnel, the outpost |
+
+`loot` needs a hostile creature or a chest. A peaceful one may carry it only when a `fight` in the layout names its
+group, as the elemental's walk trigger does. Start from a save made before visiting the owners.
+
+### When a pack is full
+
+The game drops a given item without a word when the character's pack is full. The build works round that:
+
+- **A search** gives to the one searching. It counts the party's copies of each item (up to 4, in script locals 4 to 7)
+  before and after. If any count did not rise, it takes back the rest, leaves the search unused and says "<name> can't
+  carry any more! You put everything back.". Its items and the messages up to the last item come first, in their order.
+  Money, XP, flags, counters, fights and any later message run only once every item fits. So a search tried again pays
+  once and never announces XP it didn't give.
+- **A talk** gives to the character talking, then counts the party's copies and, with none, says "<name> can't carry any
+  more!". It can't take its other actions back. So offer the item again while the party lacks it
+  (`"unless":{"has":{"item":...}}`), as Toma does on the Cliff.
+- **An `offer`** is for a trade, or for a gift that a flag calls given:
+  `{"offer":{"give":[1500,1500],"actions":[{"take":30061},{"set":"Count helped"}],"else":[{"say":"Then make room."}]}}`.
+  It counts as a search does (1 to 4 items). If everything fits, its `actions` run. If one item doesn't, all of them are
+  put back and its `else` runs, which it must have: the party keeps its letter and can come back. It has no tests of its
+  own and works only in a talk.
+- The count is the query's second test, `(72, 3)`, as the vase buyer's (GPL 71). Without it the query answers only 1 or 0.
+- The game's `take` reads the word at +2 of an item as its count, where a spell scroll or a fruit keeps its spell. For
+  one of Shattered Lands' own scrolls (1400 to 1418) the build asks for that many, so the whole scroll goes, and a full
+  pack's put-back asks for the whole of what was given. **Don't take object 1400**: a scroll a defiler dropped has that
+  number too, whatever its spell.
+
 ## Named items and placement sheets
 
 An area's `items` dictionary maps local keys to stock-based definitions.
@@ -1831,49 +1783,48 @@ for it (`Imports.shown`). With the item's switch off, `stand_in` gives a stock i
 lists are `areaeditpicker.py`. An item another layout defines is copied into this one as it is
 picked (`areaitems.elsewhere`, `adopt`).
 
-Slots start at object and icon 4600. The shipped maps' items leave the low slots to a player's own maps, which 2.21.7
-gave 0, 1, 2 and on: one with a type of its own takes a slot from 84 down, another from 85 up (`areanumbers.TYPED_LAST`).
-A player's map from then whose area a shipped map has now finds its items' slots again after the editor gives it another
-area (`areanumbers.LEFT`; the map's `was` lists the areas it had). Shattered Lands names start at 400.
-Wake fills the existing helper name table downwards from 399 and stops at
-the transferred keepsakes. A modified type uses 170 plus its slot, below
-255. A free object number alone does not guarantee room for another type.
-The party transfer to Wake reads these back (`areaitems.sl_made`: the
-layouts and the sidecar's slots, then the Loader's copy of GPLDATA.GFF).
-Each name crosses (`ravitems.Names`). A modified type takes the first
-sequel type that fits it in material, slot, damage dice, AC and armour
-bit (`ravitems.area_type`): a weapon of the kind its name says, else its
-base's type where that fits, else one of its base's kind, else its base's.
-Neither DOS helper is changed. See [the creature survey](../reports/round-7-records.md)
-for offsets. Edit only recognised fields on a private RDFF. Scripts
-keep using their own engine's native field selectors. Wake's resistance
-class at +0Fh selects immunity and half-damage masks (ravlog.resist_masks).
-Keep +0Eh intact and leave class 17 to ravobjects.DEVOURER_CLASS.
+**Where an item's numbers come from.**
 
-A merchant uses talk registration 6Eh and command 24h on the speaker,
-following SL Jark (area 26, GPL 23) and Wake's Weaponer (GPL 158).
-With a `talk`, 6Eh runs the conversation instead and 24h comes from its
-[`shop` action](#merchants).
-Optional `prices` entries correspond to the merchant's `shop` entries.
-Null keeps the usual value. A number from 1 to 9998 replaces the word
-at +6 on that pack copy. Quest items use prices.NOT_FOR_SALE (9999).
-Both shops accepted an item worth zero and removed it from the pack.
-A cache uses 6Dh like the SL safe and cell
-doors, a saved word for successful use and the existing GPL give command.
-Wake's 2201 is a chest picture on a type 50 object. For loot the build
-uses the contents list representation of Wake crate 5164 (type 58).
-An item's `power` is the number of a spell plus one, put on its wearer while
-it is worn, as the game's Serpent Boots do (153, Displacement). In Shattered Lands 250 to 255 add its `charges` to
-STR, DEX, CON, INT, WIS or CHA instead, as El's Ring does (251 and 3); `charges` of 16 to 31 are the score's least, as the Belt of
-Might's 24, and above that `charges` less 31 is taken off. The game casts
-it when the party puts the item on. For one of the game's people the Loader
-puts the item on, and `wornpower.keep` puts the effect on them and looks
-at it each pass: the game numbers a map's people afresh as they arrive, and
-drops the effect when the party leaves, but not the gear. On
-a weapon the power is a spell on whoever it hits, so its holder gets none.
-Keep hostile loot in a pack. Appearance-only gear on a friendly placement
-must never add an item record. Fitted NPC art currently uses the human
-warrior layer and needs pose review for other body shapes.
+- Slots start at object and icon 4600. The shipped maps' items leave the low slots to a player's own maps, which 2.21.7
+  gave 0, 1, 2 and on: one with a type of its own takes a slot from 84 down, another from 85 up
+  (`areanumbers.TYPED_LAST`). A player's map from then whose area a shipped map has now finds its items' slots again after
+  the editor gives it another area (`areanumbers.LEFT`; the map's `was` lists the areas it had).
+- Shattered Lands names start at 400. Wake fills the existing helper name table downwards from 399 and stops at the
+  transferred keepsakes.
+- A modified type uses 170 plus its slot, below 255. A free object number alone does not guarantee room for another type.
+
+**After a transfer to Wake** these are read back (`areaitems.sl_made`: the layouts and the sidecar's slots, then the
+Loader's copy of GPLDATA.GFF). Each name crosses (`ravitems.Names`). A modified type takes the first sequel type that fits
+it in material, slot, damage dice, AC and armour bit (`ravitems.area_type`): a weapon of the kind its name says, else its
+base's type where that fits, else one of its base's kind, else its base's.
+
+**The records.** Edit only recognised fields on a private RDFF ([the creature survey](../reports/round-7-records.md) has
+the offsets). Scripts keep using their engine's native field selectors. Wake's resistance class at +0Fh selects immunity
+and half-damage masks (`ravlog.resist_masks`). Keep +0Eh intact and leave class 17 to `ravobjects.DEVOURER_CLASS`.
+
+**Shops and caches.**
+
+- A merchant uses talk registration 6Eh and command 24h on the speaker, following SL Jark (area 26, GPL 23) and Wake's
+  Weaponer (GPL 158). With a `talk`, 6Eh runs the conversation instead and 24h comes from its [`shop` action](#merchants).
+- Optional `prices` entries correspond to the merchant's `shop` entries. Null keeps the usual value. A number from 1 to
+  9998 replaces the word at +6 on that pack copy. Quest items use `prices.NOT_FOR_SALE` (9999). Both shops accepted an item
+  worth zero and removed it from the pack.
+- A cache uses 6Dh like the SL safe and cell doors, a saved word for successful use and the existing GPL give command.
+  Wake's 2201 is a chest picture on a type 50 object. For loot the build uses the contents list of Wake's crate 5164 (type
+  58).
+
+**Magic in an item.** An item's `power` is the number of a spell plus one, put on its wearer while it is worn, as the
+game's Serpent Boots do (153, Displacement).
+
+- In Shattered Lands 250 to 255 add its `charges` to STR, DEX, CON, INT, WIS or CHA instead, as El's Ring does (251 and
+  3). `charges` of 16 to 31 are the score's least, as the Belt of Might's 24. Above that `charges` less 31 is taken off.
+- The game casts it when the party puts the item on. For one of the game's people the Loader puts the item on, and
+  `wornpower.keep` puts the effect on them and looks at it each pass: the game numbers a map's people afresh as they
+  arrive, and drops the effect when the party leaves, but not the gear.
+- On a weapon the power is a spell on whoever it hits, so its holder gets none.
+
+**Gear on people.** Keep hostile loot in a pack. Appearance-only gear on a friendly placement must never add an item
+record. Fitted NPC art currently uses the human warrior layer and needs pose review for other body shapes.
 
 ### The Loader's own item types
 
@@ -1972,26 +1923,21 @@ leave a picture visible until eviction, then fail to reload it. The
 writes at 26123 and 2A754 do not provide reliable overflow feedback.
 An area transition resets the cache.
 
-**Tiles, triggers and scripts.** RMAP and MAP use one byte per square.
-Zero clears a square. Wake TILE 0 can still supply art for an
-import assigned a nonzero number. Only distinct nonzero numbers still in use count
-toward 255. Imports reuse abandoned numbers and the builder refuses
-an extra distinct tile before a byte can wrap. A map can show 240 of them:
-[the ground pictures' page](#the-ground-pictures-page). The trigger initialisers
-at 1A7E9 and 1CDC6 build one common pool (SAVE 37 and 38).
-A talk, use, death or sight hook can leave no room for a rectangle.
-The global MAS 99 takes 16 slots in SL and 33 in Wake on entry.
-The allocators at D00F and F614 return FFFFh when the list is empty.
-In the DOSBox stress test only 184 and 167 of 200 requested area
-rectangles registered. The check counts MAS 99 and each compiled master,
-including each end of the doorway. Conditional registrations can
-overestimate simultaneous use and callbacks can register more later.
-The script allocator at 9F24 or CB78 rejects a request at least as
-large as the arena. Both DOSBox runs gave 11,776 bytes at load+3781:0313
-or load+3C13:0313. With the extra byte requested at 9DD7 and CA36 that
-leaves 11,774 bytes for a single script. Nested scripts share space.
-The editor also limits each generated GPL routine to 8,192 bytes.
-That is a compiler rule. Both games ship larger scripts.
+**Tiles.** RMAP and MAP use one byte per square. Zero clears a square. Wake TILE 0 can still supply art for an import
+assigned a nonzero number. Only distinct nonzero numbers still in use count toward 255. Imports reuse abandoned numbers,
+and the builder refuses an extra distinct tile before a byte can wrap. A map can show 240 of them: [the ground pictures'
+page](#the-ground-pictures-page).
+
+**Triggers.** The initialisers at 1A7E9 and 1CDC6 build one common pool (SAVE 37 and 38), so a talk, use, death or sight
+hook can leave no room for a rectangle. The global MAS 99 takes 16 slots in SL and 33 in Wake on entry. The allocators at
+D00F and F614 return FFFFh when the list is empty. In the DOSBox stress test only 184 and 167 of 200 requested rectangles
+registered. The check counts MAS 99 and each compiled master, including each end of the doorway. Conditional
+registrations can overestimate simultaneous use, and callbacks can register more later.
+
+**Scripts.** The allocator at 9F24 or CB78 rejects a request at least as large as the arena, and nested scripts share the
+space. Both DOSBox runs gave 11,776 bytes at load+3781:0313 or load+3C13:0313. With the extra byte requested at 9DD7 and
+CA36 that leaves 11,774 bytes for a single script. The editor also limits each generated GPL routine to 8,192 bytes. That
+is a compiler rule: both games ship larger scripts.
 
 See the [DOSBox measurements](../playtest/logs/2026-12-18-area-limits.md)
 and [Recompiled assessment](../reports/area-limits/README.md).
@@ -2002,7 +1948,7 @@ Shattered Lands draws the ground from one page of video memory (page 5 of its ta
 320 by 200). A picture goes in the next free place the first time the party's view shows it, 20 to a row, and stays till
 the party leaves the area. Twelve rows fit, so 240 pictures. The 241st on go in a 13th row. Only its first 8 lines are
 on the page, and the pages after it (ABD0h on, the pointer's and the windows') lie under the rest. Each square with
-such a picture shows a flat bar of blue grey or black across its lower half (seen in play, 2026-12-23).
+such a picture shows a flat bar of blue grey or black across its lower half.
 
 A map can number 255 pictures, and five of ours showed more than 240: the tribe's village (251), Merchants' Isle (250),
 the Giants' Isle (252), the Collapsed Tunnel (255) and Draj's market (244 with its new shade). The builder now ends with
@@ -2067,42 +2013,33 @@ visited and 3.3 with 47, and in the sequel 4.0 with 21 and 7.3 with 41. Recompil
 
 ### Local doors, water, shops and rest
 
-Action 2 of 22h ignores ordinary scripted objects at 20000+. SL checks
-1130–1180 and 2051–2200 (62B66h, 62D85h), Wake checks 2400–2949
-(69450h, 69669h). Both search for the other leaf by toggling between
-an odd number and the next even one. Reserve a free pair per door and
-set bits 0 and 2 on the item at +0Fh in SL or +10h in Wake. Closed
-and locked makes Use dispatch the key check. Match leaves by the
-difference in their stock OJFF positions. Both use the primary
-leaf for movement and share a lock. Only the primary stamps GMAP.
-The pair 2485/2486 needs the palette from Tyr (50) in Wake.
-The clicked object in SL 28 GPL 10 uses query 20h on field 0. Wake
-58 GPL 91 tests field 8 bit 0 directly. State 0 opens and 1 closes.
-Stock routines 63028h and 69815h change GMAP over the inclusive span
-from item +0Eh (byte in SL, word in Wake). Under 10 extends east,
-otherwise subtract 10 and extend south. SL can reblock the hinge.
-Start those cells at 192. Save before entering a new layout, since
-old saves can still refer to the earlier private numbers.
+**Doors.** Action 2 of 22h ignores ordinary scripted objects at 20000+. SL checks 1130–1180 and 2051–2200 (62B66h,
+62D85h), Wake 2400–2949 (69450h, 69669h). Both search for the other leaf by toggling between an odd number and the next
+even one.
 
-Water follows SL 11 GPL 177 without the local plot event. Wake 2951
-uses Tyr's BMP 699. Translate from area 50 to the built palette once
-per floor. Preserve the original object for other areas.
+- Reserve a free pair per door and set bits 0 and 2 on the item at +0Fh in SL or +10h in Wake. Closed and locked makes
+  Use dispatch the key check.
+- Match leaves by the difference in their stock OJFF positions. Both use the primary leaf for movement and share a lock.
+  Only the primary stamps GMAP. The pair 2485/2486 needs the palette from Tyr (50) in Wake.
+- The clicked object in SL 28 GPL 10 uses query 20h on field 0. Wake 58 GPL 91 tests field 8 bit 0 directly. State 0
+  opens and 1 closes.
+- Stock routines 63028h and 69815h change GMAP over the inclusive span from item +0Eh (byte in SL, word in Wake). Under
+  10 extends east, otherwise subtract 10 and extend south. SL can reblock the hinge. Start those cells at 192.
+- Save before entering a new layout, since old saves can still refer to the earlier private numbers.
 
-Healing checks the balance, subtracts the fee and calls 22h action 1,
-as in SL 44 GPL 75 and Wake 69 GPL 329. This calls the rest routine in
-mode 1. It can leave disease in a low-level party or kill a poisoned
-member. See the play log for the party-dependent cure.
+**Water** follows SL 11 GPL 177 without the local plot event. Wake 2951 uses Tyr's BMP 699. Translate from area 50 to the
+built palette once per floor. Preserve the original object for other areas.
 
-The original fire rings (SL 1310, Wake 1317) invoke mode 0 on Look,
-including Wake 6951Ch; the patch `fire_ring` runs `camp.py`'s menu there instead. Keep their native identity for safe rest.
-Neither region format supplies an encounter list. The area policy
-applies to explicit `rest` actions. Before sleeping, roll random(99)
-against the percentage and issue the existing hunt orders to the named
-group on success. Otherwise action 4 calls the same mode 0 for eight
-hours (SL 7FF82h to 8066Dh, Wake 8C0A0h to 8CA7Ah). No free-standing
-keyboard command is added. The party must reach a scripted spot or talk
-to the speaker. A group consists of placed actors, so its members
-already count toward the layout limits.
+**Healing** checks the balance, subtracts the fee and calls 22h action 1, as in SL 44 GPL 75 and Wake 69 GPL 329. This
+calls the rest routine in mode 1. It can leave disease in a low-level party or kill a poisoned member.
+
+**Camps.** The original fire rings (SL 1310, Wake 1317) invoke mode 0 on Look, including Wake 6951Ch. The patch
+`fire_ring` runs `camp.py`'s menu there instead. Keep their native identity for safe rest. Neither region format supplies
+an encounter list, so the area policy below applies to explicit `rest` actions. Before sleeping, the script rolls
+random(99) against the percentage and on success gives the named group the existing hunt orders. Otherwise action 4 calls
+the same mode 0 for eight hours (SL 7FF82h to 8066Dh, Wake 8C0A0h to 8CA7Ah). There is no keyboard command: the party must
+reach a scripted spot or talk to the speaker. A group consists of placed actors, so its members already count toward the
+layout limits.
 
 ### Area rest policy
 
@@ -2115,9 +2052,8 @@ An actor can carry `"rest": true` for a safe camp or
 even inherited rings in a closed area. Explicit safe camps stay open. Custom camps use 6Dh and a
 normal eight-hour rest (22h request 4) or the existing group fight.
 The death counter prevents a defeated group interrupting again.
-A `{"rest": true}` action on a trigger or in a conversation makes the same roll as an exposed camp. The check is once per attempt. The group must exist in this layout.
-No separate per-region rest encounter table was identified. SL's
-MONR is a creature table and is left alone.
+A `{"rest": true}` action on a trigger or in a conversation makes the same roll as an exposed camp. The check is once
+per attempt, and the group must exist in this layout.
 
 ### NPC spell selection
 

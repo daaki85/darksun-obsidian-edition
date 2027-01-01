@@ -161,7 +161,7 @@ def calendar(font, cal):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("out", nargs="?", default=MOD / "docs/merchants-calendar.png")
+    parser.add_argument("out", nargs="?", default="merchants-calendar.png")
     parser.add_argument("--calendar", help="path to another version of dsloader/tyrcalendar.py")
     args = parser.parse_args()
     if args.calendar:
