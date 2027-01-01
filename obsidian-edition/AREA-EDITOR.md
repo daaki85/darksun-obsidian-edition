@@ -664,6 +664,8 @@ Journal also heads what was said on your map with the map's name.
    look**, which a figure wears as it walks and fights. **Find picture** also
    searches the other game's items, if you have it, and the mod's. A picture such as **sl/1033**
    is the other game's: only the icon is borrowed, and the rules stay local.
+   **Find picture** leaves out pictures over 24 pixels wide or tall, which come out garbled in an
+   item's place. Keep to that size when you type a number.
 5. Write over the rules you want to change, from the table below. A rule left
    blank stays as it is in the stock item, and the label of each box shows its limits.
 6. Press **Keep item**, then **Apply**, and save the map. The editor asks before
@@ -708,7 +710,7 @@ A save finds your items by numbers that the Loader gives them, kept in a file be
 your saves (`sl-area-numbers.json` or `wotr-area-numbers.json`). Keep the layout
 installed while you use a save that has its items. Versions before 3.0.0 had no
 such file, so take `dos/sl-area-items.json` or `dos/wotr-area-items.json` along
-when you [update](README.md#updating) from one.
+when you [update](SAVES.md#updating) from one.
 
 ### Use an item the mod or another map has
 
@@ -1223,7 +1225,7 @@ save again. If the new release uses that map's number, the save would otherwise 
 in the release's map.
 
 1. Copy your `.json` files into the new Loader's folder
-   ([how to update](README.md#updating)).
+   ([how to update](SAVES.md#updating)).
 2. Open each one with **File → Open my map** before you play. If the new release uses its
    number or its quest flags, the editor offers free ones. Press **Yes**, then
    **Save**. Until you do, the Loader leaves your map out.

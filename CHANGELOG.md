@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Four items are one of a kind again, and two saved numbers are kept** (branch `claude/release-3-0-8`; found by the docs review. Neither fault was in a release)
+
+- **Fixed** (Shattered Lands): since #2043 Arant, the Troop Leader, Dagger and Pehtucl kept Greenbright, Linebreaker, the Boots of Speed and a Ring of
+  Protection +1, which the Grey Isles and Draj give elsewhere, so each existed twice. `npckits.again` puts their classes and specs back on the record the maps
+  left, not on the one from before.
+- **Fixed** (Wake of the Ravager): the area editor offered a map maker the saved numbers 166 and 167, which keep Asquir's and the temple's story.
+- **Dev**: `test_start_files.py` looks at both in the finished copies: who carries a moved item, and every number the scripts use.
+
 **The combat log names the right attacker** (both games, branch `claude/release-3-0-8`; found playing the joined build, 2026-12-31)
 
 - **Fixed: the combat log**: "Merzol's last attack with the double spear goes to Cilla" told of a Gladiator's. The game numbers people anew as they move, and the log
@@ -83,6 +91,11 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Changed**: Strong Draw is a STR −8 check for every arrow, where it was DEX −1 once a fight. The combat log shows it on the shot's line. A Justifier no longer has
   it 2 harder, and doesn't learn Camouflage.
 - **Dev**: the helpers changed, so Dark Sun Recompiled needs its lists made again. `ravfight.py shoot`. [Played](playtest/logs/2027-01-01-strong-draw-every-arrow.md).
+
+**The area editor's item pictures and sheet tabs** (both games, branch `claude/map-editor-tutorial`; found while filming the tutorial, 2027-01-01)
+
+- **Fixed**: **Find picture** offered pictures too big for an item slot, such as Wake's Chains, which showed garbled in the game. It leaves out any over 24 pixels wide or tall.
+- **Fixed**: the tabs of the character sheet were white on pale gray. They are in the editor's colors now.
 
 **A count for each pile you search** (Shattered Lands, branch `claude/shared-pile-searches`; Daaki's report and cards, 2027-01-01)
 

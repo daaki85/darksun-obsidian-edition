@@ -806,7 +806,7 @@ def _install(folder, dos, game, other_folder, paths=None):
     chunks = gff.read_gff(raw)
     object_path = dos / (ravager.OBJECTS_COPY if game == "wotr" else icons.OBJECTS_FILE)
     objects = object_data = None
-    undone = {}
+    undone, plain = {}, {}
     objects_changed = False
     taken, built, weather, music = {}, {}, {}, {}
     casters = 0
@@ -940,7 +940,7 @@ def _install(folder, dos, game, other_folder, paths=None):
     writes = []  # (file, data): the scripts last, and all or none of them (PR #1062: a failed script write
     # once left the new map in place without its doorway)
     if objects_changed:
-        objects.update(undone)
+        objects.update(npckits.again(objects, undone, plain))
         objects.update(idle.again(objects, game == "wotr"))  # (the maps' own people move while they stand too)
         objects = picturelimit.within(gff.read_gff(object_data), objects, game == "wotr")  # (none too large to be drawn)
         # Dressers rewrite the party banks in place. Packing away the reserved
