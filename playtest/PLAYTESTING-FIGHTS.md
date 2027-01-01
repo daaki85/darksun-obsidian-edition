@@ -56,6 +56,8 @@ below hold for every fight. The recipes after them are for one job each.
    - **Being shot at**, for a test of what arrows do to the party ([log](logs/2026-12-08-thri-kreen-missile-dodge.md)): in `fountain-user` the
      Arena Guards shoot from afar. Edit the party first (`foeset.py N ... hp=200`, autosave and quick saves off), hide the log's panel, click
      the speech away, and pass every party turn with `passto.sh 99` (it never reaches turn 99, so it passes until PASS_LIMIT).
+     For sling stones, make the guards' bows slings first (`setitem.py ITEM 64`, the items from `npcgear.py`'s people); with a chatkcha they use their
+     sword. In Wake, `ravsetitem.py ITEM 705::2` on every melee weapon the foes hold ([log](logs/2027-01-01-juggling-close-quarter.md)).
 8. **Playing the party's turns to a member's.** Which tool:
 
    | Tool | Does | Use it for | Watch out |
