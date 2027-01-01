@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**No flash of daylight at night** (both games, branch `claude/release-3-0-8`; Codex's playtest)
+
+- **Fixed**: the Loader turned the night's colors off for an instant to put in new ones, as at the start of a fight, and whatever the game drew
+  just then showed in daylight for a moment. The same for a lamp's or fire's light as those round it changed.
+- **Dev**: `nighttint.update` writes tables and profiles with `NIGHT_ON` and `WORLD_ON` left on; off only when the light goes. No helper changes.
+
 **Dead companions gain no hit points** (both games, branch `claude/release-3-0-8`; issue #2049, Codex's playtest)
 
 - **Fixed: the game**: CON 20's regeneration looked at CON alone, so a rest gave a dead companion 8 HP and left them Dead, in the original games too. `regen_dead`
