@@ -34,6 +34,21 @@ wants is in the thief's chest, and the key of the second chest is on one of the 
 everywhere, nobody else there, no trigger of the source map's. The party walked in the middle and into the top left corner of both, and the bottom right in
 Shattered Lands. It stops at the edge, half out of the view, and walks back.
 
+## On Dark Sun Recompiled
+
+Recompiled's `claude/release-0-3-8` (db4edd9c) built with this editor, both games in the wide view. One map for each, started blank (Silt Sea south's sand in
+area 62h, Tyr's streets in area 5Bh) with every ready-made kind on it. Plain ground to every side, and every person and chest in place.
+
+| Step | Shattered Lands (`selling-junk-celgor`) | Wake of the Ravager (`ravager-roost`) |
+| --- | --- | --- |
+| Wants a group beaten | Asked, the raiders killed, "They're dead." pays 50 ceramic pieces | The raiders dead before anybody asked: "They're dead." is offered at once, and pays |
+| Lies in ambush | "You walk into an ambush!", two slave hunters, won | The same, two thugs, won in 2 rounds |
+
+**A freeze, not the map's**: twice in five Wake fights the game stood still for good on Ar'Anda's first strike at a foe further off, once with half-drawn figures
+left on the ground. Nothing had the Loader's part here: `ravload_recomp.sh` starts the program alone, and the helper's `FOE_WAY` looks for the FFFFh that ends the
+Loader's `FOE_WAYS` with no limit. Unwritten, the table is zeros: member 0's turn, and no end. With the dice log attached the same member struck and won. So attach
+the log (`widedice.py`) before any fight on Recompiled.
+
 ## Found
 
 - The Journal called the villager "Villager", as if it were a name. It says "the villager" now: a list of the games' one-word trades.

@@ -8,7 +8,7 @@ CHAPTERS = {'newmap': 'A new map', 'land': 'Build the land', 'person': 'People a
     'raiders': 'Someone to fight', 'chief': 'Stats, class, powers and gear', 'treasure': 'Treasure', 'trigger': 'Triggers',
     'quest': 'The Journal', 'door': 'A way in', 'check': 'Check, save and test', 'play': 'Play it', 'more': 'More to try', 'stock': 'More to try', 'wake': 'More to try'}
 # (a menu or window not yet drawn again, left out)
-CUTS = {'land': [(40.85, 42.65)], 'newmap': [(20.65, 20.85)]}
+CUTS = {'land': [(47.07, 48.98)], 'chief': [(2.42, 3.82)]}
 ENC = ['-r', '30', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '12', '-pix_fmt', 'yuv420p', '-an']
 def font(n, s): return ImageFont.truetype(F+n+'.ttf', s)
 def strip(text, chapter, path):

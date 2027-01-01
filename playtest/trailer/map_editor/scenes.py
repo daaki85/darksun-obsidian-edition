@@ -10,16 +10,17 @@ def band(text, y, path):
 OPEN = [('fight', 38.4, 43.2, FIGHT, 'This village, its quest and its raiders were made in the map editor.', LOW), ('fight', 66, 68.6, FIGHT, None, LOW),
         ('fight', 88.3, 91.3, None, None, MID)]
 PLAY = [('arrive', 1, 5.9, None, 'Here is the finished map in the game.', LOW),
-        ('ask', 1.6, 3, None, 'Talk to the villager by the well.', LOW), ('ask', 7.2, 11.4, None, 'These are the words and answers we typed.', MID),
-        ('ask', 13.2, 17.6, None, 'Each answer leads where the script sends it.', MID), ('ask', 19.5, 23.6, None, 'Agreeing sets the flag, and the quest opens.', MID),
-        ('camp2', 1.2, 8, None, 'The trigger runs as the party walks over it.', MID),
+        ('ask', 1.6, 3, None, 'Talk to the villager by the well.', LOW, 1.2), ('ask', 7.2, 11.4, None, 'These are the words and answers we typed.', MID, 2.5),
+        ('ask', 13.2, 17.6, None, 'Each answer leads where the script sends it.', MID, 2.5), ('ask', 19.5, 23.6, None, 'Agreeing sets the flag, and the quest opens.', MID, 1.5),
+        ('camp2', 1.2, 8, None, 'The trigger runs as the party walks over it.', MID, 1.5),
         ('fight', 10.4, 13.8, FIGHT, 'The raiders fight as a group.', LOW), ('fight', 20.2, 23.8, FIGHT, None, LOW), ('fight', 38.2, 43.4, FIGHT, 'Hadrak casts Magic Missile, one of the spells we gave him.', LOW),
-        ('fight', 47.4, 51, FIGHT, '', LOW), ('fight', 65.4, 69, FIGHT, 'He has the 42 hit points we typed.', LOW), ('fight', 86, 87.9, FIGHT, None, LOW), ('fight', 88.3, 92.3, None, 'His When killed message comes up.', MID),
-        ('body', 2.3, 5.2, None, 'He drops his staff and the stolen chain.', LOW), ('body', 8.4, 11.4, None, None, LOW),
-        ('chest', 2.2, 4, None, 'The chest holds the loot we chose.', LOW), ('chest', 6.6, 9, None, None, LOW), ('chest', 10.6, 14.4, None, 'And here is the sword made on the Items page.', LOW),
-        ('reward', 7.5, 11, None, 'With the chain in the pack, there is a new answer.', MID), ('reward', 13.6, 18.2, None, 'The party gets its reward, and the quest is done.', MID), ('reward', 20, 22.4, None, None, LOW)]
+        ('fight', 47.4, 51, FIGHT, '', LOW), ('fight', 65.4, 69, FIGHT, 'He has the 42 hit points we typed.', LOW), ('fight', 86, 87.9, FIGHT, None, LOW), ('fight', 88.3, 92.3, None, 'His When killed message comes up.', MID, 1),
+        ('body', 2.3, 5.2, None, 'He drops his staff and the stolen chain.', LOW, 1.2), ('body', 8.4, 11.4, None, None, LOW),
+        ('chest', 2.2, 4, None, 'The chest holds the loot we chose.', LOW, 1.2), ('chest', 6.6, 9, None, None, LOW), ('chest', 10.6, 14.4, None, 'And here is the sword made on the Items page.', LOW, 1),
+        ('reward', 7.5, 11, None, 'With the chain in the pack, there is a new answer.', MID, 2), ('reward', 13.6, 18.2, None, 'The party gets its reward, and the quest is done.', MID, 2), ('reward', 20, 22.4, None, None, LOW)]
 def shots(name, rows):
     args, g, last, n = [], '', None, 1; args = []
+    holds = [(*r, 0)[6] for r in rows]; rows = [r[:6] for r in rows]  # (the last picture held so many seconds longer)
     for i, (f, a, b, crop, text, y) in enumerate(rows):
         args += ['-ss', str(a), '-t', f'{b-a:.3f}', '-i', f'{GAME}{f}.mkv']
         if text is not None: last = text; lasty = y
@@ -29,10 +30,10 @@ def shots(name, rows):
     for i in range(k): args += ['-i', f'{OUT}{name}-b{i}.png']
     for i, (f, a, b, crop, text, y) in enumerate(rows):
         c = 'crop=%d:%d:%d:%d,scale=1920:1080:flags=lanczos,' % crop if crop else ''
-        g += f'[{i}:v]setpts=PTS-STARTPTS,{c}fps=30,format=yuv444p,setsar=1[a{i}];[a{i}][{k+i}:v]overlay=format=auto,format=yuv420p[v{i}];'
+        g += f'[{i}:v]setpts=PTS-STARTPTS,{c}fps=30,tpad=stop_mode=clone:stop_duration={holds[i]},format=yuv444p,setsar=1[a{i}];[a{i}][{k+i}:v]overlay=format=auto,format=yuv420p[v{i}];'
     g += ''.join(f'[v{i}]' for i in range(k)) + f'concat=n={k}:v=1[o]'
     subprocess.run(['ffmpeg', '-v', 'error', '-y', *args, '-filter_complex', g, '-map', '[o]', *ENC, f'{OUT}{name}.mp4'], check=True)
-    print(name, round(sum(r[2]-r[1] for r in rows), 1))
+    print(name, round(sum(r[2]-r[1] for r in rows)+sum(holds), 1))
 def still(im, secs, out, fo=8):
     im.save(f'{OUT}{out}.png'); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-loop', '1', '-t', str(secs), '-i', f'{OUT}{out}.png', '-vf', f'fade=in:0:10,fade=out:{int(secs*30)-fo}:{fo}', *ENC, f'{OUT}{out}.mp4'], check=True)
 def grab(f, t):
