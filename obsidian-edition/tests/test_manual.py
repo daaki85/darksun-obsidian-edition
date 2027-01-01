@@ -62,7 +62,7 @@ class ManualPagesTests(unittest.TestCase):
         self.assertEqual(extra, set(), "files in manual/ the manual doesn't make")
 
     def test_wake_lost_items_include_the_psionic_bracelets(self):
-        """The old count covers the original nineteen, before the seven bracelets were placed."""
+        """The features page counts ravgear.OWN: its items in a word, and the seven bracelets beside them."""
         from dsloader import ravgear
 
         bracelets = [key.removeprefix("bracelet of ") for items in ravgear.WHERE.values()
@@ -75,9 +75,8 @@ class ManualPagesTests(unittest.TestCase):
 
         lines = re.findall(r"<tr>(.*?)</tr>", self.pages["features.html"], re.S)
         gear = next(line.casefold() for line in lines if 'href="items-ravager.html#wake-of-the-ravagers-items"' in line)
-        # A combined total or a summary without a count can stand on its own.
-        if re.search(r"\b(nineteen|19)\b", gear):
-            self.assertIn("bracelets", gear, "The nineteen exclude Wake's seven restored bracelets")
+        self.assertEqual(len(ravgear.OWN), 20 + 7)  # (the words below go with these numbers)
+        self.assertIn("twenty items and seven psionic bracelets", gear)
 
     def test_every_players_page_is_in_it(self):
         """Only the developer references and map editor guide sit outside the manual."""

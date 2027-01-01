@@ -1590,8 +1590,9 @@ Over a screen, a talk or a typed name (`MAP_OPEN`) they are the game's.
   word](#the-game-menu), so the Loader opens the page as after a click, and are made `KEY_NONE` (FFFFh), which `OUR_KEY` takes. With the
   Loader silent for 5 seconds they are the game's again: O opens the overhead map.
 - **W, A, S and D** are made the arrow keys, but in a fight (`PP_FIGHTING`), where W is Wait and A the animations. The game takes a step for
-  each key it reads and knows no keys held together, so two of them make no diagonal, as two arrows make none. Dark Sun Recompiled gives the
-  game a held walk key every 220 ms (`walks_on` in its `runtime/host.c`), as DOS repeats it.
+  each key it reads and knows no keys held together, so two of them make no diagonal, as two arrows make none. In Dark Sun Recompiled a held
+  walk key's repeats reach the game at least 220 ms apart, on the map outside a fight (`walks_on` in its `runtime/host.c`), as DOS
+  repeats it.
 - **The same key closes the page**: `pagescreen.OwnKey` in DOSBox's window, `own_key` in Recompiled's `runtime/calendar.c`. A key held since
   it opened the page closes nothing.
 - **The game's C**, which opened the spells, is taken out: its place in the table of letters leads to the routine's end

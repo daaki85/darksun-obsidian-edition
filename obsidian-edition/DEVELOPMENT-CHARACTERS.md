@@ -152,6 +152,9 @@ the rest), not the character's (sheet +2Ah) as in melee. `INT D1h` raises them t
 - The rates are *Combat & Tactics*' specialist table, and *Thri-Kreen of Athas*' for the chatkcha, where a thri-kreen has a
   row of its own (`KREEN_AT`, with `OWN_THROWS`' one more). A grand master has one more.
 - A weapon type not chosen keeps its own rate, as in AD&D.
+- Every missile goes at least once a round (`MISSILE_LEAST`, in Wake of the Ravager `MISSILE_FLOOR`; the user's choice, 2026-11-30).
+  The games' shots are the halves, plus 1 in an odd round, divided by 2, so a type of half a shot a round threw nothing in an even
+  round, and the turn was lost.
 - The Loader's Characters tab works it out the same way (`specialize.missile_attacks`, `KREEN_RATES`).
 
 Every ranger's expertise with the bow is in `SPEC_OF_SHEET` (`specialize.skill`), not among the chosen types. So
@@ -213,7 +216,9 @@ unused. SL's darts (153, wood) are 140, and the metal, obsidian and bone ones (1
 
 What else goes by the kinds: `MISSILE_RATE` has DSCLOG's `MISSILE_RAV` (the javelin's and darts' rates of fire),
 `LARGE_DICE` SL's 22 rows (the sequel's own weapons go by `RAV_LARGE` first, the Darts 38's 1d2 kept there), the Effects
-screen's `EF_KINDS` the six names, and `PSI_KINDS` DSCLOG's darts bit, so a psionicist may use the Darts. A Military Scout's
+screen's `EF_KINDS` the six names, and `PSI_KINDS` DSCLOG's darts bit, so a psionicist may use the Darts. The sequel keeps a type's
+rate at +7. SSI's Darts (38) had half a throw a round there, and the Loader's copy gives them two, as Shattered Lands' have
+(`ravager.RAV_RATES`, `RAV_SKIP` name `dart_rate`). A Military Scout's
 missile bonus outdoors (`KIT_TO_HIT`) takes the bow, sling and staff sling alone.
 
 The sequel's weapons with no kind of SL's count as the nearest for specialization alone (DSCLOG2's `SPEC_KINDS_OWN`,
@@ -1110,7 +1115,7 @@ Tests: `tests/test_arantnight.py`.
 
 `housegazit.py`, Wake of the Ravager ([for players](RAVAGER.md#house-gazit)). SSI wrote and drew the quest's second half and left
 no way to it: Garzak's talk in GPL 112 and 111, Oredon's in 110, the psurlons' place in region 60 from column 55, and Acar's last
-reward in 128. GPL 349 is ours. Detours in the Loader's copies of 74, 97, 110, 111, 112, 128, 137, 146 and 163 and of two master
+reward in 128. GPL 349 is ours. Detours in the Loader's copies of 74, 97, 100, 110, 111, 112, 128, 137 and 163 and of two master
 scripts call its parts.
 
 - **Flags 791 to 796** are Garzak's place in it, one for each step: waiting in Ikibod's room, met, home among his people, gone with

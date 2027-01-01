@@ -144,7 +144,7 @@ Every item is on [Items](ITEMS.md) and [Wake of the Ravager's items](ITEMS-RAVAG
 |---|---|---|---|---|
 | <a id="new-items"></a>**New items** | [New magic weapons, armour, robes and lights](ITEMS.md#the-mods-new-items) are in shops, in chests and on enemies. Shattered Lands has six kinds of weapon from Wake too, and armour that only a thri-kreen can wear | – | both | yes |
 | <a id="carried-lights"></a>**Carried lights** | [Torches, lanterns and glowing weapons](ITEMS.md#carried-lights) light your way | – | both | no |
-| <a id="wakes-lost-items"></a>**Wake's lost items** | [You can find nineteen items and seven psionic bracelets](ITEMS-RAVAGER.md#wake-of-the-ravagers-items) that the game had in its files. Special items and keys have names | Nobody had them | Wake | no |
+| <a id="wakes-lost-items"></a>**Wake's lost items** | [You can find twenty items and seven psionic bracelets](ITEMS-RAVAGER.md#wake-of-the-ravagers-items) that the game had in its files. Special items and keys have names | Nobody had them | Wake | no |
 | <a id="defilers-scrolls"></a>**Defilers' scrolls** | [A defiler may carry a spell](ITEMS.md#defilers-scrolls), on a scroll or, in Wake, in a spellbook | – | both | yes |
 | <a id="the-leaders-cha-at-shops"></a>**The leader's CHA at shops** | [Shops ask less](PLAYING-WITH-THE-MOD.md#shops) if your leader has a high Charisma | – | both | no |
 | <a id="what-shops-pay"></a>**What shops pay** | [You get 60%](PLAYING-WITH-THE-MOD.md#shops) of an item's price. Plain weapons of stone, bone and obsidian are worth more | The whole price | both | no |
