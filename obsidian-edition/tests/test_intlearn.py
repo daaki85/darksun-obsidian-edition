@@ -45,6 +45,8 @@ class IntLearnTests(unittest.TestCase):
                          "Kage reads the scroll of Blur: read languages d100 = 12, needs 30 or less -> read, learnt")
         self.assertEqual(intlearn.line("Kage", "Fireball", 12, 50, 0, intlearn.NOT_ITS, 3),
                          "Kage can't learn Fireball from the scroll: not one of a Shinobi's spells (the scroll is kept)")
+        self.assertEqual(intlearn.line("Kage", "Fireball", 12, 0, 0, intlearn.NO_ROGUE, 3),
+                         "Kage can't learn Fireball from the scroll: not one of a thief's spells (the scroll is kept)")
 
 
 if __name__ == "__main__":

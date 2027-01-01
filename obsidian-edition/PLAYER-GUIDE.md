@@ -468,7 +468,9 @@ Only a spell can do better: with Find Traps on you, you always find the trap, an
   A thief who fails must gain a thief level before trying that lock again, but another thief can try at once.
   Anyone else can bash the chest open, but that sets off a trap that is still in it. Your best trap finder may avoid it,
   and always does with the spell Find Traps on them.
-- **Reading languages** is for old writing, and for a Shinobi with a scroll. Effects shows your chance.
+- **Reading languages** is for old writing, and for learning a spell from a scroll, or from a spellbook in Wake. A [Shinobi](KITS.md#shinobi)
+  can do that in both games, and [any thief from level 21](MAGIC.md#a-thiefs-illusions-in-wake) in Wake. Your chance is on the Effects screen at 4:3, and in the
+  inventory under **Skills → READ** in Dark Sun Recompiled's wide view.
 - **A belt** adds 5 to opening locks and picking pockets. [Boots and cloaks](#hiding-in-shadows) help with moving silently and hiding.
 
 **Picking pockets**

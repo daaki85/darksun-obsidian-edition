@@ -31,6 +31,25 @@ Asked: does a thief past 20th learn from a spellbook as a Shinobi does? Build: `
 
 - Effects (4:3) shows the Shinobi READ LANG. 80%.
 
+## Mended and played again
+
+`BOOK_USE` (75BE6h) lets the icon take the click; branch `claude/thief-spellbooks`. Class bits as a thief has them (0400h), both thief 21, INT 14:
+
+| Who | Book | What came of it |
+|---|---|---|
+| Thief 21 | Charm Person | YOU CAN NOT LEARN THAT SPELL, book kept |
+| Thief 21 | Color Spray | read 81, needs 80: can't read it, used up |
+| Thief 21 | Wall of Fog | read 17; 85, needs 60: not learnt, used up |
+| Thief 21 | Invisibility | read 48; 48, needs 60: learnt |
+| Shinobi 21 | Magic Missile | THAT IS NOT A SHINOBI SPELL, book kept |
+| Shinobi 21 | Wall of Fog | read 66; 54, needs 60: learnt |
+| Shinobi 21 | Charm Person | read 27; 87, needs 60: not learnt, used up |
+
+A one-use scroll's icon still does nothing for the thief, as it should.
+
+**Shattered Lands** (`pens-after-scar`, `scrolltest.py shinobi give`, Gerakis an 8th-level Shinobi, INT made 18, read languages 45%): as before.
+Spook read 27, then 99 of 85, not learnt; Reflected Image read 74, can't read it; Fogbolt read 42, then 66, learnt; Magic Missile refused, scroll kept.
+
 ## Learned
 
 - After a sheet's class edit, write its class bits too (`ravkits.py flags`): the item box tests them, and old bits hide a fault.

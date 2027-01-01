@@ -1260,6 +1260,11 @@ The message then stays till the pointer is on something else, as any there. Don'
 - DSCLOG2's `SCROLL_LEARN` (`INT EDh` for the "or ax,ax" at 99A2Fh), `LEARN_SAID` (`INT EEh`, 99A7Fh) and `LEARN_REFUSED` (`INT EFh`, 99A86h) do
   what SL's do, for a wizard (class 11 or the sequel's 18) with `RULE_HI_INT`. The d100 comes from the game's seed, and the try is told at +272 as
   DSCLOG's.
+- A Shinobi and a thief past 20th go through `SH_ROLLS`: read languages, then INT. A spell that isn't theirs is refused first, `LEARN_NOT_ITS`
+  for a Shinobi and `LEARN_NO_ROGUE` (YOU CAN NOT LEARN THAT SPELL) for a thief with no such kit.
+- **The spell's icon**: a spellbook's type (77) allows classes 0880h, without the thief's 0400h, so a thief's click did nothing. `BOOK_USE` is
+  Shattered Lands' `SCROLL_USE` here, at 75BE6h (`test es:[bx+0Ch],ax`). It shares site 48 with the tome, which knows it by the NOP after the
+  site's number. It passes the objects that teach (31000-31199, 31400-31499), never a one-use scroll.
 
 At a level up the sequel's preserver (class 11 alone) gets its picks from 688h:66h (93160h, called at 957ABh, only for a level
 never reached before, the sheet's +39h). It asks its list routine (94C7Ch: the unknown spells of one level,

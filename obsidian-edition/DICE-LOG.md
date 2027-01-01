@@ -272,6 +272,7 @@ See [falling, dying and raising the dead](PLAYER-GUIDE.md#falling-dying-and-rais
 | `Message: Long Sword is broken !` | A message that the game shows. |
 | `Dreamwalker reads the scroll of Magic Missile: d100 = 37, needs 60 or less (INT 14) -> learnt` | A roll of 60 or less learns the spell. When a spell can't be learned at all, the line gives the reason. |
 | `Xan can't learn Armor from the scroll: not one of a Shinobi's spells (the scroll is kept)` | The spell isn't one for Xan's kit. The scroll stays. |
+| `Zed can't learn Shield from the scroll: not one of a thief's spells (the scroll is kept)` | In Wake, a thief from level 21 without the Shinobi kit can learn only [illusions](MAGIC.md#a-thiefs-illusions-in-wake). The spellbook stays. |
 | `Xan reads the scroll of Shield: read languages d100 = 70, needs 35 or less -> can't read it (the scroll is used up)` | Xan failed to read it, and the scroll is gone. |
 | `The shocking arrows go back to Lex from Jenna: only a Spellarcher carries them (7 arrows)` | Only a Spellarcher can carry these arrows, so they go back to Lex. The number is how many arrows went back. |
 | `Gerakis's chill arrows are put away in the backpack: only a Spellarcher readies them (24 arrows)` | Only a Spellarcher can use these arrows, so they are in the pack now. |
