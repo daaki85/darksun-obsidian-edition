@@ -158,7 +158,7 @@ def shorter_blade(rows: Rows, steps: int = 4) -> Rows:
 # Staff's (2157) 27; Balk's Staff's (2143) 24; the Gythkas' (2287, 2254: 23; 2384: 22); a Stone pick's
 # (1494) 19; the Quarterstaffs' (2392, 2255), the Cahulaks' (2334) and the Striker's (1199) 18. The
 # Loader's own made from them: the Cahulaks +1's shining copy (2653, SHINE's) and Kreenfang's (2447),
-# the Metal Polearm's (2513), Linebreaker's (2571) and Thornwall's (2573), the Metal Cahulaks' (2671),
+# the Metal Polearm's (2513), Linebreaker's (2571) and the old Thornwall's (2573), the Metal Cahulaks' (2671),
 # the Cahulaks +2's (2673), and Deepbiter's (2497) and the Metal Pick's (2511), made from the Stone
 # pick's 19 (PICK_PICTURE_FROM), the Obsidian Cahulaks' (2675), Emberlash's (2677) and Ironwhirl's
 # (2679), and Wake of the Ravager's two-handed sword (2681, 18), lotulis (2683, 22), double spear,
@@ -723,7 +723,8 @@ ICONS: Tuple[Tuple[str, int, int, int, Callable[[Rows], Rows]], ...] = (
     ("Stillwater", 0xFC0C, 2568, 2569,
      lambda r: glow(shorter_blade(r), lambda p, x, y: p in (0x92, 0x94, 0x98, 0x9C) and (x + y) % 2 == 0, WATER)),
     ("Linebreaker", 0xFB5E, 2570, 2571, itemart.drawing("linebreaker")),
-    ("Thornwall", 0xFB5E, 2572, 2573, namedicons.sprite(namedicons.THORNWALL, GREEN)),
+    ("Thornwall Polearm", 0xFB5E, 2572, 2573, namedicons.sprite(namedicons.THORNWALL_POLEARM, GREEN)),
+    ("Thornwall", 0xFC05, 2762, 2763, namedicons.sprite(namedicons.THORNWALL, GREEN)),
     # the bone and obsidian Great Axes (weaponchoice.py): the Great Axe +3's, without its green gem,
     # its teal head in the bone long sword's whites and the obsidian long sword's greys
     ("Bone Great Axe", 0xFC06, 2574, 2575, lambda r: recolour(r, {1: 58, 2: 59, **TEAL_TO_BONE})),
@@ -1684,7 +1685,7 @@ OBSIDIAN_LONG_SWORD, SEARING_BLADE_NAME = 45, 0x156  # (the Searing Blade, world
 # long sword, the Flame Blade, up to 2.18.0, which a saved game's keeps until worldgear.mend_items)
 METAL_HELM_TYPE, WARDENS_HELM = 89, 0x153  # (the game's metal helm, the Helm of Contemplation's; its name)
 WOODEN_SHIELD_TYPE, GUTTERWARD = 16, 0x163  # (the game's wooden Shield; Gutterward's name: worldgear.py)
-THORNWALL = 0x160  # (Thornwall's name, worldgear.THORNWALL: a bone polearm +1)
+THORNWALL = 0x160  # (Thornwall's name, worldgear.THORNWALL: a double spear +1; in a saved game it may be the bone polearm +1 it was)
 
 
 def bracers_name(ac: int) -> str:
@@ -1788,8 +1789,8 @@ def which(rec: bytes) -> Optional[str]:
         return "Headsman"
     if kind == game.METAL_POLEARM_TYPE and plus == 2:
         return "Linebreaker"
-    if kind == 19 and plus == 1 and struct.unpack_from("<H", rec, game.ITEM_NAME)[0] == THORNWALL:
-        return "Thornwall"
+    if kind in (19, game.DOUBLE_SPEAR_TYPE) and plus == 1 and struct.unpack_from("<H", rec, game.ITEM_NAME)[0] == THORNWALL:
+        return "Thornwall" if kind == game.DOUBLE_SPEAR_TYPE else "Thornwall Polearm"
     if kind == game.OBSIDIAN_CAHULAKS_TYPE and plus == 1:
         return "Emberlash"
     if kind == game.METAL_CAHULAKS_TYPE and plus == 2:

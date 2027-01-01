@@ -111,7 +111,7 @@ PLAIN: Dict[str, Gear] = {
 
 # The magic weapons: the plain ones' (or the sequel's own) with a plus. Their pictures: the mod's
 # Shattered Lands magic weapons of the same kind and material where there is one (Headsman's metal
-# great axe, Linebreaker's metal polearm, Thornwall's bone polearm, Emberlash's obsidian cahulaks,
+# great axe, Linebreaker's metal polearm, the old Thornwall's bone polearm, Emberlash's obsidian cahulaks,
 # Deepbiter's stone pick, Windlash's staff sling), else the plain one's, every other pixel of its blade
 # or head in a cycled run (a +3's whole blade): never the fire by default (the user's ask, 2026-11-29), but
 # the colour the sequel's own of the kind shines in (its Great Axe's violet, its Cahulaks' fire), else one of
