@@ -121,6 +121,11 @@ Releases, newest first (2.20.0 and older in the archive):
   and the log says that the spell didn't affect them. Wake of the Ravager has that test.
 - **Fixed: the combat log** (Shattered Lands; #2055): Heal told of dice that it doesn't use. It says "Heal: all hit points restored".
 - **Fixed: the game** (Shattered Lands; #2056): Egrus warned of Draj's army after the party had beaten it. He has one new line then.
+- **Fixed: the combat log** (#2063, #2064, #2065, Codex's second round): Cure Light Wounds on a dead companion told of its die alone, and the sequel's Heal said that it had
+  healed them. Both say "is dead -> unaffected" now (any cure is known by its number, not by its bonus). One paralysis in the sequel got two durations: a monster's
+  power says how long it lasts only for dice that are its record's.
+- **Fixed: the mod** (`deathrules.Raising`, read by Codex, never seen in play): a raising whose cast or d100 is seen just before a map is read is kept till the raised one
+  is seen, and who has paid for a raising in the sequel doesn't pay again, however long the old records last.
 
 **Dead companions gain no hit points** (both games, branch `claude/release-3-0-8`; issue #2049, Codex's playtest)
 
