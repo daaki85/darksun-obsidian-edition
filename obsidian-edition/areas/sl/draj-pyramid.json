@@ -4190,7 +4190,7 @@
         },
         {
           "id": "gt-who",
-          "text": "Cocoton does. Diatlaxi did. He led us before me, and he told me to act like a great wizard.",
+          "text": "Cocoton does. So did Diatlaxi, when he led us. He told me to act like a great wizard.",
           "answers": [
             {"text": "  Who else knows?", "next": "gt-who"},
             {
@@ -5626,7 +5626,7 @@
         },
         {
           "text": "You broke my husband's golem, too? I begin to like you. Go, before he finds another one.",
-          "if": ["Golem up", {"gone": "Golem"}, {"gone": "Golem behind"}],
+          "if": "Golem broken",
           "answers": [{"text": "Goodbye."}]
         },
         {

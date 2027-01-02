@@ -632,7 +632,7 @@ class SettingsTests(unittest.TestCase):
                 mock.patch.object(cli, "_engine_args"), \
                 mock.patch.object(launch, "is_game_dir", side_effect=lambda f: f == "/remembered"), \
                 mock.patch.object(launch, "find_game_dir", side_effect=AssertionError("searched")), \
-                mock.patch.object(launch, "game_dir_wanted", return_value="DSUN.EXE"):
+                mock.patch.object(launch, "game_dir_wanted", return_value="has no DSUN.EXE"):
             with self.assertRaisesRegex(cli.CliError, "missing has no DSUN.EXE"):
                 cli._game_dir(argparse.Namespace(game_dir=os.path.join(d, "missing")))
         with mock.patch.object(cli, "_engine_args"), mock.patch.object(cli, "_remember"), \

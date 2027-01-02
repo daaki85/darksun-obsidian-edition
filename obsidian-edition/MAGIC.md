@@ -19,7 +19,7 @@ This page tells how to cast spells, who can learn which, and what each one does.
 1. <a id="magic"></a><a id="quick-reference"></a><a id="choosing-a-spell-in-combat"></a>In a fight, wait for the turn of the person who is to cast. Then press **U** or click **USE**. Outside a fight, press **U** and click
    the person's portrait in the window.
 2. Choose **MAGE** for wizard spells, **CLERIC** for priest spells or **PSIONIC** for mental powers. Click **LEVEL** until you
-   see the page you want. The game remembers your last page.
+   see the page you want. On the PSIONIC pages that button has the name of a discipline. The game remembers your last page.
 3. Point at an icon to see its name, and right-click it for a description. In Wake of the Ravager, click the description to close it.
    A spell whose icon is crossed out can't be cast now ([why](#how-spells-work)).
 4. Left-click the icon to cast. What comes next depends on the spell:
@@ -108,9 +108,11 @@ A druid gets no more slots after level 15, and a ranger none after 16.
 
 #### A thief's illusions in Wake
 
-In Wake of the Ravager every thief learns illusions from level 21, one at each new level. Spellbooks teach more, if the thief can read them,
-[as with a Shinobi](KITS.md#shinobi). The spells are on the MAGE page. A thief's caster level for them is the thief level minus 14, so a thief of level 21 casts at
-level 7. A thief who is also a preserver uses the preserver level instead.
+In Wake of the Ravager a thief learns illusions from level 21, one at each new level. Two kinds of thieves don't follow these rules. A Shinobi has
+[other spells](KITS.md#shinobi) from level 6 on, and a thief who is also a preserver only learns and casts spells as a preserver. A spellbook can teach more: you must
+pass a Read Languages roll and then the [usual roll to learn a spell](#learning-preserver-spells), [as a Shinobi does](KITS.md#shinobi). If either fails, the book is used
+up. A book of any other spell teaches you nothing, and you keep it. The spells are on the MAGE page. A thief's caster level for them is the thief level minus 14, so a thief of level 21 casts at
+level 7.
 
 | Thief level | Slots |
 |---|---|
@@ -123,14 +125,14 @@ level 7. A thief who is also a preserver uses the preserver level instead.
 | 27 | 5 5 5 4 3 1 |
 | 28 | 5 5 5 5 4 2 |
 
-- **Level 1:** Color Spray, Wall of Fog, Reflected Image, Spook
+- **Level 1:** Color Spray, Wall of Fog, ***Reflected Image***, ***Spook***
 - **Level 2:** Invisibility, Mirror Image, Blur
 - **Level 3:** Blink, Protection from Normal Missiles
 - **Level 4:** Improved Invisibility, Fear, Rainbow Pattern
 - **Level 5:** Summon Shadow
-- **Level 6:** Mislead
+- **Level 6:** ***Mislead***
 
-A [Shinobi](KITS.md#shinobi) also learns Mass Invisibility, of level 7.
+The three in ***bold italics*** need [the mod's new spells](#the-mods-new-spells). Without those you have nothing to cast with the slots of level 6.
 
 ### Resting
 
@@ -148,10 +150,11 @@ it during the rest, but that takes a slot of level 4 for Neutralize Poison, or a
 
 This is what a rest does, in this order:
 
-1. Your clerics, druids and rangers use the slots they have left. They cure poison first, then blindness and then disease.
+1. Your clerics, druids and rangers use the slots they have left. They cure poison first and then blindness. They cure disease
+   only if you have no cleric or druid of level 5 or more, because otherwise step 4 does it at no cost.
 2. Somebody with the power Cell Adjustment cures a disease that is left, if there is mental energy (PSP) for it.
-3. The priests heal wounds, the worst first. The game picks the cure that fits the wound. When no priest has a slot left, Cell Adjustment
-   heals.
+3. The priests heal wounds, the worst first. The game picks the cure that fits the wound. When no priest can cast a cure any more, Cell
+   Adjustment heals.
 4. If you have a cleric or a druid of level 5 or more, disease, curses and paralysis are gone, at no cost. If you have a druid of level 7 or more, poison is gone too.
 5. Everybody heals 3 hit points and the [bonus for CON](CHARACTERS.md#hit-points). That isn't much, so rest again if someone is badly hurt.
    Extra hit points above the normal maximum, such as those from Vampiric Touch, are gone.
@@ -164,13 +167,16 @@ A priest who is charmed, paralysed, feebleminded or kept from casting can't help
 A preserver [picks the first spells](CHARACTERS.md#on-the-creation-screen) when you make the character, and one more at every new level.
 A [Scholar](KITS.md#scholar) picks more.
 
-You can also learn from scrolls in Shattered Lands and from spellbooks in Wake of the Ravager. Right-click one in the inventory and click the spell's
+You can also learn from scrolls in Shattered Lands and from spellbooks in Wake of the Ravager. So can [Shinobi](KITS.md#shinobi) and, in Wake,
+[thieves from level 21](#a-thiefs-illusions-in-wake). Right-click one in the inventory and click the spell's
 icon. In Wake you can't do it in a fight or while a shop is open. A scroll there casts its spell once, and teaches nothing. You can learn a spell of a higher level than you can cast yet. It waits until you reach
 that level. The line below the character's picture shows what came of the try:
 
 - **YOU FAIL TO LEARN THE SPELL:** the scroll is used up for nothing.
 - **TOO MANY SPELLS OF THAT LEVEL:** you know as many spells of this level as your INT allows, and you keep the scroll. At a new level you
   can't pick a spell of a full level either.
+- **YOU CAN NOT READ THE SCROLL**, or **THE BOOK** in Wake: a thief or Shinobi failed the Read Languages roll, and it is used up.
+- **YOU CAN NOT LEARN THAT SPELL**, or **THAT IS NOT A SHINOBI SPELL**: the spell isn't one that this thief or Shinobi can learn. You keep the scroll.
 
 Your intelligence (INT) sets both the chance and the number of spells:
 
@@ -205,7 +211,10 @@ If someone can't cast, look at the slots left, at the [armour](CHARACTERS.md#wha
 
 - A ranger's caster level is the ranger level minus 7, and at most 9. For a Seeker it is the level minus 5, and at most 11. For a Justifier it is the level minus 9, and at most 7.
 - A priest of fire casts [1 level higher by day](CHARACTERS.md#cleric) under the open sky.
+- An [Arcanist](KITS.md#arcanist) casts 1 level higher. A [Spirit Caller](KITS.md#spirit-caller) and a [Wasteland Seer](KITS.md#wasteland-seer) cast higher under the open sky and
+  lower under a roof, and so does [K'ratchek](CHARACTERS.md#the-ready-made-party).
 - The damage of a spell stops growing at caster level 10. A Fireball does 1d6 for each caster level, so 10d6 at most. ([What 10d6 means](PLAYER-GUIDE.md#glossary).)
+  Only Wake's Flaming Arrow goes on growing. It has a third bolt at level 15, a fourth at 20 and a fifth at 25.
 - How long a spell lasts often grows with the level too. A round is one minute, and a turn is ten rounds.
 
 Anyone who is Out Cold or Paralyzed gets no saving throw, and takes the most damage that the dice can do.
@@ -243,6 +252,8 @@ If magic has added no years, nothing happens.
 [status effects](#status-effects). The mod adds the spells in ***bold italics***.
 
 Some spells are only in one of the two games, and have its name after them. Some names differ a little in Wake. Flame Arrow is Flaming Arrow there, for example.
+
+The tables name the class level from which a preserver can cast the spells. A Battle Mage gets [the first slot](KITS.md#kits-spell-slots) of each level up to three levels later.
 
 ### Wizard spells of level 1
 
@@ -351,7 +362,7 @@ Preservers can cast these from class level 9.
 | Domination | One creature fights on your side, unless it saves at −2. |
 | Feeblemind | Brings INT and WIS down to 3. The victim can't cast spells, and psionic powers fail and still cost half their PSP. Heal cures it. Dispel Magic doesn't. |
 | Hold Monster | Works like Hold Person on creatures of any kind, for a round per level. |
-| Lower Resistance to Magic | Takes 30% off a creature's magic resistance, and 1% more per level, for ten rounds and one more per level. A second one counts only if it is stronger. |
+| Lower Resistance to Magic | Takes 30% off a creature's magic resistance, and 1% more per level, for ten rounds and one more per level. A second one counts only if it is stronger. The spell itself already faces the lower number. |
 | Monster Summoning III (Shattered Lands) | Calls a stronger monster, for four rounds and one more per level. |
 | Summon Shadow | Calls a shadow that fights for you, for a round and one more per level. |
 | Wall of Force | Raises an invisible wall that nothing gets through. |
@@ -472,17 +483,18 @@ The colours do this, in the spray, the wall and the sphere:
 | Indigo | Drives the victim mad, unless they save (the spray only) |
 | Violet | Sends the victim away for good, unless they save (the spray only) |
 
-The spray also blinds creatures below 8 hit dice for 2 to 8 rounds. Your party recovers from the stone and the madness when the fight ends.
+Whoever falls to the spray's first ray takes no second one. Those still up with fewer than 8 hit dice are also blinded for 2 to 8 rounds. Your party recovers from the stone and the madness when the fight ends.
 
 ## Priest spells
 
 ### Who gets which priest spells
 
-<a id="cleric-spells"></a><a id="spell-lists"></a>Clerics, druids and rangers cast priest spells. They get the common spells in the first table, and those of their element in the second. Three kits change that:
+<a id="cleric-spells"></a><a id="spell-lists"></a>Clerics, druids and rangers cast priest spells. They get the common spells in the first table, and those of their element in the second. Four kits change that:
 
 - An [Elementalist](KITS.md#elementalist) gets two elements.
 - A [Healer](KITS.md#healer), a cleric of water, gets the druids' column as well, but never learns Cause Wounds, Poison and [spells like them](KITS.md#healer).
 - A [Lifebinder](KITS.md#lifebinder), a druid, never learns those either.
+- A [Wilderness Avenger](KITS.md#wilderness-avenger), a druid/fighter, gives up six healing spells, and Cure Light Wounds is one of them.
 
 | Level | Every priest | Druids only |
 |---|---|---|
@@ -508,7 +520,7 @@ The spray also blinds creatures below 8 hit dice for 2 to 8 rounds. Your party r
 
 <a id="wake-of-the-ravager"></a>Priests have the common spells above and these more:
 
-| Level | Every priest, more | Druids only, more |
+| Level | Every priest, more | Every druid, more |
 |---|---|---|
 | 1 | Sanctuary |  |
 | 2 | Altruism, Hesitation, Music of the Spheres, Silence 15' Radius |  |
@@ -529,7 +541,10 @@ The spray also blinds creatures below 8 hit dice for 2 to 8 rounds. Your party r
 | 6 | Blade Barrier, Whirlwind | Heartseeker, Wall of Thorns | Fire Seeds, Sunstroke | Heartseeker, Water of Life |
 | 7 | Conjure Greater Air Elemental, Scirocco, Sunray | Conjure Greater Earth Elemental, Glass Storm | Conjure Greater Fire Elemental, Firestorm, Sunray | Conjure Greater Water Elemental |
 
-**The highest levels**, for clerics only:
+<a id="wake-without-new-spells"></a>With the option **New spells** off, three spells of level 6 belong to other priests, as in the original Wake. Every druid has Blade Barrier and
+Wall of Thorns, and no element does. Air priests have Sunstroke as well as fire priests.
+
+**The highest levels**, for clerics only (a [Crusader](KITS.md#kits-spell-slots) gets them later):
 
 | Spell level | From class level | Spells |
 |---|---|---|
@@ -576,7 +591,7 @@ In these tables "level" means your [caster level](#how-spells-work). Words like 
 | Insect Plague | Nobody inside it can cast. Each round, whoever fails a save loses 1 HP and is afraid. |
 | Invisibility to Undead | The undead don't notice you until you attack or cast at an enemy. |
 | Ironskin | Stops one blow for each level. Fire and other magic still do damage, and use up a blow too. |
-| Magical Stone | Makes three stones for you to throw. |
+| Magical Stone | Gives you three stones to throw. You roll to hit with each. A hit does 1d4, and twice as much to the undead. |
 | Magical Vestments | Gives AC 5, and 1 better for every three levels above 5. |
 | Negative Plane Protection | Works once, against the draining touch of an undead. If you save against death, it drains nothing, and the undead takes 2d6 damage. |
 | Poison, Neutralize Poison | Poison is [deadly](PLAYER-GUIDE.md#healing-and-poison) to a target that fails its save. Neutralize Poison cures it. |
@@ -588,27 +603,29 @@ In these tables "level" means your [caster level](#how-spells-work). Words like 
 | Raise Dead | Brings [a dead companion](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead) back to life, but not an elf. They come back with 1 less CON. If the roll fails, they are lost for good. |
 | Remove Curse | Ends Curse and Bestow Curse. |
 | Remove Fear | Ends fear. |
-| Remove Paralysis | Ends paralysis and slowing. |
+| Remove Paralysis | Ends slowing. It ends paralysis too, but not if they are also poisoned. |
 | Resist Cold, Resist Fire, Protection from Fire | Makes saves against that element 3 better (4 against fire in Wake), and halves damage that is of that element alone. |
-| Shillelagh, Flame Blade, Spiritual Hammer | Puts [a magic weapon](#weapons-made-by-a-spell) in an empty hand: a club, a blade of fire or a hammer. |
+| Shillelagh, Flame Blade, Spiritual Hammer | Gives you [a magic weapon](#weapons-made-by-a-spell): a club, a blade of fire or a hammer. |
 | Slay Living | Kills the target. If it saves against death, it takes half of 4d8 damage instead. |
 | Summon Insects | In Shattered Lands a swarm fights for you for one round per level. In Wake it is a cloud that hurts those inside and stops them from casting. |
 | Wall of Fire | Does 4d4 damage and 1 more for each level. |
 
 #### Weapons made by a spell
 
-Shillelagh, Flame Blade and Spiritual Hammer need an empty hand. The weapon is gone when a druid changes shape.
+In Shattered Lands your right hand must be empty for Shillelagh, Flame Blade and Spiritual Hammer. In Wake of the Ravager either hand will do for the first two,
+and Spiritual Hammer goes into the missile slot. The weapon is gone when a druid changes shape.
 
 - **Shillelagh** makes a club. If the club is your [weapon spec or weapon of expertise](WEAPON-SPECS.md), that counts for it.
 - **Flame Blade** makes a blade that counts as a long sword. It gives light and does 2 more damage to the undead.
-- **Spiritual Hammer** makes a hammer that counts as a mace. It has +1 to hit and damage, +2 from caster level 7 and +3 from level 13.
+- **Spiritual Hammer** makes a hammer that counts as a mace. It has +1 to hit and damage, +2 from level 7 and +3 from level 13. This is
+  your highest class level, not the caster level. For a human only the present class counts.
 
 #### Level 6
 
-Clerics and druids can cast these ten from class level 11. Shattered Lands has them from the mod. Wake had eight of them already, and the mod adds Restore Youth and Whirlwind.
+Clerics and druids can cast these ten from class level 11, and a Crusader [from level 12](KITS.md#kits-spell-slots). Shattered Lands has them from the mod. Wake had eight of them already, and the mod adds Restore Youth and Whirlwind.
 
-- **Heal** (by touch) restores all hit points, and cures disease and blindness. In Shattered Lands it cures Feeblemind too. In Wake it leaves the
-  target 1 to 4 hit points short of full health.
+- **Heal** (by touch) restores all hit points, and cures disease, blindness and Feeblemind. In Wake it leaves the target 1 to 4 hit points short of
+  full health.
 - **Harm** (by touch) leaves the victim with 1d4 hit points and a disease. There is no save. [Healers](KITS.md#healer) and
   [Lifebinders](KITS.md#lifebinder) never learn it.
 - **Restore Youth** (by touch) takes back up to one year that magic added for each caster level. [It can kill, as Haste can](#haste-and-age).
@@ -616,7 +633,7 @@ Clerics and druids can cast these ten from class level 11. Shattered Lands has t
   stays for 3 rounds per caster level.
 - **Whirlwind** stays in one place for a round per caster level, and nothing can be shot or cast through it. When it appears, and at the start of
   each round, everyone in it takes 2d8, or half with a save. Whoever fails the save loses a turn too. It doesn't spare your party.
-- **Wall of Thorns** does 8 plus the victim's AC, with no save, so good armour helps. It hurts your party too,
+- **Wall of Thorns** does 8 plus the victim's AC, with no save, so good armour helps. In Shattered Lands it always does at least 1. It hurts your party too,
   and stays for 10 rounds per caster level.
 - **Heartseeker** kills one creature in Shattered Lands, unless it saves against death. Then it takes half of 4d8. In Wake it makes a magic
   arrow for your bow, which can kill the creature it hits. Healers and Lifebinders never learn it there.
@@ -650,10 +667,10 @@ Clerics and druids can cast these ten from class level 11. Shattered Lands has t
 | Lungs of Water | Drowns an enemy. |
 | Music of the Spheres | Keeps its victims from attacking you. |
 | Plant Growth | Holds enemies among the plants. |
-| Protection from Weather | Makes saves against magical weather 6 better. |
-| Intensification of Weather | Makes its victims suffer more from magical weather. |
+| Protection from Weather | Makes saves against Lightning Bolt, Cone of Cold, Chain Lightning and Incendiary Cloud 6 better. |
+| Intensification of Weather | Makes its victims' saves against the same four spells 20 worse. |
 | Quench Fire | Puts out ordinary fires. |
-| Sanctuary | Enemies leave you alone until you attack. |
+| Sanctuary | An enemy must save to choose you as its target, for two rounds and one more per level. It ends when you attack. |
 | Sand Spray | Whoever fails a save takes 1d10 damage and is blind for 1d6 rounds. |
 | Sandstorm | Does 2d6 damage, or half with a save. |
 | Scirocco | Burns enemies with a hot wind. |
@@ -718,7 +735,8 @@ and [use them like spells](#casting-a-spell). Each use costs psionic strength po
 A psionicist's [proficiencies](CHARACTERS.md#proficiencies) can raise the scores, the PSP and the damage.
 
 Every power has a score, and the game rolls a d20 for each use. The power works if the roll is no higher than the score.
-A 1 always works and a 20 always fails. If it fails, you pay half the cost.
+A 1 always works and a 20 always fails. If it fails, you pay half the cost, rounded down. For Domination and Mass Domination
+that is half of the lowest cost, so 1 PSP. For Enhanced Strength it is nothing.
 The tables below give the score. "CON − 3" means your [Constitution](CHARACTERS.md#ability-scores) minus 3, so with CON 15 the power works on a roll of 12 or less.
 If you pick a power that you already know, its score goes up by 1.
 
@@ -779,7 +797,7 @@ Domination costs more against a target of a higher level, and USE shows the leas
 | Superior Invisibility | INT − 5 | 5 | 5 | You stay invisible until you have attacked 15 times. |
 | Ego Whip (attack) | WIS − 3 | 4 | | The target can't attack or cast harmful spells for 1d4 rounds. |
 | Id Insinuation (attack) | WIS − 4 | 5 | | Paralyses the target for 1d4 rounds of a fight. |
-| Mind Bar | INT − 2 | 6 | 4 | Three times in four, a spell or power aimed at your mind does nothing. |
+| Mind Bar | INT − 2 | 6 | 4 | You have 75% more resistance to spells on the mind, and Domination and Mass Domination fail on you three times in four. Other powers get through. |
 | Psionic Blast (attack) | WIS − 5 | 10 | | The target falls to one fifth of its maximum HP, unless it saves. See below. |
 | Synaptic Static | INT − 4 | 15 | 10 | Any power that a friend or a foe uses within 90 yards may fail. You can't use your other powers meanwhile. |
 
@@ -787,8 +805,7 @@ A thri-kreen's Animal Affinity and Body Weaponry change its claws, not its bite.
 The victim of Psionic Blast only imagines the damage. When the fight ends, party members who are Okay or Out Cold get the HP back.
 Until then, a hit that would kill them only knocks them out. Disintegrate still kills them.
 
-**Flesh Armor's AC** depends on your class. A psionicist has AC 10 minus their psionicist level, so AC 4 at level 6. For everyone else it depends on the d20 that you
-roll to use the power. If you roll exactly your score, the AC is 1 better than in this table:
+**Flesh Armor's AC** depends on the d20 that you roll to use the power. If you roll exactly your score, the AC is 1 better than in this table:
 
 | Your roll | 1 | 2 | 3–4 | 5–6 | 7–8 | 9–10 | 11 or more |
 |---|---|---|---|---|---|---|---|
@@ -812,7 +829,7 @@ Everyone has Mind Blank, which costs nothing.
 
 | Effect | What it does |
 |---|---|
-| Blessed, Cursed | Bless gives +1 to hit and on saves. A curse ends it and gives −1 to hit, until Remove Curse. A Bless cast on somebody cursed makes up for the −1 while it lasts. |
+| Blessed, Cursed | Bless gives +1 to hit and on saves. A curse ends it and gives −1 to hit. Curse lasts six rounds, and Bestow Curse lasts until Remove Curse. A Bless cast on somebody cursed makes up for the −1 while it lasts. |
 | Hasted | You have twice the movement and attacks, and +2 initiative. [Haste can kill](#haste-and-age). |
 | Slowed | You have half the movement and attacks, and lose every other turn. You have −4 to hit and −2 initiative, and your AC is 4 worse. |
 | Paralyzed | You lose every turn and fail every save. Every attack on you hits. |
@@ -842,8 +859,8 @@ Everyone has Mind Blank, which costs nothing.
 | Wake of the Ravager | Mislead (level 6), and of levels 8 and 9 Immunity to Undeath, Iron Body, Laeral's Invisible Blade, Lightning Storm, Mystic Shield, Sunburst, Sunstrike, Tempest, Volcanic Circle | and above level 6 Elemental Swarm, Mountainous Barrier, Shooting Stars, Storm of Vengeance |
 
 **How you learn them.** Priests know their new spells as soon as they have a slot for them. Preservers and [Shinobi](KITS.md#shinobi)
-[pick theirs](#learning-preserver-spells), at creation or at a new level. You can also learn the six of levels 1 and 2 from a scroll in Shattered
-Lands, or a spellbook in Wake (shop spoilers):
+[pick theirs](#learning-preserver-spells), at creation or at a new level. A preserver can also learn the six of levels 1 and 2 from a scroll in Shattered
+Lands, or a spellbook in Wake. A Shinobi can learn four of them that way, but not Cat's Grace and Erdlu Claw. This is where they are (shop spoilers):
 
 - **In Shattered Lands**, [defilers' bodies](ITEMS.md#defilers-scrolls) may hold one, and [Celgor](PEOPLE.md#celgor-in-the-slave-pens) sells Cat's Grace.
 - **In Wake of the Ravager**, [Notaku in Tyr](ITEMS-RAVAGER.md#scrolls-spellbooks-bracelets-potions-and-fruit-in-the-sequel) sells a spellbook of each.

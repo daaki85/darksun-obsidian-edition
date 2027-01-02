@@ -245,7 +245,7 @@ class WakeTests(unittest.TestCase):
         have = {p.name: p.replacement for p in ravager.PATCHES}
         have["spikes_slow"] = ravager.SPIKES_SLOW
         names = ("target_sides", "target_picked", "target_entranced", "target_sanctuary", "target_level", "target_saves",
-                 "plan_of_thing", "free_strength", "tarr_locals", "tarr_facing", "spikes_slow")
+                 "plan_of_thing", "free_strength", "tarr_locals", "tarr_facing", "spikes_slow", "item_moves")
         dos = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dos")
         with tempfile.TemporaryDirectory() as tmp:
             for part, name in enumerate(names, 1):
@@ -334,6 +334,18 @@ class WakeTests(unittest.TestCase):
         self.assertEqual(forgotten(0x270F), [])  # (no creature behind the power)
         self.assertEqual(forgotten(13), [])  # (a record past the table's 42)
         self.assertNotEqual(forgotten(0x270F, patched=False), [])
+
+    def test_the_piece_for_a_plan_always_comes_back_to_its_caller(self):
+        """Dark Sun Recompiled calls it as a C function: one that took its way back off the stack left the game with the
+        stack a frame off, and the combat log lost the game (issue 2077)."""
+        for thing in (20, 13, 0x270F):
+            run = self.run_of("target_sides", "plan_of_thing")
+            run.write(0x2E0, 0x19, 1)
+            for i in range(48):
+                run.write(0x388, 0xC34 + 3 * i, (i + 30) % 48)
+            run.write(SS, BP - 0x400, 0x100, CODE, thing)
+            end = run.go(0x5B20E, [0x5B225, 0x5B275], {}, overlay=0x5A920, si=7)
+            self.assertEqual((end, run.reg("sp")), (0x5B225, BP - 0x400 - 4))
 
     def test_a_creature_breaks_free_by_its_own_strength(self):
         def free(strength, patched=True, roll=50):

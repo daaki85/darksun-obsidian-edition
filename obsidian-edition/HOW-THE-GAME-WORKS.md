@@ -10,7 +10,7 @@ was checked in play. Several of these things were first found in the notes of
 [yuan-ti](https://github.com/CalvinRodo/yuan-ti), CalvinRodo's new engine for the game.
 
 **The mod changes some of these rules.** Where it does, a note such as "(the mod: ...)" or "with the mod" tells what your
-game does instead, often with a link to the rule. The [dice log](DICE-LOG.md) shows each roll as it happens.
+game does instead, often with a link to the rule. The [dice log](DICE-LOG.md) shows the rolls as they happen.
 
 **Wake of the Ravager** (the sequel) runs on the same engine and has the mod's rules, so much of this page is true there
 too. But everything here was checked in Shattered Lands first. Where the sequel was checked as well, or differs, the section says so.
@@ -119,7 +119,7 @@ In Wake of the Ravager some enemies surprise the party. In the first round they 
   original game F10 also moves a member who is Paralyzed or Stuck.
 
 With the mod, marks on the floor show the squares that one click can reach ([squares in
-reach](FEATURES.md#squares-in-reach)). F10 lets the member walk again even after the last step, and leaves a Paralyzed or Stuck member where they are
+reach](FEATURES.md#squares-in-reach)). F10 lets the member walk again even after the last step, if they haven't attacked yet, and leaves a Paralyzed or Stuck member where they are
 ([F10 takes a whole move back](FEATURES.md#f10-takes-a-whole-move-back)).
 
 ## The game's keys
@@ -134,8 +134,8 @@ one page.
 | **F1**, **F2**, **F3** | save, load, quit | |
 | **F4** | music on and off | |
 | **F5** | draws the view again (in the manual: sound effects) | quick save |
-| **F6** | animations on and off (a message says which) | on Dark Sun Recompiled, also whether beasts and people [move while they stand](RECOMPILED.md#figures-that-move-while-they-stand) |
-| **F9** | breaks the camp of a rest | with no camp, the quick saves to load |
+| **F6** | in Wake of the Ravager, animations on and off (a message says which). In Shattered Lands it only draws the view again | animations on and off in both games. On Dark Sun Recompiled, also whether beasts and people [move while they stand](RECOMPILED.md#figures-that-move-while-they-stand) |
+| **F9** | breaks the camp of a rest | with no camp, the quick saves to load, once there are any |
 | **F10** | in a fight: takes the member's move back ([moving in a fight](#moving-in-a-fight)) | takes back [the whole move](FEATURES.md#f10-takes-a-whole-move-back) |
 | the arrows, **Home**, **End**, **PgUp**, **PgDn** | out of a fight: walk the leader a step, straight or diagonally | **W**, **A**, **S** and **D** walk too |
 | **1** to **4** | out of a fight: that character leads | |
@@ -143,7 +143,7 @@ one page.
 | **Space** | in a fight: ends computer control | |
 | **Tab** | the game menu | in a fight, [chooses an enemy](PLAYER-GUIDE.md#how-to-end-a-turn) for **Enter** to attack |
 | **Esc** | closes what is open. With nothing open it asks EXIT: SAVE GAME?, or EXIT GAME? in a fight, where the game can't save | with nothing open, the game menu |
-| **A** | in a fight: as **F6** | |
+| **A** | animations on and off | walks on the map, and does nothing in a fight |
 | **C**, **U** | the Cast Spells / Use Psionics screen | **U** alone. **C** opens the calendar |
 | **E** | the Effects screen | |
 | **G** | in a fight: the member on Guard | |
@@ -156,7 +156,7 @@ one page.
 | **W** | in a fight: the member Waits | |
 | **Y**, **N** | answer a yes or no question | |
 | **Alt+X**, **Ctrl+C** | quit | |
-| **S**, **T**, **M**, **?** | nothing in play. They seem to be keys for the game's developers | **S** sells plain gear in a shop, **T** empties an open body or chest, **M** is the area map |
+| **S**, **T**, **M**, **?** | nothing in play. They seem to be keys for the game's developers | **S** sells plain gear in a shop, **T** takes what fits from an open body or chest, **M** is the area map |
 | **J**, **K**, **L**, **R** | nothing, like **B**, **D**, **F**, **X** and **Z** | the Journal, the Keys page, the combat log, [the squares in reach](FEATURES.md#squares-in-reach) |
 | **Alt+F1**, **Alt+F2**, **Alt+F4**, **=** | in the tables, but what they do isn't known | |
 
@@ -177,7 +177,7 @@ a 20 rolls the same damage as any other. Only three things multiply an attack's 
 
 ## Helpless targets take double
 
-(The mod: an attack on a helpless creature hits automatically, for normal damage: [held targets](FEATURES.md#held-targets).
+(The mod: an attack on a helpless creature hits automatically, unless a mirror image takes the blow, and does normal damage: [held targets](FEATURES.md#held-targets).
 That is the rule of AD&D 2nd Edition.)
 
 A creature is helpless while it is **Paralyzed** (Hold Person, Hold Monster, a sand howler's gaze, Blood Flow...)
@@ -208,7 +208,7 @@ the weapon hand attacks first in both games.)
 (Checked in both games.)
 
 Each kind of item has a weight. The game's units seem to be tenths of a pound: a dagger weighs 10, a club 30 and a mace 100, and in
-AD&D they weigh 1, 3 and 10 lb. The weight matters in three places:
+AD&D they weigh 1, 3 and 10 lb. In the original game the weight matters in three places:
 
 - **Two heavy weapons** (over 30 each) can't be held in the two hands at once: "Cannot use two heavy
   weapons". The item box says **HEAVY** under a one-handed weapon over 30.
@@ -226,8 +226,8 @@ Wake of the Ravager doesn't have this code at all.
 **With the mod, the same item weighs the same in both games.** In the original sequel 71 of the 102 kinds of item weigh 0, its long swords, armour
 and shields among them. With the mod they weigh as much as Shattered Lands', and keys, gems and rope weigh 0.1 lb. In
 Shattered Lands, the leather chest armour weighs 9.6 lb instead of 75, and the whole suit 15 lb as in AD&D.
-Dragonsbane is the same metal sword of 4 lb in both games, where the original sequel had an obsidian one of 3 lb. No rule
-uses the weight of armour or small things.
+Dragonsbane is the same metal sword of 4 lb in both games, where the original sequel had an obsidian one of 3 lb. With the mod the weight also
+matters to [a thief](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets): most things over 1 lb are too heavy to take from a pocket. No rule uses the weight of armour.
 
 ## Attacks from behind and backstabs
 
@@ -463,8 +463,9 @@ Other things the game does its own way:
 - **Enlarge** adds 10% a caster level to all of a melee hit's
   damage, STR's bonus and the weapon's plus included, rounded down. (The mod: [only the weapon's
   dice](FEATURES.md#enlarge-multiplies-the-weapons-dice-only).)
-- **Shillelagh, Flame Blade and Spiritual Hammer** need an empty hand. With a
-  weapon ready the game says "Failed, weapon in hand" and nothing happens.
+- **Shillelagh, Flame Blade and Spiritual Hammer** need an empty right hand. With a
+  weapon ready the game says "Failed, weapon in hand" and nothing happens. (In Wake either hand
+  will do for the first two, and Spiritual Hammer goes into the missile slot.)
 - **Death spells** (Slay Living, Dismissal) do the target's HP + 10 on a failed save.
 - **Summonings fail in the arena** ("Your summoning goes unanswered").
 - **A spell's area catches its caster too.** Cilla's Scare made her Afraid, and her Fireball, cast at a Slig next to her, killed her.
@@ -510,7 +511,7 @@ kits page](KITS.md).
 | Flame Blade | a blade of fire, 1d4+6; 4 rounds + 1 per 2 levels | a Flame Blade in an empty hand, like Shillelagh; 1d4+4 (the mod: +2 against undead) |
 | Hold Person | rigid; 2 rounds a level; save | Paralyzed on a failed save, 2 rounds a level; it works only on humans, dwarves, elves, half-elves, half-giants, halflings and muls, never on a thri-kreen or a monster (they don't even roll a save) |
 | Resist Fire, Resist Cold | half damage, +3 on saves; 1 round a level | +3 on saves against fire (cold) spells, and half the damage of a spell that is all fire (cold); the log: the effect, and "(halved: ...)" on the damage |
-| Spiritual Hammer | a hammer that hits +1 monsters | a Spiritual Hammer in an empty hand, as Shillelagh, +1 at any level; lasts 3 rounds and 1 more for each level (the mod: +1 at caster levels 1-6, +2 at 7-12 and +3 from 13th) |
+| Spiritual Hammer | a hammer that hits +1 monsters | a Spiritual Hammer in an empty hand, as Shillelagh, +1 at any level; lasts 3 rounds and 1 more for each level (the mod: +1 at levels 1-6 of the wielder's highest class, or a human's present one, +2 at 7-12 and +3 from 13th) |
 | Bestow Curse | −4 on attacks and saves; save; permanent | Cursed: −1 to hit only, with no save, and gone by the target's next turn (the mod: [as the manual](MAGIC.md#what-priest-spells-do)) |
 | Cause Blindness or Deafness | blind or deaf; save | Blind (AC 4 worse, −2 initiative, no spells needing sight) on a failed save, until cured |
 | Cause Disease | saps STR and HP; save | Diseased on a failed save: nothing is lowered; a STR something else lowered stays down until it is cured |
@@ -574,7 +575,7 @@ For each creature the game rolls a d20 and needs 10 + 3 x (column − row) or mo
 - If the number needed is 22, it becomes 20. If it is higher, the cleric can't succeed. If it is 1 or less, the cleric always does.
 
 A roll that succeeds **destroys** the creature (it takes 1000 damage). Otherwise nothing happens, because in the game undead never flee.
-The try ends the cleric's turn. The description says "May be used once per creature", but on the next turn the same cleric can try the same creature again.
+The try ends the cleric's turn. The description in Shattered Lands says "May be used once per creature", but on the next turn the same cleric can try the same creature again.
 
 The steps of 3 are those of AD&D's table. These things differ:
 
@@ -595,15 +596,15 @@ rounds (Afraid)` ([where in the code](https://github.com/daaki85/darksun-obsidia
 Psionic powers go through the same code as the spells, with the same kind of records for damage, saves and
 effects. So the dice log treats them like spells. Some things are their own:
 
-- **Level.** Only Flesh Armor grows with the psionicist level. The other
-  powers work the same for everyone who has them, though a power of a higher
+- **Level.** In the original games only Flesh Armor grows with the psionicist level. With
+  the mod it goes by the roll of its power check. The other powers work the same for everyone who has them, though a power of a higher
   level stands up better to Dispel Magic.
 - **PSP.** A power costs its PSP to use. Kept-up powers (Inertial Barrier,
   Biofeedback, Graft Weapon...) cost more PSP at the start of each round. When the PSP run short, the
   power drops. The log shows every change in a party member's PSP
   (` K'ratchek spends 18 PSP (52 -> 34)`).
 - **The power check.** Each use needs a d20 at or under the power's score. A 1 always works and a 20 always fails. A failure says "psionic
-  power check fails" and costs half the PSP. The score is an ability plus the power's own adjustment, from −1 (Lend Health) to −7 (Mind Blank).
+  power check fails" and costs half the power's starting PSP, rounded down (1 for both Dominations, none for Enhanced Strength). The score is an ability plus the power's own adjustment, from −1 (Lend Health) to −7 (Mind Blank).
   The ability is CON for most psychometabolism and psychokinesis, WIS for telepathy, Disintegrate and Enhanced Strength, and INT for Superior
   Invisibility, Mind Bar and Synaptic Static.
 - **Synaptic Static** disturbs everyone else's powers within 90 yards, friend or foe.
@@ -631,7 +632,8 @@ effects. So the dice log treats them like spells. Some things are their own:
 
 ### Each power against the manual
 
-What the game does with each power, next to the manual's text. The dice log also shows every use's power check and the PSP spent, and
+What the game does with each power, next to the manual's text. For Inertial Barrier, Synaptic Static, Life Draining, Energy Containment and Mind Bar, this table and the section above tell what
+they do with the mod. [The game's bugs](GAME-BUGS.md#rules-it-got-wrong) tells what the original does. The dice log also shows every use's power check and the PSP spent, and
 the save if the power allows one.
 
 | Power | The manual | The game | The log |
@@ -652,7 +654,7 @@ the save if the power allows one.
 | Cell Adjustment | heals wounds, cures diseases | heals 2 HP (the mod: 1d4) and ends Diseased | the HP regained, the 1d4 and the cure |
 | Displacement | attacks miss the image; AC −2 | AC −2 | the effect |
 | Enhanced Strength | STR up to 24, cost twice the points | STR 24 (a higher one kept), cost (24 − STR) × 2 | the effect and the PSP |
-| Flesh Armor | armour by level, no penalties | AC 10 − psionicist level at best; without psionicist levels it does nothing (the mod: [the power check picks the AC](MAGIC.md#psionics)) | the effect with its AC, and the AC the check gave |
+| Flesh Armor | armour by level, no penalties | AC 10 − psionicist level at best; without psionicist levels it does nothing (the mod, for everyone: [the power check picks the AC](MAGIC.md#psionics)) | the effect with its AC, and the AC the check gave |
 | Graft Weapon | +1 to hit, can't switch weapons | +1 to hit and +1 damage; stops picking pockets, locks and climbing | the effect, and both bonuses |
 | Lend Health | gives HP, within both maximums | gives the target's missing HP, keeping the user at 5 or more | the HP both ways |
 | Share Strength | gives STR at 2 for 1 | target + a, user − 2a (a up to 24 − its STR and (the user's STR − 3) / 2) | the effects (not the amount) |
@@ -734,7 +736,8 @@ always rolls. (The mod: [the best does](GAME-BUGS.md#thief-skills).)
 
 - hide in shadows and move silently in fights ([backstabs](FEATURES.md#hiding-in-shadows-to-backstab));
 - move silently when a pocket isn't picked ([Picking pockets](FEATURES.md#picking-pockets));
-- read languages when a [Shinobi](KITS.md#thief-kits) reads a scroll, and when a thief reads [old
+- read languages when a [Shinobi](KITS.md#thief-kits) reads a scroll or, in the sequel, a spellbook, when [any other thief
+  from level 21](MAGIC.md#a-thiefs-illusions-in-wake) who isn't a preserver too reads a spellbook there, and when a thief reads [old
   writing](FEATURES.md#reading-old-writing): a book in Shattered Lands and two texts in the sequel.
 
 The scripts also make 3 ability checks (a d20 under the ability): CHA twice and STR once. The Loader's developer tools list every check with the
@@ -792,7 +795,7 @@ In Teaquetzl, the Bowyer keeps an archery target. His script decides each shot b
   2** (rounded down; 2 if DEX is under the distance). A roll less than 5 under
   that number hits the outer ring, less than 10 under it the inner ring, and 10
   or more under it the centre.
-- For a centre from **more than 13 squares**, with the Bowyer **within 25** of
+- For a centre from **more than 13 squares**, with the Bowyer **less than 25** from
   the archer, he gives **6 Arrows +2**, once a game.
 
 So a centre from 14 squares needs DEX 17 or more:

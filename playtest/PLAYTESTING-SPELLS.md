@@ -9,6 +9,7 @@ game's pixels (320x200). Wake of the Ravager: [its spells](RESEARCH-RAVAGER.md#i
   teaches the spells, fills every slot and sets each of the member's casting classes to level 9. Lex, #0, is the preserver there, and Ester, #2,
   the priest. It prints the pages the LEVEL button will offer (`0 Wizard: LEVEL pages [1, 3]`), and names the spells outside the caster's spheres
   ("cast at level 0"). `hp.py 150` keeps the foes up. Give it the spell's number, not the SPIN chunk (the spell + 1).
+- **Cat's Grace out of a fight**, in either game: [the steps](logs/2027-01-01-prime-bonus-and-cats-grace.md).
 - **In a fight**: U, or the USE button (24,17), opens the USE screen for the one whose turn it is. Page to the spell (LEVEL at 196,171) and click its
   icon. The screen closes and gives an aiming pointer, with the spell's range drawn as a ring of beads. A click on a figure inside casts.
 - **Out of a fight**: U, the caster's portrait (Cermak 66,108), the icon (177,59 the first), then the target's portrait on the same screen (Gerakis
@@ -180,6 +181,8 @@ game's pixels (320x200). Wake of the Ravager: [its spells](RESEARCH-RAVAGER.md#i
   CLERIC or MAGE. Take a picture before pressing it (2026-12-30, [log](logs/2026-12-30-psionic-powers.md)).
 - **A power given in memory**: `setmem.py power=M:P` in Shattered Lands; in the sequel `ravkits.py power M P 2`. Its byte 8 gives
   a rank of 4, which adds 3 to every score the dice log shows and spoils a test of Synaptic Static.
+- **The AC a power gives**: press I on the member's turn (in a fight the inventory shows that member alone) and read AC there
+  ([log](logs/2027-01-01-flesh-armor-psionicists.md)).
 - **A power aimed at a party member**: the game refuses a member as a power's target: "can't cast X
   there"; the member's creature +1Dh/+1Eh made 2/2 (a foe's) takes the click ([the defence modes'
   play](logs/2026-12-04-psionic-defence-modes.md)). Wake of the Ravager's side, and aiming a spell in

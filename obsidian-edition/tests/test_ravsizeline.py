@@ -109,6 +109,7 @@ class SizeLineTests(unittest.TestCase):
         self.assertEqual(box("1D8", 73), "1D8/1D12")
         self.assertEqual(box("1D10+1", TWOHAND_SWORD), "1D10+1/3D6+1")
         self.assertEqual(box("1D10+1", BONE_GREAT_SWORD), "1D10+1/3D6+1")
+        self.assertEqual([box("1D10-1", 61), box("1D8+1", 39)], ["1D10-1/1D12-1", "1D8+1"])  # (the lotulis and double spear, by kind)
         self.assertEqual(box("2D4", SHILLELAGH), "1D6+1/2D4")
         # (Moonlight, moonlight.py: one die by day, two at night)
         self.assertEqual([box(line, ravager.MOONLIGHT_OWN) for line in ("1D8+2", "2D8+4")],

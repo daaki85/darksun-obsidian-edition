@@ -83,9 +83,6 @@ def blurb_of(data, name):
 
 
 class ItemRows(unittest.TestCase):
-    def test_cosmic_scepter(self):
-        self.assertIn("runes", widesheet.BLURBS["cosmic scepter"])
-
     def setUp(self):
         widesheet._kinds.clear()
         self.sword = specialize._TYPES["long sword"][1]
@@ -138,6 +135,15 @@ class ItemRows(unittest.TestCase):
         self.assertEqual(row[1], [2, 2, 2, 2])
         self.assertIn("One more attack a round, for the same damage", row[3])
 
+    def test_the_rainbow_spells_bow_takes_both_hands(self):
+        """A bow by its item type's two-handed bit, though it has no weapon kind: its box says 2 (Recompiled's #563)."""
+        data = Data([(87, 1)], [1, 1, 1, 8])
+        data.NAMES, data.TWO_HANDED = {1: "Rainbow"}, {87}
+        with mock.patch.object(game, "RULES_IN_FORCE", game.RULE_WEAPON_TRAITS):
+            out = rows(widesheet.item_rows(data))[1]
+        self.assertEqual(out["Rainbow"][:2], ("", [2, 2, 2, 2]))
+        self.assertIn("shimmering color", blurb_of(data, "Rainbow"))
+
     def test_pack_names(self):
         """The vulture's blurb hints at a meal while the cooked vulture switch is on."""
         self.assertEqual(widesheet._worn_key(bytes(20), "Shovel"), "shovel")
@@ -184,6 +190,26 @@ class ItemRows(unittest.TestCase):
         self.assertEqual(names, ["", "", "", ""])
         self.assertEqual(out["Kreenfang"][1:3], ([2, 2, 2, 2], ""))
 
+    def test_two_things_of_one_name(self):
+        """A spell's scroll and the story's are both "Scroll" (Recompiled's #579): whichever comes first, each has its
+        words, the later one's sent after the powers by its type and name. None are sent where the names tell."""
+        plain, spell = (widesheet.BLURBS[key].encode() for key in ("rolled scroll", "spell scroll"))
+        size = struct.calcsize(widesheet.ITEM_ROW)
+        for records, first, other, item_type in (([(60, 9), (96, 9), (96, 9)], plain, spell, 96), ([(96, 9), (60, 9)], spell, plain, 60)):
+            with self.subTest(first=first):
+                data = Data(records, [1] * 4)
+                with mock.patch.dict(Data.NAMES, {9: "Scroll"}), mock.patch.dict(widesheet._kinds, clear=True):
+                    raw = widesheet.item_rows(data)
+                self.assertEqual(struct.unpack_from("<H", raw, 68)[0], 1)
+                self.assertEqual(struct.unpack_from(widesheet.ITEM_ROW, raw, 70)[6].rstrip(b"\0"), first)
+                after = raw[70 + size:]
+                self.assertEqual(after[:6], b"PWR1\0\0")
+                self.assertEqual(after[6:12], b"TXT1\1\0")
+                self.assertEqual((struct.unpack_from("<HH", after, 12), after[16:].rstrip(b"\0")), ((item_type, 9), other))
+                self.assertEqual(len(after), 16 + 128)
+        with mock.patch.object(game, "RULES_IN_FORCE", 0):
+            self.assertTrue(widesheet.item_rows(self.data).endswith(b"TXT1\0\0"))
+
     def test_traits_fit(self):
         """Every trait's text fits its field, in letters the game's font has."""
         for heading, sentence, info, _ in widesheet.TRAITS.values():
@@ -205,7 +231,8 @@ if __name__ == "__main__":
 class PackAndWorn(unittest.TestCase):
     def test_keys(self):
         """The things that are neither weapon nor armour, by type (SL's scrolls and wands), slot and name."""
-        for item_type, name, slot, key in ((96, "Wall of Fog", 0, "spell scroll"), (99, "Ego Whip", 0, "psionic"),
+        for item_type, name, slot, key in ((96, "Wall of Fog", 0, "spell scroll"), (96, "Scroll", 0, "spell scroll"),
+                                           (60, "Scroll", 0, "rolled scroll"), (99, "Ego Whip", 0, "psionic"),
                                            (70, "Metal Detection", 0, "wand"), (60, "Llod's Rod", 0, "rod"),
                                            (60, "Metal Rod", 0, "metal rod"), (60, "Messenger's Scroll", 0, "rolled scroll"),
                                            (96, "Messenger's Scroll", 0, "rolled scroll"), (96, "Unsent Letter", 0, "rolled scroll"),

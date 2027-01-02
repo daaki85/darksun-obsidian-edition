@@ -28,6 +28,31 @@ class DotsTest(unittest.TestCase):
         picture = icons.encode(still.shone(self.ROWS, still.GREEN, PALETTE, False))
         self.assertIs(still.area_icon(picture, "braxat-shield", PALETTE, False), picture)
 
+    def test_an_icon_in_the_grounds_ripple_gets_a_shine(self):
+        """Every item a player makes magic in the area editor shines (Daaki's ask, 2027-01-01): one copied from the Living Cloak lay still."""
+        rows = [[224 + (x + y) % 16 if x < 4 else 150 + y for x in range(8)] for y in range(8)]
+        self.assertFalse(still.still(rows, False))
+        made = icons.decode(still.area_icon(icons.encode(rows), None, PALETTE, False))
+        self.assertGreaterEqual(sum(lit(made, False)), still.LEAST)
+
+    def test_the_makers_choice_of_color_or_none(self):
+        """A player chooses an item's shine in the map editor (Daaki's ask, 2027-01-01)."""
+        palette = [(i, 255 - i, i // 2) for i in range(256)]
+        shining = {sequel: still.shone(self.ROWS, still.GREEN, palette, sequel) for sequel in (False, True)}
+        ripple = [[224 + (x + y) % 16 if x < 4 else 150 + y for x in range(8)] for y in range(8)]
+        for sequel in (False, True):
+            for rows in (self.ROWS, shining[sequel], ripple):
+                for chosen, color in still.SHINES.items():
+                    picture = still.area_icon(icons.encode(rows), None, palette, sequel, chosen)
+                    made = (sequelicons if sequel else icons).decode(picture)
+                    with self.subTest(sequel=sequel, chosen=chosen):
+                        if chosen == "none":
+                            self.assertFalse({p for row in made for p in row} & (ravshine.CYCLED if sequel else ravshine.SL_CYCLED))
+                            continue
+                        counts = lit(made, sequel)
+                        self.assertEqual([i for i, n in enumerate(counts) if n], [color])
+                        self.assertGreaterEqual(counts[color], still.LEAST)
+
     def test_every_named_color_is_an_areas_icon(self):
         self.assertLessEqual(set(still.AREA_COLORS), set(areaitems.ICONS))
 
@@ -85,3 +110,17 @@ class GameTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_each_choice_has_a_picture_of_its_own():
+    """Recompiled knows a picture by its numbers: two blades alike but for their shine blended (2027-01-01)."""
+    from dsloader import icons, sequelicons
+    palette = [(i, i, i) for i in range(256)]
+    for sequel in (False, True):
+        for run in still.runs(sequel):
+            picture = icons.encode([[None] * 16] + [[None, *run[:5], *range(200, 206), *[None] * 4] for _ in range(6)] + [[None] * 16] * 9)
+            made = [still.area_icon(picture, None, palette, sequel, shine, moves)
+                    for shine in (None, *still.SHINES) if shine != "none" for moves in (None, *still.MOVES)]
+            assert len(set(made)) == len(made) == 24
+            rows = (sequelicons.decode if sequel else icons.decode)(made[-1])
+            assert {p for row in rows for p in row if p is not None and p < 200} <= set(still.runs(sequel)[still.BLUE])

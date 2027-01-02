@@ -40,8 +40,8 @@
   and Stillwater, a bone short sword +1, in the chest Chaya gives as her apology (psionicists',
   alone or with a cleric's); the game's own Polearm +1, which it defines but never places or gives,
   on Seref, the Draj agent at the Elven Caravan (where the cluebook puts it); Linebreaker, a metal
-  polearm +2, on the Troop Leader; Thornwall, a
-  bone polearm +1, on the slave pens' weapon rack once Semyon has told of it (semyon.ship).
+  polearm +2, on the Troop Leader; Spellthorn, a double spear +1 (up to 3.0.8 a bone polearm +1 called Thornwall: the
+  ready-made Gerakis's weapon spec, Daaki's ask, 2027-01-01), on the slave pens' weapon rack once Semyon has told of it (semyon.ship).
 - Magic shields, which the game has two of (the Drake Shield +1 and El's Shield +2, both
   leather): Gutterward, a wooden shield +1, on a skeleton in the warrens (one of the region's
   three, given an object of its own: the skeletons of five regions share theirs); Ironbulwark, a
@@ -117,17 +117,17 @@ OBSIDIAN_AXE_2 = ((game.OBSIDIAN_AXE_TYPE, GLASSHEWER, 0x10000 - 2556, 2 * PLUS_
 GREAT_AXE_2 = ((game.METAL_GREAT_AXE_TYPE, HEADSMAN, 0x10000 - 2558, 2 * PLUS_VALUE), 2)
 # the weapons for those who had too few magic ones: an air cleric's dagger +2 (DSCLOG's own type: no dagger
 # of the game's is an air cleric's), an obsidian and a bone short sword +1 (a psionicist's, alone or
-# with a fire, earth or water cleric's), a metal polearm +2 and a bone one +1 (the game has no
-# polearm to find)
-GALEFANG, MINDSHARD, STILLWATER, LINEBREAKER, THORNWALL = 0x15C, 0x15D, 0x15E, 0x15F, 0x160
+# with a fire, earth or water cleric's), a metal polearm +2 (the game has no polearm to find) and a
+# double spear +1
+GALEFANG, MINDSHARD, STILLWATER, LINEBREAKER, SPELLTHORN = 0x15C, 0x15D, 0x15E, 0x15F, 0x160
 NAMES.update({GALEFANG: b"Galefang", MINDSHARD: b"Mindshard", STILLWATER: b"Stillwater", LINEBREAKER: b"Linebreaker",
-              THORNWALL: b"Thornwall"})
+              SPELLTHORN: b"Spellthorn"})
 AIR_DAGGER_2 = ((game.AIR_DAGGER_TYPE, GALEFANG, 0x10000 - 2564, 2 * PLUS_VALUE), 2)
 OBSIDIAN_SHORT_SWORD_1 = ((game.OBSIDIAN_SHORT_SWORD_TYPE, MINDSHARD, 0x10000 - 2566, PLUS_VALUE), 1)
 BONE_SHORT_SWORD_1 = ((game.BONE_SHORT_SWORD_TYPE, STILLWATER, 0x10000 - 2568, PLUS_VALUE), 1)
 POLEARM_2 = ((game.METAL_POLEARM_TYPE, LINEBREAKER, 0x10000 - 2570, 2 * PLUS_VALUE), 2)
 BONE_POLEARM = 19  # (the game's Polearm, of bone)
-BONE_POLEARM_1 = ((BONE_POLEARM, THORNWALL, 0x10000 - 2572, PLUS_VALUE), 1)
+SPELLTHORN_1 = ((game.DOUBLE_SPEAR_TYPE, SPELLTHORN, 0x10000 - 2762, PLUS_VALUE), 1)
 # (the game's own Polearm +1, its object 1577: the game defines it but never places or gives it; the
 # cluebook has it in the Elven Caravan. Carried by Seref, the Draj agent there, and so by the Seref
 # its scripts make for his encounter on the road (171's 25h makes a copy of his object, 203))
@@ -668,7 +668,7 @@ MAGIC: Tuple[Gift, ...] = (
     # scrolls), Stillwater in the chest Chaya gives as her apology (its object made by her script,
     # with the Sling +2, the Grapes of Bless and the obelisk's gem), Linebreaker on the Troop
     # Leader; the slave pens' weapon rack an object of its own (the Lower Castle's rack is the same
-    # object), with its two bone polearms and a metal javelin (the user's, 2026-11-25): Thornwall comes
+    # object), with its two bone polearms and a metal javelin (the user's, 2026-11-25): Spellthorn comes
     # onto it only once Semyon has told of the shipment (semyon.ship), so the data gives it nothing of
     # that (a save from 2.13.4 or earlier has it there)
     Gift("Rogue Shaman", (weapon(*AIR_DAGGER_2),), (77,), 0x0F),

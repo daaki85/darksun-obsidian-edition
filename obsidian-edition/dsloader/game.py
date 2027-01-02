@@ -1131,8 +1131,7 @@ FLESH_ARMOR_BEST = 8  # (the best the power check rolls: AC 2)
 
 
 def flesh_armor_roll(roll: int, score: int) -> int:
-    """How far below AC 10 a power check that works puts the Flesh Armor of someone without psionicist
-    levels, by the book's table (The Complete Psionics Handbook, p. 60): a 1 AC 9, a 2 AC 8, 3-4 AC 7, 5-6
+    """How far below AC 10 a power check that works puts its user's Flesh Armor, by the book's table (The Complete Psionics Handbook, p. 60): a 1 AC 9, a 2 AC 8, 3-4 AC 7, 5-6
     AC 6, 7-8 AC 5, 9-10 AC 4, 11 and up AC 3; the power score itself 1 better (SHARED_flesh_armor)."""
     return (1 if roll == 1 else min((roll + 3) // 2, 7)) + (roll == score)
 # the others the game's AC routine counts (7C557h: GameData.attack_ac)
@@ -1251,7 +1250,7 @@ def con_share(sheet: bytes, bonus: int, groups: Dict[int, int], last_die: Dict[i
     more than one class, as Demihuman Deities (TSR 1998) has them: each hit die so far with CON's
     bonus on it, in the total the game keeps (the sheet's +0Ah: the dice), the total divided by the
     classes. BONUS is a warrior's (LEVEL_HP_CON_BONUS for CON), on every die if a class is a
-    warrior's (group 1), else at most +2; GROUPS each class's hit point group, LAST_DIE each group's
+    warrior's (group 1), else at most +2; GROUPS each class's hit point group, LAST_DIE each class's
     last level that rolls a die. That is (total + bonus x dice) / classes less total / classes,
     the total as the game scales it for lost levels. One class: None (the game's own)."""
     n = class_share(sheet)
@@ -1264,7 +1263,7 @@ def con_share(sheet: bytes, bonus: int, groups: Dict[int, int], last_die: Dict[i
         total = int(total * levels / before)
     classes = [(c, sheet[SHEET_LEVELS + i]) for i, c in enumerate(sheet[SHEET_CLASSES:SHEET_CLASSES + 3])
                if 0 < c < 32 and groups.get(c) is not None]
-    dice = sum(min(level, last_die.get(groups[c], level)) for c, level in classes)
+    dice = sum(min(level, last_die.get(c, level)) for c, level in classes)
     if not any(groups[c] == WARRIOR_GROUP for c, _ in classes):
         bonus = min(bonus, 2)
     return int((total + bonus * dice) / n) - int(total / n)
@@ -1512,6 +1511,7 @@ class GameData:
         self.dance: Dict[int, int] = {}  # each party member's Battle Dancer's dance now (+1, -1: dance.py)
         self.beasts: Dict[int, str] = {}  # each druid in a beast's shape now: which (shapeshift.py) ...
         self.sting_saves: Sequence[int] = (0,) * PARTY_SIZE  # ... and what a foe adds to its save against each one's sting
+        self.two_heads = None  # (whom a double spear confuses and who parries with a lotulis: twoheads.TwoHeads)
         self.proficient = None  # (what each member's proficiencies do in this fight: proficiencies.Proficiencies ...
         self.camouflaged: Collection[int] = ()  #   ... and those hidden the better for theirs)
         self.wild: Dict[int, bool] = {}  # each Wild Fury (or Gerakis) fighting wild this fight: whether its check passed (wild.py)
@@ -1724,12 +1724,16 @@ class GameData:
         """combatant_name for what a blow is struck at: SCENERY for a thing on the map with no name of its own (the
         arena's bone fence, a door), which the game strikes when it stands before the enemy."""
         from . import locks
-        name = self.combatant_name(combatant)
+        name = self.breaks_at_once(combatant) or self.combatant_name(combatant)
         if name != "?" or not 0 <= combatant < THINGS:
             return name
         kind = self.guest.read((self.load_seg + COMBATANTS_SEG) * 16 + COMBATANTS_OFF + combatant * 3, 1)
         obj = self.guest.read(self.ds * 16 + locks.THING_OBJECT + combatant * locks.THING_SIZE, 2)
-        return SCENERY if kind in (b"\0", b"\1") and any(obj) else name
+        return SCENERY if kind in (b"\0", b"\1", b"\5") and any(obj) else name  # (5: one with a picture that moves)
+
+    def breaks_at_once(self, combatant: int) -> str:
+        """The name of a thing that any attack breaks, whatever its d20 (the sequel's: RavGameData); "" for anything else."""
+        return ""
 
     def thing_name(self, thing: int) -> str:
         """The name of an item among the things on the map (the Bowyer's archery target, shot at as a foe is); "" for none."""
@@ -2815,10 +2819,11 @@ class GameData:
         return self.effect_level(creature, ENLARGE_EFFECT) or 0
 
     def flesh_armor_strength(self, creature: int) -> Optional[int]:
-        """How far below 10 the Flesh Armor on a creature puts its AC: the caster's psionicist levels,
-        or for one without any what the power check rolled, which the helpers keep in the effect's
-        record (+9: SHARED_flesh_armor); None without one."""
-        return self.effect_level(creature, EFFECT_FLESH_ARMOR) or self.flesh_armor_rolled(creature)
+        """How far below 10 the Flesh Armor on a creature puts its AC: what the power check rolled, which
+        the helpers keep in the effect's record (+9: SHARED_flesh_armor), or the psionicist levels where
+        the record has none (put on before the helpers kept it); None without one."""
+        rolled = self.flesh_armor_rolled(creature)
+        return rolled or self.effect_level(creature, EFFECT_FLESH_ARMOR) or rolled
 
     def flesh_armor_rolled(self, creature: int) -> Optional[int]:
         """What the power check rolled for the Flesh Armor on a creature (1 to 8, below AC 10), 0 where
@@ -2963,6 +2968,7 @@ class GameData:
                 parts.append(("Wild Fighting", kits.WILD_TO_HIT_MOD))
             if self.proficient is not None:  # (Tactics and the like: DSCLOG's PROF_HIT_T)
                 parts += self.proficient.to_hit(creature, None, None, self.proficient.number)
+                parts += self.proficient.close(creature, struct.unpack_from("<H", item, ITEM_TYPE)[0], missile)
             if missile and halfling_shot(self.sheet(creature), struct.unpack_from("<H", item, ITEM_TYPE)[0]):
                 parts.append(("halfling", 1))
             if struct.unpack_from("<H", item, ITEM_NAME)[0] == FINE_BOW_NAME:  # (DSCLOG's FINE_HIT)
@@ -3031,6 +3037,7 @@ class GameData:
                     parts.append(("Wild Fighting", kits.WILD_TO_HIT_MOD))
                 if self.proficient is not None:
                     parts += self.proficient.to_hit(creature, None, None, self.proficient.number)
+                    parts += self.proficient.close(creature, None, False)
             parts = [(why, n) for why, n in parts if n]
             out.append(WeaponHit(-1, -1, "unarmed", base - sum(n for _, n in parts), parts))
         return out
@@ -3467,7 +3474,9 @@ class GameData:
         group = self.level_hp_group(cls)
         if group is None:
             return None
-        return LevelHp(*self.guest.read((self.load_seg + LEVEL_HP_SEG) * 16 + group * 4, 3))
+        rule = LevelHp(*self.guest.read((self.load_seg + LEVEL_HP_SEG) * 16 + group * 4, 3))
+        # (a thief rolls a die to 10th, where the game's group, the psionicists' too, stops at 9th: the helpers' HD_CON)
+        return rule._replace(dice_levels=10) if cls == THIEF and rule.dice_levels == 9 else rule
 
     def level_hp_minimum(self, con: int) -> int:
         return self.guest.read((self.load_seg + LEVEL_HP_SEG) * 16 + 0x38 + min(max(con, 0), 25), 1)[0]

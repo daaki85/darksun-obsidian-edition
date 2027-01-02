@@ -85,7 +85,7 @@
           "answers": [{"text": "  It's true. The sickness is over.", "next": "home"}, {"text": "Goodbye."}]
         },
         {
-          "text": "Did you find Ylakez? Is she all right?",
+          "text": "Is Ylakez all right? I keep thinking about the guards.",
           "if": ["Ylakez dead", "News"],
           "unless": "Death told",
           "answers": [{"text": "  She's dead.", "next": "dead"}, {"text": "Goodbye."}]
@@ -99,7 +99,7 @@
           ]
         },
         {
-          "text": "Did you find Ylakez? Is she all right?",
+          "text": "Is Ylakez all right? I keep thinking about the guards.",
           "if": ["Met Ylakez", "News"],
           "answers": [
             {"text": "  She's fine. She's hiding with the weavers.", "next": "fine"},
@@ -305,7 +305,7 @@
                                                     ],
                                                     "else": [
                                                       {
-                                                        "message": "The cells in Draj are still full. Nobody has come to let the people out."
+                                                        "message": "Nobody gets out of the cells in Draj. Their gates are still shut."
                                                       }
                                                     ]
                                                   }
@@ -1105,7 +1105,7 @@
         },
         {
           "id": "gt-who",
-          "text": "Cocoton does. Diatlaxi did. He led us before me, and he told me to act like a great wizard.",
+          "text": "Cocoton does. So did Diatlaxi, when he led us. He told me to act like a great wizard.",
           "answers": [
             {"text": "  Who else knows?", "next": "gt-who"},
             {

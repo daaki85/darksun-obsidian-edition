@@ -24,7 +24,7 @@ may name the part it is about (**Fixed: the game**, **Fixed: DSCLOG**) or say
 where the changes came from, in brackets.
 
 Releases, newest first (2.20.0 and older in the archive):
-[3.0.8](#pull-request-2067-merged-2027-01-01) (#2067), [3.0.7](#pull-request-2026-merged-2026-12-31) (#2026), [3.0.6](#pull-request-2016-merged-2026-12-30) (#2016), [3.0.5](#pull-request-2005-merged-2026-12-30) (#2005), [3.0.4](#pull-request-1907-merged-2026-12-29) (#1907), [3.0.3](#pull-request-1884-merged-2026-12-29) (#1884), [3.0.2](#pull-request-1880-merged-2026-12-28) (#1880), [3.0.1](#pull-request-1855-merged-2026-12-27) (#1855), [3.0.0](#pull-request-1206-merged-2026-12-26) (#1206), [2.21.7](#pull-request-1155-merged-2026-12-19) (#1155), [2.21.6](#pull-request-919-merged-2026-12-18) (#919), [2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
+[3.0.9](#pull-request-2124-merged-2027-01-02) (#2124), [3.0.8](#pull-request-2067-merged-2027-01-01) (#2067), [3.0.7](#pull-request-2026-merged-2026-12-31) (#2026), [3.0.6](#pull-request-2016-merged-2026-12-30) (#2016), [3.0.5](#pull-request-2005-merged-2026-12-30) (#2005), [3.0.4](#pull-request-1907-merged-2026-12-29) (#1907), [3.0.3](#pull-request-1884-merged-2026-12-29) (#1884), [3.0.2](#pull-request-1880-merged-2026-12-28) (#1880), [3.0.1](#pull-request-1855-merged-2026-12-27) (#1855), [3.0.0](#pull-request-1206-merged-2026-12-26) (#1206), [2.21.7](#pull-request-1155-merged-2026-12-19) (#1155), [2.21.6](#pull-request-919-merged-2026-12-18) (#919), [2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
 (#94), [2.17.0](CHANGELOG-archive.md#pull-request-93-merged-2026-11-11) (#93),
 [2.16.1](CHANGELOG-archive.md#pull-request-91-merged-2026-11-11) (#91), [2.16.0](CHANGELOG-archive.md#pull-request-90-merged-2026-11-11)
 (#90), [2.15.0](CHANGELOG-archive.md#pull-request-89-merged-2026-11-10) (#89),
@@ -56,6 +56,222 @@ Releases, newest first (2.20.0 and older in the archive):
 [1.2.0](CHANGELOG-archive.md#pull-request-30-merged-2026-10-08) (#30),
 [1.1.0](CHANGELOG-archive.md#pull-request-18-merged-2026-10-06) (#18),
 [1.0.0](CHANGELOG-archive.md#pull-request-12-merged-2026-10-02) (#12).
+
+## Pull request #2124 ([merged 2027-01-02](https://github.com/daaki85/darksun-obsidian-edition/pull/2124))
+
+Obsidian Edition 3.0.9 ([release notes](release-notes/v3.0.9.md)). With Dark Sun Recompiled 0.3.9 alpha.
+
+**The walk arrow comes back after a rest** (both games, branch `claude/walk-after-rest`; Daaki's ask, 2027-01-01)
+
+- **Changed**: after a rest or a wait at a fire ring the pointer goes from the eye back to the walk arrow. The games stop the clock while the eye is up, so
+  a party that had rested stood in a paused game until the player right-clicked. `REST_DUE` in both helpers.
+
+**The HD-2D view, an option** (both games on Dark Sun Recompiled, branch `claude/hd2d-view`; Daaki's choice, 2027-01-01)
+
+- **New**: **HD-2D view** on the Options tab, off at first: walls, trees and tents stand up in 3D, and **F7** changes the angle. By ElWardoLoco, Preserver Engine
+  project (MIT licence). It needs the Dark Sun Recompiled release that has the view (its branch `claude/hd2d-view`).
+- **Dev**: the setting `recompiled_hd2d`, passed on as `DS_HD2D=2`.
+
+**Three faults from Codex's fourth playtest** (both games, branch `claude/round-four-faults`; issues #2097, #2100 and #2101)
+
+- **Fixed: the fight recap gave a kill to the wrong member.** When a creature's resistance took all of one member's blow and the next member killed it soon after, the recap and the combat log
+  gave the damage and the kill to the first. A blow that left the creature's hit points alone for the rest of its turn now counts as no damage, and the log says so.
+- **Fixed: the Characters page of a second Loader** (Wake of the Ravager): with another Loader following the game, it showed "Armour: None" on a character in armor, wrong materials, and
+  thief skills without the armor's penalty. It reads the sequel's items as the first Loader does.
+- **Fixed: the bow from the Rainbow spell** says it takes two hands in its box (Wake of the Ravager on Dark Sun Recompiled; its title and text are Recompiled's fix, its issue 563).
+- **Fixed: the message about a wrong folder** asked only for DSUN.EXE with GOG's DOSBox chosen, if Dark Sun Recompiled was installed too. It asks for what the chosen engine needs.
+
+**The manual after Codex's rule-by-rule review** (both games, branch `claude/manual-rule-findings`; issue #2099, its first 86 findings)
+
+- **Docs**: about eighty rules on the pages for kits, classes, weapon specs and magic and in the player's guide are complete or clearer now: who else a rule covers, where it stops, and what differs
+  between the games. Among them: a gladiator can't become a grand master, a Battle Mage with a second class casts in no armour, a Wilderness Avenger gives up Cure Light Wounds,
+  Mind Bar stops only spells and the two Dominations, and an enemy can save against Sanctuary.
+- **Docs: left as it was** until it is seen in play: whether Wake's Cloudkill and Blade Barrier heed a save.
+
+**Codex's fifth playtest** (both games, branch `claude/round-five-faults`; issues #2120, #2121, #2122 and Recompiled's #579)
+- **Fixed: XP after switching saves**: when the Loader was held up while a later save of the same party loaded, the log took the save's XP for a gain and paid
+  the prime requisites' bonus on it. It tells a load by the clock too now. A save can still be missed when its clock is less than
+  about 90 game seconds ahead, or as close to the hour or to a whole number of hours ahead (#2122 stays open for it).
+- **Fixed: the Elder Brain's tank** (Wake of the Ravager): the log called it "?" and the attack that breaks it a miss.
+- **Fixed: a spell scroll's words** (Shattered Lands, Recompiled): its item box had those of a letter or a map.
+- **Not now**, before a game's first build, is no longer reported as a crash (the mend is in Recompiled).
+
+**The manual after Codex's rule-by-rule review, second part** (both games, branch `claude/manual-rules-two`; issue #2099, findings 87 to 172)
+
+- **Docs**: about seventy more rules are complete or clearer, on the pages for the features, the mod's keys and windows, the sequel and the dice log and in the player's guide. Among them: a body keeps what is in
+  it once you put something in, a backstab must be the first attack of the round, fog and flames don't help you leave a fight, a festival takes off up to 10% more, four spells stay behind in
+  a transfer to the sequel, and the cooked vulture gives back hit points, PSP and spells but cures no disease.
+  The patch notes, How the game works, the game's bugs and the area editor's page say the same as those pages again.
+- **Docs: left as it was**: the descriptions of the Loader's options, which repeat the program's words.
+
+**Five faults from Codex's review of the manual** (both games, branch `claude/review-game-faults`; issue #2099)
+
+- **Fixed: Turn Undead's description** (Wake of the Ravager): a right click on its icon in USE showed Sunstrike's, a fire spell. It describes Turn Undead now, as Shattered Lands does.
+- **Fixed: a Scholar's Acid Arrow** is 1 worse to hit in Wake of the Ravager too, as the kit has it and as in Shattered Lands.
+- **Fixed: a thief with a second class** gets the bonus for CON on the tenth hit die (both games). The thief rolls ten dice, but the bonus stopped at nine. Hit points a character has already stay.
+- **Fixed: NO KIT on the creation screen** no longer keeps the kits out of use (both games): one click takes a kit in its place.
+- **Changed: a new thri-kreen's first weapon** (Shattered Lands; Daaki's card, 2027-01-02): the weapon chosen after DONE comes beside the chatkcha, as in Wake of the Ravager. Before, the
+  choice gave the weapon spec and no weapon.
+- **Dev**: new DSCLOG and DSCLOG2. Three patches of Wake's program, `turn_info_*`, bring the button's right click to the game's SPIN 1000, which its compare with an item's powers had kept it from.
+
+**Thornwall is called Spellthorn** (both games, branch `claude/spellthorn-rename`; Daaki's name and story, 2027-01-01)
+
+- **Changed**: the wooden double spear +1 from the slave pens' weapon rack has a new name and a new story, which Alagorn tells in Daaki's words. Its item box in Dark Sun Recompiled
+  has a line of it: the double spear's rule leaves no room for more, and the old line never showed.
+- **Changed: older saves**: items keep a name's number, so the one a saved game holds is renamed too. A bone polearm +1 stays a polearm. There is no second one, and Semyon's reward works as before.
+
+**Stereo sound and an underground echo** (both games, on Dark Sun Recompiled, branch `claude/stereo-and-echo`; Daaki's card, 2027-01-02)
+
+- **New**: attacks, screams and spells are heard from their side of the picture, and those farther away are quieter. Sounds echo a little in caves, mines,
+  tunnels and sewers. Options has a switch for each, **Stereo sound** and **Underground echo**, both on. Dark Sun Recompiled does the work
+  (`runtime/sound_place.c` there). ElWardoLoco's decompile gave the list of the games' places that play a sound.
+
+**"Pehtucl is dead." has to be worked out** (Shattered Lands, branch `claude/mirlon-directions-check`; Daaki's idea and card, 2027-01-01)
+
+- **Changed**: Mirlon can be told of Pehtucl's death only once the party has heard his directions and seen that they lead to Pehtucl's room. Whoever is talking makes one Intelligence
+  check for it, kept in the save, and the dice log shows it. A party that Kurzak has let in on Mirlon's word needs none. After a failed check Mirlon can still lead them there.
+- **New**: the Journal has a quest for it, Mirlon's escape.
+
+**Three faults from Codex's playtest of 3.0.8** (both games, branch `claude/codex-round-three-faults`; issues #2077, #2078 and Dark Sun Recompiled's #549)
+
+- **Fixed: the combat log vanished in a fight** (Wake of the Ravager on Dark Sun Recompiled): Tab stopped and the Loader lost the game once a script put a
+  creature into a running fight, as the Crypt does with its elementals. The mod's patch `target_sides` left its caller by taking the return address
+  off the stack, which a program in C can't follow. It answers in the carry flag now.
+- **Fixed: replies with no words**: two of Kovar's (Wake) and two of Lukyan's (Shattered Lands). Their scripts offered them before putting the words in.
+- **Changed: F6 switches the animations in Shattered Lands**, as the manual has it and as it does in Wake. It only drew the view again. **A** no more
+  switches them in a fight, in either game (Daaki's choice, 2027-01-01).
+- **Docs**: the villagers at work in Teaquetzl never stop, in the unchanged game too.
+
+**Psionic picks skipped at a level up come back** (both games, branch `claude/skipped-psionic-picks`; Daaki's card, 2027-01-01)
+
+- **Changed**: EXIT on PICK A PSIONIC POWER with picks left lost them for good, as in the unchanged games. Now the window opens again with them each time the game is loaded, until they are used.
+- **Dev**: the count is in bits 16-21 of the sheet's +4, beside the species enemy. The level up's pop-up is the helpers' call now (`PSI_LEVEL`).
+
+**The Mind Warrior picks one power a level and has full PSP** (both games, branch `claude/mind-warrior-one-pick`; Daaki's card, 2027-01-01)
+
+- **Changed**: a Mind Warrior picks 1 power at every new level, where other psionicists pick 2 at 4th level and at each odd level. A new one picks 9 in Shattered Lands, not 10, and 13 in Wake
+  of the Ravager, not 17. It no longer has a fifth fewer PSP. It still never learns Power Manipulation.
+- **Changed: older saves**: a Mind Warrior keeps the powers it knows, and gets the lost PSP back at the party's next XP.
+- **Dev**: `PROBE_CR_PSP` and the sequel's `CR_PSP` are gone with their patches. Recompiled's wide board counts the picks itself (its pull request goes with this one).
+
+**The Tarrasque's death scene can be seen** (Wake of the Ravager, branch `claude/tarrasque-death-scene`; Daaki, 2027-01-01)
+
+- **Fixed**: the scene has 33 pictures, and most of them went by unseen, in the unchanged game too: the game's pause takes the timer for a slower one, and
+  0.4 s was over in about 15 ms. Each picture stays for about a quarter of a second now. Every other pause in the game is as it was.
+- **Dev**: `dos/rav_scene_wait.asm` gives the game's delay a second way to wait, in ticks of the BIOS clock, which the scene's three waits ask for; `tests/test_ravscenewait.py`.
+
+**The Elder Brain's tank breaks at a pace that can be seen** (Wake of the Ravager, branch `claude/elderbrain-tank-scene`; Daaki, 2027-01-02)
+
+- **Fixed**: its 29 pictures went by in under half a second, in the unchanged game too, for the same reason as the Tarrasque's. Each stays for about a quarter of a second now.
+- **Dev**: the patch `tank_pictures`; `tests/test_ravscenewait.py` covers its wait.
+
+**Thieves learn Juggling and Close-quarter Fighting** (both games, branch `claude/thief-juggling-close-quarter`; Daaki, 2027-01-01)
+
+- **New**: Juggling from thief level 3: once a round, a dart, chatkcha, sling stone or thrown dagger that would hit the thief is caught on a DEX -2 check (Player's Handbook p. 82, Skills & Powers p. 145).
+- **New**: Close-quarter Fighting from thief level 6: a DEX check as a fight starts indoors or underground, +2 to hit for the fight with fists and piercing or bludgeoning melee weapons (The Complete
+  Book of Humanoids p. 93).
+- **Changed: kits** (Daaki's cards): an Assassin never learns Juggling. A Shinobi's check for it is 2 easier and the one for Close-quarter Fighting 2 harder. A Ghetto Fighter's check for
+  Close-quarter Fighting is 2 easier, and it works only with daggers. A Military Scout backstabs under the open sky, and never learns Close-quarter Fighting.
+  A Swashbuckler whose weapon of choice is the dagger parries with it: AC 1 better against melee attacks while holding one.
+- **Dev**: DSCLOG's text swap keeps only the room its one message needs, and the held target's code stands in the header's room.
+
+**Flesh Armor by the book's roll for psionicists too** (both games, branch `claude/flesh-armor-psionicists`; Daaki's card, 2027-01-01)
+
+- **Changed**: a psionicist's Flesh Armor gives AC 9 to AC 2 by the roll of the power check, as everyone else's does (The Complete Psionics Handbook p. 60). It was AC 10 minus the
+  psionicist level. The better armor still counts (The Will and the Way p. 46).
+- **Dev**: the helpers' `FLESH_LEVEL` reads the level only where the effect's record holds no roll.
+
+**Gerakis's double spear, and Thornwall with it** (both games, branch `claude/gerakis-double-spear`; Daaki's ask, 2027-01-01)
+
+- **Changed**: in a new game the ready-made Gerakis has a double spear in his right hand and its weapon spec, in place of the bone gythka and the gythka's. The long sword stays in his left. Games
+  already begun keep what they have.
+- **Changed**: Wake of the Ravager's ready-made Gerakis has the double spear's weapon spec in place of the gythka's in a new game. He carried no gythka there.
+- **Changed**: Thornwall, on the slave pens' weapon rack once Semyon has told of the shipment, is a double spear +1 with an icon of its own. It was a bone polearm +1: a saved game that has the
+  polearm keeps it, gets no second Thornwall, and Semyon and Alagorn know either. Alagorn's story and the item's text fit both.
+
+**The lotulis and the double spear are two different weapons** (both games, branch `claude/lotulis-double-spear`; Daaki's cards, 2027-01-01)
+
+- **Changed**: a double spear specialist keeps every attack and has one more on a second enemy beside them, for 1 less damage. Before, the round's last attack went there.
+- **New**: an intelligent creature attacked with a double spear has -1 to hit and damage that round and the next, once a fight.
+- **New**: a lotulis specialist's AC is 1 better against melee attacks. Foes have all three traits too.
+- **Changed: Wake of the Ravager**: the lotulis does 1d10 (1d12 to a large target) and the double spear 1d8, as in *The Complete Gladiator's Handbook* and in Shattered Lands. They did 2d4 and 1d6.
+- **Dev**: the code is shared by both helpers, with two tables the Loader keeps (`twoheads.py`). Room for it in Shattered Lands' helper: 30 places of the roster's cards instead of 40, 8 of
+  the frozen turns, and less for the species enemies' words.
+
+**Bloodletter, Promere's Hammer and Jasmine show in the hand** (Wake of the Ravager, branch `claude/wake-weapons-in-hand`; Daaki's card, 2027-01-01)
+
+- **Fixed**: whoever held one looked empty-handed on the map and in fights. Bloodletter is drawn as a metal long sword, the other two as metal maces.
+- **Dev**: each has an item type of its own, which `ravdress.GEAR_FIXES` lacked.
+
+**Twenty magic items shine in gold, red or silver** (both games, branch `claude/gold-red-silver-items`; Daaki's card, 2027-01-01)
+
+- **Gold**: Sunking Crown, Golden Girdle of Urnst, Belt of Might, Balk's Staff, Lyre of the Winds, Scarab of Protection.
+- **Red**: Bloodwrath, Bloodletter, El's Drinker, Headsman, Heartseeker.
+- **Silver**: Moonlight, the Moonscale armor, Silver Necklace, Kalkin's Necklace, Quicksilver Glove, Ironbulwark, Ironwhirl, Arrowbane, the Warden's Plate.
+- **On Dark Sun Recompiled only**, in the inventory, in hand and worn. An item in both games has one color in both. DOSBox shows them as before. A map's maker who
+  chose a color for an item keeps it.
+- **Dev**: `shines.COLORED`, `SEQUEL_COLORED` and `color_of`; `spritegear.shine_of` numbers the figures' shines, each new color over the games' own numbers.
+
+**A magic item's shine is chosen in the map editor** (both games, branch `claude/editor-item-shine-choice`; Daaki's ask, 2027-01-01)
+- **Boxes**: **shine** and **shine moves** on the Items page. The color is fire, green, violet, blue, gold, red or silver, or no shine. It
+  moves as a running glint or as its color does. Left alone, an item shines as before.
+- **Gold, red and silver** are Dark Sun Recompiled's (`shines.MORE`, in the last runs of its file). The games cycle four colors, so DOSBox
+  shows gold and red as fire, and silver as blue.
+- **Mixed shines**: two items with the same picture and a different choice blended on Recompiled, which knows a picture by its
+  numbers. Each choice's picture now differs by a dot or two of the shimmer (`shines.apart`).
+- **Layouts**: `shine` and `moves` in an item, which only a magic one may have.
+
+**Every item made magic in the map editor shines** (Shattered Lands, branch `claude/editor-items-shine`; Daaki's question, 2027-01-01)
+
+- **Fixed**: copies of the Living Cloak, El's Drinker, a wand, a necklace and a few more lay still when given a bonus or a power, since the ground's ripple colours in their
+  pictures counted as a shine (`stillshine.still`).
+- **Docs**: the map editor's guide tells which items shine.
+
+**A Rescuer learns Tend Wounds** (both games, branch `claude/rescuer-tend-wounds`; Daaki, 2027-01-01)
+
+- **Changed**: a Rescuer knows Tend Wounds from ranger level 6, by the Seeker's rule: a check against WIS -2 after a fight, then 1d3 hit points for every three ranger levels to each wounded
+  member. Its cleric levels and its cures' 1 more a die don't count for it. In a party with a Seeker too, each makes a check, and the second heals what is left.
+
+**Movement by the books** (both games, branch `claude/book-movement-rates`; Daaki's card, 2027-01-01)
+
+- **Changed**: creatures and people move as far in a round as the 2e books say. Shattered Lands: dark spiders and their kin 15, Tari 9, Sligs 12, the Black Mastyrial 12, the
+  halfling Renegades and Visionary 6, Wild Muls 12, the pens' half-giant Guards 15, the Shadow Prince 18, four of the arena's champions, the House Giants 15, erdlus 12. Wake of the
+  Ravager: earth and water elementals 6, fire ones 12, yellow musk zombies 6, all Air Drakes 30, and the humans who had 15 have 12.
+- **Changed: the party**, in old saves too: dwarves and halflings 6, half-giants 15, thri-kreen 18. The notes on the creation screen give it.
+- **Fixed: the game** (Wake): nineteen creatures had two numbers, so an effect's end changed their speed in the middle of a fight. All of Promere's Armor
+  leaves a dwarf or halfling a movement of 1, not 255.
+- **Dev**: `bookmoves.py`, `test_bookmoves.py`; `item_moves` ([how it works](obsidian-edition/DEVELOPMENT-RULES.md#movement-by-the-books)).
+
+**The Seeker's bow is a cost in the manual** (branch `claude/seeker-bow-manual`; Daaki, 2027-01-01)
+
+- **Docs**: the ranger kits' table listed "any bow from 9th level" among what a Seeker gains. Other rangers can always use one, so it now stands under Costs: the sphere limits
+  a Seeker's bows too before 9th level. The creation screen's panel reads the same table. The game is unchanged.
+- **Docs**: Tend Wounds' examples go on past level 9, since its healing keeps growing with the ranger's level.
+
+**Thieves learn from spellbooks in Wake** (Wake of the Ravager, branch `claude/thief-spellbooks`; Daaki's question, 2027-01-01)
+
+- **Fixed**: a thief from level 21 and a Shinobi can learn from a spellbook. A click on its spell's icon did nothing for them.
+- **Fixed**: a thief without the kit is no longer told that a spell isn't a Shinobi's, on screen or in the dice log. A failed reading speaks of the book, not a scroll.
+- **Changed**: a spellbook's description in the wide view names thieves as well as wizards.
+- **Docs**: the manual names both kinds of thief, and tells where your chance to read stands in 4:3 and in the wide view.
+- **Dev**: `BOOK_USE` (site 48 at 75BE6h), `LEARN_NO_ROGUE`.
+
+**The writing of both games after Codex's review** (both games, branch `claude/codex-writing-review`; issues #2069 to #2075, Daaki's card, 2027-01-01)
+
+- **Changed**: 96 lines: talk and the Journal on the Isles and in Draj, item stories and effects, spell texts, the dice log's words and the Loader's messages.
+- **Fixed: the Journal**: no pay is promised for the crates in Draj once House Tsalaxa is an enemy or Ydris is dead, and the blocked tunnel isn't the next step for a party that has crossed.
+- **Fixed: talk**: only a party that the matriarch sent tells the Druid so; the dyer and the potter give their news before anybody asks about it; Hadra isn't
+  asked where to look for a cure the party carries; Tionaca speaks of a broken golem only when it is broken. The ssurrans say how to reach their young.
+- **Fixed: the Loader**: the Start here panel leaves out F5 and F9 when quick saves are off, and the autosave's option tells of the minute after another autosave. American spelling in its labels.
+- **Dev**: a search's `shut`, another line in place of the closed one while its condition holds ([the area format](obsidian-edition/DEVELOPMENT-AREAS.md)).
+
+**Dev: a note for every feature** (branch `claude/developer-feature-notes`, left over from the review of the manual for 3.0.8)
+
+- "Feature notes" in DEVELOPMENT.md is in the order of the players' list again, in the same eight groups. Twenty features had no link in it and
+  have one now. `test_doclinks` fails when a feature on the list has none.
+- DEVELOPMENT-MODULES.md sends `ravgear`, `ravui`, `ravfigures` and `ravportraits` to DEVELOPMENT-WAKE.md, which says what the code does where it read
+  like orders.
+- The playtest guide links the review of the idle figures, and its water list has two more vessels to try.
 
 ## Pull request #2067 ([merged 2027-01-01](https://github.com/daaki85/darksun-obsidian-edition/pull/2067))
 

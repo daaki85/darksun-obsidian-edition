@@ -41,7 +41,7 @@ def visits(talk, facts):
             continue
         seen.add(state)
         line = lines[at] if at else next(line for line in talk if holds(line, facts))
-        facts |= {action["set"] for action in line.get("actions", [])}
+        facts |= {action["set"] for action in line.get("actions", []) if "set" in action}
         replies = shown(line, facts)
         yield facts, line, [a["text"].strip() for a in replies]
         todo += [(facts, a.get("next")) for a in replies] + [(facts, None)]  # (any talk can be left at any line)
@@ -93,6 +93,19 @@ class Craftsmen(unittest.TestCase):
                 awake = "Basin done" in facts
                 self.assertNotIn(line.get("id"), ("sick", "care", "city", "why", "stay") if awake else ("said", "sold", "new"))
                 self.assertNotIn("Do you work here alone?" if awake else "What did your sister say?", replies)
+
+    def test_the_news_comes_after_the_joke(self):
+        """Once the sleepers wake, whoever jokes first hears the news in the same breath, before the reply that asks about it."""
+        for name, news, question in (("Dyer", "My sister's awake", "What did your sister say?"),
+                                     ("Potter", "The man next door and his wife", "You sold your neighbor's pot?")):
+            jokes = [line for line in self.talks[name] if {"set": f"{name} mocked"} in line.get("actions", [])]
+            self.assertEqual(len(jokes), 2)
+            for line in jokes:
+                told = line["actions"][1]["when"]
+                self.assertEqual(told["if"], "Basin done")
+                self.assertTrue(told["actions"][0]["say"].startswith(news))
+                self.assertEqual(question in [a["text"].strip() for a in shown(line, {"Basin done"})], True)
+                self.assertNotIn(question, [a["text"].strip() for a in shown(line, set())])
 
     def test_the_stone_and_its_gem_are_told_until_it_hums(self):
         """The obelisk's lead: on every road, for as long as there is something to find."""

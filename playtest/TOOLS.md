@@ -81,6 +81,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `groundfill.sh CYCLES [FIRST_TYPE]` | fill the ground with items (2026-11-09, the picture-cache test). |
 | `groundfilm.py OUT [X Y] [SHOTS] [STEP]` | film the map view, to see whether still ground moves. |
 | `guard_start.sh` | the watchdog. Every 20 s: GONE if DOSBox has quit; |
+| `heads.py` | the double spear's and the lotulis' tables in the running game's helper (twoheads.py): who is too dull for the twirl, who parries, the round each creature saw the twirl in. |
 | `healparty.py` | each party member's hit points to their sheet's most (memory only: never save after) |
 | `heirsave.py IN.SAV OUT.SAV OBJ...` | a copy of a Shattered Lands save whose party's items, first to last (member 0's lists first), are given object OBJ's own item record in turn (the Loader's copy of SEGOBJEX.GFF's, so its own items too: Hayneedle... |
 | `helpervars.py [--sl] NAME...` | the words at the named labels of the running helper's segment (DSCLOG2's, in the sequel at $WORK/rav.pid; |
@@ -165,7 +166,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `profcheck.py LOG...` | a dice log of a proficiency fight (proffight.sh, ravproffight.sh) checked against the game: every attack's HIT or miss against its needed number, and every hit's worked-out damage against the hit points the game took... |
 | `profdice.py PIDFILE \| rav SECONDS OUT` | the dice log (of the game whose pid is in PIDFILE, or ravdice.py's of the sequel) with the Options tab's switch for what classes learn by level (dsloader/proficiencies.py) at hand: off while the file $WORK/profoff is... |
 | `proffight.sh NAME ROUNDS "MEMBER profset-words" ...` | a fight for what the classes learn by level (dsloader/proficiencies.py): the save fountain-user loaded, its members remade (profset.py), the ambush begun, every foe at 400 hit points and the party healed, fought... |
-| `profset.py` | profset.py MEMBER [cls=A,B,C] [lv=A,B,C] [kit=N] [halves=N] [hp=N] [psp=MOST[,NOW]] [spec=KIND,...] [enemy=K] [scores=STR,DEX,CON,INT,WIS,CHA] ...: a party member remade in memory for a test of what its class learns... |
+| `profset.py` | profset.py MEMBER [race=N] [cls=A,B,C] [lv=A,B,C] [kit=N] [halves=N] [hp=N] [psp=MOST[,NOW]] [spec=KIND,...] [enemy=K] [scores=STR,DEX,CON,INT,WIS,CHA] ...: a party member remade in memory for a test of what its... |
 | `qsave.py SLOT [NAME] \| load \| state` | ask DSCLOG for a save by the game's own routine (SAVE_REQ, the header's +1886: dsloader/quicksave.py), as the Loader's quick save does, and say what came of it and how long it took (seconds of this machine's clock,... |
 | `rackcheck.py` | the slave pens' weapon rack (object 2599; |
 | `randout.py N [SEED]` | N random outfit changes for member 0: each time one of its worn items (slot under 12) taken off (slot byte +11h set to 50) or put back, waiting for the Loader's copy of SEGOBJEX.GFF to be written; |
@@ -268,6 +269,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `soundheard.py [--rav] [--dosbox] RAW START END N...` | which of Shattered Lands' own sounds N (--rav: Wake of the Ravager's) are in a recording of Recompiled (PT_AUDIO=RAW, 16-bit stereo at 49,716 Hz; |
 | `soundlevels.py [--sequel] [--pid PID] [--rate HZ] [--gap S] N...` | play each sound N and print how loud it came out in the recording PT_AUDIO names (start.sh's, ravstart.sh's, start_recomp.sh's or ravload_recomp.sh's): the loudest sample, the loudest 400 ms RMS in dBFS and the... |
 | `soundmatch.py RAW START END WAV...` | in DOSBox's recorded output (RAW: 16-bit stereo at 44100 Hz, from start.sh with PT_AUDIO set; |
+| `soundsides.py WAV LOG` | on Recompiled: each sound of a fight against its place in the picture, right over left in dB, as it should be and as recorded ([how](RESEARCH-PICTURES.md#sounds)) |
 | `specset.py MEMBER KIND...` | party member MEMBER's weapon specs made KIND... |
 | `spellsetup.py [MEMBER=LEVEL ...] [hp=N] [SPELL ...]` | teaches each MEMBER the spells, fills its slots and sets its casting classes to LEVEL, in memory (never save after). |
 | `squarecost.py LEGS COL1 ROW COL2 [POINTS]` | what a walk costs in a fight, for the squares in reach: on a party member's turn it walks the member along row ROW between columns COL1 and COL2, LEGS times, its points set to POINTS (250) before each leg (a test's... |

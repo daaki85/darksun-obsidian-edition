@@ -396,10 +396,9 @@ VISITS, VISIT_PAST_SCAR = ("var", 0x87, 12), 5  # the game's visit count; the on
 GOTO, SAY, SET, INC, CALL, RETURN = 0x64, 0x4F, 0x16, 0x06, 0x13, 0x15
 OBJ_OF = 0x1E  # (the expression op the game's waves name their kind with)
 
-SPEECH = ("Citizens of Draj! Scar is dead, and the pens have a new king. But word travels fast "
-          "across the sands. From a distant arena come champions who have never known defeat, and "
-          "they have come to see if the new king is worthy of the crown. Their leader, a "
-          "Tohr-kreen, carries a gythka that has drunk the blood of a hundred gladiators.")
+SPEECH = ("Citizens of Draj! Scar is dead, and the pens have a new king! Seven champions have crossed the sands to "
+          "fight that king today. Their leader is a Tohr-kreen. His gythka has drunk the blood of a hundred "
+          "gladiators!")
 
 
 def _flag(flag: int, value: int = 1) -> list:

@@ -30,7 +30,7 @@ class Conditions(unittest.TestCase):
         talk = layout("collapsed-tunnel.json")["actors"][0]["talk"]
         woken, dead = World({"Stone stirred"}), World({"Stone stirred"}, gone={"Stone"})
         self.assertIn("Get back!", talk[woken.greeting(talk)]["text"])
-        self.assertIn("You killed it!", talk[dead.greeting(talk)]["text"])
+        self.assertIn("You killed that earth elemental!", talk[dead.greeting(talk)]["text"])
 
     def test_the_watcher_hears_of_a_bite_once_toma_showed_his(self):
         talk = layout("collapsed-tunnel.json")["actors"][0]["talk"]

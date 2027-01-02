@@ -29,7 +29,7 @@ TALKS = {
        for group in ("Stair guards", "Garden guards")},
     ("draj-pyramid.json", "Tionaca", None): states(
         *((*met, *news) for met in ((), ("Met queen",), ("Met queen", WARNED), ("Met queen", WARNED, "Queen trusted"),
-                                    ("Met queen", WARNED, "Queen betrayed"), ("Met queen", "Basin done"), ("Golem up",),
+                                    ("Met queen", WARNED, "Queen betrayed"), ("Met queen", "Basin done"), ("Golem up",), ("Golem up", "Golem broken"),
                                     ("Met queen", WARNED, "Queen betrayed", "Basin done"))
           for news in ((), ("Raam news",))), gone=((), ("High templar", "Golem", "Golem behind"))),
     ("draj-villa.json", "Cuetzal", "Office"): states(

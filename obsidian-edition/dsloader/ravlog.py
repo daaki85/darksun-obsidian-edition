@@ -26,7 +26,7 @@ import time
 from contextlib import contextmanager
 from typing import Dict, Iterator, List, Optional, Tuple
 
-from . import clicknear, foeways, formation, resistance, aging, travel, areacasts, areapalette, carried, covered, speakers, nighttint, sunshade, npclights, aoo, ownsaves, cahulaks, combatlog, deathrules, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
+from . import bookmoves, clicknear, foeways, formation, resistance, aging, travel, areacasts, areapalette, carried, covered, speakers, nighttint, sunshade, npclights, aoo, ownsaves, cahulaks, combatlog, deathrules, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
     keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, prismatic, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravspells, ravpriest, ravview, ring, rings, \
     gff, ravtransfer, sell, shadows, shapeshift, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, unreached, usable, wallshade, weaponchoice
 
@@ -392,6 +392,7 @@ RED_FIRST, RED_LAST = 32, 255
 # THING_COUNT, PACK_FIRST). No icons of the Loader's own (icons.fit: Shattered Lands' pictures).
 RAV_FREE_THINGS, RAV_THINGS_USED, RAV_FREE_ITEMS, RAV_LOOT_OPEN = 0x56EF, 0x55C6, 0x5AF3, 0x05D6
 RAV_COINS = range(0x384, 0x38F)  # (the objects its click counts as money, 76F31h and 76F97h)
+ELDER_BRAIN_TANK = 1339  # (its object: an attack on it runs the script that breaks it, hit or miss: "misses ?", issue 2120)
 RAV_THING_OBJECT = 0x67D6  # (each map thing's object number: the 25h-byte records' +1Bh, SL's +1Ah)
 # A lock failed (locks.py; DSCLOG2's LOCK_SITE, site 241): LOCK_BARRED's offset in the tail, the header's +2114,
 # and the checks it put out of reach, +2116
@@ -1160,6 +1161,12 @@ class RavGameData(game.GameData):
         name = super().creature_name(index)
         return name if any(super(RavGameData, self).creature_name(i) == name for i in range(game.PARTY_SIZE)) else None
 
+    def breaks_at_once(self, combatant: int) -> str:
+        if not 0 <= combatant < game.THINGS:
+            return ""
+        obj = self.guest.read(self.ds * 16 + RAV_THING_OBJECT + combatant * RAV_POSITION_SIZE, 2)
+        return "the Elder Brain's tank" if obj == struct.pack("<h", ELDER_BRAIN_TANK) else ""
+
     def illusion(self, index: int) -> bool:
         return self.mislead_caster(index) is not None
 
@@ -1902,15 +1909,17 @@ class RavDiceLog(dicelog.DiceLog):
         self.quicksave.keys, self.quicksave.auto = keys, auto
         self._view = ravview.View()  # (the view back on the party after a load: _view_pass)
 
-    def attach(self) -> str:
-        found = game.find_data_segment(self.guest.guest)
-        self.guest.ds = found  # (the type table's pointer is in the data segment)
-        if found is not None:
+    def know_game(self, ds: Optional[int]) -> None:
+        """What reading the sequel's records needs, with its data segment DS: the item types in Shattered Lands' layout,
+        the spells' records and the effects' names. Nothing is written: a window that may not attach (another Loader
+        follows the game) reads its records with it too (viewer._game_data, #2100)."""
+        self.guest.ds = ds  # (the type table's pointer is in the data segment)
+        if ds is not None:
             path = resources_file()
             if path and not self.guest.spells:
                 with open(path, "rb") as f:
                     self.guest.spells, RavGameData.spell_names = spell_table(f.read())
-            load = found - ravager.DGROUP
+            load = ds - ravager.DGROUP
             rebind("SPELLS_SEG", (SPELLS_AT + 0x10 - game.SPELLS_OFF) // 16 - load)
             rebind("CLASS_MAGIC_SEG", (CLASS_MAGIC_AT - game.CLASS_MAGIC_OFF) // 16 - load)
             names = effect_names(self.guest.guest, load)
@@ -1918,6 +1927,9 @@ class RavDiceLog(dicelog.DiceLog):
                 rebind("EFFECT_NAMES", names)
                 for table, sl_rules in (("EFFECT_RULES", SL_EFFECT_RULES), ("MANUAL_EFFECT_RULES", SL_MANUAL_RULES)):
                     rebind(table, effect_rules(names, sl_rules))  # (effect_changes' rules: by name)
+
+    def attach(self) -> str:
+        self.know_game(game.find_data_segment(self.guest.guest))
         real, dicelog.GameData = dicelog.GameData, RavGameData  # (the base attach makes its GameData)
         try:
             result = super().attach()
@@ -3257,6 +3269,14 @@ class RavDiceLog(dicelog.DiceLog):
                                                      if r not in self.guest.writable]
         return super()._mend_saves()
 
+    def _book_moves(self) -> List[str]:
+        """SL's, the party's movement made writable first."""
+        if self.game is None:
+            return []
+        self.guest.writable = self.guest.writable + [r for r in bookmoves.ranges(self.game)
+                                                     if r not in self.guest.writable]
+        return super()._book_moves()
+
     def _empty_lists(self) -> List[str]:
         """SL's, with the item lists and the party's list heads writable (_items_writable): an NPC's
         empty list is left, its head not written (ring.release_list)."""
@@ -3720,6 +3740,7 @@ RavDiceLog.PASS = (
     _own("item_watches", lambda log, now, loading: log._item_watches_pass(), dicelog.LOADED),  # (defilers' scrolls)
     _own("walkers", lambda log, now, loading: log._walkers_pass(), dicelog.LOADED),  # (stuckwalk: a saved walk)
     _own("saved_items", lambda log, now, loading: log._mend_items(), dicelog.LOADED, says=False),
+    _take("book_moves"),  # (the party's movement: bookmoves)
     _take("mend_saves"),  # (a loaded party's saves as the game's routine puts them: savemend)
     _take("festival"),  # (a festival's day: tyrcalendar.festival_line)
     _take("species_enemy"),  # (a ranger's asked for on the map: speciesenemy.Asking)

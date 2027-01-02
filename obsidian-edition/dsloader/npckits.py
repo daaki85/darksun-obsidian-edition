@@ -274,6 +274,8 @@ def object_chunks(chunks, wake: bool = False) -> Dict[Tuple[str, int], bytes]:
             out["RDFF", obj] = _person(chunks, obj, *changes.get(obj, (0, None)), shield, wake)
         except (ValueError, struct.error, IndexError, KeyError):
             continue
+    from . import bookmoves  # (how far they walk: before the sheets that no longer match are parted)
+    out.update(bookmoves.changed({**chunks, **out}, wake))
     return _apart(chunks, out, wake)
 
 
@@ -397,6 +399,8 @@ def without(objects, stock) -> Dict[Tuple[str, int], bytes]:
             if obj in given and not any(item_type(r) == SHIELD for r in dataitems.items_of(stock[key])):
                 rdff = dataitems.with_items_removed(rdff, lambda r: item_type(r) == SHIELD)
             out[key] = rdff
+    from . import bookmoves  # (but for how far they walk: a map's halfling as the game's)
+    out.update(bookmoves.changed(out, False))
     return out
 
 

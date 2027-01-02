@@ -135,7 +135,6 @@ VEC_RANGER_LEVEL equ 0xA6  ; PROBE_RANGER_LEVEL
 VEC_HIT_DIE equ 0xA5       ; PROBE_HIT_DIE
 VEC_MAX_PSP equ 0xA4       ; PROBE_MAX_PSP
 VEC_CR_DIE equ 0xA3        ; PROBE_CR_DIE
-VEC_CR_PSP equ 0xA2        ; PROBE_CR_PSP
 VEC_EL_GRANT equ 0xA1      ; PROBE_EL_GRANT
 VEC_EL_CAST equ 0xA0       ; PROBE_EL_CAST
 VEC_EL_LEVEL equ 0x9F      ; PROBE_EL_LEVEL
@@ -179,7 +178,7 @@ LBL_H_MOST equ 11       ; its rows at most
 LBL_MASK   equ LBL_ROW * LBL_H_MOST
 LBL_SIZE   equ 8 + LBL_MASK         ; (the ink's mask; the edge's is worked out: LP_VROW)
 STACK   equ 256         ; bytes of stack while installing
-SWAP_SIZE  equ 64       ; (the buffers in the header's room from +374: SWAP_MATCH's,
+SWAP_SIZE  equ 32       ; (the buffers in the header's room from +374: SWAP_MATCH's,
 PICK_SIZE  equ 240      ;   PICK_TEXT's,
 STATS_SIZE equ 34       ;   each member's STATS',
 LOOK_FULL_SIZE equ 700  ;   LOOK_FULL's)
@@ -296,7 +295,7 @@ swap_on    dw 0                 ; +190 the Loader sets 1 to have the next dialog
                                 ;      starts with SWAP_MATCH shown as SWAP_TEXT instead (once)
 swap_seq   dw 0                 ; +192 counted up when it has been
 swap_off   dw swap_match        ; +194 offset of SWAP_MATCH (SWAP_SIZE bytes, NUL-terminated),
-                                ;      then SWAP_TEXT (TSIZE_SWAP bytes)
+                                ;      then SWAP_TEXT (112 bytes)
 thing_gone dw 0                 ; +196 the Loader sets a thing's number to have it taken off the map
                                 ;      (THING_GONE; 0: none). Until 2026-12-20 NAMES_OFF, unused since
                                 ;      the seventh memory pass (the names are in the Loader's GPLDATA)
@@ -433,7 +432,7 @@ umb_need   dw UMB_NEED          ; +372 paragraphs the helper puts in upper memor
                                 ;      fields after keep their offsets (LBL_SLOTS was here: the
                                 ;      tail's now, the header's +1838)
 swap_match times SWAP_SIZE db 0 ;      (SWAP_OFF's: SWAP_MATCH, then SWAP_TEXT)
-swap_text  times 240 db 0
+swap_text  times 112 db 0
 pick_text  times PICK_SIZE db 0 ;      (PICK_OFF's)
 stats      times 4 * STATS_SIZE db 0 ; (STATS_OFF's)
 ; (LOOK_FULL was here: the tail's now, the header's +158. The room it left holds code: the Loader
@@ -703,6 +702,71 @@ war_hit:
         pop si
         pop cx
         pop bx
+        ret
+; (here for the room: HELD's, the CLOAK OF DISPLACEMENT's and one of NS_FORGET_ALL's)
+        SHARED_held_hit
+caught: call tail_go            ; (the proficiencies': PROFICIENCIES THAT CLASSES LEARN)
+        dw prof_catch_far
+        ret
+held_now:                           ; CF if the attack's target (TARGET) is helpless:
+        push ax                     ;   Paralyzed or Out Cold. DS the game's; all kept.
+        mov ax, [TARGET]
+        call helpless_of
+        cmp al, 1                   ; (CF: none)
+        cmc
+        pop ax
+        ret
+helpless_of:                        ; AL: combatant AX helpless to the game, 1 Paralyzed, 2 Out Cold, else
+        push bx                     ;   0 (79B0Ch's and 79C46h's test). DS the game's; others kept.
+        push cx
+        push dx
+        push es
+        cmp ax, MAP_COUNT
+        jae .no
+        mov dx, ax
+        mov cl, HELD_EFFECT
+        call ns_has
+        mov al, 1
+        je .out
+        mov ax, dx
+        call combatant_creature
+        jc .no
+        call creature_at_ax
+        mov al, 2
+        cmp byte [es:bx + 0x1C], HELD_OUT_COLD
+        je .out
+.no:    mov al, 0
+.out:   pop es
+        pop dx
+        pop cx
+        pop bx
+        ret
+; CLOAK_DISPLACES: CF set if combatant AX wears it, its effect on. DS the game's; all registers kept.
+cloak_displaces:
+        push cx
+        mov cl, DISPLACED_FX
+        call ns_has
+        pop cx
+        je .worn
+        clc
+        ret
+.worn:  push dx
+        mov dx, DISPLACED_POWER
+        call cloak_power
+        pop dx
+        ret
+ns_sheet_forget:
+        push ax
+        push di
+        call ns_bit
+        cmp di, KIT_BYTE
+        jne .clear
+        cmp byte [es:bx + di], KIT_OPEN
+        je .out
+.clear: not al
+        and [es:bx + di], al
+.out:   pop di
+        pop ax
         ret
         times 1814 - ($ - hdr) db 0
 blast_hp   times 4 dw 0         ; +1814 the hit points Psionic Blast took
@@ -2781,7 +2845,7 @@ probe_look:
 ; loop's PROBE_SCROLL doesn't run there, and the game reads INT 16h only from its own keyboard
 ; interrupt), and the call is as the mouse driver's own: interrupts off, on the interrupted stack.
 TICK_EVERY equ 32
-TICK_SLOTS equ 16
+TICK_SLOTS equ 8
 TICK_SIZE  equ 16
         times -(TICK_SIZE != 16) db 0   ; (a negative count: the "shl bx,4" below takes a slot as 16 bytes)
 probe_tick:
@@ -5803,6 +5867,7 @@ LV_SHEETS   equ 0x1661          ; DS: the sheets (far, 47h bytes each) and creat
 LV_PARTY    equ 4
 LV_PSI_CALL equ 0x87AB0 - 0x87A9D  ; the psionicists' pop-up's far call's address, less the INT's
 LV_SPELL_CALL equ 0x87AA3 - 0x87A9D ; the preservers' CHOOSE A SPELL's (620:5Ch), as that
+LV_PSI_DONE equ 0x87AB5 - 0x87AA8  ; (past that call, from the compare before it)
 LV_THIEF    equ 17
 probe_lv_pick:
         sti
@@ -5829,6 +5894,10 @@ probe_lv_pick:
         call lv_shinobi
         je .frame
 .other: add ax, 7               ; ... and to its target for any other class
+        cmp word [bp + 8], 0x0C
+        jne .frame
+        mov byte [cs:lv_class], 0x0C
+        add ax, LV_PSI_DONE     ; (past the psionicist's pop-up: PSI_LEVEL's)
 .frame: push word [ss:bx + 36]
         push ax
         push bp
@@ -5839,6 +5908,10 @@ probe_lv_pick:
         jne .scholar_done
         call lv_scholar
 .scholar_done:
+        cmp byte [cs:lv_class], 0x0C
+        jne .psi_done
+        call psi_level
+.psi_done:
         jmp ovr_back             ; (the way back as the overlay manager left it)
 
 ; Character SI (DS the game's) asked for weapon kinds while it has fewer than it is due
@@ -6024,7 +6097,9 @@ lv_ask:
 
 ; The PROBE_PK_* probes, in the psionicists' pop-up (DSUN.EXE 85EECh, its window routine 85F6Eh,
 ; the window's drawing 86107h and clicks 862B6h); outside weapon mode each does what it replaced.
-; PROBE_PK_COUNT: "mov dx,ax / or dx,dx" (85F01h; 4 bytes), the powers it has to pick: some.
+; PROBE_PK_COUNT: "mov dx,ax / or dx,dx" (85F01h; 4 bytes), the powers it has to pick: some. DX the
+;   psionicist's level, from which the game counts them: 1, and 1 more at 4th and at each odd level. A
+;   Mind Warrior's (SI the member) is always 1 (DX 2).
 ; PROBE_PK_WIN: "push 445Dh" (85FF4h; 3 bytes), the window: the weapon window, centred.
 ; PROBE_PK_LEFT: "mov al,[4AECh]" (8602Dh; 3 bytes), the number shown: the kinds left to pick.
 ; PROBE_PK_TITLE: "push ds / push 3026h" (860C3h; 4 bytes), "PICK A PSIONIC POWER,": the weapons',
@@ -6066,8 +6141,12 @@ probe_pk_count:
         je .psi
         mov dx, 2               ; (2: [4AECh] 1, as the routine counts; PROBE_PK_LEFT shows ours,
 .psi:   call psi_on                     ;   or puts PSI_ASK's count there; the board's: one)
-        jz .flags
-        mov dx, 2
+        jnz .one
+        or dx, dx
+        jz .flags               ; (no psionicist: not opened)
+        call mind_warrior
+        jne .flags
+.one:   mov dx, 2
 .flags: push bp
         mov bp, sp
         push ax
@@ -6232,17 +6311,18 @@ pk_take:
         popa
         ret
 
-        SHARED_enemy_pick LV_SHEETS, 0x47, 0x12
+        SHARED_enemy_pick LV_SHEETS, 0x47, 0x12, psi_seed, PSI_LEFT
 enemy_open:                     ; (ENEMY_ASK's: the pop-up)
         cmp byte [cs:showing], 0
-        jne .ret
+        jne enemy_ret
+psi_open:                       ; (and the game's, for the powers)
         mov byte [cs:showing], 1
         call pick_far
         push si
         call far [cs:lv_psi]
         add sp, 2
         mov byte [cs:showing], 0
-.ret:   ret
+        ret
 ; PICK_FAR: LV_PSI the psionicists' pop-up's far address, from its stub. AX not kept.
 pick_far:
         mov ax, ds
@@ -6258,12 +6338,15 @@ enemy_tick:
         movzx si, byte [es:enemy_req]
         mov byte [es:enemy_req], 0
         pop es
+        mov ax, si
+        shr ax, 3
+        and si, 7
         dec si
         js .ret
         push dword [cs:s_resume]
         push word [cs:s_resume_fl]
         call scr_keep
-        call enemy_ask
+        call ask_on_map
         call scr_back
         pop word [cs:s_resume_fl]
         pop dword [cs:s_resume]
@@ -6271,7 +6354,7 @@ enemy_tick:
 
 lv_psi    dd 0                  ; the psionicists' pop-up (620:57h, as fixed up)
 lv_spell  dd 0                  ; the preservers' CHOOSE A SPELL (620:5Ch, as fixed up)
-lv_class  db 0                  ; 0Bh while PROBE_LV_PICK has a preserver gone up a level
+lv_class  db 0                  ; 0Bh while PROBE_LV_PICK has a preserver gone up a level, 0Ch a psionicist
 lv_op_call dd 0                 ; 140:71Ah, a button's state (0 in use, 1 out of use)
 lv_label_call dd 0              ; 140:7FAh, a button's text
 lv_lines_call dd 0              ; 85CC9h, the window's two lines (as PK_HOVER finds it)
@@ -7566,8 +7649,7 @@ pd_best     dw 0                        ; (the score to beat, its cost, its mode
 pd_cost     dw 0
 pd_who      dw 0
 pd_only     db 0                        ; (PD_TRY: the one mode an ally lends, 0 any)
-pd_tried    dw 0                        ; (counts for a look in play: defences worked out, modes taken)
-pd_taken    dw 0
+pd_taken    dw 0                        ; (a count for a look in play: modes taken)
 psi_defend:
         call if_frame           ; (it calls the game: interrupts as the caller had them)
         pusha
@@ -7577,8 +7659,7 @@ psi_defend:
         jl .party
         add word [ss:si + 18], PD_MONSTER
         jmp .out
-.party: inc word [cs:pd_tried]
-        mov [cs:pd_best], di
+.party: mov [cs:pd_best], di
         mov word [cs:pd_cost], 0
         mov word [cs:pd_who], PD_NONE
         mov byte [cs:pd_only], 0
@@ -10941,8 +11022,8 @@ wp_page_button:
 .ret:   ret
 
 ; KIT_ROW: kit row AX of the kit page clicked (KIT_NONE: NO KIT), as the game's spheres: with
-; none chosen, the row's kit chosen; the one chosen, taken back (KIT_OPEN: the rows all in use,
-; the sheet with no kit); another, nothing. DS = the game's.
+; none chosen or NO KIT, the row's kit chosen; the one chosen, taken back (KIT_OPEN: the rows all
+; in use, the sheet with no kit); another, while a kit is chosen, nothing. DS = the game's.
 kit_row:
         les bx, [WP_CREATION]
         xor dl, dl
@@ -10963,19 +11044,18 @@ kit_row:
         mov [cs:wp_classes_seen], eax ; rolls the hit points again)
         pop eax
         mov dh, [es:bx + KIT_BYTE]
-        cmp dh, KIT_OPEN        ; none chosen: this one (a Healer only with the water sphere)
-        jne .chosen
-        push ax
+        cmp dl, dh
+        je .back
+        or dh, dh               ; (signed: KIT_OPEN is -1)
+        jg kit_marks            ; another, while a kit is chosen: out of use (nothing)
+        push ax                 ; none chosen, or NO KIT: this one (a Healer only with the water sphere)
         call kit_class
         call healer_barred
         pop ax
         jc kit_marks
         jmp .put
-.chosen:
-        cmp dl, dh              ; another, while one is chosen: out of use (nothing)
-        jne kit_marks
-        mov dl, KIT_OPEN        ; the one chosen: taken back, the rest in use again
-.put:   call kit_made           ; (a Battle Mage or Mind Warrior before or after: rolls again)
+.back:  mov dl, KIT_OPEN        ; the one chosen: taken back, the rest in use again
+.put:   call kit_made           ; (a Battle Mage or an Arcanist before or after: rolls again)
         call kit_rolls
         mov byte [cs:kit_shown_due], 1  ; (its THAC0: KIT_REDRAW)
         mov [es:bx + KIT_BYTE], dl
@@ -11014,8 +11094,8 @@ kit_marks:
         je .chosen
         push 3                  ; not chosen: greyed while another is, as the game's spheres
         call wp_button_op
-        cmp dl, KIT_OPEN
-        jne .grey
+        or dl, dl               ; (signed: neither KIT_OPEN, -1, nor NO KIT, 0, keeps the rest out of use)
+        jg .grey
         push ax                 ; (a Healer's row greyed without the water sphere)
         mov al, [cs:km_class]
         xchg dl, dh
@@ -11053,12 +11133,9 @@ HEALER_SPHERE_CLASS equ 4               ; (the water cleric)
 HEALER_SPHERE_MASK  equ 0x10            ; (the spheres' marks: 80h air to 10h water)
         SHARED_healer_barred
 
-; KIT_ROLLS: kit AL one with its own hit die or PSP (a Battle Mage, a Mind Warrior, an Arcanist):
-; KIT_REROLL due.
+; KIT_ROLLS: kit AL one with its own hit die (a Battle Mage, an Arcanist): KIT_REROLL due.
 kit_rolls:
         cmp al, KIT_BATTLE_MAGE
-        je .due
-        cmp al, KIT_MIND_WARRIOR
         je .due
         cmp al, KIT_ARCANIST
         jne .ret
@@ -13406,7 +13483,8 @@ spread_tick:
 .out:   pop es
         popa
 .ret:   ret
-spread_due db 0
+spread_due db 0                         ; (1 the party to spread out; + REST_DUE: a rest or a wait is over)
+REST_DUE   equ 2
 
 ; FORMATION_IN, FORMATION_OUT (SHARED_formation_ends): the routine moving the map's creatures and walking the party in formation
 ; (233BDh in Dark Sun Recompiled's image), its "mov di,[bp+6]" (206C5h; 3 bytes) as it starts and its last
@@ -15505,10 +15583,11 @@ rest_pre:
         mov word [bp - 0x10], 0         ; (the move replaced)
         cmp word [bp + 6], 0
         jne .iret
-        cmp byte [bp + 9], 0            ; (no rest but a wait: WAIT_FAR)
-        jne wait_site
         call pp_fighting
         jnz .iret
+        or byte [cs:spread_due], REST_DUE ; (the eye still up after it, or after a wait: the walk arrow)
+        cmp byte [bp + 9], 0            ; (no rest but a wait: WAIT_FAR)
+        jne wait_site
         sti
         pushad
         push es
@@ -16063,6 +16142,7 @@ box_tall dw 2383, 2311, 2157, 2143, 2287, 2254, 2384, 1494, 2392, 2255, 2334, 11
                                         ;   great axes, the game's +3 first: icons.BOX_TALL)
          dw 315, 319, 322, 637, 1172, 1186, 1496, 1614, 2047, 2139 ; (the game's other things carried:
                                         ;   every item's picture taller than 16 shrunk, 2026-11-29)
+         dw 2763                        ; (Thornwall's double spear)
 BOX_TALL_COUNT equ ($ - box_tall) / 2
 
 ; PIC_REUSE: the game's picture cache (DSUN.EXE 25FA6h, a WALL or BMP chunk's slot) has 300 slots,
@@ -16276,12 +16356,10 @@ pic_fail:
         mov word [es:bx], CACHE_STALE
         and byte [es:bx + 0x0E], ~2
         mov byte [cs:pf_reuse], 0
-        inc word [cs:pf_failed]
         pop bx
         pop es
 .out:   mov ax, 0xFFFF
         iret
-pf_failed  dw 0                         ; reused slots let go after a failed read (for the tests)
 PF_USED_WORDS equ (CACHE_MOST + 15) / 16
 pf_used    times PF_USED_WORDS dw 0     ; the slots a wall or a thing names
 pf_place   dd 0
@@ -16303,6 +16381,7 @@ pf_reuse   db 0
 ;   +39h, a d20): it loses its next turn, as Whirlwind's sweep (SWEPT_NOW, FAR_SWEPT). Recorded
 ;   (MN_TANGLE). A Twin-blade or Battle Dancer in light armour, and a ranger, take no penalty (PROBE_TWO's).
 CAHULAKS     equ TH_CAHULAKS
+CAHULAKS_KIND equ 12            ; (kind_of_type's cahulaks, any material: its kind + 1)
 METAL_CAHULAKS equ 115 + 31         ; (EXTRA_TYPES' 32nd: the metal ones, the champions' mul's)
 OBSIDIAN_CAHULAKS equ 115 + 32      ; (... 33rd: the obsidian ones, an earth or fire cleric-warrior's start; air clerics may use them too)
 CT_SKIP      equ 0x5963E - 0x5962A  ; (595ECh's "no two weapons" way, from after the site's number)
@@ -16327,6 +16406,14 @@ cah_more:                           ; AX the attacks a round (halves) with item 
 item_is_cahulaks:                   ; ZF if item AX (its number) is of the cahulaks' type. DS the
         call tail_go
         dw item_is_cahulaks_far
+        ret
+type_is_cahulaks:                   ; ZF if the attack's weapon type [BP+14h] is the cahulaks', any material
+        push bx
+        mov bx, [bp + 0x14]
+        cmp bx, KIND_TYPES - 1
+        ja .ret
+        cmp byte [cs:bx + kind_of_type], CAHULAKS_KIND
+.ret:   pop bx
         ret
 two_cahulaks:                       ; ZF if item [BP+0Ah] (595ECh's) is the cahulaks
         push ax
@@ -16367,13 +16454,9 @@ cah_swing:
         cmp word [bp + 0x16], 1
         jg .out
         call sf_swing           ; (a lotulis or double spear specialist's last swing: a second foe)
-        cmp word [bp + 0x14], CAHULAKS
-        je .cah
-        cmp word [bp + 0x14], METAL_CAHULAKS
-        je .cah
-        cmp word [bp + 0x14], OBSIDIAN_CAHULAKS
+        call type_is_cahulaks
         jne .out
-.cah:   push ax
+        push ax
         mov ax, [bp + 0x18]
         cmp ax, [cs:cah_who]
         jne .pop
@@ -16387,7 +16470,8 @@ cah_swing:
         add [bp + 0x0A], ax
         mov word [cs:cah_who], -1   ; (once)
 .pop:   pop ax
-.out:   call pierce_swing       ; (the gythka's piercing attack, and a pierced target's AC: every swing)
+.out:   call heads_swing        ; (a lotulis' parry, a double spear's twirl: every swing)
+        call pierce_swing       ; (the gythka's piercing attack, and a pierced target's AC: every swing)
         iret
 
 ; CAH_HIT ("mov byte [bp-15h],0", 58B54h; 4 bytes: a weapon's hit has done damage): the cahulaks'
@@ -16404,11 +16488,7 @@ cah_hit:
         jg .out
         call pierce_hit             ; (the gythka's piercing swing: a wound)
         mov word [cs:tg_how], MN_TANGLE << 8 | TANGLE_SAVE
-        cmp word [bp + 0x14], CAHULAKS
-        je .cah
-        cmp word [bp + 0x14], METAL_CAHULAKS
-        je .cah
-        cmp word [bp + 0x14], OBSIDIAN_CAHULAKS
+        call type_is_cahulaks
         je .cah
         cmp word [bp + 0x14], TRIKAL
         jne .out
@@ -16493,85 +16573,43 @@ cah_hit:
 ; STAB_ROLL). Recorded (MN_SECOND).
 DISTANCE_SEG equ 0x1A0A
 SIDE_BITS    equ 7
-sf_swing:                           ; (CAH_SWING's: an item, in melee)
-        mov ax, [bp + 0x14]
-        cmp ax, KIND_TYPES
-        jae .ret
-        xchg ax, bx
-        mov bl, [cs:bx + kind_of_type]
-        xchg ax, bx
-        sub al, LOTULIS_KIND
-        cmp al, 1
-        ja .ret                     ; AX 0 the lotulis, 1 the double spear
-        cbw
+sf_swing:                           ; (CAH_SWING's, in melee)
         pushad
         push es
-        mov cx, [bp - 8]
-        dec cx
-        jle .done                   ; (one swing)
-        cmp cx, [bp - 0x14]
-        jne .done                   ; (not the round's last)
-        push ax
-        call spec_of
-        pop ax
-        cmp dl, SPEC_SPECIAL
-        jb .done
-        mov [cs:mn_frame + 6], ax
-        mov ax, [TARGET]
-        mov [cs:mn_frame + 4], ax
-        call sf_side
+        call tail_go                ; (the tail's: SI the foe, and MN_FRAME's +0Ah and +0Ch)
+        dw heads_turn_far
         jc .done
-        mov di, ax                  ; DI the first target's side (the distance routine keeps it)
-        mov ax, ds
-        sub ax, DGROUP_SEG - DISTANCE_SEG
-        mov [cs:sf_distance + 2], ax
-        xor si, si
-.each:  mov ax, si
-        cmp ax, [TARGET]
-        je .next
-        call sf_side
-        jc .next
-        cmp ax, di
-        jne .next
-        push si
-        push word [bp + 0x0E]
-        call far [cs:sf_distance]   ; (SI and DI kept, as the game's routines keep them)
-        add sp, 4
-        dec ax
-        jz .found
-.next:  inc si
-        cmp si, MAP_COUNT
-        jb .each
-        jmp .done
-.found: mov ax, [TARGET]
+        mov ax, [bp + 0x0C]
+        mov [cs:sf_ac], ax
+        mov ax, [TARGET]
         mov [cs:sf_target], ax
         mov [TARGET], si
         mov [cs:mn_frame], si
-        mov ax, [bp + 0x0C]
-        mov [cs:sf_ac], ax
+        cmp ax, si
+        je .rec                     ; (the first foe fell and this is another: its AC the game's)
         call thorns_ac              ; (SI the foe: EAX its AC)
         mov [bp + 0x0C], ax
-        mov ax, [bp + 0x0E]
+.rec:   mov ax, [bp + 0x0E]
         mov [cs:mn_frame + 2], ax
         mov ax, MN_SECOND
         call mn_rec
 .done:  pop es
         popad
-.ret:   ret
+        ret
 ; SF_SIDE: AX combatant AX's side, CF if it is no creature or isn't standing and Okay. BX, ES changed.
 sf_side:
-        call combatant_creature
-        jc .ret
-        imul bx, ax, 0x3A
-        les ax, [CREATURES]
-        add bx, ax
-        mov al, [es:bx + 0x1D]
-        and ax, SIDE_BITS
-        cmp byte [es:bx + 0x1C], 1
-        jne .no
-        cmp word [es:bx], 0
-        jg .ret                     ; (CF clear: 0 taken from it)
-.no:    stc
+        call tail_go
+        dw heads_side_far
+        ret
+; HEADS_SWING (CAH_SWING's): a lotulis' parry and a double spear's twirl. All registers kept.
+heads_swing:
+        call tail_go
+        dw heads_swing_far
+        jnc .ret
+        pusha
+        mov ax, MN_TWIRL
+        call mn_rec
+        popa
 .ret:   ret
 ; SF_BACK: the first target and its AC put back after a swing at a second foe (all kept).
 sf_back:
@@ -17431,7 +17469,6 @@ sl_bonus  dw 0
 ;   next): AX the damage, never doubled (the game doubles it).
 ; Both sides alike: a monster's blow on a held party member too. The dice log says it (dicelog.py).
 HELD_OUT_COLD equ 3                 ; (a creature's +1Ch: Out Cold)
-        SHARED_held_hit
 ; CLOAK OF DISPLACEMENT (the Grey Isles', the maze ruler's; the user's item, 2026-12-22, by the DMG): worn on the
 ; back, an item whose power is Displacement. The game's effect of it (58) makes AC 2 better; here the rest,
 ; while that effect is on:
@@ -17443,20 +17480,6 @@ DISPLACED_POWER equ 153             ; (an item's +2: the spell, 152, + 1)
 DISPLACED_SAVE  equ 2
 DISPLACED_BYTES equ (MAP_COUNT + 15) / 16 * 2
         SHARED_displaced_first
-; CLOAK_DISPLACES: CF set if combatant AX wears it, its effect on. DS the game's; all registers kept.
-cloak_displaces:
-        push cx
-        mov cl, DISPLACED_FX
-        call ns_has
-        pop cx
-        je .worn
-        clc
-        ret
-.worn:  push dx
-        mov dx, DISPLACED_POWER
-        call cloak_power
-        pop dx
-        ret
 ; CLOAK_POWER: CF set if combatant AX wears on the back an item of power DX. DS the game's; all registers kept.
 cloak_power:
         mov [cs:cloak_want], dx
@@ -18115,7 +18138,9 @@ aoo_swing:
         je .game
         cmp ax, 1
         jmp short .flags
-.game:  cmp ax, [bp - 8]
+.game:  call tail_go                    ; (a double spear specialist's one more)
+        dw heads_more_far
+        cmp ax, [bp - 8]
 .flags: pushf                           ; (the compare's flags into the INT's frame: IRET keeps IF on)
         pop ax
         mov bp, sp                      ; ([BP] AX, +2 BP, +4 the INT's IP, CS, flags)
@@ -18221,39 +18246,6 @@ f10_pin:
         pop cx
         pop bp
 .out:   iret
-held_now:                           ; CF if the attack's target (TARGET) is helpless:
-        push ax                     ;   Paralyzed or Out Cold. DS the game's; all kept.
-        mov ax, [TARGET]
-        call helpless_of
-        cmp al, 1                   ; (CF: none)
-        cmc
-        pop ax
-        ret
-helpless_of:                        ; AL: combatant AX helpless to the game, 1 Paralyzed, 2 Out Cold, else
-        push bx                     ;   0 (79B0Ch's and 79C46h's test). DS the game's; others kept.
-        push cx
-        push dx
-        push es
-        cmp ax, MAP_COUNT
-        jae .no
-        mov dx, ax
-        mov cl, HELD_EFFECT
-        call ns_has
-        mov al, 1
-        je .out
-        mov ax, dx
-        call combatant_creature
-        jc .no
-        call creature_at_ax
-        mov al, 2
-        cmp byte [es:bx + 0x1C], HELD_OUT_COLD
-        je .out
-.no:    mov al, 0
-.out:   pop es
-        pop dx
-        pop cx
-        pop bx
-        ret
 cah_extra  dw 0                     ; how much worse the off head's swing is than the main head's
 cah_who    dw -1                    ; ... for this attacker (a combatant; -1 none)
 
@@ -18898,8 +18890,8 @@ probe_hit_die:
 ; PROBE_MAX_PSP: INT VEC_MAX_PSP replaces "les bx,[bp-8]" (3 bytes: INT + NOP; DSUN.EXE 8748Fh) where
 ; the level-up routine (873B2h, run for each party member) has a character's most PSP worked out
 ; (SI) and puts it in the sheet ([BP-8], far: its +0Ch) when more than it was, the gain on the
-; creature's PSP too: ES:BX the sheet, and a Mind Warrior's SI a fifth less (kits.max_psp), its kit
-; asleep or not (KIT_HAS). First the game's CON, INT and WIS bonuses are put right (PSP_SCORES):
+; creature's PSP too (so a Mind Warrior of an older save gets back the fifth its kit cost up to 3.0.8,
+; once): ES:BX the sheet, and the game's CON, INT and WIS bonuses put right (PSP_SCORES):
 ; it read WIS from the creation screen's record (DS:11A0h) rather than the member's (its creature,
 ; [BP-4]), and its tables (a byte for each score from 15, in the overlay's segment that its "mov
 ; dx,seg" at 873F8h holds) are 8 long, so INT 22 read 0 and a score past 22 the next table's
@@ -18910,20 +18902,6 @@ PSP_CREATION equ 0x11A0              ; DS: far pointer to the creation screen's 
 probe_max_psp:
         call psp_scores
         les bx, [bp - 8]
-        push ax
-        mov al, KIT_MIND_WARRIOR
-        call kit_has            ; (asleep too: its psionicist levels are the PSP's)
-        jne .out
-        push cx
-        push dx
-        mov ax, si
-        xor dx, dx
-        mov cx, 5               ; (a fifth less: kits.MIND_PSP)
-        div cx
-        sub si, ax
-        pop dx
-        pop cx
-.out:   pop ax
         iret
 
 ; PSP_SCORES (for PROBE_MAX_PSP, its interrupt frame above the call's return): SI with the game's
@@ -18934,7 +18912,7 @@ psp_scores:                             ; (its work is in the tail: TAIL_GO)
         ret
 
 ; At creation the game rolls a character's hit points and works out its PSP when a class is
-; clicked, before a kit can be chosen; picking or taking back a Battle Mage, a Mind Warrior or an
+; clicked, before a kit can be chosen; picking or taking back a Battle Mage or an
 ; Arcanist on the kit page has KIT_REROLL roll them again (KIT_ROW). The sheet being made has its
 ; classes numbered 1-8; the game copies it to the party's sheet (66AC4h, which numbers them 1-17)
 ; before the rolls.
@@ -19024,39 +19002,6 @@ kit_made:
         or al, al
         ret
 
-; PROBE_CR_PSP: INT VEC_CR_PSP replaces "pop bp; retf" (2 bytes; DSUN.EXE 65C3Dh), the end of the
-; creation PSP routine (65B39h), which has put the sheet being made's most PSP in its +0Ch: a Mind
-; Warrior's a fifth fewer, rounded down (kits.max_psp). Then the routine's own end, the interrupt
-; frame dropped, its flags put back first: the INT cleared IF, and a click on a score reaches the
-; routine with nothing after to set it again (the game's clock stopped, and the game with it).
-probe_cr_psp:
-        push bp
-        mov bp, sp
-        push word [bp + 6]      ; (the flags at the INT)
-        popf
-        pop bp
-        add sp, 6
-        push ax
-        call kit_made
-        cmp al, KIT_MIND_WARRIOR
-        jne .out
-        push bx
-        push cx
-        push dx
-        push es
-        les bx, [WP_CREATION]
-        mov ax, [es:bx + 0x0C]
-        xor dx, dx
-        mov cx, 5
-        div cx
-        sub [es:bx + 0x0C], ax
-        pop es
-        pop dx
-        pop cx
-        pop bx
-.out:   pop ax
-        pop bp
-        retf
 
 ; PROBE_MC_CON: INT VEC_MC_CON replaces "add di,ax" (2 bytes; 87523h) where the most hit points
 ; get CON's bonus: AX the bonus, SI the sheet's number.
@@ -20130,19 +20075,6 @@ ns_sheet_learn:
         mov byte [es:bx + di], 0
 .set:   or [es:bx + di], al
         pop di
-        pop ax
-        ret
-ns_sheet_forget:
-        push ax
-        push di
-        call ns_bit
-        cmp di, KIT_BYTE
-        jne .clear
-        cmp byte [es:bx + di], KIT_OPEN
-        je .out
-.clear: not al
-        and [es:bx + di], al
-.out:   pop di
         pop ax
         ret
 ns_forget_all:
@@ -23501,7 +23433,12 @@ psi_ask:
         inc di
         loop .back
         jmp .out
-.pick:  movzx cx, byte [cs:psi_due]
+.pick:  cmp byte [cs:psi_psion], 0
+        je .due
+        call mind_warrior               ; (a Mind Warrior fewer: PSI_DEFAULTS' last ones left out)
+        jne .due
+        sub byte [cs:psi_due], MIND_FEWER
+.due:   movzx cx, byte [cs:psi_due]
         or cx, cx
         jz .out
         xor al, al                      ; (the discipline shown first: a psionicist's first, or its own)
@@ -23511,13 +23448,8 @@ psi_ask:
 .shown: mov [si + PSI_SHOWN], al
         mov [cs:psi_seed], cl
         mov byte [cs:psi_mode], 1
-        mov byte [cs:showing], 1
-        call pick_far
-        push si
-        call far [cs:lv_psi]
-        add sp, 2
+        call psi_open
         mov byte [cs:psi_mode], 0
-        mov byte [cs:showing], 0
         movzx cx, byte [PSI_LEFT]       ; (picks left unmade: the game's)
         cmp byte [cs:psi_seed], 0
         je .left
@@ -23554,6 +23486,15 @@ psi_ask:
         pop es
         popa
         ret
+
+; MIND_WARRIOR: ZF set if party member SI has the Mind Warrior kit, asleep or not. DS the game's; all
+; registers kept. It picks 1 power a level where other psionicists have 2 (4th and each odd level), and
+; MIND_FEWER (kits.mind_fewer) fewer at creation: 1 such level up to 3rd, where the game starts it.
+MIND_FEWER equ 1
+%macro MEMBER_SHEET 0
+        call lv_sheet
+%endmacro
+        SHARED_mind_warrior
 
 ; PSI_LIST: "or ax,ax / jz 8616Ah" (86143h; 4 bytes: the INT, the site's number and a NOP) in the
 ; pop-up's list (86107h), AX whether member [348h:25Bh] knows power SI of the discipline shown
@@ -23733,7 +23674,7 @@ stab_first:
 stab_clock dd -1, -1, -1, -1    ; (each party member's last attack, by the game's clock)
 
 ; KIT_REAR: in PROBE_STEALTH (SI the attacker, a creature; DS the game's), with kits on, after the
-; game's (and the stealth rule's) from behind and backstab: a Military Scout's backstab taken back
+; game's (and the stealth rule's) from behind and backstab: a Military Scout's backstab under a roof taken back
 ; ([BP-24h] cleared, the 2 to hit it gave with it; kits.backstabs), a Rescuer's attack from behind
 ; 1 better to hit, not 2 (kits.REAR). All registers kept.
 kit_rear:
@@ -23748,6 +23689,8 @@ kit_rear:
         call cr_is
         db KIT_SCOUT
         jne .rescuer
+        bt [cs:kit_outdoors], si
+        jc .rescuer
         mov word [bp-0x24], 0
         add word [bp-0x20], 2
 .rescuer:
@@ -28631,7 +28574,6 @@ all_vectors:
         vector VEC_HIT_DIE, probe_hit_die
         vector VEC_MAX_PSP, probe_max_psp
         vector VEC_CR_DIE, probe_cr_die
-        vector VEC_CR_PSP, probe_cr_psp
         vector VEC_EL_GRANT, probe_el_grant
         vector VEC_EL_CAST, probe_el_cast
         vector VEC_EL_LEVEL, probe_el_level
@@ -28704,6 +28646,7 @@ click_near times CLICK_NEAR_BYTES db 0  ; (then, the Loader's: the small things 
 large_bits times MAP_BITS + 1 db 0      ; (the Loader's: a bit a combatant large or bigger, SIZE, +1842)
         SHARED_enemy_bits               ; (the Loader's: ENEMY_HIT)
         SHARED_prof_table               ; (the Loader's: PROFICIENCIES THAT CLASSES LEARN)
+        SHARED_heads_table 0x2BA5       ; (the Loader's: THE DOUBLE SPEAR'S EXTRA ATTACK AND TWIRL)
 way_text   times WAY_SIZE db 0            ; (the Loader's: WAY_SAY's words, none once said; right before SAVE_TEXT)
 save_text  times SAVE_FILE + SAVE_NAME db 0 ; (the Loader's: SAVE_TICK's file and name, +1888)
 ; SELL_BOX (S on a shop's screen: SELL_ASK), right after SAVE_TEXT (the Loader finds it from +1888):
@@ -29145,6 +29088,7 @@ LC_SHEET_MOST_PSP equ 0x0C
 LC_SHEET_RACE equ 0x18
 LC_SHEET_CLASS equ 0x21
 LC_SHEET_LEVEL equ 0x24
+LC_MOST     equ 30              ; (the ADD list's places: the saved characters, gamepatch.CHARACTERS, and a new one)
         SHARED_list_card
 
 ; CREATION_PORTRAIT_FAR: (TAIL_CALL: DS the game's) AX the picture for the creation screen's figure
@@ -30833,7 +30777,8 @@ dust_build_far:
 ; due, 1 the party to spread out and the view to look at, 2 the view alone. In a fight, a member the computer
 ; plays (Computer Control) with the eye or the sword on the pointer: the walk arrow put back by the game's own
 ; routine (0AC0:D597h), since the computer does nothing till it is (Daaki's pick, 2026-12-24). An item held or
-; an aim (3, 5) stays, and the turn waits for it. Changes AX, BX, DX, ES.
+; an aim (3, 5) stays, and the turn waits for it. So too the eye after a rest or a wait at a fire ring, once the map
+; is back (REST_DUE: REST_PRE's): the game's clock stands while the eye is up (Daaki, 2027-01-01). Changes AX, BX, DX, ES.
 WALK_FROM_DS equ 0x4356 - 0x0AC0
 map_turn_far:
         mov ax, ds
@@ -30841,18 +30786,27 @@ map_turn_far:
         mov es, ax
         xor cx, cx
         cmp word [es:0x19], cx
+        mov al, [POINTER_MODE]
         jne .fight
-        cmp [gs:spread_due], cl
-        je .ret
-        mov [gs:spread_due], cl
+        xor ah, ah
+        xchg ah, [gs:spread_due]
+        test ah, REST_DUE
+        jz .spread
+        cmp al, TALK_MODE
+        jne .spread
+        push ax
+        call walk_arrow
+        pop ax
+.spread: shr ah, 1                      ; (the party to spread out)
+        jnc .ret
         inc cx
         cmp word [0x1168], 0
         je .ret
         inc cx
 .ret:   retf
-.fight: cmp word [POINTER_MODE], TALK_MODE
+.fight: cmp al, TALK_MODE
         je .who
-        cmp word [POINTER_MODE], SWORD_MODE
+        cmp al, SWORD_MODE
         jne .ret
 .who:   imul bx, [WHOSE_TURN], CREATURE_SIZE
         cmp word [WHOSE_TURN], 3
@@ -30861,6 +30815,9 @@ map_turn_far:
         mov es, [CREATURES + 2]
         test byte [es:bx + CREATURE_FLAGS], BY_COMPUTER
         jz .ret
+        call walk_arrow
+        retf
+walk_arrow:                             ; (the game's own routine; CX 0)
         mov ax, ds
         sub ax, WALK_FROM_DS
         mov [cs:walk_far + 2], ax
@@ -30868,7 +30825,7 @@ map_turn_far:
         call far [cs:walk_far]
         pop cx
         xor cx, cx
-        retf
+        ret
 walk_far dw 0xD597, 0
 
 spread_view_far:                        ; (SPREAD_TICK's, through TAIL_GO; DS the game's) CX 0: the leader is
@@ -30907,9 +30864,9 @@ fl_plan_far:                            ; (FREE_LOOK's, through TAIL_GO; DS the 
         or ax, [es:2]
         jnz .out
         mov [gs:fl_ds], ds              ; (for FL_SPACE's look at the window)
-        cmp byte [gs:fl_snap], 0
+        cmp [gs:fl_snap], cl
         je .drag
-        mov byte [gs:fl_snap], 0
+        mov [gs:fl_snap], cl
         mov bx, [WHOSE_TURN]            ; (its thing's place less half the screen, as the game's
         shl bx, 5                       ;   own centring on it, 191F:01FF)
         mov ax, [bx + 0x669D]
@@ -31556,11 +31513,10 @@ item_is_cahulaks_t:
         les ax, [0x165D]
         add bx, ax
         pop ax
-        cmp word [es:bx + 0x0A], CAHULAKS
-        je .kind
-        cmp word [es:bx + 0x0A], METAL_CAHULAKS
-        je .kind
-        cmp word [es:bx + 0x0A], OBSIDIAN_CAHULAKS
+        mov bx, [es:bx + 0x0A]
+        cmp bx, KIND_TYPES - 1
+        ja .kind
+        cmp byte [gs:bx + kind_of_type], CAHULAKS_KIND
 .kind:  pop bx
         pop es
         ret
@@ -31841,8 +31797,24 @@ av_heal_t:
 %endrep
 %endmacro
         PROF_FAR prof_focus, prof_shield, prof_more, prof_round, prof_hit, prof_damage, prof_double, prof_attacks, prof_off, prof_ac, prof_init
-        PROF_FAR prof_stab, prof_swing, prof_rear
+        PROF_FAR prof_stab, prof_swing, prof_rear, prof_catch
         SHARED_prof_far 0x12, 0x14, 0x0A, 0x0C, THINGS_SEG, THINGS, ITEMS, 0x15, 0x11, {word [0x55A]}
+        PROF_FAR heads_more, heads_turn, heads_side, heads_swing
+        SHARED_heads_far 0x14, 0x0A, 8, THINGS_SEG, THINGS, MAP_COUNT, DISTANCE_SEG - DGROUP_SEG
+heads_side_t:
+        call heads_creature
+        jc .ret
+        imul bx, ax, CREATURE_SIZE
+        les ax, [CREATURES]
+        add bx, ax
+        mov al, [es:bx + 0x1D]
+        and ax, SIDE_BITS
+        cmp byte [es:bx + 0x1C], 1
+        jne .no
+        cmp word [es:bx], 0
+        jg .ret                         ; (CF clear: 0 taken from it)
+.no:    stc
+.ret:   ret
         SHARED_prof_rear 0x1A, 0x24, 0x20, word, TYPES_PTR, TYPE_SIZE, word, 4
 ; COPY_FIND_FAR (PROBE_DOS_OPEN's, through TAIL_GO): DS:DX the path a file is opened by. Each of COPIES' names (its
 ; length first, a ? any letter) is matched against the path's end, where it starts the path or follows a \, : or /.
@@ -32088,9 +32060,9 @@ con_share_t:
         imul cx
         idiv di
 .total: mov [gs:mc_total], ax
-        xor cx, cx              ; CX the dice, DL 1 for a warrior's class
+        xor cx, cx              ; CX the dice, DL not 0 for a warrior's class
         xor dx, dx
-        xor di, di
+        mov di, 3
 .class: movzx bx, byte [es:si + 0x21]
         or bx, bx
         jz .next
@@ -32101,28 +32073,30 @@ con_share_t:
         jae .next
         cmp bx, WARRIOR_GROUP
         jne .dice
-        mov dl, 1
+        inc dx
 .dice:  shl bx, 2
         mov al, [fs:bx + 1]
-        cmp al, [es:si + 0x24]
+        cmp byte [es:si + 0x21], THIEF_CLASS   ; (a thief's dice go to 10th, its group's to 9th: HD_CON)
+        jne .last
+        inc ax
+.last:  cmp al, [es:si + 0x24]
         jbe .count
         mov al, [es:si + 0x24]
-.count: movzx ax, al
+.count: cbw
         add cx, ax
 .next:  inc si                  ; (the next class)
-        inc di
-        cmp di, 3
-        jb .class
+        dec di
+        jnz .class
         movzx bx, byte [gs:mc_con]
         cmp bx, 25
         jbe .con
-        mov bx, 25
+        mov bl, 25
 .con:   movsx ax, byte [fs:bx + LEVEL_HP_CON]
         or dl, dl
         jnz .bonus
         cmp ax, 2
         jle .bonus
-        mov ax, 2
+        mov al, 2
 .bonus: imul cx                 ; (the bonus on every die)
         add ax, [gs:mc_total]
         cwd
@@ -32132,7 +32106,7 @@ con_share_t:
         cwd
         idiv bp
         sub cx, ax
-        mov ax, cx
+        xchg ax, cx
         add sp, 2
         jmp .out
 .game:  pop ax
@@ -32460,12 +32434,8 @@ kit_forbids_one_far:              ; (KIT_FORBIDS_ONE, through TAIL_GO: AL the ki
         jne .type
         test word [gs:rules], RULE_HALF_GIANT
         jz .type
-        cmp dx, TH_CAHULAKS
+        call kf_cahulaks
         je .type                ; (a blade in each hand: both hands, a half-giant's too)
-        cmp dx, 115 + 31        ; (the metal ones: METAL_CAHULAKS)
-        je .type
-        cmp dx, 115 + 32        ; (the obsidian ones: OBSIDIAN_CAHULAKS)
-        je .type
         inc ch
 .type:  seg_near kit_class_far     ; (the class's sphere, a Seeker's ranger's or a Grove Warden's
         dec al                          ;   druid's: its class less 1, mod 4)

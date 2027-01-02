@@ -156,7 +156,8 @@ How: where the game adds CON's bonus (`INT CAh`, 87523h) and takes it off again
 (`INT C9h`, 877DAh), DSCLOG (`CON_SHARE`) puts in Demihuman Deities' for a
 character of more than one class: (total + bonus × dice) / classes less
 total / classes, the dice each class's levels up to its group's last that
-rolls one (the game's table, `+group × 4 + 1`), the bonus the table's
+rolls one (the game's table, `+group × 4 + 1`; a thief's to 10th, as `HD_CON` and the level up roll them, where the table has
+9), the bonus the table's
 warrior bonus (`+52h` + CON) if a class is in the warrior group, else at most
 +2. One class, or a human: the game's own.
 
@@ -707,34 +708,44 @@ THAC0 is 4 over the set-up's. Tests: `test_piercing_attack` (`test_cahulaks`, `t
 
 ([In the features page](FEATURES.md#lotulis-and-double-spear).)
 
-These are Wake of the Ravager's weapons, brought to Shattered Lands. Their traits are for a specialist (`SPEC_OF` at `SPEC_SPECIAL` or above: its
-weapon spec chosen, specialized or a master) and come from
-[the Dark Sun weapons guide](https://www.geocities.ws/danach.geo/guide_1.html). The types (148-153, in `npcitems.TYPES`, in the Loader's copy of
+These are Wake of the Ravager's weapons, brought to Shattered Lands. Their traits come from *The Complete Gladiator's Handbook*: the dice from p. 32, the
+double spear (the double-bladed spear) from p. 35, the lotulis from p. 36 and the trikal from p. 38. All but the twirl are for a specialist (`SPEC_OF` at
+`SPEC_SPECIAL` or above: its weapon spec chosen, specialized or a master). The types (148-153, in `npcitems.TYPES`, in the Loader's copy of
 GPLDATA, `game.RAVAGER_TYPES`) and their kinds (16-21, `KIND_OF_TYPE`) are the Loader's. The sequel's net isn't brought over: it does no damage,
-so it is no weapon spec in either game. Both traits use the cahulaks' sites:
+so it is no weapon spec in either game. The traits use the cahulaks' sites:
 
 - **The trikal** (type 151): `CAH_HIT` takes it as the cahulaks, a man-sized or smaller target not
   felled and not in `BIG`, with `TG_HOW` its save (the sheet's +37h, paralysis: `TRIP_SAVE`) and
   its record (`MN_TRIP`) in place of the tangle's (+39h, `MN_TANGLE`).
-- **The lotulis and double spear** (149, 150): `SF_SWING`, from `CAH_SWING`, at the round's last
-  attack of two or more ([BP-14h] = [BP-8] - 1) looks for a second foe: the first combatant in the
-  things' order on the first target's side (the creature's +1Dh, low 3 bits), standing and Okay
-  (+1Ch 1), at distance 1 from the attacker (the game's distance routine, 1A0A:2BA5h). It keeps
-  `TARGET` (494Ah) and the AC ([BP+0Ch]) in `SF_TARGET` and `SF_AC`, makes them the foe's (its AC
-  `THORNS_AC`'s: the sheet and the armour worn, not spells'), and records `MN_SECOND`. `SF_BACK`,
-  first at `AMMO_TURN`'s site (58C38h, which every attack that ends the round passes), puts them
-  back. `SF_LESS`, first at `STAB_ROLL`, takes 1 off the double spear's damage ([BP-4], at least 1)
-  while `SF_TARGET` is set.
+- **The second foe** of the lotulis (149) and the double spear (150). `HEADS_TURN` (`SHARED_heads_far`, in both helpers' tails) decides for `SF_SWING`, from
+  `CAH_SWING`, before each attack. The lotulis' is the round's last attack of two or more. The double spear's is one more: `HEADS_MORE`, at the attack
+  loop's test of the count, adds 1 to the round's attacks once the specialist has made its ordinary ones, if a second foe is there. So nothing changes
+  against a lone foe. An attack of opportunity never gives one. The second foe is the first combatant in the things' order on the first target's side
+  (the creature's +1Dh, low 3 bits), standing and Okay (+1Ch 1), at distance 1 from the attacker (the game's distance routine, 1A0A:2BA5h).
+- `SF_SWING` keeps `TARGET` (494Ah) and the AC ([BP+0Ch]) in `SF_TARGET` and `SF_AC`, makes them the second foe's (its AC `THORNS_AC`'s: the sheet and
+  the armour worn, not spells'), and records `MN_SECOND`. `SF_BACK`, first at `AMMO_TURN`'s site (58C38h, which every attack that ends the round
+  passes), puts them back. `SF_LESS`, first at `STAB_ROLL`, takes 1 off the double spear's damage ([BP-4], at least 1) while `SF_TARGET` is set.
+- **The twirl** (`HEADS_SWING`): a double spear's first melee attack on a creature in a fight writes the round in `HD_SEEN` and records `MN_TWIRL`. The
+  creature's to hit and damage are 1 worse in that round and the next (`PROF_HIT_T`, `PROF_DAMAGE_T`). `HD_DULL`, which the Loader keeps, has a bit for each
+  creature too dull for it: a name that can't be fast-talked (`fasttalk.NO_TALK`, and two of the Isles') or INT 3 or less. A party member never is.
+- **The lotulis' parry** (`HEADS_SWING` too): the target's AC is 1 better for a melee attack while its bit in `HD_PARRY` is set. The Loader sets it for
+  whoever holds a lotulis in a weapon hand with its weapon spec, and for a Swashbuckler with a dagger in hand
+  that is its weapon of choice (`twoheads.parries`).
+- **For both sides**: foes do all of this too, by their sheets' weapon specs.
 - **Wake of the Ravager's double spear** (its type 39) had a range of 2, and the Loader's copy makes it 1 (`ravager.RAV_RANGES`,
   `RAV_SKIP` name `melee_range`). The game takes a swing from 2 squares as a shot: the type's shots a round, DEX to hit and no STR on the
   damage. Test: `tests/test_ravtraits.py`.
+- **The sequel's dice** for its stone lotulis (61) were 2d4 and for its double spear 1d6. The Loader's copy has the book's
+  1d10 and 1d8 (p. 32), as Shattered Lands has (`ravager.RAV_DICE`, `RAV_SKIP` name `book_dice`), and their dice against a
+  large target go by kind: 1d12, and the double spear's the same.
 
 The window that picks a weapon spec has 22 slots in four rows (`PICK_FIRST` 8C0h on, past the kit
 pages' rows at 870h); the game's title lines are left empty (its `push` of the title's line is a
 signed byte, and row four's is at 146) and `PK_HOVER` draws the title under the rows. The
 weapon specs are stored as v3 ([weapon specialization](DEVELOPMENT-CHARACTERS.md#weapon-specialization)). Tests: `test_trip`,
-`test_second_foe` (`test_cahulaks`), `test_specslots`, `test_ravager_weapon_lines`. Verified:
-[log](../playtest/logs/2026-11-23-ravager-weapons.md).
+`test_second_foe`, `test_extra_attack`, `test_parry` and `test_twirl` (`test_cahulaks`, and their like in `test_ravtraits`), `test_twoheads`, `test_specslots`,
+`test_ravager_weapon_lines`. Verified: [the weapons](../playtest/logs/2026-11-23-ravager-weapons.md), [the two set
+apart](../playtest/logs/2027-01-01-lotulis-double-spear.md).
 
 ## Creature size
 
@@ -787,7 +798,7 @@ half-giant (the sheet's race 5):
 ### Wake of the Ravager's weapons
 
 The sequel's helper, DSCLOG2, uses the same `LARGE_DICE` by weapon kind (`KIND_OF_TYPE`, the sequel's
-item types from OBJEX.GFF's names). Twelve of the sequel's weapons don't fit that, either because SL
+item types from OBJEX.GFF's names). Ten of the sequel's weapons don't fit that, either because SL
 has no such weapon or because the game gives them other small dice than SL's weapon of the kind. They
 are in DSCLOG2's `RAV_LARGE` instead (checked first). Each is the AD&D 2nd Edition *Player's Handbook*
 weapon whose small and man-sized dice are the game's (the dice below are the game's, read from its
@@ -799,8 +810,6 @@ item types):
 | Crystal sword (35) | 1d10, two-handed | 3d6 | Two-handed with the two-handed sword's small die, not a long sword's |
 | Trikal (100) | 1d10 | 2d6 | A bladed polearm. The halberd is the PHB weapon with a 1d10 small die (1d10/2d6) |
 | Promere hammer (81) | 1d10, two-handed | 2d6 | A heavy two-handed weapon with a 1d10 small die: the halberd's large die too |
-| Lotulis (61) | 2d4, two-handed | 2d6 | The bardiche's 2d4/2d6. Dark Sun's own lotulis also does more to the large than to the small |
-| Double Spear (39) | 1d6, two-handed | 1d8 | The spear's 1d6/1d8 |
 | Toothed Club (89) | 1d8+2 | 1d6+3 | A spiked club: the morning star's large 1d6+1, the game's +2 kept. SL's club kind would have made it 1d3+2 |
 | Axe (48) | 1d6 | 1d4 | The hand axe's 1d6/1d4. The other Axe (8) is 1d8, the battle axe, and keeps the axe kind's 1d10 |
 | Pick (79) | 1d4+1, two-handed | 1d4 | The horseman's pick's 1d4+1/1d4. SL's pick kind assumes the mod's 1d6+1 footman's pick |
@@ -1260,6 +1269,11 @@ The message then stays till the pointer is on something else, as any there. Don'
 - DSCLOG2's `SCROLL_LEARN` (`INT EDh` for the "or ax,ax" at 99A2Fh), `LEARN_SAID` (`INT EEh`, 99A7Fh) and `LEARN_REFUSED` (`INT EFh`, 99A86h) do
   what SL's do, for a wizard (class 11 or the sequel's 18) with `RULE_HI_INT`. The d100 comes from the game's seed, and the try is told at +272 as
   DSCLOG's.
+- A Shinobi and a thief past 20th go through `SH_ROLLS`: read languages, then INT. A spell that isn't theirs is refused first, `LEARN_NOT_ITS`
+  for a Shinobi and `LEARN_NO_ROGUE` (YOU CAN NOT LEARN THAT SPELL) for a thief with no such kit.
+- **The spell's icon**: a spellbook's type (77) allows classes 0880h, without the thief's 0400h, so a thief's click did nothing. `BOOK_USE` is
+  Shattered Lands' `SCROLL_USE` here, at 75BE6h (`test es:[bx+0Ch],ax`). It shares site 48 with the tome, which knows it by the NOP after the
+  site's number. It passes the objects that teach (31000-31199, 31400-31499), never a one-use scroll.
 
 At a level up the sequel's preserver (class 11 alone) gets its picks from 688h:66h (93160h, called at 957ABh, only for a level
 never reached before, the sheet's +39h). It asks its list routine (94C7Ch: the unknown spells of one level,
@@ -1835,6 +1849,23 @@ running game's). A creature's kind is its record's +16h; 0 is people, with no hi
 Not changed: the shadows' "light damage" (the shadow's own 1d4+1), the greater shadow's numbers (the
 manual's already), the Djinn's magic resistance (the manual promises none). Tests:
 tests/test_group4.py.
+
+### Movement by the books
+
+Daaki's pick, 2027-01-01, after a comparison of every creature. `bookmoves.py` has the numbers, each with its book and page.
+
+- **Where the number is.** Shattered Lands: the creature's +1Bh gives a turn its points (57555h), and nothing in play reads the sheet's +28h. Wake: the
+  creature's +13h does (858FBh), and 8527Bh copies the sheet's +22h over it each time an item is readied or an effect ends. So `bookmoves.changed` writes the creature
+  alone in the first game, where sheets are few, and both numbers in the second.
+- **When.** `npckits.object_chunks` calls it last, before `_apart` gives a word to those whose sheet no longer matches the others'. The mod's maps get the same numbers
+  (`npckits.without`); a layout's own sheet can name another (`"move"`), as the House Giants' do.
+- **The party.** The games' creation screens put 15 for a thri-kreen and 12 for the rest (66C01h and 66CA3h, Wake 6E816h and 6E8B8h). `bookmoves.mend` (the pass's
+  `book_moves`) changes the number on a member's sheet that is still the game's, and the creature's by the same amount, so what is worn stays counted. That covers a new
+  character, an old save, the party transfer and whoever joins. It leaves a druid in a beast's shape alone.
+- **`item_moves`** (Wake, 855F3h): Promere's Armor takes 7 in all, and a dwarf's 6 became 255. The sum is never under 1 now.
+- In a saved game, creatures on maps the party has been to keep their old movement.
+
+Tests: `test_bookmoves.py`. Played: [log](../playtest/logs/2027-01-01-book-movement.md).
 
 ### The braxat's acid breath
 

@@ -119,6 +119,7 @@ CHARACTERS, KITS, CONTENT, GRAPHICS, SCREENS and AREAS.
 | `enemyspells.py` | the strongest spells of the games' own enemies, which the games never let them cast (the Options tab's box) | [RULES: the enemies' strongest spells](DEVELOPMENT-RULES.md#the-enemies-strongest-spells) |
 | `resistance.py` | the magic resistance a spell meets, for the dice log and the Look box | [SCREENS: the Look box](DEVELOPMENT-SCREENS.md#what-hurts-a-monster-the-look-box) |
 | `proficiencies.py` | what each class learns by level: the checks, their rolls, the helpers' rows and the log's parts | [CHARACTERS: proficiencies](DEVELOPMENT-CHARACTERS.md#proficiencies) |
+| `twoheads.py` | the double spear's twirl, and the lotulis' and a Swashbuckler's dagger's parry: who is too dull, who parries, who is affected now, for the helpers, the dice log and the chance to hit | [RULES: lotulis, double spear and trikal](DEVELOPMENT-RULES.md#lotulis-double-spear-and-trikal) |
 | `mindskills.py` | the psionicist's proficiencies: the rolls after a rest and a fight, the focus kept in the sheet, the games' code they change | [CHARACTERS: the psionicist's](DEVELOPMENT-CHARACTERS.md#the-psionicists-proficiencies) |
 | `psionicbook.py` | nine psionic powers by *The Complete Psionics Handbook*, both programs' patches | [RULES: nine psionic powers by the book](DEVELOPMENT-RULES.md#nine-psionic-powers-by-the-book) |
 | `psiblast.py` | Psionic Blast's imagined wounds healed as the fight ends | [CONTENT: Psionic Blast](DEVELOPMENT-CONTENT.md#worn-items-the-gladiators-armour-and-psionic-blast) |
@@ -158,6 +159,7 @@ CHARACTERS, KITS, CONTENT, GRAPHICS, SCREENS and AREAS.
 | `worldgear.py` | new weapons and bracers in merchants' stock and people's packs | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `npcgear.py`, `npcloadouts.py` | weapon and shield pictures by creature and pack in both games (`npcgear.zip`), and empty hands for a new area's people (`npcunarmed.zip`) | [CONTENT: the game's people's gear](DEVELOPMENT-CONTENT.md#the-games-peoples-gear) |
 | `kraxis.py` | Kraxis' new pack paired with the ending that leaves his sword on the body (flag 396) | [CONTENT: the game's people's gear](DEVELOPMENT-CONTENT.md#the-games-peoples-gear) |
+| `bookmoves.py` | how far people and creatures walk in a round, by the 2e books: both games' objects and the party | [RULES: movement by the books](DEVELOPMENT-RULES.md#movement-by-the-books) |
 | `npckits.py` | classes, weapon specs, kits, scores and hit points of the people of both games, by object | [KITS: the people's kits](DEVELOPMENT-KITS.md#the-peoples-kits) |
 | `npcitems.py` | the Loader's items on people in the slave pens | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `arms.py` | two plain weapons made magic | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
@@ -310,7 +312,7 @@ CHARACTERS, KITS, CONTENT, GRAPHICS, SCREENS and AREAS.
 
 | Module | What it does | Section |
 |---|---|---|
-| `widesheet.py` | for the wide view: the selected member's sheet text (`DSS1`) and the item parchment's rows (`DSI4`), written to a folder made for each start | [RECOMPILED](RECOMPILED.md) |
+| `widesheet.py` | for the wide view: the selected member's sheet text (`DSS1`) and the item parchment's rows (`DSI4`, and `TXT1` for two things of one name), written to a folder made for each start | [RECOMPILED](RECOMPILED.md) |
 | `itempowers.py` | what each item does, as rows of a label and a few words for the item parchment (`PWR1`), read from the item's record as the games read it | [Dark Sun Recompiled: the item box](RECOMPILED.md#the-inventory-and-shops-in-the-wide-view) |
 | `creationinfo.py` | the wide creation screen's information panel, read at run time from CHARACTERS.md, PLAYER-GUIDE.md (the psionic disciplines) and KITS.md: change their class lines, "How it plays", kit, race and sphere texts and the multiclass table with this module beside you | [RECOMPILED](RECOMPILED.md) |
 | `owncolors.py` | the colours of Shattered Lands for the sequel's party (`OWNCOLOR.DAT`) and windows (`OWNSCRN.DAT`), and colours neither game has (`OURS`; Shattered Lands' file of them is `OWNHOME.DAT`) | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
@@ -329,7 +331,7 @@ CHARACTERS, KITS, CONTENT, GRAPHICS, SCREENS and AREAS.
 | `ravtransfer.py` | the party's way from a Shattered Lands save into the sequel's roster, as SSI's CHARTRAN.EXE makes it, and each member's share of the party's ceramic pieces | [RAVAGER: taking the party](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) |
 | `carried.py` | Wake of the Ravager: the story, the letters' words and the changed items a party brings from Shattered Lands, and the tests maps ask for them with | [CONTENT: what a party brings](DEVELOPMENT-CONTENT.md#what-a-party-brings-into-the-sequel) |
 | `ravitems.py` | the transfer's items the sequel lacks, made as the Loader's own objects | [RAVAGER: taking the party](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) |
-| `ravgear.py` | the mod's new items in the sequel: plain weapons, the Bone Helm, magic weapons for the weapon specs | [RAVAGER: the mod's gear](RAVAGER.md#the-mods-gear-in-the-sequel) |
+| `ravgear.py` | the mod's new items in the sequel: plain weapons, the Bone Helm, magic weapons for the weapon specs, and the sequel's lost items | [WAKE: the lost items](DEVELOPMENT-WAKE.md#wakes-lost-items-and-the-names-of-its-keys) |
 | `shopstock.py` | the sellers' new items in a sequel game saved before the Loader had them | [RAVAGER: the mod's gear](RAVAGER.md#the-mods-gear-in-the-sequel) |
 | `ravkitstart.py` | new characters' starting gear fitted to their kits | [KITS: kits in Wake of the Ravager](DEVELOPMENT-KITS.md#kits-in-wake-of-the-ravager) |
 | `ravfirstweapon.py` | a new warrior's +1 weapon of its first weapon-spec pick | [CHARACTERS: weapon specialization in Wake of the Ravager](DEVELOPMENT-CHARACTERS.md#weapon-specialization-in-wake-of-the-ravager) |
@@ -344,10 +346,10 @@ CHARACTERS, KITS, CONTENT, GRAPHICS, SCREENS and AREAS.
 | `ravscripts.py` | the sequel's own script bugs, mended in GPLDAT2.GFF, and Helmine's gift of one Net +1 (`helmine_net`) | [GAME-BUGS: the sequel's own bugs](GAME-BUGS.md#the-sequels-own-bugs) |
 | `ravobjects.py` | the sequel's own slips in its objects (OBJEX.GFF), mended in OBJEX2.GFF | [GAME-BUGS: the sequel's own bugs](GAME-BUGS.md#the-sequels-own-bugs) |
 | `ravmaps.py` | the sequel's area maps that are larger than their frame, made to fit it | [GAME-BUGS: the sequel's own bugs](GAME-BUGS.md#the-sequels-own-bugs) |
-| `ravui.py` | Shattered Lands' interface in the sequel: its screens' pictures and icons, from the player's SL copy | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
-| `ravfigures.py` | the sequel's figures redrawn in Shattered Lands' style (`ravager-figures.zip`) | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
+| `ravui.py` | Shattered Lands' interface in the sequel: its screens' pictures and icons, from the player's SL copy | [WAKE: the screens and icons](DEVELOPMENT-WAKE.md#shattered-lands-screens-and-icons-in-wake) |
+| `ravfigures.py` | the sequel's figures redrawn in Shattered Lands' style (`ravager-figures.zip`) | [WAKE: the figures and furniture](DEVELOPMENT-WAKE.md#wakes-figures-and-furniture-redrawn) |
 | `ravdress.py` | the class outfits on the sequel's party | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
-| `ravportraits.py` | the sequel's talk portraits at Shattered Lands' size, from `ravager-talk-faces.zip`; `python -m dsloader.ravportraits import PICTURES` puts PNGs in | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
+| `ravportraits.py` | the sequel's talk portraits at Shattered Lands' size, from `ravager-talk-faces.zip`; `python -m dsloader.ravportraits import PICTURES` puts PNGs in | [WAKE: the screens and icons](DEVELOPMENT-WAKE.md#shattered-lands-screens-and-icons-in-wake) |
 | `ravshine.py` | the sequel's magic items' shine | [GRAPHICS: magic items' shine and item pictures](DEVELOPMENT-GRAPHICS.md#magic-items-shine-and-item-pictures) |
 | `ravicons.py` | the sequel's item pictures made to match Shattered Lands' (`ravager-item-icons.txt`, its redraws) | [GRAPHICS: magic items' shine and item pictures](DEVELOPMENT-GRAPHICS.md#magic-items-shine-and-item-pictures) |
 

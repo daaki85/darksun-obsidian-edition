@@ -41,7 +41,7 @@ class AskedOnceTests(unittest.TestCase):
                          ("expr", ["(", "(", ("var", 0x8D, semyon.GEM_FOUND), "==", ("n", 0), ")", ")", "and",
                                    "(", ("var", 0x8E, 6), "==", ("n", 0), ")"]))
         self.assertEqual(replies["Farewell."], ("n", 1))
-        plain = menu_replies(semyon.conversation(thornwall=False))  # (no Thornwall: no tip)
+        plain = menu_replies(semyon.conversation(spellthorn=False))  # (no Spellthorn: no tip)
         self.assertNotIn("Seen anything useful?", plain)
         self.assertNotIn("We found what was in that crate.", plain)
         self.assertIn("Where was that gem again?", plain)
@@ -49,8 +49,8 @@ class AskedOnceTests(unittest.TestCase):
         self.assertEqual(found[:13], ["(", "(", ("var", 0x8D, semyon.TOLD), "==", ("n", 1), ")", "and",
                                       "(", ("var", 0x8D, semyon.FOUND), "==", ("n", 1), ")", "and"])
 
-    def test_the_reward_for_thornwall(self):
-        """Told of Thornwall, he pays once: a free bit of the messengers' second number, tested before the
+    def test_the_reward_for_spellthorn(self):
+        """Told of Spellthorn, he pays once: a free bit of the messengers' second number, tested before the
         reply shows and set before the award; the reward's sound just before the experience."""
         self.assertEqual(semyon.PAID[0], messengers.WORD + 1)
         self.assertNotIn(semyon.PAID, {leftovers.SKULL_GIVEN, leftovers.WELL_CLEAN, leftovers.WELL_THANKED, leftovers.FORGED})
@@ -69,7 +69,7 @@ class AskedOnceTests(unittest.TestCase):
         self.assertIn((0x5D, [("n", 53)]), [(op.code, op.args) for op in before])
         self.assertIn(("var", 0x0A, messengers.LONG), [op.args[1] for op in before if op.code == 0x16])
         self.assertEqual((ops[award + 1].code, ops[award + 1].args), (0x54, [("n", semyon.PORTRAIT)]))
-        self.assertNotIn(0x21, [op.code for op in gpl.decode(semyon.conversation(thornwall=False), b"")])
+        self.assertNotIn(0x21, [op.code for op in gpl.decode(semyon.conversation(spellthorn=False), b"")])
 
     def test_kalzith(self):
         replies = menu_replies(kalzith.conversation())
@@ -143,8 +143,8 @@ class SemyonTests(unittest.TestCase):
              "After the fight they threw me back in here.")
 
     def test_why_he_is_back_in_the_pens(self):
-        for thornwall in (False, True):
-            ops = gpl.decode(semyon.conversation(thornwall), b"")
+        for spellthorn in (False, True):
+            ops = gpl.decode(semyon.conversation(spellthorn), b"")
             first = next(i for i, op in enumerate(ops) if op.code == 0x4F and
                          op.args[1][0] == "str" and op.args[1][1].startswith("Someone told"))
             end = next(i for i in range(first, len(ops)) if ops[i].code == 0x15)
@@ -327,7 +327,7 @@ if __name__ == "__main__":
 
 
 class ShipmentTests(unittest.TestCase):
-    """Thornwall onto the pens' weapon rack once Semyon has told of the shipment (semyon.ship)."""
+    """Spellthorn onto the pens' weapon rack once Semyon has told of the shipment (semyon.ship)."""
 
     def setUp(self):
         import os
@@ -369,7 +369,7 @@ class ShipmentTests(unittest.TestCase):
         self.assertTrue(semyon.ship(self.gd))
         self.assertEqual(self.rack_items(), [60, 11])
         rec = self.ring.Items(self.gd).item(60)
-        self.assertEqual(struct.unpack_from("<H", rec, self.game_.ITEM_NAME)[0], self.wg.THORNWALL)
+        self.assertEqual(struct.unpack_from("<H", rec, self.game_.ITEM_NAME)[0], self.wg.SPELLTHORN)
         self.assertEqual(rec[self.game_.ITEM_PLUS], 1)
         self.assertTrue(self.gd.flag(semyon.SHIPPED))
         self.assertFalse(semyon.ship(self.gd))  # (once)
@@ -377,7 +377,7 @@ class ShipmentTests(unittest.TestCase):
 
     def test_rack_emptied(self):
         """The party took the rack's weapons before his tip: no list of contents (+08h 9999). One is
-        made from the game's free things, and Thornwall put in it (the user's game, 2026-11-11)."""
+        made from the game's free things, and Spellthorn put in it (the user's game, 2026-11-11)."""
         game, ring = self.game_, self.ring
         at = self.items + 10 * game.ITEM_SIZE + ring.ITEM_CONTENTS
         struct.pack_into("<H", self.m, at, game.NO_ITEM)
@@ -404,7 +404,7 @@ class ShipmentTests(unittest.TestCase):
         self.assertEqual(self.rack_items(), [60, 11])
 
     def test_found(self):
-        """FOUND once a party member carries Thornwall, after the tip; not before it."""
+        """FOUND once a party member carries Spellthorn, after the tip; not before it."""
         self.gd.set_flag(semyon.TOLD)
         self.assertFalse(semyon.found(self.gd))
         self.assertTrue(semyon.ship(self.gd))
@@ -416,7 +416,7 @@ class ShipmentTests(unittest.TestCase):
         self.assertFalse(semyon.found(self.gd))  # (once)
 
     def test_found_in_a_bag(self):
-        """Thornwall inside something a party member carries counts (here the rack itself, as a
+        """Spellthorn inside something a party member carries counts (here the rack itself, as a
         container holding it)."""
         self.gd.set_flag(semyon.TOLD)
         self.assertTrue(semyon.ship(self.gd))
@@ -425,14 +425,15 @@ class ShipmentTests(unittest.TestCase):
         self.assertTrue(semyon.found(self.gd))
 
     def test_found_needs_the_tip(self):
-        thorn = bytes(self.wg.weapon(*self.wg.BONE_POLEARM_1))
+        thorn = bytes(self.wg.weapon(*self.wg.SPELLTHORN_1))
         self.gd._worn = lambda member, lists=None: [(60, thorn, b"")]
         self.assertFalse(semyon.found(self.gd))
         self.assertFalse(self.gd.flag(semyon.FOUND))
 
     def test_not_twice(self):
-        """A Thornwall somewhere already (a save from when the rack's data had it): none more."""
-        thorn = bytearray(self.wg.weapon(*self.wg.BONE_POLEARM_1))
+        """A Spellthorn somewhere already (a save from when the rack's data had it): none more."""
+        thorn = bytearray(self.wg.weapon(*self.wg.SPELLTHORN_1))
+        struct.pack_into("<H", thorn, self.game_.ITEM_TYPE, self.wg.BONE_POLEARM)  # (a polearm, as it was then)
         self.m[self.items + 11 * self.game_.ITEM_SIZE:self.items + 12 * self.game_.ITEM_SIZE] = thorn
         self.gd.set_flag(semyon.TOLD)
         self.assertFalse(semyon.ship(self.gd))

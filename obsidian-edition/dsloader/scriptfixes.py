@@ -467,6 +467,12 @@ SLIPS = (
     # DROP only releases a carried item. The Announcer has no box in his inventory.
     Repair(108, 0x6FF, bytes.fromhex("2f8f0191042b91005b"), bytes.fromhex("0991005b 2591042b8f01892189228f068f00"),
            "Announcer: place the money box at his feet"),
+    # Lukyan, Teaquetzl's lore master (GPL 40), freed of the bandits or after the war: "Who are you?" and "What are you doing?"
+    # were switched on without their words (strings 0 and 1), so the lines were empty (found with issue 2078). The routines
+    # that put the words in go first.
+    Repair(40, 0x1741, bytes.fromhex("168f018e03"), bytes.fromhex("131129168f018e03"), "Lukyan freed of the bandits: who are you"),
+    Repair(40, 0x1BC, bytes.fromhex("168f018e03"), bytes.fromhex("131129168f018e03"), "Lukyan after the war: who are you"),
+    Repair(40, 0x1C2, bytes.fromhex("168f018e04"), bytes.fromhex("13177c168f018e04"), "Lukyan after the war: what are you doing"),
 )
 
 def _flag(number, value=1, *, local=True):

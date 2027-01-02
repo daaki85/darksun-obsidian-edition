@@ -63,17 +63,14 @@ sheet:  imul ax, si, 0x31       ; the chooser's sheet's number, for its level
         add bx, ax
         mov ax, [es:bx+4]
         ret
-plan:   cmp si, 0x30            ; (270Fh, no creature: it has no plan)
-        jae .none
-        imul bx, si, 3
+plan:   cmp si, 0x30            ; its creature's record in SI, with CF set if it has one (270Fh, no creature: it has no
+        jae .none               ;   plan). The caller leaves without CF: a piece that took its own way back off the
+        imul bx, si, 3          ;   stack lost Dark Sun Recompiled its place in the game (issue 2077)
         mov es, [cs:FILE(0x5C614)]      ; (388h)
         mov si, [es:bx+THING_RECORD]
-        cmp si, 0x2A
-        jae .none
         imul bx, si, 4          ; (what the call took the place of)
-        ret
-.none:  pop ax
-        jmp FILE(0x5B275)
+        cmp si, 0x2A
+.none:  ret
         AT 0x5C4AE
 %elif PART == 2                 ; target_picked: the creature's number, not its place in the list
         START 0x5C51F, 0x5A920
@@ -97,7 +94,7 @@ plan:   cmp si, 0x30            ; (270Fh, no creature: it has no plan)
 %elif PART == 7                 ; plan_of_thing: the plan of a creature forgotten (its turn, its target), by its record
         START 0x5B222, 0x5A920
         call FILE(PIECES + 0x33)
-        times 2 nop
+        jnc short FILE(0x5B275)
 %elif PART == 8                 ; free_strength: the STR of thing [bp+6], who tries to break free
         START 0x82CA3, 0x81770
         imul bx, [bp+6], 3
@@ -169,4 +166,35 @@ plan:   cmp si, 0x30            ; (270Fh, no creature: it has no plan)
         pop cx
         push dx
         ret
+%elif PART == 12                ; item_moves: what each worn thing adds to movement (Promere's Armor by its object), shorter,
+        START 0x855F3, 0x83400  ; and the sum never under 1: with the books' 6 a dwarf in all of it had -1, which a turn read as 255
+        mov dl, [es:bx+0xE]     ; (AX the thing's object, ES:BX its record)
+        cmp ax, 0x322
+        je .three
+        cmp ax, 0x323
+        je .two
+        cmp ax, 0x324
+        jne .add
+.two:   mov dl, -2
+        jmp short .add
+.three: mov dl, -3
+.add:   call .creature
+        add [es:bx+0x13], dl
+        jmp FILE(0x856A5)
+        AT 0x85678
+.done:  call .creature
+        cmp byte [es:bx+0x13], 0
+        jge .whole
+        mov byte [es:bx+0x13], 1
+.whole: jmp FILE(0x856AE)
+.creature:
+        mov ax, [bp-6]
+        imul ax, ax, 0x31
+        les bx, [RECORDS]
+        add bx, ax
+        ret
+        AT 0x856A5
+        inc di                  ; (the loop's end, as it was but for where it goes)
+        cmp di, [bp-2]
+        jnl .done
 %endif

@@ -1134,7 +1134,7 @@ PATCHES: Tuple[Patch, ...] = (
     # ... Cell Adjustment's 1d4 HP, not 2 (664C5h, SL's 795A2h: "push 2 / jmp", to Neutralize Poison's
     # "push ax" at 66545h)
     Patch("cell_adjustment_heal", 0x664C5, bytes.fromhex("6a02e947f3"), _site(11, 5)),
-    # Flesh Armor for one with no psionicist level, by the power check's d20 (SL's flesh_armor_roll, _keep and _level)
+    # Flesh Armor by the power check's d20 (SL's flesh_armor_roll, _keep and _level)
     Patch("flesh_armor_roll", 0x61E84, bytes.fromhex("8a46ff"), bytes((0xCD, VEC_FLESH_ROLL)) + b"\x90"),
     Patch("flesh_armor_keep", 0x619C0, bytes.fromhex("8bc705eb00"), bytes((0xCD, VEC_FLESH_KEEP)) + b"\x90" * 3),
     Patch("flesh_armor_level", 0x85CA6, bytes.fromhex("8bd0b80a00"), bytes((0xCD, VEC_FLESH_LEVEL)) + b"\x90" * 3),
@@ -1561,6 +1561,14 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("pp_text_info", 0x97702, bytes.fromhex("1e68082d"), _site(184, 4)),
     Patch("pp_info", 0x97716, bytes.fromhex("a1779d"), _site(185, 3)),
     Patch("pp_hand", 0x630F8, bytes.fromhex("8b7606"), _site(186, 3)),
+    # A right click on Turn Undead: the button asks the description box (9A94Eh) for 149h + the element, meant to
+    # show its icon and SPIN 1000 (9A9D4h) as in Shattered Lands. But every number from 140h up is taken for an
+    # item's power before it gets there ("cmp ax,140h / jb", 9A9C5h), so the box said UNKNOWN, and with the
+    # mod's new spells it showed theirs (Sunstrike's and its neighbours'). Asked for 8001h + the element, and let
+    # through by a signed jump, no spell and no item has its number. SPIN 1000 is ravtexts.TURN_UNDEAD.
+    Patch("turn_info_ask", 0x97719, bytes.fromhex("054901"), bytes.fromhex("050180")),
+    Patch("turn_info_pass", 0x9A9C8, b"\x72", b"\x7c"),
+    Patch("turn_info_icon", 0x9A9E2, bytes.fromhex("81ee4801"), bytes.fromhex("81ee0080")),
     Patch("pp_pointer", 0x20586, bytes.fromhex("bea34a"), _site(127, 3)),
     # ... and a Spellarcher's arrows buttons beside it (SL's PP_EXTRAS: spellarrows.py), in those same sites,
     # with DSCLOG2's site 240 where the USE screen, closing (9654Dh, SL's 884B3h), lets go of Turn Undead's
@@ -1607,8 +1615,8 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("psp_keep", 0x619DC, bytes.fromhex("268a87e207"), _site(194, 5)),
     Patch("psp_can_keep", 0x616A8, bytes.fromhex("268a87e207"), _site(195, 5)),
     # ... the kits' hit dice (SL's hit_die; kits.hit_die, kits.hit_gain) where the level up takes a level's
-    # die from the class's group (95014h) or the gain past its dice (95000h), a Mind Warrior's most PSP
-    # (SL's max_psp, kits.max_psp: 95172h), and a Battle Mage's casting after a hit (SL's hit_round: the
+    # die from the class's group (95014h) or the gain past its dice (95000h), everyone's most PSP put right
+    # (SL's max_psp: 95172h), and a Battle Mage's casting after a hit (SL's hit_round: the
     # hit's mark, 5CD76h): KIT_HIT_DIE, KIT_HIT_GAIN, KIT_MAX_PSP, HIT_ROUND (sites 196-199)
     Patch("hit_die", 0x95014, bytes.fromhex("268a870000"), _site(196, 5)),
     Patch("hit_gain", 0x95000, bytes.fromhex("268a870200"), _site(197, 5)),
@@ -1670,14 +1678,9 @@ PATCHES: Tuple[Patch, ...] = (
     # green ray: the word in "push dword 10064h", 7F4E8h), and the slaying after it is passed over ("jz" made "jmp short")
     Patch("prismatic_wall_poison", 0x7F4EC, bytes.fromhex("0100"), bytes.fromhex("0108")),
     Patch("prismatic_wall_saved", 0x7F4FA, bytes.fromhex("7411"), bytes.fromhex("eb11")),
-    # A kit's own hit die and PSP at creation (DSCLOG2's CR_DIE, CR_PSP; KIT_REROLL on the kit page): the
-    # creation hit points' most, a level's die (6D28Fh, SL's 65677h); the creation PSP routine's end
-    # (6D85Eh: its WIS bonus and "pop bp / retf" made the site, then "xor ax,ax / jmp short" back to it for
-    # the WIS test's "jna", made to go there, and the end kept at 6D866h for the routine's other way out)
+    # A kit's own hit die at creation (DSCLOG2's CR_DIE; KIT_REROLL on the kit page): the creation hit points'
+    # most, a level's die (6D28Fh, SL's 65677h)
     Patch("cr_die", 0x6D28F, bytes.fromhex("268a871d01"), _site(200, 5)),
-    Patch("cr_psp_wis", 0x6D842, bytes.fromhex("7622"), bytes.fromhex("761d")),
-    Patch("cr_psp", 0x6D85E, bytes.fromhex("c41e2914260147 0c5dcb".replace(" ", "")),
-          _site(201, 3) + bytes.fromhex("33c0ebf9905dcb")),
     # ... and a Shinobi's wizard spells (SL's SHINOBI_WIZARD, LV_SHINOBI, PROBE_PICK_*, SHINOBI_READ): DSCLOG2's
     # THE SHINOBI'S SPELLS. EL_SPHERE's three sites answer yes for its thief class and a wizard spell (the USE
     # screen's MAGE list, the cast); SHINOBI_CAST_LEVEL (site 209) at the caster level routine's "add sp,4"
@@ -1875,6 +1878,7 @@ PATCHES: Tuple[Patch, ...] = (
     *gamepatch.big_menu(0x6835C, 0x68382, 0x5F0, 0x9D, 0x67F23, 0x448, 0x682E4, 0x68290, 0x682F8, MENU_WORD),
     *gamepatch.menu_key(0x79C93, 0x79D0A, 0x798ED, 0x7A2D2, 0x15A3, 0x1EC9),
     gamepatch.spell_key(0x7A24C, 0x1A8E, 0x1EC9),
+    gamepatch.animation_key(0x7A2E0, 0x1894, 0x1EC9),
     gamepatch.menu_map_button(0x68340, bytes.fromhex("6668010001009a3403"), bytes.fromhex("6668010000009a9107")),
     *gamepatch.menu_map(0x68136, bytes.fromhex("e88403"), 0x6831C, 0x289),
     # RESTART's title menu: the leader is the first member again (SL's title_leader)
@@ -2298,6 +2302,19 @@ PATCHES: Tuple[Patch, ...] = (
     # / jmp" (8548Fh) made "or al,1 / cmp al,11h / jne" to the loop's own way on (8547Dh, "jmp 856A5h"): 10h or
     # 11h counts. The AC and the other two callers keep 10h (a shield's AC is counted as worn gear already).
     Patch("held_scores", 0x8548F, bytes.fromhex("3d10007403e90e02"), bytes.fromhex("0c013c1175e89090")),
+    # What each worn thing adds to movement (8527Bh, powers 147h), and the sum never under 1: with the books' movement of 6
+    # (bookmoves.py) a dwarf or halfling in all of Promere's Armor, 7 less, had -1, which a turn's start reads as 255.
+    # The code for the armour's three objects stood three times over; written once it leaves the room
+    # (dos/rav_number_mixups.asm, PART 12)
+    Patch("item_moves", 0x855F3, bytes.fromhex(
+          "3d240375158b46fa6bc031c41ec91903d8268a471304fee988008bdf6bdb0a8d86d4fc03d88b076bc017c41ec11903d8"
+          "268b079933c22bc23d23037502ebc68bdf6bdb0a8d86d4fc03d88b076bc017c41ec11903d8268b079933c22bc23d2203"
+          "75148b46fa6bc031c41ec91903d8268a471304fdeb2c8bdf6bdb0a8d86d4fc03d88b076bc017c41ec11903d88b46fa6b"
+          "c03106c436c91903f0268a4413072602470e8b56fa6bd231c41ec91903da26884713473b7efe7d03"), bytes.fromhex(
+          "268a570e3d2203740e3d230374053d24037506b2feeb02b2fde87b0026005713e98f0090909090909090909090909090"
+          "909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090909090"
+          "90909090909090909090909090909090909090909090909090909090909090909090909090e80f0026807f13007d0526"
+          "c6471301e924008b46fa6bc031c41ec91901c3c39090909090909090909090909090473b7efe7dcd")),
     # The intellect devourers as the Monstrous Manual has them (user, 2026-11-28): the game's took no harm from
     # any weapon (class 11) or one under +3 (12); now only a weapon of +3 or better harms one, 1 point a hit, a
     # spell does 1 point a die (energy containment always on), Death Spell slays one a time in four, Power Word
@@ -2350,6 +2367,9 @@ PATCHES: Tuple[Patch, ...] = (
     # WOTR_TOME_SPELL): DSCLOG2's TOME at "dec word [bp-4]" (999CDh) where a scroll's clicked icon reads
     # the item's power, a point of WIS for the reader and the tome used up
     Patch("tome", 0x999CD, bytes.fromhex("ff4efc"), _site(48, 3)),
+    # the spell's icon in a spellbook's box takes a click for a Shinobi and a thief past 20th too (SL's scroll_use):
+    # DSCLOG2's BOOK_USE at the class test as the box opens (75BE6h: "test es:[bx+0Ch],ax"), the same site
+    Patch("book_use", 0x75BE6, bytes.fromhex("2685470c"), _site(48, 4)),
     # The two sound numbers on a sheet, +3Ch and +3Eh (SL's +42h and +44h), read as words, though the
     # bytes above them are the mod's (the transfer's kit byte +3Dh and second sphere / new spells +3Fh,
     # SL's +43h and +45h: kitpages.KIT_BYTE, kits.SPHERE2 in ravlog's layout): the low byte alone, as
@@ -2554,7 +2574,7 @@ PATCHES: Tuple[Patch, ...] = (
         "750433c0eb03b800085b0bd8"), bytes.fromhex(
         "6bc631c41ec91901c3268a4f15ba0100d3e231dbf7c2800f740380cb71f7c2580c740481cb8401f7c26409740481cb080608"
         "c9750481cb800f80f90b740481cb0008eb5e8946fc89c3c1e30201eb8b87fafeb4018946f8c38a5ef8b70039d8c35a8a46f8"
-        "b40050ffe26bc631c41ec91901c3268b4704c383fe3073166bde032e8e06f41c268bb7340c83fe2a73046bde04c358e9d3ed"
+        "b40050ffe26bc631c41ec91901c3268b4704c383fe3073136bde032e8e06f41c268bb7340c6bde0483fe2ac3909090909090"
         "909090909090909090909090")),
     Patch("target_picked", 0x5C51F, bytes.fromhex(
         "8946fcc646f901"), bytes.fromhex(
@@ -2575,7 +2595,7 @@ PATCHES: Tuple[Patch, ...] = (
     # (5B20Eh): that was another creature's, and with no creature behind the power it wrote outside the table
     Patch("plan_of_thing", 0x5B222, bytes.fromhex(
         "8bdec1e302"), bytes.fromhex(
-        "e85e129090")),
+        "e85e12734e")),
     # ... whether a creature breaks free (82C9Fh) went by another's Strength
     Patch("free_strength", 0x82CA3, bytes.fromhex(
         "8b560633f68bc26bc031c41ec91903d826807f19197506be6300e9ce008bc26bc031c41ec91903d826807f19187506be5f00"
@@ -2590,6 +2610,19 @@ PATCHES: Tuple[Patch, ...] = (
         "8bc76bc031c41ec91903d8268a471fb4008bd883fb07773dd1e32effa7c10966680000ffff6a025757"), bytes.fromhex(
         "2e8e06e901266b84340c31c41ec91901c3260fb65f1f80e307d1e32effa7c109906aff6a006a025757")),
     Patch("tarr_turns", 0x8A183, bytes.fromhex("1c061c061c06"), bytes.fromhex("1e061e061e06")),
+    # The Tarrasque's death scene (89D95h) has 33 pictures with 400 ms after each, and the game's delay is over in about
+    # 15 (dos/rav_scene_wait.asm): the first 14 were gone before one was seen. Its three waits are 4 ticks of the BIOS
+    # clock now, about a quarter of a second, by the second way to wait that scene_wait adds
+    Patch("scene_wait", 0x64FA, bytes.fromhex(
+        "558bec83ec0456e8bbff8bf033d28b5e0633c950528b160639a10439e8c0f45b5903c813da895efe894efceb1c3bde731683"
+        "7efe0177087223837efc00721d836efc00835efe018bf3e879ff8bd833d23b56fe72d875053b46fc72d15e8be55dcb"), bytes.fromhex(
+        "5589e583ec04568b5e0684ff7836e8b4ff89c6a10439f7660601f083d2008956fe8946fceb0c39f37306836efe01722989de"
+        "e890ff89c3837efe0077e93b46fc72e4eb1580e77f6a4007268b0e6c0026a16c0029c839d872f65ec9cb9090909090")),
+    Patch("tarr_pictures", 0x89ED4, bytes.fromhex("689001"), bytes.fromhex("680480")),
+    Patch("tarr_pictures2", 0x89FD8, bytes.fromhex("689001"), bytes.fromhex("680480")),
+    Patch("tarr_pictures3", 0x8A050, bytes.fromhex("689001"), bytes.fromhex("680480")),
+    # ... and so has the breaking of the Elderbrain's tank (8A191h): 29 pictures, each to stay as long
+    Patch("tank_pictures", 0x8A2E2, bytes.fromhex("689001"), bytes.fromhex("680480")),
     # ... a blow asks whether its attacker is in an Anti-Magic Shell by the attacker's thing, as it asks of the target
     Patch("blow_shell", 0x5CF2F, bytes((0x0E,)), bytes((0x18,))),
     # ... Acid Arrow, Pebble to Boulder, Magic Stone, Condense and power 115h with no creature behind them (a trap, a
@@ -3816,6 +3849,28 @@ def rated_table(types: bytes) -> bytes:
     return b"".join(rated(types[k * TYPE_SIZE:(k + 1) * TYPE_SIZE], k) for k in range(len(types) // TYPE_SIZE))
 
 
+# The sequel's stone lotulis (61) and its double spear (39): SSI gave them 2d4 and 1d6 (a type's +8 sides, +9 count; SL's
+# +0Ch, +0Dh), where The Complete Gladiator's Handbook (p. 32) has 1d10/1d12 and 1d8/1d8, as Shattered Lands' (npcitems.TYPES)
+# and the sequel's metal and obsidian lotulises (142, 144). Made the book's (the user's card, 2027-01-01); against a large
+# target by their kind (DSCLOG2's LARGE_DICE). Each: (SSI's sides and count, the book's). RAV_SKIP=book_dice is the control.
+TYPE_SIDES = 8
+RAV_DICE = {39: (bytes((6, 1)), bytes((8, 1))), 61: (bytes((4, 2)), bytes((10, 1)))}
+DICE_SKIP = "book_dice"
+
+
+def diced(record: bytes, kind: int) -> bytes:
+    """The sequel's type record RECORD of type KIND with the book's damage dice (RAV_DICE); as it is if KIND has
+    none or RECORD's aren't SSI's."""
+    if kind not in RAV_DICE or len(record) != TYPE_SIZE or record[TYPE_SIDES:TYPE_SIDES + 2] != RAV_DICE[kind][0]:
+        return record
+    return record[:TYPE_SIDES] + RAV_DICE[kind][1] + record[TYPE_SIDES + 2:]
+
+
+def diced_table(types: bytes) -> bytes:
+    """The sequel's type table TYPES (ALL 4) with RAV_DICE."""
+    return b"".join(diced(types[k * TYPE_SIZE:(k + 1) * TYPE_SIZE], k) for k in range(len(types) // TYPE_SIZE))
+
+
 # The sequel's neck items (type 70) are of a stacking type (a type's +0Bh, bit 2), as darts are; Shattered Lands' aren't,
 # nor is anything else worn. The game keeps a stack's count at an item's +2 and its power at +0Eh, over the charges
 # (7B99Ah, as an item is put on), so Ular's Collar, DEX +3 by its charges, gave DEX 25 once it was taken off and put on
@@ -3853,10 +3908,10 @@ def _weighted_copy(record: bytes, kind: int) -> bytes:
 
 
 def weighted_objects(chunks: gff.Chunks, air: bool = True, weights: bool = True, ranges: bool = False,
-                     materials: bool = False, rates: bool = False, necks: bool = False) -> gff.Chunks:
+                     materials: bool = False, rates: bool = False, necks: bool = False, dice: bool = False) -> gff.Chunks:
     """CHUNKS' RDFF chunks whose copies of a type (TYPE_KIND_RECORD, the type's number its own) RAV_WEIGHTS
-    (with WEIGHTS), RAV_RANGES (with RANGES), RAV_MATERIALS (with MATERIALS) or RAV_RATES (with RATES) changes, or the neck's (with
-    NECKS), with the Loader's weight, range, material, rate and no stacking: they are kept in step with ALL 4, which the game's checks read. AIR (the mod's types on: mod_types_table) gives the
+    (with WEIGHTS), RAV_RANGES (with RANGES), RAV_MATERIALS (with MATERIALS) or RAV_RATES (with RATES) or RAV_DICE (with DICE) changes, or the neck's (with
+    NECKS), with the Loader's weight, range, material, rate, dice and no stacking: they are kept in step with ALL 4, which the game's checks read. AIR (the mod's types on: mod_types_table) gives the
     copies of the plain weapons Shattered Lands' class lists too (SL_CLASSES), as ALL 4."""
     from . import dataitems
     out: gff.Chunks = {}
@@ -3873,6 +3928,7 @@ def weighted_objects(chunks: gff.Chunks, air: bool = True, weights: bool = True,
             data = materialled(data, r.number) if materials else data
             data = rated(data, r.number) if rates else data
             data = single(data, r.number) if necks else data
+            data = diced(data, r.number) if dice else data
             return r._replace(data=_sl_classes(data, r.number) if air else data)
         new = [fixed(r) if r.kind == TYPE_KIND_RECORD and r.number < GAME_TYPES else r for r in recs]
         if new != recs:
@@ -4018,7 +4074,8 @@ BOX_TALL = (1050, 2036, 2075, 2078, 2087, 2236, 2238, 2239, 2308, 2312, 2313, 23
             19950, 19951, 19952, 19953, 19954, 19955,
             22446, 22492, 22508, 22534, 22558, 22574, 22576, 22672, 22678, 22680, 22682, 22684, 22686, 22688, 22690,
             22692, 22694, 22696, 22698, 22700, 22702, 22704, 22706, 22708, 22710, 22712, 22714, 22716, 22718, 22720,
-            22722, 22724)
+            22722, 22724,
+            22762)  # (Spellthorn's double spear)
 
 
 def box_copies(chunks: gff.Chunks) -> gff.Chunks:
@@ -4047,6 +4104,7 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     """OBJEX.GFF's bytes with the sequel's item types weighed (RAV_WEIGHTS, unless "weights" is in SKIP), the
     double spear's range 1 (RAV_RANGES, unless "melee_range" is), the club's, bow's and sling's material
     SL's (RAV_MATERIALS, unless "materials" is), the darts' rate of fire SL's (RAV_RATES, unless "dart_rate" is),
+    the lotulis's and double spear's dice the book's (RAV_DICE, unless "book_dice" is),
     Dragonsbane SL's metal (RAV_OBJECT_TYPES, unless
     "object_types" is), and the
     mod's item types after them (unless "mod_types" is),
@@ -4085,10 +4143,13 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     necks = NECKS_SKIP not in skip and single_table(types) != types
     if necks:
         types = single_table(types)
+    dice = DICE_SKIP not in skip and diced_table(types) != types
+    if dice:
+        types = diced_table(types)
     if "mod_types" not in skip:
         new[TYPES_CHUNK] = mod_types_table(types)
         done.append("mod_types")
-    elif weights or ranges or materials or rates or necks:
+    elif weights or ranges or materials or rates or necks or dice:
         new[TYPES_CHUNK] = types
     retyped = {} if "object_types" in skip else retyped_objects({**chunks, TYPES_CHUNK: types})
     if retyped:  # (Dragonsbane of SL's metal: RAV_OBJECT_TYPES; its copy of the type weighed below)
@@ -4144,10 +4205,10 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
         if made:
             new.update(made)
             done.append(ravarrows.SKIP)
-    if weights or ranges or materials or rates or necks:  # (the types' copies in the objects, the game's and those added above, in step with ALL 4)
+    if weights or ranges or materials or rates or necks or dice:  # (the types' copies in the objects, the game's and those added above, in step with ALL 4)
         new.update(weighted_objects({**chunks, **new}, air="mod_types" not in skip, weights=weights, ranges=ranges,
-                                    materials=materials, rates=rates, necks=necks))
-        done += ["weights"] * weights + ["melee_range"] * ranges + ["materials"] * materials + [RATES_SKIP] * rates + [NECKS_SKIP] * necks
+                                    materials=materials, rates=rates, necks=necks, dice=dice))
+        done += ["weights"] * weights + ["melee_range"] * ranges + ["materials"] * materials + [RATES_SKIP] * rates + [NECKS_SKIP] * necks + [DICE_SKIP] * dice
     if "item_shine" not in skip:  # (the sequel's still magic items' icons made to shine: ravshine)
         from . import ravshine
         shine = ravshine.chunks(chunks)

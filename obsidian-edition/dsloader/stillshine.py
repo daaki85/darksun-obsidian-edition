@@ -16,10 +16,13 @@ import collections
 import struct
 from typing import Dict, List, Optional, Sequence, Set
 
-from . import dataitems, gff, icons, kalzith
+from . import dataitems, gff, icons, kalzith, shines
 
 LEAST = 3  # (dots: fewer is a glint too small to see, as ravicons.SHINE_LEAST)
 FIRE, GREEN, VIOLET, BLUE = range(4)  # (spritegear.GLOWS' order)
+# An area's item's "shine" in the layouts: the same four, none, and Recompiled's others (shines.MORE), whose pictures are in the nearest
+SHINES = {"fire": FIRE, "green": GREEN, "violet": VIOLET, "blue": BLUE, **{name: near for name, (near, _) in shines.MORE.items()}, "none": None}
+MOVES = ("glint", "color")  # (and its "moves": a running glint, or its color's movement)
 SCROLLS = {False: 96, True: 77}  # (the item types)
 SCROLL_ENDS = {False: frozenset((53, 57)), True: frozenset((157, 244))}  # (of its rods: teal and pale)
 PSIONIC_RINGS = 99
@@ -44,10 +47,11 @@ def runs(sequel: bool):
         (icons.FIRE, icons.GREEN, icons.MIND, icons.WATER)
 
 
-def still(rows, sequel: bool) -> bool:
-    """Whether fewer than LEAST of ROWS' dots are in a cycled run."""
+def still(rows, sequel: bool, ripples: bool = True) -> bool:
+    """Whether fewer than LEAST of ROWS' dots are in a cycled run. Without RIPPLES, Shattered Lands' runs for the ripple in an
+    area's ground (ravshine.SL_RIPPLES) don't count: their colors are the area's, so an item with no others has no shine."""
     from . import ravshine
-    cycled = ravshine.CYCLED if sequel else ravshine.SL_CYCLED
+    cycled = ravshine.CYCLED if sequel else ravshine.SL_CYCLED if ripples else {p for run in runs(False) for p in run}
     return sum(p in cycled for row in rows for p in row if p is not None) < LEAST
 
 
@@ -146,14 +150,51 @@ def chunks(objects: gff.Chunks, palette: Sequence, sequel: bool) -> gff.Chunks:
     return out
 
 
-def area_icon(picture: bytes, name, palette, sequel: bool) -> bytes:
-    """An area's magic item's PICTURE, drawn as NAME (areaitems.ICONS), with a shine if it lies still."""
-    from . import sequelicons
+def steadied(rows, palette, sequel: bool):
+    """ROWS with no shine: each cycled dot in the nearest of the picture's steady colors."""
+    from . import ravshine
+    cycled = ravshine.CYCLED if sequel else ravshine.SL_CYCLED
+    steady = sorted({p for row in rows for p in row if p is not None and p not in cycled}) or \
+        range(32, 224)  # (all of it shines: any color both games keep still)
+    nearest = {p: min(steady, key=lambda s: sum((a - b) ** 2 for a, b in zip(palette[s], palette[p]))) for p in cycled}
+    return [[nearest.get(p, p) for p in row] for row in rows]
+
+
+def recolored(rows, color: int, palette, sequel: bool):
+    """ROWS shining in COLOR alone: the dots that shine already, or if it lies still those shone picks."""
+    from . import ravshine
+    of = runs(sequel)
+    if still(rows, sequel, ripples=False):
+        return shone(steadied(rows, palette, sequel), color, palette, sequel)
+    groups = (*of, ravshine.BLUE) if sequel else of
+    moved = {p: of[color][i * len(of[color]) // len(run)] for run in groups if run != of[color] for i, p in enumerate(run)}
+    return [[moved.get(p, p) for p in row] for row in rows]
+
+
+def area_icon(picture: bytes, name, palette, sequel: bool, chosen: Optional[str] = None,
+              moves: Optional[str] = None) -> bytes:
+    """An area's magic item's PICTURE, drawn as NAME (areaitems.ICONS), with a shine if it lies still; or in the CHOSEN
+    one of SHINES. Each choice of it and of MOVES (shines.icon) has a picture of its own."""
+    from . import ravshine, sequelicons
     try:
         rows = (sequelicons.decode if sequel else icons.decode)(picture)
     except (ValueError, IndexError, StopIteration, struct.error):
         return picture
-    if not palette or not still(rows, sequel):
+    if not palette:
         return picture
-    color = AREA_COLORS.get(name) if isinstance(name, str) else None
-    return icons.encode(shone(rows, color_of(rows, palette, sequel) if color is None else color, palette, sequel))
+    if chosen == "none":
+        return icons.encode(steadied(rows, palette, sequel))
+    if chosen:
+        rows = recolored(rows, SHINES[chosen], palette, sequel)
+    elif still(rows, sequel, ripples=False):
+        color = AREA_COLORS.get(name) if isinstance(name, str) else None
+        rows = shone(rows, color_of(rows, palette, sequel) if color is None else color, palette, sequel)
+    elif not moves:
+        return picture
+    if chosen or moves:
+        rows = [list(row) for row in rows]
+        of = (*runs(sequel), ravshine.BLUE) if sequel else runs(sequel)
+        run = max(of, key=lambda run: sum(p in run for row in rows for p in row))
+        choice = [None, *SHINES].index(chosen) * 3 + [None, *MOVES].index(moves)
+        shines.apart(rows, [(x, y) for y, row in enumerate(rows) for x in range(len(row))], run, choice)
+    return icons.encode(rows)

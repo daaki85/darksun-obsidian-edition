@@ -25,6 +25,8 @@ attack set (58019h) reads, in the order it does.
 - The gythka's piercing attack (DSCLOG's PIERCE_SWING, with Weapon traits): the gythka's first melee
   swing in the round 4 worse (PIERCING), whichever weapon swings before it, and the target's wounds from earlier piercing hits (WOUNDS)
   making its AC worse, never past 10.
+- The double spear's twirl on the attacker (1 worse) and the target's parry with a lotulis (AC 1 better in melee):
+  twoheads.py.
 - A 20 always hits and a 1 always misses (dicelog.hit_chance); a held target is hit whatever the
   roll (AD&D's held target, RULE_HELD, always on).
 """
@@ -123,7 +125,11 @@ def predict(gd, attacker: int, target: int, hidden: bool = False, ac_gap: int = 
     front, back = gd.attack_ac(it, me, False), gd.attack_ac(it, me, True)
     if front is None or back is None:
         return []
-    front, back = pierced_ac(front + ac_gap, wounds) - ac_gap, pierced_ac(back + ac_gap, wounds) - ac_gap
+    heads = getattr(gd, "two_heads", None)
+    parry = heads.parry(it, False) if heads is not None else 0
+    # (a swing's AC has the parry before the wounds: HEADS_SWING_T, then PIERCE_SWING)
+    melee = [pierced_ac(ac + ac_gap - parry, wounds) - ac_gap for ac in (front, back)]
+    shot = [pierced_ac(ac + ac_gap, wounds) - ac_gap for ac in (front, back)]
     effects = gd.effects()
     far = squares(gd, attacker, target)
     near = far <= 1
@@ -147,10 +153,13 @@ def predict(gd, attacker: int, target: int, hidden: bool = False, ac_gap: int = 
     if learned is not None:  # (Blind-fighting, a foe enraged by Taunting, a Stalker's backstab: proficiencies.py)
         unseen, raged = learned.blind(me, unseen), learned.to_hit(None, attacker, target, None)
         stalks, draw = bool(learned.of(me).stab), learned.drawn(me)[0]
+    if heads is not None and learned is not None:
+        raged = raged + heads.confused(me, learned.number)
     blind = -hated - sum(n for _, n in (*unseen, *raged))
     out = []
     for n, h in enumerate(swings):
         missile = h.slot == game.MISSILE_SLOT
+        front, back = shot if missile else melee
         thac0 = h.thac0 + blind + 2 * _on(effects, target, game.BLUR_EFFECT) - 2 * _on(effects, target, game.FOG_EFFECT)
         if not missile and h.type >= 0 and specialize.kind_of(h.type) in worldgear.SWORD_KINDS \
                 and gd.wears_type(it, game.URNST_GIRDLE_TYPE, WAIST_SLOT):
@@ -161,10 +170,10 @@ def predict(gd, attacker: int, target: int, hidden: bool = False, ac_gap: int = 
             # only a gythka swung first, so one in the right hand after the left's sword read 4 better)
             thac0 += PIERCE_TO_HIT
         # a backstab by the game's conditions (58314h: a thief, in melee, the weapon's weight) and
-        # DSCLOG's (THIEF_REAR: not in heavy armour; KIT_REAR: not a Military Scout; STAB_FIRST:
+        # DSCLOG's (THIEF_REAR: not in heavy armour; KIT_REAR: a Military Scout only under the open sky; STAB_FIRST:
         # Thieves as in AD&D, always on, only the round's first attack)
         stab = (bool(thief) or stalks) and not missile and h.type >= 0 and h.weight <= STAB_WEIGHT \
-            and not gd.thief_heavy(me) and all(kits.backstabs(k) for k in kids) and not n and not any(dark)
+            and not gd.thief_heavy(me) and all(kits.backstabs(k, gd.outdoors(me)) for k in kids) and not n and not any(dark)
         rear_thac0 = thac0 - rear_hit - (BACKSTAB if stab else 0)
         behind_how = "a backstab" if stab else "unseen" if missile else "from behind"
         behind = rear_thac0 - (back + ac_gap)

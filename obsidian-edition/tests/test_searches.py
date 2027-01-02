@@ -23,14 +23,14 @@ class SearchTests(unittest.TestCase):
     def test_six_finds_and_no_more(self):
         """Junk and hay count finds; at 6 every search finds nothing, whatever the roll."""
         line = searches.describe(13, 14, 544, (6, 0, 0))[0]
-        self.assertTrue(line.startswith("Junk pile searched: 0-14 = 13, nothing: the party has already found 6 things in this junk pile"))
+        self.assertTrue(line.startswith("Junk pile searched: 0-14 = 13, nothing: the party has already found all 6 things in this junk pile"))
         self.assertIn("some arrows (the party's 6th find of 6 in this junk pile)", searches.describe(13, 14, 544, (5, 0, 0))[0])
-        self.assertIn("nothing: the party has already found 6 things in this haystack", searches.describe(10, 10, 2116, (0, 7, 0))[0])
+        self.assertIn("nothing: the party has already found all 6 things in this haystack", searches.describe(10, 10, 2116, (0, 7, 0))[0])
 
     def test_wardrobe_counts_searches(self):
         """Wardrobes count every search, before the roll: the count is this search's number."""
         self.assertEqual(searches.describe(8, 10, 2946, (0, 0, 3)),
-                         ["Wardrobe searched: 0-10 = 8, a small gem (the 3rd search of 6 of this wardrobe; after that it is empty)"])
+                         ["Wardrobe searched: 0-10 = 8, a small gem (search 3 of 6; this wardrobe is empty after 6)"])
         self.assertEqual(searches.describe(0, 10, 2946, (0, 0, 6)),
                          ["Wardrobe searched: 0-10 = 0, nothing (0-2 finds nothing)"])  # (6 or not: it rolls)
 

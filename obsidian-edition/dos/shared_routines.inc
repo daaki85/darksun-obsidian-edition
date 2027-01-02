@@ -629,12 +629,14 @@ held_hit:
         call displaced_first
         jnc .roll
         bts [cs:displaced_used], ax
-        mov word [bp - 6], 1
+.miss:  mov word [bp - 6], 1
         jmp short .out
-.roll:  cmp word [bp - 6], 20
-        je .hit
-        call held_now
-        jnc .out
+.roll:  call held_now
+        jc .hit
+        call caught             ; (Juggling: PROF_CATCH_T)
+        jc .miss
+        cmp word [bp - 6], 20
+        jne .out
 .hit:   or word [ss:bx + 8], 0x40   ; (ZF: the game's JE to the hit)
 .out:   pop bx
         pop ax
@@ -1075,7 +1077,7 @@ map_key:
         mov bh, [cs:map_keys + 1 + si]
         test bh, 0x40
         jz .page
-        call pp_fighting                ; (W is Wait in a fight, and A the animations)
+        call pp_fighting                ; (W is Wait in a fight, and A nothing)
         jne .made
         mov ah, bh
         mov al, 0
@@ -3256,9 +3258,10 @@ enemy_hit:
 ; with a window of its own (ENEMY_ID: specieswindow.py) of ENEMY_KINDS slots, of which a Seeker is offered the evil.
 ; The kind goes on the sheet's +4, over the experience the games copy there. It is asked for at creation's DONE
 ; (ENEMY_NEW), at a level gained as a ranger (ENEMY_LEVEL: so at 2nd level after a change of class) and on the map when the
-; Loader asks (ENEMY_TICK); EXIT leaves it unpicked. %1 the sheets' far pointer, %2 a sheet's size, %3 its class flags.
+; Loader asks (ENEMY_TICK); EXIT leaves it unpicked. %1 the sheets' far pointer, %2 a sheet's size, %3 its class flags,
+; %4 the picks the psionicists' pop-up is to open with (CS:, a byte, 0 the level's), %5 those left in it (DS:).
 ; ENEMY_OPEN, the helper's own, opens the window for member SI. DS the game's; all registers kept.
-%macro SHARED_enemy_pick 3
+%macro SHARED_enemy_pick 5
 LV_ENEMY       equ 2            ; (LV_MODE's)
 ENEMY_KINDS    equ 9
 ENEMY_FIRST    equ 0x8E0        ; (specieswindow.FIRST)
@@ -3361,21 +3364,45 @@ enemy_take:
         pushad
         push es
         mov si, [cs:lv_member]
-        call enemy_sheet
-        movzx edx, ax
-        mov eax, [es:bx + ENEMY_AT]
-        mov ecx, eax
-        shr ecx, 30
-        dec cx
-        jz .ours
-        mov eax, ENEMY_OURS
-.ours:  and eax, ~(ENEMY_MASK << ENEMY_SHIFT)
-        inc dx
-        shl edx, ENEMY_SHIFT
-        or eax, edx
-        mov [es:bx + ENEMY_AT], eax
+        call enemy_mine
+        inc ax
+        shl ax, ENEMY_SHIFT - 16
+        and word [es:bx + ENEMY_AT + 2], ~(ENEMY_MASK << ENEMY_SHIFT - 16)
+        or [es:bx + ENEMY_AT + 2], ax
         pop es
         popad
+        ret
+
+; ENEMY_MINE: ES:BX member SI's sheet, its +4 made ours, empty, if it held the game's (experience). Others kept.
+enemy_mine:
+        call enemy_sheet
+        push ax
+        mov al, [es:bx + ENEMY_AT + 3]
+        shr al, 6
+        dec al
+        pop ax
+        jz enemy_ret
+        mov dword [es:bx + ENEMY_AT], ENEMY_OURS
+        ret
+
+; PSIONIC PICKS SKIPPED at a level up (Daaki, 2027-01-01: the game lost them) come back at the next load. PSI_LEVEL, in
+; place of the level up's call of the psionicists' pop-up, opens it for member SI and adds the picks left on EXIT to
+; PSI_LATER, six bits beside the species enemy. ASK_ON_MAP opens it for AX of them (the Loader's request,
+; speciesenemy.Asking), what is left again kept, or with AX 0 the species enemy's window. DS the game's; AX, BX and ES changed.
+PSI_LATER      equ 0x3F         ; (of the sheet's byte +6: speciesenemy.LATER_SHIFT, LATER_MASK)
+ask_on_map:
+        or al, al
+        jz enemy_ask
+        mov [cs:%4], al
+        call enemy_sheet
+        sub [es:bx + ENEMY_AT + 2], al  ; (the request holds 31, the sheet 63)
+psi_level:
+        call psi_open
+        mov al, [%5]
+        cmp al, 0
+        je enemy_ret
+        call enemy_mine
+        add [es:bx + ENEMY_AT + 2], al
         ret
 
 ; ENEMY_WORDS_OF: AX the tail's segment, SI kind AL's name there, DI the creatures of it. Others kept.
@@ -3401,11 +3428,13 @@ enemy_words_of:
         ret
 %endmacro
 ; ENEMY_BITS' table in the tail, right after LARGE_BITS, behind a mark: the Loader writes no other helper's.
+ENEMY_ROOM equ 320
 %macro SHARED_enemy_bits 0
            db 'ENEMY'
 enemy_bits times ENEMY_MOST / 2 db 0
 enemy_off   db 0                ; (the Loader's: 1 with the Options tab's switch off)
-enemy_req   db 0                ; (the Loader's: the member to ask on the map, from 1; 0 once asked)
+enemy_req   db 0                ; (the Loader's: bits 0-2 the member to ask on the map, from 1, bits 3-7 the psionic picks it
+                                ;   skipped, 0 for its species enemy; 0 once asked)
 enemy_asked dw 0                ; (a bit for each member asked, for the Loader, which clears it at a load)
 enemy_words db 'THE UNDEAD', 0, 'ZOMBIES, SKELETONS', 0
             db 'BEINGS OF OTHER PLANES', 0, 'ELEMENTALS, GENIES', 0
@@ -3416,7 +3445,7 @@ enemy_words db 'THE UNDEAD', 0, 'ZOMBIES, SKELETONS', 0
             db 'TEMPLARS AND DEFILERS', 0, 'OF ANY CITY', 0
             db 'GIANTS', 0, 'HALF-GIANTS TOO', 0
             db 'WYVERNS AND DRAKES', 0, 'FIRE DRAKES, AIR DRAKES', 0
-            times 404 - ($ - enemy_words) db 0  ; (a fixed room: other words move nothing behind them, so Recompiled's
+            times ENEMY_ROOM - ($ - enemy_words) db 0  ; (a fixed room: other words move nothing behind them, so Recompiled's
                                 ; entry lists stay good)
 %endmacro
 ; DARK_REAR: in the attack's set-up (SI the attacker, DI the target, combatants), no backstab with either in
@@ -3519,6 +3548,20 @@ psi_on:
         jne .ret
         cmp byte [cs:board_psi], 0
 .ret:   ret
+%endmacro
+
+%macro SHARED_mind_warrior 0
+mind_warrior:
+        push ax
+        push bx
+        push es
+        MEMBER_SHEET
+        mov al, KIT_MIND_WARRIOR
+        call kit_has
+        pop es
+        pop bx
+        pop ax
+        ret
 %endmacro
 
 %macro SHARED_race_bonus 0
@@ -3793,7 +3836,7 @@ LC_CARD     equ 0x60FE
 LC_KEYS     equ 0x6000          ; (inventoryart.FIRST: a painting's number, + figure * 256 + a bit a class)
 LC_FIGURES  equ 14
 LC_ENTRY    equ 22
-LC_MOST     equ 40              ; (the list's places: SL's 30, the sequel's 40)
+                                ; (LC_MOST, each helper's: the list's places)
 LC_WHO_X    equ 252             ; (the middle of the panel saying who it is)
 LC_WHO_WIDE equ 61
 LC_ROW_WIDE equ 80              ; (a row's name at most: addlist.ROW_WIDTH less its edges)
@@ -4881,8 +4924,8 @@ KILL_DEAD equ 5                         ; (a creature's status from Dead on: nei
 %%out:
 %endmacro
 
-; FLESH ARMOR by the power check (Daaki's choice, 2026-12-30): the games take the armour of a creature with no
-; psionicist level as AC 10, none at all; the Complete Psionics Handbook (p. 60) has the power check's d20 choose it.
+; FLESH ARMOR by the power check (Daaki's choices, 2026-12-30 and, for psionicists too, 2027-01-01): the games make the AC
+; 10 less the psionicist level, none at all without one; the Complete Psionics Handbook (p. 60) has the power check's d20 choose it.
 ; %1 the effects' segment below DS, %2 their offset in it, %3 their count (DS), %4 the effect, %5 the first psionic
 ; power's spell number. The tail's, near; BP and the registers the game's. The strength kept is 10 less the AC, 1 to 8,
 ; in the effect record's amount (+9, the game's 0 for this effect), which the games' saves keep.
@@ -4890,8 +4933,8 @@ KILL_DEAD equ 5                         ; (a creature's status from Dead on: nei
 ;   strength of 1, 2, 3-4, 5-6, 7-8, 9-10 and 11 or more is 1 to 7, and 1 more for the score rolled exactly.
 ; - FLESH_KEEP: "mov ax,di / add ax,first power" where a kept-up power (DI) of member SI is put on again for its next
 ;   round: the game takes the old record out first, so its strength is read here for the new one.
-; - FLESH_LEVEL: "mov dx,ax / mov ax,10" in the AC routine, AX the psionicist level of creature [BP+6]'s Flesh Armor: at
-;   none the strength kept.
+; - FLESH_LEVEL: "mov dx,ax / mov ax,10" in the AC routine, AX the psionicist level of creature [BP+6]'s Flesh Armor: the
+;   strength kept instead, and the level only where the record has none (put on before the mod kept it). DX it, AX 10.
 FLESH_POWER equ 16                      ; (Flesh Armor among the powers, both games)
 FLESH_TABLE equ 7                       ; (the table's best: plate mail, AC 3)
 %macro SHARED_foe_ways 3
@@ -4963,12 +5006,13 @@ flesh_keep_t:
         add ax, %5
         ret
 flesh_level_t:
-        or ax, ax
-        jnz %%level
+        xchg ax, dx
         mov ax, [bp + 6]
         call flesh_strength
+        or ax, ax
+        jz %%level
+        xchg ax, dx
 %%level:
-        mov dx, ax
         mov ax, 10
         ret
 flesh_strength:                         ; (AX the strength of thing AX's Flesh Armor, 0 without one)
@@ -5022,10 +5066,17 @@ PF_MORE      equ 1              ; one more attack a round with a weapon spec's w
 PF_OFF_HAND  equ 2              ; the off hand 3/2 with a chosen weapon (Off-hand Expertise)
 PF_BLIND     equ 4              ; half the dark's penalty (Blind-fighting)
 PF_TUMBLER   equ 8              ; able to tumble now (a thief in light armor, on their feet)
+PF_CLOSE     equ 32             ; CLOSE_HIT better with a weapon of CLOSE_KINDS, the whole fight (Close-quarter Fighting)
+PF_JUGGLER   equ 64             ; able to catch now (Juggling; as PF_TUMBLER)
+PF_DAGGERS   equ 128            ; Close-quarter Fighting with daggers only (a Ghetto Fighter's)
 WEAK_TO_HIT  equ 4              ; (worse to hit in a round of double damage)
 ACT_BONUS    equ 3
 ALERT_BONUS  equ 2
 TUMBLE_AC    equ 4
+CLOSE_HIT    equ 2
+CLOSE_KINDS  equ 1 | 1 << 2 | 1 << 3 | 1 << 4 | 1 << 5 | 1 << 8 | 1 << 9 | 1 << 11 | 1 << 12 | 1 << 19 | 1 << 21
+                                ; (KIND_OF_TYPE's, 0 for no weapon: what stabs or clubs and never cuts; the Loader's CLOSE_KINDS)
+CATCH_KINDS  equ 1 << 3 | 1 << 13 | 1 << 15 | 1 << 16 | 1 << 22 ; (a thrown dagger, a chatkcha, a sling's and a staff sling's stone, darts: its CATCH_KINDS)
 SEEKER_BOW   equ 9              ; (the level from which a Seeker's sphere keeps it from no bow: Strong Draw's)
 TAUNT_HIT    equ 2              ; (an enraged foe: this much worse to hit; its AC and its damage 1 worse and better)
 %macro SHARED_prof_table 0
@@ -5042,12 +5093,247 @@ prof_seen  times 4 db 0         ; (the round each member was last attacked in me
 prof_bows  db 0                 ; (the Loader's: 1 while a Seeker of SEEKER_BOW may use any bow, the proficiencies on)
 prof_draws times 4 db 0         ; (the Loader's: bit N, the Strong Draw check of each member's arrow N, and every eighth after, made)
 prof_arrows times 4 db 0        ; (the arrows each has shot with Strong Draw, counted on from fight to fight)
+prof_catch times 4 db 0         ; (as PROF_DRAWS and PROF_ARROWS, PROF_AHEAD's; the Loader's: bit N, the Juggling check of each member's catch N, and every eighth after, made)
+prof_tosses times 4 db 0        ; (the catches each has tried, counted on from fight to fight ...
+prof_caught times 4 db 0        ;   ... and the round of the last)
+close_kinds dd CLOSE_KINDS
+catch_kinds dd CATCH_KINDS
 prof_worse dw 0                 ; (what the swing under way has in its THAC0 by a tumble or Strong Draw ...
 prof_harder dw 0                ;   ... and in its damage)
 prof_level db 0                 ; (KIT_FORBIDS_ONE's: the level of the kit's class)
 prof_skill db 0                 ; (the skill with the weapon of the attack under way: PROF_ATTACKS')
 prof_dice  db 0                 ; (the dice Power Manipulation adds to the power that worked last ...
 prof_power db 0                 ;   ... and that power)
+%endmacro
+; THE DOUBLE SPEAR'S EXTRA ATTACK AND TWIRL, THE LOTULIS' PARRY (twoheads.py; The Complete Gladiator's Handbook pp. 35-36;
+; Daaki's, 2027-01-01), for the party and its foes alike, the skill PROF_ATTACKS_T's (PROF_SKILL):
+; - a lotulis specialist's last attack of a round of two or more goes to a second foe (HEADS_TURN, for SF_SWING);
+; - a double spear specialist makes every ordinary attack of the round, then one more at a second foe, when there is one
+;   beside it (HEADS_MORE, as the swing loop's count is tested; HEADS_TURN);
+; - a double spear's first swing in melee at a foe confuses it, once a fight, unless it is too dull (HD_DULL): -1 to hit and
+;   to damage in that round and the next (HD_SEEN; PROF_HIT_T, PROF_DAMAGE_T). Recorded (MN_TWIRL: +6 the foe, a
+;   combatant, +8 the wielder and +0Ah the foe, creatures, +0Ch the round);
+; - whoever holds a lotulis they are specialized in (HD_PARRY) has AC 1 better against every melee attack.
+; A second foe is on the first one's side, standing and Okay, the game's distance 1 from the attacker; the first such.
+HEADS_MOST   equ 48             ; (creatures; a fight's are under AOO_CREATURES)
+TWIRL_ROUNDS equ 2
+MN_TWIRL     equ 20
+; %1 the distance routine's offset
+%macro SHARED_heads_table 1
+           db 'HEADS'
+hd_dull    times HEADS_MOST / 8 db 0    ; (the Loader's: a bit for each creature too dull to be confused ...
+hd_parry   times HEADS_MOST / 8 db 0    ;   ... and for each that parries with a lotulis)
+hd_seen    times HEADS_MOST db 0        ; (the round each creature was confused in this fight, 0 not yet)
+hd_base    dw 0                 ; (the ordinary attacks of the round under way ...
+hd_hand    dw -1                ;   ... who made them ...
+hd_last    dw -1                ;   ... at whom, both creatures ...
+hd_side    dw 0                 ;   ... and the foe's side)
+hd_distance dw %1, 0            ; (the game's distance routine)
+%endmacro
+; The routines, in the tail. %1 the attack routine's swing, %2 its first swing, %3 the round's attacks (all below BP); %4 and
+; %5 the combatants' table, as SHARED_PROF_FAR's, and %6 how many it has; %7 the distance routine's segment past DS's. The helper's HEADS_SIDE_T: AX combatant AX's side, CF set if it isn't standing and Okay; BX, ES changed.
+%macro SHARED_heads_far 7
+; HEADS_CREATURE: AX combatant AX's creature, CF set if it is none. Others kept.
+heads_creature:
+        cmp ax, %6
+        jae .none
+        push bx
+        push es
+        imul bx, ax, 3
+        mov ax, ds
+        add ax, %4
+        mov es, ax
+        cmp byte [es:bx + %5], 2
+        mov ax, [es:bx + %5 + 1]
+        pop es
+        pop bx
+        je .ret                 ; (CF clear)
+.none:  stc
+.ret:   ret
+; HEADS_CONFUSED: CF set when the attack routine's attacker is confused now. All registers kept.
+heads_confused:
+        push bx
+        push si
+        mov si, [bp + 0x0E]
+        cmp si, HEADS_MOST
+        jae .ret                ; (CF clear)
+        mov bh, [cs:hd_seen + si]
+        or bh, bh
+        jz .ret
+        mov bl, [cs:prof_round]
+        sub bl, bh
+        cmp bl, TWIRL_ROUNDS
+.ret:   pop si
+        pop bx
+        ret
+; HEADS_KIND: AX the kind (KIND_OF_TYPE's) of the attack's weapon in melee, 0 for none or a missile. BX changed.
+heads_kind:
+        xor ax, ax
+        cmp word [bp + 0x16], 1
+        jg heads_kind.ret
+        cmp word [bp + 0x12], 9999
+        jae heads_kind.ret
+; HEADS_TYPE: the same, whatever it is used for, AX 0 on the way in.
+heads_type:
+        mov bx, [bp + 0x14]
+        cmp bx, KIND_TYPES
+        jae heads_kind.ret
+        mov al, [gs:bx + kind_of_type]
+heads_kind.ret:
+        ret
+; HEADS_MORE_T: the swing loop's test, AX the swings made: the round's attacks one more when the extra one is due. All
+; registers kept.
+heads_more_t:
+        pusha
+        push es
+        mov dx, ax
+        call heads_kind
+        cmp al, LOTULIS_KIND + 1
+        jne .out
+        mov cx, [bp - %3]
+        cmp dx, [bp - %2]
+        jne .mid
+        mov [cs:hd_base], cx
+.mid:   cmp dx, cx
+        jne .out
+        cmp cx, [cs:hd_base]
+        jne .out                ; (given already)
+        or dx, dx
+        jz .out
+        cmp byte [cs:prof_skill], SPEC_SPECIAL
+        jb .out
+        mov ax, [bp + 0x0E]
+        cmp ax, [cs:hd_hand]
+        jne .out                ; (no ordinary swing of its own before)
+        call heads_seek
+        jc .out
+        inc word [bp - %3]
+.out:   pop es
+        popa
+        ret
+; HEADS_TURN_T: a melee swing about to be made: SI the combatant it goes to as a swing at a second foe (TARGET itself, if the
+; first foe fell and TARGET is another), MN_FRAME's +0Ah and +0Ch set; CF set for an ordinary one. Every register but GS,
+; BP and DS changed.
+heads_turn_t:
+        call heads_kind
+        sub al, LOTULIS_KIND
+        cmp al, 1
+        ja .no
+        mov [gs:mn_frame + 6], ax
+        or al, al
+        mov cx, [bp - %1]
+        mov ax, [TARGET]
+        mov [gs:mn_frame + 4], ax
+        mov si, ax
+        jnz .spear
+        or cx, cx
+        jz .no
+        inc cx
+        cmp cx, [bp - %3]
+        jne .no                 ; (not the round's last of two or more)
+        cmp byte [cs:prof_skill], SPEC_SPECIAL
+        jb .no
+        call heads_first
+        jmp heads_seek
+.spear: cmp byte [gs:aoo_one], 0
+        jne .no                 ; (an attack of opportunity: one swing)
+        cmp cx, [cs:hd_base]
+        jae .extra
+        call heads_first        ; (an ordinary swing: the first foe remembered)
+.no:    stc
+        ret
+.extra: call heads_creature
+        cmp ax, [cs:hd_last]
+        clc
+        je heads_seek
+        ret
+; HEADS_FIRST: AX, TARGET, remembered as the first foe of the attacker's round. AX, BX, ES changed.
+heads_first:
+        push ax
+        call heads_creature
+        mov [cs:hd_last], ax
+        mov ax, [bp + 0x0E]
+        mov [cs:hd_hand], ax
+        pop ax
+        call heads_side_t
+        jnc .set
+        mov ax, -1              ; (no one's side)
+.set:   mov [cs:hd_side], ax
+        ret
+; HEADS_SEEK: SI the first combatant that can be the round's second foe, CF set if there is none. Changes as HEADS_TURN_T.
+heads_seek:
+        mov ax, ds
+        add ax, %7
+        mov [cs:hd_distance + 2], ax
+        xor si, si
+.each:  cmp si, [bp + 0x18]
+        je .next
+        mov ax, si
+        call heads_creature
+        jc .next
+        cmp ax, [cs:hd_last]
+        je .next
+        mov ax, si
+        call heads_side_t
+        jc .next
+        cmp ax, [cs:hd_side]
+        jne .next
+        push gs
+        push si
+        push si
+        push word [bp + 0x18]
+        call far [cs:hd_distance]
+        add sp, 4
+        pop si
+        pop gs
+        cmp ax, 1
+        je .ret                 ; (CF clear)
+.next:  inc si
+        cmp si, %6
+        jb .each
+        stc
+.ret:   ret
+; HEADS_SWING_T: each swing, its target settled: a lotulis' parry, and a double spear's twirl: CF set when MN_FRAME holds one
+; to record. DS the game's; all registers kept.
+heads_swing_t:
+        pusha
+        cmp word [bp + 0x16], 1
+        jg .no
+        mov ax, [TARGET]
+        mov [gs:mn_frame], ax
+        call heads_creature
+        jc .no
+        cmp ax, HEADS_MOST
+        jae .no
+        mov si, ax
+        mov ax, [bp - %1]
+        cmp ax, [bp - %2]
+        je .parry                       ; (a call's first swing ...
+        cmp word [gs:sf_target], -1     ;   ... or one turned on a second foe: an AC not parried yet)
+        je .twirl
+.parry: bt [cs:hd_parry], si
+        jnc .twirl
+        dec word [bp + 0x0C]
+.twirl: call heads_kind
+        cmp al, LOTULIS_KIND + 1
+        jne .no
+        bt [cs:hd_dull], si
+        jc .no
+        cmp byte [cs:hd_seen + si], 0
+        jne .no                         ; (it has seen it before)
+        mov al, [cs:prof_round]
+        or al, al
+        jz .no                          ; (no fight)
+        mov [cs:hd_seen + si], al
+        mov [gs:mn_frame + 6], ax
+        mov [gs:mn_frame + 4], si
+        mov ax, [bp + 0x0E]
+        mov [gs:mn_frame + 2], ax
+        stc
+        jmp .out
+.no:    clc
+.out:   popa
+        ret
 %endmacro
 ; PSIONICISTS' PROFICIENCIES (proficiencies.py; Daaki's, 2026-12-31), the last four bytes of each member's row of PROF_NEXT,
 ; good in a fight and out of one: what Meditative Focus adds to the scores of the powers of psychokinesis, of
@@ -5166,9 +5452,15 @@ prof_round_t:
         xor eax, eax
         mov [cs:prof_round], al
         mov [cs:prof_seen], eax
+        mov [cs:prof_caught], eax
         dec eax
         mov [cs:prof_taunt], eax
         mov [cs:prof_taunt + 4], eax
+        inc eax
+        mov si, HEADS_MOST - 4
+.seen:  mov [cs:hd_seen + si], eax
+        sub si, 4
+        jns .seen
 .next:  cmp byte [cs:prof_round], 255
         je .out
         inc byte [cs:prof_round]
@@ -5184,6 +5476,22 @@ prof_member:
         jc .ret
         shl si, 4               ; (PROF_ROW; CF clear)
 .ret:   ret
+; PROF_TARGET: the target's row in SI, its creature in DI and AX, CF set if it is no party member. PROF_AHEAD: CF set when the
+; check rolled ahead for the next thing to come to member SI (their arrow; + PROF_CATCH - PROF_DRAWS, their catch) is made,
+; and that one counted; CX changed.
+prof_target:
+        mov ax, [TARGET]
+        call heads_creature
+        mov si, ax
+        mov di, ax
+        jnc prof_member
+        ret
+prof_ahead:
+        movzx cx, byte [cs:prof_arrows + si]
+        inc byte [cs:prof_arrows + si]
+        and cx, 7
+        bt [cs:prof_draws + si], cx
+        ret
 prof_now:
         push cx
         movzx cx, byte [cs:prof_round]
@@ -5228,10 +5536,26 @@ prof_hit_t:
         add ax, ACT_BONUS
 .fight: movzx cx, byte [cs:prof_rows + PR_BONUS + si]
         add ax, cx
+        test byte [cs:prof_rows + PR_FLAGS + si], PF_CLOSE
+        jz .taunt
+        cmp word [bp + 0x16], 1
+        jg .taunt
+        xchg ax, cx
+        call heads_kind
+        xchg ax, cx
+        bt [cs:close_kinds], cx ; (CX under 32: this word or the next)
+        jnc .taunt
+        cmp cl, DAGGER_KIND + 1
+        je .close
+        cmp byte [cs:prof_rows + PR_FLAGS + si], PF_DAGGERS
+        jae .taunt              ; (its top bit)
+.close: add ax, CLOSE_HIT
 .taunt: mov bx, [bp + 0x18]
         call prof_enraged
-        jne .target
+        jne .twirl
         sub ax, TAUNT_HIT
+.twirl: call heads_confused     ; (by a double spear's twirl)
+        sbb ax, 0
 .target:
         mov bx, [TARGET]
         call prof_enraged
@@ -5280,9 +5604,11 @@ prof_damage_t:
         add [bp - %1], ax
 .taunt: mov bx, [bp + 0x18]
         call prof_enraged
-        jne .out
+        jne .twirl
         inc word [bp - %1]
-.out:   popa
+.twirl: call heads_confused
+        sbb word [bp - %1], 0
+        popa
         ret
 ; PROF_DOUBLE_T: a hit's whole damage ([BP-4]) twice in a round of it, as it is about to be taken by the target (not by
 ; the attacker, whose own blow a spell gives back: the routine comes here again for it). DS the game's; all kept.
@@ -5398,20 +5724,10 @@ prof_swing_t:
         sub [bp - %1], dx
 .fresh: cmp word [bp + 0x16], 1
         jg .shot
-        mov bx, [TARGET]
-        cmp bx, [WHOSE_TURN]
+        mov ax, [TARGET]
+        cmp ax, [WHOSE_TURN]
         je .out
-        cmp bx, ENEMY_MOST
-        jae .out
-        imul bx, bx, 3
-        mov ax, ds
-        add ax, %5
-        mov es, ax
-        cmp byte [es:bx + %6], 2
-        jne .out
-        mov si, [es:bx + %6 + 1]
-        mov di, si
-        call prof_member
+        call prof_target
         jc .out
         mov cl, [cs:prof_round]
         cmp cl, [cs:prof_seen + di]
@@ -5438,10 +5754,9 @@ prof_swing_t:
         mov ax, TUMBLE_AC
         xor dx, dx
         jmp .give
-.shot:  mov bx, [bp + 0x14]     ; (with a bow? its item's type)
-        cmp bx, KIND_TYPES
-        jae .out
-        cmp byte [gs:bx + kind_of_type], BOW_KIND
+.shot:  xor ax, ax
+        call heads_type         ; (with a bow?)
+        cmp al, BOW_KIND
         jne .out
         call prof_attacker
         jc .out
@@ -5449,10 +5764,7 @@ prof_swing_t:
         or bx, bx
         jz .out                 ; (no Strong Draw, or nothing STR adds)
         shr si, 4               ; (PROF_ROW)
-        movzx cx, byte [cs:prof_arrows + si]
-        inc byte [cs:prof_arrows + si]
-        and cx, 7
-        bt [cs:prof_draws + si], cx
+        call prof_ahead
         jnc .out
         movzx ax, bl
         neg ax
@@ -5463,6 +5775,38 @@ prof_swing_t:
         add [bp - %1], dx
 .out:   pop es
         popa
+        ret
+; PROF_CATCH_T: the swing's d20 ([BP-6]) rolled: CF set when the target, a party member able to juggle, catches what would
+; hit them, the round's first of CATCH_KINDS, its check made (PROF_CATCH). DS the game's; all registers kept.
+prof_catch_t:
+        pusha
+        cmp word [bp + 0x16], 1
+        jle .no
+        mov ax, [bp - 6]
+        cmp al, 20
+        je .hits
+        cmp al, 1
+        je .no
+        add ax, [bp + 0x0C]
+        cmp ax, [bp + 0x0A]
+        jl .no
+.hits:  xor ax, ax
+        call heads_type
+        bt [cs:catch_kinds], ax ; (AX under 32: this word or the next)
+        jnc .no
+        call prof_target
+        jc .no
+        test byte [cs:prof_rows + PR_FLAGS + si], PF_JUGGLER
+        jz .no
+        mov cl, [cs:prof_round]
+        cmp cl, [cs:prof_caught + di]
+        je .no                  ; (tried this round)
+        mov [cs:prof_caught + di], cl
+        lea si, [di + prof_catch - prof_draws]
+        call prof_ahead
+        jmp .out
+.no:    clc
+.out:   popa
         ret
 %endmacro
 ; PROF_REAR_T (the helper's rear flags, after its own): SI the attacker, a creature: a Stalker's attack from behind is a

@@ -1060,9 +1060,31 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-31](2026-12-31-joined-3-0-8.md) | The joined 3.0.8 build: Scar, Merzol, Arant by day and night, Wake's opening ambush, a psionicist's rest in Wake |
 | [2026-12-31](2026-12-31-shared-searches.md) | The slave pens' junk, haystacks and wardrobes: one count for each kind in the original game, then a count for each pile, and for each of the temple's holes |
 | [2027-01-01](2027-01-01-strong-draw-every-arrow.md) | Strong Draw rolled for every arrow, both games: the THAC0, hits and damage of 33 shots against the game's |
+| [2027-01-01](2027-01-01-tarrasque-death.md) | The Tarrasque's death, which closed Recompiled 0.3.8, played on to the credits, and the same death in DOSBox |
 | [2027-01-01](2027-01-01-map-editor-tutorial.md) | The map editor tutorial film: a village, its quest and a raiders' camp made in the editor and played on Recompiled |
 | [2027-01-01](2027-01-01-ready-made-people.md) | The area editor's ready-made people, all six kinds played in both games |
 | [2027-01-01](2027-01-01-pictures-for-the-docs-review.md) | The documentation review's pictures: 16 taken again or new, 43 taken out, and the Brute's page on the creation board |
+| [2027-01-01](2027-01-01-writing-review-lines.md) | The lines from Codex's writing review: the Druid, the dyer, the potter and the tally chest |
+| [2027-01-01](2027-01-01-ravager-thief-spellbooks.md) | Spellbooks read by a thief of 21st level and a Shinobi in Wake of the Ravager: the icon refused both, mended, and a Shinobi's scrolls in Shattered Lands |
+| [2027-01-01](2027-01-01-prime-bonus-and-cats-grace.md) | The prime requisites' 10% looks at the sheet's scores, not at what Cat's Grace makes of them, in both games |
+| [2027-01-01](2027-01-01-rescuer-tend-wounds.md) | A Rescuer's Tend Wounds after a fight, both games |
+| [2027-01-01](2027-01-01-gerakis-double-spear.md) | Gerakis's double spear in a new game and a fight, and Thornwall a double spear +1 on the slave pens' rack |
+| [2027-01-01](2027-01-01-book-movement.md) | Creatures, people and the party move by the books, in fights of both games |
+| [2027-01-01](2027-01-01-lotulis-double-spear.md) | The lotulis and the double spear apart: the book's dice, the extra attack, the twirl and the parry, both games |
+| [2027-01-01](2027-01-01-juggling-close-quarter.md) | Juggling, Close-quarter Fighting and a Swashbuckler's parrying dagger, both games; foes armed with slings for a test |
+| [2027-01-01](2027-01-01-mind-warrior-one-pick.md) | A Mind Warrior's 1 power pick a level and full PSP: new characters, level ups and an older save, both games |
+| [2027-01-01](2027-01-01-flesh-armor-psionicists.md) | A psionicist's Flesh Armor by the power check's roll, both games on DOSBox and Recompiled, and the game's AC for each roll |
+| [2027-01-01](2027-01-01-codex-round-three-faults.md) | Codex's faults in 3.0.8: the combat log lost in the Crypt, Kovar's and Lukyan's replies with no words, F6 and A for the animations |
+| [2027-01-01](2027-01-01-walk-after-rest.md) | The walk arrow back after a rest or a wait at a fire ring, both games |
+| [2027-01-01](2027-01-01-mirlon-directions-check.md) | "Pehtucl is dead." only after Mirlon's directions and an Intelligence check, and his quest in the Journal: DOSBox and Recompiled |
+| [2027-01-01](2027-01-01-skipped-psionic-picks.md) | Psionic picks skipped at a level up come back at the next load, both games |
+| [2027-01-01](2027-01-01-bags-open-in-time.md) | Bags that stood shut for 0.65 seconds on Recompiled instead of 0.2, timed in both games |
+| [2027-01-01](2027-01-01-round-four-faults.md) | Codex's faults of round 4: the recap's kill after a resisted punch, a second Loader's armor, the wrong folder, and the boxes of Meteor Metal and the Rainbow bow |
+| [2027-01-02](2027-01-02-manual-review-faults.md) | The manual review's game faults: Turn Undead's description, a Scholar's Acid Arrow, the kit list, a thief's tenth hit die, Cloudkill and Blade Barrier |
+| [2027-01-02](2027-01-02-spellthorn.md) | Spellthorn, once Thornwall: an old save, Alagorn's story and the item box in both games |
+| [2027-01-02](2027-01-02-stereo-and-echo.md) | Stereo sound and the underground echo on Recompiled, both games |
+| [2027-01-02](2027-01-02-elderbrain-tank.md) | The Elder Brain's tank breaking at the slowed pace, in DOSBox |
+| [2027-01-02](2027-01-02-round-five-faults.md) | Codex's faults of round 5: bonus experience after switching saves, the Elder Brain's tank in the log, Not now reported as a crash, and a spell scroll's words |
 
 ## files/
 

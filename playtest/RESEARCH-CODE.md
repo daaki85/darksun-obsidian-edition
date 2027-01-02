@@ -398,6 +398,9 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   that checkout's `obsidian-edition/settings.json` (`"engine": "gog", "recompiled": false, "autosave": false`), then
   `loadsave.sh` and `xdotool key --window W F5`: the dice log's `Quick save: ... (the QUICK page, slot N)` line and the
   folder's SAVQ0N.SAV times show the slot written. A fresh `tools/build_all.sh MOD` (about 4 minutes) matches the helper first.
+- **The Loader held up, on purpose** ([log](logs/2027-01-02-round-five-faults.md)): `kill -STOP` on the dice log's pid, then `-CONT`, shows what it makes of a
+  change it didn't see (a load, a rest, experience). Shattered Lands' loads needed 14 seconds, Wake's 6. F2 opens LOAD with slot 1 chosen and Return loads it,
+  so copy the save over `SAVE01.SAV` first. F9 opens nothing with `"quick_save": false`.
 - **Two games at once** ([log](logs/2026-12-22-continual-lanterns.md)): one checkout allows one dice log, so the
   second game runs from a git worktree, with its own `PLAYTEST_WORK` and `PT_DISPLAY`. Put `game_dir` in that worktree's
   `obsidian-edition/settings.json`: without it the log panel comes up with no letters, date or buttons.
@@ -457,6 +460,8 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   off the title's menu there (they started a new game until then).
 - **A fight in the sequel**: take `ravager-after-ambush` and `startat.py --rav 0x32 91 13`, a Draxan beside the party. `startat.py` onto the yuan-ti of El's
   temple (57,60) lands on their trigger instead ("Intruders!"). Terrannus is dead in `ravager-roost`: what he wears does nothing.
+- **Play with the combat log on screen**, as a player has it: the helper draws the view again for it, and some faults come from that alone
+  ([log](logs/2027-01-01-arrow-that-never-landed.md)). In the sequel start the dice log yourself (`start_dice`, after `ravload_recomp.sh`).
 
 ### Headless runs
 
@@ -491,6 +496,8 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
 - **Clicks in the 1920x1080 window**: `click.py` misses there. Click by screen place, `xdotool mousemove X+5 Y+28` (X, Y on the picture), then mousedown and
   mouseup 0.12 s apart. The display must be bigger than the window (1940x1130): on the kit's own 1024x768 the grab shows a corner of the picture only.
   `xdotool windowsize $W 1930 1113` makes the picture 1920x1080.
+- **Filming the wide view at 4x zoom**: load the save in a 330x273 window, then resize it to 1930x1113. The clicks for LOAD and the `ffmpeg` line are
+  in [the log](logs/2026-12-30-idle-figure-review.md).
 - **Driving the wide view by window pixels** ([log](logs/2026-12-08-wide-pictures-retake.md)): `xdotool mousemove --window W X Y click 1` at the window's size
   works. A click on floor walks there, and keys (1-5, Tab, Return, E, L) go to the focused window (`windowfocus --sync` first).
   - In a 320x240 window `route.py` can stall after one hop, its `viewto.py` drags moving nothing, when the X pointer has gone to the screen's edge.
@@ -524,7 +531,7 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   canvas (at 3x and 1920x1080, window x 480 to 1440), so a foe in the rim gets no hover label.
   - A blinking foe beside the member whose turn it is, with the pointer on it, is the hardest case for a label to stay whole. Count cut frames from a 30 fps
     x11grab recording by cropping the label's box frame by frame. A bright-pixel count is fooled by pale walls and damage numbers: look at the frames.
-  - On `ravload_recomp.sh` the dice log isn't attached: start `python3 -m dsloader dicelog --pid PID` from `obsidian-edition/`, or no label shows.
+  - On `ravload_recomp.sh` the dice log isn't attached, and a fight without it can freeze at the first member's strike (the helper's list `FOE_WAYS` is unwritten, 2027-01-01): start `python3 -m dsloader dicelog --pid PID` from `obsidian-edition/`, or no label shows.
   - A `DSUN` outside the program's repository needs `DSUN_BUILD` (its `build/ds1o` or `build/ds2o`).
   - In a Ravager fight the middle-button drag does not move the camera.
 
@@ -572,6 +579,10 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   what called it runs on with its registers and stack. Call a near routine (RET) instead; `test_interrupt_hygiene` holds BOX_NUDGE to it. To find the part
   at fault, build the helper with it switched off (a copy of `obsidian-edition` and of `playtest/` side by side, `tools/build_mod.sh` on the copy, 9 minutes)
   and play the step again.
+- **A patch must never drop its return address** (`pop ax`, then a jump to its caller's exit): right in DOSBox, but the program's routines are C functions,
+  so the caller goes on with its stack a frame off and sooner or later writes over DS:0000, where the Loader knows the game by
+  ([log](logs/2027-01-01-codex-round-three-faults.md)). Answer in a flag and let the caller jump. Recompiled's `tools/lift.py --spcheck`, in a build of its
+  own, names the routine.
 - **A number wrong only on the program may be the game reading its stack unset**: Merzol's AC of -21876 in the pens was a limit set only with one effect,
   whose leftover was harmless in DOSBox (`ac_limit_unset` mends it). To see inside a lifted routine:
   1. Find it in `build/ds1o/gen/recomp_*.c`: search its INT site, `int_handler(cpu, 0x81)`, or a distinctive constant.

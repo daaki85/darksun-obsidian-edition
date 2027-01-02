@@ -99,13 +99,13 @@ class RoomTests(unittest.TestCase):
         """The name entries icons and pickpocket test items by are the names NAMES gives them."""
         from dsloader import icons, pickpocket, worldgear
         want = {icons.SEARING_BLADE_NAME: b"Searing Blade", icons.WARDENS_HELM: b"Warden's Helm",
-                icons.GUTTERWARD: b"Gutterward", icons.THORNWALL: b"Thornwall",
+                icons.GUTTERWARD: b"Gutterward", icons.SPELLTHORN: b"Spellthorn",
                 worldgear.GUTTERKNOT: b"Gutterknot", worldgear.MINDSHARD: b"Mindshard"}
         self.assertEqual({entry: names.NAMES[entry] for entry in want}, want)
         self.assertEqual(set(pickpocket.LIFTABLE_NAMES), {worldgear.GUTTERKNOT, worldgear.MINDSHARD})
-        self.assertEqual((icons.SEARING_BLADE_NAME, icons.WARDENS_HELM, icons.GUTTERWARD, icons.THORNWALL),
+        self.assertEqual((icons.SEARING_BLADE_NAME, icons.WARDENS_HELM, icons.GUTTERWARD, icons.SPELLTHORN),
                          (worldgear.SEARING_BLADE_NAME, worldgear.WARDENS_HELM, worldgear.GUTTERWARD,
-                          worldgear.THORNWALL))
+                          worldgear.SPELLTHORN))
 
 
 class HelperTests(unittest.TestCase):

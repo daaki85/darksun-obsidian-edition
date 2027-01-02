@@ -2988,8 +2988,9 @@ class MultiHpTests(unittest.TestCase):
     hit points, each die with CON's bonus, a warrior's on every die if a class is a warrior's."""
     SHEETS, CREATURES = 0x8000, 0x8800
     RULES = 170
-    GROUPS = {9: 1, 11: 2, 17: 3, 7: 0}  # fighter, preserver, thief, druid
-    LAST_DIE = {0: 9, 1: 9, 2: 10, 3: 10}
+    GROUPS = {9: 1, 11: 2, 12: 3, 17: 3, 7: 0}  # fighter, preserver, psionicist, thief, druid
+    GROUP_DICE = {0: 9, 1: 9, 2: 10, 3: 9}  # (the games' own table: thieves and psionicists share a group)
+    LAST_DIE = {9: 9, 11: 10, 12: 9, 17: 10, 7: 9}  # (by class: a thief's tenth die counts too, HD_CON's rule)
     CON_BONUS = {3: -2, 5: -1, 9: 0, 15: 1, 16: 2, 17: 3, 18: 4, 19: 5, 20: 5}
 
     def setUp(self):
@@ -3007,7 +3008,7 @@ class MultiHpTests(unittest.TestCase):
         mu.mem_write(GAME_DS * 16 + 0x1661, struct.pack("<HH", 0, self.SHEETS))
         mu.mem_write(GAME_DS * 16 + 0x1665, struct.pack("<HH", 0, self.CREATURES))
         table = (GAME_DS - (0x4356 - game.LEVEL_HP_SEG)) * 16
-        for group, last in self.LAST_DIE.items():
+        for group, last in self.GROUP_DICE.items():
             mu.mem_write(table + group * 4 + 1, bytes([last]))
         for cls, group in self.GROUPS.items():
             mu.mem_write(table + 0x10 + cls, bytes([group]))
@@ -3035,7 +3036,8 @@ class MultiHpTests(unittest.TestCase):
         for classes, levels, before, race in (((9,), (9,), (9,), 2), ((9, 11), (9, 10), (9, 10), 2),
                                               ((9, 11, 17), (9, 10, 10), (9, 10, 10), 2),
                                               ((9, 11, 17), (1, 1, 1), (1, 1, 1), 2),
-                                              ((11, 17), (5, 6), (5, 6), 2), ((7, 11), (8, 7), (9, 8), 2),
+                                              ((11, 17), (5, 6), (5, 6), 2), ((11, 17), (10, 10), (10, 10), 2),
+                                              ((12, 17), (11, 12), (11, 12), 2), ((7, 11), (8, 7), (9, 8), 2),
                                               ((11, 9), (6, 3), (6, 3), game.HUMAN)):
             for base in (3, 47, 123, 250):
                 s = bytearray(sheet(*classes, race=race))
@@ -5802,7 +5804,7 @@ def kits_to_level():
 class TickTests(unittest.TestCase):
     """PROBE_TICK: the game's timer handler's first instruction done, and every TICK_EVERY
     strikes where the game was noted in TICKS (in the tail at the header's +356, counted at +358)."""
-    VEC_TICK, EVERY, SLOTS = 0x87, 32, 16
+    VEC_TICK, EVERY, SLOTS = 0x87, 32, 8
 
     def setUp(self):
         self.image = image = load_image()
@@ -5837,7 +5839,7 @@ class TickTests(unittest.TestCase):
         self.assertEqual(struct.unpack("<H", mu.mem_read(self.hdr + 358, 2))[0], self.SLOTS + 2)
         tail, = struct.unpack("<H", mu.mem_read(self.hdr + 1834, 2))  # (TICKS: the tail's)
         slots = [struct.unpack("<8H", mu.mem_read(tail * 16 + ticks + 16 * k, 16)) for k in range(self.SLOTS)]
-        # the newest (the 18th) in slot 1, the 17th in slot 0, the 3rd in slot 2
+        # the newest (the 10th) in slot 1, the 9th in slot 0, the 3rd in slot 2
         want = lambda k: (0x1000 + self.EVERY * k - 1, 0x5678, 0x0246, SS, 0x800, BP, GAME_DS, 0x4321)
         self.assertEqual(slots[1], want(self.SLOTS + 2))
         self.assertEqual(slots[0], want(self.SLOTS + 1))
@@ -6018,7 +6020,7 @@ class StealthTests(unittest.TestCase):
         self.assertEqual(self.attack(hidden=0)[2], 15)
 
     def test_kits(self):
-        """KIT_REAR (kits on): a Military Scout's backstab taken back, its +2 with it, from behind
+        """KIT_REAR (kits on): a Military Scout's backstab under a roof taken back, its +2 with it, from behind
         kept (kits.backstabs); a Rescuer's attack from behind +1, not +2 (kits.rear_to_hit); a
         fighter as the game has it."""
         from dsloader import kits
@@ -6034,9 +6036,13 @@ class StealthTests(unittest.TestCase):
             self.mu.mem_write(at + 0x43, bytes((kit,)))
         try:
             make((9, 17, 3, 3), 4, 2)  # a half-elf fighter/thief Military Scout
-            self.assertFalse(kits.backstabs(kits.SCOUT))
+            self.assertFalse(kits.backstabs(kits.SCOUT, False))
             self.assertEqual(self.attack()[:4], (1, 0, 13, 1))  # (from behind, no backstab)
             self.assertEqual(self.attack(behind=1, stab=1, thac0=11, hidden=0)[:4], (1, 0, 13, 1))  # (the game's)
+            self.assertTrue(kits.backstabs(kits.SCOUT, True))
+            self.mu.mem_write(self.hdr + 350, b"\x04")  # (under the open sky, its KIT_OUTDOORS bit: as the game has it)
+            self.assertEqual(self.attack()[:4], (1, 1, 11, 1))
+            self.mu.mem_write(self.hdr + 350, b"\0")
             make((9, 17, 3, 3), 4, 1)  # a Shadowblade: as the game has it
             self.assertEqual(self.attack()[:4], (1, 1, 11, 1))
             make((1, 13, 3, 3), 4, 1)  # a half-elf cleric/ranger Rescuer
@@ -6294,7 +6300,8 @@ class LevelPickTests(unittest.TestCase):
             ((10,), (5,), (), True), ((10,), (5,), (0,), True), ((10,), (5,), (0, 1), False),
             ((10,), (6,), (0, 1), True), ((10,), (6,), (0, 1, 2), False), ((10,), (9,), (0, 1, 2), True),
             ((9,), (2,), (), True), ((9,), (2,), (3,), False), ((14,), (3,), (), True),
-            ((9, 4), (4, 4), (), True), ((9, 3), (4, 4), (), False), ((11,), (5,), (), False), ((12,), (5,), (), False),
+            ((9, 4), (4, 4), (), True), ((9, 3), (4, 4), (), False), ((11,), (5,), (), False),
+            # (a psionicist's level: test_skipped_picks.py, the power window there is the helper's)
         ]
         for classes, levels, chosen, asked in cases:
             with self.subTest(classes=classes, levels=levels, chosen=chosen):
@@ -6359,7 +6366,7 @@ class LevelPickTests(unittest.TestCase):
         self.run_probe(rb"\xa0\xec\x4a\x2e\x80\x3e", VEC_PK_LEFT, (0xCD, VEC_PK_LEFT, 0x90), dict(eax=0x1200), 3)
         self.assertEqual(mu.reg_read(r.UC_X86_REG_AX), 0x1203)
         for ax, zero in ((0, True), (5, False)):
-            self.run_probe(rb"\x89\xc2\x2e\x80\x3e..\x00\x74\x03\xba\x02\x00", VEC_PK_COUNT, (0xCD, VEC_PK_COUNT, 0x90, 0x90), dict(eax=ax, edx=0x99), 4)
+            self.run_probe(None, VEC_PK_COUNT, (0xCD, VEC_PK_COUNT, 0x90, 0x90), dict(eax=ax, edx=0x99), 4)
             self.assertEqual(mu.reg_read(r.UC_X86_REG_DX), ax)
             self.assertEqual(bool(mu.reg_read(r.UC_X86_REG_EFLAGS) & 0x40), zero)
         self.run_probe(None, VEC_PK_WIN, (0xCD, VEC_PK_WIN, 0x90), {}, 3)
@@ -6610,10 +6617,10 @@ class KitTests(unittest.TestCase):
         sheet = self.SHEET * 16
         def find(pattern):
             return re.escape(self.image[re.search(pattern, self.image, re.S).start():][:12])
-        # (each starts "push ax / push di / call ns_bit / cmp di,43h": knows, learn, forget in order)
+        # (each starts "push ax / push di / call ns_bit / cmp di,43h": forget, in the header's room, then knows and learn)
         starts = [m.start() for m in re.finditer(rb"\x50\x57\xe8..\x83\xff\x43", self.image, re.S)]
         self.assertEqual(len(starts), 3)
-        knows, learn, forget = starts
+        forget, knows, learn = starts
         def go(at, spell, before):
             mu.mem_write(sheet, bytes(before))
             for name, value in dict(cs=TSR, ds=self.DS, ss=SS, esp=0x7FC, es=self.SHEET, ebx=0,
@@ -8914,41 +8921,6 @@ class KitTests(unittest.TestCase):
                                               in ((self.CREATION, 0), (self.SHEET, 2 * 0x47))],  # the party's none)
                                              [kit if kept else kits.KIT_OPEN, kit if kept else 0])
 
-    def test_cr_psp(self):
-        """PROBE_CR_PSP: the creation PSP routine's end ("pop bp / retf"), the sheet being made's
-        most PSP (+0Ch) a fifth less for a Mind Warrior (kits.max_psp); the flags as at the INT
-        (IF set again: a click on a score once stopped the game here)."""
-        from dsloader import kits
-        from dsloader.gamepatch import VEC_CR_PSP
-        mu = self.mu
-        if not getattr(self, "hooked", False):
-            mu.hook_add(UC_HOOK_INTR, real_mode_interrupt)
-            self.hooked = True
-        at = install_at(self.image, VEC_CR_PSP)
-        mu.mem_write(VEC_CR_PSP * 4, struct.pack("<HH", struct.unpack_from("<H", self.image, at + 4)[0], TSR))
-        site, back = 0x500, 0x520
-        mu.mem_write(CALLER * 16 + site, bytes((0xCD, VEC_CR_PSP)))
-        for rules in (game.RULE_KITS, 0):
-            self.rules(rules)
-            for cls, kit in ((6, 2), (6, 1), (5, 2)):
-                for psp in (0, 9, 10, 52, 125):
-                    with self.subTest(rules=rules, cls=cls, kit=kit, psp=psp):
-                        self.made(cls, kit)
-                        mu.mem_write(self.CREATION * 16 + 0x0C, struct.pack("<H", psp))
-                        mu.mem_write(SS * 16 + 0x7F6, struct.pack("<HHH", 0x1234, back, CALLER))
-                        for name, value in dict(cs=CALLER, ds=self.DS, ss=SS, esp=0x7F6, ebp=BP, eflags=IF | 2,
-                                                eax=0x1111, ebx=0x2222, ecx=0x3333, edx=0x4444).items():
-                            mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
-                        mu.emu_start(CALLER * 16 + site, CALLER * 16 + back, count=20000)
-                        kid = cls * 4 + kit if rules else 0
-                        self.assertEqual(struct.unpack("<H", mu.mem_read(self.CREATION * 16 + 0x0C, 2))[0],
-                                         kits.max_psp(kid, psp))
-                        self.assertEqual([mu.reg_read(x) for x in (r.UC_X86_REG_IP, r.UC_X86_REG_SP, r.UC_X86_REG_BP,
-                                                                   r.UC_X86_REG_AX, r.UC_X86_REG_BX, r.UC_X86_REG_CX,
-                                                                   r.UC_X86_REG_DX)],
-                                         [back, 0x7FC, 0x1234, 0x1111, 0x2222, 0x3333, 0x4444])
-                        self.assertTrue(mu.reg_read(r.UC_X86_REG_EFLAGS) & IF)
-
     PSP_TABLES = 0x8700  # (the overlay's segment for the PSP tables, its "mov dx,seg" 99h before the return)
     PSP_CREATION = 0x8800  # (the creation screen's record, DS:11A0h)
 
@@ -8996,26 +8968,23 @@ class KitTests(unittest.TestCase):
                                  [0x1111, 5 * 0x47, 0x3333, 0x4444, self.SHEET])
 
     def test_max_psp(self):
-        """PROBE_MAX_PSP: ES:BX the sheet ([BP-8]), and SI (the most PSP) a fifth less for a Mind
-        Warrior (kits.max_psp)."""
-        from dsloader import kits
+        """PROBE_MAX_PSP: ES:BX the sheet ([BP-8]), and SI (the most PSP) as it was with no bonus to put right, whatever
+        the kit: a Mind Warrior's a fifth less up to 3.0.8, which the game now gives back (it raises the sheet's)."""
         from dsloader.gamepatch import VEC_MAX_PSP
         for rules in (game.RULE_KITS, 0):
             self.rules(rules)
             for cls, kit in ((12, 2), (12, 1), (12, 0), (9, 2)):
-                kid = self.kit_of(cls, kit, rules)
                 self.creature(cls, kit, index=5)
                 self.psp_scores(10, 10, 10, 18)  # (scores under 15: no bonus to put right)
                 for psp in (0, 9, 10, 37, 125):
                     with self.subTest(rules=rules, cls=cls, kit=kit, psp=psp):
                         self.mu.mem_write(SS * 16 + BP - 8, struct.pack("<HH", 5 * 0x47, self.SHEET))
                         self.run_vector(VEC_MAX_PSP, 3, eax=0x1111, esi=psp, ecx=0x3333, edx=0x4444, es=0x6666)
-                        self.assertEqual(self.mu.reg_read(r.UC_X86_REG_SI), kits.max_psp(kid, psp))
+                        self.assertEqual(self.mu.reg_read(r.UC_X86_REG_SI), psp)
                         self.assertEqual([self.mu.reg_read(x) for x in (r.UC_X86_REG_AX, r.UC_X86_REG_BX,
                                                                         r.UC_X86_REG_CX, r.UC_X86_REG_DX,
                                                                         r.UC_X86_REG_ES)],
                                          [0x1111, 5 * 0x47, 0x3333, 0x4444, self.SHEET])
-        self.assertEqual([kits.max_psp(kits.MIND_WARRIOR, 37), kits.max_psp(kits.MIND_BENDER, 37)], [30, 37])
 
     def test_pick_any(self):
         """PROBE_PICK_ANY: [BP-2] and flags as "mov [bp-2],ax / or ax,ax" (the JG after going on for

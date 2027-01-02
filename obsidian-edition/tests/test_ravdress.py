@@ -326,6 +326,7 @@ class FilesTests(unittest.TestCase):
         self.assertEqual(types[83], (88, 4))  # (Tanelyv's chest piece, metal: no pair, by hand)
         self.assertEqual(types[32][0], 6)  # (leather chest: not the shield its pairs also give)
         self.assertEqual(types[20][0], game.BRACERS_TYPE)
+        self.assertEqual((types[13], types[81], types[68]), ((47, 4), (125, 4), (125, 4)))  # (Bloodletter; Promere's Hammer, Jasmine)
         self.assertEqual(types[ravager.GAME_TYPES + 2][0], game.GAME_TYPES + 2)
         for w, (sl, material) in types.items():
             self.assertGreaterEqual(material, 0)

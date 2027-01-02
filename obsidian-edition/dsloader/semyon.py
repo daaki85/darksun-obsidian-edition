@@ -54,9 +54,9 @@ GONE_AT = (255, 20, 20, 1)  # where the game puts the pens' people then (region 
 SET_FIELD, SIDE, NEUTRAL, STEADY, SLAVES_STEADY = 0x40, 74, 4, 70, 12
 SETTLED = 779
 # The weapon shipment: asked "Seen anything useful?", he tells of a crate the guards fussed
-# over, its weapon racked (his script sets TOLD); then, in the pens, the Loader puts Thornwall
-# on the pens' weapon rack, once (SHIPPED), unless a Thornwall is somewhere already (a save from
-# when the rack's data had it). Once a party member carries it (FOUND, set by found()), he has a
+# over, its weapon racked (his script sets TOLD); then, in the pens, the Loader puts Spellthorn
+# on the pens' weapon rack, once (SHIPPED), unless a Spellthorn is somewhere already (a save from
+# when the rack's data had it, a polearm then: known by its name). Once a party member carries it (FOUND, set by found()), he has a
 # word about it, and the tip is no longer asked for. (Three of the flags between the game's 755 and the Loader's 760.) Told of it, he pays
 # the party FOUND_XP, once (PAID, a free bit of the messengers' saved number, as leftovers.py's are: all
 # 808 flags are taken), and the reply is gone. A save where he has had his word before still pays once.
@@ -201,9 +201,9 @@ def watch(gd) -> bool:
     return True
 
 
-def conversation(thornwall: bool = True) -> bytes:
-    """Semyon's conversation in the pens (script SCRIPT); with THORNWALL (the world's magic items
-    on: the rack's Thornwall, worldgear.MAGIC), his tip about the crate, and his word and the reward once it's found."""
+def conversation(spellthorn: bool = True) -> bytes:
+    """Semyon's conversation in the pens (script SCRIPT); with SPELLTHORN (the world's magic items
+    on: the rack's Spellthorn, worldgear.MAGIC), his tip about the crate, and his word and the reward once it's found."""
     from . import areastory, pensasks  # (they import this one)
     s = _Script()
     met = ("var", 0x8D, MET)
@@ -227,13 +227,12 @@ def conversation(thornwall: bool = True) -> bytes:
     def menu():
         tip = [
             ("Seen anything useful?", lambda: (s.say(
-                "When they marched me in, I passed a weapon shipment coming the other way. "
-                "Guards were fussing over one crate like it held something special. I didn't "
-                "see where they took it, but it can't have gone far."),
+                "A load of weapons went past me on the way in. The guards fussed over one crate like it was full of "
+                "water! I didn't see where they took it, but it can't be far."),
                 s.flag(TOLD, 1)), ("expr", _flag(FOUND, 0))),  # (the crate's weapon found: the tip is past)
             ("We found what was in that crate.", crate_found,
                 ("expr", _flag(TOLD) + ["and"] + _flag(FOUND) + ["and", "(", *areastory.bit_is(*PAID, on=False), ")"])),
-        ] if thornwall else []
+        ] if spellthorn else []
         s.menu([("Why did they tie you up out there?", reply(
                     "Someone told the templars I'd been asking about the Veiled Alliance. "
                     "They tied me out in the sun to make me talk. I kept my mouth shut. "
@@ -270,21 +269,21 @@ def conversation(thornwall: bool = True) -> bytes:
 
 
 def found(gd) -> bool:
-    """FOUND set once, after his tip (TOLD), a party member carries Thornwall (worn, held or in
+    """FOUND set once, after his tip (TOLD), a party member carries Spellthorn (worn, held or in
     the pack, a bag in it too): he speaks of it then. True when it was set now."""
     import struct
     from . import game, ring, worldgear
     if not gd.flag(TOLD) or gd.flag(FOUND):
         return False
 
-    def thornwall(rec) -> bool:
-        return struct.unpack_from("<H", rec, game.ITEM_NAME)[0] == worldgear.THORNWALL
+    def spellthorn(rec) -> bool:
+        return struct.unpack_from("<H", rec, game.ITEM_NAME)[0] == worldgear.SPELLTHORN
 
     it = ring.Items(gd)
     for member in range(game.PARTY_SIZE):
         for _, item, _ in gd._worn(member):
             contents, = struct.unpack_from("<H", item, ring.ITEM_CONTENTS)
-            if thornwall(item) or any(thornwall(rec) for _, rec in it.chain(contents)):
+            if spellthorn(item) or any(spellthorn(rec) for _, rec in it.chain(contents)):
                 gd.set_flag(FOUND)
                 return True
     return False
@@ -308,12 +307,12 @@ def _new_contents(gd, it, rack_item: int):
 
 
 def ship(gd) -> bool:
-    """In the pens, once Semyon has told of the shipment (TOLD), Thornwall onto the pens' weapon
-    rack (first among its contents), once (SHIPPED); none if a Thornwall is somewhere already. An
+    """In the pens, once Semyon has told of the shipment (TOLD), Spellthorn onto the pens' weapon
+    rack (first among its contents), once (SHIPPED); none if a Spellthorn is somewhere already. An
     item record from the game's free list, as the Loader's other gifts. True when put there.
     The game makes a region's map objects near the party only (walking on makes more and drops
     far ones), so the rack is looked for by its own object (worldgear.PENS_RACK_OBJECT) among
-    the map objects, and nothing is done until it is there (a Thornwall on it, from a save of
+    the map objects, and nothing is done until it is there (a Spellthorn on it, from a save of
     before, seen then too). Its item type, 6Ch, is a coffin's as well. A rack the party has
     emptied first has no list of its contents (+08h 9999): one is made for it (_new_contents; the
     user's game, 2026-11-11, where Semyon's tip led to an empty rack)."""
@@ -323,7 +322,7 @@ def ship(gd) -> bool:
         return False
 
     def rack_of(it):
-        """The rack's item number and record, or None (not made yet, or a Thornwall already: SHIPPED)."""
+        """The rack's item number and record, or None (not made yet, or a Spellthorn already: SHIPPED)."""
         for thing in gd.things_of(worldgear.PENS_RACK_OBJECT):
             kind, first = it.thing(thing)
             if kind == game.THING_ITEM and 0 <= first < ring.ITEM_RECORDS:
@@ -334,7 +333,7 @@ def ship(gd) -> bool:
             return None  # (not made yet: the party is far from it)
         for thing in range(ring.THING_COUNT):
             for _, rec2 in it.chain(thing):
-                if struct.unpack_from("<H", rec2, game.ITEM_NAME)[0] == worldgear.THORNWALL:
+                if struct.unpack_from("<H", rec2, game.ITEM_NAME)[0] == worldgear.SPELLTHORN:
                     gd.set_flag(SHIPPED)
                     return None
         if it.word(ring.FREE_ITEMS) >= ring.ITEM_RECORDS or not it.spare_items():
@@ -361,7 +360,7 @@ def ship(gd) -> bool:
         kind, first = it.thing(contents)
         if kind != game.THING_ITEM:
             return False
-        new = bytearray(worldgear.weapon(*worldgear.BONE_POLEARM_1))
+        new = bytearray(worldgear.weapon(*worldgear.SPELLTHORN_1))
         gd.guest.write(gd.ds * 16 + ring.FREE_ITEMS, it.item(item)[game.ITEM_NEXT:game.ITEM_NEXT + 2])
         struct.pack_into("<h", new, game.ITEM_NEXT, first)
         new[game.ITEM_SLOT] = 0xFF
@@ -369,5 +368,5 @@ def ship(gd) -> bool:
         gd.guest.write(it.things + contents * 3, struct.pack("<Bh", game.THING_ITEM, item))
         icons.fit(gd, item)
         gd.set_flag(SHIPPED)
-    ring.took(item, "Thornwall, for the pens' weapon rack")
+    ring.took(item, "Spellthorn, for the pens' weapon rack")
     return True

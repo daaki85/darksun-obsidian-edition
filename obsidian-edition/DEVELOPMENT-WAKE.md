@@ -16,22 +16,22 @@ Back to [Development](DEVELOPMENT.md).
 `RESOURCE.GFF` and puts the matching artwork in Wake's `RESOURC2.GFF`. It fits painted or reduced faces into Wake's frames.
 
 - **Pictures.** `PICTURES` pairs 45 BMPs by number. The drawings, sizes and frame counts agree.
-  Leave out 11000 and 20029 because one side is cut away, and 13005 because Wake has an extra frame.
+  11000 and 20029 are left out because one side is cut away, and 13005 because Wake has an extra frame.
   Wake uses different drawings for 20125 to 20134 and larger frames or figures for 12000 and 20000 to 20013.
 - **Icons.** `ICONS` maps 221 Wake numbers to drawings matched by size, frame count and colour in advance.
   Of these, 130 change number because Wake renumbered spells.
   Wake keeps MORE and the scroll buttons (12100 to 12102). The dimmed buttons left a lavender shadow on Wake's talk box.
-- **Colour.** Match PAL 1000 by least squared RGB distance among colours every region keeps, since the map supplies
-  the palette. Exclude zero (clear), 1 to 31 (cycling) and 240 to 248 (system colours). Dither panel 13004 to keep
+- **Colour.** PAL 1000 is matched by least squared RGB distance among colours every region keeps, since the map supplies
+  the palette. Zero (clear), 1 to 31 (cycling) and 240 to 248 (system colours) are not used. Panel 13004 is dithered to keep
   its shading when sixteen greys become seven. Recompiled can also use the original colours recorded by `owncolors`.
 - **Order.** Each maker in `ravager.resources_fixed` reads the previous one's result. `ravui.made` skips missing
   pairs and anything already different from stock, preserving the mod's icons. Save buttons, menu labels and the pick
   pointer then use the artwork actually on screen. Without Shattered Lands or usable palettes there are no imports.
-- **Talk.** Fit a painted 32-pixel square or a reduced original inside each face's own border (48 by 46 overall).
-  Cut WIND 12500 from 72 to 58 pixels high and move EBOX 12400 to x = 58. The program draws the frame at (8, 6).
+- **Talk.** A painted 32-pixel square or a reduced original goes inside each face's own border (48 by 46 overall).
+  WIND 12500 is cut from 72 to 58 pixels high, and EBOX 12400 moves to x = 58. The program draws the frame at (8, 6).
   If the window, empty frame or any face fails its checks, `prepare` skips `small_portraits` for both scripts and
   program so large faces cannot spill out of a small window.
-- **Shop.** Draw the smaller frame at (252, 11). Move SELL to (255, 59) and MORE to (255, 159) only if both are
+- **Shop.** The smaller frame is drawn at (252, 11). SELL moves to (255, 59) and MORE to (255, 159), but only if both are
   in their expected places. A button mismatch leaves WIND 13500 alone without cancelling the smaller portraits.
 - **Options.** Clearing `sl_interface` (on by default) omits the imports and the Shattered Lands emblem next start.
   Wake's grey wash replaces the emblem. The small faces and shop layout stay unless `small_portraits` is skipped.
@@ -56,12 +56,12 @@ The Loader applies the redraws in `ravager-figures.zip` to copies of the player'
   One missing, short or already redirected record, unexpected picture or offset, or failed artwork check cancels the group.
 - **Map positions.** `region_chunks` takes the catalogue's ETAB if present, otherwise the player's. It changes y
   only for a matching object at the recorded x and y with zero height. This check is independent of the catalogue check.
-- **At start.** Rebuild campfire 648 from the player's stones, keeping the foot line. Flatten the volcano floor
+- **At start.** The Loader rebuilds campfire 648 from the player's stones, keeping the foot line. It flattens the volcano floor
   drawings about their centres. Each needs its original SHA-256 and no replacement in the catalogue. The four pieces
   of the engraved disc must all pass to preserve the joins.
-- **Buildings.** Keep the original BMPs in `BUILDING_PARTS`. Lowering the steps, chimney base, flower box or part
+- **Buildings.** The BMPs in `BUILDING_PARTS` stay as they are. Lowering the steps, chimney base, flower box or part
   of Kalak's statue breaks the join with the wall or the next drawing.
-- **Rebuild.** Run `python3 -m dsloader.ravfigures pack IMPORTED STOCK [SOURCE]` from `obsidian-edition`.
+- **To rebuild the archive**, run `python3 -m dsloader.ravfigures pack IMPORTED STOCK [SOURCE]` from `obsidian-edition`.
   Give SOURCE a description for the manifest. Use the output of Recompiled's `tools/proto/import_catalogue.py`
   and the unchanged game folder it used.
   Check the file counts, added keys, object moves and animation frames with `tests/test_ravfigures.py`.
@@ -73,16 +73,16 @@ The Loader applies the redraws in `ravager-figures.zip` to copies of the player'
 ([for players](ITEMS-RAVAGER.md#wake-of-the-ravagers-items)). The Loader puts unused items in reachable inventories.
 It also gives keys names that identify them when several are in the same pack.
 
-- **Finding the items.** Check every OBJEX.GFF holder and the scripts' MAKE, GIVE, DROP and random choices.
-  A template in Limbo alone gives the party nothing. SSI's transfer alone supplied 685 and 688. The Loader brings
+- **Finding the items.** An item counts as lost when no OBJEX.GFF holder has it and no script gives it by MAKE, GIVE, DROP or
+  a random choice. A template in Limbo alone gives the party nothing. SSI's transfer alone supplied 685 and 688. The Loader brings
   Draketooth and Dag's Dagger across as themselves, leaving those two substitutes free to place.
-- **Exclusions.** Leave out other transfer substitutes and the Belt and Helms (836, 844 and 837) that a transferred
+- **Exclusions.** The other transfer substitutes are left out, and so are the Belt and Helms (836, 844 and 837) that a transferred
   party can already bring. The Helm +3 has its own route through `nest_helm` in the air drakes' nest.
-- **Counting.** `OWN` maps 20 items and seven psionic bracelets to distinct object numbers. Count the three scale
-  pieces separately. `item_record` applies `ioun_record` to the second Ioun Stone (30012) so Tantris's stone gives
+- **Counting.** `OWN` maps 20 items and seven psionic bracelets to distinct object numbers. The three scale
+  pieces count separately. `item_record` applies `ioun_record` to the second Ioun Stone (30012) so Tantris's stone gives
   WIS +1 instead of adding zero movement.
-- **Placing.** Each item in `OWN` occurs once in `WHERE`. Use foes normally defeated, bodies on the route or accessible
-  shops such as Notaku's. Avoid allies, rescued prisoners and people who flee, such as Zorani. The seven bracelets
+- **Placing.** Each item in `OWN` occurs once in `WHERE`. The holders are foes normally defeated, bodies on the route or accessible
+  shops such as Notaku's. Allies, rescued prisoners and people who flee, such as Zorani, get none. The seven bracelets
   have individually chosen holders, including three mind flayers. The exclusions for the other items do not apply to them.
 - **Older saves.** The Loader adds items to RDFF inventories in the object copy. People and bodies already made keep
   their inventories. Those first made later use the new records. With `new_items` on, `shopstock.py` can also add
@@ -91,7 +91,7 @@ It also gives keys names that identify them when several are in the same pack.
 - **Room for names.** `KEY_NAMES` reuses fourteen unused lines of TEXT 1000. The game allocates the list by size,
   so a longer name fits. Each entry gives the expected text, replacement and object numbers. `KEYS` reverses this
   for seventeen objects, including three Triangular Keys and two halves.
-- **Keeping the copies together.** If any expected line differs, discard the entire name edit. Without it,
+- **Keeping the copies together.** If any expected line differs, the whole name edit is dropped. Without it,
   `prepare` adds `key_names` to the skip set. Otherwise `ravobjects.key_names` visits readable RDFF records,
   including carried items. `key_named` uses the negative object number to replace just the name index.
   Pass `key_names` in both skip sets for a control. See `tests/test_ravgear.py`, `tests/test_shopstock.py` and
@@ -104,15 +104,15 @@ earth temple used to count runs of a handler for creatures without orders. Idlin
 changed the deadlines. The Loader rewrites the scripts to read game seconds from `CLOCK` (89h 29h).
 
 - **Volcano and escape.** Saved long numbers 12 and 13 hold time spent and the limit. GPL 200 subtracts the last
-  reading (18) from the clock. Add only positive differences below `CLOCK_JUMP` (7,200 seconds), then always
-  replace 18. An eight-hour rest or a backwards jump therefore spends nothing. Resting at the temple fire ring
+  reading (18) from the clock. It adds only positive differences below `CLOCK_JUMP` (7,200 seconds), then always
+  replaces 18. An eight-hour rest or a backwards jump therefore spends nothing. Resting at the temple fire ring
   still triggers the eruption through its own script.
 - **Limits.** GPL 200 takes `VOLCANO_LIMITS` and GPL 188 takes `ESCAPE_LIMITS`, both in seconds from Easy to Hideous.
   The other core start allows one hour. The temple's master script leaves thirty minutes on the return.
-- **Experience.** GPL 199 awards four points per second left across both stages. Add the first remainder (11)
-  to the escape's (13 minus 12) before multiplying by `TIME_BONUS`.
-- **Temple.** GPL 197 divides the clock by 3,600 and compares whole hours with saved long 19. Advance one hour
-  per call until caught up, suppressing the rumble while still behind. Up to 720 hours away count towards crafts
+- **Experience.** GPL 199 awards four points per second left across both stages. The first remainder (11) is added
+  to the escape's (13 minus 12) before `TIME_BONUS` multiplies them.
+- **Temple.** GPL 197 divides the clock by 3,600 and compares whole hours with saved long 19. It advances one hour
+  per call until it has caught up, without the rumble while still behind. Up to 720 hours away count towards crafts
   and the verini's days. A zero reading in 19, a backwards clock or a larger gap sets 19 to the current hour instead.
 - **Rest and work.** GPL 218 advances the clock eight hours and drops the separate craft deductions to avoid
   counting a rest twice. A working day costs four hours. Kell and Elovan take four hours each, Zydeko and Xarax

@@ -72,10 +72,10 @@ class SpellsLeftTests(unittest.TestCase):
     def test_no_line_for_the_level(self):
         """A heading alone keeps its words, and a list with nothing draws nothing."""
         key = dicelog.SLOT_KEY | dicelog.SLOT_LIST["Wizard"] << 4
-        text = chr(key) + "NO SPELLS IN ARMOUR"
+        text = chr(key) + "NO SPELLS IN ARMOR"
         for asm, image, sym, _, _ in self.games():
             wake = asm != "dsclog.asm"
-            self.assertEqual(self.drawn(image, sym, wake, text, 1, "Wizard", 1, {}), ["NO SPELLS IN ARMOUR"])
+            self.assertEqual(self.drawn(image, sym, wake, text, 1, "Wizard", 1, {}), ["NO SPELLS IN ARMOR"])
             self.assertEqual(self.drawn(image, sym, wake, text, 1, "Priest", 1, {}), [])
 
 

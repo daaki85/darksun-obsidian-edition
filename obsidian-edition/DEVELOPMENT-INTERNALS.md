@@ -88,7 +88,7 @@ restarts a fight, or stops the game with "Stack overflow!".
 Loader reads. So DSCLOG keeps each ability's last four 4d4 itself (`RL_TRIES`, the header's +282, counted at +280), and the
 dice log takes the one the screen shows.
 
-**Rolls left out.** DSCLOG records only calls from code the Loader can label, unless **Show unlabelled rolls** is ticked.
+**Rolls left out.** DSCLOG records only calls from code the Loader can label, unless **Show unlabeled rolls** is ticked.
 Otherwise bursts of unimportant random numbers would push out the rolls that matter.
 
 **When a step of a pass fails.** Each pass is a list of [named steps](#the-dice-logs-pass-named-steps), and one that fails doesn't
@@ -116,7 +116,7 @@ closes the process handle.
 - Only the GOG release (`DSUN.EXE` of 611,408 bytes) is supported. With another version the Loader starts the game without
   the dice log and says why.
 - Outside fights it labels the thief skill, trap and ability checks, the character creation rolls, and searching junk, hay and
-  wardrobes. Other rolls there, such as treasure and random encounters, show only with **Show unlabelled rolls**, as
+  wardrobes. Other rolls there, such as treasure and random encounters, show only with **Show unlabeled rolls**, as
   plain numbers.
 - After a load from the main menu, the spells already active in the save aren't reported as new. After a load in the
   middle of play of the same party, they may be, if the save's clock is later than the game's was.
@@ -286,7 +286,7 @@ So DSCLOG's needs (`UMB_NEED`, sized for D00Ah-F000h) fit with about 10 KB less 
 ### The limits
 
 Each fails the build when passed (a negative `times`). The figures are the committed `dos/DSCLOG.EXE`'s,
-95,520 bytes: the 32-byte header, the segment's image of 65,104 and the tail's 30,384 (`TAIL_BYTES`).
+95,520 bytes: the 32-byte header, the segment's image of 64,832 and the tail's 30,656 (`TAIL_BYTES`).
 `test_dsclog_room` fails when this page gives another build's (`test_the_page_gives_this_builds_room`,
 which names each figure to write), so a change to the helper brings them level in the same commit.
 What each change took or gave back is in the [CHANGELOG](../CHANGELOG.md) (2.20.0 and older: its
@@ -294,7 +294,7 @@ What each change took or gave back is in the [CHANGELOG](../CHANGELOG.md) (2.20.
 
 | Limit | Used | Room | Spare |
 |---|---|---|---|
-| [DSCLOG's segment](#dsclogs-segment): `kept_end` (`resident_end` 64,112 + `AFTER_INSTALL` 992) | 65,104 bytes | 65,536 | 432 bytes: 176 past `test_dsclog_room`'s margin of 256 |
+| [DSCLOG's segment](#dsclogs-segment): `kept_end` (`resident_end` 63,840 + `AFTER_INSTALL` 992) | 64,832 bytes | 65,536 | 704 bytes: 448 past `test_dsclog_room`'s margin of 256 |
 | [the far block](#the-far-block): `FAR_END` (its buffers from `FAR_RING`, 10h: 65,484 bytes) | 65,500 | 65,536 | 36 bytes |
 | upper memory as DSCLOG loads, its tail and stack too, with the overlay buffer: `UMB_NEED` (the header's +372; `test_fits_upper_memory` checks it too) | 8,064 paragraphs | 8,182 (`UMB_PLAIN`: D00Ah to F000h, upper memory without `UMBPLUS.COM`, so the helper loads high on any DOSBox) | 118 |
 | upper memory once installed: `UMB_KEPT` (DSCLOG, the overlay buffer, the music buffer and the see-through figures' tables, with their MCBs) | 9,686 paragraphs | 9,718 (`UMB_ROOM`: CA0Ah to F000h, the room the Loader really gives it, DOSBox 0.74 with `UMBPLUS.COM`, measured; DOSBox-X's block, to FBFFh, is bigger) | 32 (about 0.5 KB; `test_dsclog_room` keeps 32) |
@@ -498,8 +498,8 @@ names. So the gap holds code, `SPEC_OF_SHEET`, `FIG_OF` and `GHOST_DRAW` (1,424 
 there takes their place: move one of them out first.
 
 **Now** (the committed build's figures: `test_dsclog2_room` fails when this page gives another's):
-`IMAGE_END` 63,440, so 2,096 bytes of the segment free, 48 past `MARGIN`; `UMB_NEED` 8,096 paragraphs of the 8,182 (`UMB_PLAIN`) and `UMB_KEPT` 8,379 of the 9,718 (`UMB_ROOM`);
-the tail 64,704 bytes of its own 65,536, so 832 free. The segment and the tail's own 64 KB are the nearest limits, then `UMB_NEED`: 86 paragraphs, 1,376 bytes, for both together. A port that needs more of the segment
+`IMAGE_END` 63,344, so 2,192 bytes of the segment free, 144 past `MARGIN`; `UMB_NEED` 8,141 paragraphs of the 8,182 (`UMB_PLAIN`) and `UMB_KEPT` 8,424 of the 9,718 (`UMB_ROOM`);
+the tail 65,520 bytes of its own 65,536, so 16 free. The segment and the tail's own 64 KB are the nearest limits, then `UMB_NEED`: 41 paragraphs, 656 bytes, for both together. A port that needs more of the segment
 moves a table or a routine to the tail first.
 
 **To make room for a port**: put a table or buffer that only a few routines read in the tail (a
@@ -958,6 +958,9 @@ variable set by hand, else by its `dsun.ini`, else by its built-in default.
 | Richer map colors off | `DS_WIDE_RICH=0` | |
 | Moving shadows off | `DS_WIDE_SUN=0` | |
 | Lifelike light off | `DS_WIDE_RELIEF=0` | |
+| HD-2D view | `DS_HD2D=2` (the camera it starts with, 1 to 5) | |
+| Stereo sound off | `DS_SOUND_STEREO=0` | `stereo=0` |
+| Underground echo off | `DS_SOUND_ECHO=0` | `echo=0` |
 | Map zoom at the start | `DS_WIDE_ZOOM` (2-5) | `zoom=` (the last zoom) |
 | Wake of the Ravager's map edge | `DS_RAV_RIM_HZ` (20 or 15) | |
 | Show FPS | `DS_FPS=1 since T`, or `0 since T` when clicked off again. T is when the box was last clicked (`launch.FPS_SINCE`); F12 in the game goes over it until the next click. Clicked off, it leaves a `DS_FPS` set by hand as it is | `fps=1` |
@@ -1447,7 +1450,7 @@ a long hold cuts out the sound. So while the gate holds the game still (`ItemGat
 between two lists during its wait (dragged in the inventory, given away). So every change to the lists is worked out from what is
 read while the gate is held: `ring.held` holds it, then reads. The helpers that write the lists (`ring.unlink`,
 `pickpocket.party_list`, `_take`, `_link`, `npcitems.add_to`, `buyback.to_pack`) read again, whatever the caller passes in. A step
-that runs every pass (the spell arrows' strays, Semyon's Thornwall) looks first without the gate, and holds it only with something to
+that runs every pass (the spell arrows' strays, Semyon's Spellthorn) looks first without the gate, and holds it only with something to
 do.
 
 **Hold it before what can't be done twice** (`itemgate.hold`), so that a refusal leaves nothing half done: before Pick Pockets' d100,
@@ -1552,7 +1555,7 @@ parties, plus the in-game View Character screens.
 | creature | `+0x02` | s16 | Current PSP | `game.CREATURE_PSP` | ≤ max PSP everywhere |
 | creature | `+0x06` | u16 | Entity ID (`0x80nn` for the party) |  | same value in the sheet at `+0x10` |
 | creature | `+0x1a` | s8 | Base AC, before armour and DEX |  | 10 for humanoids, 5 for the thri-kreen; the AC the game shows is worked out from this |
-| creature | `+0x1b` | u8 | Movement |  | 12, 15 for the thri-kreen; each round of a fight gives Move × 10 movement points |
+| creature | `+0x1b` | u8 | Movement |  | 12, 15 for the thri-kreen (the mod: [by the books](DEVELOPMENT-RULES.md#movement-by-the-books)); each round of a fight gives Move × 10 movement points |
 | creature | `+0x1f` | u8 | THAC0 | `game.CREATURE_THAC0` | matches the AD&D warrior table at levels 3, 4, 7 and 8 |
 | creature | `+0x22` | u8 ×6 | STR DEX CON INT WIS CHA | `game.CREATURE_ABILITIES` | same as the sheet |
 | creature | `+0x28` | str 18 | Name | `game.CREATURE_NAME` | |
@@ -1703,7 +1706,7 @@ room for 16 yes-or-no answers.
 | Flags | What |
 |---|---|
 | 396 | Kraxis appeared with Dragonsbane (`kraxis.py`) |
-| 756-758 | Semyon's shipment: told of, Thornwall put on the rack, a party member carrying it (`semyon.py`) |
+| 756-758 | Semyon's shipment: told of, Spellthorn put on the rack, a party member carrying it (`semyon.py`) |
 | 759 | a party member killed Scar in the arena (the champions' bout due) |
 | 760-763 | the pens' defiler: met, friendly, cold, his scrolls and gear given (`kalzith.py`) |
 | 764-765 | Semyon: placed in the pens, met (`semyon.py`) |

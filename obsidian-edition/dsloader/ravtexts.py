@@ -94,14 +94,14 @@ OWN: Dict[int, str] = {
          "pts of fire damage, half on a saving throw.",
     107: "MORDENKAINEN'S DISJUNCTION:  Works as Dispel Magic over a wide area, on friend and foe. "
          "Higher levels end more spells.",
-    108: "POWER WORD, KILL:  Does one creature 28 pts of damage per caster level (280 at most), with no "
-         "save: enough to slay all but the mightiest.",
+    108: "POWER WORD, KILL:  Does one creature 28 pts of damage per caster level, up to 280. There is no saving "
+         "throw.",
     110: "TIME STOP:  Time stands still for all but the caster, who acts again at once for 1 to 3 rounds.",
     112: "MAGICAL PLAGUE:  A magical sickness spreads through the area: each creature in it that fails a "
          "saving throw cannot cast spells for 1 round per level.",
     113: "RIFT:  A rift to the Negative Plane: each undead creature in the area at once gains nine times its "
          "hit points.",
-    114: "WALL OF ASH:  A long wall of grey ash rises where aimed. Creatures in it or crossing it must save against "
+    114: "WALL OF ASH:  A long wall of gray ash rises where aimed. Creatures in it or crossing it must save against "
          "death at +6 or die. Those who save are unharmed.",
     # The priests' 8th to 10th (Dragon Kings' slots, the plan's phase 2; played 2026-12-17)
     231: "REVERSE WINDS:  Wild, shifting winds swirl over the area for 10 turns per level: every missile shot into, "
@@ -136,6 +136,12 @@ FIXED: Dict[int, str] = {
     220: 'CONJURE GREATER WATER ELEMENTAL:  The priest opens a gate to the elemental plane and summons a greater water elemental to fight for the caster in battle.',
 }
 
+# The Turn Undead button's description (SPIN 1000, which the sequel lacks; ravager's turn_info patches): Shattered
+# Lands' text without "May be used once per creature", which neither game keeps to.
+TURN_UNDEAD_SPIN = 1000
+TURN_UNDEAD = ("TURN UNDEAD:  Allows a priest to turn or destroy undead creatures. The higher the priest's level, "
+               "the greater the effect.")
+
 
 def chunks() -> Dict[Tuple[str, int], bytes]:
     """The SPIN chunks, in the game's form (the text and CR LF)."""
@@ -143,4 +149,5 @@ def chunks() -> Dict[Tuple[str, int], bytes]:
     texts = {spell: sl[number] for spell, number in SHARED.items()}
     texts.update(FIXED)
     texts.update(OWN)
+    texts[TURN_UNDEAD_SPIN - 1] = TURN_UNDEAD
     return {("SPIN", spell + 1): text.encode("ascii") + b"\r\n" for spell, text in texts.items()}

@@ -73,7 +73,7 @@ VEC_CURE, VEC_PSP_KEEP = 0xB1, 0xB0
 VEC_RANGER_CAST, VEC_PSP_KEEP_DX, VEC_HIT_ROUND = 0xAF, 0xAE, 0xAD
 VEC_CAST_LEVEL, VEC_PICK_LEVEL, VEC_PICK_LIST, VEC_SCROLL_LEARN, VEC_SPELL_LEVEL = 0xAC, 0xAB, 0xAA, 0xA9, 0xA8
 VEC_PICK_ANY, VEC_RANGER_LEVEL = 0xA7, 0xA6
-VEC_HIT_DIE, VEC_MAX_PSP, VEC_CR_DIE, VEC_CR_PSP = 0xA5, 0xA4, 0xA3, 0xA2
+VEC_HIT_DIE, VEC_MAX_PSP, VEC_CR_DIE = 0xA5, 0xA4, 0xA3
 VEC_EL_GRANT, VEC_EL_CAST, VEC_EL_LEVEL, VEC_EL_KNOW = 0xA1, 0xA0, 0x9F, 0x9E
 VEC_DUAL_BAN, VEC_DUAL_SPELLS, VEC_SOUND_42, VEC_SOUND_44, VEC_DUAL_KIT = 0x9D, 0x9C, 0x9B, 0x9A, 0x99
 VEC_CR_SPELLS, VEC_EF_CLICK = 0x98, 0x97
@@ -783,6 +783,13 @@ def spell_key(at: int, screen: int, end: int) -> "Patch":
     (Daaki, 2026-12-31). AT: C's place, the first, in the table of what the letters do on the map and its screens. It held
     SCREEN, which opens the four screens, and is END now, the routine's end."""
     return Patch("spell_key_c", at, struct.pack("<H", screen), struct.pack("<H", end))
+
+
+def animation_key(at: int, toggle: int, end: int) -> "Patch":
+    """A switches the animations no more (Daaki, 2027-01-01): it walks on the map, and F6 switches them in both games.
+    AT: the places of A and a in the table of what the map's keys do. Both held TOGGLE, which F6 leads to too, and are END
+    now, the routine's end."""
+    return Patch("animation_key_a", at, struct.pack("<2H", toggle, toggle), struct.pack("<2H", end, end))
 
 
 def menu_map_button(at: int, call: bytes, off: bytes) -> "Patch":
@@ -1831,10 +1838,10 @@ PATCHES = (
     # Feeblemind (62): no psionic power works (it stopped spells only): the power check (5D59Dh), after
     # its test that the user has the power (5D5B4h: DSCLOG's PSI_SITE); Heal cures it (PROBE_CURE)
     Patch("feeblemind_psionics", 0x5D5B4, bytes.fromhex("0bc07505b000"), _site(PSI_SITE, 6)),
-    # Flesh Armor (psionic 154, effect 59): its AC is 10 less the user's psionicist level, so one with none paid for AC 10,
-    # no armour at all. Theirs is the Complete Psionics Handbook's (p. 60), by the power check's d20 (Daaki's choice,
-    # 2026-12-30): the check that worked (5D6F1h) gives the strength, the effect record keeps it (acid_rounds' site),
-    # its upkeep's new record too (5CE2Dh), and the AC routine takes it where the level is 0 (7C650h)
+    # Flesh Armor (psionic 154, effect 59): its AC was 10 less the user's psionicist level, so one with none paid for AC 10,
+    # no armour at all. It is the Complete Psionics Handbook's (p. 60), by the power check's d20 (Daaki's choices, 2026-12-30
+    # and, for psionicists too, 2027-01-01): the check that worked (5D6F1h) gives the strength, the effect record keeps it (acid_rounds' site),
+    # its upkeep's new record too (5CE2Dh), and the AC routine takes it for the level (7C650h)
     Patch("flesh_armor_roll", 0x5D6F1, bytes.fromhex("8a46ff"), _site(FLESH_ROLL_SITE, 3)),
     Patch("flesh_armor_keep", 0x5CE2D, bytes.fromhex("8bc7058a00"), _site(FLESH_KEEP_SITE, 5)),
     Patch("flesh_armor_level", 0x7C650, bytes.fromhex("8bd0b80a00"), _site(FLESH_LEVEL_SITE, 5)),
@@ -2382,6 +2389,11 @@ PATCHES = (
     *big_menu(0x61B20, 0x61B46, 0x580, 0x98, 0x616C3, 0x46F, 0x61AAB, 0x61A57, 0x61ABF, MENU_WORD),
     *menu_key(0x71669, 0x716DF, 0x712D5, 0x71C69, 0x14FB, 0x1DD0),
     spell_key(0x71BE3, 0x19D5, 0x1DD0),
+    animation_key(0x71C77, 0x17FD, 0x1DD0),
+    # F6 switches the animations, as the manual and the sequel have it (Daaki, 2027-01-01). Another table of keys was asked
+    # first (1BC5Bh) and had F6 as well, only to draw the view again (1B81Eh), so the key never came to the map's. Its
+    # place leads where a key that the table hasn't got goes (1BB92h).
+    Patch("animation_key_f6", 0x1BCA7, bytes.fromhex("ae0b"), bytes.fromhex("220f")),
     menu_map_button(0x61B05, bytes.fromhex("666a016a019a7e03"), bytes.fromhex("666a006a019add07")),
     # Exit's or Saves' question left for the menu: closing it had drawn the map's button under the menu's corner again.
     # Both end in the same code, written twice (61794h, 61867h): the menu's window drawn, then its buttons. The second is now
@@ -2547,13 +2559,11 @@ PATCHES = (
     # Justifier's 9 (kits.spell_class_level)
     Patch("ranger_level", 0x5E3B8, bytes.fromhex("268a4724"), _interrupt(VEC_RANGER_LEVEL, 4)),
     # A kit's hit die (the Battle Mage's d6, the Arcanist's d3) where a level's die is taken from
-    # the class's group, and the Mind Warrior's a fifth fewer PSP where a level up sets them; at
-    # creation, the die for the most hit points a new character can have, and the end of the
-    # routine working out its PSP
+    # the class's group, and everyone's most PSP put right where a level up sets them (PSP_SCORES); at
+    # creation, the die for the most hit points a new character can have
     Patch("hit_die", 0x87308, bytes.fromhex("268a870000"), _interrupt(VEC_HIT_DIE, 5)),
     Patch("max_psp", 0x8748F, bytes.fromhex("c45ef8"), _interrupt(VEC_MAX_PSP, 3)),
     Patch("cr_die", 0x65677, bytes.fromhex("268a874a01"), _interrupt(VEC_CR_DIE, 5)),
-    Patch("cr_psp", 0x65C3D, bytes.fromhex("5dcb"), _interrupt(VEC_CR_PSP, 2)),
     # The Elementalist's second sphere (kits.py): its cleric bit added where the game gives a
     # priest its spheres' spells (and where it marks them known, on making a character and when a
     # human changes class), and a spell of that sphere counted as its own sphere's where the

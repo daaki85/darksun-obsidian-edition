@@ -12,7 +12,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import areasheet, dataitems, game, gff, kitpages, npckits, ownsheet, ravager, ravgear, specialize, worldgear  # noqa: E402
+from dsloader import bookmoves, areasheet, dataitems, game, gff, kitpages, npckits, ownsheet, ravager, ravgear, specialize, worldgear  # noqa: E402
 
 SL, WOTR = os.environ.get("DSUN_SL"), os.environ.get("DSUN_WOTR")
 PENS = "RGN29.GFF"
@@ -212,11 +212,12 @@ class ShatteredLandsTests(unittest.TestCase):
 
     def test_the_mods_maps_start_from_the_games_people(self):
         plain = npckits.without(self.after, self.stock)
+        walking = {**self.stock, **bookmoves.changed(self.stock, False)}
         for (_, obj), rdff in plain.items():
             recs, was = dataitems.records(rdff)[0], dataitems.records(self.before["RDFF", obj])[0]
-            self.assertEqual([r.data for r in recs[:2]], [r.data for r in dataitems.records(self.stock["RDFF", obj])[0][:2]])
+            self.assertEqual([r.data for r in recs[:2]], [r.data for r in dataitems.records(walking["RDFF", obj])[0][:2]])
             self.assertLessEqual(len(recs), len(was))
-        self.assertTrue(set(self.made) <= set(plain) | {key for key in self.made if key not in self.stock})
+        self.assertTrue(set(self.made) <= set(plain) | set(bookmoves.changed(self.before, False)) | {key for key in self.made if key not in self.stock})
 
 
 @kits_on

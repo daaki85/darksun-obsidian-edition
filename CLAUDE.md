@@ -77,7 +77,7 @@ And always:
   named dosbox, and `picstart.sh` ends every one.
 - **The Loader's keys work while it is attached** (the dice log is running). On the map J opens the Journal, C the
   calendar, O the world map and K the Keys page, and the same key closes it; I and U do so for the inventory and USE.
-  M is the overhead map. W, A, S and D walk; in a fight W is Wait and A switches the animations.
+  M is the overhead map. W, A, S and D walk; in a fight W is Wait. F6 switches the animations.
 - **Escape, Space and Enter also choose a talk's last reply**: when only one is left they close the talk, so a script
   looks at the screen before it presses one.
 - **Escape with nothing open opens the game menu** (F3 and its Exit bring EXIT: SAVE GAME?), and

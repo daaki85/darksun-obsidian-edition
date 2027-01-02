@@ -72,7 +72,7 @@ Two prisoners are tied up in the arena. The one beside the vulture dies whatever
 
 If he lives through that fight, he goes off to find more members. On your next visit to the slave pens he is in a pen above Celgor's. Some of your answers among the bones send him away before the fight, and then he never comes to the pens.
 
-In the pens he tells you who carries keys, which grain pots hide his gem and what the Alliance is planning. If you attack him, he fights back. With **New items** on, he also tells you about a shipment of weapons. Ask him **“Seen anything useful?”** From then on the pens' weapon rack holds **Thornwall**, a bone polearm +1. Once you have it, and before you leave the pens for good, tell him **“We found what was in that crate.”** Each member gets **250 XP**, once.
+In the pens he tells you who carries keys, which grain pots hide his gem and what the Alliance is planning. If you attack him, he fights back. With **New items** on, he also tells you about a shipment of weapons. Ask him **“Seen anything useful?”** From then on the pens' weapon rack holds **Spellthorn**, a double spear +1, which only gladiators can use. Once you have it, and before you leave the pens for good, tell him **“We found what was in that crate.”** Each member gets **250 XP**, once.
 
 ### Breaking out with Scar
 
@@ -131,7 +131,7 @@ The Soldier Kanks here are weaker than the level 6 ones in the Far Sands, whose 
 
 ## The cooked vulture
 
-Hit the arena's vulture and its feathers come off. Cook it at the campfire in the pens. Then take it to Dinos and tell him **“We cooked the vulture from the arena.”** He sits you all down to eat. Everyone gets **100 XP** and is as well as after a full rest, and the unconscious wake up. No time passes. Eating it without him does nothing.
+Hit the arena's vulture and its feathers come off. Cook it at the campfire in the pens. Then take it to Dinos and tell him **“We cooked the vulture from the arena.”** He sits you all down to eat. Everyone gets **100 XP** and all their hit points, PSP and spells back, and the unconscious wake up. But it isn't a rest: it cures no disease or poison, and no time passes. Eating it without him does nothing.
 
 ## Legcrusher at the fountain
 
@@ -191,7 +191,7 @@ In a save made at the caravan with an older version of the mod, leave the area a
 
 ## The Grey Isles road
 
-From the Elven Slavers' camp, go east through the Far Sands and the Cliff to the Collapsed Tunnel. Silt runners hunt there by day and floaters by night. The Journal follows the road as far as the fall of rock in the tunnel. Walking up to it gives **3,000 XP**.
+From the Elven Slavers' camp, go east through the Far Sands and the Cliff to the Collapsed Tunnel. Silt runners hunt there by day and floaters by night. The Journal follows the road as far as the rockslide in the tunnel. Walking up to it gives **3,000 XP**.
 
 ### Hadra, Garr and Toma
 
@@ -247,7 +247,7 @@ His body holds **Last Word**, which is his staff, and the Judge's Collar, worth 
 
 **These steps tell the whole story in order**, for a party that is stuck. The XP comes on top of what the fights give.
 
-1. **The lamps.** Once the earth elemental is beaten, ask the Old Watcher for a way to the isles, and then for another way across. Make him the promise. Touch the five lamps in the order the road passes them. In the northern hall, take the west one and then the east one. Go on to the lamp before the elemental's bend, then the one southwest of the Watcher, and last the one northeast of him. A wrong one puts them all out, and you start again. When all five burn, a crawlway opens beside the fall of rock. If you killed the Watcher before the promise, the lamps still work.
+1. **The lamps.** Once the earth elemental is beaten, ask the Old Watcher for a way to the isles, and then for another way across. Make him the promise. Touch the five lamps in the order the road passes them. In the northern hall, take the west one and then the east one. Go on to the lamp before the elemental's bend, then the one southwest of the Watcher, and last the one northeast of him. A wrong one puts them all out, and you start again. When all five burn, a crawlway opens beside the rockslide. If you killed the Watcher before the promise, the lamps still work.
 2. **The raid.** Go through the outpost's gate by day and take the patriarch's work. Wait for night at the tunnel's fire, then walk onto the pier. He pays you by day: 500 ceramic, or 650 if you tell him what a lost skimmer costs him. Ask for more than that and he goes back to 500.
 3. **The cages.** They are under the warehouse. The warehouse doors are barred, so go through the house: east along the family's gallery, then south. By day a guard takes 100 ceramic, tells you the password and unlocks the door. You can also get the password from the shaman. Then have a thief pick the lock, or kill the guard for the key.
 4. **The caged young.** The matriarch asks for your help whatever you choose:

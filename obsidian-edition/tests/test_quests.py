@@ -20,12 +20,13 @@ from types import SimpleNamespace
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
 
-from dsloader import champions, dicelog, game, gff, gpl, journal, questdraft, messengers, quests, ring, semyon, tyrcalendar, vulture
+from dsloader import champions, dicelog, game, gff, gpl, journal, mirlon, questdraft, messengers, quests, ring, semyon, tyrcalendar, vulture
 from dsloader.quests import FINISHED, HIGH, MEDIUM, OPEN, All, B, F, N, State
 
 GPLDATA = os.environ.get("DSUN_GPLDATA")
 SAVES = os.path.join(os.path.dirname(HERE), "playtest", "saves")
 FIRST_OURS = 756  # (the game's flags run to 755: DEVELOPMENT.md's The Loader's game flags)
+OF_BOTH = ("mirlon",)  # (ours, over a talk of the game's: its flags and our bits)
 EACH, ONE = "Each party member receives {} experience points!", "Cilla receives {} experience points!"
 
 
@@ -93,7 +94,7 @@ class TableTests(unittest.TestCase):
             for cond in conds(q):
                 if cond[0] == "flag":
                     self.assertTrue(0 <= cond[1] < game.FLAG_COUNT)
-                    self.assertEqual(cond[1] >= FIRST_OURS, q.ours, f"{q.key}: flag {cond[1]}")
+                    self.assertEqual(cond[1] >= FIRST_OURS, q.ours and q.key not in OF_BOTH, f"{q.key}: flag {cond[1]}")
                 elif cond[0] == "bit":  # (an area layout's packed flag: test_layout_bits)
                     # (or the messengers', whose letters end one of the game's errands: test_messengers)
                     self.assertTrue((q.ours or cond[1] == messengers.WORD) and 0 <= cond[2] < 16)
@@ -303,6 +304,11 @@ class TableTests(unittest.TestCase):
         self.assertIn("you laid their bodies", self.shown(*carried[1:], "Bodies left", "Silk settled")[1]["draj-silk"])
         self.assertIn("draj-silk", self.shown(*carried[1:7], "Silk settled", "Bodies refused")[1])
         self.assertEqual(quests.BY_KEY["draj-silk"].steps, ())
+        # Nobody comes for the crates once the house is an enemy or Ydris is dead: no pay is promised (Codex's 4.1).
+        for lost in ("House hostile", "Ydris dead"):
+            said = self.shown(*heard, "Knots found", "Silence sold", "Back door agreed", lost)[0]["draj-silk"]
+            self.assertIn("won't pay you any more", said)
+            self.assertNotIn("4,000", said)
 
     def test_our_quests_use_the_modules_flags(self):
         by = quests.BY_KEY
@@ -336,6 +342,33 @@ class LogicTests(unittest.TestCase):
         word, bit = semyon.PAID
         paid = state(semyon.TOLD, semyon.FOUND, semyon.DIED, numbers={word: 1 << bit})  # (told, and dead after)
         self.assertIn("Semyon was told", quests.ended(crate, paid))
+
+    def test_mirlons_escape(self):
+        """Its words by what he has been told and what the party has seen; each bit is mirlon.py's."""
+        q = quests.BY_KEY["mirlon"]
+
+        def says(*flags, bits=()):
+            numbers = {}
+            for word, bit in bits:
+                numbers[word] = numbers.get(word, 0) | 1 << bit
+            s = state(*flags, numbers=numbers)
+            open_, finished = quests.listing(s)
+            if q.key in [x.key for x in finished]:
+                return quests.ended(q, s)
+            return next((x.told for x in open_ if x.key == q.key), None)
+
+        self.assertIsNone(says(503, mirlon.OFFERED))  # (never talked of escape)
+        self.assertIn("needs money", says(mirlon.ESCAPE_TALK))
+        gem = mirlon.ESCAPE_TALK, mirlon.GEM_GIVEN, mirlon.OFFERED
+        # (a check not made yet, or failed, gives nothing away)
+        for bits in ((), (mirlon.HEARD,), (mirlon.HEARD, mirlon.ROLLED), (mirlon.HEARD, mirlon.LET_IN)):
+            self.assertEqual(says(*gem, bits=bits), "Mirlon has the gem. His patron in the city bribed the guard captain.")
+        self.assertIn("doesn't know it yet", says(*gem, bits=(mirlon.HEARD, mirlon.ROLLED, mirlon.KNOWS)))
+        self.assertIn("learned that Pehtucl", says(*gem, 503, bits=(mirlon.KNOWS, mirlon.MOURNED, mirlon.MET)))
+        self.assertNotIn("Pehtucl", says(*gem[:2], bits=(mirlon.MOURNED,)))  # (his name never heard)
+        self.assertIn("patron was Pehtucl", says(*gem, 503, bits=(mirlon.MET,)))
+        for given in gem[:2]:
+            self.assertIn("without Mirlon", says(given, 503))
 
     def test_given_then_done(self):
         gilal = quests.BY_KEY["gilal"]
@@ -650,7 +683,7 @@ class ScriptTests(unittest.TestCase):
 
     def test_our_flags_are_not_the_games(self):
         for q in quests.QUESTS:
-            if q.ours:
+            if q.ours and q.key not in OF_BOTH:
                 for cond in conds(q):
                     if cond[0] == "flag":
                         self.assertEqual(self.flags.uses.get(cond[1], []), [], f"{q.key}: the game uses flag {cond[1]}")

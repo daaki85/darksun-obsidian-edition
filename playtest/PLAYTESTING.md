@@ -63,7 +63,8 @@ the tools do. A shell you type in doesn't have that name: type `$PLAYTEST_WORK` 
    saves and autosaves](#quick-saves-and-autosaves)).
 9. **The look pointer pauses the game** (the user's): while the eye is the pointer, the game's time
    doesn't run (no Kurzak's call, no alarm, nobody moving). Put the walk arrow back (`pointer.py
-   walk 60 150`) as soon as a look or a rest is done; a wait with the eye up waits for nothing.
+   walk 60 150`) as soon as a look is done; a wait with the eye up waits for nothing. A rest or a wait at
+   a fire ring puts the arrow back by itself (since 2027-01-01).
 10. **The game's and Wake of the Ravager's installers and the walkthrough are the user's own
     copies**: never fetched from a public link, never linked from or committed to this repository
     (it is public; a public link to them is piracy, the user's word, 2026-11-11). They come from
@@ -455,6 +456,7 @@ For a play while the shared DOSBox is busy. It has a work folder, a copy of the 
   once made every attack's AC 255).
 - **The tail's segment and data**, from `kit_names` to `scr_to`.
 - **The game's item types and names** in memory, against the Loader's copy of GPLDATA (`itemtables.py`).
+- **Two differences that are none**: `label_put`, for its `panel_dirty` is a variable, and the tail's `kit_names`, which the Loader writes.
 
 `ghostchk.py` shows that the see-through block is there. To read the helper by hand take the offsets from [its
 segment](../obsidian-edition/DEVELOPMENT-INTERNALS.md#dsclogs-segment) and [the far
@@ -489,6 +491,8 @@ How to run them, and what each needs, is in [Tests](../obsidian-edition/DEVELOPM
 
 - Use `python3.12`, which has tkinter; `python3` is another version without it, and the window's tests then fail with "No module named
   'tkinter'". Install what is missing with `python3.12 -m pip install --break-system-packages unicorn numpy pillow pytest`.
+- **The Journal, the calendar and the Keys page need tkinter too**: with the dice log under another python, J writes "The Journal needs Tk" in
+  the log. Start the dice log with `python3.12`. On Recompiled the page is a window of its own: grab the root window ([log](logs/2027-01-01-mirlon-directions-check.md)).
 - The games are at `$PLAYTEST_WORK/inst` and `$PLAYTEST_WORK/rav`. **Stop the test game and leave the checkout alone while the whole suite
   runs**: tests that start the Loader fail when a file changes under them or a running game has left its `DARKRUN.GFF`.
 - **A run of `tests/test_dsclog.py` that drags has failures in it**: a passing run takes seconds, but each failing emulation runs to its
@@ -506,6 +510,8 @@ DISPLAY=:77 python3.12 -m dsloader view --pid $(cat $WORK/dsun.pid)
 (the sequel: `rav.pid`; without `--pid` it finds the game by itself). It reads the game through DOSBox's process, so it needs neither
 DOSBox's display nor its mouse.
 
+- **Beside a game that a Loader already follows** it shows the Characters page too, but no dice log: a player's second Loader, and a case of its own
+  for what it reads ([log](logs/2027-01-01-round-four-faults.md)).
 - **Pictures and clicks**: `import -window root` on that display, and `xdotool mousemove X Y click 1`. Read the tabs' places from a shot:
   they move with the window and the version.
 - **A switch changed in play, as a player changes it** ([log](logs/2026-12-14-new-spells-mid-game.md)): with `"options_open":
@@ -561,11 +567,12 @@ DSUN.EXE, and `gamekeys.py dis START` disassembles a key's handler. What matters
 | M | opens and shuts the overhead map | O was the game's key for it |
 | J, C, O, K | the Journal, the calendar, the world map, the Keys page | the Loader must be attached: after 5 seconds without it they are the game's again |
 | I, U, V, E | the inventory, USE, the View Character screen, the Effects screen | I and U close what they opened. E doesn't end a turn, except in the END MOVE menu |
-| W, A, S, D | walk, outside a fight | in a fight W is Wait and A switches the animations on and off |
+| W, A, S, D | walk, outside a fight | in a fight W is Wait and A does nothing |
 | L, R | the combat log; the squares in reach, in a fight | both stay as the last test left them (`settings.json`) |
 | F1, F2 | the SAVE and the LOAD window | |
 | F3 | quits | never press it |
-| F4, F6 | music, animations | |
+| F4 | music | |
+| F6 | animations | since 2027-01-01 in Shattered Lands too, and A no more in a fight: the plain Shattered Lands has them on A alone, F6 only draws the view again |
 | F5, F9 | quick save, quick load | |
 
 - DOSBox's own keys are Ctrl with an F-key. `shot.sh` uses Ctrl+F5, its screenshot.
@@ -620,6 +627,7 @@ DSUN.EXE, and `gamekeys.py dis START` disassembles a key's handler. What matters
   instead, one click on an icon (125, 62) takes it.
 - **A new spell's pick is played for each class that learns it.** A spell written into a save skips CHOOSE A SPELL, so a page that
   never offers it goes unseen ([Mislead](logs/2026-12-28-mislead.md)).
+- **`passto.sh` stands still on a member beside a wall** (the fountain yard's): its clicks can't open the END menu. `toturn.sh N` goes on.
 - **A turn with nothing in reach stalls `toturn.sh`**: its E opened the Effects screen in the slave pens' ambush, and the turns
   stopped there. Close the screen with Escape and end the turn by hand ([log](logs/2026-11-26-sl-saves-scout.md)).
 
@@ -912,6 +920,8 @@ brings him into view. Read his Look box's buttons from a shot, as the box moves 
   column, row, 6, 0. It says ARRIVED at once, and the person comes a step or two later. Read the creatures before you grab. Run it
   far from the test, then jump there: a step on an old trigger places him again. Several creatures at once:
   [put.py](logs/files/2026-12-26-own-idle-put.py) `AREA OBJECT,COLUMN,ROW ...`.
+- **Someone taken off the map, as if dead** ([Mirlon and Pehtucl](logs/2027-01-01-mirlon-directions-check.md)): 5Eh with the object below 0, the area, 99, 99, 0. The game then
+  says he is gone, and no alarm follows. Killing him, or clearing a flag in a later save, brings the guards.
 - **A script that takes a magic item**: TAKE (5Ch) reads the item's +2 as a count, and a power put on by wielding stays after
   the item is taken from the hand. Check `effects.py` and the items after it. [Leftover items](logs/2026-12-23-leftover-items.md)
 - **Never rewrite the whole GPLDATA.GFF while the game runs** (2026-12-21): a file opened for writing is emptied
@@ -1057,7 +1067,8 @@ brings him into view. Read his Look box's buttons from a shot, as the box moves 
 - **A new pale figure needs a look at night too** ([log](logs/2026-12-26-draj-white-jaguar.md)): colours 216, 217, 30, 31, 46 and 52
   turn bright blue in the night's light. `nighttint.night_table` gives each colour's night twin without a play.
 - **Filming figures that move while they stand** ([log](logs/2026-12-26-creature-idle-movements.md)): the pointer well inside the window (at its
-  edge the map scrolls), and longer than one round: a script's wait over 99 stands ten times as long.
+  edge the map scrolls), and longer than one round: a script's wait over 99 stands ten times as long. Count the changes of drawing, not the
+  script's steps, since a step can keep the same drawing ([a review in the wide view](logs/2026-12-30-idle-figure-review.md)).
 - **A frame that shows only now and then**: grab the window 100 times or more and count the grabs with few colours
   (a normal map has hundreds). One bad picture among good ones is a fault to count, not a bad grab. Compare with the
   feature off.
@@ -1476,6 +1487,8 @@ For a map of ours, see also [talks on a new map](#talks-on-a-new-map).
 - **Work a talk by its words**: `talkpick.py "Tell us about the isles." @isles "Goodbye."` picks each reply by its text on whatever page it
   stands, takes the pictures with the pointer off the words, and prints what the talk log says.
 - In a script that loops on a menu, pass `xdotool key` only a digit, never text taken from the dice log: letters are the game's keys.
+- **In the recompiled program's wide view** `talkpick.py` misses the replies. Click them in a 1920x1080 grab: the first is at height 842 and
+  each next one 40 lower, and the lips are where the box stands ([log](logs/2027-01-01-mirlon-directions-check.md)).
 - **A picture of the replies**: a pointer left on one turns it red, so run `click.py 10 104 none` before `shot.sh`. Remove the old picture
   first, because a capture that fails leaves it there.
 
@@ -1670,6 +1683,8 @@ For a map of ours, see also [talks on a new map](#talks-on-a-new-map).
   - For a level by an award in `ravager-roost`, talk to Reyhan (in teal, at (150, 128) on the picture). A dead member gets none of it.
   - On the wide creation board at 1920x1080: ranger (1060, 386), EARTH (1000, 598), KITS (940, 694), VIEW PSIONICS (960, 694), the first
     discipline (1000, 597), DONE (1110, 870).
+  - There too: the psionicist (1060, 354), the kits from NO KIT (1030, 566) every 32 down, PSIONICS (1440, 988) and WEAPONS (1745, 988) under the panel
+    ([log](logs/2027-01-01-mind-warrior-one-pick.md)). A second click on a marked kit unmarks it.
 - **The weapon window** comes last, and at a level up too. It is PICK A WEAPON SPECIALTY, OF EXPERTISE for a ranger, Battle Mage, Crusader
   or Mind Warrior, and OF CHOICE for a Swashbuckler. The first tile is centred at (75,32). Count only the choices on offer, in weapon order,
   six to a row, 34 pixels apart both ways; the rest close up after each pick. A Battle Dancer has the long sword and the bow at (75,32) and
@@ -1843,9 +1858,10 @@ For a map of ours, see also [talks on a new map](#talks-on-a-new-map).
   box's green button, then `y`. `gameflags.py n21 n22 n23` reads the counts of the last junk pile,
   haystack and wardrobe searched (6 ends one). `n47` is the temple's holes: 7 once one has been hit.
 - **The pens' weapon rack** (logs/2026-11-11-semyon-rack.md): `rackcheck.py` shows it (object
-  2599), what's in it and where any Thornwall is. In a new game answer Kurzak's greeting first: until then
+  2599), what's in it and where any Spellthorn is. In a new game answer Kurzak's greeting first: until then
   it finds no thing of the rack (logs/2026-11-25-ravager-magic-metal.md). A rack the party emptied has contents 9999 (no
-  list). Where it is: [the slave pens](ROUTE.md#the-way-west-the-stalker-pen-and-the-grate).
+  list). To open it, `startat.py 0x29 52 36`, `walkto.py 792 568` and the eye on (100,40)
+  ([log](logs/2027-01-01-gerakis-double-spear.md)). Where it is: [the slave pens](ROUTE.md#the-way-west-the-stalker-pen-and-the-grate).
 
 ### Looting
 

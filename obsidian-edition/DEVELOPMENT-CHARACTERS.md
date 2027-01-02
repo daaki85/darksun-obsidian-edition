@@ -264,12 +264,12 @@ none, since Wake has about 200 Draxans, and neither are slimes and golems.
 - **Which creature is of which kind**: `speciesenemy.NAMES`, by the creature's name, then `RACES`, by its race. A member of the
   party counts by race alone. A new creature that belongs to a kind needs its name there.
 - **Where the choice is kept**: the four bytes at +4 of the ranger's sheet. Bits 22-26 hold the kind; bit 30 set and bit 31 clear
-  mark the value as ours. Bits 0-21 are kept free for weapon proficiencies, and 27-29 for later (a psionicist's Meditative Focus
-  has 27).
+  mark the value as ours. Bits 16-21 count a psionicist's [skipped picks](#psionic-picks-skipped-at-a-level-up). Bits 0-15 are kept free
+  for weapon proficiencies, and 27-29 for later (a psionicist's Meditative Focus has 27).
 - **What keeps the choice safe**: the games use those bytes for what a monster is worth, and copy a member's experience there
   when that is the bigger number, which it never is with bit 30 set. The game's class change cleared them, so the patch
   `enemy_kept_in_dual` keeps them. When a member falls charmed to the foes' side, the game pays the party the low 16 bits as
-  experience: `SHARED_kill_share` pays nothing for it, which will matter once bits 0-21 are used.
+  experience: `SHARED_kill_share` pays nothing for it, which will matter once bits 0-15 are used.
 - **The to hit**: `SHARED_enemy_hit`, called from the night's (`NIGHT_HIT`), so every attack gets it. It reads `ENEMY_BITS`, half a byte a
   combatant with a bit for each member, which the Loader keeps (`Enemies`). `hitchance.predict` counts the same 4 for the chance shown.
 - **The window**: `SHARED_enemy_pick`, the weapon window's code in a mode of its own (`LV_ENEMY`), with window 3090, buttons from 0x8E0
@@ -284,6 +284,20 @@ none, since Wake has about 200 Draxans, and neither are slimes and golems.
 - On Dark Sun Recompiled's wide screen the window is cut out whole, as the weapon window is (`pick_window` in `runtime/wide_creation.c`).
 
 Tests: `tests/test_speciesenemy.py`.
+
+### Psionic picks skipped at a level up
+
+Both games lost the picks left on EXIT at a level up. They now come back at the next load (Daaki, 2027-01-01).
+
+- **Counting them**: the level up's own call of the pop-up is passed over (`PROBE_LV_PICK`'s way on, `LV_WEAPONS`' flags), and
+  `SHARED_enemy_pick`'s `PSI_LEVEL` opens it instead. What is left in its count goes to bits 16-21 of the sheet's +4 (`PSI_LATER`).
+- **Asking again**: `speciesenemy.Asking` notes who has some at the first look at the map after a load, and asks each once, by
+  `ENEMY_REQ` with the number of picks in bits 3-7 (31 at most, the rest at the load after). `ASK_ON_MAP` takes them off the sheet and opens
+  the pop-up with that many (`PSI_SEED`; the sequel's `PSI_MORE`, read by `PSI_COUNT`). Picks left again go back on the sheet.
+- The Options tab's switch for species enemies doesn't touch it. A human whose psionicist class sleeps isn't asked until it wakes.
+- Picks skipped before this change aren't known: no save has them.
+
+Tests: `tests/test_skipped_picks.py`.
 
 ## Proficiencies
 
@@ -312,6 +326,9 @@ An arena wave is a fight too: the one before it ends with its Tend Wounds and Re
   goes on from fight to fight, and changes that arrow's THAC0 and damage. The bonuses are read from `PROF_NEXT`, so they
   count for the shot that begins a fight in the sequel too. The Loader sees the count move, keeps those rolls for the log's
   lines (`arrow`) and rolls new ones. The chance shown before a shot leaves the bonus out and names it beside.
+- **Juggling** works the same way (`Ahead` does both): `PROF_CATCH` has the checks made and `PROF_TOSSES` counts the tries.
+  `prof_catch_t` runs in `HELD_HIT`, after the d20: a throw that would hit becomes a 1, so nothing that comes with a hit
+  happens. `PROF_CAUGHT` keeps it to one a round. A helpless thief, or one in heavy armour, doesn't try.
 
 **How some of them meet the other rules:**
 
@@ -319,6 +336,8 @@ An arena wave is a fight too: the one before it ends with its Tend Wounds and Re
   does.
 - **Identify Weakness's −4** counts only in the rounds of double damage, so a failed check costs nothing. The doubling
   (`HELD_DAMAGE`) is of the whole hit after its bonuses.
+- **Close-quarter Fighting** counts by the weapon's kind (`CLOSE_KINDS`, `CLOSE_WEAPONS`): those the books give no slashing
+  damage, and no weapon at all. Roof or sky is as `outdoors` has it when the fight begins. A druid's beast shape has none of it.
 - **Blind-fighting** halves toward 0: −1 to 0, −3 to −1, magical darkness's −4 to −2.
 - **The Stalker's backstab** uses the thief's code.
 - **A Seeker's bow** is allowed by `PROF_BOWS` (the switch) and the level, in `kit_forbids_one` and `kits.forbids`.
@@ -491,7 +510,7 @@ Mind Blank scores WIS − 7 at rank 1, what everyone has, so it is never taken t
 
 The mode taken is paid from its payer's PSP, and DI is its score. For the dice log, `[BP-2]` is the mode with the payer in the
 high byte (FFFFh for none) and `[BP-4]` its PSP (`DEFENCE_MODE_LOCAL`). The routine goes on at its rolls (5D864h), past the
-game's payment. `pd_tried` and `pd_taken` count for a look in play.
+game's payment. `pd_taken` counts for a look in play.
 
 **In Wake of the Ravager** DSCLOG2's `PSI_DEFEND` (site 129, 6 bytes at 61EE0h; monsters at 61FA7h, the rolls at 61FE8h) does the
 same with the sequel's places:
@@ -720,7 +739,8 @@ sheet each, already Okay and with no items. The game gives them their gear and s
 each change once. It knows each by name, race and classes together. The changes:
 
 - their weapon kinds, in the sheet's spare bytes;
-- Gerakis's club, made a bone gythka in its place;
+- Gerakis's club, made a double spear in its place and put in his right hand (`club_to_spear`, `spear_hand`; a bone gythka up to 3.0.8:
+  a game begun then has the gythka's weapon spec and is left alone);
 - Cilla's plain armour, given back to the free item list (her chest armour is alone in its list, which is left empty, as a new
   list is), and her byte for spell 0 set in the known-spells table;
 - with kits, Cermak's kit byte (`+43h`): the Arcanist for his preserver class (place 0), none for his gladiator class (place
@@ -869,7 +889,7 @@ chances out the same way.
 
 Neither game's own scripts roll read languages. These do:
 
-- **A Shinobi's scroll**: the Loader's roll in Shattered Lands (`game.thief_skill_parts`, the header's `+362`), DSCLOG2's
+- **A Shinobi's scroll**, and a spellbook read by a thief past 20th in the sequel: the Loader's roll in Shattered Lands (`game.thief_skill_parts`, the header's `+362`), DSCLOG2's
   `SH_READ_LANG` in the sequel (`RL_INT`, its table `rl_int_table` in the tail).
 - **A thief at old writing**: the Loader's script changes add the game's own skill check (`do_action 3`, skill 7:
   `scriptfixes.read_languages_test`) in three places. They are GPL 56's slime book in Shattered Lands

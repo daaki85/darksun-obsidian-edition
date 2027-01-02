@@ -27,6 +27,10 @@ Part of the playtest guide's [research recipes](RESEARCH.md): read the [startup 
 - **A sound under the music, on Recompiled** ([log](logs/2026-12-26-draj-three-stories.md)): `soundheard.py $PT_AUDIO A B 72 53 36` takes the
   sounds by number out of the game's files. r is 0.15 to 0.25 for the one played and 0.03 or less for the others. `--dosbox` for a recording of
   DOSBox's, where r is near 1, and `--rav` for the sequel's sounds.
+- **Stereo and echo, on Recompiled** ([log](logs/2027-01-02-stereo-and-echo.md)): start it with `DS_SOUND_STATS=1`, and its log has each sound with its place, whether
+  it rings, and the picture's middle. `soundsides.py WAV LOG` compares them with a recording by `--wav`. The FM music hides the effects: its two ears differ by
+  half a sample, so right minus left is never 0. Silence it in a copy of the program first (FM and CD set to 0 in `audio.c`'s `render`, never committed).
+  `PT_AUDIO`'s file runs faster than the clock, so a time in the log isn't a place in it; `--wav` keeps step.
 - **The recompiled program's sound into a file**: `PT_AUDIO=FILE` before `start_recomp.sh` (`loadsave.sh` with `PT_TARGET=recomp`) or `ravload_recomp.sh`, as for
   DOSBox: raw 16-bit stereo at the program's **49,716 Hz** (`soundlevels.py --rate 49716`; in the sequel `--pid $(cat $WORK/dsun.pid)` too).
   - The program's `--wav FILE` writes an empty file while a sound device is open.
@@ -685,13 +689,14 @@ Wide pictures come from Dark Sun Recompiled. What follows holds for every entry 
     `spellsetup.py 3=5 200` (200 isn't taught: slots and levels only) and LEVEL to page 2; Erdlu Claw and Fogbolt are
     page 1's second row (176,77 and 194,77). 148x90 crops at (85,52), 200%, 2-pixel bars.
   - `new-spells-effects.png` and `effects-charges.png` from the same load (Armor, Cat's Grace and Erdlu Claw cast on
-    Cilla's own portrait from U); `effects-weapons.png` after `sheetbyte.py 0 0x21 9` and `0 0x24 9`.
+    Cilla's own portrait from U); `effects-weapons.png` after `sheetbyte.py 0 0x21 9`, `0 0x24 9` and
+    `specset.py 0 long_sword double_spear` (the save has the gythka's).
   - `wand-charges.png`: the Wand of Missiles is SEGOBJEX's RDFF 31007: `setitem.py 16 obj=31007` (Cilla's sling,
     her missile slot), I, her portrait (22,160), a right-click on (66,48); 140x70 at (55,19), 200%.
   - `default-party-gerakis.png`: the pointer on the painting (120,110). Take it from a **new game**, not `pens-after-arena`
-    (a game from before the 2026-11-29 gythka swap, with the Long Sword in the right hand): start.sh, then topartyfight.sh's
+    (a game from before the 2026-11-29 swap of his hands, with the Long Sword in the right hand): start.sh, then topartyfight.sh's
     steps by hand up to "Step forward" and its boxes, I. Out of a fight: Wild Fighting changes THAC0 and AC as one starts.
-    The DAM lines are the weapon hand's first: Gythka 1.5x2D4+13, then Long Sword 1D8+13 (2026-12-21, AGE 32).
+    The DAM lines are the weapon hand's first: Double Spear 1.5x1D8+14, then Long Sword 1D8+13 (2027-01-01, AGE 32).
   - `creation-weapons.png`: with a psionic discipline chosen, PICK A PSIONIC POWER comes before the weapon window;
     take a shot after each power's click: the click after the last one lands on the weapon window (a pick taken).
   - `picture-modes.png`: `picstart.sh MODE 3`, crops 294x270 at (380,222) of the 960x720 grabs (its `pkill -x

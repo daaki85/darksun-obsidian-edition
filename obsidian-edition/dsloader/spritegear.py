@@ -51,13 +51,32 @@ GLINT = tuple(range(240, 249))
 FIRE_GLOW, GREEN_GLOW, VIOLET_GLOW, BLUE_GLOW = range(4)
 GLOWS = tuple(shines.Glow(run, i) for i, run in enumerate((GLINT, (1, 2, 3, 4, 5), (6, 7, 8, 9, 10), (11, 12, 13, 14, 15))))
 STORIES = tuple(shines.Glow(glow, glow.run, story=True) for glow in GLOWS)  # (the same, len(GLOWS) on, for an item with a story)
+# ... and on for Recompiled's other colors (shines.MORE): each of these eight again, with its numbers, which DOSBox shows (shine_of)
+SHINES = (*GLOWS, *STORIES, *(shines.Glow(glow, shines.MORE_FIRST + i, glow.story)
+                              for i in range(len(shines.MORE)) for glow in (*GLOWS, *STORIES)))
 MAGIC_ARMOUR = 0x10000  # (with an armour's item type in armed's ARMOUR: it is magic, and glints)
 VEILED_DYE = 1 << 20  # visual variant; the underlying chest item retains its game type
 BONE = frozenset(range(146, 157))  # (the game's bone blades' shades, near enough orange to pass for a flame)
-GLOW_SHIFT = 17  # (... in the colours GLOWS[type >> GLOW_SHIFT])
+GLOW_SHIFT = 17  # (... in the colours SHINES[armour_shine(type)]: three bits here, the rest past VEILED_DYE's)
+MORE_SHIFT = 21
 # The other weapons spells make: drawn whole in the colours the game cycles, as the Flame Blade in
 # the fire's, in those their icons glow in: Shillelagh (28) the fire's, Spiritual Hammer (30) the blue
 SPELL_WEAPONS = {28: FIRE_GLOW, 30: BLUE_GLOW}
+
+
+def shine_of(glow: int, story: bool, color: Optional[str] = None) -> int:
+    """Which of SHINES: GLOWS[GLOW], with a STORY or without, in COLOR if it is one of shines.MORE."""
+    more = list(shines.MORE).index(color) + 1 if color in shines.MORE else 0
+    return glow + len(GLOWS) * story + len((*GLOWS, *STORIES)) * more
+
+
+def shining_armour(shine: int) -> int:
+    """What an armour's item type has added when it is magic and shines in SHINES[SHINE]."""
+    return MAGIC_ARMOUR | (shine & 7) << GLOW_SHIFT | (shine >> 3) << MORE_SHIFT
+
+
+def armour_shine(item_type: int) -> Tuple[int, ...]:
+    return SHINES[item_type >> GLOW_SHIFT & 7 | (item_type >> MORE_SHIFT) << 3]
 
 
 def _magic(item: Tuple) -> bool:
@@ -65,7 +84,7 @@ def _magic(item: Tuple) -> bool:
 
 
 def _glow(item: Tuple) -> Tuple[int, ...]:
-    return (GLOWS + STORIES)[item[3]] if len(item) > 3 and 0 <= item[3] < 2 * len(GLOWS) else GLOWS[0]
+    return SHINES[item[3]] if len(item) > 3 and 0 <= item[3] < len(SHINES) else GLOWS[0]
 
 
 def glow_for(icon: Rows, colours: Optional[List[Tuple[int, int, int]]] = None) -> int:
@@ -1362,7 +1381,7 @@ def _draw_worn(pose, out, parts, weapons, armour, cloak, helm=None):
                         dye_garment(armor_canvas, cuff, shades, pad, base_outfit if costume else stock_source)
                         cells.extend(cuff)
                 if item_type & MAGIC_ARMOUR:
-                    colours = (GLOWS + STORIES)[(item_type >> GLOW_SHIFT) % (2 * len(GLOWS))]
+                    colours = armour_shine(item_type)
                     if enchanted_robe:
                         binding = VEILED_BINDING if item_type & VEILED_DYE else ASHEN_BINDING
                         points = [(x + pad, (len(rows) - 1 - y if armor_canvas is not out else y) + pad)
@@ -1381,7 +1400,7 @@ def _draw_worn(pose, out, parts, weapons, armour, cloak, helm=None):
                 paint_region(out, cuffs, SHIMMER_SHADES, pad)
                 if item & MAGIC_ARMOUR:
                     sparkle_cells(out, [(x + pad, y + pad) for x, y in cuffs],
-                                  (GLOWS + STORIES)[(item >> GLOW_SHIFT) % (2 * len(GLOWS))], spacing=11, sparse=True)
+                                  armour_shine(item), spacing=11, sparse=True)
     if "boots" in weapons and model != sp.KREEN:
         item = weapons["boots"]
         if costume:

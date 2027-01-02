@@ -173,6 +173,14 @@ SCRIPT_FIXES.update({f"vouchers_{script}_take": (script, at, bytes.fromhex("5c7f
 # nothing when he had none (found and played 2026-12-31)
 SCRIPT_FIXES["blue_gem_laid"] = (267, 0xA76, bytes.fromhex("2f8f019103bb8925"), bytes.fromhex("2f8f019103bc8925"))
 
+# Kovar, freed (GPL 12), is asked "Where are my thanks for freeing you?", and two more replies come up. Their words (strings 0
+# and 1) were put in only after this first talk about equipment, so both lines were empty (issue 2078). The commands that put
+# them in come first now: the same ones, in another order.
+_KOVAR_WORDS = bytes.fromhex("168f018e00" "130a82" "130b4b" "168f008e00")
+SCRIPT_FIXES["kovar_replies"] = (
+    12, 0xF, bytes.fromhex("18e28710dd8f10e1d78f00" "3e0020" "130067" "67") + _KOVAR_WORDS,
+    _KOVAR_WORDS + bytes.fromhex("18e28710dd8f10e1d78f00" "3e0030" "130067" "67"))
+
 # Quelles (GPL 109) thanks the party with "Please take my weapon as a token" and drops object 652, a Lotulis
 # (2Fh at 134h: from her own pack), which she never carries, so nothing came (played 2026-12-26). One is
 # made and handed over by the game's own way (GPL 27 at 491: the leader's pack, or the ground if it is full).
@@ -497,9 +505,9 @@ _SHELF_NOW = scriptfixes.flow(
     gpl.encode_op((scriptfixes.TEST, [("expr", [("var", 135, SHELF_READ), "==", ("n", 0)])])), (scriptfixes.IF, "end"),
     scriptfixes.read_languages_test(), (scriptfixes.IF, "end2"),
     gpl.encode_op((0x16, [("n", 1), ("var", 7, SHELF_READ)])),
-    scriptfixes.say(_ACTOR_NAME, " can read some of the old tongues. The scrolls on the shelf tell of great quakes "
-                    "that shook these lands long before Galinix. Before each quake came tremors like the "
-                    "ones of late. A spell scroll of Stone Skin is tucked among them. ",
+    scriptfixes.say(_ACTOR_NAME, " can read some of the old tongues. The scrolls on the shelf tell of great quakes, "
+                    "long before Galinix. Tremors like the ones of late came before every quake. "
+                    "A spell scroll of Stone Skin lies among the others. ",
                     ("var", 134, 2), "Congratulations! ", _ACTOR_NAME, " earns 500 Exp!", ("var", 134, 2),
                     ("var", 134, 3)),
     gpl.encode_op((0x21, [scriptfixes.ACTOR, ("n", 500)])),

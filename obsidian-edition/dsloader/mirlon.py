@@ -18,6 +18,11 @@ Of Semyon he has heard what Dinos and the Trustee have (pensasks.py): that he is
 otherwise he says where he last saw him. The others in the pens have no way to know of Pehtucl, and keep the
 game's words.
 
+The party's reply for it waits until they can have worked it out (Daaki's, 2027-01-01): Mirlon never names his patron, so
+they must have heard his directions and seen that they lead to Pehtucl's room, by one Intelligence check of whoever is
+talking, kept in the save. A party that has gone that way by Kurzak's door knows it without a roll. One that fails can
+still have him lead them there.
+
 The talk's own menu hands the gem to Merzol (object 180) instead of Mirlon (88); a slip, mended here.
 
 As leftovers.py does, nothing of the game's scripts moves: each changed command becomes a jump to code after the
@@ -27,17 +32,22 @@ bits before them).
 
 from typing import Callable, Dict, Optional, Tuple
 
-from . import areastory, gpl, messengers
+from . import areastory, gpl, messengers, scriptfixes
 from .gifts import MEMBERS, NEW, _give
 from .kalzith import SPEAKS, _Script
 from .pensasks import FILLER, GOTO, LONGEST, NARRATES, NARRATION, PARTY, PORTRAIT, SEMYON_ALIVE, SEMYON_DEAD, TAKE
 from . import semyon
 
-SCRIPT = 143
+SCRIPT, OFFER_SCRIPT, KURZAK_SCRIPT = 143, 145, 141
 MIRLON, MERZOL, PEHTUCL, FACE = 88, 180, 37, 3  # (objects; Mirlon's portrait)
 HIM = ("n", -MIRLON)
 GEMS = (1081, 1504)  # Semyon's gem, as the game's scripts ask for it
 MOURNED, GEM_BACK = (messengers.WORD + 1, 13), (messengers.WORD + 1, 14)
+# His directions heard; the check rolled; the party knows where they lead; Kurzak let them in that way; and there, or
+# led by Mirlon, they had Pehtucl's offer (for the Journal: quests.py)
+HEARD, ROLLED, KNOWS, LET_IN = ((messengers.WORD + 1, bit) for bit in (4, 5, 6, 7))
+MET = (messengers.WORD, 13)
+INT, AS_IT_IS = 3, 1  # (the check's ability, and the game's modifier number for none)
 
 SAY, SET, TEST, LOOP, END, RETURN, NEAR, STOP, LOCATE, MENU = \
     0x4F, 0x16, 0x18, 0x63, 0x31, 0x15, 0x1B, 0x62, 0x09, 0x48
@@ -199,15 +209,36 @@ def _ends(s: _Script) -> None:
     _done(s)
 
 
+def _works_out(s: _Script) -> None:
+    """With Pehtucl dead and his name known, whether the party sees that Mirlon's directions lead to him."""
+    def knows():
+        areastory.set_bit(s, *KNOWS, True)
+
+    def rolls():
+        areastory.set_bit(s, *ROLLED, True)
+        s.when(("op", gpl.Op(0, gpl.ABILITY_CHECK, [ACTOR, ("n", AS_IT_IS), ("n", INT)])), knows)
+
+    s.when(("expr", [*gone(), "and", *_flag(OFFERED), "and", *_is(HEARD), "and", *_is(KNOWS, False)]),
+           lambda: s.when(("expr", _is(LET_IN)), knows, lambda: s.when(("expr", _is(ROLLED, False)), rolls)))
+
+
+def _directions(s: _Script, stock) -> None:
+    """The last words of his directions."""
+    stock()
+    areastory.set_bit(s, *HEARD, True)
+    _works_out(s)
+
+
 def _talk(s: _Script, stock) -> None:
     def ours():
         s.say(AFTER)
         _ends(s)
     _branch(s, _is(MOURNED), ours)
+    _works_out(s)  # (heard while Pehtucl lived)
     stock()
 
 
-CAN_TELL = [*gone(), "and", *_flag(OFFERED), "and", *_any(_flag(GEM_GIVEN), _flag(LEADS))]
+CAN_TELL = [*gone(), "and", *_is(KNOWS)]
 
 
 def _news(script: bytes) -> bytes:
@@ -219,8 +250,8 @@ def _news(script: bytes) -> bytes:
 
 
 def _tells(s: _Script, menu: dict, news: int) -> None:
-    """MENU with the party's news of Pehtucl first (done at NEWS), once he is dead: for a party that knows his name
-    (OFFERED) and that Mirlon has made his plan with."""
+    """MENU with the party's news of Pehtucl first (done at NEWS), once he is dead: for a party that knows that he is
+    Mirlon's patron (_works_out)."""
     s.op(MENU, dict(menu, replies=[{"text": ("str", TELL), "goto": ("n", news), "if": ("expr", CAN_TELL),
                                     "before": [], "after": []}, *menu["replies"]]))
 
@@ -307,12 +338,27 @@ def _to_mirlon(gem: int) -> Callable:
     return body
 
 
+def _let_in(s: _Script, stock) -> None:
+    """Kurzak opens the door to "Mirlon sent me": without him, they go by his directions."""
+    stock()
+    s.when(("expr", _flag(LEADS, 0)), lambda: areastory.set_bit(s, *LET_IN, True))
+
+
+def _offered(s: _Script, stock) -> None:
+    """Pehtucl's offer, and whether it was Mirlon's way that led to it."""
+    stock()
+    sent = ["(", ("var", 135, scriptfixes.MIRLON_SENT), "==", ("n", 1), ")"]
+    s.when(("expr", _any(sent, _flag(LEADS))), lambda: areastory.set_bit(s, *MET, True))
+
+
 MENUS = (0x0571, 0x0797)  # his menus: before Kurzak's door, and in his cell
 LEADING_ENDS = (0x04EB, 0x051B)  # where his one line on the way ends the talk
 CHANGES = (  # (where in script 143, how many commands, what does them)
     (0x0001, 1, _gem_dropped), (0x04A8, 1, _talk),
-    (0x102E, 1, _to_mirlon(GEMS[0])), (0x105D, 1, _to_mirlon(GEMS[1])), (0x121E, 2, _whose_gem),
+    (0x102E, 1, _to_mirlon(GEMS[0])), (0x105D, 1, _to_mirlon(GEMS[1])), (0x121E, 2, _whose_gem), (0x1488, 1, _directions),
     (0x1525, 1, _leads_on), (0x1599, 1, _stays), (0x1602, 1, _arrives), (0x1717, 1, _alarm))
+
+ELSEWHERE = {OFFER_SCRIPT: ((0x0302, 1, _offered),), KURZAK_SCRIPT: ((0x0829, 1, _let_in),)}
 
 
 def with_mirlon(script: bytes, field_types: bytes, original: bytes) -> bytes:
@@ -341,4 +387,12 @@ def script_chunks(chunks, field_types: bytes, out: Dict[Tuple[str, int], bytes])
     changed = with_mirlon(home, field_types, chunks[his])
     if changed == home:  # (not the game's script)
         return {}
-    return {his: changed}
+    found = {his: changed}
+    for number, changes in ELSEWHERE.items():
+        chunk = ("GPL ", number)
+        if chunk in chunks:
+            ops = gpl.decode(chunks[chunk], field_types)
+            found[chunk] = out.get(chunk, chunks[chunk])
+            for at, count, body in changes:
+                found[chunk] = _replaced(found[chunk], ops, chunks[chunk], at, count, body)
+    return found

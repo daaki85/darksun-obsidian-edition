@@ -3532,7 +3532,7 @@
           ]
         },
         {
-          "text": "You killed it! For once you big folk have done me a favor. Now get out of my light!",
+          "text": "You killed that earth elemental! For once you big folk have done me a favor. Now get out of my light!",
           "if": ["Stone stirred", {"gone": "Stone"}],
           "actions": [{"set": "Met the Watcher"}],
           "answers": [

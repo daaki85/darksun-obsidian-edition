@@ -160,9 +160,9 @@ MAGIC = {
               ("Linebreaker",
                "A guard held a city gate with Linebreaker in the Green Age. The city burned down behind him, "
                "and he was still holding the gate."),
-              ("Thornwall",
-               "A thri-kreen made Thornwall to pull riders off their kanks. He only ate the riders. Kanks "
-               "taste terrible."),
+              ("Spellthorn",
+               "A champion of the arena won forty fights with Spellthorn before anyone noticed the magic in it. "
+               "It was quickly confiscated to prevent the gladiator from using it."),
               ("Hayneedle",
                "A slave in the Draj pens carved Hayneedle from a mekillot's shin. He did a little each night "
                "and hid it in his straw."),
@@ -235,11 +235,10 @@ MAGIC = {
               "Haldren was the last Warden. He held the pass below Draj in this helm, all alone. Dagolar robbed "
               "his tomb for it."),
              ("Warden's Arms",
-              "These arm plates belonged to Haldren, the last Warden. Bandits robbed the caravan that "
-              "carried them. He was buried without them."),
+              "These are Haldren's arm plates. Bandits robbed the caravan that carried them, and the Warden was "
+              "buried without them."),
              ("Warden's Legs",
-              "Haldren was the last Warden, and these were his leg plates. His squire ran off to hide them, and "
-              "died for it."),
+              "The Warden's squire ran off to hide these leg plates, and he died for it."),
              ("Warden's Chest",
               "Haldren, the last Warden, walked out of a burning fort in this. Balkazar hung it up in his school "
               "like a trophy."),
@@ -409,7 +408,8 @@ KINDS = kinds()
 PICTURES_OF = {"Ring of Protection": ("Ring of Protection +1", "Pehtucl's Ring of Protection +1"),
                "Bracers of Defense": ("Bracers of Defense", *(f"Bracers of Defense AC {ac}" for ac in (9, 8, 5, 4, 2))),
                "Cloak of Protection": ("Cloak of Protection +1",),
-               "Eternal Light Coin": ("Eternal Light Coin necklace",)}
+               "Eternal Light Coin": ("Eternal Light Coin necklace",),
+               "Spellthorn": ("Spellthorn", "Spellthorn Polearm")}
 # (... and items known by their objects' pictures: the tome; the game's Gythka +1, made +2, and its
 # Cahulaks +1, with its shining icon or without: icons.SHINE)
 OBJECTS_OF = {"Tome of Understanding": (TOME_OBJECT,), "Manual of Quickness in Action": (MANUAL_OBJECT,),

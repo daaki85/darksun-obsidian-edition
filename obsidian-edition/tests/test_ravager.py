@@ -10,7 +10,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import art, computercontrol, dataitems, game, gamepatch, gff, housegazit, icons, idle, itemprices, launch, menuwindow, npcitems, npckits, oldclass, picturelimit, psionicbook, ravager, ravarrows, ravicons, ravitems, ravobjects, ravportraits, ravscripts, ravspells, sequelicons  # noqa: E402
+from dsloader import art, bookmoves, computercontrol, dataitems, game, gamepatch, gff, housegazit, icons, idle, itemprices, launch, menuwindow, npcitems, npckits, oldclass, picturelimit, psionicbook, ravager, ravarrows, ravicons, ravitems, ravobjects, ravportraits, ravscripts, ravspells, sequelicons  # noqa: E402
 
 WOTR = os.environ.get("DSUN_WOTR")
 
@@ -85,10 +85,10 @@ class TableTests(unittest.TestCase):
         for p in ravager.PATCHES:
             if p.name not in sl or (p.original, p.replacement) != (sl[p.name].original, sl[p.name].replacement):
                 own.add(p.name)
-        self.assertEqual(own - {p.name for p in idle.patches(True) + oldclass.patches(True) + computercontrol.patches(True)}, {"dual_spells", "view_dam_plus", "list_card_draw", "list_card_open", "list_card_read", "list_card_row", "shape_over", "shape_leave", "shape_hit_use", "shape_hit_bar", "shape_item", "shape_put", "shape_kreen", "shape_poison", "pp_turn", "shape_blast", "mastyrial_class", "resist_class_magic", "resist_class_16",  # (DSCLOG2's own site number)
-                               "purchase_refused", "prayer_side", "prayer_side_save", "strength_of_one_sheet", "strength_of_one_read", "strength_of_one_take", "fight_member_record", "hold_ends", "script_save_sign", "spell_key_c",
+        self.assertEqual(own - {p.name for p in idle.patches(True) + oldclass.patches(True) + computercontrol.patches(True)}, {"dual_spells", "view_dam_plus", "list_card_draw", "list_card_open", "list_card_read", "list_card_row", "turn_info_ask", "turn_info_pass", "turn_info_icon", "shape_over", "shape_leave", "shape_hit_use", "shape_hit_bar", "shape_item", "shape_put", "shape_kreen", "shape_poison", "pp_turn", "shape_blast", "mastyrial_class", "resist_class_magic", "resist_class_16",  # (DSCLOG2's own site number)
+                               "purchase_refused", "prayer_side", "prayer_side_save", "strength_of_one_sheet", "strength_of_one_read", "strength_of_one_take", "fight_member_record", "hold_ends", "script_save_sign", "spell_key_c", "animation_key_a",
                                "sunray_saved", "magma_golem_fire", "target_sides", "target_picked", "target_entranced", "target_sanctuary", "target_level",
-                               "target_saves", "plan_of_thing", "free_strength", "tarr_locals", "tarr_facing", "tarr_turns", "blow_shell", "spell_no_caster", "spikes_slow", "spike_growth_full", "save_list_ten",
+                               "target_saves", "plan_of_thing", "free_strength", "tarr_locals", "tarr_facing", "tarr_turns", "scene_wait", "tarr_pictures", "tarr_pictures2", "tarr_pictures3", "tank_pictures", "blow_shell", "spell_no_caster", "spikes_slow", "item_moves", "spike_growth_full", "save_list_ten",
                                "suffocating_ends", "cr_thac0_clean", "discipline_own", "discipline_first", "discipline_down", "area_holds_ask", "area_holds_kind_2", "area_holds_which", "area_holds_kind_3", "area_holds_fight", "area_holds_done", "area_holds_state", "web_time", "web_time_entry", "power_on_self", "power_on_self_far", *({p.name for p in psionicbook.WAKE} & {p.name for p in ravager.PATCHES} - {"psi_graft_jump"}), "charm_kept", "charm_asked", "charm_noted", "charmed_defeat", "fight_in_cloud_from", "weapon_cast_mark", "weapon_cast_script", "undead_hurt", "undead_only", "dust_case", "dust_ends", "script_harm_kept", "save_always_closed", "save_needs_room", "body_used", "bodies_kept", "one_reply_keys", "spell_words_frame", "spell_words_stay", "reply_numbers", "reply_number_keys", "look_box_keys", "look_box_hears", "field_escape", "field_escape_key", "field_escape_on", "defeat_keys", "swap_place", "roster_scroll", "reply_kept", "status_feeble", "status_feeble_word", "trip", "fire_ring", "use_sign_own_plus", "timed_events_full", "spell_queue_full", "fight_over_charmed", "end_move_waits", "script_item_page", "rift_target", "rift_target_on", "rift_hp", "summon_four_6", "summon_five_1_3", "summon_five_8", "summon_five_9", "main_hand_first", "free_look_wait", "free_look_view", "light_empty_frame", "light_hover_name", "light_bind", "light_hover_next",
                                "light_hover_clear_next", "light_drag_own", "light_accept", "light_class",
                                "light_owner_list", "light_owner_check", "light_wear_effect", "light_remove_effect",
@@ -111,7 +111,7 @@ class TableTests(unittest.TestCase):
                             "psionic_blast", "blast_knockout", "rl_try", "roll_store", "gear_done",
                             "price_shown", "price_afford", "price_buy", "sell_price", "sell_count", "stack_price_unit", "stack_price_line", "sell_keep",
                             "message_window", "message_shown", "message_delay", "text", "message", "mouse_init", "mouse_set", "speech_wait", "voice_wait", "narration_once_seg", "narration_once", "narration_once_push", "narration_once_stack", "fli_key", "fli_end",
-                            "dual_level_window", "dual_old_prime", "dual_new_prime", "floor_all", "floor_rect", "protection_ac", "protection_save", "amulet_resistance", "weapon_cast", "weapon_bonus_cast", "worn_spell_off", "shot_facing", "split_no_room", "chest_kept", "two_class_level_bit", "two_class_level_shift", "protection_halves", "detonate_listed", "hit_spends_none", "held_scores", "ms_setup", "ms_spend", "devourer_class", "devourer_dice", "devourer_hit", "devourer_death", "water_of_life_lends", "energy_kinds", "join_ready", "tome", "plain_arrow", "spec_damage", "dam_line", "spell_page_again", "spell_page_colours", "held_pointer", "pointer_kept", "missile_line", "view_dam", "ef_rows", "ef_click", "unlook", "hit", "ranger_two", "greq_load", "shop_loop",
+                            "dual_level_window", "dual_old_prime", "dual_new_prime", "floor_all", "floor_rect", "protection_ac", "protection_save", "amulet_resistance", "weapon_cast", "weapon_bonus_cast", "worn_spell_off", "shot_facing", "split_no_room", "chest_kept", "two_class_level_bit", "two_class_level_shift", "protection_halves", "detonate_listed", "hit_spends_none", "held_scores", "ms_setup", "ms_spend", "devourer_class", "devourer_dice", "devourer_hit", "devourer_death", "water_of_life_lends", "energy_kinds", "join_ready", "tome", "book_use", "plain_arrow", "spec_damage", "dam_line", "spell_page_again", "spell_page_colours", "held_pointer", "pointer_kept", "missile_line", "view_dam", "ef_rows", "ef_click", "unlook", "hit", "ranger_two", "greq_load", "shop_loop",
                             "import_keeps_difficulty",
                             "heal_over_most", "lend_over_most", "lend_nothing",
                             "walk_goes_on", "follower_pace", "follower_next", "follower_after", "follower_squares", "follower_free", "follower_lift", "follower_test",
@@ -130,7 +130,7 @@ class TableTests(unittest.TestCase):
                             "pp_hand", "pp_pointer", "shinobi_mage", "psp_use", "psp_can_use", "psp_failed", "psp_hover", "psp_defence", "psionic_defence", "psp_keep",
                             "psp_can_keep", "hit_die", "hit_gain", "max_psp", "hit_round", "kit_cast_level", "kit_cure", "avenger_cause_area",
                             "avenger_cause_one",
-                            "cr_die", "cr_psp_wis", "cr_psp", "shinobi_cast_level", "shinobi_level_up", "poison_hit", "arrow_plus",
+                            "cr_die", "shinobi_cast_level", "shinobi_level_up", "poison_hit", "arrow_plus",
                             "raise_dead_roll",  # (deathrules.py: Shattered Lands has no roll)
                             "lock_site", "shots_left", "roster_delete", "ac_limit_unset", "gladiator_armour", "ai_wall", "kreen_claws",
                             "berserk_add", "berserk_end", "kill_share", "kill_paid", "kill_living", "mislead_no_effect", "cannot_move_name", "raise_fails_spelling", "ef_charges", "ef_icon", "size_pre", "box_picture_item", "box_picture_object",
@@ -621,13 +621,15 @@ class JumpIntoSiteTests(unittest.TestCase):
             at = 0x5200 + m.start()
             if not covered & {at, at + 1, at + 2} and self.target(at, patched[at:at + 3]) in inside:
                 found.append(hex(at))
-        # (text_at_edge's two, SL's 15CFFh and 15D06h: the middles of "shr cx,1" twice)
-        self.assertEqual(found, ["0x1822f", "0x18236"])
+        # (text_at_edge's two, SL's 15CFFh and 15D06h: the middles of "shr cx,1" twice, then the jumps of item_moves'
+        # routine to its loop's end, "inc di / cmp di,[bp-2]", which the patch keeps in its place, and 854D2h, the middle of a "sub")
+        lands_whole = [0x1822F, 0x18236, 0x8546A, 0x8547D, 0x8549D, 0x854C5, 0x854D2, 0x85524, 0x855A4]
+        self.assertEqual(found, [hex(at) for at in lands_whole])
         # (and in the game's own program, the redirects' three jumps and no others)
         others = covered - {by_name[n].offset + k for n in self.REDIRECTS for k in range(3)}
         found = [hex(at) for at in (0x5200 + m.start() for m in re.finditer(rb"\xe9", exe[0x5200:]))
                  if self.target(at, exe[at:at + 3]) in inside and not others & {at, at + 1, at + 2}
-                 and at not in (0x1822F, 0x18236)]
+                 and at not in lands_whole]
         self.assertEqual(sorted(found), sorted(hex(by_name[n].offset) for n in self.REDIRECTS))
 
 
@@ -1201,6 +1203,7 @@ class GameFileTests(unittest.TestCase):
                              | set(menuwindow.rav_chunks(game))  # the bigger game menu,
                              | set(addlist.rav_chunks(game))  # the ADD list's card,
                              | set(lightslot.chunks(game))
+                             | {("SPIN", 1000)}  # Turn Undead's description,
                              | {("ICON", icons.PICK_ICON)}  # the Pick Pockets button's purse,
                              | {("ICON", icons.RAV_PICK_POINTER)}  # the pointer while a pick is ready,
                              | {("ICON", 3050), ("ICON", 3051), ("ICON", 3052)}  # the spell arrows' buttons,
@@ -1260,8 +1263,8 @@ class GameFileTests(unittest.TestCase):
             objs = gff.read_gff(open(os.path.join(d, ravager.OBJECTS_COPY), "rb").read())
             own = gff.read_gff(open(os.path.join(WOTR, ravager.OBJECTS_FILE), "rb").read())
             types = objs[ravager.TYPES_CHUNK]
-            mended = bytearray(ravager.single_table(ravager.rated_table(ravager.materialled_table(ravager.ranged_table(ravager.weighted_table(
-                own[ravager.TYPES_CHUNK]))))))  # (weighed, neck items single, the darts 2 a round, the double spear's range 1, the club's, bow's and sling's
+            mended = bytearray(ravager.diced_table(ravager.single_table(ravager.rated_table(ravager.materialled_table(ravager.ranged_table(ravager.weighted_table(
+                own[ravager.TYPES_CHUNK])))))))  # (weighed, the lotulis's and double spear's dice the book's, neck items single, the darts 2 a round, the double spear's range 1, the club's, bow's and sling's
             # material SL's; the plain weapons' class lists SL's)
             for t, classes in ravager.SL_CLASSES.items():
                 struct.pack_into("<H", mended, t * ravager.TYPE_SIZE + ravager.TYPE_CLASSES, classes)
@@ -1340,6 +1343,8 @@ class GameFileTests(unittest.TestCase):
             for k in sheets:
                 if k[1] in {obj for change in npckits.WAKE for obj in change.objects}:
                     continue  # (their classes, specs, kits: test_npckits.py)
+                if k[1] in {obj for rate in bookmoves.WAKE for obj in rate.objects}:
+                    continue  # (their movement: test_bookmoves.py)
                 was = {k: weighed.get(k, own[k])}
                 was.update(housegazit.object_chunks(was))  # (Garzak, with a sheet of his own)
                 old, new = dataitems.records(was[k])[0], dataitems.records(objs[k])[0]

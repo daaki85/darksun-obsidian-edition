@@ -7,23 +7,33 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import gpl, kalzith, leftovers, messengers, mirlon as m, semyon  # noqa: E402
+from dsloader import gpl, kalzith, leftovers, messengers, mirlon as m, scriptfixes, semyon  # noqa: E402
 from dsloader.gifts import GIVE  # noqa: E402
 
 SL = os.environ.get("DSUN_SL", "")
 IF, ELSE, ENDIF = 0x3E, 0x3F, 0x67
 TALK, WAY, DROPPED = 0x349, 0x1525, 1  # (script 143's: his talk, his walk's script, the gem dropped on him)
+ASKS, GEM, REPEAT = "  How do I get there? ", "  I've got the gem. ", "  Could you repeat those directions?"
+
+
+def bits(*which):
+    """The messengers' long number with these bits on."""
+    return sum(1 << 16 * (word - messengers.WORD) + bit for word, bit in which)
+
+
+KNOWS = bits(m.HEARD, m.ROLLED, m.KNOWS)
 
 
 class Run:
     """SCRIPT run from AT: FLAGS set (the rest 0), Pehtucl dead or not, the party's replies as PICKS."""
 
-    def __init__(self, script, fields, at, flags=(), dead=True, picks=(), step=0, locals_=(), has=(), fight=0, long=0, phase=0, full=()):
+    def __init__(self, script, fields, at, flags=(), dead=True, picks=(), step=0, locals_=(), has=(), fight=0, long=0, phase=0, full=(), made=True, sent=0):
         self.ops = {o.at: o for o in gpl.decode(script, fields)}
         starts = sorted(self.ops)
         self.after = dict(zip(starts, starts[1:]))
-        self.vars = {(13, f): 1 for f in flags} | {(14, n): 1 for n in locals_} | {(7, 13): step, (7, 3): phase, (10, messengers.LONG): long}
+        self.vars = {(13, f): 1 for f in flags} | {(14, n): 1 for n in locals_} | {(7, 13): step, (7, 3): phase, (10, messengers.LONG): long, (7, scriptfixes.MIRLON_SENT): sent}
         self.dead, self.picks, self.has, self.fight = dead, list(picks), dict(has), fight
+        self.made, self.rolls = made, []  # (whether an ability check is made; who rolled, with what modifier, on what)
         self.full = set(full)  # (whose packs have no room)
         self.text, self.offered, self.did, self.stack, self.ifs, self.way = "", [], [], [], [], True
         while at is not None:
@@ -46,6 +56,13 @@ class Run:
     def command(self, op):
         if op.code == m.DISTANCE:
             return m.GONE_AWAY if self.dead and op.args[1] == ("n", -m.PEHTUCL) else 5
+        if op.code == gpl.ABILITY_CHECK:
+            self.rolls.append((op.args[0], *op.args[1:]))
+            return int(self.made)
+        if op.code == 0x33:  # (whether the party has it)
+            return int((op.args[3][0][2][1], m.PARTY) in self.has)
+        if op.code == 0x38:  # (a question: yes)
+            return 1
         if op.code == m.TAKE:
             who = (op.args[1][1], self.value(op.args[2]))
             if who[1] == m.PARTY:
@@ -114,7 +131,7 @@ class Run:
 
     def bit(self, word_bit):
         """A bit of the messengers' long number."""
-        return self.vars.get((10, messengers.LONG), 0) >> (16 + word_bit[1]) & 1
+        return self.vars.get((10, messengers.LONG), 0) >> (16 * (word_bit[0] - messengers.WORD) + word_bit[1]) & 1
 
 
 @unittest.skipUnless(os.path.isfile(os.path.join(SL, "GPLDATA.GFF")), "needs the game (DSUN_SL)")
@@ -138,7 +155,7 @@ class MirlonTests(unittest.TestCase):
         for flags in ((m.GEM_GIVEN, m.OFFERED), (m.GEM_GIVEN, m.LEADS, m.OFFERED)):
             with self.subTest(flags=flags):
                 was = Run(self.stock["GPL ", m.SCRIPT], self.fields, TALK, flags=flags)
-                run = self.run_(TALK, flags=flags, picks=(m.TELL,))
+                run = self.run_(TALK, flags=flags, picks=(m.TELL,), long=KNOWS)
                 self.assertEqual(run.offered[0], [m.TELL, *was.offered[0]])
                 self.assertEqual(run.text, was.text + "".join(m.SCENE))
                 self.assertTrue(run.bit(m.MOURNED))
@@ -146,9 +163,57 @@ class MirlonTests(unittest.TestCase):
                 self.assertEqual(run.offered[1], [m.ASK_GEM, m.LEAVE])
                 self.assertEqual(run.vars.get((13, m.LEADS), 0), int(m.LEADS in flags))  # (the guards ask it)
 
+    def hands_it_over(self, *picks, **state):
+        """The gem given in this talk, and then PICKS."""
+        return self.run_(TALK, flags=(m.ESCAPE_TALK, m.OFFERED, 31), has={(-m.GEMS[0], m.PARTY): 1}, picks=(GEM, *picks), **state)
+
+    def test_only_after_the_directions(self):
+        """(Daaki's, 2027-01-01.) Not as the gem is given, but once he has said the way and the check is made."""
+        run = self.hands_it_over(ASKS, m.TELL)
+        self.assertIn(ASKS, run.offered[1])
+        self.assertNotIn(m.TELL, run.offered[0] + run.offered[1])
+        self.assertEqual(run.offered[2][0], m.TELL)
+        self.assertEqual(run.rolls, [(m.ACTOR, ("n", m.AS_IT_IS), ("n", m.INT))])
+        self.assertTrue(run.bit(m.MOURNED))
+
+    def test_one_check_for_the_whole_game(self):
+        run = self.hands_it_over(ASKS, REPEAT, made=False)
+        self.assertEqual((len(run.rolls), run.bit(m.ROLLED), run.bit(m.KNOWS)), (1, 1, 0))
+        self.assertFalse(any(m.TELL in menu for menu in run.offered))
+        after = self.run_(TALK, flags=(m.GEM_GIVEN, m.OFFERED), long=run.vars[10, messengers.LONG])
+        self.assertEqual(after.rolls, [])
+        self.assertNotIn(m.TELL, after.offered[0])
+        self.assertIn("  You're coming with me! ", after.offered[0])  # (he can still lead them there)
+
+    def test_the_templar_killed_after_the_directions(self):
+        """No check while he lives; at the next talk then."""
+        run = self.hands_it_over(ASKS, dead=False)
+        self.assertEqual((run.rolls, run.bit(m.HEARD), run.bit(m.ROLLED)), ([], 1, 0))
+        later = dict(flags=(m.GEM_GIVEN, m.OFFERED), long=run.vars[10, messengers.LONG])
+        self.assertEqual(self.run_(TALK, **later, dead=False).rolls, [])
+        for made in (True, False):
+            again = self.run_(TALK, **later, made=made)
+            self.assertEqual((len(again.rolls), m.TELL in again.offered[0]), (1, made))
+
+    def test_gone_that_way_needs_no_check(self):
+        """Let in by Kurzak on his word, also after a check they failed; not if they never heard the way."""
+        flags = (m.GEM_GIVEN, m.OFFERED)
+        for before in ((m.HEARD, m.LET_IN), (m.HEARD, m.ROLLED, m.LET_IN)):
+            run = self.run_(TALK, flags=flags, long=bits(*before), made=False)
+            self.assertEqual((run.rolls, run.offered[0][0]), ([], m.TELL))
+        self.assertNotIn(m.TELL, self.run_(TALK, flags=flags, long=bits(m.LET_IN)).offered[0])
+
+    def test_let_in_and_offered(self):
+        for flags, let_in in (((), 1), ((m.LEADS,), 0)):
+            run = self.run_(0x7ED, number=m.KURZAK_SCRIPT, flags=flags, sent=1)
+            self.assertEqual((run.bit(m.LET_IN), run.vars[7, 91], run.vars[7, 13]), (let_in, 12, 2))
+        for flags, sent, met in (((), 0, 0), ((), 1, 1), ((m.LEADS,), 0, 1)):
+            run = self.run_(0x302, number=m.OFFER_SCRIPT, flags=flags, sent=sent)
+            self.assertEqual((run.bit(m.MET), run.vars[13, m.OFFERED]), (met, 1))
+
     def test_told_as_he_leads(self):
         for phase, line in ((2, "Sh! Keep quiet till we're past Kurzak."), (3, "Everything will be clear soon. Just keep going.")):
-            state = dict(flags=(m.GEM_GIVEN, m.LEADS, m.OFFERED), phase=phase)
+            state = dict(flags=(m.GEM_GIVEN, m.LEADS, m.OFFERED), phase=phase, long=KNOWS)
             run = self.run_(TALK, **state, picks=(m.TELL, m.LEAVE))
             self.assertEqual(run.offered, [[m.TELL, m.LEAVE], [m.ASK_GEM, m.LEAVE]])
             self.assertEqual(run.text, line + " " * (len(run.text) - len(line) - len("".join(m.SCENE))) + "".join(m.SCENE))
@@ -157,8 +222,9 @@ class MirlonTests(unittest.TestCase):
             self.assertEqual(self.run_(TALK, **state, dead=False).offered, [])
 
     def test_not_told(self):
-        """No plan made with him, or a party that never heard Pehtucl's name: his talk as the game has it."""
-        for flags in ((), (m.OFFERED,), (m.ESCAPE_TALK, m.OFFERED), (m.GEM_GIVEN,), (m.LEADS, m.GEM_GIVEN)):
+        """No plan made with him, or a party that hasn't heard his directions: his talk as the game has it."""
+        for flags in ((), (m.OFFERED,), (m.ESCAPE_TALK, m.OFFERED), (m.GEM_GIVEN,), (m.LEADS, m.GEM_GIVEN), (m.GEM_GIVEN, m.OFFERED),
+                      (m.LEADS, m.GEM_GIVEN, m.OFFERED)):
             with self.subTest(flags=flags):
                 was, run = Run(self.stock["GPL ", m.SCRIPT], self.fields, TALK, flags=flags), self.run_(TALK, flags=flags)
                 self.assertEqual((run.text, run.offered), (was.text, was.offered))
@@ -174,7 +240,7 @@ class MirlonTests(unittest.TestCase):
 
     def test_the_gem_back(self):
         """From him, or from Merzol, whom the game's talk hands it to; once."""
-        told = dict(flags=(m.GEM_GIVEN, m.OFFERED), picks=(m.TELL, m.ASK_GEM))
+        told = dict(flags=(m.GEM_GIVEN, m.OFFERED), picks=(m.TELL, m.ASK_GEM), long=KNOWS)
         for owner in (m.MIRLON, m.MERZOL):
             run = self.run_(TALK, **told, has={(-1081, -owner): 1})
             self.assertIn(m.GIVES_IT, run.text)
@@ -189,7 +255,7 @@ class MirlonTests(unittest.TestCase):
 
     def test_the_gem_with_full_packs(self):
         """To the next member with room; with none it stays with whoever had it, and can be asked for again (#1951)."""
-        told = dict(flags=(m.GEM_GIVEN, m.OFFERED), picks=(m.TELL, m.ASK_GEM))
+        told = dict(flags=(m.GEM_GIVEN, m.OFFERED), picks=(m.TELL, m.ASK_GEM), long=KNOWS)
         for gem in m.GEMS:
             for owner in (m.MIRLON, m.MERZOL):
                 with self.subTest(gem=gem, owner=owner):
@@ -205,7 +271,7 @@ class MirlonTests(unittest.TestCase):
 
     def test_the_gem_stolen_and_full_packs(self):
         """(Codex's, of #1927.) With full packs nothing is said of whether he has it; with room, he says he hasn't."""
-        told = dict(flags=(m.GEM_GIVEN, m.OFFERED), picks=(m.TELL, m.ASK_GEM))
+        told = dict(flags=(m.GEM_GIVEN, m.OFFERED), picks=(m.TELL, m.ASK_GEM), long=KNOWS)
         run = self.run_(TALK, **told, full=range(4))
         self.assertTrue(run.text.strip().endswith(m.TOO_FULL))
         self.assertNotIn(m.GIVES_IT, run.text)
@@ -258,7 +324,11 @@ class MirlonTests(unittest.TestCase):
 
     def test_bits_are_free(self):
         theirs = {leftovers.SKULL_GIVEN, leftovers.WELL_CLEAN, leftovers.WELL_THANKED, leftovers.FORGED, (messengers.WORD + 1, 12)}
-        self.assertFalse({m.MOURNED, m.GEM_BACK} & theirs)
+        theirs |= {messengers.LEFT_LYING, *(messengers.intercepted(n + 1) for n in range(messengers.LETTERS)),
+                   *(messengers._bit(p, which) for p in messengers.PEOPLE for which in range(4))}
+        ours = [m.MOURNED, m.GEM_BACK, m.HEARD, m.ROLLED, m.KNOWS, m.LET_IN, m.MET]
+        self.assertEqual(len(set(ours)), len(ours))
+        self.assertFalse(set(ours) & theirs)
 
     def test_lines_fit(self):
         for line in (m.AFTER, m.GIVES_IT, m.TOO_FULL, m.HASNT_IT, m.NO_BRIBE, m.SEMYON_WAS, m.SEMYON_BACK, m.SEMYON_GONE):

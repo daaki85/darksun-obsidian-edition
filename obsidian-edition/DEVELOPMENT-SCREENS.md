@@ -282,11 +282,12 @@ in a script with variable 8Dh, set with destination 13) and 200 global numbers
 shown (so it goes back with a load, as the chain does). It is open when not finished and any `given` holds; else it is not known and not
 listed. A quest with no `given` shows only once finished.
 
-Where the 79 quests come from:
+Where the 80 quests come from:
 
 - 41 from the rewards of the game's routine (51 of the 57 calls; `LEFT_OUT` has the other 6 with the reason for each), and 2 from scripts'
   own awards. Two more such awards end quests of the 41: the chief's daughter and the alliance.
-- 4 are the mod's: Semyon's shipment, the champions' bout, the cooked vulture, the arena's ring (the modules' own flags).
+- 5 are the mod's: Semyon's shipment, the champions' bout, the cooked vulture, the arena's ring (the modules' own flags), and Mirlon's escape (the
+  game's flags with `mirlon.py`'s bits).
 - 32 belong to the maps built for the mod (the area layouts' own flags): the Grey Isles road 2, the Grey Isles 14, the City of Draj 16.
 
 The words are the project's own: with the game's scripts at hand, `NoGameTextTests` checks that no line of the table holds a line of
@@ -790,7 +791,7 @@ neither below 0.
   THAC0 kit's is its chosen weapon's alone, on the attack: `WAR_HIT`). With none worked out on the screen (an EDIT), it takes the creature's
   `+1Fh`, its kit in it.
 - **A kit chosen or taken back** (`KIT_SHOWN_DUE`, from `KIT_ROW`) draws the hit points and the THAC0 again at the click's end (`KIT_REDRAW`). After a
-  Battle Mage's, Mind Warrior's or Arcanist's hit points are rolled again (`KIT_REROLL`) it draws the age too, whose PSP box that puts back.
+  Battle Mage's or Arcanist's hit points are rolled again (`KIT_REROLL`) it draws the age too, whose PSP box that puts back.
 - **Clearing the line.** The hit points' box (the 7th, `CR_HP_BOX`) is widened to x 243 (`cr_thac0_box`; DONE's left is 244), so the game's putting it
   back clears the THAC0. It is drawn after each redraw of the hit points: the panel's, at `CR_AGE` (65A89h, PSP after them), a click on CON
   (`CR_AGE_CON`), and `CR_HP` (a site at 63AC3h, a click on the hit points, and 63EDAh).
@@ -876,7 +877,7 @@ patch steps over).
 
 The Loader writes the lines (`DiceLog.slots_lines`, `_write_slots`, only when
 they change): for each kind of magic the member casts, a heading (`SPELLS
-LEFT`, or `NO SPELLS IN ARMOUR` for a multiclass preserver's wizard spells
+LEFT`, or `NO SPELLS IN ARMOR` for a multiclass preserver's wizard spells
 when the class restrictions bar them, `game.no_spells`) and a line a spell
 level (`PRI /5`), each keyed by its first byte (`SLOT_KEY` 80h, the list
 shifted 4, the level; 0 the heading), "|" between them. The numbers are
@@ -1169,7 +1170,7 @@ What the game's code does, and the Loader after it:
   | Barkskin (57) | 6 less a quarter of its level |
   | Shielded (46) | 4, not from behind |
   | Magical Vestments (60) | 5, 1 better for each 3 levels above 5 |
-  | Flesh Armor (59) | 10 less its level, or less the strength in its record without one |
+  | Flesh Armor (59) | 10 less the strength in its record, or less its level where the record has none |
   | Displacement (58) | 2 better |
   | Dispelling evil (52) | 7 better against an attacker of race 14 (7AF65h) |
   | Blind (8), Slowed (47) | 4 worse each |
@@ -1589,7 +1590,7 @@ Over a screen, a talk or a typed name (`MAP_OPEN`) they are the game's.
 - **J, C, O and K** put the number of their page's button (8001h, 8002h, 8004h, 8005h) into the [game menu's
   word](#the-game-menu), so the Loader opens the page as after a click, and are made `KEY_NONE` (FFFFh), which `OUR_KEY` takes. With the
   Loader silent for 5 seconds they are the game's again: O opens the overhead map.
-- **W, A, S and D** are made the arrow keys, but in a fight (`PP_FIGHTING`), where W is Wait and A the animations. The game takes a step for
+- **W, A, S and D** are made the arrow keys, but in a fight (`PP_FIGHTING`), where W is Wait and A does nothing. The game takes a step for
   each key it reads and knows no keys held together, so two of them make no diagonal, as two arrows make none. In Dark Sun Recompiled a held
   walk key's repeats reach the game at least 220 ms apart, on the map outside a fight (`walks_on` in its `runtime/host.c`), as DOS
   repeats it.
@@ -1597,6 +1598,10 @@ Over a screen, a talk or a typed name (`MAP_OPEN`) they are the game's.
   it opened the page closes nothing.
 - **The game's C**, which opened the spells, is taken out: its place in the table of letters leads to the routine's end
   (`gamepatch.spell_key`), so C on the inventory does nothing either. U opens them.
+- **F6 switches the animations, and A no more** (Daaki, 2027-01-01). Both led to one toggle (SL 715CDh, the flag `DS:11ACh`; the sequel 79BD4h, `DS:1437h`)
+  in the table of the map's keys. A's two places lead to the routine's end now (`gamepatch.animation_key`). In Shattered Lands another table of keys is
+  asked first (1BC5Bh) and had F6 too, only to draw the view again, so F6 never came to the toggle; its place there leads where a key the table hasn't
+  got goes (`animation_key_f6`).
 
 Tests: `test_map_keys.py`, `test_pagescreen.py`.
 
@@ -1758,6 +1763,11 @@ pointer is the walk arrow (`DS:11B8h` 1, the sequel's `1440h`): with the eye (2)
 stands still until the player puts the arrow back. `MAP_TURN_FAR` (DSCLOG's tail, from `SPREAD_TICK` in the map's main
 loop) and DSCLOG2's `SPREAD_CALL` put it back in such a turn by the game's own routine (`0AC0:D597h`; `18C9:2535h`,
 1 the mode asked). An item held (3) or an aim (5) is left, and the turn waits for it.
+
+**After a rest or a wait** the eye becomes the walk arrow the same way (both games, always on): the game's clock stands while the eye
+is up, and a party has to look at the fire ring to rest. `REST_PRE`, where every rest and wait begins, sets `REST_DUE` (2) in
+`SPREAD_DUE`, and the next pass of the map's main loop with the map back on the screen (after the ring's menu, a talk that the rest brought or a
+level's windows) takes it. Only the eye is changed. A rest refused in a fight leaves no note, and **Move on.** in the ring's menu leaves the eye. Tests: `tests/test_fight_end.py`.
 
 **It stays as the player set it** (`computercontrol.py`, both games, always on). In the same byte 40h locks the setting while Berserk, Charmed,
 Confused or Afraid holds the member (the sequel's 7 and 102, 20, 21 and 35). The end of one cleared 20h and 40h, and in the sequel the end of
@@ -1957,7 +1967,7 @@ holds the policy; DSCLOG has two small parts, `QS_KEY` and `SAVE_TICK`.
 
 **The game's own keys.** On the map the game reads F1 (the SAVE window, the game going on
 after), F2 (the LOAD window), F3 (quit), F4 (music on and off) and, from its key table at
-DSUN.EXE 1BC5Bh, F5, F6, F9 and F10. F5 (1B811h) draws the view again and nothing else; F9 (an
+DSUN.EXE 1BC5Bh, F5, F6, F9 and F10. F5 (1B811h) draws the view again and nothing else, as F6 did ([above](#a-key-opens-a-screen-and-closes-it-again)); F9 (an
 overlay's entry, 810DCh) breaks the camp the game's rest routine at 80Fxxh makes (the party's
 creature records' +1Dh 4, a fire and bedrolls put on the map), and does nothing otherwise. Neither
 showed anything on the map in the pens. So F5 and F9 are the two keys, and while the party camps
@@ -2115,7 +2125,7 @@ The painting is the inventory's ([the paintings](DEVELOPMENT-GRAPHICS.md#the-cre
 from the figure and the classes, and takes the game's own picture when the file has none). It stands on the inventory's parchment (BMP 13005, each game's
 own), made the panel's size by leaving out some of its plain middle, so the torn edges are whole. Most of the sequel's own
 paintings have a box of that parchment painted in; the copy has them cut out (`cut_out`), here and on the inventory. "Male" and the race share a line when the
-panel has room for it; with three classes the lines are 7 pixels apart, not 8. The 40 places kept cost 960 bytes in
+panel has room for it; with three classes the lines are 7 pixels apart, not 8. The places kept (`LC_MOST`: 30 in Shattered Lands, 40 in the sequel) cost 24 bytes each in
 the helper's tail, and nothing in the 64 KB segment but its stub.
 
 ## More characters

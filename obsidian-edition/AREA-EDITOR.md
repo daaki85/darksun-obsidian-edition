@@ -672,8 +672,8 @@ them. Choose **Story → Quests** to add your own.
    and `set Ring back`. The editor offers to make each new one.
 2. On **Quests**, choose **New** and give the quest a **Name**. **Place** is
    shown beside it. Leave it empty for the map's own name.
-3. **While open, the Journal says** tells what the party was asked, and no
-   more than they know. **Once finished, it says** tells how it ended.
+3. Under **While open, the Journal says**, write what the party was asked, and no
+   more than they know. Under **Once finished, it says**, write how it ended.
 4. **Open once any of these is set** takes `Asked`. **Finished once any of
    these is set** takes `Ring back`. Put commas between several.
 5. **Steps to count** is for progress. With `Ring found, Hides 3` the
@@ -716,10 +716,18 @@ Journal also heads what was said on your map with the map's name.
 | weight | what it weighs |
 | power | the spell a worn item puts on its wearer, or the score it raises |
 | charges | how many uses it has, or how much a power raises a score (below) |
+| shine | the color a magic item shines in: fire, green, violet, blue, gold, red or silver, or no shine |
+| shine moves | how the shine moves on Dark Sun Recompiled (below) |
 
 Where you choose by name, the first row shows what the stock item has. In Shattered Lands a power can raise a score
 instead of casting a spell. Charges of 1 to 15 are then added to
 the score, and 16 to 31 make it at least that.
+
+An item with a bonus above 0 or a power is magic, and its picture shines in the game like any other magic item's. Left
+alone, the shine has the picture's color. **No shine** is for an item whose magic should stay a secret until somebody looks at it.
+On Dark Sun Recompiled, **Running glint** sends a light along the item, and **Color's movement** lets fire flicker, blue ripple, violet swell and
+fade, and green spark, as on the mod's named items. Gold sparks, red swells and silver ripples. Left alone, a weapon or armor has
+the glint, and a ring, gem or potion twinkles. DOSBox has the games' simple shimmer in four colors: it shows gold and red as fire, and silver as blue.
 
 The Druid's Grey's Scale on the Grey Isles has stock item 1033, material metal, ac 3,
 bonus 2, the power Resist Fire and **grey-scale** for both picture and worn look. In Wake of
@@ -764,8 +772,8 @@ Type part of a name to narrow the list, or type **mod** to see the mod's.
 - In a talk the mod's items go by name: `give mod/Headsman +2, metal`. They need
   **New items** on the Loader's Options tab. While it is off, the party finds a
   plain item of the same kind instead.
-- A few items share a picture, and the game tells them apart by it. `if has` then
-  answers for either of them.
+- `if has` knows an item by the number of its picture. If two items share a
+  picture, it answers for either of them.
 
 ### Chests, shops and what a foe carries
 
@@ -954,8 +962,9 @@ After three blades the guard offers the gate. The speaker needs at least
 Strength plus two. If they fail, talk again to try again.
 
 The list beside the text shows each line and where its answers go.
-Click a line to edit it. You can write up to 128 lines with up to eight
-answers each. For a message after a fight, put `if dead Raiders` above
+Click a line to edit it. You can write up to 128 lines with up to 20
+answers each, of which at most eight can show at once. If every answer has a test, the editor adds a "Goodbye.",
+which is one of the eight. With more than twelve different tests on a line, all its answers count. For a message after a fight, put `if dead Raiders` above
 the message on a trigger. Give every enemy in that fight the group
 name `Raiders`. The editor adds a counter for their deaths.
 
@@ -982,7 +991,9 @@ named, so play those with [Test from here](#try-it-from-any-square).
 
 ![Try the talk: handing over the third blade, with the story and the party's items on the right](docs/area-editor/try-the-talk.png)
 
-### Every instruction
+<a id="every-instruction"></a>
+
+### The common instructions
 
 These go under a line, an answer or a trigger, one to a row, as those in the
 examples above do. **Add** writes most of them for you.

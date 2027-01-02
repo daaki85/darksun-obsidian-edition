@@ -181,6 +181,9 @@ class BoxTests(unittest.TestCase):
                     (launch.RICH_SETTING, "Dark Sun Recompiled"): env.get("DS_WIDE_RICH") != "0",
                     (launch.SUN_SETTING, "Dark Sun Recompiled"): env.get("DS_WIDE_SUN") != "0",
                     (launch.RELIEF_SETTING, "Dark Sun Recompiled"): env.get("DS_WIDE_RELIEF") != "0",
+                    (launch.HD2D_SETTING, "Dark Sun Recompiled"): env.get("DS_HD2D") == "2",
+                    (launch.STEREO_SETTING, "Dark Sun Recompiled"): env.get("DS_SOUND_STEREO") != "0",
+                    (launch.ECHO_SETTING, "Dark Sun Recompiled"): env.get("DS_SOUND_ECHO") != "0",
                     (launch.FPS_SETTING, "Dark Sun Recompiled"): env.get("DS_FPS", "").startswith("1"),
                     (launch.FULL_LOG_SETTING, "Dark Sun Recompiled"): env.get("DS_LOG") == "full"})
         with mock.patch.object(launch, "recompiled_now", return_value=None), mock.patch.dict(os.environ):

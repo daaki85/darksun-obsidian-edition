@@ -31,19 +31,19 @@ This copies each file first as well, with `.48H` at the end. The next start from
 
 1. In the Loader, open **Options**, then **Wake of the Ravager**, and press **Take the party to Wake of the Ravager...**.
 2. Choose the Shattered Lands save with your party in it. The window opens the folder with your newest save. In [**Named saves**](LOADER.md#named-saves), look for the name you gave it. In [the game's saves folder](SAVES.md#where-your-saves-are) you see files instead. The number is the line in the save window: `SAVQ` files are the QUICK page, `SAVE` files are page 1, and `SAVB`, `SAVC` and `SAVD` files are pages 2 to 4. The save itself isn't changed.
-3. The Loader asks before it goes on. If Wake already has characters with the same names, the question lists them: **Yes** replaces them with this party, **No** keeps them and adds the party beside them, and **Cancel** stops.
+3. The Loader asks before it goes on. If Wake already has characters with the same names, the question lists them: **Yes** replaces them with this party, **No** keeps them and adds the party beside them, and **Cancel** stops. Each member of your party replaces only one of them: if Wake has two characters of one name and you bring one, the second stays, but if you bring two, both are replaced.
 4. Wait up to half a minute. Then a window lists what came across.
 5. Start Wake from the Loader and choose **CREATE CHARACTERS**. Right-click an empty place, choose **ADD**, click a name and press the **ADD** button. Do this for everyone in the party. Then close the window with the arch at its lower right, and press **START GAME**.
 
 **Playing on Dark Sun Recompiled?** Its own menu has the same button: **Obsidian Loader**, under **Transfer a party**. The **SSI transfer** beside it is for a party that never played with the mod. It turns the mod's items into money bags.
 
-The Loader can use 16 places of Wake's list for a transfer, and the four characters who come with Wake take four of them. If too few places are free, nothing is changed: delete some characters in Wake, then try again. The Loader also keeps the list as it was, as `CHARSAVE.GFF.BAK`, then `.BAK-2` and so on.
+The Loader can use 16 places of Wake's list for a transfer, and the four characters who are on Wake's ADD list from the start take four of them. They aren't [the four you play without making a party](#the-sequels-ready-made-party). If too few places are free, nothing is changed: delete some characters in Wake, then try again. The Loader also keeps the list as it was, as `CHARSAVE.GFF.BAK`, then `.BAK-2` and so on.
 
 ### What comes with you
 
-- **Your characters**, with their spells, powers, [kits](KITS.md#in-wake-of-the-ravager) and [chosen weapons](WEAPON-SPECS.md#in-wake-of-the-ravager). Three to twelve months pass between the games, so some of them may be [a year older](CHARACTERS.md#ages). The dead stay dead.
+- **Your characters**, with their spells, powers, [kits](KITS.md#in-wake-of-the-ravager) and [chosen weapons](WEAPON-SPECS.md#in-wake-of-the-ravager). Four spells stay behind, because Wake hasn't got them: Monster Summoning I, II and III and Black Tentacles. Three to twelve months pass between the games, so some of them may be [a year older](CHARACTERS.md#ages). The dead stay dead.
 - **Experience**, up to Shattered Lands' limit: 749,999 points for one class, 374,999 in each of two or 249,999 in each of three. A human who changed class can bring that much in both classes together, so what the old class's levels cost is taken off the limit. The list at the end tells you what stayed behind.
-- **Money.** The party's coins are divided equally among you, and the first of you takes any left over. Add everyone before you press START GAME: whoever joins after the first day brings no money. Your coins replace the 5,000 that a new game starts with.
+- **Money.** The party's coins are divided equally among you, and the first of you takes any left over. Add everyone before you press START GAME: whoever joins after the first day brings no money. Your coins replace the 5,000 that a new game starts with. If the party has already spent or earned something, they are added to what it has.
 - **Gear.** Weapons, armour and magic items keep their powers. A scroll becomes Wake's scroll or spellbook of the same spell. Quest items, and scrolls of spells that Wake hasn't got, become keepsakes, which you can only carry and sell. You can still read letters: right-click one and press **USE**. Only weapons made by a spell stay behind. [What becomes of each item](ITEMS-RAVAGER.md#shattered-lands-items-in-the-sequel) (spoilers).
 - **Your story.** The people in Wake don't speak of what you did in Shattered Lands. Maps that players make for Wake can.
 
@@ -57,7 +57,7 @@ If you press **START GAME** before you have made any characters, you play these 
 
 | Character | Chosen weapons | With kits |
 |---|---|---|
-| **Gerakis**, half-giant gladiator | He has a weapon spec in the long sword, the gythka and the trikal. | He has **Wild Fighting**, as in Shattered Lands. |
+| **Gerakis**, half-giant gladiator | He has a weapon spec in the long sword, the double spear and the trikal. | He has **Wild Fighting**, as in Shattered Lands. |
 | **Thy'rokh**, thri-kreen fighter and fire druid | He has a weapon spec in the gythka. It is already mastery, because he is a 6th-level fighter. | He has a **Grove Warden's AC**, which is 1 better for every 3 druid levels. |
 | **Terrannus**, human earth cleric | He has weapon expertise with the long sword, from his kit. | He is a **Crusader**, so he has a warrior's THAC0 and extra attacks with the long sword. Like any Crusader, he has one spell slot fewer at each spell level. |
 | **Ar'Anda**, elf preserver, psionicist and thief | She has none. | She hides like an **Elven Shadow-walker**, so daylight never halves her chance. She can also **cast in light armour** (leather, hide or silk). Other preservers with several classes can't. |
@@ -69,7 +69,7 @@ The **Effects** screen lists what each of them has. Ar'Anda holds **Shadowseeker
 Saving and loading work [as in Shattered Lands](PLAYING-WITH-THE-MOD.md#saving-and-loading), quick saves and autosaves too. Two things differ:
 
 - **F5** is the quick save. In the original game it turned the sound effects on and off. That switch is in the game menu now.
-- The Loader keeps [copies of your saves under their names](LOADER.md#named-saves) in a separate folder for Wake, **Named saves (Wake of the Ravager)**. If you put one back while Wake is running, start the game again to see it.
+- The Loader keeps [copies of the saves on pages 1 to 4 under their names](LOADER.md#named-saves) in a separate folder for Wake, **Named saves (Wake of the Ravager)**. If you put one back while Wake is running, start the game again to see it.
 
 ![Wake of the Ravager's load window opened with F9 on the QUICK page (its button greyed): two quick saves named by the date and time, Quick - 15 Octavus, 08:04 and 08:06, the newest chosen, and the PAGE 1 to PAGE 4 and QUICK buttons under LOAD and EXIT](docs/ravager-save-pages.png)
 
@@ -92,7 +92,7 @@ Most of the mod works the same way in both games, [the keys](PLAYER-GUIDE.md#the
 - **Hiding.** Tyr's streets, the forest, the Jann's desert, the Silt Sea Islands, the Clouds and Limbo count as the open sky. [Ranger Boots](ITEMS-RAVAGER.md#other-worn-items-in-the-sequel) help you to move silently and the [Drakeclaw Glove](ITEMS-RAVAGER.md#shields-and-gloves-in-the-sequel) to climb.
 - **Picking pockets.** A cleric who is also a thief can't do it in Wake: the USE screen has room only for Turn Undead.
 - **Two books.** Read the Tome of Understanding and the Manual of Quickness in Action **during a fight**, on their reader's turn. Right-click the book in the pack, then click its icon.
-- **Spells.** Lower Resistance lasts ten rounds and one more for each level. Heat Exhaustion lasts ten rounds for each level. An item that casts Focus Heat deals 2d6+6 damage.
+- **Spells.** Lower Resistance lasts ten rounds and one more for each level. Heat Exhaustion lasts ten rounds for each level. An item that casts Focus Heat deals 2d6+6 damage, or half with a save.
 - **Scrolls that teach** are spellbooks here. [Some defilers](#other-deadlines-and-encounters) may drop one.
 
 ## Places and deadlines
@@ -103,16 +103,16 @@ Most of the mod works the same way in both games, [the keys](PLAYER-GUIDE.md#the
 
 - For the forest, take the road to Humbleton, which is two hours from Tyr. For the Jann Oasis, ask the caravan master at Tyr's main gate. The caravan takes ten days, and ten more to come back.
 - You can rest at a fire ring, or in a room that you have paid for [at an inn](MAGIC.md#resting).
-- Shops take 10% off on festival days. Some shopkeepers have another reason to lower the price: Tasarla does it for friends of the Veiled Alliance. That comes on top of the discount for your leader's Charisma.
+- Shops take [up to 10% more off](PLAYING-WITH-THE-MOD.md#shops) on festival days. Some shopkeepers have another reason to lower the price: Tasarla does it for friends of the Veiled Alliance. That comes on top of the discount for your leader's Charisma.
 
 ### Tyr at night
 
 This happens only with the option [Day and night](PLAYING-WITH-THE-MOD.md#day-and-night) on, between 18:00 and 06:00.
 
-- **Feyrs.** Once a night one to four feyrs hunt in Tyr, near the Pyramid, in the middle street or on the south road. Each has 18 HP and AC 2, bites for 1d4 and is worth 975 XP. If you fail a save against spells, you flee from them for 2d6 rounds.
+- **Feyrs.** Once a night one to four feyrs hunt in Tyr, near the Pyramid, in the middle street or on the south road. Each has 18 HP and AC 2, bites for 1d4 and is worth 975 XP. If you fail a save against spells, which has +2 here, you flee from them for 2d6 rounds.
 - **The Great Feyr.** Every third night, but never the first time, one Great Feyr comes instead. It has 100 HP, AC −2 and four bites for 2d6, and is worth 13,000 XP.
 - At dawn those that are left disappear, and give no XP. Once the Mistress of the Garden is dead, no more come.
-- **Shadow Square.** Elves dance there, while the usual shops and quests go on. The Elven Gambler bets you 5, 20 or 50 ceramic pieces on two dice each, and wins a tie. South of the fire, the Night Trader sells [twelve things](ITEMS-RAVAGER.md#scrolls-spellbooks-bracelets-potions-and-fruit-in-the-sequel), new ones each evening. If you attack one elf, they all run. They come back at night, once you have been there by day.
+- **Shadow Square.** Elves dance there, while the usual shops and quests go on. The Elven Gambler bets you 5, 20 or 50 ceramic pieces on two dice each, and wins a tie. South of the fire, the Night Trader sells [twelve things](ITEMS-RAVAGER.md#scrolls-spellbooks-bracelets-potions-and-fruit-in-the-sequel). What you buy is there again the next evening. If you attack one elf, they all run. They come back at night, once you have been there by day.
 
 ### House Gazit
 
@@ -137,14 +137,14 @@ You have two deadlines on the game's clock, and both depend on the [difficulty](
 | In the core | 4 hours | 3 hours | 2½ hours | 2 hours |
 | The escape | 90 minutes | 75 minutes | 60 minutes | 45 minutes |
 
-The screen flashes red after each quarter of the time. Every second left at the end earns 4 experience points. On the way back through the temple you have half an hour more.
+The screen flashes red after each quarter of the time. When you come back to the temple, you have half an hour to get out, however much time you had left. Every second that was left in the core, and every second left at the end, earns 4 experience points.
 
 ### Other deadlines and encounters
 
 - Kell needs four hours for the crystal sword, and Elovan four hours for the gloves. Zydeko's scrolls and Xarax's potions take 8 to 36 hours.
 - Romila waits for you for 15 minutes once the Lord Warrior's men have fallen.
-- The Pay Schedule is in old writing. A thief may be able to read it. Anyone else needs an Intelligence of 17 or more and some luck, but can look again as often as they like. The story doesn't depend on it.
-- A thief who reads the old records on Zydeko's scroll shelf earns 500 experience points and a scroll of Stone Skin.
+- The Pay Schedule is in old writing. A thief may be able to read it. Anyone who can't, a thief too, needs an Intelligence of 17 or more and some luck. You can look again as often as you like. The story doesn't depend on it.
+- The first thief who reads the old records on Zydeko's scroll shelf earns 500 experience points and a scroll of Stone Skin.
 - [The strongest spells](FEATURES.md#the-enemies-strongest-spells) come from wizards of level 14, templars of level 15 and the Lord Warrior.
 - The defilers who may drop a spellbook are the Lord Warrior, El, Fermin, the Pyramid's defilers, the yuan-ti, Solurnis and Raenika.
 

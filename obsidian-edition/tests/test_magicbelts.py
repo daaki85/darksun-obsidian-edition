@@ -49,7 +49,7 @@ class MagicBeltsTests(unittest.TestCase):
         back = self.equipped(worldgear.BACK_GIRDLE_ITEM)
         gold = self.equipped(worldgear.URNST_GIRDLE_ITEM)
         self.assertEqual(back["belt"], (game.BACK_GIRDLE_TYPE, 0, sg.MAGIC, sg.BLUE_GLOW))
-        self.assertEqual(gold["belt"], (game.URNST_GIRDLE_TYPE, 0, sg.MAGIC, sg.BLUE_GLOW))
+        self.assertEqual(gold["belt"], (game.URNST_GIRDLE_TYPE, 0, sg.MAGIC, sg.shine_of(sg.BLUE_GLOW, False, "gold")))
         a, b = [self.difference(300, "Warrior", 0, gear) for gear in (back, gold)]
         band = {(x, 14) for x in range(5, 15)}
         for points in (a, b):
@@ -64,7 +64,7 @@ class MagicBeltsTests(unittest.TestCase):
                     len(r.data) == game.ITEM_SIZE and
                     struct.unpack_from("<H", r.data, game.ITEM_TYPE)[0] == sg.MIGHT_BELT)
         gear = self.equipped(item)
-        self.assertEqual(gear["belt"], (sg.MIGHT_BELT, 0, sg.MAGIC, len(sg.GLOWS) + sg.FIRE_GLOW))  # (an item with a story: shines.py)
+        self.assertEqual(gear["belt"], (sg.MIGHT_BELT, 0, sg.MAGIC, sg.shine_of(sg.FIRE_GLOW, True, "gold")))  # (an item with a story: shines.py)
         values = self.difference(300, "Warrior", 0, gear).values()
         self.assertIn(sg.BUCKLE, values)
         self.assertTrue(set(values).intersection(sg.GLOWS[sg.FIRE_GLOW]))
