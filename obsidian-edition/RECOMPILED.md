@@ -244,6 +244,9 @@ one. DOSBox doesn't use these options. All of them are on at first, except where
   your screen can show. **Game** is how many new ones the game made in that second: up to about 70 while the party walks, and few when little moves.
   **F12** switches them on and off while you play, and so does a controller's left stick pressed with RT held. That lasts until you click
   this option again.
+- **Stereo sound**: you hear each attack, scream and spell from the left or the right, where it happens in the picture. Those farther away are
+  quieter. Music, talk, doors and menus stay in the middle. Without it, every sound comes from the middle, as loud near as far away.
+- **Underground echo**: sounds echo a little in caves, mines, tunnels and sewers. Outdoors and in houses they don't.
 - **MT-32 ROMs** (none): the Roland MT-32 was a music device. If you have its ROM files, **Choose a folder...** plays the music as it did.
   **No ROMs** forgets the folder.
 - **GUS patches** (none): Shattered Lands also came with music for the Gravis UltraSound card, which needs that card's patch files (`.pat`).

@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Stereo sound and an underground echo** (both games, on Dark Sun Recompiled, branch `claude/stereo-and-echo`; Daaki's card, 2027-01-02)
+
+- **New**: attacks, screams and spells are heard from their side of the picture, and those farther away are quieter. Sounds echo a little in caves, mines,
+  tunnels and sewers. Options has a switch for each, **Stereo sound** and **Underground echo**, both on. Dark Sun Recompiled does the work
+  (`runtime/sound_place.c` there). ElWardoLoco's decompile gave the list of the games' places that play a sound.
+
 **"Pehtucl is dead." has to be worked out** (Shattered Lands, branch `claude/mirlon-directions-check`; Daaki's idea and card, 2027-01-01)
 
 - **Changed**: Mirlon can be told of Pehtucl's death only once the party has heard his directions and seen that they lead to Pehtucl's room. Whoever is talking makes one Intelligence

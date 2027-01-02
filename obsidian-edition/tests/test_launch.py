@@ -312,14 +312,14 @@ class LaunchTests(unittest.TestCase):
         (or a variable set by hand) decides otherwise."""
         base = {"PATH": "x"}
         self.assertEqual(launch.recompiled_switches_env({}, base), base)
-        on = {launch.WIDE_VIEW_SETTING: True, launch.GLIDE_SETTING: True, launch.LIGHT_SETTING: True, launch.LIFT_SETTING: True, launch.RICH_SETTING: True, launch.SUN_SETTING: True, launch.RELIEF_SETTING: True, launch.ZOOM_SETTING: "",
+        on = {launch.WIDE_VIEW_SETTING: True, launch.GLIDE_SETTING: True, launch.LIGHT_SETTING: True, launch.LIFT_SETTING: True, launch.RICH_SETTING: True, launch.SUN_SETTING: True, launch.RELIEF_SETTING: True, launch.STEREO_SETTING: True, launch.ECHO_SETTING: True, launch.ZOOM_SETTING: "",
               launch.RIM_SETTING: "", launch.FPS_SETTING: False, launch.FULL_LOG_SETTING: False}
         self.assertEqual(launch.recompiled_switches_env(on, base), base)
-        env = launch.recompiled_switches_env({launch.WIDE_VIEW_SETTING: False, launch.GLIDE_SETTING: False, launch.LIGHT_SETTING: False, launch.LIFT_SETTING: False, launch.RICH_SETTING: False, launch.SUN_SETTING: False, launch.RELIEF_SETTING: False,
+        env = launch.recompiled_switches_env({launch.WIDE_VIEW_SETTING: False, launch.GLIDE_SETTING: False, launch.LIGHT_SETTING: False, launch.LIFT_SETTING: False, launch.RICH_SETTING: False, launch.SUN_SETTING: False, launch.RELIEF_SETTING: False, launch.STEREO_SETTING: False, launch.ECHO_SETTING: False,
                                               launch.ZOOM_SETTING: "4", launch.RIM_SETTING: "15",
                                               launch.FPS_SETTING: True, launch.FULL_LOG_SETTING: True}, base)
-        self.assertEqual({k: env[k] for k in ("DS_WIDE", "DS_WIDE_GLIDE", "DS_WIDE_LIGHT", "DS_WIDE_LIFT", "DS_WIDE_RICH", "DS_WIDE_SUN", "DS_WIDE_RELIEF", "DS_WIDE_ZOOM", "DS_RAV_RIM_HZ", "DS_FPS", "DS_LOG")},
-                         {"DS_WIDE": "0", "DS_WIDE_GLIDE": "0", "DS_WIDE_LIGHT": "0", "DS_WIDE_LIFT": "0", "DS_WIDE_RICH": "0", "DS_WIDE_SUN": "0", "DS_WIDE_RELIEF": "0", "DS_WIDE_ZOOM": "4", "DS_RAV_RIM_HZ": "15",
+        self.assertEqual({k: env[k] for k in ("DS_WIDE", "DS_WIDE_GLIDE", "DS_WIDE_LIGHT", "DS_WIDE_LIFT", "DS_WIDE_RICH", "DS_WIDE_SUN", "DS_WIDE_RELIEF", "DS_SOUND_STEREO", "DS_SOUND_ECHO", "DS_WIDE_ZOOM", "DS_RAV_RIM_HZ", "DS_FPS", "DS_LOG")},
+                         {"DS_WIDE": "0", "DS_WIDE_GLIDE": "0", "DS_WIDE_LIGHT": "0", "DS_WIDE_LIFT": "0", "DS_WIDE_RICH": "0", "DS_WIDE_SUN": "0", "DS_WIDE_RELIEF": "0", "DS_SOUND_STEREO": "0", "DS_SOUND_ECHO": "0", "DS_WIDE_ZOOM": "4", "DS_RAV_RIM_HZ": "15",
                           "DS_FPS": "1 since 0", "DS_LOG": "full"})
         for shown in (True, False):  # (its box clicked: F12's choice from before is over)
             clicked = {launch.FPS_SETTING: shown, launch.FPS_SINCE: 1234}

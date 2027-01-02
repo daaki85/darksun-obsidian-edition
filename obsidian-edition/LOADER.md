@@ -200,6 +200,8 @@ Dark Sun Recompiled uses none of these. They are greyed out if you opened the Lo
 | Map zoom at the start | the last one used | next start | 2x, 3x, 4x or 5x: [Recompiled](RECOMPILED.md#its-options) |
 | Wake of the Ravager's map edge | every frame | next start (of the sequel) | [Recompiled](RECOMPILED.md#its-options) |
 | Show FPS: shows the frames per second in the corner of the picture. F12 turns it on or off while you play. | off | next start | [Recompiled](RECOMPILED.md#its-options) |
+| Stereo sound: you hear attacks and spells from their side of the picture. Those farther away are quieter. | on | next start | [Recompiled](RECOMPILED.md#its-options) |
+| Underground echo: sounds echo a little in caves, tunnels and sewers | on | next start | [Recompiled](RECOMPILED.md#its-options) |
 | MT-32 ROMs | none (then the `mt32roms=` line of the program's `dsun.ini` decides) | next start | **Choose a folder...**, **No ROMs**: [Recompiled](RECOMPILED.md#its-options) |
 | GUS patches | none (then the `guspatches=` line of the program's `dsun.ini` decides). This is for Shattered Lands only, because Wake of the Ravager's music is on its CD | next start | **Choose a folder...**, **Choose a .cfg file...**, **No patches**: [Recompiled](RECOMPILED.md#its-options) |
 | Full log: writes every line to dsun.log, for a bug report. The file grows large. | off | next start | [Recompiled](RECOMPILED.md#its-options) |
