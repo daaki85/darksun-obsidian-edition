@@ -27,6 +27,10 @@ Part of the playtest guide's [research recipes](RESEARCH.md): read the [startup 
 - **A sound under the music, on Recompiled** ([log](logs/2026-12-26-draj-three-stories.md)): `soundheard.py $PT_AUDIO A B 72 53 36` takes the
   sounds by number out of the game's files. r is 0.15 to 0.25 for the one played and 0.03 or less for the others. `--dosbox` for a recording of
   DOSBox's, where r is near 1, and `--rav` for the sequel's sounds.
+- **Stereo and echo, on Recompiled** ([log](logs/2027-01-02-stereo-and-echo.md)): start it with `DS_SOUND_STATS=1`, and its log has each sound with its place, whether
+  it rings, and the picture's middle. `soundsides.py WAV LOG` compares them with a recording by `--wav`. The FM music hides the effects: its two ears differ by
+  half a sample, so right minus left is never 0. Silence it in a copy of the program first (FM and CD set to 0 in `audio.c`'s `render`, never committed).
+  `PT_AUDIO`'s file runs faster than the clock, so a time in the log isn't a place in it; `--wav` keeps step.
 - **The recompiled program's sound into a file**: `PT_AUDIO=FILE` before `start_recomp.sh` (`loadsave.sh` with `PT_TARGET=recomp`) or `ravload_recomp.sh`, as for
   DOSBox: raw 16-bit stereo at the program's **49,716 Hz** (`soundlevels.py --rate 49716`; in the sequel `--pid $(cat $WORK/dsun.pid)` too).
   - The program's `--wav FILE` writes an empty file while a sound device is open.

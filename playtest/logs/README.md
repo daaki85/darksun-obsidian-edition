@@ -1081,6 +1081,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2027-01-01](2027-01-01-bags-open-in-time.md) | Bags that stood shut for 0.65 seconds on Recompiled instead of 0.2, timed in both games |
 | [2027-01-01](2027-01-01-round-four-faults.md) | Codex's faults of round 4: the recap's kill after a resisted punch, a second Loader's armor, the wrong folder, and the boxes of Meteor Metal and the Rainbow bow |
 | [2027-01-02](2027-01-02-spellthorn.md) | Spellthorn, once Thornwall: an old save, Alagorn's story and the item box in both games |
+| [2027-01-02](2027-01-02-stereo-and-echo.md) | Stereo sound and the underground echo on Recompiled, both games |
 
 ## files/
 
