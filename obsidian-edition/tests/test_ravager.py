@@ -85,7 +85,7 @@ class TableTests(unittest.TestCase):
         for p in ravager.PATCHES:
             if p.name not in sl or (p.original, p.replacement) != (sl[p.name].original, sl[p.name].replacement):
                 own.add(p.name)
-        self.assertEqual(own - {p.name for p in idle.patches(True) + oldclass.patches(True) + computercontrol.patches(True)}, {"dual_spells", "view_dam_plus", "list_card_draw", "list_card_open", "list_card_read", "list_card_row", "shape_over", "shape_leave", "shape_hit_use", "shape_hit_bar", "shape_item", "shape_put", "shape_kreen", "shape_poison", "pp_turn", "shape_blast", "mastyrial_class", "resist_class_magic", "resist_class_16",  # (DSCLOG2's own site number)
+        self.assertEqual(own - {p.name for p in idle.patches(True) + oldclass.patches(True) + computercontrol.patches(True)}, {"dual_spells", "view_dam_plus", "list_card_draw", "list_card_open", "list_card_read", "list_card_row", "turn_info_ask", "turn_info_pass", "turn_info_icon", "shape_over", "shape_leave", "shape_hit_use", "shape_hit_bar", "shape_item", "shape_put", "shape_kreen", "shape_poison", "pp_turn", "shape_blast", "mastyrial_class", "resist_class_magic", "resist_class_16",  # (DSCLOG2's own site number)
                                "purchase_refused", "prayer_side", "prayer_side_save", "strength_of_one_sheet", "strength_of_one_read", "strength_of_one_take", "fight_member_record", "hold_ends", "script_save_sign", "spell_key_c", "animation_key_a",
                                "sunray_saved", "magma_golem_fire", "target_sides", "target_picked", "target_entranced", "target_sanctuary", "target_level",
                                "target_saves", "plan_of_thing", "free_strength", "tarr_locals", "tarr_facing", "tarr_turns", "scene_wait", "tarr_pictures", "tarr_pictures2", "tarr_pictures3", "blow_shell", "spell_no_caster", "spikes_slow", "item_moves", "spike_growth_full", "save_list_ten",
@@ -1203,6 +1203,7 @@ class GameFileTests(unittest.TestCase):
                              | set(menuwindow.rav_chunks(game))  # the bigger game menu,
                              | set(addlist.rav_chunks(game))  # the ADD list's card,
                              | set(lightslot.chunks(game))
+                             | {("SPIN", 1000)}  # Turn Undead's description,
                              | {("ICON", icons.PICK_ICON)}  # the Pick Pockets button's purse,
                              | {("ICON", icons.RAV_PICK_POINTER)}  # the pointer while a pick is ready,
                              | {("ICON", 3050), ("ICON", 3051), ("ICON", 3052)}  # the spell arrows' buttons,

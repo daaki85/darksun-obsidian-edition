@@ -12,7 +12,10 @@ CR_WEAPONS; weaponpages.py draws it); once the window is closed, and before it i
   (a fire cleric's long sword obsidian), with its picture and name; the short sword and the axe
   are the Loader's own, of bone (the game has no short sword but Kurzak's, Shadowseeker, and only
   a metal axe). A bow, sling or staff sling goes to the missile slot, and a bow comes with
-  arrows; a weapon in both hands sends the starting shield to the backpack.
+  arrows; a weapon in both hands sends the starting shield to the backpack;
+- a thri-kreen, whom the game gives a chatkcha and nothing else, whatever its class (DSUN 67213h), gets
+  the same plain weapon beside it (Daaki's card, 2027-01-02; the sequel's ravfirstweapon.py does so too):
+  in the right hand, or in the missile slot with the chatkcha moved to the backpack.
 
 With kits (kit_gear), the game's starting gear fitted to the kit, whatever the weapon rules: a
 weapon the kit forbids becomes one it allows (a Shinobi's long sword a short sword, a Brute's a
@@ -274,6 +277,38 @@ def _packed_start(item: bytes, owned) -> bool:
         and not any(other[game.ITEM_SLOT] == RIGHT_HAND for _, other, _ in owned)
 
 
+def _beside_chatkcha(gd, member: int, sheet: bytes, kinds: List[int], owned, start, read) -> List[str]:
+    """A thri-kreen's plain weapon of its first kind (START, start_weapon's) given beside the game's chatkcha:
+    lines for the log. Made once: not while it has one of that type, nor one in that slot."""
+    from . import npcitems, pickpocket, ring, startgear
+    kind, weapon = start
+    type_of = lambda item: struct.unpack_from("<H", item, game.ITEM_TYPE)[0]
+    types = [type_of(item) for _, item, _ in owned]
+    if PLAIN[kits.CHATKCHA][0] not in types or weapon[0] in types:
+        return []
+    new, slot = plain_weapon(startgear.WEAPON, kind, weapon)
+    slot = RIGHT_HAND if slot is None else slot
+    who, out = gd.creature_name(member), []
+    there = next(((i, item) for i, item, _ in owned if item[game.ITEM_SLOT] == slot), None)
+    if there is not None:
+        if type_of(there[1]) != PLAIN[kits.CHATKCHA][0]:
+            return []
+        cell = pickpocket.free_cell(gd, ring.Items(gd), member)
+        if cell is None or not pickpocket.place(gd, member, there[0], cell):
+            return []
+        out.append(f"    {who}'s {gd.item_name(struct.unpack_from('<H', there[1], game.ITEM_NAME)[0])} goes into the backpack")
+    if not npcitems.add_to(gd, member, new, slot):
+        if there is not None:  # (as it was)
+            pickpocket.place(gd, member, there[0], slot)
+        return []
+    if kind == BOW:
+        npcitems.add_to(gd, member, arrows(new), AMMO_SLOT)
+        bow_ahead(gd, member)
+    material = MATERIALS.get(read(weapon[0])[8] & 0x4F, "")
+    return [f"{who} starts with a plain {material}{specialize.KINDS[kind]} for "
+            f"{chosen_as(game.with_specs(sheet, kinds), kinds[0] - 1)}, beside the chatkcha"] + out
+
+
 def finish_new(gd) -> List[str]:
     """The party's New characters' kinds made whole, and their starting weapons changed (the
     game's long sword in the hand, or in the backpack with the hand empty: then into the hand):
@@ -298,10 +333,15 @@ def finish_new(gd) -> List[str]:
                            game.respecced(sheet, kinds))
         read = lambda t: gd.guest.read(types + t * game.ITEM_TYPE_SIZE, game.ITEM_TYPE_SIZE)
         start = start_weapon(sheet, kinds, read) if kinds[0] else None
-        if start is None or start[1][0] == START_TYPE:
+        if start is None:
+            continue
+        owned = list(gd._worn(member))
+        if sheet[game.SHEET_RACE] == kits.THRI_KREEN:
+            out += _beside_chatkcha(gd, member, sheet, kinds, owned, start, read)
+            continue
+        if start[1][0] == START_TYPE:
             continue  # (the game's bone long sword is the one)
         kind, weapon = start
-        owned = list(gd._worn(member))
         if any(struct.unpack_from("<H", item, game.ITEM_TYPE)[0] == weapon[0] for _, item, _ in owned):
             continue  # (made already: a long sword handed over later stays one)
         for item_index, item, _ in owned:

@@ -570,6 +570,49 @@ class FinishNewTests(unittest.TestCase):
         self.assertEqual(weaponchoice.finish_new(self.gd), [])
         self.assertEqual(self.item(2)[0], weaponchoice.START_TYPE)
 
+    def kreen(self, kind, room=True):
+        """A New thri-kreen of weapon kind KIND with the game's chatkcha alone, through two passes: the first's lines
+        and every item's (type, slot)."""
+        from dsloader import kits, weaponchoice
+        self.setUp()
+        self.setup_character(kind, race=kits.THRI_KREEN)
+        self.mem[self.ITEMS:self.TYPES] = bytes(self.TYPES - self.ITEMS)
+        self.items = 0
+        chatkcha = weaponchoice.PLAIN[kits.CHATKCHA]
+        self.give(chatkcha[0], chatkcha[1], weaponchoice.MISSILE_SLOT)
+
+        def add_to(gd, creature, rec, slot=None):
+            if room:
+                rec = bytearray(rec)
+                rec[game.ITEM_SLOT] = slot
+                at = self.ITEMS + self.items * game.ITEM_SIZE
+                self.mem[at:at + game.ITEM_SIZE] = rec
+                self.items += 1
+            return room
+        with mock.patch("dsloader.npcitems.add_to", add_to), mock.patch("dsloader.weaponchoice.bow_ahead"):
+            out = weaponchoice.finish_new(self.gd)
+            if room:
+                self.assertEqual(weaponchoice.finish_new(self.gd), [])  # (made once)
+        return out, [self.item(i) for i in range(self.items)]
+
+    def test_a_thri_kreen_keeps_the_chatkcha_beside_its_weapon(self):
+        """The game gives a thri-kreen the chatkcha alone: the weapon chosen comes beside it, the long sword too, and a
+        missile weapon takes its place, the chatkcha in the backpack (Daaki's card, 2027-01-02)."""
+        from dsloader import weaponchoice
+        type_of = lambda kind: weaponchoice.PLAIN[specialize.KINDS.index(kind)][0]
+        missile, right = weaponchoice.MISSILE_SLOT, game.WEAPON_HANDS[0]
+        for kind in ("long sword", "pick", "gythka", "great axe"):
+            with self.subTest(kind=kind):
+                out, items = self.kreen(kind)
+                self.assertEqual(items, [(type_of("chatkcha"), missile), (type_of(kind), right)])
+                self.assertIn("beside the chatkcha", out[0])
+        out, items = self.kreen("bow")
+        self.assertEqual(items, [(type_of("chatkcha"), 30), (type_of("bow"), missile), (weaponchoice.ARROWS[1], weaponchoice.AMMO_SLOT)])
+        self.assertIn("goes into the backpack", out[1])
+        self.assertEqual(self.kreen("chatkcha"), ([], [(type_of("chatkcha"), missile)]))
+        for kind in ("pick", "bow"):  # (no item to be had: as it was, for a later pass)
+            self.assertEqual(self.kreen(kind, room=False), ([], [(type_of("chatkcha"), missile)]))
+
 
 class ClassGearTests(FinishNewTests):
     """weaponchoice.class_gear: a New character's starting gear its classes can't use left behind."""

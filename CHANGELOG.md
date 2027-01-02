@@ -88,12 +88,14 @@ Obsidian Edition 3.0.9 ([release notes](release-notes/v3.0.9.md)). With Dark Sun
   Mind Bar stops only spells and the two Dominations, and an enemy can save against Sanctuary.
 - **Docs: left as it was** until it is seen in play: whether Wake's Cloudkill and Blade Barrier heed a save.
 
-**Four faults from Codex's review of the manual** (both games, branch `claude/review-game-faults`; issue #2099)
+**Five faults from Codex's review of the manual** (both games, branch `claude/review-game-faults`; issue #2099)
 
 - **Fixed: Turn Undead's description** (Wake of the Ravager): a right click on its icon in USE showed Sunstrike's, a fire spell. It describes Turn Undead now, as Shattered Lands does.
 - **Fixed: a Scholar's Acid Arrow** is 1 worse to hit in Wake of the Ravager too, as the kit has it and as in Shattered Lands.
 - **Fixed: a thief with a second class** gets the bonus for CON on the tenth hit die (both games). The thief rolls ten dice, but the bonus stopped at nine. Hit points a character has already stay.
 - **Fixed: NO KIT on the creation screen** no longer keeps the kits out of use (both games): one click takes a kit in its place.
+- **Changed: a new thri-kreen's first weapon** (Shattered Lands; Daaki's card, 2027-01-02): the weapon chosen after DONE comes beside the chatkcha, as in Wake of the Ravager. Before, the
+  choice gave the training and no weapon.
 - **Dev**: new DSCLOG and DSCLOG2. Three patches of Wake's program, `turn_info_*`, bring the button's right click to the game's SPIN 1000, which its compare with an item's powers had kept it from.
 
 **Thornwall is called Spellthorn** (both games, branch `claude/spellthorn-rename`; Daaki's name and story, 2027-01-01)
