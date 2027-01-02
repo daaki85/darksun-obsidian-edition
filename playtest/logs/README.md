@@ -1085,6 +1085,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2027-01-02](2027-01-02-stereo-and-echo.md) | Stereo sound and the underground echo on Recompiled, both games |
 | [2027-01-02](2027-01-02-elderbrain-tank.md) | The Elder Brain's tank breaking at the slowed pace, in DOSBox |
 | [2027-01-02](2027-01-02-round-five-faults.md) | Codex's faults of round 5: bonus experience after switching saves, the Elder Brain's tank in the log, Not now reported as a crash, and a spell scroll's words |
+| [2027-01-02](2027-01-02-missed-save-loads.md) | Loads that the Loader missed, with a clock on the hour or whole hours ahead, in both games |
 
 ## files/
 

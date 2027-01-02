@@ -57,6 +57,14 @@ Releases, newest first (2.20.0 and older in the archive):
 [1.1.0](CHANGELOG-archive.md#pull-request-18-merged-2026-10-06) (#18),
 [1.0.0](CHANGELOG-archive.md#pull-request-12-merged-2026-10-02) (#12).
 
+## Unreleased (branch `obsidian-edition`)
+
+**XP after switching saves, the rest of it** (both games, branch `claude/missed-save-loads`; issue #2122, Codex's review of #2110)
+
+- **Fixed**: a later save of the same party still paid a bonus on its XP when the Loader missed the load and the save's clock was on the hour or whole hours ahead,
+  which looks like a wait or a road. The Loader now looks at the saves for it: one older than its last look, with the party's XP and the clock of now, was loaded.
+- **Dev**: `loadedsave.py`, `_save_loaded` in `dicelog.py`. The clock in a save is SAVE chunk 39 (Shattered Lands) or 40 (the sequel).
+
 ## Pull request #2124 ([merged 2027-01-02](https://github.com/daaki85/darksun-obsidian-edition/pull/2124))
 
 Obsidian Edition 3.0.9 ([release notes](release-notes/v3.0.9.md)). With Dark Sun Recompiled 0.3.9 alpha.

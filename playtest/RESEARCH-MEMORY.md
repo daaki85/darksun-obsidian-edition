@@ -125,7 +125,8 @@ The game's records as a test reads and writes them in memory: the party, its ite
   "?"](HISTORY.md#turn-undeads-unnamed-target)). DSCLOG's per-fight tables are in the far block:
   TU_FAILED at FFFF0h + FD10h (a byte a combatant, bit N priest N), SWEPT (FF18h) and DJ_DONE
   (FF59h), a bit a combatant.
-- **The game clock**: the dword at DS:9B72h's far pointer, in seconds (a rest adds 28,808).
+- **The game clock**: the dword at DS:9B72h's far pointer, in seconds (a rest adds 28,808). In a save it is SAVE chunk 39, in the sequel's 40
+  ([log](logs/2027-01-02-missed-save-loads.md)).
 
 ### Items in memory
 
