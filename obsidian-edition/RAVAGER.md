@@ -31,7 +31,7 @@ This copies each file first as well, with `.48H` at the end. The next start from
 
 1. In the Loader, open **Options**, then **Wake of the Ravager**, and press **Take the party to Wake of the Ravager...**.
 2. Choose the Shattered Lands save with your party in it. The window opens the folder with your newest save. In [**Named saves**](LOADER.md#named-saves), look for the name you gave it. In [the game's saves folder](SAVES.md#where-your-saves-are) you see files instead. The number is the line in the save window: `SAVQ` files are the QUICK page, `SAVE` files are page 1, and `SAVB`, `SAVC` and `SAVD` files are pages 2 to 4. The save itself isn't changed.
-3. The Loader asks before it goes on. If Wake already has characters with the same names, the question lists them: **Yes** replaces them with this party, **No** keeps them and adds the party beside them, and **Cancel** stops. If two characters in Wake have the same name, **Yes** replaces only the first of them.
+3. The Loader asks before it goes on. If Wake already has characters with the same names, the question lists them: **Yes** replaces them with this party, **No** keeps them and adds the party beside them, and **Cancel** stops. Each member of your party replaces only one of them: if Wake has two characters of one name and you bring one, the second stays, but if you bring two, both are replaced.
 4. Wait up to half a minute. Then a window lists what came across.
 5. Start Wake from the Loader and choose **CREATE CHARACTERS**. Right-click an empty place, choose **ADD**, click a name and press the **ADD** button. Do this for everyone in the party. Then close the window with the arch at its lower right, and press **START GAME**.
 
