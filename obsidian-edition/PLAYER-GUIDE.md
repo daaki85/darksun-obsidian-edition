@@ -245,7 +245,8 @@ If you both do, the two cancel out. With Blind-fighting, your −4 is −2. Whil
 
 ### Two weapons
 
-A melee weapon in each hand gives you one extra attack a round, with the left hand. [Cahulaks](#cahulaks) count as two weapons.
+A melee weapon in each hand gives you one extra attack a round, with the left hand. In Wake a ranger of 18th level can get more
+([Off-hand Expertise](CHARACTERS.md#proficiencies)). [Cahulaks](#cahulaks) count as two weapons.
 The right hand attacks first and makes all your other attacks. Two HEAVY weapons (over 3 lb each) can't be used together,
 except by [a half-giant Brute](KITS.md#brute).
 
@@ -469,7 +470,7 @@ Only a spell can do better: with Find Traps on you, you always find the trap, an
   Anyone else can bash the chest open, but that sets off a trap that is still in it. Your best trap finder may avoid it,
   and always does with the spell Find Traps on them.
 - **Reading languages** is for old writing, and for learning a spell from a scroll, or from a spellbook in Wake. A [Shinobi](KITS.md#shinobi)
-  can do that in both games, and [any thief from level 21](MAGIC.md#a-thiefs-illusions-in-wake) in Wake. Your chance is on the Effects screen at 4:3, and in the
+  can do that in both games. In Wake [a thief from level 21](MAGIC.md#a-thiefs-illusions-in-wake) can too, but not one who is also a preserver. Your chance is on the Effects screen at 4:3, and in the
   inventory under **Skills → READ** in Dark Sun Recompiled's wide view.
 - **A belt** adds 5 to opening locks and picking pockets. [Boots and cloaks](#hiding-in-shadows) help with moving silently and hiding.
 
@@ -555,6 +556,8 @@ A half-giant can hold a two-handed weapon in one hand, with a shield or a light 
 | Staff sling (two-handed) | 1d3, from its [stinkpot](#stinkpots) | 1d3 | no |
 | Javelin | 1d6 | 1d6 | no |
 | Darts | 1d3 | 1d2 | no |
+
+In Wake of the Ravager, [the javelin, the darts and the stone pick](WEAPON-SPECS.md#wakes-weaker-dice) do a little less.
 
 ### Size
 

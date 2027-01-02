@@ -463,8 +463,9 @@ Other things the game does its own way:
 - **Enlarge** adds 10% a caster level to all of a melee hit's
   damage, STR's bonus and the weapon's plus included, rounded down. (The mod: [only the weapon's
   dice](FEATURES.md#enlarge-multiplies-the-weapons-dice-only).)
-- **Shillelagh, Flame Blade and Spiritual Hammer** need an empty hand. With a
-  weapon ready the game says "Failed, weapon in hand" and nothing happens.
+- **Shillelagh, Flame Blade and Spiritual Hammer** need an empty right hand. With a
+  weapon ready the game says "Failed, weapon in hand" and nothing happens. (In Wake either hand
+  will do for the first two, and Spiritual Hammer goes into the missile slot.)
 - **Death spells** (Slay Living, Dismissal) do the target's HP + 10 on a failed save.
 - **Summonings fail in the arena** ("Your summoning goes unanswered").
 - **A spell's area catches its caster too.** Cilla's Scare made her Afraid, and her Fireball, cast at a Slig next to her, killed her.
@@ -510,7 +511,7 @@ kits page](KITS.md).
 | Flame Blade | a blade of fire, 1d4+6; 4 rounds + 1 per 2 levels | a Flame Blade in an empty hand, like Shillelagh; 1d4+4 (the mod: +2 against undead) |
 | Hold Person | rigid; 2 rounds a level; save | Paralyzed on a failed save, 2 rounds a level; it works only on humans, dwarves, elves, half-elves, half-giants, halflings and muls, never on a thri-kreen or a monster (they don't even roll a save) |
 | Resist Fire, Resist Cold | half damage, +3 on saves; 1 round a level | +3 on saves against fire (cold) spells, and half the damage of a spell that is all fire (cold); the log: the effect, and "(halved: ...)" on the damage |
-| Spiritual Hammer | a hammer that hits +1 monsters | a Spiritual Hammer in an empty hand, as Shillelagh, +1 at any level; lasts 3 rounds and 1 more for each level (the mod: +1 at caster levels 1-6, +2 at 7-12 and +3 from 13th) |
+| Spiritual Hammer | a hammer that hits +1 monsters | a Spiritual Hammer in an empty hand, as Shillelagh, +1 at any level; lasts 3 rounds and 1 more for each level (the mod: +1 at levels 1-6 of the wielder's highest class, or a human's present one, +2 at 7-12 and +3 from 13th) |
 | Bestow Curse | −4 on attacks and saves; save; permanent | Cursed: −1 to hit only, with no save, and gone by the target's next turn (the mod: [as the manual](MAGIC.md#what-priest-spells-do)) |
 | Cause Blindness or Deafness | blind or deaf; save | Blind (AC 4 worse, −2 initiative, no spells needing sight) on a failed save, until cured |
 | Cause Disease | saps STR and HP; save | Diseased on a failed save: nothing is lowered; a STR something else lowered stays down until it is cured |
@@ -603,7 +604,7 @@ effects. So the dice log treats them like spells. Some things are their own:
   power drops. The log shows every change in a party member's PSP
   (` K'ratchek spends 18 PSP (52 -> 34)`).
 - **The power check.** Each use needs a d20 at or under the power's score. A 1 always works and a 20 always fails. A failure says "psionic
-  power check fails" and costs half the PSP. The score is an ability plus the power's own adjustment, from −1 (Lend Health) to −7 (Mind Blank).
+  power check fails" and costs half the power's starting PSP, rounded down (1 for both Dominations, none for Enhanced Strength). The score is an ability plus the power's own adjustment, from −1 (Lend Health) to −7 (Mind Blank).
   The ability is CON for most psychometabolism and psychokinesis, WIS for telepathy, Disintegrate and Enhanced Strength, and INT for Superior
   Invisibility, Mind Bar and Synaptic Static.
 - **Synaptic Static** disturbs everyone else's powers within 90 yards, friend or foe.
