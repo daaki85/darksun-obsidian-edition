@@ -34,4 +34,12 @@ any attack breaks it. Now: "Shandra attacks the Elder Brain's tank ... -> HIT (i
 A Recompiled with no game built, started by the Loader, Escape at the question. Before: "Dark Sun Recompiled closed with exit code 1" and a crash report. Now
 "Dark Sun Recompiled closed." and none, in both games. BUILD IT with a builder that fails still gives the report.
 
+## A spell scroll's words (Shattered Lands, Recompiled's issue 579)
+
+Codex's `part-6/Scrolls.SAV` at 1920x1080. A scroll that teaches a spell had the words of a rolled sheet ("a message, a map or a spell"). In Shattered
+Lands all of these are named "Scroll": the spells' are of type 96 and the story's (objects 1092, 1517, 1518, 2045, 30055, 30115 to 30117) of type 60.
+Two causes: the Loader looked at the name before the type, and the box found its words by the name alone, so with both kinds about one would have had the
+other's. Now Gerakis' Fogbolt scroll has "A spell written in magic signs. The writing fades once somebody learns it." With that one turned into type 60 in
+memory (no save made), it has the rolled sheet's words and the Spook scroll under it keeps the spell's.
+
 No water seen: no new area.
