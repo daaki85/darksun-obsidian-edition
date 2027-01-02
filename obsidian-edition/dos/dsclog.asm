@@ -14924,10 +14924,13 @@ fshield_save:
         add si, 2
 .out:   iret
 
+%macro tu_fs 0             ; (FS the segment of FAR_TU)
+        mov fs, [cs:far_seg]
+%endmacro
 ; CLOUD_SAVE_SITE (gamepatch "cloudkill_save") and BLADE_GATE (WW_GATE's): shared_routines.inc.
 cloud_save:
         SHARED_cloud_save si
-        SHARED_blade_gate ww_gate.skip, {mov fs, [cs:far_seg]}, FAR_TU
+        SHARED_blade_gate ww_gate.skip, tu_fs, FAR_TU
 
 ; CLOUD_KILL_SITE (gamepatch "cloudkill_kills"): where a spell's damage and effect on one creature
 ; (78C19h: DI the target, SI the spell, [BP-6] a dword, the percent of the damage it takes, its
