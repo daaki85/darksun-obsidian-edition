@@ -27,7 +27,12 @@ opened Dinos's door with the party far away. OpenDS was right to withdraw `fix.d
 missed a second place: the start of a creature's turn calls 0x781AB from 0x577CE. It asks for effect 1 (0x781CD), rolls 2d4
 (0x781D3) and does the damage (0x78201). Played in the unmodified game: with Acid put on two party members in memory, each lost 2 to
 8 points as each of their turns began, two turns in a row ([the play](../../playtest/logs/2027-01-02-acid-in-the-unchanged-game.md)).
-Wake of the Ravager wasn't settled.
+Wake of the
+Ravager does the same: its turn-start routine (0x81841) tests for the effect at 0x81D34, rolls the 2d4 at 0x81D48 and does the damage
+at 0x81D85. Played there with our mod running but its changes to Acid taken out: four burns from a level 9 caster, one as each of the target's
+turns began ([pull request 2119](https://github.com/daaki85/darksun-obsidian-edition/pull/2119)). Two things follow in both games: a
+target that has yet to act in the round of the cast burns once more than the *Player's Handbook* gives (one round for every three caster
+levels), and one that gets no turn, such as a paralyzed one, doesn't burn at all (that last was played in Shattered Lands only, with our mod).
 
 ## Both games
 

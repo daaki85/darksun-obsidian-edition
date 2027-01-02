@@ -14,7 +14,8 @@ cast.** Nothing was saved after the edit.
 - Each loss fits the 2d4 in the code, and came as that member's turn began, two turns in a row.
 - **The place**: the start of a turn calls 781ABh (from 577CEh), which asks for effect 1 (781CDh), rolls 2d4 (781D3h) and does the
   damage (78201h). Our earlier reading had followed the count of charges alone (76803h).
-- Wake of the Ravager wasn't tried: a search for the same bytes found nothing.
+- Wake of the Ravager wasn't tried in this play. It was later the same day, and burns at each turn's start too (81D34h;
+  [pull request 2119](https://github.com/daaki85/darksun-obsidian-edition/pull/2119)).
 
 **Learned**
 
