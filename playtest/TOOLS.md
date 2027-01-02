@@ -269,6 +269,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `soundheard.py [--rav] [--dosbox] RAW START END N...` | which of Shattered Lands' own sounds N (--rav: Wake of the Ravager's) are in a recording of Recompiled (PT_AUDIO=RAW, 16-bit stereo at 49,716 Hz; |
 | `soundlevels.py [--sequel] [--pid PID] [--rate HZ] [--gap S] N...` | play each sound N and print how loud it came out in the recording PT_AUDIO names (start.sh's, ravstart.sh's, start_recomp.sh's or ravload_recomp.sh's): the loudest sample, the loudest 400 ms RMS in dBFS and the... |
 | `soundmatch.py RAW START END WAV...` | in DOSBox's recorded output (RAW: 16-bit stereo at 44100 Hz, from start.sh with PT_AUDIO set; |
+| `soundsides.py WAV LOG` | on Recompiled: each sound of a fight against its place in the picture, right over left in dB, as it should be and as recorded ([how](RESEARCH-PICTURES.md#sounds)) |
 | `specset.py MEMBER KIND...` | party member MEMBER's weapon specs made KIND... |
 | `spellsetup.py [MEMBER=LEVEL ...] [hp=N] [SPELL ...]` | teaches each MEMBER the spells, fills its slots and sets its casting classes to LEVEL, in memory (never save after). |
 | `squarecost.py LEGS COL1 ROW COL2 [POINTS]` | what a walk costs in a fight, for the squares in reach: on a party member's turn it walks the member along row ROW between columns COL1 and COL2, LEGS times, its points set to POINTS (250) before each leg (a test's... |

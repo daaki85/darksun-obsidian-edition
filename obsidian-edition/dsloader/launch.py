@@ -298,6 +298,8 @@ RICH_SETTING = "recompiled_rich"          # False: DS_WIDE_RICH=0, the maps in t
 SUN_SETTING = "recompiled_sun"            # False: DS_WIDE_SUN=0, every shadow where the games' artists and the helpers put it
 RELIEF_SETTING = "recompiled_relief"      # False: DS_WIDE_RELIEF=0, flat ground, no glow over lava, and light that goes through walls
 HD2D_SETTING = "recompiled_hd2d"          # True: DS_HD2D=2, the map stood up in 3D (ElWardoLoco's view; 2: the camera it starts with)
+STEREO_SETTING = "recompiled_stereo"      # False: DS_SOUND_STEREO=0, every effect from the middle
+ECHO_SETTING = "recompiled_echo"          # False: DS_SOUND_ECHO=0, no ring under the ground
 ZOOM_SETTING = "recompiled_zoom"          # "2".."5": DS_WIDE_ZOOM, the map's zoom at the start
 ZOOMS = ("2", "3", "4", "5")              # ("": the last one used, which the program remembers)
 RIM_SETTING = "recompiled_rim_hz"         # "20" or "15": DS_RAV_RIM_HZ, Ravager's wide rim redrawn less
@@ -316,7 +318,8 @@ def mt32_roms(settings: dict) -> Optional[str]:
 
 def recompiled_switches_env(settings: dict, env: Dict[str, str]) -> Dict[str, str]:
     """ENV with the Options tab's Dark Sun Recompiled switches: DS_WIDE, DS_WIDE_GLIDE, DS_WIDE_LIGHT, DS_WIDE_LIFT, DS_WIDE_RICH,
-    DS_WIDE_SUN, DS_WIDE_RELIEF, DS_HD2D, DS_WIDE_ZOOM, DS_RAV_RIM_HZ, DS_FPS, DS_MT32_ROMS, DS_LOG and DS_GUS_PATCHES, each only when the settings ask it."""
+    DS_WIDE_SUN, DS_WIDE_RELIEF, DS_HD2D, DS_SOUND_STEREO, DS_SOUND_ECHO, DS_WIDE_ZOOM, DS_RAV_RIM_HZ, DS_FPS, DS_MT32_ROMS, DS_LOG and DS_GUS_PATCHES,
+    each only when the settings ask it."""
     env = dict(env)
     if settings.get(WIDE_VIEW_SETTING) is False:
         env["DS_WIDE"] = "0"
@@ -334,6 +337,10 @@ def recompiled_switches_env(settings: dict, env: Dict[str, str]) -> Dict[str, st
         env["DS_WIDE_RELIEF"] = "0"
     if settings.get(HD2D_SETTING) is True:
         env["DS_HD2D"] = "2"
+    if settings.get(STEREO_SETTING) is False:
+        env["DS_SOUND_STEREO"] = "0"
+    if settings.get(ECHO_SETTING) is False:
+        env["DS_SOUND_ECHO"] = "0"
     if settings.get(ZOOM_SETTING) in ZOOMS:
         env["DS_WIDE_ZOOM"] = settings[ZOOM_SETTING]
     if settings.get(RIM_SETTING) in RIM_RATES:
@@ -2376,7 +2383,7 @@ SWITCH_DEFAULTS = {"monster_info": True, "floating_text": "all", "starting_gear"
                    "sl_interface": True,  # (the sequel drawn with Shattered Lands' screens and icons, ravui)
                    # (Dark Sun Recompiled's section: recompiled_switches_env)
                    WIDE_VIEW_SETTING: True, GLIDE_SETTING: True, LIGHT_SETTING: True, LIFT_SETTING: True, RICH_SETTING: True, SUN_SETTING: True,
-                   RELIEF_SETTING: True, HD2D_SETTING: False,
+                   RELIEF_SETTING: True, HD2D_SETTING: False, STEREO_SETTING: True, ECHO_SETTING: True,
                    ZOOM_SETTING: "", RIM_SETTING: "",
                    FPS_SETTING: False, FULL_LOG_SETTING: False,
                    "new_release": True}  # (newrelease.SETTING, the line that a newer version is out)

@@ -959,6 +959,8 @@ variable set by hand, else by its `dsun.ini`, else by its built-in default.
 | Moving shadows off | `DS_WIDE_SUN=0` | |
 | Lifelike light off | `DS_WIDE_RELIEF=0` | |
 | HD-2D view | `DS_HD2D=2` (the camera it starts with, 1 to 5) | |
+| Stereo sound off | `DS_SOUND_STEREO=0` | `stereo=0` |
+| Underground echo off | `DS_SOUND_ECHO=0` | `echo=0` |
 | Map zoom at the start | `DS_WIDE_ZOOM` (2-5) | `zoom=` (the last zoom) |
 | Wake of the Ravager's map edge | `DS_RAV_RIM_HZ` (20 or 15) | |
 | Show FPS | `DS_FPS=1 since T`, or `0 since T` when clicked off again. T is when the box was last clicked (`launch.FPS_SINCE`); F12 in the game goes over it until the next click. Clicked off, it leaves a `DS_FPS` set by hand as it is | `fps=1` |
