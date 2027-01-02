@@ -43,7 +43,7 @@ You can leave everyone on **NO KIT** while you learn. If you'd like a kit, try [
 
 **For each new character**
 
-1. Pick a [race](#races). Left-click the large painting for the next race and right-click it for the one before. The race sets which [classes](#the-classes) you can choose.
+1. Pick a [race](#races). Left-click the large painting for the next portrait and right-click it for the one before. Most races have two. The race sets which [classes](#the-classes) you can choose.
 2. Click a class, or [more than one](#more-than-one-class). To change your mind, click it again first. Pick an [alignment](#races) too, which describes the character's values.
 3. The list under the classes has several pages, and its last line turns to the next. Pick a [discipline](MAGIC.md#psionics) there, a group of mental powers.
    Clerics, druids and rangers also pick an element, called a [sphere](#cleric). If you want [a kit](#kits), turn to the page called **KITS**.
@@ -114,22 +114,22 @@ is their armour.
 | Race | STR | DEX | CON | INT | WIS | CHA | Notes |
 |---|---|---|---|---|---|---|---|
 | Human | | | | | | | You can change your class later. |
-| Dwarf | +1 | −1 | +2 | | | −2 | You move 6. A high CON helps your saves against poison and wizard spells. You have infravision. |
+| Dwarf | +1 | −1 | +2 | | | −2 | You move 6. CON helps your saves against poison, wands and wizard spells. You have infravision. |
 | Elf | | +2 | −2 | +1 | −1 | | You have +1 to hit with a bow, long sword or short sword. You have infravision. |
 | Half-elf | | +1 | −1 | | | | You have infravision. |
 | Half-giant | +4 | −5 | +2 | −5 | −3 | −3 | You move 15. Your hit dice count double. You can hold any two-handed melee weapon but cahulaks in one hand. You are a large target (below). |
-| Halfling | −2 | +2 | −1 | | +2 | −1 | You move 6. A high CON helps your saves against poison and wizard spells. You have +1 to hit with all slings. |
+| Halfling | −2 | +2 | −1 | | +2 | −1 | You move 6. CON helps your saves against poison, wands and wizard spells. You have +1 to hit with all slings. |
 | Mul | +2 | | +1 | −1 | | −2 | |
 | Thri-kreen | | +2 | | −1 | +1 | −2 | Your base AC is 5 and you move 18. You have four claws and a bite that can paralyse from 5th level (below). You dodge missiles from 7th level. You are a large target (below). |
 
-**AC** means armour class. Lower makes you harder to hit. What you move is how many squares you can walk [in a round of a fight](PLAYER-GUIDE.md#moving-in-a-fight): 12 for the races whose notes don't say. Infravision helps you [see in the dark](PLAYER-GUIDE.md#hitting).
+**AC** means armour class. Lower makes you harder to hit. What you move is how many squares you can walk straight ahead [in a round of a fight](PLAYER-GUIDE.md#moving-in-a-fight): 12 for the races whose notes don't say. Diagonal steps cost more. Infravision helps you [see in the dark](PLAYER-GUIDE.md#hitting).
 A save is a [roll to resist harm](PLAYER-GUIDE.md#saving-throws).
 
-- A **half-giant** is [a large target](PLAYER-GUIDE.md#size). Many weapons do more damage to one, but Hold Person, Charm Person and cahulaks don't work.
+- A **half-giant** is [a large target](PLAYER-GUIDE.md#size). Many weapons do more damage to one, but Hold Person and Charm Person don't work on it, and [cahulaks](PLAYER-GUIDE.md#cahulaks) can't tangle it.
 - An **elf** can't be brought back by [Raise Dead](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead). In Wake of the Ravager, Bloodletter counts as a long sword for an elf's bonus.
 - A **thri-kreen** has four claws of 1d4 and a bite of 1d4+1 each round. The claws and the bite all cut, as a blade does. A weapon in hand takes the claws' place.
   From level 5 the bite paralyses for 2d8 rounds unless the victim saves. From level 7 a thri-kreen dodges 60% of the missiles that would hit.
-  It is [a large target](PLAYER-GUIDE.md#size) too, so many weapons do more damage to it. Hold Person, Charm Person and cahulaks don't work on it.
+  It is [a large target](PLAYER-GUIDE.md#size) too, so many weapons do more damage to it. Hold Person and Charm Person don't work on it, and cahulaks can't tangle it.
   With a chatkcha it attacks once more a round. It can't wear cloaks, belts, boots, rings or any armour except the [Chitinward](ITEMS.md#the-chitinward).
 
 A tick shows a class that the race can take.
@@ -180,7 +180,7 @@ cleric's spells, and has a thief's skills and backstab. The classes share the ex
 | cleric/preserver/psionicist | Light armour only; a leather shield; the psionicist's weapons that its sphere allows. No preserver spells in armour. | elf, half-elf |
 | cleric/preserver/ranger | Any armour and shield; its sphere's weapons (and a bow). No preserver spells in armour. | elf, half-elf |
 | cleric/preserver/thief | Any armour; leather shields only; its sphere's weapons. No preserver spells in armour; no thief skills or backstab in armour heavier than light. | elf, half-elf |
-| cleric/psionicist/ranger | Light armour only; a leather shield; the psionicist's weapons that its sphere allows. | elf, half-elf, thri-kreen |
+| cleric/psionicist/ranger | Light armour only; a leather shield; the psionicist's weapons that its sphere allows (and a bow). | elf, half-elf, thri-kreen |
 | cleric/psionicist/thief | Light armour only; a leather shield; the psionicist's weapons that its sphere allows. | elf, half-elf |
 | cleric/ranger/thief | Any armour; leather shields only; its sphere's weapons (and a bow). No thief skills or backstab in armour heavier than light. | elf, half-elf |
 | druid/fighter/preserver | No shield, and no armour except magic robes; any weapon but the double spear and trikal. | half-elf |
@@ -241,7 +241,7 @@ stay the same.
 If you choose **START GAME** before you have made a party, you play Shattered Lands' four ready-made adventurers. The mod adds weapon specs, gear and kits to them.
 In Wake of the Ravager you get [four other adventurers](RAVAGER.md#the-sequels-ready-made-party).
 
-- **Gerakis** is a half-giant gladiator. He holds a double spear in his right hand and a long sword in his left, and he has weapon specs for both. He also gets leather armour for the chest and legs, a sling, and Wild Fighting, as [a Wild Fury](KITS.md#wild-fury) has it.
+- **Gerakis** is a half-giant gladiator. He holds a double spear in his right hand and a long sword in his left, and he has weapon specs for both. With the option **Half-giants' two-handed weapons** off, he keeps his club instead of the double spear. He also gets leather armour for the chest and legs, a sling, and Wild Fighting, as [a Wild Fury](KITS.md#wild-fury) has it.
 - **K'ratchek** is a thri-kreen fighter, druid and psionicist, with a weapon spec for the chatkcha. Her spells and powers work like [a Wasteland Seer's](KITS.md#wasteland-seer).
 - **Cermak** is a human preserver who used to be a gladiator, and he is [an Arcanist](KITS.md#arcanist). His weapon specs for the long sword and the axe come back with his gladiator levels.
 - **Cilla** is an elf preserver, druid and thief. A druid can't wear her leather armour, so she knows the spell Armor. Daylight never halves her chance to hide.
@@ -263,7 +263,7 @@ Under each class's name stand its [hit die](#hit-points), its [prime requisites]
 Each class has a table of its levels. **XP** is the total you need to reach the level, and [THAC0](#thac0-by-level) is before STR, DEX,
 weapons and magic. **Attacks** are those in one round, and 3/2 means three attacks in two rounds. A **chosen weapon** is one that you have
 [a weapon spec or weapon expertise](WEAPON-SPECS.md) for. When your saves get better, you [resist](PLAYER-GUIDE.md#saving-throws) some or all dangers more often. The highest levels
-are for a character with one class. With two or three classes [they are lower](#xp-stops-at-the-cap), and each class has the abilities of the level that it
+are for a character with one class. With two or three classes [they are usually lower](#xp-stops-at-the-cap), and each class has the abilities of the level that it
 has reached.
 
 ### What each class may use
@@ -275,19 +275,22 @@ must keep to the limits of all of them, except where [the table of combinations]
 |---|---|---|---|
 | Fighter | any | any | every one but double spears and trikals, which only gladiators can use |
 | Gladiator | any | any | every one |
-| Ranger | any, but only light armour or none lets a ranger fight with two weapons without a penalty | any | every one but double spears and trikals |
+| Ranger | any, but in armour that isn't light only a [Justifier](KITS.md#justifier) fights with two weapons without a penalty | any | every one but double spears and trikals |
 | Psionicist, whatever its other classes | light only (leather, hide, silk) | none. With a fighter, ranger or cleric class too, leather ones | daggers, darts, clubs, chatkchas, bows, bone and obsidian short swords; with another class, also maces, metal short swords and slings if that class can use them |
 | Thief | light only. A thief who is also a warrior or a cleric can wear what that class allows, but has no thief skills in heavier armour | leather ones only. A thief with another class can use them only if that class is fighter, ranger or cleric | every one but javelins, double spears and trikals; with another class, see [the table of combinations](#more-than-one-class) |
 | Preserver, one class | none | none | daggers, darts, quarterstaffs, slings, staff slings |
 | Druid | none but the mod's magic robes | none | every one but great axes, two-handed swords, double spears and trikals; with another class, see [the table of combinations](#more-than-one-class) |
 | Cleric | any | any | those that its sphere allows ([weapons by sphere](#cleric)) |
 
-- A **ranger** can always use a bow, except a Seeker below 9th level whose sphere forbids it.
+- A **ranger** can always use a bow, except a [Seeker](KITS.md#seeker) below 9th level whose sphere forbids it.
 - A **preserver** with another class can wear the armour that class allows, but can't cast preserver spells in it. A helm counts as
   armour, but shields, robes and Bracers of Defense don't. Armour never stops priest spells, so a preserver who is also a cleric or
-  a ranger still casts those. A human who changed class to or from preserver follows the same rules.
+  a ranger still casts those. A human who changed class to or from preserver follows the same rules, and so does a Battle Mage who did. Wake's ready-made
+  [Ar'Anda](RAVAGER.md#the-sequels-ready-made-party) is an exception: with **Kits** on, she casts in light armour.
 - A **thief** in armour heavier than leather, hide or silk has no thief skills and no backstab. An Assassin or a Shinobi can't wear such armour at all.
-- A **human who changed class** goes by the new class's limits. Once the old class is back, they can use its chosen weapons again. A thief or
+  In Shattered Lands a preserver/thief can put on a metal helm, but then has no thief skills and casts no preserver spells.
+- A **human who changed class** goes by the new class's limits. Once the old class is back, a former
+  fighter, gladiator, ranger or Battle Mage [can use its chosen weapons again](WEAPON-SPECS.md#changing-class). A thief or
   preserver who was a warrior, and a thief who was a cleric, can then also wear heavy armour and use any shield. In that armour the thief has
   no thief skills, and the preserver can't cast preserver spells.
 
@@ -300,6 +303,7 @@ Which magic weapons each class can use is on the items' pages, for [Shattered La
 ### Starting gear
 
 Your starting gear depends on your class. If you have several classes, the first of them in this table counts. You don't get what you can't use.
+A thri-kreen is an exception: whatever its class and its chosen weapon, it starts with a chatkcha instead of this gear, if it can use one.
 
 | Class | Starting gear in Shattered Lands |
 |---|---|
@@ -373,8 +377,8 @@ power's cost. Without them, you don't roll.
 | Level | Proficiency | Check | What it does |
 |---|---|---|---|
 | 1 | Tumbling | DEX, for the first melee attack on you in a round | Your AC is 4 better against that attack, if you haven't acted yet in the round. **WAIT** doesn't count as acting. |
-| 3 | Juggling | DEX −2, for the first throw or shot in a round that would hit you | You catch a dart, a chatkcha, a sling stone or a thrown dagger, and take no damage. You can't catch arrows and javelins. |
-| 6 | Close-quarter Fighting | DEX | +2 to hit for the fight, only indoors or underground. It counts with your fists, club, dagger, short sword, mace, pick, quarterstaff, gythka or cahulaks. |
+| 3 | Juggling | DEX −2, for the first of these in a round that would hit you | You catch a dart, a chatkcha, a thrown dagger, a sling stone or a staff sling's pot, and take no damage. You can't catch arrows and javelins. |
+| 6 | Close-quarter Fighting | DEX | +2 to hit for the fight, only indoors or underground. It counts with your fists, club, dagger, short sword, mace, pick, quarterstaff, gythka, cahulaks or double spear. |
 | 12 | Blind-fighting | none | The dark hinders you half as much when Night Vision fails. |
 
 Tumbling and Juggling need light armour or none. **Fighters** learn **Blind-fighting** at level 12 too.
@@ -493,7 +497,7 @@ silently](PLAYER-GUIDE.md#hiding-in-shadows) as well as a thief of the same leve
 
 | Level | XP | THAC0 | Attacks, chosen weapon | Attacks, other weapons | What is new |
 |---|---|---|---|---|---|
-| 1 | 0 | 20 | 3/2 | 1 | You choose one weapon to have [weapon expertise](WEAPON-SPECS.md) with. You attack more often with it, but you have no bonus to hit or damage. You also have weapon expertise with the bow, which lets you shoot faster from level 7. You have +4 to hit your [species enemy](#species-enemies). You can hide and move silently. |
+| 1 | 0 | 20 | 3/2 | 1 | You choose one weapon to have [weapon expertise](WEAPON-SPECS.md) with. You attack more often with it, but you have no bonus to hit or damage. You also have weapon expertise with the bow. With a bow or a staff sling you shoot faster only from level 7. You have +4 to hit your [species enemy](#species-enemies). You can hide and move silently. |
 | 2 | 2,250 | 19 | 3/2 | 1 | |
 | 3 | 4,500 | 18 | 3/2 | 1 | Your saves get better. You learn [Alertness](#proficiencies). |
 | 4 | 9,000 | 17 | 3/2 | 1 | |
@@ -911,7 +915,7 @@ Only Wake of the Ravager has these levels:
 | 27 | 5,600,000 | 11 | 2 | |
 
 The first four are what you know at level 1. A psionicist who starts at a higher level [picks a few more](#on-the-creation-screen). At every
-new level you also get 10 PSP, and 1 more for each point of WIS above 15.
+new level you also get 10 PSP, and 1 more for each point of WIS above 15. WIS 24 gives no more PSP than 23.
 
 More: [what each power does](MAGIC.md#psionics).
 
@@ -924,9 +928,9 @@ Each class above names its kits, and there are [thirteen for characters with sev
 
 ## Weapon specialization and attacks
 
-Fighters and gladiators choose the weapons that they are specialized in. They hit better, do more damage and attack more often with them. This manual
-calls such a choice a **weapon spec**, short for weapon specialization, and the game's window calls it a weapon specialty. Rangers and some kits
-also choose a weapon, but they get less from it. The [weapon specs](WEAPON-SPECS.md) page tells [who picks what](WEAPON-SPECS.md#who-picks-what),
+Fighters and gladiators choose the weapons that they are specialized in, and so does a ranger with the [Justifier](KITS.md#justifier) kit. They hit
+better, do more damage and attack more often with them. This manual calls such a choice a **weapon spec**, short for weapon specialization, and the
+game's window calls it a weapon specialty. Other rangers and some kits also choose a weapon, but they get less from it. The [weapon specs](WEAPON-SPECS.md) page tells [who picks what](WEAPON-SPECS.md#who-picks-what),
 [how to pick](WEAPON-SPECS.md#choosing-at-creation), [how many attacks a round you get](WEAPON-SPECS.md#attacks-a-round) and
 [what comes later in Wake of the Ravager](WEAPON-SPECS.md#past-13th-level).
 
@@ -1037,7 +1041,7 @@ age at which the character dies.
 | Mul | 15 + 1d6 | 40 | 53 | 80 | 80 + 1d10 |
 | Thri-kreen | 6 | – | – | 25 | 25 + 1d10 |
 
-A new age changes the scores for good, and the changes add up:
+A new age changes the scores, and the changes add up:
 
 - **Middle age** brings grey streaks, −1 STR and CON, and +1 INT and WIS.
 - **Old age** brings grey hair, −2 STR and DEX, −1 CON, and +1 WIS.
@@ -1047,4 +1051,5 @@ A new age changes the scores for good, and the changes add up:
 The inventory and the Loader's Characters tab show a character's age. The tab, and the inventory in Dark Sun Recompiled's wide view, also show the
 [birthday](PLAYING-WITH-THE-MOD.md#the-merchants-calendar), on which the character turns a year older.
 
-[Haste](MAGIC.md#haste-and-age) makes a character a year older, and the spell Restore Youth takes such years back.
+[Haste](MAGIC.md#haste-and-age) makes a character a year older, and the spell Restore Youth takes such years back. If that brings
+them back below one of these ages, its changes to the scores are undone too.
