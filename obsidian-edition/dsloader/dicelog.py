@@ -2054,12 +2054,13 @@ class DiceLog:
         return lines
 
     def _species_pass(self, now: float) -> List[str]:
-        """A ranger's species enemy asked for on the map, and the line for one chosen (speciesenemy.Asking)."""
+        """A ranger's species enemy asked for on the map, the line for one chosen, and a psionicist's skipped picks
+        (speciesenemy.Asking)."""
         if self.game is None or self.tsr_hdr is None:
             return []
-        ready = self.species.on and self._map_up() and not self.game.in_combat() and self._trip is None
+        ready = self._map_up() and not self.game.in_combat() and self._trip is None
         return self._in_panel(self.asking.look(self.game, self._party_changed_at, speciesenemy.place(self.guest, self.tsr_hdr),
-                                            ready, now, getattr(self.guest, "allow", lambda ranges: None)))
+                                            ready, now, getattr(self.guest, "allow", lambda ranges: None), self.species.on))
 
     def _menu_word(self) -> int:
         """Where the word of the menu's clicks is in memory."""

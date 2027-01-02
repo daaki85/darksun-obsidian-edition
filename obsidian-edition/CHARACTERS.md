@@ -868,8 +868,9 @@ each odd level, and one at the other levels. Using a power costs PSP. They have 
 spells that work on the mind. They can wear light armour or a robe. Their weapons are daggers, darts, bone and obsidian
 short swords, clubs, chatkchas and bows.
 
-At a new level you can make a power you know [stronger](MAGIC.md#psionics) in place of learning another. Once you know all 34, every pick does that. All other classes
-have one discipline.
+At a new level you can make a power you know [stronger](MAGIC.md#psionics) in place of learning another. Once you know all 34, every pick does that.
+If you leave picks unused, the window opens again each time you load the game, until you use them.
+All other classes have one discipline.
 
 **As you gain levels.** With one class, a psionicist can reach level 11 in Shattered Lands and level 27 in Wake of the Ravager. The table shows how
 many [powers](MAGIC.md#psionics) you pick at each level.
