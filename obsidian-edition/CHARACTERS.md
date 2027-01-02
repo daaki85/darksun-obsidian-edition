@@ -556,7 +556,7 @@ A [Seeker](KITS.md#seeker) picks only the undead, mind-eaters, slavers and briga
 ![The window for a new ranger's species enemy: nine pictures, with the pointer on the mind-eaters and their name and examples below](docs/species-enemy.png)
 
 A new ranger picks after **DONE**. Point at a picture to read its name and examples, and click it to choose. A human who changes class to ranger picks at ranger level 2. If you haven't picked,
-the window opens on the map after you load a game. Click **EXIT** twice to put it off until the next time you load.
+the window opens on the map after you load a game. Click **EXIT** twice to put it off until the next time you load. Until you pick, [Hunting and Seasoned Hunter](#proficiencies) do nothing.
 
 ### Thief
 
@@ -727,7 +727,7 @@ More: [learning spells](MAGIC.md#learning-preserver-spells), [spell slots](MAGIC
 the common priest spells. A high WIS gives them more spell slots. They can wear any armour, but their element
 limits the weapons they can use.
 
-Every cleric has the common priest spells, called the **Cosmos**. The **sphere** you pick adds the spells of one element:
+Clerics have the common priest spells, called the **Cosmos**, but some [kits](KITS.md#cleric-kits) change the list. The **sphere** you pick adds the spells of one element:
 
 *Air.* The wind and the open sky: storms of dust and of insects, missiles turned aside, blades
 of wind, and the air's elementals.
@@ -856,6 +856,7 @@ These are the rules for a druid without a kit. Each [druid kit](KITS.md#druid-ki
 - **Healing**: each change gives you back 10 to 60% (1d6 × 10%) of the hit points you have lost. Changing back does too.
 - **How long**: you stay a beast until you change back, the fight ends or you fall to 0 HP. Dispel Magic can't end it.
 - **What stays the same**: your hit points, THAC0 and saves.
+- **STR and DEX**: a beast starts with 12 in each, whatever yours are. Spells such as Strength and Cat's Grace still change them.
 - **What a beast can't do**: cast spells, use powers or use items.
 - **Your gear** does nothing until you change back, but nothing can destroy it either. A weapon that a spell put in your hand is gone.
 - **Spells on you**, such as Bless and Haste, still work. Armor and Barkskin count if they give a better AC than the beast's.

@@ -362,7 +362,7 @@ Preservers can cast these from class level 9.
 | Domination | One creature fights on your side, unless it saves at −2. |
 | Feeblemind | Brings INT and WIS down to 3. The victim can't cast spells, and psionic powers fail and still cost half their PSP. Heal cures it. Dispel Magic doesn't. |
 | Hold Monster | Works like Hold Person on creatures of any kind, for a round per level. |
-| Lower Resistance to Magic | Takes 30% off a creature's magic resistance, and 1% more per level, for ten rounds and one more per level. A second one counts only if it is stronger. |
+| Lower Resistance to Magic | Takes 30% off a creature's magic resistance, and 1% more per level, for ten rounds and one more per level. A second one counts only if it is stronger. The spell itself already faces the lower number. |
 | Monster Summoning III (Shattered Lands) | Calls a stronger monster, for four rounds and one more per level. |
 | Summon Shadow | Calls a shadow that fights for you, for a round and one more per level. |
 | Wall of Force | Raises an invisible wall that nothing gets through. |
