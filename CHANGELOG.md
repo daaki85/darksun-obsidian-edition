@@ -64,6 +64,12 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Changed**: after a rest or a wait at a fire ring the pointer goes from the eye back to the walk arrow. The games stop the clock while the eye is up, so
   a party that had rested stood in a paused game until the player right-clicked. `REST_DUE` in both helpers.
 
+**The HD-2D view, an option** (both games on Dark Sun Recompiled, branch `claude/hd2d-view`; Daaki's choice, 2027-01-01)
+
+- **New**: **HD-2D view** on the Options tab, off at first: walls, trees and tents stand up in 3D, and **F7** changes the angle. By ElWardoLoco, Preserver Engine
+  project (MIT licence). It needs the Dark Sun Recompiled release that has the view (its branch `claude/hd2d-view`).
+- **Dev**: the setting `recompiled_hd2d`, passed on as `DS_HD2D=2`.
+
 **"Pehtucl is dead." has to be worked out** (Shattered Lands, branch `claude/mirlon-directions-check`; Daaki's idea and card, 2027-01-01)
 
 - **Changed**: Mirlon can be told of Pehtucl's death only once the party has heard his directions and seen that they lead to Pehtucl's room. Whoever is talking makes one Intelligence

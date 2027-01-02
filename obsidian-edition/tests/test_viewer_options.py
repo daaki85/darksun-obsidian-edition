@@ -80,6 +80,7 @@ class OptionsTests(unittest.TestCase):
         v.engine.set("dosbox-x")
         v._show_midi(2)
         v.recompiled_fps.set(True)
+        v.recompiled_hd2d.set(True)
         v.recompiled_full_log.set(True)  # (Dark Sun Recompiled's section: off by default)
         v.recompiled_zoom.set("3x")
         v.recompiled_rim.set("15 times a second")
@@ -204,14 +205,15 @@ class OptionsTests(unittest.TestCase):
         v.recompiled_rich.set(False)
         v.recompiled_sun.set(False)
         v.recompiled_relief.set(False)
+        v.recompiled_hd2d.set(True)
         v.recompiled_zoom.set("4x")
         v.recompiled_rim.set("20 times a second")
         v.recompiled_fps.set(True)
         v.recompiled_full_log.set(True)
         v._options_changed()
         env = launch.recompiled_env(self.saved())
-        self.assertEqual([env.get(k) for k in ("DS_WIDE", "DS_WIDE_GLIDE", "DS_WIDE_LIGHT", "DS_WIDE_LIFT", "DS_WIDE_RICH", "DS_WIDE_SUN", "DS_WIDE_RELIEF", "DS_WIDE_ZOOM", "DS_RAV_RIM_HZ", "DS_FPS", "DS_LOG")],
-                         ["0", "0", "0", "0", "0", "0", "0", "4", "20", f"1 since {self.saved()[launch.FPS_SINCE]}", "full"])
+        self.assertEqual([env.get(k) for k in ("DS_WIDE", "DS_WIDE_GLIDE", "DS_WIDE_LIGHT", "DS_WIDE_LIFT", "DS_WIDE_RICH", "DS_WIDE_SUN", "DS_WIDE_RELIEF", "DS_HD2D", "DS_WIDE_ZOOM", "DS_RAV_RIM_HZ", "DS_FPS", "DS_LOG")],
+                         ["0", "0", "0", "0", "0", "0", "0", "2", "4", "20", f"1 since {self.saved()[launch.FPS_SINCE]}", "full"])
         with unittest.mock.patch.object(viewer.time, "time", lambda: 5.0):
             v.recompiled_glide.set(True)
             v._options_changed()
@@ -333,10 +335,10 @@ class OptionsTests(unittest.TestCase):
         self.assertIn(viewer.RECOMPILED_ENGINE_NOTE, texts)
 
     def test_wide_views_own_controls_greyed_with_it_off(self):
-        """Smooth scrolling, the full color light, the lighter map, the richer colors, the moving shadows, the lifelike light, the zoom and the
-        map edge do nothing without the wide view: greyed while it is off, back once it is on again."""
+        """Smooth scrolling, the full color light, the lighter map, the richer colors, the moving shadows, the lifelike light, the HD-2D
+        view, the zoom and the map edge do nothing without the wide view: greyed while it is off, back once it is on again."""
         v = self.viewer
-        self.assertEqual(len(v.wide_controls), 8)
+        self.assertEqual(len(v.wide_controls), 9)
         self.assertFalse(any(w.instate(["disabled"]) for w in v.wide_controls))
         v.recompiled_wide.set(False)
         v._recompiled_wide_chosen()
