@@ -156,7 +156,6 @@ class BookSpellTests(unittest.TestCase):
         self.assertEqual((patches["cloudkill_negates"].offset, patches["cloudkill_save_plain"].offset), (0x426A2, 0x426AF))
         for name, spell, field, value in (("cloudkill_negates_rav", CLOUDKILL, 0x12, 0xC0), ("cloudkill_save_plain_rav", CLOUDKILL, 0x1F, 0x21),
                                           ("blade_barrier_negates", 208, 0x12, 0xC0)):
-            self.assertIn(name, ravager.RAV_SPELLS_MANUAL)
             self.assertEqual(ravager.RAV_SPELL_FIXES[name][:2] + (ravager.RAV_SPELL_FIXES[name][3],), (spell, field, bytes((value,))))
 
 

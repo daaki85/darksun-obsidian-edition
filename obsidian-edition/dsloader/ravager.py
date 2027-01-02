@@ -2897,7 +2897,7 @@ RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     "spike_growth_dice": (SPIKE_GROWTH, 0x1D, b"\x01\x00", b"\x11\x04"),
     # Cloudkill (wizard 5th) and Blade Barrier (priest 6th) as the books have them (Daaki, 2027-01-02): a save stops all
     # the harm (+12h 80h; half of it here), and Cloudkill's is no easier or harder (+1Fh: 2 worse) but as DSCLOG2's
-    # CLOUD_SAVE has it, by level; Blade Barrier's is for those in it as it appears alone (its BLADE_UP)
+    # CLOUD_SAVE has it, by level; Blade Barrier's is for those in it as it appears alone (its BLADE_GATE)
     "cloudkill_negates_rav": (57, 0x12, b"\x40", b"\xc0"),
     "cloudkill_save_plain_rav": (57, 0x1F, b"\x3c", b"\x21"),
     "blade_barrier_negates": (208, 0x12, b"\x40", b"\xc0"),
@@ -4661,8 +4661,7 @@ def write_regions(game_dir: str, dos_dir: str, skip=frozenset()) -> List[str]:
 # has by name: PATCHES' names. Always in, as Shattered Lands' are (their switch is gone: game.ALWAYS_ON).
 RAV_SPELLS_MANUAL = ("water_of_life_lends", "remove_curse_ends_curse_rav", "dispel_skips_curse_count_rav",
                      "dispel_skips_curse_jump_rav", "dispel_skips_curse_key_rav",
-                     "bless_keeps_curse_rav", "cloudkill_negates_rav", "cloudkill_save_plain_rav",
-                     "blade_barrier_negates")
+                     "bless_keeps_curse_rav")
 
 
 def skipped(settings: dict) -> frozenset:
