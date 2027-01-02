@@ -70,6 +70,7 @@ CHARACTERS, KITS, CONTENT, GRAPHICS, SCREENS and AREAS.
 | `gff.py` | reads SSI's GFF files (the game's data and saves), and changes the Loader's copies while the game runs (`CopyIndex`) | [INTERNALS: what's known](DEVELOPMENT-INTERNALS.md#whats-known-of-the-save-and-records) |
 | `loadgate.py` | the party's pictures changed in the copy only while the game isn't loading one of them | [GRAPHICS: a picture changed while the game runs](DEVELOPMENT-GRAPHICS.md#a-picture-changed-while-the-game-runs) |
 | `gpl.py` | reads and decodes the game's scripts (GPLDATA.GFF) | [INTERNALS: ability checks](DEVELOPMENT-INTERNALS.md#ability-checks-in-the-scripts-conditions) |
+| `loadedsave.py` | whether the party in memory came from a save file: a load that the dice log missed, where the clock can't tell | [INTERNALS: what's known](DEVELOPMENT-INTERNALS.md#whats-known-of-the-save-and-records) |
 | `savefile.py` | the party stored in a save (`Show Save.bat`) | [INTERNALS: what's known](DEVELOPMENT-INTERNALS.md#whats-known-of-the-save-and-records) |
 | `layout.py` | the memory layout files (`layouts/`) | [INTERNALS: mapping memory](DEVELOPMENT-INTERNALS.md#mapping-memory) |
 | `values.py` | the value types layouts and searches use (u8 to s32, str) | [INTERNALS: mapping memory](DEVELOPMENT-INTERNALS.md#mapping-memory) |

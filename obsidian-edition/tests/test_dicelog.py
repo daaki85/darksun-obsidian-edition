@@ -3,15 +3,18 @@
 import os
 import struct
 import sys
+import tempfile
 import threading
+import time
 import types
 import unittest
+from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from dsloader import tracker as tracker_module
-from dsloader import combatlog, dance, dicelog, fighttally, game, gamepatch, itemgate, monsters, resistance, names, prismatic, ravpriest, textlog, wild
+from dsloader import combatlog, dance, dicelog, fighttally, game, gamepatch, gff, itemgate, monsters, resistance, names, prismatic, ravpriest, textlog, wild
 from dsloader.dicelog import AcDetail, DiceLog, Entry, KIND_AC, KIND_ROLL, KIND_SAVE
 from dsloader.textlog import KIND_MESSAGE, KIND_PORTRAIT, KIND_TEXT, TextBuffer
 from dsloader.tracker import PartyTracker
@@ -5412,6 +5415,53 @@ class LoadSeenTests(unittest.TestCase):
                 self.assertEqual(struct.unpack_from("<I", log.guest.mem, SHEETS)[0], 265566 if load else 265666)
                 self._xp(log, 266666, 9, 100)  # (and what is earned after it)
                 self.assertTrue(look(2, 1)[1].endswith("bonus: Gladiator, STR 18)"))
+
+    def test_a_missed_load_told_by_its_file(self):
+        """A save with a clock on the hour, or whole hours ahead, looks like a wait or a road (Codex's review of #2110): its
+        file, older than the last look, has the party and the clock of now. Not one made since, one of another clock or
+        XP, nor one that can't be read: then it is a road with XP earned on it, and its bonus is paid. The same with the
+        map's reading seen, and in a fight."""
+        hour = 3600
+        stock = (Path(__file__).parents[2] / "playtest" / "saves" / "pens-after-arena" / "SAVE01.SAV").read_bytes()
+        for what, gone, region, fight, seen, save, load in (
+                ("on the hour", 24 * hour + 2200, 3, False, False, {}, True),
+                ("a day and 45 seconds ahead", 24 * hour + 45, 3, False, False, {}, True),
+                ("its map's reading seen", 24 * hour + 2, 3, False, True, {}, True),
+                ("a few seconds ahead", 60, 2, False, False, {}, True),
+                ("some rounds ahead", 300, 2, True, False, {}, True),
+                ("a road", 24 * hour + 45, 3, False, False, None, False),
+                ("a save made since", 24 * hour + 45, 3, False, False, {"age": -1}, False),
+                ("another clock", 24 * hour + 45, 3, False, False, {"clock": 300}, False),
+                ("a later clock", 24 * hour + 45, 3, False, False, {"clock": -5}, False),
+                ("other XP", 24 * hour + 45, 3, False, False, {"xp": 1}, False),
+                ("no save", 24 * hour + 45, 3, False, False, {"data": b"GFFI"}, False)):
+            with self.subTest(what), tempfile.TemporaryDirectory() as folder:
+                log, clock, here = make_game(), [5000], [2]
+                log.guest.mem[SHEETS + game.SHEET_ABILITIES] = 18
+                log.game.region = lambda here=here: here[0]
+                log.game.in_combat = lambda fight=fight: fight
+                log._quick_dir = folder
+                look = self._watched(log, clock)
+                self._xp(log, 264566, 9, 100)
+                self.assertEqual(look(5, 1), [])
+                if seen:
+                    look(1, 4)
+                look.at[0] += 3
+                clock[0], here[0] = 5000 + gone, region
+                if save is not None:
+                    self._xp(log, 265566 + save.get("xp", 0), 9, 100)
+                    creatures = b"".join(log.game.creature(m).ljust(game.CREATURE_SIZE, b"\0") for m in range(game.PARTY_SIZE))
+                    sheets = bytes(log.guest.mem[SHEETS:SHEETS + 8 * game.SHEET_SIZE])
+                    data = save.get("data") or gff.write_gff(stock, {
+                        **gff.read_gff(stock), ("SAVE", 5): creatures, ("SAVE", 6): sheets, ("SAVE", 39): struct.pack("<i", clock[0] - save.get("clock", 4))})
+                    path = Path(folder, "SAVB03.SAV")
+                    path.write_bytes(data)
+                    written = time.time() - 60 * save.get("age", 1)
+                    os.utime(path, (written, written))
+                self._xp(log, 265566, 9, 100)
+                lines = look(10, 1)
+                self.assertEqual(lines, [] if load else ["XP gained:", "  Dag +1,100 XP (+100 bonus: Gladiator, STR 18)"])
+                self.assertEqual(struct.unpack_from("<I", log.guest.mem, SHEETS)[0], 265566 if load else 265666)
 
     def test_a_pass_held_up_as_a_save_loads_still_lets_it_settle(self):
         """The pass that sees the load may have begun before it: the next one, LOAD_SETTLE later, tells nothing yet (played,

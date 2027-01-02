@@ -28,7 +28,7 @@ from collections import Counter, OrderedDict, deque
 from dataclasses import dataclass
 from typing import Callable, Deque, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple, Union
 
-from . import bookmoves, twoheads, clicknear, foeways, formation, nightvision, proficiencies, aging, covered, deathrules, areacasts, areapalette, camp, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, prismatic, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, travel, weaponchoice, worldgear, pensasks, shapeshift, unreached, speciesenemy, ravpriest, wards
+from . import bookmoves, twoheads, loadedsave, clicknear, foeways, formation, nightvision, proficiencies, aging, covered, deathrules, areacasts, areapalette, camp, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, prismatic, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, travel, weaponchoice, worldgear, pensasks, shapeshift, unreached, speciesenemy, ravpriest, wards
 from .game import (CONVENTIONAL_AND_UPPER, EFFECT_NAMES,
                    MATERIAL_DAMAGE, MATERIAL_TO_HIT, MATERIALS, SAVE_NAMES, GameData)
 from . import resistance as resistance_rules
@@ -460,6 +460,7 @@ ROAD_HOUR, READ_LEAST = 3600, 30  # (_another_saves_map: a road's hours are whol
 # (_load_missed) Game seconds the clock may go on by from one look to the next with no game loaded: READ_LEAST, a fight's round
 # and CLOCK_RUNS for each real second between them (it does 1.5); in a fight FIGHT_RUNS and a round a second
 CLOCK_RUNS, FIGHT_RUNS, FIGHT_ROUND = 2, 600, 60
+LOOK_SLACK = 2.0  # (_save_loaded) seconds more than those between two looks that the clock may have run since a load
 LOAD_SETTLE = 3.0  # seconds after the party changes (a game was loaded) when effects are not news
 DRESSER_RETRY = 30.0  # seconds before the party's figures are tried again when the game's files couldn't be read
 # Game seconds between looks past which the clock may be a load's: aging waits a look. (The sequel's caravan takes
@@ -911,6 +912,7 @@ class DiceLog:
         self._screen_seen: Optional[int] = None  # (quicksave.SCREEN_IS at _party_check's last look with no map being read)
         self._before_map: Optional[Tuple[int, int]] = None  # (... and the game's clock and the region then)
         self._looked_at: Optional[float] = None  # (when that was, and whether in a fight: _load_missed)
+        self._look_date: Optional[float] = None  # (... by the computer's clock, as the saves' dates are: _save_loaded)
         self._fight_seen = False
         self._missed_at: Optional[float] = None  # (when _load_missed told a load, until the next pass)
         self._map_read = False  # (a map was being read at _party_check's last look)
@@ -4060,6 +4062,7 @@ class DiceLog:
 
     def _party_check(self, now: float) -> bool:
         """True for a while after the party changes (a game was loaded): what's there is not news."""
+        date = time.time()
         party, clock = self.game.party_signature(), self.game.game_time()
         back = clock is not None and self._party_clock is not None and clock < self._party_clock
         title, self._at_title = self._at_title, self.game._word(quicksave.SCREEN_IS) == quicksave.AT_TITLE
@@ -4070,7 +4073,7 @@ class DiceLog:
         if clock is not None:  # (its own: _forget_undone_picks has read the clock this pass already)
             self._party_clock = clock
         joined = party != self._party and not self._map_loads() and not self._map_read  # (someone who came or left on the map)
-        if self._save_read(party != self._party or back, clock, now):  # (the same party loaded again: its clock goes back)
+        if self._save_read(party != self._party or back, clock, now, date):  # (the same party loaded again: its clock goes back)
             if back or not joined:
                 self._panel.log.clear()  # (the last game's lines are none of this one's)
                 self._panel.first = self._fight_at = None
@@ -4154,26 +4157,38 @@ class DiceLog:
         most = READ_LEAST + FIGHT_ROUND + CLOCK_RUNS * spent  # (a round: a fight's first or last, its flag seen or not)
         return gone % ROAD_HOUR > most and place[0] % ROAD_HOUR > most
 
-    def _save_read(self, known: bool, clock: Optional[int] = None, now: float = 0.0) -> bool:
+    def _save_loaded(self, place: Optional[Tuple[int, int]], now: float, date: float) -> bool:
+        """Whether the clock went on by more than it runs since the last look, the party's XP is another, and a save older than
+        that look has both (loadedsave.py): a load that _load_missed takes for a wait, a road or a fight's rounds (issue 2122).
+        DATE: the computer's clock before this look. Asked before _load_missed, which sets _looked_at."""
+        last, self._look_date = self._look_date, date
+        if last is None or self._looked_at is None or place is None or self._before_map is None or self.tracker is None:
+            return False
+        ran = CLOCK_RUNS * (max(now - self._looked_at, time.time() - last, 0.0) + LOOK_SLACK)
+        return (place[0] - self._before_map[0] > ran and self.tracker.another_save()
+                and loadedsave.loaded(self.game, self.quicksave, self._quick_dir, place[0], ran, last))
+
+    def _save_read(self, known: bool, clock: Optional[int] = None, now: float = 0.0, date: float = 0.0) -> bool:
         """Whether a saved game was read in: KNOWN (_party_check's names and clock), or seen by the CLOCK (_another_saves_map),
         or by the party's XP changed over a map read straight from a window (LOAD): the same party's save with a
         later clock (up to 2.21.7 its XP was told as the party's own gain or loss at its next kill, a gain
         with the prime requisites' bonus on it). One known while its map is read is said again once the
         map is there: the party's records are an older copy till then, for longer than LOAD_SETTLE. One whose map's
-        reading no look caught: _load_missed."""
+        reading no look caught: _load_missed, and _save_loaded by the save's file. DATE: that one's."""
         if self._map_loads():
             self._map_read, self._map_save = True, self._map_save or known
             return known
         window, self._screen_seen = self._screen_seen == quicksave.WINDOW_UP, self.game._word(quicksave.SCREEN_IS)
         place = None if clock is None else (clock, self.game.region())
-        missed = self._load_missed(place, now)
+        filed = self._save_loaded(place, now, date)
+        missed = self._load_missed(place, now) or filed
         if missed:
             self._missed_at = now
         other, self._before_map = self._another_saves_map(place), place
         if not self._map_read:
             return known or missed
         known, self._map_read, self._map_save = known or self._map_save, False, False
-        return known or other or window and self.tracker is not None and self.tracker.another_save()
+        return known or other or filed or window and self.tracker is not None and self.tracker.another_save()
 
     # ---- effects (spells and powers on creatures) ------------------------------
 
