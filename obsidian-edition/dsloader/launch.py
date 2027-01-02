@@ -110,7 +110,7 @@ def why_not_sl(folder: str) -> str:
 def game_dir_wanted() -> str:
     """What is wrong with a folder that isn't the game's, and what to pick, after the folder's name."""
     settings = load_settings()
-    if recompiled_program(settings) is not None or dosboxx.engine(settings) == dosboxx.DOSBOX_X:  # (no DOSBOX folder needed: is_game_dir)
+    if recompiled_now(settings) is not None or dosboxx.engine(settings) == dosboxx.DOSBOX_X:  # (the next start needs no DOSBOX folder; GOG's chosen over a Recompiled found does, #2101)
         return "has no DSUN.EXE. Pick the folder of Shattered Lands"
     return "must hold both DSUN.EXE and the DOSBOX folder. Pick GOG's folder of Shattered Lands"
 
@@ -2808,7 +2808,9 @@ def _launch(game_dir: str, settings: dict, build_only: bool = False) -> Tuple[su
     dosbox_dir = find_file(game_dir, "DOSBOX")
     settings_conf = find_file(game_dir, "dosbox_darksun.conf") or find_file(
         os.path.join(game_dir, "__support", "app"), "dosbox_darksun.conf")
-    if not dosbox_dir or not settings_conf:
+    if not dosbox_dir:  # (a folder is_game_dir took for a Recompiled that is there, and GOG's DOSBox chosen: #2101)
+        raise LaunchError(f"{game_dir} {game_dir_wanted()}")
+    if not settings_conf:
         raise LaunchError(f"{game_dir} does not look like the GOG install of Shattered Lands")
     if not find_file(game_dir, "DSUN.EXE"):
         raise LaunchError(f"{game_dir} has no DSUN.EXE; pick the GOG install folder")

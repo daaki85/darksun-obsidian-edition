@@ -59,6 +59,15 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Three faults from Codex's fourth playtest** (both games, branch `claude/round-four-faults`; issues #2097, #2100 and #2101)
+
+- **Fixed: the fight recap gave a kill to the wrong member.** When a creature's resistance took all of one member's blow and the next member killed it soon after, the recap and the combat log
+  gave the damage and the kill to the first. A blow that left the creature's hit points alone for the rest of its turn now counts as no damage, and the log says so.
+- **Fixed: the Characters page of a second Loader** (Wake of the Ravager): with another Loader following the game, it showed "Armour: None" on a character in armor, wrong materials, and
+  thief skills without the armor's penalty. It reads the sequel's items as the first Loader does.
+- **Fixed: the bow from the Rainbow spell** says it takes two hands in its box (Wake of the Ravager on Dark Sun Recompiled; its title and text are Recompiled's fix, its issue 563).
+- **Fixed: the message about a wrong folder** asked only for DSUN.EXE with GOG's DOSBox chosen, if Dark Sun Recompiled was installed too. It asks for what the chosen engine needs.
+
 **"Pehtucl is dead." has to be worked out** (Shattered Lands, branch `claude/mirlon-directions-check`; Daaki's idea and card, 2027-01-01)
 
 - **Changed**: Mirlon can be told of Pehtucl's death only once the party has heard his directions and seen that they lead to Pehtucl's room. Whoever is talking makes one Intelligence

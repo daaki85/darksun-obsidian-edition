@@ -191,6 +191,26 @@ class TypeTests(unittest.TestCase):
                          ravlog.sl_type(bytes([2]) + bytes(range(2, 16)))[:2])
         self.assertEqual(view.read(0x500, 2), bytes(2))  # (elsewhere: the memory as it is)
 
+    def test_a_window_reads_the_types_without_the_log(self):
+        """The window of a second Loader, whose dice log never attaches (another Loader follows the game), reads the
+        sequel's item types in Shattered Lands' layout too: the armor worn was read as none, #2100."""
+        try:
+            from dsloader import viewer
+        except ImportError:
+            self.skipTest("needs tkinter")
+        g = FakeGuest()
+        ds, base = 0x4982, 0x72B94
+        struct.pack_into("<HH", g.mem, ds * 16 + ravlog.ADDRESSES["ITEM_TYPES_PTR"], base & 0xF, base >> 4)
+        record = bytes(range(1, 16))
+        g.mem[base:base + 15] = record
+        self.addCleanup(ravlog.restore_layout)
+        log = ravlog.RavDiceLog(g)
+        window = types.SimpleNamespace(dice=log, ds=ds, guest=g, _rules=lambda: 0)
+        self.assertFalse(log.attached)
+        data = viewer.Viewer._game_data(window)
+        self.assertEqual(data.guest.read(base, game.ITEM_TYPE_SIZE), ravlog.sl_type(record))
+        self.assertEqual(g.writes, 0)
+
     def test_view_drops_writes(self):
         g = FakeGuest()
         view = ravlog.ReadOnlyGuest(g)

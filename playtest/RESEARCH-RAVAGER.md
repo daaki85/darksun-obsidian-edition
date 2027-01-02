@@ -238,6 +238,7 @@ The save for the Roost is `ravager-roost`, and for the street `ravager-after-amb
   - **To arm a member**: `ravsetitem.py ITEM OBJ[:PLUS[:SLOT[:COUNT]]]` before the fight (`14 700::2 13 701::1:24`: a bow in the bow's place, 24 arrows in the
     quiver). Or make the weapon already in the bow's place another on the member's turn (`ravsetitem.py 3 706`, a staff sling; `3 703:::24`, darts): it is used
     at once.
+  - **An item in a pack or on the body changes the same way**, and keeps its place: an item's box needs no free cell ([log](logs/2027-01-01-round-four-faults.md)).
   - **The objects**: 700 bow, 701 arrows, 703 darts, 704 chatkcha, 705 sling, 706 staff sling, 707 throwing dagger, 708 net, 6981 the Rainbow.
   - **Computer Control** shoots with a bow given this way. A Draxan's sheet made race 8 in memory gets the thri-kreen's paralysing bite, which can lose the
     party the fight: raise the party's levels (`ravkits.py levels M 18`) so it saves ([log](logs/2026-12-08-thri-kreen-missile-dodge.md)).
