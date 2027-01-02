@@ -11,6 +11,7 @@ What Codex needs beside the repositories, 31 December 2026. The prompt says what
 
 ## Which build
 
+**For the fifth round, the playtest of 3.0.9, use [`../playtest-3-0-9/README.md`](../playtest-3-0-9/README.md).**
 **For the fourth round use [`round-4/README.md`](round-4/README.md), not the branches below.** The third round's build is in [`round-3/README.md`](round-3/README.md).
 
 Take the newest one when you begin, beside each other:
