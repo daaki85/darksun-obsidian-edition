@@ -1,7 +1,8 @@
-"""SSI pictures without stock placements. Read only from the owner's installations."""
+"""SSI pictures without stock placements. Read only from the owner's installations, the Dragon from their copy of
+Crimson Sands (crimsonsands.py)."""
 import struct
 
-from . import art, icons, isles, ravdress
+from . import art, crimsonsands, icons, isles, ravdress
 
 FACES = {"sl": (34, 89, 90, 111), "wotr": (9, 13, 38, 53, 78, 85, 114, 148, 171, 172, 174)}
 # Source game, picture and frame. Only the giant uses a whole figure bank.
@@ -11,14 +12,20 @@ PICTURES = {
     "ssi/magic-circle": ("sl", 1235, 0),
     "ssi/giant": ("wotr", 2900, None),
 }
+CRIMSON, DRAGON = "crimson", "ssi/dragon"  # (neither game's own: no map needs the other game for it)
 # Each destination can have a different palette, even on two copies of the same map.
 CAMPFIRE = 8103
 
 
 def key(ref):
     name = ref.get("art") if isinstance(ref, dict) else None
-    if isinstance(name, str) and name in PICTURES:
+    if isinstance(name, str) and (name in PICTURES or name == DRAGON):
         return name
+
+
+def origin(name):
+    """The game NAME's picture comes from, and its number there."""
+    return (CRIMSON, crimsonsands.DRAGON) if name == DRAGON else PICTURES[name][:2]
 
 
 def label(name):
@@ -66,6 +73,8 @@ def motion(script):
 def build(imports, ref):
     from . import areaart
     name = ref["art"]
+    if name == DRAGON:
+        return isles.build(imports, ref)
     game, bmp, frame = PICTURES[name]
     stock = imports.stock
     local = game == stock.game
@@ -119,8 +128,10 @@ class Catalogue:
             available = [stock.game]
         else:
             available = [stock.game, stock.other_game]
-        for i, (name, (game, _, _)) in enumerate(PICTURES.items(), 1):
-            if game in available:
+        if crimsonsands.find():
+            available.append(CRIMSON)
+        for i, name in enumerate((*PICTURES, DRAGON), 1):
+            if origin(name)[0] in available:
                 self.ids[name] = i
                 self.names[i] = label(name)
                 self.refs[i] = {"art": name}

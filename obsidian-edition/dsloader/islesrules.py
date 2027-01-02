@@ -146,6 +146,12 @@ WHITE_JAGUAR = Profile(9, average(9) + 9 * 5, 6, 11, 15, "L", 2000, JAGUAR.strik
 BRAXAT = Profile(14, average(14) + 14 * 6, 0, 11, 15, "H", 9000, ((2, 2, 4, 0),), alignment=6,
                  abilities=(22, 16, 22, 14, 19, 12), armed=True, psp=80, sl_kind=18)
 
+# The Dragon, for a map of the player's own (crimsonsands.py): the original Wanderer's Journal p. 89. The games stop at level 30 for
+# the page's 32 dice, which gives the same THAC0 and saves. Not kept: that only a weapon of +2 or better harms it, its breath,
+# its spells and its psionics, which the map's maker can give it.
+DRAGON = Profile(30, 250, -10, -3, 15, "G", 42000, ((2, 2, 10, 15), (1, 4, 12, 0), (1, 5, 10, 0)), alignment=3,
+                 abilities=(12, 12, 12, 20, 12, 12), resistance=80)
+
 # The silt horrors, with more hit dice and CON than their pages give, by the user's rule (2026-12-25, the braxat above): with
 # the pages' a party of 8th level killed each in a round and took 0 to 15% of its hit points (played 2026-12-31).
 # One of the white horror's ten tentacles (Terrors of the Desert, PDF page 80), each its own foe as in the game's own silt
@@ -187,4 +193,5 @@ PROFILES = {
     "survivor": SURVIVOR, "heir": SURVIVOR, "heir-well": SURVIVOR, "survivor-well": HAULER, "salt-guard": SALT_GUARD,
     "meorty": MEORTY, "court-guard": COURT_GUARD,
     "white-horror": WHITE_HORROR, "red-horror": RED_HORROR, "black-horror": BLACK_HORROR, "razorwing": RAZORWING,
+    "dragon": DRAGON,
 }

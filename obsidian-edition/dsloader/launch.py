@@ -1111,7 +1111,7 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None,
     # the objects' and resources' copies, the slow ones, kept from the last start when nothing they are made
     # from has changed (prepcache): the game's files, the mod's, the switches and Wake of the Ravager's
     # files, which give the walls and the 6th-level priest spells' icons (wotrart)
-    from . import prepcache, wotrart
+    from . import crimsonsands, prepcache, wotrart
     from . import areanumbers
     areanumbers.fetch(game_dir, DOS_DIR, "sl")
     sequel = wotrart.find_resources(game_dir)
@@ -1121,6 +1121,7 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None,
     from . import areas, areatest
     # (a folder that isn't there: None, as code_digest's key for one is never met again)
     drawn = [prepcache.code_digest(f) if os.path.isdir(f) else None for f in (str(areas.LAYOUTS), os.path.join(HERE, "art"))]
+    drawn.append(crimsonsands.stamp())  # (a map can have its Dragon)
     start_key = prepcache.key(made_from, "start", on, chosen.get("night_tint", True) is not False, drawn)
     kept, lantern_slot = (False, None) if areatest.CURRENT else prepcache.all_kept(DOS_DIR, SL_START, start_key, _sl_copies())
     if kept:

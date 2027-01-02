@@ -529,6 +529,7 @@ the reference comes from the other game.
 | `{"art":"ssi/lit-campfire"}` | SL BMP 989 frame 1 |
 | `{"art":"ssi/magic-circle"}` | SL BMP 1235 frame 0 |
 | `{"art":"ssi/giant","stats":{"hp":100}}` | Wake BMP, CBMP and SCMD 2900 |
+| `{"art":"ssi/dragon","stats":{"hp":100}}` | Crimson Sands BMP 4856, and its CBMP (below) |
 
 The scenery uses SL PAL 10 as its source. Remapping to the destination
 keeps the fire cycle. Lit fires use picture 8103 plus the destination
@@ -544,6 +545,25 @@ SCMD ends at the east attack. The Loader keeps the original sequences,
 mirrors side steps, and adds the missing walks, stances and attacks
 using the remaining walking frames. West has its own swing. Only the
 private copy changes.
+
+### The Dragon of Crimson Sands
+
+`crimsonsands.py` reads the Dragon from the player's copy of Dark Sun Online: Crimson Sands. Nothing of that game is in the
+repository or in a release. `crimson_dir` in the settings is the folder chosen in the editor. Without it the Loader looks in
+the folders beside either game's whose names say Crimson Sands or Dark Sun Online. `OBJEX.GFF` counts when BMP 4856
+has the Dragon's 24 or 15 frames and its side views' sizes.
+
+- Version 1.0 has all 24 frames in one BMP: three standing, nine striking, twelve walking. The last version has the walk after
+  the standing frames and the blows in CBMP 4856. Its front and back are 1.0's made taller, so 1.0's are stretched to the
+  same sizes and both versions give one figure.
+- The Loader makes the two frames neither version has, hit and fallen, from the side views.
+- The colours go to numbers that every map shares (`WAKE`, `SHATTERED_LANDS`). Wake has the Dragon's olive greens, Shattered Lands
+  hasn't.
+- The foot points, the script and the record are the Isles figures' (`isles.BROUGHT`), on the braxat's base objects. The
+  default numbers are the original *Wanderer's Journal*'s, p. 89, without the breath, the spells and the psionics.
+- Without the file `isles.build` takes the braxat's pictures (`STAND_IN`). The map, its numbers and its saves stay the same.
+- `launch.prepare_patched_game` keys Shattered Lands' copies by the file (`crimsonsands.stamp`), so a copy added later
+  shows at the next start. Wake's maps are built at each start.
 
 ## Grey Isles creatures
 

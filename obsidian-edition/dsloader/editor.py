@@ -28,6 +28,7 @@ from .areas import COLS, ROWS, SQ, OBJECT, anchor
 
 CROSS = "#78e7ff"
 SHORT = {"sl": "SL", "wotr": "WotR", "isles": "Isles"}
+SOURCES = {**SHORT, ssiart.CRIMSON: "Crimson Sands"}
 MODES = ("Ground", "Blocking", "Objects")
 ERRORS = areas.ERRORS
 ASKED = 5  # times a save asks about a file that keeps changing
@@ -357,6 +358,17 @@ class Editor:
         launch.update_settings({"game_dir" if game == "sl" else "wotr_dir": folder})  # (the Loader may save too: #1649)
         self.stock.other = other
         return other
+
+    def crimson_sands(self):
+        """Ask for the folder with the Dragon's picture. Whether it is there."""
+        from . import crimsonsands, launch
+        folder = filedialog.askdirectory(title="Choose the Crimson Sands folder")
+        if not folder:
+            return False
+        if not crimsonsands.objects_in(folder):
+            raise ValueError("There is no Dragon in that folder. Choose the Crimson Sands folder with OBJEX.GFF in it.")
+        launch.update_settings({crimsonsands.SETTING: folder})
+        return True
 
     def art_source(self, game):
         try:
@@ -1421,15 +1433,19 @@ class Editor:
             unused = self.source.game == "ssi"
             self.menu.button(row, "Unused SSI art", lambda: self.art_source("ssi"),
                              width=200, active=unused).pack(side="left", expand=True)
-            if unused and len(self.source.refs) < len(ssiart.PICTURES):
-                def borrow():
-                    try:
-                        if self.other_game():
-                            self.art_source("ssi")
-                    except ERRORS as e:
-                        messagebox.showerror("Cannot open art", str(e))
-                self.menu.button(row, "Add " + SHORT[self.stock.other_game], borrow,
+            def borrow(ask):
+                try:
+                    if ask():
+                        self.art_source("ssi")
+                except ERRORS as e:
+                    messagebox.showerror("Cannot open art", str(e))
+            if unused and not ssiart.PICTURES.keys() <= self.source.ids.keys():
+                self.menu.button(row, "Add " + SHORT[self.stock.other_game], lambda: borrow(self.other_game),
                                  width=112).pack(side="left", expand=True)
+            if unused and ssiart.DRAGON not in self.source.ids:
+                row = tk.Frame(self.controls, bg=NIGHT)
+                row.pack(fill="x", pady=2)
+                self.menu.button(row, "Add Crimson Sands", lambda: borrow(self.crimson_sands), width=200).pack(expand=True)
             row = tk.Frame(self.controls, bg=NIGHT)
             row.pack(fill="x", pady=2)
             for label, action in (("Mirror", self.mirror), ("Delete", self.delete), ("Edit", self.properties)):
@@ -1494,8 +1510,8 @@ class Editor:
 
     def description(self, n, source=None):
         if source and source.game == "ssi":
-            game, bmp, _ = ssiart.PICTURES[source.refs[n]["art"]]
-            return f"{source.names[n]}   |   {SHORT[game]} picture {bmp}"
+            game, bmp = ssiart.origin(source.refs[n]["art"])
+            return f"{source.names[n]}   |   {SOURCES[game]} picture {bmp}"
         if source is None:
             ref = self.borrowed.refs.get(abs(n))
             if ssiart.key(ref) and ("RDFF", abs(n)) not in self.borrowed.chunks:
@@ -1601,9 +1617,9 @@ class Editor:
                 foreign = self.borrowing
                 tag = (SHORT[self.source.game] + " " if foreign else "") + str(n)
                 if self.source.game == "ssi":
-                    origin, bmp, _ = ssiart.PICTURES[self.source.refs[n]["art"]]
+                    origin, bmp = ssiart.origin(self.source.refs[n]["art"])
                     foreign = origin != self.stock.game
-                    tag = f"{SHORT[origin]} {bmp}"
+                    tag = f"{SOURCES[origin]} {bmp}"
                 lettering = self.menu.text(name, CROSS if foreign else INK)
                 if lettering.width > width-10:
                     lettering = lettering.resize((width-10, lettering.height), Image.Resampling.LANCZOS)
@@ -1751,7 +1767,8 @@ class Editor:
                 self.art_source(game)
                 self.selected = index
             if self.collection:
-                source_id = self.collection.ids[ssiart.key(ref) or islesart.scenery(ref) or isles.key(ref)]
+                # (the Dragon can stand on a map without the picker having it: no Crimson Sands here)
+                source_id = self.collection.ids.get(ssiart.key(ref) or islesart.scenery(ref) or isles.key(ref), 0)
             else:
                 source_id = ref["object"] if ref else abs(obj)
             self.brush.set(str(source_id))

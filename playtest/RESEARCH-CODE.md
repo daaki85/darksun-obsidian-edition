@@ -621,7 +621,8 @@ The program's build is `build/ds2o`, the mod's sequel with DSCLOG2 ([log](logs/2
   and its sheets widened, and starts the program as the Loader does (`--game --build --cd <mod>/dos`), its window 330x273 at 0,0 and its pid in
   `$WORK/dsun.pid`. It kills only its own earlier program. Stop it with `kill $(cat $WORK/dsun.pid)`: `session.py stop` leaves it, for it has no owner record.
   - **The Loader's copies of the sequel** (`DSUNLOG2.EXE` and the rest in the mod's `dos` folder) it makes itself when a checkout has none, or when a map in
-    `areas/wotr/` is newer than they are. A map taken away stays in them: delete `dos/DSUNLOG2.EXE`.
+    `areas/wotr/` is newer than they are. A map taken away stays in them: delete `dos/DSUNLOG2.EXE`. The same after a change
+    in `settings.json` alone, such as another `crimson_dir`.
   - **"left out:"** names a map that can't be built, and a jump to it ends the game at the DOS prompt.
   - **The tools that read `$WORK/rav.pid`** (ravdice.py, ravfight.py, ravlevel.py, ravgo.py with no PID) need that file pointed at the program's pid for the
     run, then back. `ravclick.py` and `ravgo.py` take a PID. The dice log: `RAV=$WORK/ravr ravdice.py` with rav.pid the program's.
