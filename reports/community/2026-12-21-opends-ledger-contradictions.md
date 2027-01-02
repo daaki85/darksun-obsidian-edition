@@ -23,6 +23,10 @@ So Enhanced's row (no save) is what plays, and your §3.7(6) describes the modif
 
 **2. Acid Arrow: the per-round handler exists, but nothing calls it a round at a time** (`known-bugs.md` 3.7(1))
 
+**Corrected 2027-01-02: this section is wrong, and OpenDS's reading is right.** The acid does burn at the start of each of the
+target's turns (the call at 0x577CE to 0x781AB), and we have now seen it in the unmodified game:
+[the later note](2027-01-02-opends-and-yuan-ti-finds-since-december.md#two-things-we-had-wrong), item 2. What we wrote then:
+
 Both readings are true here too:
 
 - Acid (effect 1) has a handler at 0x7897B (2d4 acid, named Acid Arrow); your tick at 0x789C7 is inside it.

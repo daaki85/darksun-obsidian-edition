@@ -48,7 +48,8 @@ has been posted anywhere.
 | 2026-11-25 | yuan-ti | [Corrections to our 20 October notes, and the bugs found since](2026-11-25-yuan-ti-notes-corrections.md) | not posted |
 | 2026-11-24 | OpenDS | [Runtime QA of darkfix-ds1 0.2.0-beta.4: the sewer grate played; notes on tracking and the halfling](2026-11-24-opends-darkfix-beta-qa.md) | not posted |
 | 2026-11-29 | Shattered Lands Enhanced | [What we found on its list of the original's bugs: each of the 37 entries beside its name there, what the sequel's program says, and nine more bugs](2026-11-29-enhanced-kept-bugs.md) | not posted |
-| 2026-12-21 | OpenDS | [Answers to three open contradictions in their 2026-12-19 ledger cross-check: Scare's save, Acid Arrow's rounds, ITEMS.BIN materials; and a correction: Alhena's visitor 212 has no creature record](2026-12-21-opends-ledger-contradictions.md) | not posted |
+| 2026-12-21 | OpenDS | [Answers to three open contradictions in their 2026-12-19 ledger cross-check: Scare's save, Acid Arrow's rounds, ITEMS.BIN materials; and a correction: Alhena's visitor 212 has no creature record](2026-12-21-opends-ledger-contradictions.md) | not posted; its Acid Arrow answer was wrong and is corrected there |
+| 2027-01-02 | OpenDS and yuan-ti | [Two corrections of ours (the Trustee's rounds, Acid Arrow), and 26 faults found since 21 December, both games](2027-01-02-opends-and-yuan-ti-finds-since-december.md) | not posted |
 
 Older drafts for OpenDS, from before this folder: [the exchange draft](../opends-exchange-draft-2026-11-17.md)
 and [six issue texts](../opends-issues-draft-2026-11-18.md).
