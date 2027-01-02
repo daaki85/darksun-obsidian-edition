@@ -259,6 +259,8 @@ reads the guard ([the log](logs/2026-12-05-lantern-site-clash.md)).
 
 ## Figures gone from the map: the picture store
 
+- 2027-01-02. The [Dragon](logs/2027-01-02-zdragon.md) was visible in both games. Five empty rows above
+  its recoil kept `figfilm.py` from recognising that pose. Trimming them and adjusting the foot point gave all 26.
 - 2026-11-08, the ambush after a long run of clicks: the party, and at times the foes, weren't
   drawn though their places were right; I then Escape (the inventory opened and shut) drew them
   again, for a while. Clicks on a figure not drawn missed (passuntil.sh gave up).

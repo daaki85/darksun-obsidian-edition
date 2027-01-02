@@ -1115,6 +1115,8 @@ move with the pointer, so read the place again just before the click (`labels.pl
   game's scan stops at the first row below the view, so append placements to the layout and keep the draw list sorted by y.
 - **Borrowed art** ([log](logs/2026-12-17-area-imports.md)): walk off the imported patch to see the whole of the ground. Use a tile number other
   than 0 in Ravager, and check new BMP numbers against RESOURCE as well as the object file, with SL's combat picture among them.
+- On a temporary map with `fill`, set `"open": true` for a walk or a fight. Otherwise the whole grid blocks sight and feet.
+  The [Dragon test](logs/2027-01-02-zdragon.md) used `{"art":"ssi/dragon"}` and `figfilm.py check DIR Dragon=dragon`.
 - **Borrowed speakers** ([log](logs/2026-12-17-area-import-scripts.md)): look at the camera again after you change the pointer to the eye.
 
 ### Fights on a new map

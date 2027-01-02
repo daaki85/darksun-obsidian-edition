@@ -93,6 +93,69 @@ class QuestWordTests(unittest.TestCase):
                 self.assertFalse(words & areastory.POOLS[game])
 
 
+def dragon_source(path):
+    """Stand-in for a later client's two banks. A green head and violet feet."""
+    import hashlib
+    import struct
+    from zipfile import ZipFile
+    from dsloader import sprites, zdragon
+    rows = [[None] * 40 for _ in range(61)]
+    rows[4][20] = 112
+    rows[56][13] = rows[56][27] = 166
+    pictures = {("BMP ", 4856): sprites.encode_frames([rows] * 15), ("CBMP", 4856): sprites.encode_frames([rows] * 9)}
+    empty = struct.pack("<4s4xII12xH4s4x4s4x", b"GFFI", 20, 20, 2, b"BMP ", b"CBMP")
+    with ZipFile(path, "w") as client:
+        client.writestr("game/Objex.gff", gff.write_gff(empty, pictures))
+    return patch.object(zdragon, "SOURCE", tuple(hashlib.sha256(p).hexdigest() for p in pictures.values()))
+
+
+class DragonTests(unittest.TestCase):
+    def test_local_import(self):
+        import struct
+        from zipfile import ZipFile
+        from dsloader import art, isles, picturelimit, zdragon
+        with tempfile.TemporaryDirectory() as tmp, patch.object(zdragon, "FILE", Path(tmp)/"zdragon.zip"):
+            self.assertFalse(zdragon.installed())
+            path = Path(tmp)/"client.zip"
+            with dragon_source(path):
+                zdragon.install(path)
+                via_zip = zdragon.banks(zdragon.FILE.read_bytes())
+                original = Path(tmp)/"OBJEX.GFF"
+                with ZipFile(path) as client:
+                    original.write_bytes(client.read("game/Objex.gff"))
+                zdragon.install(original)
+                self.assertEqual(zdragon.banks(zdragon.FILE.read_bytes()), via_zip)
+            for rav, head, foot in ((False, 43, 48), (True, 112, 237)):
+                base, fight = [isles.picture("dragon", part, rav) for part in ("base", "combat")]
+                motion = isles.motion("dragon", rav)
+                for combat, chunk, n in ((False, base, 15), (True, fight, 11)):
+                    self.assertTrue(picturelimit.fits(chunk, rav))
+                    self.assertEqual(picturelimit.shown(motion, combat), set(range(n)))
+                slots = struct.unpack_from("<36H", motion)
+                steps = list(struct.iter_unpack("<BBBbbBBB", motion[72:]))
+                east, west = steps[slots[12]], steps[slots[28]]
+                self.assertEqual(east[0], west[0])
+                self.assertEqual(east[2] ^ west[2], 4)
+                self.assertEqual(east[5]+west[5], art.decode_frame(fight, east[0])[0])
+                self.assertEqual(art.decode_frame(base)[2][4][20], head)
+                self.assertEqual(art.decode_frame(fight, 8)[2][4][20], head)
+                recoil = art.decode_frame(fight, 9)[2]
+                self.assertEqual(recoil[4][16], head)
+                self.assertEqual(recoil[51][13], foot)
+                self.assertTrue(any(p is not None for row in art.decode_frame(fight, 10)[2] for p in row))
+            before = zdragon.FILE.read_bytes()
+            with self.assertRaisesRegex(ValueError, "4856"):
+                zdragon.install(path)
+            path.write_bytes(b"bad zip")
+            with self.assertRaisesRegex(ValueError, "Cannot read"):
+                zdragon.install(path)
+            self.assertEqual(zdragon.FILE.read_bytes(), before)
+            zdragon.FILE.write_bytes(b"bad")
+            self.assertFalse(zdragon.installed())
+            with self.assertRaisesRegex(ValueError, "Import the Dragon"):
+                isles.picture("dragon", "base", False)
+
+
 class AreaChecks:
     def test_shared_power_sets_and_resistances(self):
         from dsloader import areapowers, areasheet, dataitems
@@ -2133,7 +2196,8 @@ class AreaChecks:
                             break
                         step += 1
 
-    def test_ssi_picker_one_installation(self):
+    @patch("dsloader.zdragon.installed", return_value=False)
+    def test_ssi_picker_one_installation(self, installed):
         from dsloader import areaart, ssiart
         stock = self.stock
         with tempfile.TemporaryDirectory() as tmp:
@@ -2148,7 +2212,37 @@ class AreaChecks:
             with self.assertRaisesRegex(ValueError, "Needs "):
                 stock.build(dict(self.layout, objects=[[None, [32, 32, 0, 0, {"art": missing}]]]))
 
-    def test_unused_picker(self):
+    def test_dragon_picker(self):
+        from types import SimpleNamespace
+        from dsloader import areaart, editor, isles, layoutfile, zdragon
+        with tempfile.TemporaryDirectory() as tmp, patch.object(zdragon, "FILE", Path(tmp)/"zdragon.zip"):
+            self.stock.other_folder = tmp
+            window = self.editor_window()
+            window.switch("Objects")
+            window.art_source("ssi")
+            self.assertNotIn("ssi/dragon", window.source.ids)
+            path = Path(tmp)/"client.zip"
+            with dragon_source(path), patch.object(editor.filedialog, "askopenfilename", return_value=str(path)):
+                window.import_dragon()
+            self.assertIn("DSO picture 4856", window.status.get())
+            window.press(SimpleNamespace(x=70, y=4))
+            self.assertIn("Dragon", window.status.get())
+            layout = json.loads(layoutfile.text(window.layout))
+            ref = layout["objects"][-1][1][-1]
+            self.assertEqual(ref, {"art": "ssi/dragon"})
+            self.assertFalse(areaart.needs_other(layout))
+            self.assertIsNone(isles.profile(ref))
+            ref["stats"] = {"name": "Gatekeeper", "hp": 77}
+            imports = areaart.Imports(self.stock)
+            self.stock.build(layout, borrowed=imports)
+            obj = next(n for n, r in imports.refs.items() if r == ref)
+            self.assertIn(b"Gatekeeper", imports.chunks["RDFF", obj])
+            rav = self.game == "wotr"
+            self.assertEqual(imports.chunks["SCMD", obj], isles.motion("dragon", rav))
+            self.assertEqual(imports.chunks[("CBMP", obj) if rav else ("BMP ", obj+1)], zdragon.picture("combat", rav))
+
+    @patch("dsloader.zdragon.installed", return_value=False)
+    def test_unused_picker(self, installed):
         from types import SimpleNamespace
         self.borrowed_layout()
         window = self.editor_window()

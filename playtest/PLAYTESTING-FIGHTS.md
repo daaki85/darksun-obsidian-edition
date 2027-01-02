@@ -326,6 +326,8 @@ number in the Loader's copy of the game's objects instead (`check DIR Wyvern=860
 - **In Shattered Lands one copy is enough**: in the party's turn `figfilm.py --every record DIR 28` asks the first foe of each name for every
   stance, walk and attack, the hit and the fall, and all 26 come up.
 - **The hit and the fallen picture (24, 25) never come up by themselves**: `figfilm.py --fallen record DIR 20` asks for them.
+- If a frame is on film but `check` misses it, compare the recorded size with the drawing after trimming transparent edges.
+  Remove empty rows at the top and subtract their count from the foot's y to leave the feet in place ([Dragon](logs/2027-01-02-zdragon.md)).
 - **Place the copies in the layout.** A place written in memory alone leaves a foe drawn at its old square in Wake until it acts, and in the film
   it seems to vanish. Write its picture's top left (+3, +5) by as much too, as `walkfilm.py` does.
 - Click the last box of a talk away first (`click.py 160 30`): a fight that a talk starts waits for that click.

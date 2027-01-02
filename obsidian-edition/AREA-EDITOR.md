@@ -349,6 +349,11 @@ map. The blue labels show pictures from the other game. Use **Add SL** or
 - Wake of the Ravager supplies the **Giant**. Place him, select him and
   press **Edit** to change his name and fighting skills. Use **Scripts**
   to give him a conversation or make him attack.
+- For the **Dragon**, click **Import Dragon** and choose `OBJEX.GFF` or
+  the zip from your later *Crimson Sands* client. The 1.0 disc lacks
+  the separate combat pictures. Import once for both games. Click the map
+  to place the dragon, then use **Edit** to set its name and fighting skills.
+  Anyone opening your map in another copy of the mod needs to import it too.
 
 ### Paint the Grey Isles
 

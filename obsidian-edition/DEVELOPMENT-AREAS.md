@@ -529,6 +529,7 @@ the reference comes from the other game.
 | `{"art":"ssi/lit-campfire"}` | SL BMP 989 frame 1 |
 | `{"art":"ssi/magic-circle"}` | SL BMP 1235 frame 0 |
 | `{"art":"ssi/giant","stats":{"hp":100}}` | Wake BMP, CBMP and SCMD 2900 |
+| `{"art":"ssi/dragon"}` | *Crimson Sands* OBJEX, BMP and CBMP 4856 |
 
 The scenery uses SL PAL 10 as its source. Remapping to the destination
 keeps the fire cycle. Lit fires use picture 8103 plus the destination
@@ -544,6 +545,14 @@ SCMD ends at the east attack. The Loader keeps the original sequences,
 mirrors side steps, and adds the missing walks, stances and attacks
 using the remaining walking frames. West has its own swing. Only the
 private copy changes.
+
+The [Dragon import](AREA-EDITOR.md#use-ssis-unused-pictures) checks the two
+picture banks, converts their colours for each game and writes just the four
+banks to the user's `art/grey-isles/zdragon.zip`. Its 15 stances and steps
+and nine attack frames fit the same script as our other figures. The importer
+adds a recoil and a fallen pose. The figure starts with the local Mountain
+Stalker (SL 151) or Beasthead Giant (Wake 198) record. No client stats,
+scripts or picture files go into a layout.
 
 ## Grey Isles creatures
 

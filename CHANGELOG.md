@@ -59,6 +59,8 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+- **Area editor** (both games, 2027-01-02). [Import Dragon](obsidian-edition/AREA-EDITOR.md#use-ssis-unused-pictures) makes the figure ElWardoLoco found in *Crimson Sands* available on your maps.
+
 **"Pehtucl is dead." has to be worked out** (Shattered Lands, branch `claude/mirlon-directions-check`; Daaki's idea and card, 2027-01-01)
 
 - **Changed**: Mirlon can be told of Pehtucl's death only once the party has heard his directions and seen that they lead to Pehtucl's room. Whoever is talking makes one Intelligence

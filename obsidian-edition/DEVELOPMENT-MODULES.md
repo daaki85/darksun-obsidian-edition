@@ -417,6 +417,7 @@ CHARACTERS, KITS, CONTENT, GRAPHICS, SCREENS and AREAS.
 | `areapowers.py` | the NPC casting lists, read from the installed program | [AREAS: NPC spell selection](DEVELOPMENT-AREAS.md#npc-spell-selection) |
 | `areaart.py` | art references resolved against the two installations | [AREAS: borrow pictures from the other game](DEVELOPMENT-AREAS.md#borrow-pictures-from-the-other-game) |
 | `ssiart.py` | SSI's pictures with no stock placement, and the talk faces the editor offers | [AREAS: unused SSI art](DEVELOPMENT-AREAS.md#unused-ssi-art) |
+| `zdragon.py` | Imports the Dragon figure from the owner's Crimson Sands client | [AREAS: unused SSI art](DEVELOPMENT-AREAS.md#unused-ssi-art) |
 | `isles.py` | the Grey Isles' figures and their own creature records | [AREAS: Grey Isles creatures](DEVELOPMENT-AREAS.md#grey-isles-creatures) |
 | `islesart.py` | the Grey Isles' scenery and tile banks that ship in `art/grey-isles/` | [the tiles' README](art/grey-isles/tiles/README.md) |
 | `islesrules.py` | the Grey Isles' creature defaults, AD&D second edition | [AREAS: Grey Isles creatures](DEVELOPMENT-AREAS.md#grey-isles-creatures) |

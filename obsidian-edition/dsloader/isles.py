@@ -1,10 +1,10 @@
-"""Grey Isles art and local creature records. No game data in the art directory."""
+"""Grey Isles art and local creature records. The shipped art contains no game data."""
 import json
 import struct
 from functools import lru_cache
 from pathlib import Path
 
-from . import art, dataitems, game, icons, islesrules, ravager, ravdress, ravportraits
+from . import art, dataitems, game, icons, islesrules, ravager, ravdress, ravportraits, zdragon
 
 ROOT = Path(__file__).resolve().parents[1] / "art" / "grey-isles"
 # Object numbers, not picture numbers. SL object 84 wears picture 280.
@@ -52,7 +52,7 @@ BEARERS = ("guard", "cipac", "silt-spearman", "silt-leader", "shaman", "druid", 
 BLOWS = {"red-horror": (9, 12, 5, 4, 10, 8), "black-horror": (7, 10, 4, 4, 9, 7), "white-horror": (10, 12, 5, 4, 12, 9),
          "razorwing": (7, 9, 4, 4, 8, 8), "silt-spawn": (7, 9, 4, 4, 8, 7), "wall-walker": (6, 9, 4, 4, 8, 7),
          "wood-golem": (11, 14, 6, 4, 13, 10), "obsidian-golem": (10, 13, 5, 4, 13, 10)}
-PLACED = {*BEARERS, *BLOWS}
+PLACED = {*BEARERS, *BLOWS, "dragon"}
 # Figures drawn lying down: placed on a bed or the ground, talked to from beside it, no shadow thrown (no_shadow).
 LYING = ("heir", "survivor")
 # The heir and Toma never leave their beds, so they only toss and turn: the frame and its wait, over and over,
@@ -61,6 +61,8 @@ TOSSING = ((0, 60), (1, 10), (2, 30), (3, 20), (4, 110), (5, 20), (4, 20), (3, 4
            (3, 100), (2, 20), (1, 20), (5, 85))
 RESTLESS = {"heir": TOSSING, "survivor": TOSSING}
 FIGURES = (*BASES, *ART_BASES)
+# Optional SSI figures stay out of the Isles picker. Local records supply editable defaults.
+SSI_BASES = {"dragon": (151, 198)}  # Mountain Stalker, Beasthead Giant
 MORE_FACES = ("salt-trader", "salt-guard", "survivor", "shaman", "relic-trader")
 EXTRA_FACES = ("captain", "son", "giant-chief", "elder", "ruler", "watcher")
 DRAJ_FACES = ("kalkin", "maxtlixoco", "tionaca", "chimali", "tectuktitlay",  # (some have no figure of our own)
@@ -84,7 +86,7 @@ LIMITS = {"level": (1, 30), "hp": (1, 32767), "ac": (-20, 10), "thac0": (-20, 20
 
 
 def base_object(stock, name):
-    return {**BASES, **ART_BASES}[name][stock.game == "wotr"]
+    return {**BASES, **ART_BASES, **SSI_BASES}[name][stock.game == "wotr"]
 
 
 @lru_cache(maxsize=2)
@@ -108,6 +110,8 @@ def chunk(path, rav, source=6):
 def key(ref):
     if ref["art"] == "ssi/giant":
         return "giant"
+    if ref["art"] == zdragon.NAME:
+        return "dragon"
     name = ref["art"][len("grey-isles/"):]
     if name not in FIGURES or ref["art"] != "grey-isles/" + name:
         raise ValueError(f"Unknown creature art {ref['art']}")
@@ -135,7 +139,7 @@ def profile(ref):
     # The village hatchling shares the picture, but is not one of the captives.
     if name == "young" and isinstance(ref.get("stats"), dict) and ref["stats"].get("name") == "Ssurran Young":
         return islesrules.PENS_YOUNG
-    return None if ref["art"] == "ssi/giant" else islesrules.PROFILES.get(name)
+    return None if ref["art"].startswith("ssi/") else islesrules.PROFILES.get(name)
 
 
 def stats(stock, ref):
@@ -263,6 +267,8 @@ def anchors(path, mtime):
 
 
 def bank(name, rav=False):
+    if name == "dragon":
+        return zdragon.POINTS
     # New SL poses have their own feet. Wake still uses the original banks.
     shared, own = (anchors(path, path.stat().st_mtime_ns) for path in (ROOT / "anchors.json", ROOT / "sl" / "anchors.json"))
     return shared[name] if name not in own or (rav and (ROOT / "wr" / name / "base.chunk").exists()) else own[name]
@@ -297,7 +303,7 @@ def no_shadow(data):
 
 
 def picture(name, part, rav):
-    data = chunk(f"*/{name}/{part}.chunk", rav)
+    data = zdragon.picture(part, rav) if name == "dragon" else chunk(f"*/{name}/{part}.chunk", rav)
     count, = struct.unpack_from("<H", data, 4)
     if count != len(bank(name, rav)[part]):
         raise ValueError(f"Incomplete picture bank for {name}")
