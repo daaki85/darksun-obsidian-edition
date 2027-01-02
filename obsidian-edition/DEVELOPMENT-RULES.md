@@ -1636,10 +1636,13 @@ DSCLOG's sites for them are `BLUR_SITE` to `CELL_SITE` (`NS_IMAGE` + 78 to 87, i
 - `fire_shield_save` (79E03h, 20 bytes: Protection from Cold's test,
   `fshield_save`): its +3 and Fire Shield's (20) +2 when the spell's damage kinds
   (`[bp-4]`, the record's +1Ah) have fire (2) or cold (4).
-- `cloudkill_save` (79F95h, 15 bytes, `cloud_save`): Cloudkill's −100 for a target
-  level (`[bp-6]`, `HD_SAVE`'s) under 4, not 6 or less. `cloudkill_kills`
+- `cloudkill_save` (79F95h, 15 bytes, `cloud_save`): Cloudkill by the target's level (`[bp-6]`, `HD_SAVE`'s) as the
+  *Player's Handbook* has it (premium edition, p. 212; Daaki, 2027-01-02): −100 (no save) under 5 (4+1 hit dice) and above 6,
+  −4 at 5, the roll as it is at 6. Its record's −2 and its half damage for a save are gone (`cloudkill_save_plain`,
+  `cloudkill_negates`; Wake's `_rav` beside them). The same routine holds [Blade Barrier's
+  save](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest). `cloudkill_kills`
   (78DB6h, `mov [bp-1],al`, the save's answer in 78C19h, `cloud_kill`): unsaved
-  by a creature of 5 levels or fewer (`SHEET_LEVEL`), the damage's percent
+  by a creature of 6 levels or fewer (`SHEET_LEVEL`), the damage's percent
   (`[bp-6]`, a dword: 100, 50 saved...) made 100000, so the game's own damage
   (78E5Bh, then 79A01h) kills. Not 4E0:61h called from the handlers' tail (79830h,
   1000 as Slay Living's): a kill made that way at a round's start by the lasting
@@ -1709,7 +1712,7 @@ each: `BLUR_SAVE` (`INT F3h` at Barkskin's test, 8373Ah) and `FSHIELD_SAVE` (`IN
 
 | Site | Name, and where | What is the sequel's alone | Played |
 |---|---|---|---|
-| 0-5 | `stinking_cloud_round` 80249h, `classless_save_level` 83656h, `chaos_int` 83E83h, `color_spray_level` 83E86h, `cloudkill_save` 83E98h, `cloudkill_kills` 651C5h | the hit dice are the sheet's first level byte, +1Eh; INT the creature's +1Ch. Its Cloudkill allows no save, as its manual | [log](../playtest/logs/2026-11-21-ravager-manual-saves.md) |
+| 0-5 | `stinking_cloud_round` 80249h, `classless_save_level` 83656h, `chaos_int` 83E83h, `color_spray_level` 83E86h, `cloudkill_save` 83E98h, `cloudkill_kills` 651C5h | the hit dice are the sheet's first level byte, +1Eh; INT the creature's +1Ch. | [log](../playtest/logs/2026-11-21-ravager-manual-saves.md) |
 | 6, 7 | `flame_arrow_count` 7E8E0h, `biofeedback_least` 8348Bh | `[bp+0Ah]` the spell, `[bp+0Ch]` the level; Biofeedback is effect 8 | [log](../playtest/logs/2026-11-21-ravager-flame-biofeedback.md) |
 | 8, 9 | `cast_level_kept` 7E338h, `lower_resistance_manual` 84B2Eh | the first keeps the cast's level, for `ACID_ROUNDS` to put into Low Magic Res.'s (61) amount; the second takes the 30 + the level off | [log](../playtest/logs/2026-11-21-ravager-lower-resistance.md) |
 | 10 | `strength_dice` 6624Eh | the sheet's classes at +1Bh, 18 a wizard's and 19 a priest's | [log](../playtest/logs/2026-11-21-ravager-strength.md) |

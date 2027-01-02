@@ -233,15 +233,15 @@ class Group3Tests(unittest.TestCase):
 
     def test_cloudkill_save(self):
         """CLOUD_SAVE_SITE (79F95h, [BP+14h] the spell, [BP-6] the target's level): Cloudkill (57) at
-        a level under 4: -100; 4 and up, or another spell, none (the game's was 6 or less)."""
-        for spell, level, want in ((57, 0, -100), (57, 3, -100), (57, 4, 0), (57, 6, 0), (56, 1, 0)):
+        a level under 5 or above 6: -100; at 5 -4, at 6, or another spell, none (the game's was 6 or less)."""
+        for spell, level, want in ((57, 0, -100), (57, 4, -100), (57, 5, -4), (57, 6, 0), (57, 7, -100), (56, 1, 0)):
             self.frame(p14=spell, m6=level)
             self.assertEqual(self.run_site("cloudkill_save", esi=0), 15)
             self.assertEqual(self.reg("si"), want)
 
     def test_cloudkill_kills(self):
         """CLOUD_KILL_SITE (78DB6h, "mov [bp-1],al" after the save; AL 0 not saved, SI the spell, DI the
-        target, [BP-6] the damage's percent, a dword): an unsaved Cloudkill (57) on a creature of 5 levels
+        target, [BP-6] the damage's percent, a dword): an unsaved Cloudkill (57) on a creature of 6 levels
         or fewer (hit dice for one with no class) makes it 100000 (the damage x 1000), recorded (kind
         14, 2); [BP-1] the answer either way."""
         def kill(saved=0, spell=57, sheet=((9, 0, 0), (5, 0, 0))):
@@ -257,9 +257,9 @@ class Group3Tests(unittest.TestCase):
         self.assertEqual(kill(), (100000, (14, 2, 40, 5, 0, 0)))
         self.assertEqual(kill(saved=1), (100, None))
         self.assertEqual(kill(spell=56), (100, None))
-        self.assertEqual(kill(sheet=((9, 0, 0), (6, 0, 0))), (100, None))  # (6th level: the damage only)
+        self.assertEqual(kill(sheet=((9, 0, 0), (7, 0, 0))), (100, None))  # (7th level: the damage only)
         self.assertEqual(kill(sheet=((0, 0, 0), (3, 0, 0)))[0], 100000)  # (no class: its 3 HD)
-        self.assertEqual(kill(sheet=((9, 12, 0), (2, 6, 0)))[0], 100)  # (its best class's level, 6)
+        self.assertEqual(kill(sheet=((9, 12, 0), (2, 7, 0)))[0], 100)  # (its best class's level, 7)
 
     def test_lower_resistance(self):
         """LOWRES_SITE (7A507h-7A527h; [BP+6] the target, SI the spell, [BP+0Ah] the cast's level, [BP-0Ch]

@@ -2895,6 +2895,12 @@ RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     # Spike Growth did no damage at all: 2d4 each time the spikes catch somebody (Player's Handbook, premium edition, p. 272;
     # the user's choice, 2026-12-31), all of it whether they save or not (PATCHES' spike_growth_full)
     "spike_growth_dice": (SPIKE_GROWTH, 0x1D, b"\x01\x00", b"\x11\x04"),
+    # Cloudkill (wizard 5th) and Blade Barrier (priest 6th) as the books have them (Daaki, 2027-01-02): a save stops all
+    # the harm (+12h 80h; half of it here), and Cloudkill's is no easier or harder (+1Fh: 2 worse) but as DSCLOG2's
+    # CLOUD_SAVE has it, by level; Blade Barrier's is for those in it as it appears alone (its BLADE_UP)
+    "cloudkill_negates_rav": (57, 0x12, b"\x40", b"\xc0"),
+    "cloudkill_save_plain_rav": (57, 0x1F, b"\x3c", b"\x21"),
+    "blade_barrier_negates": (208, 0x12, b"\x40", b"\xc0"),
     # Project Force: a save against breath weapon halves it (Shattered Lands' project_force_save; there was none here)
     "project_force_breath": (237, 0x1F, b"\x00", b"\x81"),
     # Six spells cast beside the book (Daaki's choices of 2026-12-27; playtest/logs/2026-12-27-wake-spells-against-the-book.md).
@@ -4655,7 +4661,8 @@ def write_regions(game_dir: str, dos_dir: str, skip=frozenset()) -> List[str]:
 # has by name: PATCHES' names. Always in, as Shattered Lands' are (their switch is gone: game.ALWAYS_ON).
 RAV_SPELLS_MANUAL = ("water_of_life_lends", "remove_curse_ends_curse_rav", "dispel_skips_curse_count_rav",
                      "dispel_skips_curse_jump_rav", "dispel_skips_curse_key_rav",
-                     "bless_keeps_curse_rav")
+                     "bless_keeps_curse_rav", "cloudkill_negates_rav", "cloudkill_save_plain_rav",
+                     "blade_barrier_negates")
 
 
 def skipped(settings: dict) -> frozenset:

@@ -274,7 +274,7 @@ class LinesTests(unittest.TestCase):
                 ("At rest: Ester casts Cure Light Wounds on Lex (1st-level slots: 2 left)", "other"),
                 ("Lex rests 8 hours: +3, +2 (CON 16) = +5, now 25/40 HP", "damage"),
                 ("Cell Adjustment: 1d4 = 3 -> Lex healed 3 HP, and Lex is cured of disease", "damage"),
-                ("Cloudkill: Guard dies (under 4 HD: no save; it counts as level 3 for saves)", "damage"),
+                ("Cloudkill: Guard dies (under 5 HD: no save; it counts as level 3 for saves)", "damage"),
                 ("Shadow drains 1 STR from Lex: Weakened for 2d4 = 5 turns (no save)", "damage"),
                 ("    Guard takes 4 damage: Rainbow Pattern's hold on it ends", "detail"),
                 ("Djinni turns invisible (14 rounds) and makes 5 mirror images of itself", "other"),

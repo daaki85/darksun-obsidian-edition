@@ -1100,7 +1100,14 @@ for the next round. Verified in play (no log kept).
     part (5B8:F2h: Armor, Barkskin and the rest) is left out.
   - The dice log shows it: the entry's extra carries the AC + 80h in its high byte.
 - **Blade Barrier's record** has 8d8, edged (+1Ah 210h), and the game's saving throw against spells
-  (+1Fh A1h) for none (+11h's 8000h). In Wake of the Ravager's a save leaves half (+12h 40h and no 8000h; played 2027-01-02).
+  (+1Fh A1h) for none (+11h's 8000h; Wake of the Ravager's left half, 40h, till `blade_barrier_negates`).
+  - **The save is for those in it as it appears** (*Player's Handbook*, premium edition, p. 288; Daaki, 2027-01-02): who makes
+    it gets out unhurt, and passing through the blades has no save. `CAST_SITE` (Wake's `PROBE_CAST`) keeps whose turn it is in `BLADE_UP`, and
+    in any other turn `CLOUD_SAVE` takes 100 off the save. The next turn's start (`PROBE_MOVE`, Wake's `CAH_MOVE`) clears it, but
+    the games do the areas' harm just before that, so `BLADE_RISING` asks whose turn it is.
+  - `CLOUD_KILL`, where the save's answer is kept, sets `BLADE_OUT` (80h) in the saver's byte of Turn Undead's failures
+    (`FAR_TU`, Wake's `tu_failed`). `WW_GATE` does that creature no harm until its next turn is over, when `PROBE_MOVE` takes
+    the bit off. A caster in the blades keeps it past the turn of the cast.
 - **Sunstroke's record** takes Slay Living's aim (+00h 4, one creature) in place of Hold Person's (10h,
   several: the caster's turn waits, the spell still armed, for more targets; only
   Hold Person and Hold Monster have it).

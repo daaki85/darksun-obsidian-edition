@@ -1814,10 +1814,13 @@ PATCHES = (
     # 7B565h), at Protection from Cold's test (79E03h; DSCLOG's FSHIELD_SITE)
     Patch("fire_shield_save", 0x79E03, bytes.fromhex("f746fc0400740dc45e0a26f64704107403 83c603".replace(" ", "")),
           _site(FSHIELD_SITE, 20)),
-    # Cloudkill (57): AD&D's bands by the level its saves count (HD_SAVE's: a classless creature's hit
-    # dice): under 4 no save (the game's "6 or less", 79F95h: DSCLOG's CLOUD_SAVE_SITE), 4 or 5 a failed
-    # save kills: the damage a thousand times over, at least 1000 as Slay Living's, where the spell's
-    # damage keeps the save's answer (78DB6h: CLOUD_KILL_SITE); 6 and up the damage as before
+    # Cloudkill (57): the Player's Handbook's bands (premium edition, p. 212; Daaki's card, 2027-01-02) by the level
+    # its saves count (HD_SAVE's: a classless creature's hit dice): under 5 (4+1) no save (the game's "6 or less",
+    # 79F95h: DSCLOG's CLOUD_SAVE_SITE), 5 a save at -4 and 6 a plain one, a failed one kills: the damage a thousand
+    # times over, at least 1000 as Slay Living's, where the spell's damage keeps the save's answer (78DB6h:
+    # CLOUD_KILL_SITE); 7 and up the damage, no save. Its record's -2 on the save and half the damage for one go
+    Patch("cloudkill_negates", 0x41F70 + 57 * 32 + 0x12, bytes.fromhex("40"), bytes.fromhex("c0")),
+    Patch("cloudkill_save_plain", 0x41F70 + 57 * 32 + 0x1F, bytes.fromhex("3d"), bytes.fromhex("21")),
     Patch("cloudkill_save", 0x79F95, bytes.fromhex("837e143975 09837efa067f0383ee64".replace(" ", "")),
           _site(CLOUD_SAVE_SITE, 15)),
     Patch("cloudkill_kills", 0x78DB6, bytes.fromhex("8846ff"), _site(CLOUD_KILL_SITE, 3)),
@@ -3242,7 +3245,7 @@ SPELLS_MANUAL = ("bestow_curse_save", "bestow_curse_until_removed", "remove_curs
                  "classless_save_level", "color_spray_level", "hold_undead_level", "hold_undead_three",
                  "free_action_stuck", "free_action_loop", "free_action_word", "remove_paralysis_word",
                  "protection_paralysis_word", "meteors_count", "meteors_damage", "flame_arrow_damage",
-                 "flame_arrow_count", "turn_undead_manual", "chill_touch_time", "blur_save", "fire_shield_save", "cloudkill_save",
+                 "flame_arrow_count", "turn_undead_manual", "chill_touch_time", "blur_save", "fire_shield_save", "cloudkill_negates", "cloudkill_save_plain", "cloudkill_save",
                  "cloudkill_kills", "lower_resistance_manual", "strength_dice", "rainbow_pattern_time",
                  "rainbow_pattern_damage", "feeblemind_psionics", "biofeedback_least",
                  "cell_adjustment_heal", "styr_kind", "djinn_kind",

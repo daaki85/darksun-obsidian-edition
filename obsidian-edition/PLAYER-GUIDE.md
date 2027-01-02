@@ -368,7 +368,7 @@ Find your class in the first column. Priests are clerics and druids, warriors ar
 
 You save against most spells with SP. You save against poison clouds, Slay Living and a few others with PPD. The dice log names the save that was rolled.
 Against Scare, everyone of level 6 or higher succeeds. Below that, only elf and half-elf priests may roll.
-[Cloudkill](MAGIC.md#wizard-spells) allows no save below level 4. Against [Chaos](MAGIC.md#wizard-spells) only warriors, and creatures with INT below 5 or above 20, get a save.
+[Cloudkill](MAGIC.md#wizard-spells) allows a save only at levels 5 and 6. Against [Chaos](MAGIC.md#wizard-spells) only warriors, and creatures with INT below 5 or above 20, get a save.
 
 The game adds these adjustments for you. **Dexterity** counts when you save against fire, cold, electricity or some monsters' attacks.
 Your AC gets better or worse by the same number.

@@ -521,16 +521,7 @@ fig_of:
         mov bx, [cs:fg_frame]
         cmp bx, [es:si + 4]
         jae .no
-        shl bx, 2
-        xor eax, eax                    ; (EAX: the frame's address, linear)
-        mov ax, es
-        shl eax, 4
-        movzx ecx, si
-        add eax, ecx
-        add eax, [es:si + bx + 6]
-        mov si, ax
-        and si, 0x0F
-        shr eax, 4
+        call frame_at                   ; (AX:SI the frame)
         mov es, ax
         mov ax, [es:si]                 ; the frame: width, height, then its rows
         mov [cs:fg_w], ax
@@ -673,16 +664,7 @@ ghost_draw:
         mov bx, [bp + 16]
         cmp bx, [es:si + 4]
         jae .out
-        shl bx, 2
-        xor eax, eax
-        mov ax, es
-        shl eax, 4
-        movzx ecx, si
-        add eax, ecx
-        add eax, [es:si + bx + 6]
-        mov si, ax
-        and si, 0x0F
-        shr eax, 4
+        call frame_at                   ; (AX:SI the frame)
         mov ds, ax                      ; DS:SI the frame: width, height, then its rows
         cld
         lodsw
@@ -852,6 +834,7 @@ ghost_draw:
         pop bp
         ret
 
+        SHARED_frame_at
         times 1814 - ($ - hdr) db 0 ; (the rest of the room, zero)
 blast_hp   times 4 dw 0         ; +1814 the hit points Psionic Blast took from each party member this fight
                                 ;      (BLAST_LOSS), for the Loader to give back and clear as the fight
@@ -2619,6 +2602,8 @@ ww_setup_s:                             ; (Whirlwind's sites: WHIRLWIND, the tai
         push word ww_setup
         jmp tail_site
 ww_gate_s:
+        cmp word [bp + 8], BLADE_SPELL
+        je blade_gate                       ; (BLADE BARRIER)
         push word ww_gate
         jmp tail_site
 ww_draw_s:
@@ -11404,54 +11389,71 @@ spray_save:
         pop bp
         pop ax
         iret
-; CLOUD_SAVE (site 4, "cloudkill_save"): Cloudkill's "cmp word [bp+14h],39h / jnz / cmp word [bp-6],6 /
-; jg / sub di,100" (83E98h; 15 bytes): AD&D's bands, no save under 4 levels (hit dice); from 4 the record's
-; save (CLOUD_KILL: to 5, a failed one kills).
-CLOUDKILL  equ 57
-CLOUD_DIES equ 4
-CLOUD_SAVES equ 5
+; CLOUD_SAVE (site 4, "cloudkill_save") and BLADE_GATE (WW_GATE's): shared_routines.inc.
+BLADE_SPELL equ 208
 cloud_save:
-        cmp word [bp + 0x14], CLOUDKILL
-        jne .out
-        cmp word [bp - 6], CLOUD_DIES
-        jge .out
-        sub di, 100
-.out:   iret
+        SHARED_cloud_save di
+        SHARED_blade_gate .skip, {call tail_fs}, tu_failed
+.skip:  push bp
+        mov bp, sp
+        add word [bp + 2], 0x7F77A - 0x7F6E7
+        pop bp
+        iret
 ; CLOUD_KILL (site 5, "cloudkill_kills"): where a spell's damage on one creature (DI the combatant, SI the
 ; spell, [BP-6] the percent it takes, a dword) keeps the save's answer, "mov [bp-1],al" (651C5h; AL 0 not
 ; saved): a Cloudkill not saved against by a creature of CLOUD_SAVES levels or fewer (its highest, the
-; first a classless one's hit dice) takes its damage a thousand times over, as SL's.
+; first a classless one's hit dice) takes its damage a thousand times over, as SL's. A Blade Barrier saved against:
+; BLADE_SAVED.
 CLOUD_PERCENT equ 100000
 cloud_kill:
         mov [bp - 1], al
         or al, al
-        jnz .out
+        jnz .saved
         cmp si, CLOUDKILL
         jne .out
-        pusha
+        push ax
+        call best_level
+        cmp al, CLOUD_SAVES
+        pop ax
+        ja .out
+        mov dword [bp - 6], CLOUD_PERCENT
+        inc word [cs:manual_count]
+.out:   iret
+.saved: cmp si, BLADE_SPELL
+        jne .out
+        push fs
+        call tail_fs
+        or byte [fs:tu_failed + di], BLADE_SAVED
+        pop fs
+        iret
+; BEST_LEVEL: AL combatant DI's highest level (the first a classless one's hit dice); CF set and AL 0FFh for one that is
+; no creature. AH lost, all else kept.
+best_level:
+        push bx
         push es
+        mov al, 0xFF
         cmp di, 400
-        jae .done
+        cmc
+        jc .out
         imul bx, di, 3
         call es_fighters_seg
         cmp byte [es:bx + FIGHTERS_OFF], 2
-        jne .done
+        stc
+        jne .out
         mov ax, [es:bx + FIGHTERS_OFF + 1]
         call kit_sheet
         mov al, [es:bx + 0x1E]
         cmp al, [es:bx + 0x1F]
-        jae .a
+        jae .second
         mov al, [es:bx + 0x1F]
-.a:     cmp al, [es:bx + 0x20]
-        jae .b
+.second:
+        cmp al, [es:bx + 0x20]
+        jae .got
         mov al, [es:bx + 0x20]
-.b:     cmp al, CLOUD_SAVES
-        ja .done
-        mov dword [bp - 6], CLOUD_PERCENT
-        inc word [cs:manual_count]
-.done:  pop es
-        popa
-.out:   iret
+.got:   clc
+.out:   pop es
+        pop bx
+        ret
 ; FLAME_COUNT (site 6, "flame_arrow_count"): in a cast's tail (the routine at 7E32Ch, SL's 7511Bh: [BP+0Ah]
 ; the spell, [BP+0Ch] the cast's level), "mov dl,[es:bx]" (7E8E0h), the record's +0, bits 2-7 the times
 ; the spell is cast: Flaming Arrow's (28) one for every five levels, at least one (AD&D's bolts).
@@ -11775,34 +11777,21 @@ hold_hd:
         mov bp, sp                      ; ([BP+2] the INT's IP, [BP+6] its flags; [BP] the game's BP)
         cmp si, HOLD_UNDEAD
         jne .go
-        pusha
-        push es
-        cmp di, 400
-        jae .no
-        imul bx, di, 3
-        call es_fighters_seg
-        cmp byte [es:bx + FIGHTERS_OFF], 2
-        jne .no
-        mov ax, [es:bx + FIGHTERS_OFF + 1]
-        call kit_sheet
-        mov al, [es:bx + 0x1E]
-        cmp al, [es:bx + 0x1F]
-        jae .a
-        mov al, [es:bx + 0x1F]
-.a:     cmp al, [es:bx + 0x20]
-        jae .b
-        mov al, [es:bx + 0x20]
-.b:     mov si, [bp]
+        push ax
+        push si
+        call best_level
+        jc .no
+        mov si, [bp]
         cmp al, [ss:si + 0x14]
         jbe .no
         inc word [cs:manual_count]
         sub word [bp + 2], HOLD_IMMUNE
-        pop es
-        popa
+        pop si
+        pop ax
         pop bp
         iret
-.no:    pop es
-        popa
+.no:    pop si
+        pop ax
 .go:    mov ax, si
         push ax
         cmp ax, 0xFC
@@ -11979,7 +11968,7 @@ tu_site:
         popad
         iret
 
-; TU_BIT: for TU_SITE, AL the priest's bit (TU_CASTER, 0-7) and SI the target (TU_TARGET) in
+; TU_BIT: for TU_SITE, AL the priest's bit (TU_CASTER, 0-5) and SI the target (TU_TARGET) in
 ; TU_FAILED; ZF set when there is none (a combatant past them). CL changed.
 tu_bit:
         push word tu_bit_t
@@ -11998,7 +11987,7 @@ tu_bit_t:                               ; (TU_BIT, the tail's: TAIL_CALL, GS the
         xor al, al
         cmp si, TU_MOST
         jae .out
-        cmp cx, 8
+        cmp cx, 6                       ; (bits 6 and 7: BLADE_GATE's)
         jae .out
         mov al, 1
         shl al, cl
@@ -21397,6 +21386,11 @@ cah_move:
         cmp di, TANGLE_MOST
         jae .out
         pusha
+        push fs
+        call tail_fs
+        and byte [fs:tu_failed + di], ~BLADE_LEAVES & 0xFF ; (BLADE BARRIER: last round's turn is over)
+        pop fs
+        mov word [cs:blade_by], -1
         mov si, di
         call tangle_bit
         test [cs:tangled + si], al
@@ -24354,7 +24348,11 @@ probe_cast:
         mov word [cs:extra], 0
         mov ax, [bp + 0x0A]
         mov word [cs:kind], KIND_CAST
-        call record
+        cmp ax, BLADE_SPELL
+        jne .rec
+        push word [WHOSE_TURN]
+        pop word [cs:blade_by]          ; (its saves as it is cast: BLADE BARRIER)
+.rec:   call record
         call th_cast                    ; (TH_SITE's: armed for an attack roll)
         pop ax
         pop si
@@ -27577,16 +27575,7 @@ fig_record:
         movzx bx, byte [cs:fk_frame]
         cmp bx, [es:si + 4]
         jae .ret
-        shl bx, 2
-        xor eax, eax                    ; (the frame's address, linear)
-        mov ax, es
-        shl eax, 4
-        movzx ecx, si
-        add eax, ecx
-        add eax, [es:si + bx + 6]
-        mov si, ax
-        and si, 0x0F
-        shr eax, 4
+        call frame_at                   ; (AX:SI the frame)
         mov es, ax
         mov ax, [es:si]
         cmp ax, FS_MOST

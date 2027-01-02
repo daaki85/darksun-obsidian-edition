@@ -102,7 +102,7 @@ A bonus from a [kit](KITS.md) has the kit's name, such as `+1 Healer`. An Arcani
 | `Y magic resistance 30% vs Fireball: d100 = 71 -> not resisted` | A 30 or less would have stopped the spell. This one gets through, and the saving throw comes next. |
 | `Chill Touch on Zombie, undead: no damage, no STR lost; Afraid 1d4 = 3 rounds instead` | Some creatures feel a spell differently. The line shows what happens instead. |
 | `    Jenna takes 14 damage: Rainbow Pattern's hold on it ends` | Damage broke the hold. |
-| `Cloudkill: Guard dies (under 4 HD: no save; it counts as level 3 for saves)` | Creatures with fewer than 4 hit dice get no save. |
+| `Cloudkill: Guard dies (under 5 HD: no save; it counts as level 3 for saves)` | Creatures with fewer than 5 hit dice get no save. |
 | `Shadow drains 1 STR from Gerakis: Weakened for 2d4 = 5 turns (no save)` | The shadow's touch takes a point of Strength for five turns. There is no save. |
 | `Djinn turns invisible (14 rounds) and makes 6 mirror images of itself` | The creature gained two effects at once. |
 | `Tari's bite on Seneca, second roll for the disease: d2 = 2, works on a 1 -> no disease` | A tari's bite can bring a disease one time in twenty, so the game rolls twice. The second roll spared Seneca. |

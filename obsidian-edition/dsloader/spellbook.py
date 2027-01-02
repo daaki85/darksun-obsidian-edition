@@ -75,8 +75,8 @@ MANUAL_LINES = {
     CHILL_TOUCH_SPELL: {"effect": "Weakened: STR 1 lower unless it saves; an undead takes no damage "
                                   "and is Afraid 1d4 rounds instead"},
     RAINBOW_SPELL: {"effect": "Paralyzed until it takes damage (any blow or spell)"},
-    CLOUDKILL_SPELL: {"effect": "a creature of under 4 levels (hit dice) dies with no save, one of 4 or 5 dies if it "
-                                "fails its save, one of 6 or more takes the damage"},
+    CLOUDKILL_SPELL: {"effect": "a creature of under 5 levels (hit dice) dies with no save, one of 5 (its save 4 worse) "
+                                "or 6 dies if it fails its save, one of 7 or more takes the damage with no save"},
     CELL_ADJUSTMENT_SPELL: {"effect": "heals 1d4 hit points and cures disease"},
 }
 

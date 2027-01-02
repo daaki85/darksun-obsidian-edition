@@ -5841,3 +5841,97 @@ prof_rear_t:
         pop ax
         ret
 %endmacro
+
+; CLOUD_SAVE: Cloudkill's "cmp word [bp+14h],39h / jnz / cmp word [bp-6],6 / jg / sub REG,100" (SL 79F95h, SI; the sequel
+; 83E98h, DI; 15 bytes; [BP+14h] the spell, [BP-6] the target's level): the Player's Handbook's bands (premium edition,
+; p. 212): no save (-100) under 4+1 hit dice, which die, nor above 6, which take the damage; -4 at 5; at 6 the roll as it
+; is (CLOUD_KILL: to 6, a failed one kills). And BLADE BARRIER's: no save but as its blades rise (BLADE_RISING).
+CLOUDKILL   equ 57
+CLOUD_DIES  equ 5
+CLOUD_SAVES equ 6
+CLOUD_HARD  equ 4
+%macro SHARED_cloud_save 1  ; REG: the register the save's modifiers are added up in
+        cmp word [bp + 0x14], CLOUDKILL
+        jne .blade
+        cmp word [bp - 6], CLOUD_DIES
+        jl .none
+        je .hard
+        cmp word [bp - 6], CLOUD_SAVES
+        jle .out
+.none:  sub %1, 100 - CLOUD_HARD
+.hard:  sub %1, CLOUD_HARD
+.out:   iret
+.blade: cmp word [bp + 0x14], BLADE_SPELL
+        jne .out
+        cmp byte [cs:blade_rising], 0
+        je .none
+        iret
+%endmacro
+
+; BLADE BARRIER as the Player's Handbook has it (premium edition, p. 288; Daaki, 2027-01-02): whoever stands where the
+; blades rise saves for no damage and gets out of them; passing through them has no save. BLADE_GATE, at the start of the
+; one-target spell damage (WW_GATE's site, SL 7617Dh, the sequel 7F6E4h), is told by its caller's frame why the game does
+; it: the routine that works an area on a creature (SL 7607Dh, the sequel 7F598h: [BP+0Eh] 0 a creature new in it, 1 one
+; still in it; [BP+10h] 1 as a turn starts, 0 as the area is made or the creature walks), by way of a wrapper for one still
+; in it ([BP+8] there the spell, where the other has the area). (Its way back would say it outright, but Dark Sun
+; Recompiled has none there.) The blades rise (BLADE_RISING, CLOUD_SAVE's) on a creature new in them as they are
+; made: after a cast in this round (BLADE_BY, the combatant whose turn that was), any but the one whose turn it is,
+; who walked in, or the caster. A save then (CLOUD_KILL) sets BLADE_SAVED in the creature's byte of TU_FAILED. Its next
+; turn's start makes that BLADE_LEAVES, which lasts till the next round starts (PROBE_MOVE, CAH_MOVE); either, no damage.
+BLADE_SAVED  equ 0x80                   ; (TU_FAILED's are the party's four, bits 0 to 3)
+BLADE_LEAVES equ 0x40
+%macro SHARED_blade_gate 3  ; the gate's skip (past the damage), FS set to TU_FAILED's segment, TU_FAILED
+blade_by     dw -1
+blade_rising db 0
+blade_gate:
+        mov si, [bp + 6]                ; (the displaced read)
+        pusha
+        push fs
+        %2
+        mov al, 0
+        mov bx, [bp]
+        cmp word [ss:bx + 8], BLADE_SPELL
+        jne .area
+        mov bx, [ss:bx]
+.area:  cmp byte [ss:bx + 0x10], al
+        jne .turn
+        cmp byte [ss:bx + 0x0E], al
+        jne .told
+        mov bx, [cs:blade_by]
+        cmp bx, -1
+        je .told
+        cmp si, [WHOSE_TURN]
+        jne .rise
+        cmp si, bx
+        jne .told
+.rise:  inc ax
+        jmp .told
+.turn:  test byte [fs:%3 + si], BLADE_SAVED
+        jz .told
+        xor byte [fs:%3 + si], BLADE_SAVED | BLADE_LEAVES
+.told:  mov [cs:blade_rising], al
+        cmp al, 1
+        je .go                          ; (ZF: the damage is done)
+        test byte [fs:%3 + si], BLADE_SAVED | BLADE_LEAVES
+.go:    pop fs
+        popa
+        jnz %1
+        iret
+%endmacro
+
+; FRAME_AT: the address of frame BX (its number; x4 after) of the picture record ES:SI: AX the segment, SI the offset (0-15)
+; of its width, height and rows. EAX and ECX lost, all else kept.
+%macro SHARED_frame_at 0
+frame_at:
+        shl bx, 2
+        xor eax, eax
+        mov ax, es
+        shl eax, 4
+        movzx ecx, si
+        add eax, ecx
+        add eax, [es:si + bx + 6]
+        mov si, ax
+        and si, 0x0F
+        shr eax, 4
+        ret
+%endmacro

@@ -4900,7 +4900,7 @@ class DiceLog:
             return [f"Chill Touch on {name}, undead: no damage, no STR lost; Afraid 1d4 = {b} rounds instead"]
         if e.raw == MANUAL_CLOUD:
             band = (f"under {game.CLOUD_DIES} HD: no save" if (a or 0) < game.CLOUD_DIES
-                    else f"{game.CLOUD_DIES} to {game.CLOUD_SAVES} HD: the save failed")
+                    else f"{game.CLOUD_DIES} or {game.CLOUD_SAVES} HD: the save failed")
             creature = self.game.combatant_creature(who)
             if creature is not None:
                 self._destroyed[creature] = "slain by Cloudkill"
@@ -7072,8 +7072,9 @@ class DiceLog:
                 rest -= natural
             other = rest - sum(amount for amount, _ in known)
             if other:  # Dismissal weighs the levels; anything else the log doesn't know of
-                parts.append(f"{signed(other)} " + ("levels (the target's less the caster's)"
-                                                    if g.spell_name(spell) == "Dismissal" else "other"))
+                parts.append(f"{signed(other)} " + (
+                    "levels (the target's less the caster's)" if g.spell_name(spell) == "Dismissal" else
+                    f"Cloudkill on {game.CLOUD_DIES} HD" if (spell, other) == (57, game.CLOUD_HARD) else "other"))
             if parts:
                 steps += " " + " ".join(parts) + f" = {total}"
         else:

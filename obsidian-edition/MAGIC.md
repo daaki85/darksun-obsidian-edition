@@ -355,7 +355,7 @@ Preservers can cast these from class level 9.
 | Spell | What it does |
 |---|---|
 | Chaos | Works like Confusion, for a round per level. Only warriors and creatures with INT below 5 or above 20 get a save. |
-| Cloudkill | Kills everything below level 4 in it, each round. Creatures of level 4 or 5 die too, unless they save against poison at −2. Higher ones take 1d10, or half with a save. |
+| Cloudkill | Kills everything below level 5 in it, each round. Creatures of level 5 or 6 die too, unless they save against poison, at −4 for level 5. Higher ones take 1d10, with no save. |
 | Cone of Cold | Does 1d6 cold damage per level to everyone in a cone, or half with a save. |
 | Conjure Elemental | Calls an elemental that fights for you, for ten rounds per level. |
 | Dismissal | Sends a summoned creature away, unless it saves. The higher your level, the harder the save. |
@@ -629,8 +629,8 @@ Clerics and druids can cast these ten from class level 11, and a Crusader [from 
 - **Harm** (by touch) leaves the victim with 1d4 hit points and a disease. There is no save. [Healers](KITS.md#healer) and
   [Lifebinders](KITS.md#lifebinder) never learn it.
 - **Restore Youth** (by touch) takes back up to one year that magic added for each caster level. [It can kill, as Haste can](#haste-and-age).
-- **Blade Barrier** does 8d8 damage to everyone in it or going through it, unless they save. It hurts your party too, and
-  stays for 3 rounds per caster level.
+- **Blade Barrier** does 8d8 damage to everyone in it or going through it, with no save. Those in it when it appears can save.
+  Then they take nothing and have their next turn to get out unhurt. It hurts your party too, and stays for 3 rounds per caster level.
 - **Whirlwind** stays in one place for a round per caster level, and nothing can be shot or cast through it. When it appears, and at the start of
   each round, everyone in it takes 2d8, or half with a save. Whoever fails the save loses a turn too. It doesn't spare your party.
 - **Wall of Thorns** does 8 plus the victim's AC, with no save, so good armour helps. In Shattered Lands it always does at least 1. It hurts your party too,

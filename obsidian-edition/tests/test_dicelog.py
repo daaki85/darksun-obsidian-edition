@@ -3071,9 +3071,9 @@ class ManualGroup3Tests(unittest.TestCase):
         self.assertEqual(say(dicelog.MANUAL_CHILL, 2, 3, 0),
                          ["Chill Touch on Mountain Stalker, undead: no damage, no STR lost; Afraid 1d4 = 3 rounds instead"])
         self.assertEqual(say(dicelog.MANUAL_CLOUD, 3, 0, 0),
-                         ["Cloudkill: Mountain Stalker dies (under 4 HD: no save; it counts as level 3 for saves)"])
+                         ["Cloudkill: Mountain Stalker dies (under 5 HD: no save; it counts as level 3 for saves)"])
         self.assertEqual(say(dicelog.MANUAL_CLOUD, 5, 0, 0),
-                         ["Cloudkill: Mountain Stalker dies (4 to 5 HD: the save failed; it counts as level 5 for saves)"])
+                         ["Cloudkill: Mountain Stalker dies (5 or 6 HD: the save failed; it counts as level 5 for saves)"])
         self.assertEqual(say(dicelog.MANUAL_CELL, 2, 3, 1),
                          ["Cell Adjustment: 1d4 = 3 -> Mountain Stalker healed 3 HP, and Mountain Stalker is cured of disease"])
         self.assertEqual(say(dicelog.MANUAL_CELL, 2, 4, 0), ["Cell Adjustment: 1d4 = 4 -> Mountain Stalker healed 4 HP"])
