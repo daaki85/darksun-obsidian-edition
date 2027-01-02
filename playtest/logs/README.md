@@ -1297,3 +1297,4 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-27-own-map.py](files/2026-12-27-own-map.py) | [Quick saves and old map names](2026-12-27-quick-saves-and-old-map-names.md): writes a small map of a player's own with one item on the way, for either game |
 | [2027-01-01-half-elves.py](files/2027-01-01-half-elves.py) | Draws `docs/half-elves.png` from the game's files ([the review's pictures](2027-01-01-pictures-for-the-docs-review.md)) |
 | [2027-01-02](2027-01-02-elderbrain-tank.md) | The Elder Brain's tank breaking at the slowed pace, in DOSBox |
+| [2027-01-02](2027-01-02-round-five-faults.md) | Codex's faults of round 5: bonus experience after switching saves, the Elder Brain's tank in the log, Not now reported as a crash, and a spell scroll's words |

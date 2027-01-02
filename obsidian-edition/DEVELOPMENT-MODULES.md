@@ -312,7 +312,7 @@ CHARACTERS, KITS, CONTENT, GRAPHICS, SCREENS and AREAS.
 
 | Module | What it does | Section |
 |---|---|---|
-| `widesheet.py` | for the wide view: the selected member's sheet text (`DSS1`) and the item parchment's rows (`DSI4`), written to a folder made for each start | [RECOMPILED](RECOMPILED.md) |
+| `widesheet.py` | for the wide view: the selected member's sheet text (`DSS1`) and the item parchment's rows (`DSI4`, and `TXT1` for two things of one name), written to a folder made for each start | [RECOMPILED](RECOMPILED.md) |
 | `itempowers.py` | what each item does, as rows of a label and a few words for the item parchment (`PWR1`), read from the item's record as the games read it | [Dark Sun Recompiled: the item box](RECOMPILED.md#the-inventory-and-shops-in-the-wide-view) |
 | `creationinfo.py` | the wide creation screen's information panel, read at run time from CHARACTERS.md, PLAYER-GUIDE.md (the psionic disciplines) and KITS.md: change their class lines, "How it plays", kit, race and sphere texts and the multiclass table with this module beside you | [RECOMPILED](RECOMPILED.md) |
 | `owncolors.py` | the colours of Shattered Lands for the sequel's party (`OWNCOLOR.DAT`) and windows (`OWNSCRN.DAT`), and colours neither game has (`OURS`; Shattered Lands' file of them is `OWNHOME.DAT`) | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
