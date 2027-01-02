@@ -102,6 +102,11 @@ game's pixels (320x200). Wake of the Ravager: [its spells](RESEARCH-RAVAGER.md#i
   in Wake +1Eh to +20h) and their saves too (+37h, in Wake +31h: 1 always saves, 20 almost never). Members beside each other stand in one wall or cloud, and foes needn't be led in.
 - **A lasting area's harm comes at three moments**: as it is made, as a creature steps into it, and as the turn of one in it starts. A test of a rule about it follows
   the caster, the one right after the caster in the order and one before, for two rounds (the same log). `PROBE_MOVE` and `CAH_MOVE` are the ROUND's start, not a turn's.
+- **A burn or a harm that comes each round** ([log](logs/2027-01-02-acid-arrow-burns.md)): count it on a target that takes its turns AND on a paralyzed one. The game's own
+  harm at a turn's start never reaches a creature that gets no turn, so a paralyzed target alone hid the double burn. Wake without one of the mod's fixes: `RAV_SKIP=names` before `ravstart.sh`.
+- **Aiming a spell at one foe in Shattered Lands** (the same log): click 2 pixels left of and 4 above `foepos.py`'s place. In Wake, 12 right of and 18 below `ravfight.py state`'s.
+- **The mod's new spells** aren't taught by `spellsetup.py`: set the sheet's bits (+45h in Shattered Lands, +3Fh in Wake: 40h Fogbolt, 80h Spook).
+- **A foe's sheet in Wake** (the same log): the combatants' table gives its creature, whose record's +4 is its sheet; creatures of one name can have different sheets.
 - **A wall in Wake** lies about 20 pixels right of and below the two clicks (the same log): aim at the figures' heads, not their feet.
 - **Haste on the whole party** (logs/2026-11-20-open-prs-checks.md): `spellsetup.py 0=9 29`, on
   Lex's turn U, LEVEL to page 3, the icon (176,59), a click on a member: one cast hastes all four,

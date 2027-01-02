@@ -1469,7 +1469,7 @@ class RavGameData(game.GameData):
         out = [(max(rings), "Ring of Protection")]
         if cloak > 0 and not blocked:
             out.append((cloak, "Cloak of Protection"))
-        if robe >= 2 or robe == 1 and spell <= RAV_SPELL_LAST:
+        if robe >= 2 or robe == 1 and kits.cast_spell(spell):
             out.append((1, robe_name))
         return out + self.displaced(creature)
 

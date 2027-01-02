@@ -26,7 +26,6 @@ ASHEN, VEILED = 0x161, 0x162  # their names (names.NAMES)
 NAMES = {ASHEN: b"Ashen Robe", VEILED: b"Veiled Robe"}
 FULL_NAMES = {ASHEN: "Ashen Robe", VEILED: "Robe of the Veiled Alliance"}
 ASHEN_PLUS, VEILED_PLUS = 1, 2
-SPELL_LAST = 137  # (the wizards' and priests' spells: not psionic powers nor monsters' own)
 # priced as the game's magic clothes and the mod's: a cloak of protection 15,000 (the Ashen Robe
 # less, being early), the Warden's Chest 36,000
 ASHEN_VALUE, VEILED_VALUE = 6000, 40000
@@ -42,10 +41,12 @@ def item(name: int) -> bytes:
 
 
 def save(plus: int, spell: int) -> int:
-    """What a worn robe of PLUS adds to a save against SPELL (KIT_SAVE's)."""
+    """What a worn robe of PLUS adds to a save against SPELL (KIT_SAVE's): the Ashen Robe against the
+    wizards' and priests' spells, not psionic powers nor monsters' own."""
+    from . import kits
     if plus >= VEILED_PLUS:
         return 1
-    if plus == ASHEN_PLUS and 0 <= spell <= SPELL_LAST:
+    if plus == ASHEN_PLUS and kits.cast_spell(spell):
         return 1
     return 0
 

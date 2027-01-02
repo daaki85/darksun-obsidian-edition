@@ -339,7 +339,8 @@ twin:
 - **A priest spell's level.** Spirit Caller, Wasteland Seer (2 more under the open sky, 1 less under
   a roof, no less than 1). Where: `PROBE_SPELL_LEVEL`'s `SKY_LEVEL` (`kits.sky_level`): the level a
   spell's duration and damage take, not the levels it may cast.
-- **Saves.** Myrmidon (charms), Sentinel (spells, 0-137). Where:
+- **Saves.** Myrmidon (charms), Sentinel (spells: 0-137 and the new ones,
+  196-211; Wake's 0-234 and 320-341: `SAVE_SPELL`, `kits.cast_spell`). Where:
   `PROBE_RING_SAVE` (the modifier routine's start: `KIT_SAVE`).
 - **Thief skills.** Assassin (pick pockets, open locks), Shadowblade, Ghetto Fighter, Wayfinder
   (`KIT_SKILLS`, a signed byte a skill), Military Scout (+10 or −5 by its `KIT_OUTDOORS` bit),

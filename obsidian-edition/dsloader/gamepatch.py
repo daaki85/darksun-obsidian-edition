@@ -2083,14 +2083,17 @@ PATCHES = (
     # site, AX and ES the table's segment where DSCLOG has moved it (with an entry each for Blade
     # Barrier, Wall of Thorns, Fire Seeds and Whirlwind: DSCLOG's SEG_MOVE, AREA_SITE)
     # Acid (Acid Arrow's) burning each round: in the routine adding an effect, "cmp dword
-    # [bp+0Eh],-9999" (its time), an Acid's seconds made rounds as charges, which the game spends a
-    # turn at a time; at the burn's start, "mov si,[bp+6]"; where a spell's damage puts its effect
+    # [bp+0Eh],-9999" (its time), an Acid's seconds made full rounds as charges, spent one a
+    # round; at the burn's start, "mov si,[bp+6]"; where a spell's damage puts its effect
     # on, "cmp word [bp-1Eh],0": none during a burn; where a round starts, "cmp word [55Ah],0",
     # each creature's Acid spent; at the start of the routine spending charges, "mov di,[bp+6]":
     # Acid's spent only then (DSCLOG's ACID_ROUNDS, ACID_BURN, ACID_ONCE, ACID_ROUND, ACID_USE)
     Patch("acid_rounds", 0x76525, bytes.fromhex("66817e0ef1d8ffff"), _site(ACID_SITE, 8)),
     Patch("acid_burn", 0x78982, bytes.fromhex("8b7606"), _site(BURN_SITE, 3)),
     Patch("acid_once", 0x78DEF, bytes.fromhex("837ee200"), _site(ONCE_SITE, 4)),
+    # the game's burn as a creature's turn starts ("test [bp-0Ah],2 / je +36h", 781D1h), 2d4 again in each
+    # round and none for a creature that gets no turn: jumped over, ACID_ROUND's the one burn a round
+    Patch("acid_turn", 0x781D1, bytes.fromhex("7436"), bytes.fromhex("eb36")),
     Patch("acid_use", 0x76808, bytes.fromhex("8b7e06"), _site(USE_SITE, 3)),
     Patch("acid_round", 0x5741D, bytes.fromhex("833e5a0500"), _site(ROUND_SITE, 5)),
     # Sunstroke's heat, burnt each round through Acid's burn: at the start of a spell's damage on a

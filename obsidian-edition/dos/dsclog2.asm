@@ -1658,16 +1658,17 @@ image_blow:
         iret
 
 ; ---- ACID: DSCLOG's ACID_ROUNDS, ACID_BURN, ACID_ONCE, ACID_USE, ACID_ROUND ----
-; Acid Arrow's Acid (effect 1) never burned after the arrow's hit, as in Shattered Lands: the routine
-; spending a creature's charges of an effect (7FD94h, stub 608h:57h: each charge spent burns, Acid's
-; burn 82BECh, 2d4 acid as Acid Arrow, spell 12h) is called for Acid only on a chance event (81FC6h),
-; and Acid's time is seconds on the game clock, a timer that only ends it. ACID_ROUNDS makes the time
-; rounds (1 a started minute) as charges; ACID_ROUND, at each round's start, spends one for each
-; creature with Acid, through the stub; ACID_USE lets no other call spend Acid's. The burn's damage
-; is Acid Arrow's, whose record would put Acid on again: ACID_BURN notes a burn starting and
-; ACID_ONCE has its damage put no effect on. (DSCLOG's, without Sunstroke's
-; heat or Whirlwind's damage, which the sequel doesn't have from the mod yet.) Each INT is followed
-; by NOPs to the site's length; its way back is right after the INT.
+; As in Shattered Lands (DSCLOG's ACID has the whole of it), the game burns a creature with Acid (effect 1,
+; Acid Arrow's) 2d4 as its turn starts (81D38h, in 81841h) until the effect's time is up, seconds on the game
+; clock: once too often if its turn was still to come in the cast's round. That burn is jumped over
+; (ravager.py's acid_turn) for the book's, once in each later round: ACID_ROUNDS makes the time the full
+; minutes in it, as charges; ACID_ROUND, at each round's start, spends one for each creature with Acid
+; through the routine spending an effect's charges (7FD94h, stub 608h:57h: each charge spent burns, Acid's
+; burn 82BECh, 2d4 acid as Acid Arrow, spell 12h; the game calls it for Acid only on a chance event,
+; 81FC6h); ACID_USE lets no other call spend Acid's. The burn's damage is Acid Arrow's, whose record
+; would put Acid on again: ACID_BURN notes a burn starting and ACID_ONCE has its damage put no effect on.
+; (Without DSCLOG's Sunstroke heat.) Each INT is followed by NOPs to the site's length; its way back is
+; right after the INT.
 ACID_EFFECT   equ 1
 ROUND_SECONDS equ 60
 PERMANENT_DUR equ -9999
@@ -1694,7 +1695,7 @@ acid_flags:
 
 ; ACID_ROUNDS: "cmp dword [bp+0Eh],-9999" (7FAA6h; 8 bytes) in the routine adding an effect ([BP+0Ch]
 ; the effect, [BP+0Eh] its time, a dword; less than 0 charges, kept in the entry's +8): an Acid's time
-; in seconds made rounds as charges (at least 1, at most 127); Low Resistance's (61) amount (+9, ES:BX
+; in seconds made full rounds as charges (at most 127); Low Resistance's (61) amount (+9, ES:BX
 ; the entry less 24Dh) Lower Resistance's cast's level (CAST_LEVEL, LOWRES_SITE's), Flesh Armor's the
 ; strength its power check chose (FLESH_NEXT, the tail's); then the compare made, its flags returned.
 acid_rounds:
@@ -1719,7 +1720,6 @@ acid_rounds:
         mov eax, [bp + 0x0E]
         or eax, eax
         jle .test
-        add eax, ROUND_SECONDS - 1
         xor edx, edx
         mov ecx, ROUND_SECONDS
         div ecx
@@ -19058,8 +19058,8 @@ kit_save:
         call cr_is
         db KIT_SENTINEL
         jne .myrmidon
-        cmp cx, PROT_SPELL_LAST
-        ja .myrmidon
+        call save_spell
+        jnc .myrmidon
         dec di
 .myrmidon:
         call cr_is
@@ -19077,6 +19077,17 @@ kit_save:
         pop bx
         pop ax
 .ret:   ret
+; SAVE_SPELL: CF set if the spell saved against, [BP+14h], is a wizard's or priest's, the game's or a new one
+; (kits.cast_spell). All kept.
+save_spell:
+        push ax
+        mov ax, [bp + 0x14]
+        cmp ax, PROT_SPELL_LAST + 1
+        jb .ret
+        sub ax, NS_FIRST
+        cmp ax, NP_SWARM - NS_FIRST + 1
+.ret:   pop ax
+        ret
 ; KIT_WORD_IN: ZF set if CX is one of the words of the list at BX in the tail (ended by -1). BX and FS (TAIL_FS)
 ; changed.
 kit_word_in:
@@ -20425,8 +20436,8 @@ prot_save:
         jae .one                        ; (the Veiled Robe, +2)
         cmp al, 1
         jne .done
-        cmp word [bp + 0x14], PROT_SPELL_LAST
-        ja .done
+        call save_spell
+        jnc .done
 .one:   inc di
 .done:  mov ax, si                      ; (a Cloak of Displacement's 2)
         call cloak_displaces

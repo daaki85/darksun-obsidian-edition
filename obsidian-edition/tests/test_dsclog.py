@@ -1230,7 +1230,7 @@ class RingTests(unittest.TestCase):
 
     def test_saves_count_a_robe(self):
         """Item 7 made a robe (robes.py: TYPES_FIRST + 25) worn on the chest: the Veiled Robe (+2)
-        +1 on every save, the Ashen Robe (+1) against a wizard's or priest's spell (0-137) alone;
+        +1 on every save, the Ashen Robe (+1) against a wizard's or priest's spell (0-137, the new 196-211) alone;
         with ring 4's +1. (KIT_SAVE's things table: the game's DS less 9E4h paragraphs.)"""
         mu = self.mu
         things = (GAME_DS - 0x9E4) * 16 + 0xC36
@@ -1240,7 +1240,8 @@ class RingTests(unittest.TestCase):
         mu.mem_write(rec + 0x0A, struct.pack("<H", 115 + 25))
         mu.mem_write(rec + 0x11, bytes([9]))
         mu.mem_write(TSR * 16 + load_image().find(HDR_SIG) + 212, struct.pack("<H", 115))
-        for plus, spell, want in ((2, 10, 2), (2, 200, 2), (1, 10, 2), (1, 200, 1), (1, 137, 2)):
+        for plus, spell, want in ((2, 10, 2), (2, 200, 2), (1, 10, 2), (1, 137, 2), (1, 138, 1), (1, 195, 1),
+                                  (1, 200, 2), (1, 211, 2), (1, 212, 1)):
             with self.subTest(plus=plus, spell=spell):
                 mu.mem_write(rec + 0x14, bytes([plus]))
                 mu.mem_write(SS * 16 + BP + 0x14, struct.pack("<H", spell))
@@ -4945,11 +4946,12 @@ class NewSpellTests(RuleTests):
 
     def test_acid_sites(self):
         """Acid burning each round: ACID_ROUNDS (76525h, the routine adding an effect: [BP+0Ch] the
-        effect, [BP+0Eh] its time) makes an Acid's seconds rounds as charges (negative: 1 a started
-        minute), others kept, and returns the compare with -9999's flags; ACID_BURN (78982h) notes
+        effect, [BP+0Eh] its time) makes an Acid's seconds rounds as charges (negative: the full
+        minutes), others kept, and returns the compare with -9999's flags; ACID_BURN (78982h) notes
         a burn, which ACID_ONCE (78DEFh) then answers "no effect" once (ZF set), else compares
         [BP-1Eh]; ACID_USE (76808h) makes a call spending Acid's charges return at once (its IP
-        moved to the routine's end) unless ACID_ROUND made it."""
+        moved to the routine's end) unless ACID_ROUND made it. The game's burn as a turn starts is jumped
+        over (acid_turn), the jump the one the game makes without Acid."""
         from dsloader import gamepatch
         mu = self.mu
         patches = {p.name: p for p in gamepatch.PATCHES}
@@ -4966,9 +4968,10 @@ class NewSpellTests(RuleTests):
             mu.mem_write(SS * 16 + BP + 0x0C, struct.pack("<Bxi", effect, time))
             flags, _ = run("acid_rounds")
             return struct.unpack("<i", mu.mem_read(SS * 16 + BP + 0x0E, 4))[0], flags
-        self.assertEqual(rounds(1, 221)[0], -4)
-        self.assertEqual(rounds(1, 60)[0], -1)
-        self.assertEqual(rounds(1, 1)[0], -1)
+        self.assertEqual(rounds(1, 221)[0], -3)  # (20 a level and 1, 11th level: a round for every three levels)
+        self.assertEqual(rounds(1, 241)[0], -4)
+        self.assertEqual(rounds(1, 61)[0], -1)
+        self.assertEqual(rounds(1, 41)[0], 0)
         self.assertEqual(rounds(1, 100000)[0], -127)
         self.assertEqual(rounds(1, -3)[0], -3)  # (charges already)
         self.assertEqual(rounds(34, 221)[0], 221)  # (not Acid)
@@ -7150,7 +7153,7 @@ class KitTests(unittest.TestCase):
             sheet = bytearray(game.SHEET_SIZE)
             sheet[0x21], sheet[kitpages.KIT_BYTE] = cls, kit
             kid = first_kit(bytes(sheet))
-            for spell in (0, 2, 13, 40, 61, 82, 137, 138, 158, 159, 177, 300):
+            for spell in (0, 2, 13, 40, 61, 82, 137, 138, 158, 159, 177, 195, 196, 200, 211, 212, 300):
                 with self.subTest(cls=cls, kit=kit, spell=spell):
                     self.call(rb"\x50\x53\x51\x06\x89\xc1\xe8..\x89\xfb", eax=spell, esi=3, edi=7)
                     want = 3 + kits.save(kid, spell)

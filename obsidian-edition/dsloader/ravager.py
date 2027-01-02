@@ -848,13 +848,15 @@ PATCHES: Tuple[Patch, ...] = (
     # save, so it never stopped an undead's touch (SL's npp_save): DSCLOG2's NPP_SAVE in the place of
     # "add sp,4 / push 6 / push 26h" (84DDAh) makes the save one against paralysis, poison and death.
     Patch("npp_save", 0x84DDA, bytes.fromhex("83c4046a066a26"), bytes((0xCD, VEC_NPP)) + b"\x90" * 5),
-    # Acid Arrow's acid never burned after the hit (SL's acid_*): its time made rounds as charges where
+    # Acid Arrow's acid burning once in each round after the hit's (SL's acid_*): its time made full rounds as charges where
     # an effect is added, one spent for each creature at each round's start (Acid's burn, 2d4), none
     # spent by any other call, and the burn's damage putting no Acid on again: DSCLOG2's ACID_ROUNDS,
     # ACID_ROUND, ACID_USE, ACID_BURN and ACID_ONCE, each INT followed by NOPs to the site's length.
     Patch("acid_rounds", 0x7FAA6, bytes.fromhex("66817e0ef1d8ffff"), bytes((0xCD, VEC_ACID_ROUNDS)) + b"\x90" * 6),
     Patch("acid_burn", 0x82BF3, bytes.fromhex("8b7606"), bytes((0xCD, VEC_ACID_BURN, 0x90))),
     Patch("acid_once", 0x651FE, bytes.fromhex("837ef600"), bytes((0xCD, VEC_ACID_ONCE, 0x90, 0x90))),
+    # The game's burn as a creature's turn starts ("test [bp-1Ah],2 / je +53h"; SL's acid_turn), jumped over.
+    Patch("acid_turn", 0x81D38, bytes.fromhex("7453"), bytes.fromhex("eb53")),
     Patch("acid_use", 0x7FD99, bytes.fromhex("8b7e06"), bytes((0xCD, VEC_ACID_USE, 0x90))),
     Patch("acid_round", 0x5B592, bytes.fromhex("803e4e0500"), bytes((0xCD, VEC_ACID_ROUND, 0x90, 0x90, 0x90))),
     # Mirror Image stopped no weapon blow and took any spell for one creature, one's own and a friend's

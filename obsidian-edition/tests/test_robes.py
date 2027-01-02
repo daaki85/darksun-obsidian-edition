@@ -21,7 +21,7 @@ class RobesTests(unittest.TestCase):
 
     def test_saves(self):
         self.assertEqual([robes.save(2, s) for s in (0, 137, 200, 0xFFFF)], [1, 1, 1, 1])
-        self.assertEqual([robes.save(1, s) for s in (0, 137, 138, 200)], [1, 1, 0, 0])
+        self.assertEqual([robes.save(1, s) for s in (0, 137, 138, 195, 196, 211, 212)], [1, 1, 0, 0, 1, 1, 0])
         self.assertEqual(robes.save(0, 10), 0)
 
     def test_slots(self):

@@ -2049,7 +2049,7 @@ class SaveTests(unittest.TestCase):
 
     def test_acid_rounds(self):
         """An Acid's time (Acid Arrow's: 20 seconds a level) is rounds of burning (DSCLOG's
-        ACID_ROUNDS: 1 a started minute); after a round's burn, its damage's own duration roll
+        ACID_ROUNDS: its full minutes); after a round's burn, its damage's own duration roll
         (the effect it no longer puts on) says nothing."""
         log = make_game()
         self.damage_formula(log, FIREBALL, 0, 0x01, 0)
@@ -2060,7 +2060,7 @@ class SaveTests(unittest.TestCase):
                          parent_code=dicelog.SPELL_DURATION_RETURN)
         line = log.describe(duration)
         self.assertEqual(len(line), 1)
-        self.assertTrue(line[0].startswith("    Fireball burns 4 rounds more, 2d4 at the start of each ("), line)
+        self.assertTrue(line[0].startswith("    Fireball burns 3 rounds more, 2d4 at the start of each ("), line)
         burn = [entry(raw_for(f, 4), dicelog.DICE_SITE, words(0, 0, 2, 4), words(0, 0, 0x29, 1),
                       parent_code=dicelog.CHARGE_USED_RETURN) for f in (3, 1)]
         self.assertEqual(log.describe(burn[0]) + log.describe(burn[1]),

@@ -229,24 +229,28 @@ after the `ns_list_` patches):
   charge's two arguments taken off and AX the save's. Saved, the game stops the
   touch and gives the undead 2d6. The dice log names a save against 27h made
   from DSCLOG's code the protection's (`game.NPP_SAVE_RECORD`).
-- **Acid** (effect 1, Acid Arrow's): the game spends an effect's charges
-  (the entry's +8) through 76803h, which calls the effect's handler (for Acid
-  7897Bh: 2d4 acid, the damage named Acid Arrow) and takes the entry out at
-  none, but it calls it for Acid only on chance events, and Acid Arrow's time
-  is in seconds (+8 none) on DS:[9B72h]'s clock (60 at each round's start in
-  a fight), a timer that only ends it, so the acid never burned again after
-  the hit. DSCLOG's `ACID_ROUNDS`
-  (76525h, in the routine adding an effect) makes an Acid's seconds rounds as
-  charges (1 a started minute, at most 127); `ACID_ROUND` (5741Dh, the start
-  of the routine starting each round, before its initiative) calls 76803h
-  for each creature with Acid charges through its stub (DS-0C7h:57h), the way
-  back in a frame the overlay manager can fix up; `ACID_USE` (76808h) has any
-  other call spending Acid's return at once. The burn's damage is Acid
-  Arrow's, whose record would put Acid on again at the caster's level (a new
-  entry, burnt in turn): `ACID_BURN` (78982h) notes a burn and `ACID_ONCE`
+- **Acid** (effect 1, Acid Arrow's): the game burns its owner 2d4 as each of
+  its turns starts (577CEh calls 781ABh, the roll at 781D3h; Wake's 81841h,
+  81D38h), until the effect's time is up: seconds on DS:[9B72h]'s clock (60 at
+  each round's start in a fight), 20 a caster level and 1. So it burned once
+  too often when the target's turn was still to come in the cast's round, and
+  never while the target got no turn (Paralyzed). The book has one burn in each
+  later round, a round for every three levels. `acid_turn` (781D1h, Wake's
+  81D38h) jumps over that burn, and DSCLOG burns at each round's start.
+  `ACID_ROUNDS` (76525h, in the routine adding an effect) makes an Acid's
+  seconds its full minutes as charges (at most 127); `ACID_ROUND` (5741Dh, the
+  start of the routine starting each round, before its initiative) spends one
+  for each creature with Acid: 76803h, which spends an effect's charges (the
+  entry's +8) and calls its handler (Acid's 7897Bh: 2d4 acid, the damage named
+  Acid Arrow), through its stub (DS-0C7h:57h), the way back in a frame the
+  overlay manager can fix up; `ACID_USE` (76808h) has any other call spending
+  Acid's (the game's on chance events) return at once. The burn's damage is
+  Acid Arrow's, whose record would put Acid on again at the caster's level (a
+  new entry, burnt in turn): `ACID_BURN` (78982h) notes a burn and `ACID_ONCE`
   (78DEFh, where a spell's damage puts its record's effect on) answers "none"
-  once. The dice log shows the rounds (`Acid Arrow burns 4 rounds more, 2d4
-  at the start of each`) and each burn.
+  once. The dice log shows the rounds (`Acid Arrow burns 3 rounds more, 2d4
+  at the start of each`) and each burn. Up to 3.0.9 both burns counted, two a
+  round ([play log](../playtest/logs/2027-01-02-acid-arrow-burns.md)).
 - **Berserk and Confused** (effects 3 and 11): on a computer-run turn the
   game rolls the creature's side (its creature's +1Dh) anew (8053:000Eh), and
   when the effect ends (7872Fh) only a charm (10) had its side put back, from

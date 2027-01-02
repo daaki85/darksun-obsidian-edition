@@ -132,7 +132,8 @@ class SaveModifierTests(unittest.TestCase):
         self.worn = [(1, item(127, 9, 2, 7), bytes(20))]
         self.assertEqual(self.mods(0x100), [(1, "Veiled Robe")])
         self.worn = [(1, item(127, 9, 1, 8), bytes(20))]
-        self.assertEqual(self.mods(5), [(1, "Ashen Robe")])
+        for number in (5, 320, 341):  # (the game's, the mod's first and last)
+            self.assertEqual(self.mods(number), [(1, "Ashen Robe")])
         self.assertEqual(self.mods(0x100), [])
 
     def test_dusk_robe(self):

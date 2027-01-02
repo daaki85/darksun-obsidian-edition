@@ -10258,8 +10258,8 @@ probe_ranger_cast:
         iret
 
 ; KIT_SAVE: SI (a saving throw's modifiers) with the kit's of the one saving (thing DI) against
-; spell AX: a Sentinel's -1 against a wizard's or priest's spell (0-137, not a psionic power or a
-; monster's), a Myrmidon's -4 against a charm (KIT_CHARMS)
+; spell AX: a Sentinel's -1 against a wizard's or priest's spell (0-137 and the new ones: SAVE_SPELL; not a
+; psionic power or a monster's), a Myrmidon's -4 against a charm (KIT_CHARMS)
 ; (kits.save). DS the game's; others kept.
 KIT_SPELL_LAST equ 137
 SPELLS_FROM_DS equ 0x4356 - 0x3CB4 ; (the spell records: DS less this, +40h, 20h each)
@@ -10281,16 +10281,16 @@ kit_save:
         jae .robe
         dec ax
         jnz .no_robe
-        cmp cx, KIT_SPELL_LAST
-        ja .no_robe
+        call save_spell
+        jnc .no_robe
 .robe:  inc si
 .no_robe:
         pop ax
         call cr_is              ; (each kit it has awake)
         db KIT_SENTINEL
         jne .myrmidon
-        cmp cx, KIT_SPELL_LAST
-        ja .myrmidon
+        call save_spell
+        jnc .myrmidon
         dec si
 .myrmidon:
         call cr_is
@@ -10310,6 +10310,15 @@ kit_save:
         pop bx
         pop ax
         ret
+; SAVE_SPELL: CF set if CX is a wizard's or priest's spell, the game's or a new one (kits.cast_spell). All kept.
+save_spell:
+        cmp cx, KIT_SPELL_LAST + 1
+        jb .ret
+        push cx
+        sub cx, NS_FIRST
+        cmp cx, NS_COUNT
+        pop cx
+.ret:   ret
 ; the charms (kits.CHARMS): Charm Person, Charm Monster, Domination, Charm Person or Mammal, and
 ; the psionic Domination and Mass Domination
 kit_charms dw 2, 40, 61, 82, 158, 159
@@ -12976,15 +12985,18 @@ area_site:
         pop bp
         iret
 
-; ACID: the game's Acid (effect 1, Acid Arrow's) never burned after the arrow's hit. The game has
-; a routine spending a creature's charges of an effect (76803h: each entry's +8 less what its burn
-; used, the entry taken out at none; Acid's burn 7897Bh, 2d4 acid named Acid Arrow), but calls it
-; for Acid only on chance events, and Acid Arrow's time is seconds on the game clock (DS:[9B72h],
-; 60 at each round's start in a fight), a timer that only ends it: no charges to spend. ACID_ROUNDS makes an Acid's time
-; rounds (1 a started minute) as charges; ACID_ROUND, at each round's start, spends one for each
-; creature with Acid, through 76803h's stub; ACID_USE lets no other call spend Acid's. The burn's
-; damage is Acid Arrow's, whose record would put Acid on again (a new entry at the caster's level,
-; burnt in turn): ACID_BURN notes a burn starting and ACID_ONCE has its damage put no effect on.
+; ACID: the game burns a creature with Acid (effect 1, Acid Arrow's) 2d4 as its turn starts (577CEh calls
+; 781ABh, its roll at 781D3h) until the effect's time is up, seconds on the game clock (DS:[9B72h], 60 at
+; each round's start in a fight; 20 a level and 1). So the acid burned once too often, in the cast's own
+; round, if the target's turn was still to come, and never while the target had no turn to start (Paralyzed).
+; The book has it burn once in each later round, a round for every three levels. That burn is jumped over
+; (gamepatch's acid_turn) for one at each round's start: ACID_ROUNDS makes an Acid's time the full minutes
+; in it, as charges; ACID_ROUND, at each round's start, spends one for each creature with Acid, through
+; 76803h's stub (the game's routine spending an effect's charges: each entry's +8 less what its burn used,
+; the entry taken out at none; Acid's burn 7897Bh, 2d4 acid named Acid Arrow, which the game itself
+; calls on chance events only); ACID_USE lets no other call spend Acid's. The burn's damage is Acid
+; Arrow's, whose record would put Acid on again (a new entry at the caster's level, burnt in turn):
+; ACID_BURN notes a burn starting and ACID_ONCE has its damage put no effect on.
 ACID_EFFECT equ 1
 ROUND_SECONDS equ 60
 STUCK_EFFECT equ 51
@@ -13002,7 +13014,7 @@ KIND_HEAT   equ 10
 ; ACID_ROUNDS: "cmp dword [bp+0Eh],-9999" (76525h; 8 bytes: the INT, the site's number, 5 NOPs) in
 ; the routine adding an effect (76442h: [BP+0Ch] the effect, [BP+0Eh] its time, a dword; less than
 ; 0 charges, kept in the entry's +8; ES:BX the entry less EFFECTS_OFF): an Acid's time in seconds made
-; rounds as charges (at least 1), Low Resistance's (31) amount (+9, the game's 0) Lower Resistance's
+; full rounds as charges, Low Resistance's (31) amount (+9, the game's 0) Lower Resistance's
 ; cast's level (TH_LEVEL, CAST_SITE's: LOWRES_SITE's), Flesh Armor's the strength its power check chose
 ; (FLESH_NEXT); then the compare made, its flags returned.
 acid_burning db 0                ; (1 from ACID_BURN until its damage's effect is passed: ACID_ONCE)
@@ -31518,7 +31530,6 @@ acid_rounds_far:                  ; (ACID_ROUNDS, through TAIL_GO: DI kept)
         mov eax, [bp + 0x0E]
         or eax, eax
         jle .test
-        add eax, ROUND_SECONDS - 1
         xor edx, edx
         mov ecx, ROUND_SECONDS
         div ecx

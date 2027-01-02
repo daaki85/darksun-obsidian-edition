@@ -1084,6 +1084,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2027-01-02](2027-01-02-spellthorn.md) | Spellthorn, once Thornwall: an old save, Alagorn's story and the item box in both games |
 | [2027-01-02](2027-01-02-stereo-and-echo.md) | Stereo sound and the underground echo on Recompiled, both games |
 | [2027-01-02](2027-01-02-cloudkill-and-blade-barrier.md) | Cloudkill by level and Blade Barrier's one save, in both games; the round's start taken for a turn's |
+| [2027-01-02](2027-01-02-acid-arrow-burns.md) | Acid Arrow's burns counted in both games, without the mod, with it and mended; a Sentinel's save against a spell the mod adds |
 
 ## files/
 
