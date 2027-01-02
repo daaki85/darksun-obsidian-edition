@@ -1100,7 +1100,17 @@ for the next round. Verified in play (no log kept).
     part (5B8:F2h: Armor, Barkskin and the rest) is left out.
   - The dice log shows it: the entry's extra carries the AC + 80h in its high byte.
 - **Blade Barrier's record** has 8d8, edged (+1Ah 210h), and the game's saving throw against spells
-  (+1Fh A1h) for none (+11h's 8000h). In Wake of the Ravager's a save leaves half (+12h 40h and no 8000h; played 2027-01-02).
+  (+1Fh A1h) for none (+11h's 8000h; Wake of the Ravager's left half, 40h, till `blade_barrier_negates`).
+  - **The save is for those in it as it appears** (*Player's Handbook*, premium edition, p. 288; Daaki, 2027-01-02): who makes
+    it gets out unhurt, and passing through the blades has no save. `BLADE_GATE` (`shared_routines.inc`, for both helpers), at the start of the
+    lasting areas' damage (`WW_GATE`'s site), reads in its caller's frame why the game does it: the blades made or a creature walking
+    (7607Dh's, Wake's 7F598h: +0Eh 0 new in the area or 1 still in it, +10h 0), or a turn's start (+10h 1).
+  - New in them in the round they were cast (`BLADE_BY`, the caster, from `CAST_SITE`, Wake's `PROBE_CAST`) and not by a step in its
+    own turn, a creature saves (`BLADE_RISING`); in every other case `CLOUD_SAVE` takes 100 off the save.
+  - `CLOUD_KILL`, where the save's answer is kept, sets `BLADE_SAVED` (80h) in the saver's byte of Turn Undead's failures
+    (`FAR_TU`, Wake's `tu_failed`). The next turn's start makes it `BLADE_LEAVES` (40h), and either stops the damage.
+  - **The next round's start ends it**: `PROBE_MOVE` (Wake's `CAH_MOVE`) runs there, in a loop over every creature (57414h), not at each
+    turn's start. `WHOSE_TURN` is written after the areas' damage of a turn's start, so at that moment it still names the one before.
 - **Sunstroke's record** takes Slay Living's aim (+00h 4, one creature) in place of Hold Person's (10h,
   several: the caster's turn waits, the spell still armed, for more targets; only
   Hold Person and Hold Monster have it).

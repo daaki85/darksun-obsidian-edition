@@ -2923,8 +2923,10 @@ class NoCastTests(unittest.TestCase):
         self.mu = mu = Uc(UC_ARCH_X86, UC_MODE_16)
         mu.mem_map(0, 0x100000)
         mu.mem_write(TSR * 16, image)
-        at = image.find(bytes.fromhex("5589e5508b4606"), image.find(bytes.fromhex("26234712")))
-        self.assertGreater(at, 0)
+        # (two calls of FRAME_UP, then its "or ax,ax / jz / mov al,2 / iret")
+        found = re.search(rb"\xe8..\xe8..\x09\xc0\x74.\xb0\x02\xcf", image[image.find(bytes.fromhex("26234712")):], re.S)
+        self.assertTrue(found)
+        at = image.find(found.group())
         mu.mem_write(VEC_NO_CAST * 4, struct.pack("<HH", at, TSR))
         mu.hook_add(UC_HOOK_INTR, real_mode_interrupt)
         for ptr, seg in ((0x1661, self.SHEETS), (0x1665, self.CREATURES), (0x165D, self.ITEMS), (0x1669, self.TYPES_SEG)):

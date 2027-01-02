@@ -18,6 +18,15 @@ merged, that heading becomes "## Pull request #N (merged DATE)", with "merged
 DATE" a link to the pull request. A release's entry starts with the line
 "Obsidian Edition X", its release notes linked after it in brackets.
 
+**Cloudkill and Blade Barrier by the book** (both games, branch `claude/cloudkill-blade-by-book`, for the release after 3.0.9; Daaki's picks, 2027-01-02; issue #2099, findings 70 and 71)
+
+- **Changed: Cloudkill** has the *Player's Handbook*'s levels: below 5 no save and death, 5 a save at −4 or death, 6 a save or death, above 6 the whole 1d10 each round with no save. Before, it
+  killed below 4 with no save, and at 4 and 5 with a save at −2, and a save halved the damage above that.
+- **Changed: Blade Barrier**: a save counts as it appears alone. Who makes it takes nothing, nor at its next turn, to get out. After that, and for who walks in, no save. Before, each
+  round's damage had a save, for none in Shattered Lands and for half in Wake of the Ravager.
+- **Dev**: new DSCLOG and DSCLOG2. `CLOUD_SAVE` and `BLADE_GATE` are one text for both (`shared_routines.inc`), run in an emulated CPU by `test_blade_barrier`. Room for them: the new spells'
+  records are written in runs (`NS_PATCH`), a picture's frame is found in one place (`FRAME_AT`) and a level in Wake too (`BEST_LEVEL`).
+
 **Sections**, each a bold line: **New**, **Changed**, **Fixed**, **Docs** (the
 documentation) and **Dev** (tests, tools, the playtest kit, the build). A label
 may name the part it is about (**Fixed: the game**, **Fixed: DSCLOG**) or say

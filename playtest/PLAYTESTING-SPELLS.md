@@ -98,6 +98,11 @@ game's pixels (320x200). Wake of the Ravager: [its spells](RESEARCH-RAVAGER.md#i
   comes back after each, as Magical Stone's), each with its attack line (`+2 Minute Meteors`), and
   Flame Arrow one cast for every five levels (2 at preserver 10, 3 at 15, 1 at 9), each 5d6 with no
   attack roll. Click the target once per cast, 4 s apart.
+- **An area spell's saves by level, in one cast** ([log](logs/2027-01-02-cloudkill-and-blade-barrier.md)): cast it on the party, each member's level set in memory (the sheet's +24h to +26h,
+  in Wake +1Eh to +20h) and their saves too (+37h, in Wake +31h: 1 always saves, 20 almost never). Members beside each other stand in one wall or cloud, and foes needn't be led in.
+- **A lasting area's harm comes at three moments**: as it is made, as a creature steps into it, and as the turn of one in it starts. A test of a rule about it follows
+  the caster, the one right after the caster in the order and one before, for two rounds (the same log). `PROBE_MOVE` and `CAH_MOVE` are the ROUND's start, not a turn's.
+- **A wall in Wake** lies about 20 pixels right of and below the two clicks (the same log): aim at the figures' heads, not their feet.
 - **Haste on the whole party** (logs/2026-11-20-open-prs-checks.md): `spellsetup.py 0=9 29`, on
   Lex's turn U, LEVEL to page 3, the icon (176,59), a click on a member: one cast hastes all four,
   each with the Loader's system shock roll and a year. Cast again the next turn, the dice log says `Lex gives Hasted to ..., in place of the ones they had`, with no ageing.

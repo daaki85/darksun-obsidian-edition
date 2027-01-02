@@ -509,16 +509,7 @@ shadow_of:
         mov bx, [cs:frame]
         cmp bx, [es:si + 4]
         jae .no
-        shl bx, 2
-        movzx eax, word [cs:zero]       ; (EAX: the frame's address, linear)
-        mov ax, es
-        shl eax, 4
-        movzx ecx, si
-        add eax, ecx
-        add eax, [es:si + bx + 6]
-        mov si, ax
-        and si, 0x0F
-        shr eax, 4
+        call frame_at                   ; (AX:SI the frame)
         mov es, ax
         ; the frame: width, height, then its rows
         mov ax, [es:si]
@@ -768,6 +759,7 @@ ns_sheet_forget:
 .out:   pop di
         pop ax
         ret
+        SHARED_frame_at
         times 1814 - ($ - hdr) db 0
 blast_hp   times 4 dw 0         ; +1814 the hit points Psionic Blast took
                                 ;      from each party member this fight (PROBE_WORN), for the Loader
@@ -5287,21 +5279,8 @@ cu_others  dw 0
 ; with them (Daaki, 2026-12-28). The five places that ask weigh it with the spell's list (gamepatch.ARMOUR_CASTS).
 PRESERVER_CLASS equ 11
 probe_no_cast:
-        push bp                 ; the replaced "add sp,4": move the interrupt frame (and BP)
-        mov bp, sp              ; up over the 4 bytes, so IRET returns with them gone
-        push ax
-        mov ax, [bp + 6]
-        mov [bp + 10], ax       ; flags
-        mov ax, [bp + 4]
-        mov [bp + 8], ax        ; CS
-        mov ax, [bp + 2]
-        mov [bp + 6], ax        ; IP
-        mov ax, [bp]
-        mov [bp + 4], ax        ; BP
-        pop ax
-        mov sp, bp
-        add sp, 4
-        pop bp
+        call frame_up           ; the replaced "add sp,4": the INT's frame up over the 4 bytes, so IRET returns with them gone
+        call frame_up
         or ax, ax
         jz .ask
         mov al, 2
@@ -6407,22 +6386,12 @@ probe_ef_rows:
 .pops:  pop es
         popad
         push bp                 ; the replaced pops: DI and SI from under the interrupt frame,
-        mov bp, sp              ;   the frame (and BP) moved up over them
-        push ax
+        mov bp, sp              ;   the frame moved up over them
         mov di, [bp + 8]
         mov si, [bp + 10]
-        mov ax, [bp + 6]
-        mov [bp + 10], ax       ; flags
-        mov ax, [bp + 4]
-        mov [bp + 8], ax        ; CS
-        mov ax, [bp + 2]
-        mov [bp + 6], ax        ; IP
-        mov ax, [bp]
-        mov [bp + 4], ax        ; BP
-        pop ax
-        mov sp, bp
-        add sp, 4
         pop bp
+        call frame_up
+        call frame_up
         iret
 
 ; EF_DRAW: party member AX's lines (DS the game's): a line for each kit, the oldest class's first
@@ -12737,7 +12706,11 @@ cast_site:
         cmp ax, WHIRLWIND_SPELL
         jne .cast
         mov byte [cs:ww_cast], 1        ; (its hits as it is cast: WW_GATE)
-.cast:
+.cast:  cmp ax, BLADE_SPELL
+        jne .rec
+        push word [WHOSE_TURN]
+        pop word [cs:blade_by]          ; (its saves as it is cast: BLADE BARRIER)
+.rec:
         push word [bp + 6]
         pop word [cs:cast_who]
         mov word [cs:kind], KIND_CAST
@@ -13694,13 +13667,16 @@ combatant_creature:
 ; deal to each creature in them, at the start of its turn (and as it walks in): Whirlwind's
 ; (NEW SPELLS) only from WW_PASS, once a round to each creature in it before the round's turns,
 ; and from its cast, during its caster's turn (WW_CAST); else the routine returns at once (its
-; way back moved to its end, 761FCh, which pops what it has pushed). Else the move done.
+; way back moved to its end, 761FCh, which pops what it has pushed). A Blade Barrier's: BLADE_GATE.
+; Else the move done.
 WW_SKIP equ 0x761FC - (0x7617D + 3)
 ww_mine db 0                    ; (1 during WW_PASS's calls)
 ww_cast db 0                    ; (1 from a Whirlwind's cast to the next round's start)
 ww_level db 0                   ; (WW_PASS: the Whirlwind's byte +14h of its thing on the map)
 ww_gate:
         mov si, [bp + 6]
+        cmp word [bp + 8], BLADE_SPELL
+        je blade_gate
         cmp word [bp + 8], WHIRLWIND_SPELL
         jne .go
         test byte [cs:rules], RULE_NEW_SPELLS
@@ -14818,7 +14794,7 @@ tu_bit:
         xor al, al
         cmp si, MAP_COUNT
         jae .out
-        cmp cx, 8
+        cmp cx, 6                       ; (bits 6 and 7: BLADE_GATE's)
         jae .out
         mov al, 1
         shl al, cl
@@ -14897,9 +14873,6 @@ CHILL_TOUCH equ 3
 STRENGTH_EFFECT equ 67           ; (Strength's; Adrenalin Control's 66)
 BLUR_EFFECT equ 55
 FIRE_SHIELD_EFFECT equ 20
-CLOUDKILL  equ 57
-CLOUD_DIES equ 4                ; (under it: no save; to CLOUD_SAVES, a failed save kills)
-CLOUD_SAVES equ 5
 LOWRES_SPELL equ 64             ; Lower Resistance, its effect Low Resistance (31)
 LOWRES_EFFECT equ 31
 LOWRES_BASE equ 30
@@ -14951,31 +14924,27 @@ fshield_save:
         add si, 2
 .out:   iret
 
-; CLOUD_SAVE_SITE (gamepatch "cloudkill_save"): the save modifiers' Cloudkill rule, "cmp word
-; [bp+14h],39h / jnz / cmp word [bp-6],6 / jg / sub si,100" (79F95h; 15 bytes; [BP-6] the target's
-; level, HD_SAVE's): AD&D's bands, a creature of under 4 levels (hit dice) can't save (-100: a natural
-; 20 still does); from 4 it saves as the record has it (CLOUD_KILL: under 6 a failed one kills).
+%macro tu_fs 0             ; (FS the segment of FAR_TU)
+        mov fs, [cs:far_seg]
+%endmacro
+; CLOUD_SAVE_SITE (gamepatch "cloudkill_save") and BLADE_GATE (WW_GATE's): shared_routines.inc.
 cloud_save:
-        cmp word [bp + 0x14], CLOUDKILL
-        jne .out
-        cmp word [bp - 6], CLOUD_DIES
-        jge .out
-        sub si, 100
-.out:   iret
+        SHARED_cloud_save si
+        SHARED_blade_gate ww_gate.skip, tu_fs, FAR_TU
 
 ; CLOUD_KILL_SITE (gamepatch "cloudkill_kills"): where a spell's damage and effect on one creature
 ; (78C19h: DI the target, SI the spell, [BP-6] a dword, the percent of the damage it takes, its
 ; resistances' and a save's) keeps the saving throw's answer, "mov [bp-1],al" (78DB6h; 3 bytes, AL
-; 0 not saved): a Cloudkill (57) not saved against by a creature of 5 levels or fewer (hit dice:
+; 0 not saved): a Cloudkill (57) not saved against by a creature of 6 levels or fewer (hit dice:
 ; SHEET_LEVEL's, as its saves count) takes its damage a thousand times over, at least 1000, as Slay
 ; Living's 1000 (79881h): the game's own damage kills it, the cast's or the lasting cloud's alike
 ; (2026-11-09: a kill by a far call of 4E0:61h of its own, from inside the cloud's round, hung the
-; game). Recorded (MN_CLOUD). Then the move made.
+; game). Recorded (MN_CLOUD). Then the move made. A Blade Barrier saved against: BLADE_SAVED.
 CLOUD_PERCENT equ 100000
 cloud_kill:
         mov [bp - 1], al
         or al, al
-        jnz .out
+        jnz .saved
         cmp si, CLOUDKILL
         jne .out
         pushad
@@ -14996,6 +14965,13 @@ cloud_kill:
 .done:  pop es
         popad
 .out:   iret
+.saved: cmp si, BLADE_SPELL
+        jne .out
+        push fs
+        mov fs, [cs:far_seg]
+        or byte [fs:FAR_TU + di], BLADE_SAVED
+        pop fs
+        iret
 
 ; LOWRES_SITE (gamepatch "lower_resistance_manual"): in the routine of a creature's magic resistance
 ; against a spell (7A4A1h: [BP+6] the creature, SI the spell, [BP+0Ah] the cast's level, [BP-0Ch] the
@@ -18581,6 +18557,8 @@ probe_move:
         push fs                         ;   initiative of one that doesn't act, -1)
         pusha
         mov fs, [cs:far_seg]
+        and byte [fs:FAR_TU + di], ~BLADE_LEAVES & 0xFF ; (BLADE BARRIER: last round's turn is over)
+        mov word [cs:blade_by], -1
         mov si, di
         call map_bit
         test [fs:FAR_SWEPT + si], al
@@ -24695,16 +24673,7 @@ ghost_draw:
         mov bx, [bp + 16]
         cmp bx, [es:si + 4]
         jae .out
-        shl bx, 2
-        movzx eax, word [cs:zero]
-        mov ax, es
-        shl eax, 4
-        movzx ecx, si
-        add eax, ecx
-        add eax, [es:si + bx + 6]
-        mov si, ax
-        and si, 0x0F
-        shr eax, 4
+        call frame_at                   ; (AX:SI the frame)
         mov ds, ax                      ; DS:SI the frame: width, height, then its rows
         cld
         lodsw
@@ -28734,67 +28703,53 @@ ef_kinds:
 .k20    db '  JAVELIN', 0
 .k21    db '  DARTS', 0
 ; NS_PATCHES (NS_SETUP_FAR's): the records' changes from their templates': the new spell (0 to NS_COUNT - 1), the
-; place, 1 (a byte) or 2 (a word), the value; 0FFh ends them.
-%macro NS_PATCH 4
-        db %1 - NS_FIRST, %2, %3
-        dw %4
+; place (bits 0-4) and how many bytes less one (bits 5-7), the bytes; 0FFh ends them. NS_LOHI a word's two.
+%macro NS_PATCH 3-10
+        db %1 - NS_FIRST, %2 | (%0 - 3) << 5
+  %rep %0 - 2
+        db %3
+    %rotate 1
+  %endrep
 %endmacro
+%define NS_LOHI(w) (w) & 0xFF, (w) >> 8
 ns_patches:
-        NS_PATCH FOG_SPELL, 4, 1, 0x42          ; Fogbolt: 2d4 rounds (+4: the dice, sides x 16 + count;
-        NS_PATCH FOG_SPELL, 5, 2, 0             ;   +5 a level's more; +7 the time each counts), not
-        NS_PATCH FOG_SPELL, 7, 2, 60            ;   Charm Person's for ever ...
-        NS_PATCH FOG_SPELL, 0x11, 2, 0x4000     ;   ... nor mind-affecting; Fog Cloud's sound as it's
-        NS_PATCH FOG_SPELL, 0x0F, 1, FOG_CAST_SOUND ; cast (Charm Person's, 75, as it flies)
-        NS_PATCH REFLECT_SPELL, 4, 1, 0x11      ; Reflected Image: one image (Mirror Image's are its
-        NS_PATCH REFLECT_SPELL, 5, 2, 0         ;   "rounds", 1d4 + a level's third, counted down)
-        NS_PATCH SPOOK_SPELL, 4, 1, 0x13        ; Spook: 3 rounds, not Charm Person's for ever ...
-        NS_PATCH SPOOK_SPELL, 5, 2, 0
-        NS_PATCH SPOOK_SPELL, 7, 2, 60          ;   (nothing flies to it, as Charm Person)
-        NS_PATCH SPOOK_SPELL, 0x11, 2, 0x4304   ;   ... and fear's 100h, Cloak of Bravery's +4 (gamepatch brave_fear_*)
-        NS_PATCH FRIENDS_SPELL, 4, 1, 0x41      ; Friends: 1d4 rounds and 1 a level, not Strength's hour
-        NS_PATCH FRIENDS_SPELL, 5, 2, 1         ;   a level (+1Dh's low bits: the levels a "level"
-        NS_PATCH FRIENDS_SPELL, 7, 2, 60        ;   counts, 1) ...
-        NS_PATCH FRIENDS_SPELL, 0x1D, 1, 1
-        NS_PATCH FRIENDS_SPELL, 1, 2, 0xFFFF    ; ... on the caster alone, as Mirror Image
-        NS_PATCH FRIENDS_SPELL, 0x0C, 1, 7
+        NS_PATCH FOG_SPELL, 4, 0x42, NS_LOHI(0), NS_LOHI(60) ; Fogbolt: 2d4 rounds (+4: the dice, sides x 16 + count;
+                                                ;   +5 a level's more; +7 the time each counts), not Charm Person's for ever ...
+        NS_PATCH FOG_SPELL, 0x11, NS_LOHI(0x4000) ; ... nor mind-affecting; Fog Cloud's sound as it's
+        NS_PATCH FOG_SPELL, 0x0F, FOG_CAST_SOUND ; cast (Charm Person's, 75, as it flies)
+        NS_PATCH REFLECT_SPELL, 4, 0x11, NS_LOHI(0) ; Reflected Image: one image (Mirror Image's are its
+                                                ;   "rounds", 1d4 + a level's third, counted down)
+        NS_PATCH SPOOK_SPELL, 4, 0x13, NS_LOHI(0), NS_LOHI(60) ; Spook: 3 rounds, not Charm Person's for ever
+                                                ;   (nothing flies to it, as Charm Person) ...
+        NS_PATCH SPOOK_SPELL, 0x11, NS_LOHI(0x4304) ; ... and fear's 100h, Cloak of Bravery's +4 (gamepatch brave_fear_*)
+        NS_PATCH FRIENDS_SPELL, 4, 0x41, NS_LOHI(1), NS_LOHI(60) ; Friends: 1d4 rounds and 1 a level, not Strength's hour
+        NS_PATCH FRIENDS_SPELL, 0x1D, 1         ;   a level (+1Dh's low bits: the levels a "level" counts, 1) ...
+        NS_PATCH FRIENDS_SPELL, 1, NS_LOHI(0xFFFF) ; ... on the caster alone, as Mirror Image
+        NS_PATCH FRIENDS_SPELL, 0x0C, 7
         ; the 6th-level priest spells (their damage +1Ch-1Eh: a step's dice x 32 + its bonus, the dice x 8
         ; + the levels a step, the sides; 7 levels a step, so one step, the caster's level held at 10):
-        NS_PATCH HEAL_SPELL, 0x19, 1, 0xF3      ; Heal: disease taken away (Cure Disease's -13), as it heals
-        NS_PATCH HARM_SPELL, 0x19, 1, 13        ; Harm: diseased (Cause Disease's 13, until cured), its
-        NS_PATCH HARM_SPELL, 4, 1, 0x11         ;   damage all but 1d4 (AREA_DMG)
-        NS_PATCH HARM_SPELL, 5, 2, 0
-        NS_PATCH HARM_SPELL, 7, 2, PERMANENT_TIME
-        NS_PATCH BLADE_SPELL, 0x1A, 2, 0x210    ; Blade Barrier: 8d8 edged, a save vs spell (A1h)
-        NS_PATCH BLADE_SPELL, 0x12, 1, 0xC0     ;   for none (+11h's 8000h), its own wall (AREA_NEW)
-        NS_PATCH BLADE_SPELL, 0x1F, 1, 0xA1
-        NS_PATCH BLADE_SPELL, 0x17, 1, AREA_COUNT
-        NS_PATCH BLADE_SPELL, 0x1C, 1, 0
-        NS_PATCH BLADE_SPELL, 0x1D, 1, 0x47
-        NS_PATCH BLADE_SPELL, 0x1E, 1, 8
-        NS_PATCH THORNS_SPELL, 0x1A, 2, 0x220   ; Wall of Thorns: pointed, no save (its damage
-        NS_PATCH THORNS_SPELL, 0x17, 1, AREA_COUNT + 1 ; THORNS_DAMAGE's, 8 + AC), its own wall
-        NS_PATCH THORNS_SPELL, 0x1C, 1, 8
-        NS_PATCH THORNS_SPELL, 0x1D, 1, 0x0F
-        NS_PATCH THORNS_SPELL, 0x1E, 1, 10
-        NS_PATCH SUNSTROKE_SPELL, 0, 1, 4       ; Sunstroke: one creature (+0, the aim: Slay Living's 4), not Hold Person's
+        NS_PATCH HEAL_SPELL, 0x19, 0xF3         ; Heal: disease taken away (Cure Disease's -13), as it heals
+        NS_PATCH HARM_SPELL, 0x19, 13           ; Harm: diseased (Cause Disease's 13, until cured), its
+        NS_PATCH HARM_SPELL, 4, 0x11, NS_LOHI(0), NS_LOHI(PERMANENT_TIME) ; damage all but 1d4 (AREA_DMG)
+        NS_PATCH BLADE_SPELL, 0x1A, NS_LOHI(0x210), 0, 0x47, 8, 0xA1 ; Blade Barrier: 8d8 edged, a save vs spell (A1h)
+        NS_PATCH BLADE_SPELL, 0x12, 0xC0        ;   for none (+11h's 8000h; as its blades rise, BLADE BARRIER), its
+        NS_PATCH BLADE_SPELL, 0x17, AREA_COUNT  ;   own wall (AREA_NEW)
+        NS_PATCH THORNS_SPELL, 0x1A, NS_LOHI(0x220), 8, 0x0F, 10 ; Wall of Thorns: pointed, no save (its damage
+        NS_PATCH THORNS_SPELL, 0x17, AREA_COUNT + 1 ; THORNS_DAMAGE's, 8 + AC), its own wall
+        NS_PATCH SUNSTROKE_SPELL, 0, 4          ; Sunstroke: one creature (+0, the aim: Slay Living's 4), not Hold Person's
                                                 ;   several (10h: the turn waits for more targets)
-        NS_PATCH SEEDS_SPELL, 0x1C, 1, 0        ; Fire Seeds: 8d8 of fire (Flame Strike's 6d8)
-        NS_PATCH SEEDS_SPELL, 0x1D, 1, 0x47
-        NS_PATCH SEEDS_SPELL, 0x1E, 1, 8
-        NS_PATCH SEEDS_SPELL, 0x17, 1, AREA_COUNT + 2 ; (its own picture: the fireball)
-        NS_PATCH WHIRLWIND_SPELL, 0x1A, 2, 0x208 ; Whirlwind: Stinking Cloud's lasting area, 2d8 crushing
-        NS_PATCH WHIRLWIND_SPELL, 0x1F, 1, 0xA1 ;   each round, a save vs spell for half; a failed save
-        NS_PATCH WHIRLWIND_SPELL, 0x19, 1, STUCK_EFFECT ; sweeps the creature off its feet (SWEPT; the
-        NS_PATCH WHIRLWIND_SPELL, 4, 1, 0       ;   effect only a mark, never put on); a round a caster
-        NS_PATCH WHIRLWIND_SPELL, 5, 2, 1       ;   level, as the books have it (no dice, as Blink's), not
-        NS_PATCH WHIRLWIND_SPELL, 0x1C, 1, 0    ;   the cloud's 1d6 (+1Dh: 2 dice, a "level" each level)
-        NS_PATCH WHIRLWIND_SPELL, 0x1D, 1, 0x11
-        NS_PATCH WHIRLWIND_SPELL, 0x1E, 1, 8
-        NS_PATCH WHIRLWIND_SPELL, 0x17, 1, AREA_COUNT + 3 ; (its own picture: the sand storm)
-        NS_PATCH RESTORE_SPELL, 0x1C, 1, 0      ; Restore Youth: Cure Critical Wounds' touch, healing nothing
-        NS_PATCH RESTORE_SPELL, 0x1D, 1, 0      ;   (no handler of its own: its years and system shock
-        NS_PATCH RESTORE_SPELL, 0x1E, 1, 0      ;   are the Loader's, as it is cast: CAST_SITE's record)
-        NS_PATCH RESTORE_SPELL, 0x0F, 1, RESTORE_CAST_SOUND ; (Cure Disease's sound with its cast glow)
+        NS_PATCH SEEDS_SPELL, 0x1C, 0, 0x47, 8  ; Fire Seeds: 8d8 of fire (Flame Strike's 6d8)
+        NS_PATCH SEEDS_SPELL, 0x17, AREA_COUNT + 2 ; (its own picture: the fireball)
+        NS_PATCH WHIRLWIND_SPELL, 0x19, STUCK_EFFECT, NS_LOHI(0x208), 0, 0x11, 8, 0xA1 ; Whirlwind: Stinking Cloud's lasting
+                                                ;   area, 2d8 crushing each round, a save vs spell for half; a failed save sweeps
+                                                ;   the creature off its feet (SWEPT; the effect only a mark, never put on); a round
+        NS_PATCH WHIRLWIND_SPELL, 4, 0, NS_LOHI(1) ; a caster level, as the books have it (no dice, as Blink's), not
+                                                ;   the cloud's 1d6 (+1Dh: 2 dice, a "level" each level)
+        NS_PATCH WHIRLWIND_SPELL, 0x17, AREA_COUNT + 3 ; (its own picture: the sand storm)
+        NS_PATCH RESTORE_SPELL, 0x1C, 0, 0, 0   ; Restore Youth: Cure Critical Wounds' touch, healing nothing
+                                                ;   (no handler of its own: its years and system shock
+                                                ;   are the Loader's, as it is cast: CAST_SITE's record)
+        NS_PATCH RESTORE_SPELL, 0x0F, RESTORE_CAST_SOUND ; (Cure Disease's sound with its cast glow)
         db 0xFF
 ; tables only one reader uses, read through TAIL_SEG (the third memory pass)
 adnd_xp dw 0, 30, 60, 120, 260, 550, 1100, 2200, 4500, 9000, 13500, 18000, 22500, 27000  ; cleric
@@ -32761,19 +32716,24 @@ ns_setup_far:
 .patch: movzx ax, byte [cs:bx]
         cmp al, 0xFF
         je .flight
-        cmp ax, si
-        jne .skip
         movzx cx, byte [cs:bx + 1]
         push di
+        push cx
+        and cl, 0x1F
         add di, cx
-        mov ax, [cs:bx + 3]
-        cmp byte [cs:bx + 2], 1
-        jne .word
-        mov [es:di], al
-        jmp .put
-.word:  mov [es:di], ax
-.put:   pop di
-.skip:  add bx, 5
+        pop cx
+        shr cl, 5
+.byte:  mov ch, [cs:bx + 2]
+        cmp ax, si
+        jne .past
+        mov [es:di], ch
+.past:  inc di
+        inc bx
+        dec cl
+        jns .byte
+        pop di
+        inc bx
+        inc bx
         jmp .patch
 .flight:
         cmp si, FOG_SPELL - NS_FIRST

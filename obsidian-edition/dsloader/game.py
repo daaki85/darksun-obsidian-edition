@@ -618,7 +618,7 @@ ENERGY_EFFECT, NOT_ENERGY = 37, 0xFD79  # (Energy Containment, and the kinds of 
 BARRIER_SPELL, MISSILES_EFFECT = 143, 28  # (Inertial Barrier's effect is Protection from Normal Missiles')
 BARRIER_RULE = "missiles, fire, acid, gas and some breath weapons do less damage to everyone within 3 yards: a second roll of their dice is taken off"
 MIND_BAR_EFFECT = 32  # (Mind Bar's +75% magic resistance against mind-affecting spells)
-CLOUD_DIES, CLOUD_SAVES = 4, 5  # (under 4 levels no save; to 5 a failed save kills)
+CLOUD_DIES, CLOUD_SAVES, CLOUD_HARD = 5, 6, -4  # (under 5 levels no save; to 6 a failed save kills, at 5 a save 4 worse)
 MANUAL_DICE = {**{c: (6, 4) for c in range(1, 9)}, 9: (8, 6), 10: (8, 6), 11: (4, 6), 12: (6, 6),
                **{c: (8, 6) for c in range(13, 17)}, 17: (6, 8)}
 MANUAL_CLASS_WORDS = {**{c: "cleric" for c in range(1, 5)}, **{c: "druid" for c in range(5, 9)}, 9: "fighter",

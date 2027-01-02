@@ -2897,6 +2897,12 @@ RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     # Spike Growth did no damage at all: 2d4 each time the spikes catch somebody (Player's Handbook, premium edition, p. 272;
     # the user's choice, 2026-12-31), all of it whether they save or not (PATCHES' spike_growth_full)
     "spike_growth_dice": (SPIKE_GROWTH, 0x1D, b"\x01\x00", b"\x11\x04"),
+    # Cloudkill (wizard 5th) and Blade Barrier (priest 6th) as the books have them (Daaki, 2027-01-02): a save stops all
+    # the harm (+12h 80h; half of it here), and Cloudkill's is no easier or harder (+1Fh: 2 worse) but as DSCLOG2's
+    # CLOUD_SAVE has it, by level; Blade Barrier's is for those in it as it appears alone (its BLADE_GATE)
+    "cloudkill_negates_rav": (57, 0x12, b"\x40", b"\xc0"),
+    "cloudkill_save_plain_rav": (57, 0x1F, b"\x3c", b"\x21"),
+    "blade_barrier_negates": (208, 0x12, b"\x40", b"\xc0"),
     # Project Force: a save against breath weapon halves it (Shattered Lands' project_force_save; there was none here)
     "project_force_breath": (237, 0x1F, b"\x00", b"\x81"),
     # Six spells cast beside the book (Daaki's choices of 2026-12-27; playtest/logs/2026-12-27-wake-spells-against-the-book.md).

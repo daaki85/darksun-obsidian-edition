@@ -42,8 +42,8 @@ TEXTS: Dict[int, str] = {
          "damage.",
     203: "HEAL:  Restores all hit points of one target. Cures disease, blindness and Feeblemind.",
     204: "HARM:  Leaves one target diseased and with only 1 to 4 hit points. No saving throw.",
-    205: "BLADE BARRIER:  Creates a wall of whirling blades. Inflicts 8 to 64 pts of damage on "
-         "creatures in or passing through it, unless they save.",
+    205: "BLADE BARRIER:  A wall of whirling blades does 8 to 64 pts of damage to "
+         "creatures in or passing through it. Those in it when it appears may save.",
     206: "WALL OF THORNS:  Creates a wall of thorns. Inflicts 8 pts plus the target's AC in damage "
          "on creatures in or passing through it.",
     207: "SUNSTROKE:  Paralyzes one target for 2 rounds per level of caster unless it saves, "
