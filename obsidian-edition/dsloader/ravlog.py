@@ -1902,15 +1902,17 @@ class RavDiceLog(dicelog.DiceLog):
         self.quicksave.keys, self.quicksave.auto = keys, auto
         self._view = ravview.View()  # (the view back on the party after a load: _view_pass)
 
-    def attach(self) -> str:
-        found = game.find_data_segment(self.guest.guest)
-        self.guest.ds = found  # (the type table's pointer is in the data segment)
-        if found is not None:
+    def know_game(self, ds: Optional[int]) -> None:
+        """What reading the sequel's records needs, with its data segment DS: the item types in Shattered Lands' layout,
+        the spells' records and the effects' names. Nothing is written: a window that may not attach (another Loader
+        follows the game) reads its records with it too (viewer._game_data, #2100)."""
+        self.guest.ds = ds  # (the type table's pointer is in the data segment)
+        if ds is not None:
             path = resources_file()
             if path and not self.guest.spells:
                 with open(path, "rb") as f:
                     self.guest.spells, RavGameData.spell_names = spell_table(f.read())
-            load = found - ravager.DGROUP
+            load = ds - ravager.DGROUP
             rebind("SPELLS_SEG", (SPELLS_AT + 0x10 - game.SPELLS_OFF) // 16 - load)
             rebind("CLASS_MAGIC_SEG", (CLASS_MAGIC_AT - game.CLASS_MAGIC_OFF) // 16 - load)
             names = effect_names(self.guest.guest, load)
@@ -1918,6 +1920,9 @@ class RavDiceLog(dicelog.DiceLog):
                 rebind("EFFECT_NAMES", names)
                 for table, sl_rules in (("EFFECT_RULES", SL_EFFECT_RULES), ("MANUAL_EFFECT_RULES", SL_MANUAL_RULES)):
                     rebind(table, effect_rules(names, sl_rules))  # (effect_changes' rules: by name)
+
+    def attach(self) -> str:
+        self.know_game(game.find_data_segment(self.guest.guest))
         real, dicelog.GameData = dicelog.GameData, RavGameData  # (the base attach makes its GameData)
         try:
             result = super().attach()

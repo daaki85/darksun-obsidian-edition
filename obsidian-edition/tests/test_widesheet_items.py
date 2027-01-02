@@ -135,6 +135,15 @@ class ItemRows(unittest.TestCase):
         self.assertEqual(row[1], [2, 2, 2, 2])
         self.assertIn("One more attack a round, for the same damage", row[3])
 
+    def test_the_rainbow_spells_bow_takes_both_hands(self):
+        """A bow by its item type's two-handed bit, though it has no weapon kind: its box says 2 (Recompiled's #563)."""
+        data = Data([(87, 1)], [1, 1, 1, 8])
+        data.NAMES, data.TWO_HANDED = {1: "Rainbow"}, {87}
+        with mock.patch.object(game, "RULES_IN_FORCE", game.RULE_WEAPON_TRAITS):
+            out = rows(widesheet.item_rows(data))[1]
+        self.assertEqual(out["Rainbow"][:2], ("", [2, 2, 2, 2]))
+        self.assertIn("shimmering color", blurb_of(data, "Rainbow"))
+
     def test_pack_names(self):
         """The vulture's blurb hints at a meal while the cooked vulture switch is on."""
         self.assertEqual(widesheet._worn_key(bytes(20), "Shovel"), "shovel")

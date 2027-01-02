@@ -11,7 +11,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from dsloader import tracker as tracker_module
-from dsloader import combatlog, dance, dicelog, game, gamepatch, itemgate, monsters, resistance, names, prismatic, ravpriest, textlog, wild
+from dsloader import combatlog, dance, dicelog, fighttally, game, gamepatch, itemgate, monsters, resistance, names, prismatic, ravpriest, textlog, wild
 from dsloader.dicelog import AcDetail, DiceLog, Entry, KIND_AC, KIND_ROLL, KIND_SAVE
 from dsloader.textlog import KIND_MESSAGE, KIND_PORTRAIT, KIND_TEXT, TextBuffer
 from dsloader.tracker import PartyTracker
@@ -2430,6 +2430,59 @@ class SaveTests(unittest.TestCase):
         struct.pack_into("<h", m, stalker, -16)
         self.assertEqual(log.hp_changes(1.3), ["  Mountain Stalker now -16 HP (-19)"])
         self.assertEqual(log.unhurt(1.3 + dicelog.HIT_WAIT, force=True), [])
+
+    def resisted(self, now=1.0):
+        """A log in which one member's punch for 8 took none of a creature's 1 HP and the next one's turn has come."""
+        log = make_game()
+        m = log.guest.mem
+        stalker = CREATURES + STALKER * game.CREATURE_SIZE
+        struct.pack_into("<h", m, stalker, 1)
+        log.hp_changes(0.5)
+        turn = [1]
+        log.game.whose_turn = lambda: turn[0]
+        log._hit(STALKER, 8, now)
+        self.assertEqual(log.hp_changes(now + 0.02), [])
+        turn[0] = 3
+        self.assertEqual(log.hp_changes(now + 0.5), [])
+        return log, m, stalker
+
+    def test_a_kill_after_a_resisted_hit(self):
+        """Issue 2097: a punch that took nothing, then the next member's killing blow within HIT_WAIT: the punch is told
+        as that first, so the damage and the kill are the second one's."""
+        log, m, stalker = self.resisted()
+        log._hit(STALKER, 28, 2.0)
+        self.assertEqual(log._last_blow(STALKER, 1), 28)  # (the number over the map: the last blow's alone)
+        struct.pack_into("<h", m, stalker, 0)
+        told = log.hp_changes(2.1)
+        self.assertEqual(told, ["  Mountain Stalker takes none of the 8 damage: a protection or resistance took it",
+                                "  Mountain Stalker now 0 HP (-1)"])
+        self.assertNotIn(STALKER, log._hits)
+        tally = fighttally.FightTally({"Terrannus", "Gerakis"}.__contains__)
+        tally.feed(["Round 1: Terrannus 31", "  Terrannus hits Mountain Stalker for 8: 1d1 = [1]",
+                    "  Gerakis hits Mountain Stalker for 28: 1d12 = [7]", *told, "Mountain Stalker is killed"])
+        self.assertEqual(tally.end()[1:], ["    Gerakis: 1 dealt, 1 kill"])
+
+    def test_a_spells_kill_after_a_resisted_hit(self):
+        log, m, stalker = self.resisted()
+        log._spell_cast(FIREBALL, 2.0)
+        struct.pack_into("<h", m, stalker, 0)
+        told = log.hp_changes(2.1)
+        self.assertIn("takes none of the 8 damage", told[0])
+        self.assertIn("takes 1 from Fireball", told[1])
+
+    def test_an_earlier_hit_taken_late(self):
+        """With no later hit, a fall is the waiting hit's, its turn passed or not (a slow game); nor are two hits seen in
+        one fall, with no look between them, the last one's alone."""
+        log, m, stalker = self.resisted()
+        struct.pack_into("<h", m, stalker, 0)
+        self.assertEqual(log.hp_changes(2.1), ["  Mountain Stalker now 0 HP (-1)"])
+        struct.pack_into("<h", m, stalker, 20)
+        log.hp_changes(3.0)
+        log._hit(STALKER, 8, 4.0)
+        log.game.whose_turn = lambda: 5
+        log._hit(STALKER, 28, 4.0)
+        struct.pack_into("<h", m, stalker, 0)
+        self.assertEqual(log.hp_changes(4.1), ["  Mountain Stalker now 0 HP (-20)"])
 
     def test_stoneskin_stopped_blow(self):
         """A Stoneskin charge used just after a hit: the blow stopped, its roll taken off the hits, so

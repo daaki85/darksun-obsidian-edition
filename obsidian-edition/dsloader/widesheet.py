@@ -734,8 +734,9 @@ def item_rows(gd) -> Optional[bytes]:
             typ = gd.guest.read(types + item_type * game.ITEM_TYPE_SIZE, game.ITEM_TYPE_SIZE) if types else b""
             blurb = _blurb_key(gd, item_type, name, typ, kind) or "thing"  # (Daaki: every item says something)
             weapon = kind is not None and blurb == specialize.KINDS[kind]
-            entry = (name, specialize.KINDS[kind] if weapon else "", weapon and gd.two_handed_type(item_type),
-                     blurb, weapon or blurb in ("net", "flame blade", "shillelagh", "spiritual hammer", "rainbow"))
+            wielded = weapon or blurb in ("net", "flame blade", "shillelagh", "spiritual hammer", "rainbow")
+            entry = (name, specialize.KINDS[kind] if weapon else "", wielded and gd.two_handed_type(item_type),
+                     blurb, wielded)  # (the Rainbow spell's bow takes both hands, as its box says: Recompiled's #563)
             # (a name not read yet, "item N", the names' table not there yet: kept for this poll alone and
             # looked up again at the next, Codex's #891)
             (unnamed if name.startswith("item ") else _kinds)[key] = entry

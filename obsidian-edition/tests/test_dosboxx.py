@@ -477,6 +477,24 @@ class LaunchTests(unittest.TestCase):
         self.assertNotIn("DOSBOX folder", launch.game_dir_wanted())
         self.assertFalse(launch.is_game_dir(self.dir.name))  # (no DSUN.EXE)
 
+    def test_gogs_dosbox_chosen_over_a_recompiled_found(self):
+        """Issue 2101: what is wrong with a folder goes by the engine that is chosen, not by a Recompiled that is there."""
+        launch.recompiled_program = lambda settings=None: "/r/dsun"
+        empty = os.path.join(self.dir.name, "empty")
+        os.mkdir(empty)
+        launch.save_settings({})
+        self.assertNotIn("DOSBOX folder", launch.why_not_sl(empty))  # (Recompiled, found, is the next start's)
+        launch.save_settings({"engine": "gog"})
+        self.assertIn("DOSBOX folder", launch.why_not_sl(empty))
+        with self.assertRaises(launch.LaunchError) as refused:  # (the game without its DOSBOX folder: the same words)
+            launch._launch(self.game, launch.load_settings())
+        self.assertIn("DOSBOX folder", str(refused.exception))
+        self.settings()
+        self.assertNotIn("DOSBOX folder", launch.why_not_sl(empty))
+        with mock.patch.object(launch, "RECOMPILED_NOW", "/r/dsun"):  # (named for this start, as Recompiled's picker does)
+            launch.save_settings({"engine": "gog"})
+            self.assertNotIn("DOSBOX folder", launch.why_not_sl(empty))
+
     def test_write_conf_writes_dosbox_xs_whole_configuration(self):
         settings = self.settings(window_scale=2, picture="tv", cycles=20000)
         path = launch.write_conf(self.game, settings=settings)

@@ -1346,6 +1346,8 @@ class Viewer:
         dice log is attached, else Shattered Lands'."""
         from . import ravlog
         if isinstance(self.dice, ravlog.RavDiceLog):
+            if not self.dice.attached and self.ds is not None and self.dice.guest.ds != self.ds:
+                self.dice.know_game(self.ds)  # (another Loader follows the game: its records read right all the same, #2100)
             return ravlog.RavGameData(self.dice.guest, self.ds, self._rules() & ~self.dice.rules_held)
         return game.GameData(self.guest, self.ds, self._rules())
 

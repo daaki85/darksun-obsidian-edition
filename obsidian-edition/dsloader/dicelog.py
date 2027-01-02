@@ -3436,13 +3436,13 @@ class DiceLog:
                            and (spell_on or hp - before > 1 and g.in_combat()), now)
             poison = self._poison_taken(index, max(before - hp, 0), now)
             if poison:  # (a Poisoner's poison on a helpless target, alone or with hits after it)
-                hit, resisted, unhurt = self._hits_seen(index, before - hp - poison, hp) \
+                hit, resisted, unhurt = self._hits_seen(index, before - hp - poison, hp, spell_on) \
                     if before - hp > poison else (0, "", [])
                 also = f" and {hit} from the hit" if hit else ""
                 out.append(f"  {who} takes {poison} from {g.spell_name(kits.POISON_POWER)}{also}, {left}")
                 continue
             hit, resisted, unhurt = (0, "", []) if spell_on and hp > 0 and self._power_first(index, before - hp) \
-                else self._hits_seen(index, max(before - hp, 0), hp)
+                else self._hits_seen(index, max(before - hp, 0), hp, spell_on)
             for rolled in unhurt:
                 reason = self._weapon_reason(index) or "a protection or resistance took it"
                 out.append(f"  {who} takes none of the {rolled} damage: {reason}")
@@ -3497,7 +3497,10 @@ class DiceLog:
     def _last_blow(self, index: int, lost: int) -> int:
         """What the blow that took creature INDEX's last LOST hit points did: its weapon hits still waiting for the fall, in all;
         a spell's only when it was no more than that, else 0 (its save and protections aren't known here)."""
-        hits = (self._hits.get(index) or {}).get("hits") or []
+        hits = ((self._hits.get(index) or {}).get("hits") or [])
+        passed = self._passed_over(index)
+        if hits[passed:]:  # (a blow of an earlier turn that took nothing is no part of this one)
+            hits = hits[passed:]
         if hits:
             return max(sum(hits), lost)
         return 0 if self._last_damage is not None and self._last_damage[1] > lost else lost
@@ -3574,7 +3577,30 @@ class DiceLog:
         return bool(hits and self._recent_damage and 0 < lost == self._recent_damage[-1][1]
                     and lost < min(hits) and not self._weapon_reason(index))
 
-    def _hits_seen(self, index: int, lost: int, hp: int) -> Tuple[int, str, List[int]]:
+    def _passed_over(self, index: int) -> int:
+        """How many of the first hits waiting on creature INDEX were struck in a turn that ended with its HP as they
+        were (unhurt's look): the game takes a hit's HP off before the next turn, so they took none (issue 2097)."""
+        entry = self._hits.get(index) or {}
+        hits, passed = entry.get("hits", []), entry.get("passed")
+        if passed is None or not hits:
+            return 0
+        return sum(at <= passed for at in entry.get("times", [])[-len(hits):])
+
+    def _hits_seen(self, index: int, lost: int, hp: int, spell: bool = False) -> Tuple[int, str, List[int]]:
+        """_waiting_hits' answer, the hits of earlier turns that took nothing told first: a fall is the later hits', or a
+        SPELL's being cast. With neither, or a fall of just what those hits rolled, a slow game may take their HP off only now."""
+        entry, passed = self._hits.get(index), self._passed_over(index)
+        over: List[int] = []
+        if entry and lost and passed and (spell or passed < len(entry["hits"])) \
+                and (hp <= 0 or not self._hits_prefix(entry["hits"][:passed], lost)):
+            over = entry["hits"][:passed]
+            del entry["hits"][:passed]
+            if not entry["hits"]:
+                del self._hits[index]
+        taken, note, unhurt = self._waiting_hits(index, lost, hp)
+        return taken, note, over + unhurt
+
+    def _waiting_hits(self, index: int, lost: int, hp: int) -> Tuple[int, str, List[int]]:
         """The weapon hits a fall of LOST HP (to HP) took in, in the order they landed: (their
         damage, a note when one did less than its roll: resisted, and the hits before them that
         took none: immune, when the fall is just the later ones')."""
@@ -3649,6 +3675,11 @@ class DiceLog:
         (up to 2.21.7 "takes none of the 17 damage", then "(-17)")."""
         out = []
         for index, entry in list(self._hits.items()):
+            turn = self.game.whose_turn()  # (read before the HP: the turn had passed already as they were read)
+            if turn is not None and turn != entry["turn"] and entry["hp"] is not None:
+                rec = self.game.creature(index)
+                if len(rec) >= 2 and struct.unpack_from("<h", rec, 0)[0] == entry["hp"]:
+                    entry["passed"] = now
             if not force:
                 waited = now - entry["at"]
                 if waited < HIT_WAIT:

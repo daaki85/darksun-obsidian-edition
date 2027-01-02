@@ -1079,6 +1079,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2027-01-01](2027-01-01-mirlon-directions-check.md) | "Pehtucl is dead." only after Mirlon's directions and an Intelligence check, and his quest in the Journal: DOSBox and Recompiled |
 | [2027-01-01](2027-01-01-skipped-psionic-picks.md) | Psionic picks skipped at a level up come back at the next load, both games |
 | [2027-01-01](2027-01-01-bags-open-in-time.md) | Bags that stood shut for 0.65 seconds on Recompiled instead of 0.2, timed in both games |
+| [2027-01-01](2027-01-01-round-four-faults.md) | Codex's faults of round 4: the recap's kill after a resisted punch, a second Loader's armor, the wrong folder, and the boxes of Meteor Metal and the Rainbow bow |
 
 ## files/
 

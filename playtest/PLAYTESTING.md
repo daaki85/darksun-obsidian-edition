@@ -510,6 +510,8 @@ DISPLAY=:77 python3.12 -m dsloader view --pid $(cat $WORK/dsun.pid)
 (the sequel: `rav.pid`; without `--pid` it finds the game by itself). It reads the game through DOSBox's process, so it needs neither
 DOSBox's display nor its mouse.
 
+- **Beside a game that a Loader already follows** it shows the Characters page too, but no dice log: a player's second Loader, and a case of its own
+  for what it reads ([log](logs/2027-01-01-round-four-faults.md)).
 - **Pictures and clicks**: `import -window root` on that display, and `xdotool mousemove X Y click 1`. Read the tabs' places from a shot:
   they move with the window and the version.
 - **A switch changed in play, as a player changes it** ([log](logs/2026-12-14-new-spells-mid-game.md)): with `"options_open":
