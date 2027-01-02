@@ -88,11 +88,12 @@ Obsidian Edition 3.0.9 ([release notes](release-notes/v3.0.9.md)). With Dark Sun
   Mind Bar stops only spells and the two Dominations, and an enemy can save against Sanctuary.
 - **Docs: left as it was** until it is seen in play: whether Wake's Cloudkill and Blade Barrier heed a save.
 
-**The manual after Codex's rule-by-rule review, second part** (both games, branch `claude/manual-rules-two`; issue #2099, findings 87 to 157)
+**The manual after Codex's rule-by-rule review, second part** (both games, branch `claude/manual-rules-two`; issue #2099, findings 87 to 167)
 
 - **Docs**: about seventy more rules are complete or clearer, on the pages for the features, the mod's keys and windows, the sequel and the dice log and in the player's guide. Among them: a body keeps what is in
   it once you put something in, a backstab must be the first attack of the round, fog and flames don't help you leave a fight, a festival takes off up to 10% more, four spells stay behind in
   a transfer to the sequel, and the cooked vulture gives back hit points, PSP and spells but cures no disease.
+  The patch notes, How the game works, the game's bugs and the area editor's page say the same as those pages again.
 - **Docs: left as it was**: the descriptions of the Loader's options, which repeat the program's words.
 
 **Five faults from Codex's review of the manual** (both games, branch `claude/review-game-faults`; issue #2099)

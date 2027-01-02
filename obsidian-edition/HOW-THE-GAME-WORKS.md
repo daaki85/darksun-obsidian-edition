@@ -10,7 +10,7 @@ was checked in play. Several of these things were first found in the notes of
 [yuan-ti](https://github.com/CalvinRodo/yuan-ti), CalvinRodo's new engine for the game.
 
 **The mod changes some of these rules.** Where it does, a note such as "(the mod: ...)" or "with the mod" tells what your
-game does instead, often with a link to the rule. The [dice log](DICE-LOG.md) shows each roll as it happens.
+game does instead, often with a link to the rule. The [dice log](DICE-LOG.md) shows the rolls as they happen.
 
 **Wake of the Ravager** (the sequel) runs on the same engine and has the mod's rules, so much of this page is true there
 too. But everything here was checked in Shattered Lands first. Where the sequel was checked as well, or differs, the section says so.
@@ -119,7 +119,7 @@ In Wake of the Ravager some enemies surprise the party. In the first round they 
   original game F10 also moves a member who is Paralyzed or Stuck.
 
 With the mod, marks on the floor show the squares that one click can reach ([squares in
-reach](FEATURES.md#squares-in-reach)). F10 lets the member walk again even after the last step, and leaves a Paralyzed or Stuck member where they are
+reach](FEATURES.md#squares-in-reach)). F10 lets the member walk again even after the last step, if they haven't attacked yet, and leaves a Paralyzed or Stuck member where they are
 ([F10 takes a whole move back](FEATURES.md#f10-takes-a-whole-move-back)).
 
 ## The game's keys
@@ -135,7 +135,7 @@ one page.
 | **F4** | music on and off | |
 | **F5** | draws the view again (in the manual: sound effects) | quick save |
 | **F6** | in Wake of the Ravager, animations on and off (a message says which). In Shattered Lands it only draws the view again | animations on and off in both games. On Dark Sun Recompiled, also whether beasts and people [move while they stand](RECOMPILED.md#figures-that-move-while-they-stand) |
-| **F9** | breaks the camp of a rest | with no camp, the quick saves to load |
+| **F9** | breaks the camp of a rest | with no camp, the quick saves to load, once there are any |
 | **F10** | in a fight: takes the member's move back ([moving in a fight](#moving-in-a-fight)) | takes back [the whole move](FEATURES.md#f10-takes-a-whole-move-back) |
 | the arrows, **Home**, **End**, **PgUp**, **PgDn** | out of a fight: walk the leader a step, straight or diagonally | **W**, **A**, **S** and **D** walk too |
 | **1** to **4** | out of a fight: that character leads | |
@@ -156,7 +156,7 @@ one page.
 | **W** | in a fight: the member Waits | |
 | **Y**, **N** | answer a yes or no question | |
 | **Alt+X**, **Ctrl+C** | quit | |
-| **S**, **T**, **M**, **?** | nothing in play. They seem to be keys for the game's developers | **S** sells plain gear in a shop, **T** empties an open body or chest, **M** is the area map |
+| **S**, **T**, **M**, **?** | nothing in play. They seem to be keys for the game's developers | **S** sells plain gear in a shop, **T** takes what fits from an open body or chest, **M** is the area map |
 | **J**, **K**, **L**, **R** | nothing, like **B**, **D**, **F**, **X** and **Z** | the Journal, the Keys page, the combat log, [the squares in reach](FEATURES.md#squares-in-reach) |
 | **Alt+F1**, **Alt+F2**, **Alt+F4**, **=** | in the tables, but what they do isn't known | |
 
@@ -177,7 +177,7 @@ a 20 rolls the same damage as any other. Only three things multiply an attack's 
 
 ## Helpless targets take double
 
-(The mod: an attack on a helpless creature hits automatically, for normal damage: [held targets](FEATURES.md#held-targets).
+(The mod: an attack on a helpless creature hits automatically, unless a mirror image takes the blow, and does normal damage: [held targets](FEATURES.md#held-targets).
 That is the rule of AD&D 2nd Edition.)
 
 A creature is helpless while it is **Paralyzed** (Hold Person, Hold Monster, a sand howler's gaze, Blood Flow...)
@@ -208,7 +208,7 @@ the weapon hand attacks first in both games.)
 (Checked in both games.)
 
 Each kind of item has a weight. The game's units seem to be tenths of a pound: a dagger weighs 10, a club 30 and a mace 100, and in
-AD&D they weigh 1, 3 and 10 lb. The weight matters in three places:
+AD&D they weigh 1, 3 and 10 lb. In the original game the weight matters in three places:
 
 - **Two heavy weapons** (over 30 each) can't be held in the two hands at once: "Cannot use two heavy
   weapons". The item box says **HEAVY** under a one-handed weapon over 30.
@@ -226,8 +226,8 @@ Wake of the Ravager doesn't have this code at all.
 **With the mod, the same item weighs the same in both games.** In the original sequel 71 of the 102 kinds of item weigh 0, its long swords, armour
 and shields among them. With the mod they weigh as much as Shattered Lands', and keys, gems and rope weigh 0.1 lb. In
 Shattered Lands, the leather chest armour weighs 9.6 lb instead of 75, and the whole suit 15 lb as in AD&D.
-Dragonsbane is the same metal sword of 4 lb in both games, where the original sequel had an obsidian one of 3 lb. No rule
-uses the weight of armour or small things.
+Dragonsbane is the same metal sword of 4 lb in both games, where the original sequel had an obsidian one of 3 lb. With the mod the weight also
+matters to [a thief](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets): most things over 1 lb are too heavy to take from a pocket. No rule uses the weight of armour.
 
 ## Attacks from behind and backstabs
 
@@ -632,7 +632,8 @@ effects. So the dice log treats them like spells. Some things are their own:
 
 ### Each power against the manual
 
-What the game does with each power, next to the manual's text. The dice log also shows every use's power check and the PSP spent, and
+What the game does with each power, next to the manual's text. For Inertial Barrier, Synaptic Static, Life Draining, Energy Containment and Mind Bar, this table and the section above tell what
+they do with the mod. [The game's bugs](GAME-BUGS.md#rules-it-got-wrong) tells what the original does. The dice log also shows every use's power check and the PSP spent, and
 the save if the power allows one.
 
 | Power | The manual | The game | The log |
@@ -735,8 +736,8 @@ always rolls. (The mod: [the best does](GAME-BUGS.md#thief-skills).)
 
 - hide in shadows and move silently in fights ([backstabs](FEATURES.md#hiding-in-shadows-to-backstab));
 - move silently when a pocket isn't picked ([Picking pockets](FEATURES.md#picking-pockets));
-- read languages when a [Shinobi](KITS.md#thief-kits) reads a scroll or, in the sequel, a spellbook, when [any thief from level
-  21](MAGIC.md#a-thiefs-illusions-in-wake) reads a spellbook there, and when a thief reads [old
+- read languages when a [Shinobi](KITS.md#thief-kits) reads a scroll or, in the sequel, a spellbook, when [any other thief
+  from level 21](MAGIC.md#a-thiefs-illusions-in-wake) who isn't a preserver too reads a spellbook there, and when a thief reads [old
   writing](FEATURES.md#reading-old-writing): a book in Shattered Lands and two texts in the sequel.
 
 The scripts also make 3 ability checks (a d20 under the ability): CHA twice and STR once. The Loader's developer tools list every check with the
