@@ -88,14 +88,14 @@ Press **J**, or choose **Journal** in the menu. **Quests** lists your unfinished
 
 The panel at the bottom right tells what happens as you play. **L**, or **Log** in the menu, hides it and brings it back.
 Its top line shows the date and time, and a click there opens the [calendar](#the-merchants-calendar).
-In a fight the line shows the round and who is still to act instead, and between arena fights the [arena count](PEOPLE.md#arena-trips).
+In a fight the line shows the round and who is still to act instead, or your chance to hit once you press **Tab**. Between arena fights it shows the [arena count](PEOPLE.md#arena-trips).
 If the panel is folded to one message, click **+** to open it.
 
 | Control | What it does |
 |---|---|
 | Least | Shows only the result of each attack and spell. |
-| Short (default) | Shows each roll and the number it needed. "20 vs 16+" means a roll of 20 where 16 or more would hit. |
-| Detail | Shows the lines of the [dice log](DICE-LOG.md), with the bonuses of each attack. Only the Loader's dice log tells which score earned you more XP. |
+| Short (default) | Shows each attack, save and skill with its roll and the number it needed. "20 vs 16+" means a roll of 20 where 16 or more would hit. |
+| Detail | Shows the lines of the [dice log](DICE-LOG.md), with the bonuses of each attack and the rolls for initiative. Only the Loader's dice log tells which score earned you more XP. |
 | − and + | Make the panel 1, 7 or 12 lines high. At 12 lines you can also choose what it shows: everything, your party, damage and deaths, or saves and magic resistance. |
 | Scrollbar | Goes back through the last 200 lines. Drag it, or click above or below its handle. On Windows you can turn the mouse wheel too. |
 | Latest | Shows how many new lines have come since you scrolled back. Click it to follow the fight again. |
@@ -104,6 +104,7 @@ Hits are green, misses grey, damage amber and saves blue. Monsters' names are re
 Skill rolls and new levels appear here too. A click on the panel never moves the party.
 The panel goes away while a menu or a conversation is open, and in DOSBox also while the map scrolls at the screen's edge.
 If it covers the damage numbers over the figures, make it smaller.
+In Dark Sun Recompiled's wide view the panel moves to the bottom left when a figure in the map's corner would be under it.
 
 ![The larger combat log in Detail: Gerakis hits a Tohr-kreen for 26, with each bonus to the roll and to the damage named](docs/combat-log-detail.png)
 
@@ -145,7 +146,10 @@ On your turn **Tab** chooses the nearest enemy. Press it again for the next one.
 A red ring marks your choice. If the enemy is out of sight, the view moves there. You can turn the ring off in Options.
 
 [Your chance to hit](PLAYER-GUIDE.md#the-chance-shown-before-the-attack) shows too. Press **Enter** to attack, even if another figure stands in front.
-With the Attack pointer you shoot, as long as your bow or sling can. Otherwise you walk up to the enemy and strike.
+With the Attack pointer you shoot, as long as your bow or sling can. Otherwise you walk up to the enemy and strike. With the Look pointer, Enter only looks.
+
+If the way to the enemy is a long detour that you can't finish this turn, the log tells you so and nobody moves.
+Press **Enter** again only if you want to set out.
 
 ![Selected enemy in a red ring](docs/rings.png)
 
@@ -154,9 +158,9 @@ With the Attack pointer you shoot, as long as your bow or sling can. Otherwise y
 In combat, right-click until the pointer is the eye, then click the enemy.
 A box shows its level, [HP, AC, THAC0 and magic resistance](PLAYER-GUIDE.md#glossary), alignment, main defence and condition.
 The AC is the one that counted in the last attack against it. Until somebody attacks it, the box works the AC out from its armour.
-The magic resistance is the number your spells face, with an Amulet of Magic Resistance and Lower Resistance counted.
+The magic resistance is the number your spells face, with an Amulet of Magic Resistance and Lower Resistance counted. If it is zero, the box leaves it out.
 
-When you close the box, the rest appears: its other [defences](PLAYER-GUIDE.md#monsters), the weapons that can hurt it and its special attacks.
+When you close the box, the rest appears, if there is more to tell: its other [defences](PLAYER-GUIDE.md#monsters), the weapons that can hurt it and its special attacks.
 You can read all this again in the dice log. In Dark Sun Recompiled's [wide view](RECOMPILED.md#the-other-screens-in-the-wide-view) more of them fit in the box.
 
 ![Inspecting a zombie](docs/look-box.png)
@@ -180,7 +184,7 @@ When a character under computer control has none left, they walk up to an enemy 
 ## What the screens show
 
 <a id="no-manual-check"></a>**The inventory** shows your numbers as they were when you opened it. The THAC0 at the top is your base number, before any weapon.
-T14 beside a weapon means THAC0 14 with that weapon. This number counts your weapon spec, your equipment and the effects on you.
+T14 beside a weapon means THAC0 14 with that weapon. In Recompiled's wide view it stands in the THAC0 column. This number counts your weapon spec, your equipment and the effects on you.
 [What depends on the target](PLAYER-GUIDE.md#hitting), such as an attack from behind, appears only in the dice log.
 
 - [Saves](PLAYER-GUIDE.md#saving-throws) show the roll you need, from 2 to 20. They count your items and active spells.
@@ -188,7 +192,8 @@ T14 beside a weapon means THAC0 14 with that weapon. This number counts your wea
 - REAC is what Dexterity adds to initiative and to fighting with two weapons. DEF is what it adds to AC, which already counts it.
 - [Thief skills](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) are percentages: PICK (pockets), LOCK, TRAP, SLNT (moving silently), HIDE and CLMB (climbing).
   Your gear is counted in, but not the things that change from case to case, such as a hard lock or bright daylight.
-  The dice log shows the chance of each attempt. At 0 you can't use the skill now. Rangers have only SLNT and HIDE.
+  The dice log shows the chance of each attempt. At 0 a skill works only if something still adds to it, as the night does for picking pockets.
+  A ranger has only SLNT and HIDE, unless the ranger is also a thief.
 - AGE is your character's [age](CHARACTERS.md#ages).
 
 ![Inventory numbers and thief skills](docs/inventory.png)
@@ -229,7 +234,7 @@ The damage in the inventory doesn't have Enlarge in it, but the dice log's does.
 
 | Key | What it does |
 |---|---|
-| T | Takes everything that fits from an open body or chest. The first member's pack fills up first, then the next one's, and coins need no room. The dice log tells who took what. |
+| T | Takes everything that fits from an open body or chest. The first member's pack fills up first, then the next one's, but nobody who is dying, dead or gone gets anything. Coins need no room. The dice log tells who took what. |
 | Shift+T | Does the same, but leaves weapons that have no plus and no power. Press T if you want those as well. |
 | S | In a shop, offers to sell the spare plain gear of the character on show: weapons, armour, shields and clothes. You see what you would get for all of it. TAKE IT sells it, and LEAVE IT keeps it. |
 
@@ -245,8 +250,8 @@ Did you play the original games? There O opened the area map, which is on **M** 
 1. Outside combat, press **F1**. Choose a numbered page and an empty slot. Give the save a name you'll recognise.
 2. To return to it, press **F2**, select the save and click **LOAD**.
 
-Change pages with the page buttons, or with PgUp and PgDn.
-**Saves** in the game menu has LOAD and SAVE too, and **RESTART**, which goes back to the title menu for a new game.
+Change pages with the page buttons, or with PgUp and PgDn. When you load, these keys skip the empty pages.
+**Saves** in the game menu has LOAD too, SAVE when you aren't in a fight, and **RESTART**, which goes back to the title menu for a new game.
 The original game shows only page 1. Before you play Wake without the mod, [read about its saves](RAVAGER.md#your-sequel-saves-are-converted).
 
 **In Recompiled** a box opens when a save goes wrong. If the save couldn't be written, make room on the disk and choose **Try again**.
@@ -257,9 +262,10 @@ If that one is damaged too, start the game again and load your last good save.
 
 - **F5** saves at once. **F9** opens the QUICK page with the newest save selected.
   That can be an autosave, so read its name before you press Enter or LOAD.
+  If you have no quick save or autosave yet, nothing opens, and the dice log tells you why. For a numbered save press **F2**.
 - The game saves by itself a few seconds after you enter another area. It also saves after a fight, unless the last autosave was
   less than a minute ago.
-  If a fight starts as you arrive, the save comes after it.
+  If a fight starts as you arrive, the save comes after it. Aboard the skimmer there is no autosave until you land.
 - QUICK holds your last five quick saves and your last five autosaves. A new one replaces the oldest of its kind.
   To keep one, load it, press **F1** and save it on a numbered page.
   The Loader also keeps a [copy under the name you give it](LOADER.md#named-saves).
@@ -279,7 +285,7 @@ Shops ask less when your leader has a high [Charisma](CHARACTERS.md#ability-scor
 another 5% less for each point above it. A [festival](#festivals) takes off another 10%. The most that a shop takes off is 40%. In Wake some
 shopkeepers also lower the price for people they have a reason to like.
 
-When you sell, you get 60% of an item's price, whether you sell one or many. A shop keeps the magic items and the Eternal Light Coin that you sell, so
+When you sell, you get 60% of an item's price, rounded down, but at least 1 ceramic piece. For a stack you get that for each item in it. A shop keeps the magic items and the Eternal Light Coin that you sell, so
 you can buy them back. Anything else you sell is gone.
 
 ## The world map
@@ -296,8 +302,9 @@ Shattered Lands has two pages, Draj and the Tablelands, and the buttons or the a
 
 ### Travel by the world map
 
-1. Point at a place you have been to and click it. Its name turns gold, and the bar below shows the [journey time](#travel-and-waiting).
-2. Choose **Travel** to set out along the roads you know. A second click on the place takes the choice back.
+1. Point at a place you have been to and click it. In Shattered Lands you can choose only places on the Draj page.
+   The name turns gold, and the bar below shows the [journey time](#travel-and-waiting) if the option **Travel time** is on.
+2. Choose **Travel** to set out along the roads you know. A second click on the place takes the choice back. In the original view you can't turn the page before you do that.
 3. Each area on the way takes its usual time and can bring enemies. YOU HAVE BEEN WAYLAID! means they stopped you.
    Conversations and scenes stop the journey too. Open the map again to go on.
 
@@ -350,7 +357,8 @@ Read [the volcano warning](RAVAGER.md#the-volcano) before you rest there (story 
 
 With **Day and night** on, the light outside follows the clock, warm at dusk and blue at night.
 Under a roof it dims at 18:00 and brightens again at 06:00. The place where your leader stands sets the light for the whole view.
-With the option off it is always day. A change works at once.
+With the option off it is always day. If you switch it while you play, the light changes at once,
+but the foes of the night and the elves' evenings change only when you start the game again.
 
 Your party's lights show the ground around them. If you carry more than one, only the [strongest light](ITEMS.md#carried-lights) counts.
 
@@ -392,7 +400,7 @@ Both games have five festivals in a year, and the calendar shows them in gold.
 Dessalia, Assalia and Zenalia last five days each. Highest Sun is the first day of the year, and Lowest Sun the middle one.
 The first festival comes 16 days after you begin: Dessalia in Shattered Lands, Assalia in Wake.
 
-On a festival day [shops](#shops) are cheaper, the combat log names the festival, and some merchants wish you a happy one. In Shattered Lands the arena
+On a festival day [shops](#shops) take off up to 10% more, the combat log names the festival, and some merchants wish you a happy one. In Shattered Lands the arena
 crowd also throws twice as many coins, and there are [prizes to win](PEOPLE.md#festival-prizes) (spoilers).
 
 ## Game speed
@@ -421,7 +429,7 @@ Elves have pointed ears, and half-elves look different from both humans and elve
 
 ![A human, an elf and a half-elf, man and woman: above as Fighters, below as Preservers](docs/half-elves.png)
 
-What a character wears and holds shows on the figure at once. Thri-kreen show only weapons and shields.
+What a character wears and holds shows on the figure at once. Thri-kreen show only weapons, shields, torches and lanterns.
 A druid's cape can hide armour and belts, and a figure with few clothes shows little of its armour.
 
 | What you see | What it means |

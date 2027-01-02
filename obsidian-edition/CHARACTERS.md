@@ -365,7 +365,7 @@ Thieves and rangers also have [Night Vision](PLAYER-GUIDE.md#hitting) from the s
 
 | Level | Proficiency | Check | What it does |
 |---|---|---|---|
-| 3 | Meditative Focus | WIS +1, after each rest | The scores of all your powers are 1 better until the next rest. |
+| 3 | Meditative Focus | WIS +1, after each rest | The scores of all your powers are 1 better until the next rest. [Some kits](KITS.md#psionicist-kits) change that for each discipline. |
 | 5 | Rejuvenation | WIS −1, after a fight | You get PSP back, twice your psionicist level, unless you are stunned or unconscious. |
 | 7 | Harness Subconscious | WIS −1, after each rest | You wake with 20% more PSP. Once you have spent them, they don't come back before the next rest. |
 | 9 | Power Manipulation | INT −4, when a power works | The power does one more damage die for every 3 psionicist levels, and costs 5 PSP more. |
@@ -939,7 +939,7 @@ game's window calls it a weapon specialty. Other rangers and some kits also choo
 
 You earn experience points (XP) for deeds and for kills, and it doesn't matter who strikes the last blow. Every living member gets an
 equal share of a kill, even one who is Out Cold, confused or charmed. The Dead and the Petrified get nothing, and their shares go to the
-others. Experience from a story scene goes only to those on their feet. New levels come by themselves, and **View Character** shows
+others. Experience from a story scene goes only to those on their feet and on the party's side. New levels come by themselves, and **View Character** shows
 how much the next one needs.
 
 A class whose [prime requisites](#ability-scores) are all 16 or more earns 10% more XP. Gear and spells don't count for it. With several

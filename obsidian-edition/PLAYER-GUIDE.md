@@ -12,7 +12,7 @@ These rules cover **Shattered Lands** and **Wake of the Ravager** (Wake) with th
 
 ## Healing and poison
 
-**To heal a wound** outside a fight, press **U**, click the portrait of your druid or cleric, then **CLERIC**.
+**To heal a wound** outside a fight, press **U**, click the portrait of a druid or cleric with healing spells, then **CLERIC**.
 Use **LEVEL** to find **Cure Light Wounds** at spell level 1. Click its icon, then the portrait of whoever is hurt.
 Their hit points (HP) show how much health they have now. [Other spells and mental powers](MAGIC.md#casting-a-spell) work much the same way.
 
@@ -40,7 +40,8 @@ If you have none of these, load the save from before the fight. The poison doesn
   If the item stays on your pointer, press **I** to open the inventory and click an empty space in the pack.
 - **Open a body** by standing beside it and clicking it with the eye. If your party covers it, step aside.
   Click one item and then a party member to give it to them. For everything at once, [press T to take what fits](PLAYING-WITH-THE-MOD.md#the-mods-keys).
-  If your packs are full, you can leave things in a body. It stays there, with your things in it, until you come back.
+  If your packs are full, put something in the body. Then it stays there, with everything in it, until you come back.
+  Most bodies that you put nothing in are gone once you leave the area.
 - **Put on armour** outside a fight. Press **I**, click the wearer's portrait, then click the armour in the pack.
   Click the matching place beside the figure. For example, put a breastplate in the chest slot.
   If the game refuses it, check [what that character can wear](CHARACTERS.md#what-each-class-may-use).
@@ -75,7 +76,7 @@ Press **Esc** on the map and choose **Keys** to see the controls in either game.
 
 ### How to end a turn
 
-On your turn, press **Tab** to choose an enemy and **Enter** to attack.
+On your turn, press **Tab** to choose an enemy and [**Enter** to attack](PLAYING-WITH-THE-MOD.md#choosing-an-enemy-tab-and-enter).
 You can also click an enemy with the Attack pointer. To use magic instead, [press U](MAGIC.md#casting-a-spell).
 
 When you have done what you want, press **Q** and choose **END TURN**.
@@ -175,7 +176,7 @@ You have the same adjustment to hit when you shoot or throw.
 
 ### Moving in a fight
 
-Each point of Move gives you 10 movement points a round. A straight step costs 10 and a diagonal one 14.
+Each point of Move gives you 10 movement points a round. A straight step costs 10 and a diagonal one 14. With 10 to 13 points left you can still take one diagonal step.
 You can cut corners, but you can't walk through anybody, not even party members.
 
 Press **R** to mark every square you can reach with a small cross. Press it again to hide them. The game remembers your choice.
@@ -195,6 +196,7 @@ To turn that number off, use the Options tab's *Attacks of opportunity before a 
 Casting a spell gives nobody a free attack. A [hit earlier in the round](#initiative) can still stop you from casting.
 
 A warrior can make three free attacks a round, and everyone else one. Every five levels bring one more.
+With several classes, work it out for each class and take the best.
 A monster has three as well, and one more for every five [hit dice](#glossary). It uses all its attacks in each of them, claws and bite together.
 Nobody can make two free attacks on the same victim before their next turn. If one knocks you out, your walk or shot ends there.
 Nobody who is helpless, paralysed, petrified or afraid gets a free attack.
@@ -248,20 +250,20 @@ If you both do, the two cancel out. With Blind-fighting, your −4 is −2. Whil
 
 A melee weapon in each hand gives you one extra attack a round, with the left hand. In Wake a ranger of 18th level can get more
 ([Off-hand Expertise](CHARACTERS.md#proficiencies)). [Cahulaks](#cahulaks) count as two weapons.
-The right hand attacks first and makes all your other attacks. Two HEAVY weapons (over 3 lb each) can't be used together,
-except by [a half-giant Brute](KITS.md#brute).
+The right hand attacks first and makes all your other attacks. Two HEAVY weapons (over 3 lb each) can't be used together.
+Only [a half-giant Brute](KITS.md#brute) can, and only with great axes and two-handed swords.
 
 The right hand has −2 to hit and the left hand −4. A good [DEX adjustment](#initiative) makes these penalties smaller, and a bad one makes them bigger.
 With DEX 16, for example, they are −1 and −3. They can't turn into a bonus.
 Rangers, Twin-blades and Battle Dancers have no penalty in light armour or without armour. A Justifier has no penalty in any armour.
-A Ghetto Fighter with two daggers has no penalty with the right hand and −2 with the left.
+A Ghetto Fighter starts from 0 with the right hand and −2 with the left, whatever the two weapons are.
 
 ### From behind, and backstabs
 
 In each round, a target turns to face the first one who attacks it. If you attack it from the square right behind it,
 you have +2 to hit, and its shield and DEX bonus don't count.
 
-A thief's first melee attack in a round is a **backstab** if it comes from behind and the weapon weighs 4 lb or less. It has +4 to hit, and the +2 from behind is
+A thief's first attack in a round is a **backstab** if it is a melee attack from behind with a weapon of 4 lb or less, and the thief wears light armour or none. It has +4 to hit, and the +2 from behind is
 already in that number. The roll of the weapon's dice is multiplied, and then the bonuses are added once. If a ×3 backstab rolls 5 and you have +2 damage, it does 17.
 Later attacks in the round have only the usual +2 from behind, even if the first one missed.
 
@@ -298,7 +300,7 @@ An attack, the end of the turn or the end of the fight gives a hider away. After
 There is one try a round. These things change it:
 
 - **Daylight**: outdoors by day, a thief has only half the chance. Assassins, Military Scouts, Cilla and, in Wake, Ar'Anda keep the full chance. If you turn Day and night off, it is always day.
-- **Camouflage**, which [rangers learn](CHARACTERS.md#proficiencies), can add 10 to hiding outdoors for the whole fight.
+- **Camouflage**, which [rangers other than Justifiers learn](CHARACTERS.md#proficiencies), can add 10 to hiding outdoors for the whole fight.
 - **A roof**: a ranger or a Wilderness Avenger has only half the chance indoors, but a Stalker keeps the full one. Rangers hide as well as a thief of their level.
   A ranger who is also a thief hides as a thief does.
 - **A light**: at night, carrying a [lit light](ITEMS.md#carried-lights) halves the chance, indoors too.
@@ -308,7 +310,7 @@ There is one try a round. These things change it:
   Wake has [more items that help](RAVAGER.md#every-feature-in-the-sequel).
 - **Being invisible** raises the chance to hide to 95, but daylight or a roof can still halve it, and you must still move silently.
 - **Fire Shield and Mirror Image** take the chance down to 0. A cloak still adds to that.
-- **[Armour that is too heavy](#thieves-skills-and-picking-pockets)** stops you from hiding at all.
+- **[Armour that is too heavy](#thieves-skills-and-picking-pockets)** takes the chance down to 0 too. Cloaks and boots still count.
 - **An enemy beside you** stops everyone but a Shadowblade.
 
 In Shattered Lands whoever hides best in your party also tries to search Merzol's haystack unseen. Moving silently is 10 easier there at night.
@@ -435,7 +437,8 @@ A companion who has turned to stone there recovers when you rest, or cast Stone 
 ### Leaving a fight
 
 You can't simply flee: there is no key for it, and the ways out of an area don't work during a fight.
-But a fight ends when no conscious enemy is both in sight and within 24 squares of anyone on your side. So get behind a wall.
+But a fight ends when no conscious enemy is both in sight and within 24 squares of anyone on your side who is still up. So get behind a wall.
+Fog, flames and other clouds don't help, because the fight goes on through them. A charmed companion alone doesn't keep a fight going.
 If the enemies find you again, a new fight begins.
 
 ### Difficulty
@@ -466,7 +469,7 @@ for example at a lock, a trap or a wall. The roll must be no higher than your pe
 The percentage comes from your thief level, your race and your DEX ([the tables](CHARACTERS.md#thief-skills-by-level)). It is never more than 95%.
 Only the spell Find Traps does better: with it on you, you always find the trap.
 
-- **Armour**: a thief with another class loses every skill in armour heavier than leather, hide or silk. A helmet counts too.
+- **Armour**: in armour heavier than leather, hide or silk, every skill of a thief with another class is 0. A helmet counts too.
 - **A change of class**: a human who left the thief class gets the skills back once the new class's level is higher.
 - **Condition**: a thief must be Okay. Fear, confusion, berserk rage and paralysis stop every skill. A blind thief can only hear noise.
 - **Chests** that the mod adds can have a trap and a lock. Let a thief look for the trap first, then pick the lock.
@@ -536,7 +539,7 @@ From level 7 a druid can also [fight in the shape of a beast](CHARACTERS.md#shap
 ## Equipment
 
 After a hit, a plain weapon of wood, bone, stone or obsidian breaks one time in 160.
-Clubs, quarterstaffs and magical weapons never do.
+Clubs, quarterstaffs and magical weapons never do. In Shattered Lands double spears and trikals don't either.
 A half-giant can hold a two-handed weapon in one hand, with a shield or a light weapon in the other. Cahulaks still take both hands.
 
 | Weapon | Damage | Against a large foe | Can backstab |
@@ -594,14 +597,14 @@ These weapons can do something extra. Apart from the double spear's twirl, you m
 - **Double spear**: you make one more attack each round on a second enemy beside you, if there is one. It does 1 less damage, but at least 1.
 - **The double spear's twirl**: anybody who attacks with a double spear twirls it. An intelligent enemy attacked with it has −1 to hit and damage in that
   round and the next. This works once in a fight on each enemy, and never on animals or mindless creatures.
-- **Trikal**: a hit that does damage can trip a target of human size or smaller. The target must save against paralysis or lose its next turn.
+- **Trikal**: a hit that does damage can trip any target that [cahulaks](#cahulaks) can tangle. The target must save against paralysis or lose its next turn.
 
 Enemies with these weapons can do the same to you.
 
 ### Stinkpots
 
-A staff sling throws pots of burning sulphur. Whoever is hit must save against poison or be [nauseated](MAGIC.md#status-effects)
-for 1d3+1 rounds. It does nothing to the undead or to anything immune to poison. Dispel Magic doesn't end it.
+A staff sling throws pots of burning sulphur, which do 1d3 damage. Whoever is hit must also save against poison or be [nauseated](MAGIC.md#status-effects)
+for 1d3+1 rounds. The undead and anything immune to poison take the damage, but are never nauseated. Dispel Magic doesn't end it.
 
 ### Polearm reach
 

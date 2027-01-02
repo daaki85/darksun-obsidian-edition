@@ -794,7 +794,7 @@ In Teaquetzl, the Bowyer keeps an archery target. His script decides each shot b
   2** (rounded down; 2 if DEX is under the distance). A roll less than 5 under
   that number hits the outer ring, less than 10 under it the inner ring, and 10
   or more under it the centre.
-- For a centre from **more than 13 squares**, with the Bowyer **within 25** of
+- For a centre from **more than 13 squares**, with the Bowyer **less than 25** from
   the archer, he gives **6 Arrows +2**, once a game.
 
 So a centre from 14 squares needs DEX 17 or more:

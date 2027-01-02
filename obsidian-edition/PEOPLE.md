@@ -131,7 +131,7 @@ The Soldier Kanks here are weaker than the level 6 ones in the Far Sands, whose 
 
 ## The cooked vulture
 
-Hit the arena's vulture and its feathers come off. Cook it at the campfire in the pens. Then take it to Dinos and tell him **“We cooked the vulture from the arena.”** He sits you all down to eat. Everyone gets **100 XP** and is as well as after a full rest, and the unconscious wake up. No time passes. Eating it without him does nothing.
+Hit the arena's vulture and its feathers come off. Cook it at the campfire in the pens. Then take it to Dinos and tell him **“We cooked the vulture from the arena.”** He sits you all down to eat. Everyone gets **100 XP** and all their hit points, PSP and spells back, and the unconscious wake up. But it isn't a rest: it cures no disease or poison, and no time passes. Eating it without him does nothing.
 
 ## Legcrusher at the fountain
 

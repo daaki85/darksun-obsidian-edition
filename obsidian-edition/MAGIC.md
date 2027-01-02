@@ -483,7 +483,7 @@ The colours do this, in the spray, the wall and the sphere:
 | Indigo | Drives the victim mad, unless they save (the spray only) |
 | Violet | Sends the victim away for good, unless they save (the spray only) |
 
-The spray also blinds creatures below 8 hit dice for 2 to 8 rounds. Your party recovers from the stone and the madness when the fight ends.
+Whoever falls to the spray's first ray takes no second one. Those still up with fewer than 8 hit dice are also blinded for 2 to 8 rounds. Your party recovers from the stone and the madness when the fight ends.
 
 ## Priest spells
 
