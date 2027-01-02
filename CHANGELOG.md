@@ -24,7 +24,7 @@ may name the part it is about (**Fixed: the game**, **Fixed: DSCLOG**) or say
 where the changes came from, in brackets.
 
 Releases, newest first (2.20.0 and older in the archive):
-[3.0.8](#pull-request-2067-merged-2027-01-01) (#2067), [3.0.7](#pull-request-2026-merged-2026-12-31) (#2026), [3.0.6](#pull-request-2016-merged-2026-12-30) (#2016), [3.0.5](#pull-request-2005-merged-2026-12-30) (#2005), [3.0.4](#pull-request-1907-merged-2026-12-29) (#1907), [3.0.3](#pull-request-1884-merged-2026-12-29) (#1884), [3.0.2](#pull-request-1880-merged-2026-12-28) (#1880), [3.0.1](#pull-request-1855-merged-2026-12-27) (#1855), [3.0.0](#pull-request-1206-merged-2026-12-26) (#1206), [2.21.7](#pull-request-1155-merged-2026-12-19) (#1155), [2.21.6](#pull-request-919-merged-2026-12-18) (#919), [2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
+[3.0.9](#pull-request-2124-merged-2027-01-02) (#2124), [3.0.8](#pull-request-2067-merged-2027-01-01) (#2067), [3.0.7](#pull-request-2026-merged-2026-12-31) (#2026), [3.0.6](#pull-request-2016-merged-2026-12-30) (#2016), [3.0.5](#pull-request-2005-merged-2026-12-30) (#2005), [3.0.4](#pull-request-1907-merged-2026-12-29) (#1907), [3.0.3](#pull-request-1884-merged-2026-12-29) (#1884), [3.0.2](#pull-request-1880-merged-2026-12-28) (#1880), [3.0.1](#pull-request-1855-merged-2026-12-27) (#1855), [3.0.0](#pull-request-1206-merged-2026-12-26) (#1206), [2.21.7](#pull-request-1155-merged-2026-12-19) (#1155), [2.21.6](#pull-request-919-merged-2026-12-18) (#919), [2.21.5](#pull-request-813-merged-2026-12-15) (#813), [2.21.4](#pull-request-764-merged-2026-12-13) (#764), [2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
 (#94), [2.17.0](CHANGELOG-archive.md#pull-request-93-merged-2026-11-11) (#93),
 [2.16.1](CHANGELOG-archive.md#pull-request-91-merged-2026-11-11) (#91), [2.16.0](CHANGELOG-archive.md#pull-request-90-merged-2026-11-11)
 (#90), [2.15.0](CHANGELOG-archive.md#pull-request-89-merged-2026-11-10) (#89),
@@ -57,7 +57,7 @@ Releases, newest first (2.20.0 and older in the archive):
 [1.1.0](CHANGELOG-archive.md#pull-request-18-merged-2026-10-06) (#18),
 [1.0.0](CHANGELOG-archive.md#pull-request-12-merged-2026-10-02) (#12).
 
-## Unreleased (branch `obsidian-edition`)
+## Pull request #2124 ([merged 2027-01-02](https://github.com/daaki85/darksun-obsidian-edition/pull/2124))
 
 Obsidian Edition 3.0.9 ([release notes](release-notes/v3.0.9.md)). With Dark Sun Recompiled 0.3.9 alpha.
 
@@ -90,7 +90,8 @@ Obsidian Edition 3.0.9 ([release notes](release-notes/v3.0.9.md)). With Dark Sun
 
 **Codex's fifth playtest** (both games, branch `claude/round-five-faults`; issues #2120, #2121, #2122 and Recompiled's #579)
 - **Fixed: XP after switching saves**: when the Loader was held up while a later save of the same party loaded, the log took the save's XP for a gain and paid
-  the prime requisites' bonus on it. It tells a load by the clock too now. A save less than about 90 game seconds ahead can still be missed.
+  the prime requisites' bonus on it. It tells a load by the clock too now. A save can still be missed when its clock is less than
+  about 90 game seconds ahead, or as close to the hour or to a whole number of hours ahead (#2122 stays open for it).
 - **Fixed: the Elder Brain's tank** (Wake of the Ravager): the log called it "?" and the attack that breaks it a miss.
 - **Fixed: a spell scroll's words** (Shattered Lands, Recompiled): its item box had those of a letter or a map.
 - **Not now**, before a game's first build, is no longer reported as a crash (the mend is in Recompiled).
