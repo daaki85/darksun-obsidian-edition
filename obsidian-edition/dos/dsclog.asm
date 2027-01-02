@@ -13484,7 +13484,8 @@ spread_tick:
 .out:   pop es
         popa
 .ret:   ret
-spread_due db 0
+spread_due db 0                         ; (1 the party to spread out; + REST_DUE: a rest or a wait is over)
+REST_DUE   equ 2
 
 ; FORMATION_IN, FORMATION_OUT (SHARED_formation_ends): the routine moving the map's creatures and walking the party in formation
 ; (233BDh in Dark Sun Recompiled's image), its "mov di,[bp+6]" (206C5h; 3 bytes) as it starts and its last
@@ -15583,10 +15584,11 @@ rest_pre:
         mov word [bp - 0x10], 0         ; (the move replaced)
         cmp word [bp + 6], 0
         jne .iret
-        cmp byte [bp + 9], 0            ; (no rest but a wait: WAIT_FAR)
-        jne wait_site
         call pp_fighting
         jnz .iret
+        or byte [cs:spread_due], REST_DUE ; (the eye still up after it, or after a wait: the walk arrow)
+        cmp byte [bp + 9], 0            ; (no rest but a wait: WAIT_FAR)
+        jne wait_site
         sti
         pushad
         push es
@@ -30776,7 +30778,8 @@ dust_build_far:
 ; due, 1 the party to spread out and the view to look at, 2 the view alone. In a fight, a member the computer
 ; plays (Computer Control) with the eye or the sword on the pointer: the walk arrow put back by the game's own
 ; routine (0AC0:D597h), since the computer does nothing till it is (Daaki's pick, 2026-12-24). An item held or
-; an aim (3, 5) stays, and the turn waits for it. Changes AX, BX, DX, ES.
+; an aim (3, 5) stays, and the turn waits for it. So too the eye after a rest or a wait at a fire ring, once the map
+; is back (REST_DUE: REST_PRE's): the game's clock stands while the eye is up (Daaki, 2027-01-01). Changes AX, BX, DX, ES.
 WALK_FROM_DS equ 0x4356 - 0x0AC0
 map_turn_far:
         mov ax, ds
@@ -30784,18 +30787,27 @@ map_turn_far:
         mov es, ax
         xor cx, cx
         cmp word [es:0x19], cx
+        mov al, [POINTER_MODE]
         jne .fight
-        cmp [gs:spread_due], cl
-        je .ret
-        mov [gs:spread_due], cl
+        xor ah, ah
+        xchg ah, [gs:spread_due]
+        test ah, REST_DUE
+        jz .spread
+        cmp al, TALK_MODE
+        jne .spread
+        push ax
+        call walk_arrow
+        pop ax
+.spread: shr ah, 1                      ; (the party to spread out)
+        jnc .ret
         inc cx
         cmp word [0x1168], 0
         je .ret
         inc cx
 .ret:   retf
-.fight: cmp word [POINTER_MODE], TALK_MODE
+.fight: cmp al, TALK_MODE
         je .who
-        cmp word [POINTER_MODE], SWORD_MODE
+        cmp al, SWORD_MODE
         jne .ret
 .who:   imul bx, [WHOSE_TURN], CREATURE_SIZE
         cmp word [WHOSE_TURN], 3
@@ -30804,6 +30816,9 @@ map_turn_far:
         mov es, [CREATURES + 2]
         test byte [es:bx + CREATURE_FLAGS], BY_COMPUTER
         jz .ret
+        call walk_arrow
+        retf
+walk_arrow:                             ; (the game's own routine; CX 0)
         mov ax, ds
         sub ax, WALK_FROM_DS
         mov [cs:walk_far + 2], ax
@@ -30811,7 +30826,7 @@ map_turn_far:
         call far [cs:walk_far]
         pop cx
         xor cx, cx
-        retf
+        ret
 walk_far dw 0xD597, 0
 
 spread_view_far:                        ; (SPREAD_TICK's, through TAIL_GO; DS the game's) CX 0: the leader is
@@ -30850,9 +30865,9 @@ fl_plan_far:                            ; (FREE_LOOK's, through TAIL_GO; DS the 
         or ax, [es:2]
         jnz .out
         mov [gs:fl_ds], ds              ; (for FL_SPACE's look at the window)
-        cmp byte [gs:fl_snap], 0
+        cmp [gs:fl_snap], cl
         je .drag
-        mov byte [gs:fl_snap], 0
+        mov [gs:fl_snap], cl
         mov bx, [WHOSE_TURN]            ; (its thing's place less half the screen, as the game's
         shl bx, 5                       ;   own centring on it, 191F:01FF)
         mov ax, [bx + 0x669D]

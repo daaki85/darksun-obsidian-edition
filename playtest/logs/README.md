@@ -1075,6 +1075,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2027-01-01](2027-01-01-mind-warrior-one-pick.md) | A Mind Warrior's 1 power pick a level and full PSP: new characters, level ups and an older save, both games |
 | [2027-01-01](2027-01-01-flesh-armor-psionicists.md) | A psionicist's Flesh Armor by the power check's roll, both games on DOSBox and Recompiled, and the game's AC for each roll |
 | [2027-01-01](2027-01-01-codex-round-three-faults.md) | Codex's faults in 3.0.8: the combat log lost in the Crypt, Kovar's and Lukyan's replies with no words, F6 and A for the animations |
+| [2027-01-01](2027-01-01-walk-after-rest.md) | The walk arrow back after a rest or a wait at a fire ring, both games |
 | [2027-01-01](2027-01-01-mirlon-directions-check.md) | "Pehtucl is dead." only after Mirlon's directions and an Intelligence check, and his quest in the Journal: DOSBox and Recompiled |
 | [2027-01-01](2027-01-01-skipped-psionic-picks.md) | Psionic picks skipped at a level up come back at the next load, both games |
 | [2027-01-01](2027-01-01-bags-open-in-time.md) | Bags that stood shut for 0.65 seconds on Recompiled instead of 0.2, timed in both games |

@@ -1764,6 +1764,11 @@ stands still until the player puts the arrow back. `MAP_TURN_FAR` (DSCLOG's tail
 loop) and DSCLOG2's `SPREAD_CALL` put it back in such a turn by the game's own routine (`0AC0:D597h`; `18C9:2535h`,
 1 the mode asked). An item held (3) or an aim (5) is left, and the turn waits for it.
 
+**After a rest or a wait** the eye becomes the walk arrow the same way (both games, always on): the game's clock stands while the eye
+is up, and a party has to look at the fire ring to rest. `REST_PRE`, where every rest and wait begins, sets `REST_DUE` (2) in
+`SPREAD_DUE`, and the next pass of the map's main loop with the map back on the screen (after the ring's menu, a talk that the rest brought or a
+level's windows) takes it. Only the eye is changed. A rest refused in a fight leaves no note, and **Move on.** in the ring's menu leaves the eye. Tests: `tests/test_fight_end.py`.
+
 **It stays as the player set it** (`computercontrol.py`, both games, always on). In the same byte 40h locks the setting while Berserk, Charmed,
 Confused or Afraid holds the member (the sequel's 7 and 102, 20, 21 and 35). The end of one cleared 20h and 40h, and in the sequel the end of
 any effect did. Now bit 10h, which neither game uses, keeps the player's setting from the start of the hold (SL `7867Ch`, `788FEh`; the

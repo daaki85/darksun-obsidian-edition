@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The walk arrow comes back after a rest** (both games, branch `claude/walk-after-rest`; Daaki's ask, 2027-01-01)
+
+- **Changed**: after a rest or a wait at a fire ring the pointer goes from the eye back to the walk arrow. The games stop the clock while the eye is up, so
+  a party that had rested stood in a paused game until the player right-clicked. `REST_DUE` in both helpers.
+
 **"Pehtucl is dead." has to be worked out** (Shattered Lands, branch `claude/mirlon-directions-check`; Daaki's idea and card, 2027-01-01)
 
 - **Changed**: Mirlon can be told of Pehtucl's death only once the party has heard his directions and seen that they lead to Pehtucl's room. Whoever is talking makes one Intelligence

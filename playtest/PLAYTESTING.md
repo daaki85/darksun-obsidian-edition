@@ -63,7 +63,8 @@ the tools do. A shell you type in doesn't have that name: type `$PLAYTEST_WORK` 
    saves and autosaves](#quick-saves-and-autosaves)).
 9. **The look pointer pauses the game** (the user's): while the eye is the pointer, the game's time
    doesn't run (no Kurzak's call, no alarm, nobody moving). Put the walk arrow back (`pointer.py
-   walk 60 150`) as soon as a look or a rest is done; a wait with the eye up waits for nothing.
+   walk 60 150`) as soon as a look is done; a wait with the eye up waits for nothing. A rest or a wait at
+   a fire ring puts the arrow back by itself (since 2027-01-01).
 10. **The game's and Wake of the Ravager's installers and the walkthrough are the user's own
     copies**: never fetched from a public link, never linked from or committed to this repository
     (it is public; a public link to them is piracy, the user's word, 2026-11-11). They come from
