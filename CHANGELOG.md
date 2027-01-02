@@ -144,6 +144,11 @@ Obsidian Edition 3.0.9 ([release notes](release-notes/v3.0.9.md)). With Dark Sun
   0.4 s was over in about 15 ms. Each picture stays for about a quarter of a second now. Every other pause in the game is as it was.
 - **Dev**: `dos/rav_scene_wait.asm` gives the game's delay a second way to wait, in ticks of the BIOS clock, which the scene's three waits ask for; `tests/test_ravscenewait.py`.
 
+**The Elder Brain's tank breaks at a pace that can be seen** (Wake of the Ravager, branch `claude/elderbrain-tank-scene`; Daaki, 2027-01-02)
+
+- **Fixed**: its 29 pictures went by in under half a second, in the unchanged game too, for the same reason as the Tarrasque's. Each stays for about a quarter of a second now.
+- **Dev**: the patch `tank_pictures`; `tests/test_ravscenewait.py` covers its wait.
+
 **Thieves learn Juggling and Close-quarter Fighting** (both games, branch `claude/thief-juggling-close-quarter`; Daaki, 2027-01-01)
 
 - **New**: Juggling from thief level 3: once a round, a dart, chatkcha, sling stone or thrown dagger that would hit the thief is caught on a DEX -2 check (Player's Handbook p. 82, Skills & Powers p. 145).
