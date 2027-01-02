@@ -3,7 +3,7 @@
 ; 1000 Hz, where the counter starts from 1193, so each millisecond counts as 65536 counts and 400 ms are over in about 15.
 ; With the argument's top bit set the rest of it is a number of BIOS clock ticks (55 ms each), which the game keeps right.
 ; Every other caller waits as before: their pauses are seen in each fight, and nobody has asked for longer ones.
-; ravager.py's scene_wait and tarr_pictures; tests/test_ravscenewait.py assembles it. nasm -f bin.
+; ravager.py's scene_wait, tarr_pictures and tank_pictures; tests/test_ravscenewait.py assembles it. nasm -f bin.
         org 0x12FA
 %define COUNT 0x12BF            ; (near: AX the counter, turned to count up; takes BX)
 %define A_MS 0x3904             ; (counts a millisecond, 2386)

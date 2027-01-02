@@ -694,7 +694,7 @@ Each was visited for a picture of the mod that changed. Squares are (column, row
   the jump to (16, 27) to select the northern camera bounds. [Room coordinates and stock comparisons](logs/2026-11-27-ravager-racks-and-polearms.md)
 - **Mines 3 diners and Elderbrain.** Use sector 2 at (84, 73) for the meal and the serving callback on object 5075 for the slump. Use sector 11 at (14, 45) with
   the barrier down, then the sword on the tank for the destruction. Its intact and breaking pictures are RESOURCE.GFF 11008 and 11016. [Fixtures, captures and
-  rewards](logs/2026-11-27-ravager-mines-diners-and-elderbrain.md)
+  rewards](logs/2026-11-27-ravager-mines-diners-and-elderbrain.md); [the quick way there with the right palette, and the scene's pace](logs/2027-01-02-elderbrain-tank.md)
 - **Pavis and the Mines 3 loot chest** ([playtest](logs/2026-11-27-ravager-basin-and-chests.md)). Temple square (109, 45) brings the party to the scribe.
   Dismiss Jestris’s greeting and use the sword on Pavis to see him leave his paper at the desk. For the Mines chest, the first-visit script sends the party to
   the entrance. A revisit to sector 11 at (35, 47) reaches its chamber. If a direct-room fixture leaves the party white, restore the display with the region’s

@@ -23,7 +23,7 @@ except ImportError:
 WOTR = os.environ.get("DSUN_WOTR")
 ROOT, DELAY, COUNT = 0x5200, 0x12FA, 0x12BF  # (the resident code's place in the file; the delay; the timer's counter)
 CODE, DS, SS, LOOK_US = 0x1000, 0x2000, 0x3000, 20
-SITES = (0x89ED4, 0x89FD8, 0x8A050)
+SITES = (0x89ED4, 0x89FD8, 0x8A050, 0x8A2E2)
 
 
 @unittest.skipUnless(Uc and WOTR, "needs unicorn and DSUN_WOTR")
@@ -78,7 +78,7 @@ class SceneWait(unittest.TestCase):
             us = self.waited(0x8000 | ticks, True, 1193)
             self.assertTrue((ticks - 1) * 54900 <= us <= ticks * 55000, us)
 
-    def test_the_death_waits_four_ticks(self):
+    def test_the_scenes_wait_four_ticks(self):
         have = {p.offset: p for p in ravager.PATCHES}
         for site in SITES:
             self.assertEqual(have[site].replacement, b"\x68" + struct.pack("<H", 0x8004))

@@ -2621,6 +2621,8 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("tarr_pictures", 0x89ED4, bytes.fromhex("689001"), bytes.fromhex("680480")),
     Patch("tarr_pictures2", 0x89FD8, bytes.fromhex("689001"), bytes.fromhex("680480")),
     Patch("tarr_pictures3", 0x8A050, bytes.fromhex("689001"), bytes.fromhex("680480")),
+    # ... and so has the breaking of the Elderbrain's tank (8A191h): 29 pictures, each to stay as long
+    Patch("tank_pictures", 0x8A2E2, bytes.fromhex("689001"), bytes.fromhex("680480")),
     # ... a blow asks whether its attacker is in an Anti-Magic Shell by the attacker's thing, as it asks of the target
     Patch("blow_shell", 0x5CF2F, bytes((0x0E,)), bytes((0x18,))),
     # ... Acid Arrow, Pebble to Boulder, Magic Stone, Condense and power 115h with no creature behind them (a trap, a
