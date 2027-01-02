@@ -19,8 +19,8 @@ the Loader:
   multiclass preserver, for its spells);
 - gives a Stalker, Assassin or Shinobi a plain cloak.
 
-A thri-kreen is given nothing more than the game's own starting gear (K'ratchek keeps her
-chatkcha): its claws serve it better than another weapon, and it wears no armour or cloak.
+A thri-kreen is given nothing here (K'ratchek keeps her chatkcha): its claws serve it better than another
+weapon, and it wears no armour or cloak. Its weapon spec's weapon is weaponchoice.finish_new's.
 
 The game's own party (Gerakis, K'ratchek, Cermak, Cilla: already Okay) has it too, once, as the
 game starts (defaultparty.py).

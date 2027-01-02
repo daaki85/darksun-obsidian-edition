@@ -212,7 +212,7 @@ If you change a party member with **EDIT**, they keep their chosen weapons as lo
 ## Starting weapons
 
 In Shattered Lands the original game gives every warrior a bone long sword. With the mod, you start with a plain weapon of the first kind you choose.
-Only a thri-kreen [starts with a chatkcha](CHARACTERS.md#starting-gear) whatever the choice.
+A thri-kreen keeps its [chatkcha](CHARACTERS.md#starting-gear) beside that weapon. If you choose a missile weapon, the chatkcha goes to the backpack.
 A fighter who picks the axe as a weapon spec starts with a bone axe. The weapon is of a material that you may use. If your kit gives you a weapon spec
 by itself, as the Myrmidon's gives the polearm, you start with that weapon too ([Starting gear](KITS.md#starting-gear)). The dice log shows the change.
 

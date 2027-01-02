@@ -12162,13 +12162,19 @@ th_site:
         pop bx
         jmp .done                       ; (a touch on one's own side: as the game has it)
 .thac0: movsx ax, byte [es:bx + TH_THAC0]
-        pop bx
         cmp si, TH_ACID
         jne .own
+        mov ax, [es:bx + 4]
+        call kit_sheet_ax               ; (ES:BX the caster's sheet)
         mov ax, 21
         movzx cx, byte [cs:th_level]
-        sub ax, cx                      ; (a fighter's of the cast's level)
-.own:   mov [cs:th_thac0], ax
+        sub ax, cx                      ; (a fighter's of the cast's level ...)
+        call kit_is_b
+        db KIT_SCHOLAR
+        jne .own
+        inc ax                          ; (... a Scholar's 1 worse, as its own THAC0: kits.thac0)
+.own:   pop bx
+        mov [cs:th_thac0], ax
         xor ax, ax
         cmp word [cs:th_caster], IMAGE_PARTY
         jb .diff
@@ -15380,7 +15386,10 @@ con_share_t:                           ; (CON_SHARE, the tail's: TAIL_CALL, GS t
         mov dl, 1
 .dice:  shl bx, 2
         mov al, [fs:bx + 1]
-        cmp al, [es:si + 0x1E]
+        cmp byte [es:si + 0x1B], THIEF_CLASS   ; (a thief's dice go to 10th, its group's to 9th: HD_CON)
+        jne .last
+        mov al, 10
+.last:  cmp al, [es:si + 0x1E]
         jbe .count
         mov al, [es:si + 0x1E]
 .count: movzx ax, al
@@ -23603,8 +23612,8 @@ wp_page_button:
 .ret:   ret
 
 ; KIT_ROW: kit row AX of the kit page clicked (KIT_NONE: NO KIT), as the game's spheres: with none chosen
-; (KIT_OPEN), the row's kit chosen; the one chosen, taken back (the rows all in use, the sheet KIT_OPEN);
-; another, nothing. A Healer only with the water sphere marked (kits.HEALER_SPHERE). A Battle Mage or an
+; (KIT_OPEN) or NO KIT, the row's kit chosen; the one chosen, taken back (the rows all in use, the sheet KIT_OPEN);
+; another, while a kit is chosen, nothing. A Healer only with the water sphere marked (kits.HEALER_SPHERE). A Battle Mage or an
 ; Arcanist chosen or taken back: its hit points and PSP rolled again (KIT_REROLL). Then the
 ; THAC0 with the kit, and the age, drawn again beside them (DSCLOG's KIT_REDRAW). DS the game's.
 kit_row:
@@ -23626,18 +23635,17 @@ kit_row:
         mov [cs:wp_classes_seen], eax
         pop eax
         mov dh, [es:bx + KIT_BYTE]
-        cmp dh, KIT_OPEN        ; none chosen: this one (a Healer only with the water sphere)
-        jne .chosen
-        push ax
+        cmp dl, dh
+        je .back
+        or dh, dh               ; (signed: KIT_OPEN is -1)
+        jg kit_marks            ; another, while a kit is chosen: out of use (nothing)
+        push ax                 ; none chosen, or NO KIT: this one (a Healer only with the water sphere)
         call kit_class
         call healer_barred
         pop ax
         jc kit_marks
         jmp .put
-.chosen:
-        cmp dl, dh              ; another, while one is chosen: out of use (nothing)
-        jne kit_marks
-        mov dl, KIT_OPEN        ; the one chosen: taken back, the rest in use again
+.back:  mov dl, KIT_OPEN        ; the one chosen: taken back, the rest in use again
 .put:   call kit_rolls_due      ; (a Battle Mage or an Arcanist before or after: KIT_REROLL)
         mov [es:bx + KIT_BYTE], dl
         inc word [cs:kit_rows_taken]
@@ -23686,8 +23694,8 @@ kit_marks:
         je .chosen
         push 3                  ; not chosen: greyed while another is, as the game's spheres
         call wp_button_op
-        cmp dl, KIT_OPEN
-        jne .grey
+        or dl, dl               ; (signed: neither KIT_OPEN, -1, nor NO KIT, 0, keeps the rest out of use)
+        jg .grey
         push ax                 ; (a Healer's row greyed without the water sphere)
         mov al, [cs:km_class]
         xchg dl, dh

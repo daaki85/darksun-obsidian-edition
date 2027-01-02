@@ -78,6 +78,19 @@ class TextsTests(unittest.TestCase):
         self.assertTrue(got[("SPIN", 96)].startswith(b"MIND BLANK:"))
         self.assertNotIn(b"psionicist", got[("SPIN", 96)])
 
+    def test_turn_undead(self):
+        """The Turn Undead button's description, and the three patches that bring its right click there: what the
+        button asks for passes the item powers' compare as less than 140h, and comes out as its element's icon."""
+        import struct
+        text = ravtexts.chunks()[("SPIN", 1000)].decode("ascii")
+        self.assertTrue(text.startswith("TURN UNDEAD:  "))
+        self.assertLessEqual(len(box_lines(text.strip())), 7)
+        now = {p.name: p.replacement for p in ravager.PATCHES if p.name.startswith("turn_info")}
+        asked = struct.unpack_from("<H", now["turn_info_ask"], 1)[0]
+        self.assertGreater(asked, 0x7FFF)  # (JL: less than 140h as a signed number)
+        self.assertEqual(now["turn_info_pass"], b"\x7c")
+        self.assertEqual(struct.unpack_from("<H", now["turn_info_icon"], 2)[0], asked - 1)
+
     def test_switch(self):
         self.assertEqual(ravtexts.SKIP, "spell_texts")
 

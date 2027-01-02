@@ -295,6 +295,10 @@ The save for the Roost is `ravager-roost`, and for the street `ravager-after-amb
 - **A cast is spoiled** (USE's icons crossed out) when the caster was hit earlier that round ("YOU WERE HIT") or moved: AC -10 and no step before a cast. Or set
   the caster's byte at the load segment + 3C4Fh:0B2h + the member to 0, then press LEVEL ([log](logs/2026-12-26-beast-form-study.md), with a way to end a timed
   effect at once).
+- **Saves for a test** ([log](logs/2027-01-02-manual-review-faults.md)): write the sheet's five at +31h (1 always saves but on a 1, 40 never), but don't paralyze
+  that creature: it then fails every save. Foes of one kind share a sheet.
+- **Turn Undead's icon** is at (157,146), under SPELLS LEFT, for a cleric; a right click describes it. Out of a fight it is there too.
+- **Blade Barrier** is a wall: a click for each end. It acts on whoever stands in it as their turn or the round starts.
 - **The USE screen's LEVEL** goes round only the levels the caster has spells of, and keeps its level between openings. Give it 2.5 s between clicks.
   `ravknow.py N` writes the slots again when a level shows 0.
 - **Targets**: an offensive single-target spell won't take an ally ("INVALID TARGET"), and Hold Person found NO TARGET on a Draxan.

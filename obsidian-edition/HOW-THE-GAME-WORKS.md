@@ -575,7 +575,7 @@ For each creature the game rolls a d20 and needs 10 + 3 x (column − row) or mo
 - If the number needed is 22, it becomes 20. If it is higher, the cleric can't succeed. If it is 1 or less, the cleric always does.
 
 A roll that succeeds **destroys** the creature (it takes 1000 damage). Otherwise nothing happens, because in the game undead never flee.
-The try ends the cleric's turn. The description says "May be used once per creature", but on the next turn the same cleric can try the same creature again.
+The try ends the cleric's turn. The description in Shattered Lands says "May be used once per creature", but on the next turn the same cleric can try the same creature again.
 
 The steps of 3 are those of AD&D's table. These things differ:
 

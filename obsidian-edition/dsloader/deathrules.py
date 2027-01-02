@@ -74,7 +74,7 @@ def con_hp(gd, sheet: bytes, con: int) -> int:
     groups = {c: gd.level_hp_group(c) for c, _ in classes}
     rules = {c: gd.level_hp_rule(c) for c, _ in classes}
     bonus = gd.level_hp_con_bonus(con)
-    last = {groups[c]: rules[c].dice_levels for c, _ in classes if rules[c] is not None}
+    last = {c: rules[c].dice_levels for c, _ in classes if rules[c] is not None}
     shared = game.con_share(sheet, bonus, groups, last)
     if shared is not None:
         return shared

@@ -303,7 +303,8 @@ Which magic weapons each class can use is on the items' pages, for [Shattered La
 ### Starting gear
 
 Your starting gear depends on your class. If you have several classes, the first of them in this table counts. You don't get what you can't use.
-A thri-kreen is an exception: whatever its class and its chosen weapon, it starts with a chatkcha instead of this gear, if it can use one.
+A thri-kreen is an exception: whatever its class, it starts with a chatkcha instead of this gear, if it can use one. A fighter, gladiator or ranger
+gets the chosen weapon too.
 
 | Class | Starting gear in Shattered Lands |
 |---|---|
