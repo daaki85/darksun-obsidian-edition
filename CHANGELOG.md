@@ -86,7 +86,15 @@ Obsidian Edition 3.0.9 ([release notes](release-notes/v3.0.9.md)). With Dark Sun
 - **Docs**: about eighty rules on the pages for kits, classes, weapon specs and magic and in the player's guide are complete or clearer now: who else a rule covers, where it stops, and what differs
   between the games. Among them: a gladiator can't become a grand master, a Battle Mage with a second class casts in no armour, a Wilderness Avenger gives up Cure Light Wounds,
   Mind Bar stops only spells and the two Dominations, and an enemy can save against Sanctuary.
-- **Docs: left as it was** until it is seen in play: whether Wake's Cloudkill and Blade Barrier heed a save. Where the game and not the manual is wrong, the manual keeps the rule.
+- **Docs: left as it was** until it is seen in play: whether Wake's Cloudkill and Blade Barrier heed a save.
+
+**Four faults from Codex's review of the manual** (both games, branch `claude/review-game-faults`; issue #2099)
+
+- **Fixed: Turn Undead's description** (Wake of the Ravager): a right click on its icon in USE showed Sunstrike's, a fire spell. It describes Turn Undead now, as Shattered Lands does.
+- **Fixed: a Scholar's Acid Arrow** is 1 worse to hit in Wake of the Ravager too, as the kit has it and as in Shattered Lands.
+- **Fixed: a thief with a second class** gets the bonus for CON on the tenth hit die (both games). The thief rolls ten dice, but the bonus stopped at nine. Hit points a character has already stay.
+- **Fixed: NO KIT on the creation screen** no longer keeps the kits out of use (both games): one click takes a kit in its place.
+- **Dev**: new DSCLOG and DSCLOG2. Three patches of Wake's program, `turn_info_*`, bring the button's right click to the game's SPIN 1000, which its compare with an item's powers had kept it from.
 
 **Thornwall is called Spellthorn** (both games, branch `claude/spellthorn-rename`; Daaki's name and story, 2027-01-01)
 

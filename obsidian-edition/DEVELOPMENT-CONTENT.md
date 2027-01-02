@@ -1100,7 +1100,7 @@ for the next round. Verified in play (no log kept).
     part (5B8:F2h: Armor, Barkskin and the rest) is left out.
   - The dice log shows it: the entry's extra carries the AC + 80h in its high byte.
 - **Blade Barrier's record** has 8d8, edged (+1Ah 210h), and the game's saving throw against spells
-  (+1Fh A1h) for none (+11h's 8000h), as Wake of the Ravager's.
+  (+1Fh A1h) for none (+11h's 8000h). In Wake of the Ravager's a save leaves half (+12h 40h and no 8000h; played 2027-01-02).
 - **Sunstroke's record** takes Slay Living's aim (+00h 4, one creature) in place of Hold Person's (10h,
   several: the caster's turn waits, the spell still armed, for more targets; only
   Hold Person and Hold Monster have it).

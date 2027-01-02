@@ -1561,6 +1561,14 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("pp_text_info", 0x97702, bytes.fromhex("1e68082d"), _site(184, 4)),
     Patch("pp_info", 0x97716, bytes.fromhex("a1779d"), _site(185, 3)),
     Patch("pp_hand", 0x630F8, bytes.fromhex("8b7606"), _site(186, 3)),
+    # A right click on Turn Undead: the button asks the description box (9A94Eh) for 149h + the element, meant to
+    # show its icon and SPIN 1000 (9A9D4h) as in Shattered Lands. But every number from 140h up is taken for an
+    # item's power before it gets there ("cmp ax,140h / jb", 9A9C5h), so the box said UNKNOWN, and with the
+    # mod's new spells it showed theirs (Sunstrike's and its neighbours'). Asked for 8001h + the element, and let
+    # through by a signed jump, no spell and no item has its number. SPIN 1000 is ravtexts.TURN_UNDEAD.
+    Patch("turn_info_ask", 0x97719, bytes.fromhex("054901"), bytes.fromhex("050180")),
+    Patch("turn_info_pass", 0x9A9C8, b"\x72", b"\x7c"),
+    Patch("turn_info_icon", 0x9A9E2, bytes.fromhex("81ee4801"), bytes.fromhex("81ee0080")),
     Patch("pp_pointer", 0x20586, bytes.fromhex("bea34a"), _site(127, 3)),
     # ... and a Spellarcher's arrows buttons beside it (SL's PP_EXTRAS: spellarrows.py), in those same sites,
     # with DSCLOG2's site 240 where the USE screen, closing (9654Dh, SL's 884B3h), lets go of Turn Undead's

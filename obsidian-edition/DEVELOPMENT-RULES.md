@@ -156,7 +156,8 @@ How: where the game adds CON's bonus (`INT CAh`, 87523h) and takes it off again
 (`INT C9h`, 877DAh), DSCLOG (`CON_SHARE`) puts in Demihuman Deities' for a
 character of more than one class: (total + bonus × dice) / classes less
 total / classes, the dice each class's levels up to its group's last that
-rolls one (the game's table, `+group × 4 + 1`), the bonus the table's
+rolls one (the game's table, `+group × 4 + 1`; a thief's to 10th, as `HD_CON` and the level up roll them, where the table has
+9), the bonus the table's
 warrior bonus (`+52h` + CON) if a class is in the warrior group, else at most
 +2. One class, or a human: the game's own.
 

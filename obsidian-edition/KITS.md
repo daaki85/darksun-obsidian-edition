@@ -45,8 +45,8 @@ Read the gains and costs in your class's table below.
 ## Choosing a kit
 
 1. On the creation screen, click **KITS**. It is the last line of the list under the classes, below the clerical spheres or
-   the psionic disciplines. Click the kit you want. If a line is marked already, a kit or **NO KIT**, click that one first
-   to clear it, because you can't choose a second one. To play without a kit, leave the list unmarked.
+   the psionic disciplines. Click the kit you want. To change it, click the marked kit first to clear it, and then another.
+   To play without a kit, click **NO KIT** or leave the list unmarked.
 2. An Elementalist then goes back to **CLERICAL SPHERE** and clicks a second sphere. Click it again to clear it. If you clear
    the first sphere, the second goes too.
 3. Look at the hit points. The game rolls them again when you take or drop the Battle Mage or the Arcanist. A Mind Warrior

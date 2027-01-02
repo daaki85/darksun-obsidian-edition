@@ -11022,8 +11022,8 @@ wp_page_button:
 .ret:   ret
 
 ; KIT_ROW: kit row AX of the kit page clicked (KIT_NONE: NO KIT), as the game's spheres: with
-; none chosen, the row's kit chosen; the one chosen, taken back (KIT_OPEN: the rows all in use,
-; the sheet with no kit); another, nothing. DS = the game's.
+; none chosen or NO KIT, the row's kit chosen; the one chosen, taken back (KIT_OPEN: the rows all
+; in use, the sheet with no kit); another, while a kit is chosen, nothing. DS = the game's.
 kit_row:
         les bx, [WP_CREATION]
         xor dl, dl
@@ -11044,18 +11044,17 @@ kit_row:
         mov [cs:wp_classes_seen], eax ; rolls the hit points again)
         pop eax
         mov dh, [es:bx + KIT_BYTE]
-        cmp dh, KIT_OPEN        ; none chosen: this one (a Healer only with the water sphere)
-        jne .chosen
-        push ax
+        cmp dl, dh
+        je .back
+        or dh, dh               ; (signed: KIT_OPEN is -1)
+        jg kit_marks            ; another, while a kit is chosen: out of use (nothing)
+        push ax                 ; none chosen, or NO KIT: this one (a Healer only with the water sphere)
         call kit_class
         call healer_barred
         pop ax
         jc kit_marks
         jmp .put
-.chosen:
-        cmp dl, dh              ; another, while one is chosen: out of use (nothing)
-        jne kit_marks
-        mov dl, KIT_OPEN        ; the one chosen: taken back, the rest in use again
+.back:  mov dl, KIT_OPEN        ; the one chosen: taken back, the rest in use again
 .put:   call kit_made           ; (a Battle Mage or an Arcanist before or after: rolls again)
         call kit_rolls
         mov byte [cs:kit_shown_due], 1  ; (its THAC0: KIT_REDRAW)
@@ -11095,8 +11094,8 @@ kit_marks:
         je .chosen
         push 3                  ; not chosen: greyed while another is, as the game's spheres
         call wp_button_op
-        cmp dl, KIT_OPEN
-        jne .grey
+        or dl, dl               ; (signed: neither KIT_OPEN, -1, nor NO KIT, 0, keeps the rest out of use)
+        jg .grey
         push ax                 ; (a Healer's row greyed without the water sphere)
         mov al, [cs:km_class]
         xchg dl, dh
@@ -32061,9 +32060,9 @@ con_share_t:
         imul cx
         idiv di
 .total: mov [gs:mc_total], ax
-        xor cx, cx              ; CX the dice, DL 1 for a warrior's class
+        xor cx, cx              ; CX the dice, DL not 0 for a warrior's class
         xor dx, dx
-        xor di, di
+        mov di, 3
 .class: movzx bx, byte [es:si + 0x21]
         or bx, bx
         jz .next
@@ -32074,28 +32073,30 @@ con_share_t:
         jae .next
         cmp bx, WARRIOR_GROUP
         jne .dice
-        mov dl, 1
+        inc dx
 .dice:  shl bx, 2
         mov al, [fs:bx + 1]
-        cmp al, [es:si + 0x24]
+        cmp byte [es:si + 0x21], THIEF_CLASS   ; (a thief's dice go to 10th, its group's to 9th: HD_CON)
+        jne .last
+        inc ax
+.last:  cmp al, [es:si + 0x24]
         jbe .count
         mov al, [es:si + 0x24]
-.count: movzx ax, al
+.count: cbw
         add cx, ax
 .next:  inc si                  ; (the next class)
-        inc di
-        cmp di, 3
-        jb .class
+        dec di
+        jnz .class
         movzx bx, byte [gs:mc_con]
         cmp bx, 25
         jbe .con
-        mov bx, 25
+        mov bl, 25
 .con:   movsx ax, byte [fs:bx + LEVEL_HP_CON]
         or dl, dl
         jnz .bonus
         cmp ax, 2
         jle .bonus
-        mov ax, 2
+        mov al, 2
 .bonus: imul cx                 ; (the bonus on every die)
         add ax, [gs:mc_total]
         cwd
@@ -32105,7 +32106,7 @@ con_share_t:
         cwd
         idiv bp
         sub cx, ax
-        mov ax, cx
+        xchg ax, cx
         add sp, 2
         jmp .out
 .game:  pop ax

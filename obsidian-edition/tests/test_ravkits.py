@@ -19,7 +19,7 @@ from dsloader import game, kitpages, kits, ravager, ravlog, ravtransfer, special
 import test_restrict  # noqa: E402
 
 try:
-    from unicorn import Uc, UC_ARCH_X86, UC_MODE_16
+    from unicorn import UC_ARCH_X86, UC_HOOK_CODE, UC_MODE_16, Uc
     from unicorn import x86_const as r
 except ImportError:
     Uc = None
@@ -860,6 +860,50 @@ class KitTests(unittest.TestCase):
                         self.assertEqual(self.mu.mem_read(flag, 1)[0], (kid == kits.SCHOLAR) if who == 1 else 7)
                     seen += kid == kits.SCHOLAR
         self.assertTrue(seen)
+
+    def test_scholar_acid_arrow(self):
+        """TH_SITE's THAC0 for an Acid Arrow (18): a fighter's of the cast's level, a Scholar's 1 worse as its own
+        THAC0 is; without the kits' rule, or for any other spell, no kit counts."""
+        seen = 0
+        put = lambda name, value: self.mu.mem_write(TSR * 16 + self.sym[name], value)  # noqa: E731
+        creatures, caster, target, own = 0x900, 1, 5, 13
+        who = self.mu.hook_add(UC_HOOK_CODE, self._same_number, begin=TSR * 16 + self.sym["tu_creature"],
+                               end=TSR * 16 + self.sym["tu_creature"])
+        self.addCleanup(self.mu.hook_del, who)
+        creature = bytearray(self.equ["CREATURE_SIZE"])
+        struct.pack_into("<H", creature, 4, 1)  # (its sheet)
+        creature[self.equ["TH_THAC0"]] = own
+        for rules in (game.RULE_KITS >> 16, 0):
+            self.rules(rules)
+            for classes, levels, race, byte in characters():
+                sheet = wotr_sheet(classes, levels, race, byte)
+                scholar = rules and kits.SCHOLAR in kitpages.kit_ids(sheet)
+                self.party([wotr_sheet((9,), (3,), 1, 0), sheet])
+                self.mu.mem_write(GDS * 16 + self.equ["CREATURES_PTR"], struct.pack("<HH", creatures, SS))
+                self.mu.mem_write(SS * 16 + creatures + caster * len(creature), bytes(creature))
+                for spell, want in ((18, 21 - 9 + bool(scholar)), (53, own)):
+                    put("th_armed", b"\1")
+                    put("cast_spell", struct.pack("<H", spell))
+                    put("th_target", struct.pack("<H", target))
+                    put("cast_who", struct.pack("<H", caster))
+                    put("th_level", bytes((9,)))
+                    self.mu.mem_write(SS * 16 + 0x600 - 4, b"\0\0")
+                    for reg, value in dict(cs=TSR, ds=GDS, es=SS, ss=SS, esp=0x7F8, ebp=0x600, esi=spell, edi=target,
+                                           eflags=2).items():
+                        self.mu.reg_write(getattr(r, "UC_X86_REG_" + reg.upper()), value)
+                    self.mu.emu_start(TSR * 16 + self.sym["th_site"], TSR * 16 + self.sym["th_site.diff"], count=5000)
+                    with self.subTest(classes=classes, byte=byte, rules=rules, spell=spell):
+                        self.assertEqual(self.mu.reg_read(r.UC_X86_REG_IP), self.sym["th_site.diff"])
+                        got = self.mu.mem_read(TSR * 16 + self.sym["th_thac0"], 2)
+                        self.assertEqual(struct.unpack("<H", got)[0], want)
+                seen += bool(scholar)
+        self.assertTrue(seen)
+
+    def _same_number(self, mu, address, size, _):
+        """TU_CREATURE answered: the creature is the combatant's number."""
+        sp = mu.reg_read(r.UC_X86_REG_SP)
+        mu.reg_write(r.UC_X86_REG_IP, struct.unpack("<H", mu.mem_read(SS * 16 + sp, 2))[0])
+        mu.reg_write(r.UC_X86_REG_SP, sp + 2)
 
     def test_scholar_made(self):
         """CR_SCHOLAR (the creation's spells, CR_SPELLS): a new member SI with the Scholar kit awake (the rule on)
