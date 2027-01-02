@@ -1083,6 +1083,8 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2027-01-02](2027-01-02-manual-review-faults.md) | The manual review's game faults: Turn Undead's description, a Scholar's Acid Arrow, the kit list, a thief's tenth hit die, Cloudkill and Blade Barrier |
 | [2027-01-02](2027-01-02-spellthorn.md) | Spellthorn, once Thornwall: an old save, Alagorn's story and the item box in both games |
 | [2027-01-02](2027-01-02-stereo-and-echo.md) | Stereo sound and the underground echo on Recompiled, both games |
+| [2027-01-02](2027-01-02-elderbrain-tank.md) | The Elder Brain's tank breaking at the slowed pace, in DOSBox |
+| [2027-01-02](2027-01-02-round-five-faults.md) | Codex's faults of round 5: bonus experience after switching saves, the Elder Brain's tank in the log, Not now reported as a crash, and a spell scroll's words |
 
 ## files/
 
@@ -1296,5 +1298,3 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2026-12-27-cloud-only-saves.c](files/2026-12-27-cloud-only-saves.c) | [Quick saves and old map names](2026-12-27-quick-saves-and-old-map-names.md): a library for `LD_PRELOAD` that lists the saves named in a file but can't open them, as a synced folder without internet |
 | [2026-12-27-own-map.py](files/2026-12-27-own-map.py) | [Quick saves and old map names](2026-12-27-quick-saves-and-old-map-names.md): writes a small map of a player's own with one item on the way, for either game |
 | [2027-01-01-half-elves.py](files/2027-01-01-half-elves.py) | Draws `docs/half-elves.png` from the game's files ([the review's pictures](2027-01-01-pictures-for-the-docs-review.md)) |
-| [2027-01-02](2027-01-02-elderbrain-tank.md) | The Elder Brain's tank breaking at the slowed pace, in DOSBox |
-| [2027-01-02](2027-01-02-round-five-faults.md) | Codex's faults of round 5: bonus experience after switching saves, the Elder Brain's tank in the log, Not now reported as a crash, and a spell scroll's words |

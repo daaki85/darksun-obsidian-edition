@@ -88,6 +88,13 @@ Obsidian Edition 3.0.9 ([release notes](release-notes/v3.0.9.md)). With Dark Sun
   Mind Bar stops only spells and the two Dominations, and an enemy can save against Sanctuary.
 - **Docs: left as it was** until it is seen in play: whether Wake's Cloudkill and Blade Barrier heed a save.
 
+**Codex's fifth playtest** (both games, branch `claude/round-five-faults`; issues #2120, #2121, #2122 and Recompiled's #579)
+- **Fixed: XP after switching saves**: when the Loader was held up while a later save of the same party loaded, the log took the save's XP for a gain and paid
+  the prime requisites' bonus on it. It tells a load by the clock too now. A save less than about 90 game seconds ahead can still be missed.
+- **Fixed: the Elder Brain's tank** (Wake of the Ravager): the log called it "?" and the attack that breaks it a miss.
+- **Fixed: a spell scroll's words** (Shattered Lands, Recompiled): its item box had those of a letter or a map.
+- **Not now**, before a game's first build, is no longer reported as a crash (the mend is in Recompiled).
+
 **The manual after Codex's rule-by-rule review, second part** (both games, branch `claude/manual-rules-two`; issue #2099, findings 87 to 172)
 
 - **Docs**: about seventy more rules are complete or clearer, on the pages for the features, the mod's keys and windows, the sequel and the dice log and in the player's guide. Among them: a body keeps what is in
