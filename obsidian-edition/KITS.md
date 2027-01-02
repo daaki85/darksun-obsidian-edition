@@ -421,7 +421,7 @@ under one.
 | [Military Scout](#military-scout) | half-elf fighter/thief | Under the open sky, +10 to find/remove traps, move silently, hide in shadows and climb walls, +2 initiative, and +1 to hit with bows and slings. | Under a roof, −5 to those four skills, and you can't backstab. You never learn Close-quarter Fighting. |
 | [Wilderness Avenger](#wilderness-avenger) | half-elf druid/fighter | +1 to hit and damage, in beast shape too. Your Cause Wounds spells do 1 more a die. You can hide and move silently. | You can't cast healing spells. Changing shape heals half as much. |
 | [Rescuer](#rescuer) | half-elf cleric/ranger | Your cures heal 1 more for each die. From ranger level 6, you tend the party's wounds after a fight. +2 movement in a fight. | You have only +1 to hit from behind, not +2. You can't use a shield. |
-| [Ghetto Fighter](#ghetto-fighter) | dwarf fighter/thief | +1 to hit and damage with a dagger. With two daggers you have 0 and −2 to hit, not −2 and −4. +5 pick pockets and hide in shadows. Your check for Close-quarter Fighting is 2 easier. | −1 to hit with anything but a dagger. Close-quarter Fighting works only with daggers. −5 find/remove traps. You can't use a shield. −3 fast-talking with guards, wardens, templars and soldiers. |
+| [Ghetto Fighter](#ghetto-fighter) | dwarf fighter/thief | +1 to hit and damage with a dagger. With two weapons you have 0 and −2 to hit, not −2 and −4. +5 pick pockets and hide in shadows. Your check for Close-quarter Fighting is 2 easier. | −1 to hit with anything but a dagger. Close-quarter Fighting works only with daggers. −5 find/remove traps. You can't use a shield. −3 fast-talking with guards, wardens, templars and soldiers. |
 | [Wayfinder](#wayfinder) | dwarf fighter/thief | +10 hide in shadows and move silently. +3 initiative, and +1 for the rest of the party. | −10 pick pockets. −2 fast-talking with other dwarves. |
 | [Spellarcher](#spellarcher) | half-elf fighter/preserver | You can put touch spells on arrows. A hit casts the spell. | You can specialize only in the bow. You can't use armour, helms or shields. |
 | [Titan Mind](#titan-mind) | half-giant fighter/psionicist | Psychometabolism powers cost 2 PSP less, and Meditative Focus makes their scores 2 better, not 1. | Telepathy powers cost 2 PSP more, and Meditative Focus does nothing for them. |
@@ -491,7 +491,7 @@ cures alone.
 *Dwarves who grew up in the cities' poorest quarters. A dagger in each hand settles most arguments there.*
 
 You start with a dagger, whatever weapon spec you choose. **EXIT** picks the dagger. The +1 to hit and damage counts only in melee, and the −1 to
-hit counts for missiles and bare hands too. Your Dexterity can still change the penalties for two daggers.
+hit counts for missiles and bare hands too. Your Dexterity can still change the penalties for two weapons.
 
 #### Wayfinder
 

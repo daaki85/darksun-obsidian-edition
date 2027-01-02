@@ -94,7 +94,7 @@ This table sorts the weapons by material, and then by kind. For the kind alone, 
 
 The Bowyer in Teaquetzl gives six Arrows +2, once in a game, to an archer who hits the centre of the target.
 The archer needs DEX 17 or more and one of these bows: a plain bow, Bow +2, Phrain's Bow or Dunesong.
-Stand at least 14 squares from the target, and within 25 squares of the Bowyer.
+Stand at least 14 squares from the target, and less than 25 squares from the Bowyer.
 
 | Icon | Material | Item | Bonus / power | Where |
 |---|---|---|---|---|

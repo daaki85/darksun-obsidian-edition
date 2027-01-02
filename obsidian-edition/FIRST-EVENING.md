@@ -58,7 +58,7 @@ A fight goes in rounds, and everyone has one turn in each.
 
 An attack ends the turn by itself.
 
-- **Don't walk away from an enemy who stands beside you.** They get a free attack on you.
+- **Don't walk away from an enemy who stands beside you.** They can get a free attack on you.
 - **At 0 hit points a companion is Out Cold and [bleeding](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead).**
   Heal them before they reach -10, or bind their wounds: somebody ends a turn beside them without attacking, casting or
   using a power. Survivors wake when the fight ends.
@@ -125,7 +125,7 @@ On the title menu choose **CREATE CHARACTERS**. The party has four empty places.
 
 ![A druid in the making: the painting, the die, the classes with the elements below them, and on the right what a druid is](docs/first-evening-create.png)
 
-In Dark Sun Recompiled, the parchment on the right explains your last choice. This is a good first party:
+In Dark Sun Recompiled's wide view, the parchment on the right explains your last choice. This is a good first party:
 
 | Who | Why |
 |---|---|

@@ -269,7 +269,7 @@ have a link of their own.
 | A magic item's **glow in a shop** | Stood still: a shop runs its own loop, which never turned the colours that make it shine | Shines, as on the map and in the inventory | Fixed |
 | **Cilla's figure** (the elf of the ready-made party) | The half-elf woman's | The elf woman's ([elves and half-elves](FEATURES.md#elves-and-half-elves)) | Shattered Lands' alone: Cilla is its party's |
 | The **floor redrawn round what moved** (a figure walking, a door) | A row of the floor was sometimes left undrawn, and showed as a thin dark line along the tiles' edges as the party walked | The row is drawn with the rest | Fixed |
-| A dead **thri-kreen's body** | A human's Dead Body, as everyone's | A thri-kreen's own (with the mod's [new items](FEATURES.md#new-items) on) | Not changed there |
+| A dead **thri-kreen's body** | A human's Dead Body, as everyone's | A thri-kreen's own | Not changed there |
 | The **outline round the one whose turn begins** (ElWardoLoco) | Whether it flashes was asked of another creature | Asked of the one whose turn it is | Not needed: it flashes for the party alone |
 
 ### Saving and loading
