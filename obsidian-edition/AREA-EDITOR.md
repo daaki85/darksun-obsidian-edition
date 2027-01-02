@@ -349,6 +349,14 @@ map. The blue labels show pictures from the other game. Use **Add SL** or
 - Wake of the Ravager supplies the **Giant**. Place him, select him and
   press **Edit** to change his name and fighting skills. Use **Scripts**
   to give him a conversation or make him attack.
+- **Dragon** is the Obsidian redraw. It comes with the editor for both
+  games. Select it, click a clear spot on the map and use **Edit** to
+  set its name and fighting skills.
+- To add **Dragon (DSO)**, the original figure, click **Import Dragon** and
+  choose `OBJEX.GFF` or the zip from your later *Crimson Sands* client.
+  The 1.0 disc lacks the separate combat pictures. Import once for both
+  games. Maps made with the original still use it. Anyone opening those
+  maps in another copy of the mod needs to import it too.
 
 ### Paint the Grey Isles
 

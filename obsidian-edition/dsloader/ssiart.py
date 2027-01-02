@@ -1,10 +1,10 @@
-"""SSI pictures without stock placements. Read only from the owner's installations."""
+"""SSI pictures without stock placements, plus the Obsidian dragon redraw."""
 import struct
 
-from . import art, icons, isles, ravdress
+from . import art, icons, isles, ravdress, zdragon
 
 FACES = {"sl": (34, 89, 90, 111), "wotr": (9, 13, 38, 53, 78, 85, 114, 148, 171, 172, 174)}
-# Source game, picture and frame. Only the giant uses a whole figure bank.
+# Stock sources by game, picture and frame. The dragon comes from a separate local import.
 PICTURES = {
     "ssi/cold-campfire": ("sl", 989, 0),
     "ssi/lit-campfire": ("sl", 989, 1),
@@ -17,11 +17,13 @@ CAMPFIRE = 8103
 
 def key(ref):
     name = ref.get("art") if isinstance(ref, dict) else None
-    if isinstance(name, str) and name in PICTURES:
+    if isinstance(name, str) and (name in PICTURES or name in zdragon.FIGURES):
         return name
 
 
 def label(name):
+    if name == zdragon.NAME:
+        return "Dragon (DSO)"
     return name.split("/")[1].replace("-", " ").title()
 
 
@@ -66,6 +68,8 @@ def motion(script):
 def build(imports, ref):
     from . import areaart
     name = ref["art"]
+    if name in zdragon.FIGURES:
+        return isles.build(imports, ref)
     game, bmp, frame = PICTURES[name]
     stock = imports.stock
     local = game == stock.game
@@ -119,7 +123,13 @@ class Catalogue:
             available = [stock.game]
         else:
             available = [stock.game, stock.other_game]
-        for i, (name, (game, _, _)) in enumerate(PICTURES.items(), 1):
+        self.pictures = dict(PICTURES)
+        if zdragon.installed():
+            self.pictures[zdragon.NAME] = ("dso", zdragon.NUMBER, None)
+            available.append("dso")
+        self.pictures[zdragon.REDRAW] = ("obsidian", None, None)
+        available.append("obsidian")
+        for i, (name, (game, _, _)) in enumerate(self.pictures.items(), 1):
             if game in available:
                 self.ids[name] = i
                 self.names[i] = label(name)

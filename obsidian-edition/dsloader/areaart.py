@@ -104,8 +104,8 @@ def has_art(value):
 def needs_other(value, key=None, game=None):
     if isinstance(value, dict):
         game = game or value.get("game")
-        if ssiart.key(value):
-            return key in (None, "object") and ssiart.PICTURES[value["art"]][0] != game
+        if name := ssiart.key(value):
+            return name in ssiart.PICTURES and key in (None, "object") and ssiart.PICTURES[name][0] != game
         return ("game" in value and (key is None or key in value) and
                 ("object" in value or "tile" in value)) or any(needs_other(v, key, game) for v in value.values())
     return isinstance(value, list) and any(needs_other(v, key, game) for v in value if isinstance(v, (dict, list)))

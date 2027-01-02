@@ -62,3 +62,4 @@ area-recovery-*.json
 area-recovery-*.json.*.tmp
 area-editor-*.lock
 area-test-saves/
+/art/grey-isles/zdragon.zip

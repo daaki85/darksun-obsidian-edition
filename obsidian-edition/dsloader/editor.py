@@ -28,6 +28,7 @@ from .areas import COLS, ROWS, SQ, OBJECT, anchor
 
 CROSS = "#78e7ff"
 SHORT = {"sl": "SL", "wotr": "WotR", "isles": "Isles"}
+SSI_SOURCE = {**SHORT, "dso": "DSO", "obsidian": "Obsidian"}
 MODES = ("Ground", "Blocking", "Objects")
 ERRORS = areas.ERRORS
 ASKED = 5  # times a save asks about a file that keeps changing
@@ -372,6 +373,21 @@ class Editor:
             self.tools()
         except ERRORS as e:
             messagebox.showerror("Cannot open art", str(e))
+
+    def import_dragon(self):
+        from . import zdragon
+        path = filedialog.askopenfilename(title="Choose Crimson Sands OBJEX.GFF or the client zip",
+                                          filetypes=[("Crimson Sands", "*.gff *.GFF *.zip *.ZIP"), ("All files", "*")])
+        if not path:
+            return
+        try:
+            zdragon.install(path)
+        except ERRORS as e:
+            return messagebox.showerror("Cannot import Dragon", str(e))
+        self.art_source("ssi")
+        if zdragon.NAME in self.source.ids:
+            self.brush.set(str(self.source.ids[zdragon.NAME]))
+            self.find()
 
     def art_area(self):
         if self.donor.get() in islesart.DONORS:
@@ -1421,7 +1437,11 @@ class Editor:
             unused = self.source.game == "ssi"
             self.menu.button(row, "Unused SSI art", lambda: self.art_source("ssi"),
                              width=200, active=unused).pack(side="left", expand=True)
-            if unused and len(self.source.refs) < len(ssiart.PICTURES):
+            if unused:
+                row = tk.Frame(self.controls, bg=NIGHT)
+                row.pack(fill="x", pady=2)
+                self.menu.button(row, "Import Dragon", self.import_dragon, width=176).pack(side="left", expand=True)
+            if unused and len(self.source.refs) < len(self.source.pictures):
                 def borrow():
                     try:
                         if self.other_game():
@@ -1494,8 +1514,10 @@ class Editor:
 
     def description(self, n, source=None):
         if source and source.game == "ssi":
-            game, bmp, _ = ssiart.PICTURES[source.refs[n]["art"]]
-            return f"{source.names[n]}   |   {SHORT[game]} picture {bmp}"
+            game, bmp, _ = source.pictures[source.refs[n]["art"]]
+            if bmp is None:
+                return f"{source.names[n]}   |   {SSI_SOURCE[game]} Edition"
+            return f"{source.names[n]}   |   {SSI_SOURCE[game]} picture {bmp}"
         if source is None:
             ref = self.borrowed.refs.get(abs(n))
             if ssiart.key(ref) and ("RDFF", abs(n)) not in self.borrowed.chunks:
@@ -1601,9 +1623,9 @@ class Editor:
                 foreign = self.borrowing
                 tag = (SHORT[self.source.game] + " " if foreign else "") + str(n)
                 if self.source.game == "ssi":
-                    origin, bmp, _ = ssiart.PICTURES[self.source.refs[n]["art"]]
-                    foreign = origin != self.stock.game
-                    tag = f"{SHORT[origin]} {bmp}"
+                    origin, bmp, _ = self.source.pictures[self.source.refs[n]["art"]]
+                    foreign = origin not in (self.stock.game, "obsidian")
+                    tag = SSI_SOURCE[origin] if bmp is None else f"{SSI_SOURCE[origin]} {bmp}"
                 lettering = self.menu.text(name, CROSS if foreign else INK)
                 if lettering.width > width-10:
                     lettering = lettering.resize((width-10, lettering.height), Image.Resampling.LANCZOS)
