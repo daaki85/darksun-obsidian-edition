@@ -392,6 +392,7 @@ RED_FIRST, RED_LAST = 32, 255
 # THING_COUNT, PACK_FIRST). No icons of the Loader's own (icons.fit: Shattered Lands' pictures).
 RAV_FREE_THINGS, RAV_THINGS_USED, RAV_FREE_ITEMS, RAV_LOOT_OPEN = 0x56EF, 0x55C6, 0x5AF3, 0x05D6
 RAV_COINS = range(0x384, 0x38F)  # (the objects its click counts as money, 76F31h and 76F97h)
+ELDER_BRAIN_TANK = 1339  # (its object: an attack on it runs the script that breaks it, hit or miss: "misses ?", issue 2120)
 RAV_THING_OBJECT = 0x67D6  # (each map thing's object number: the 25h-byte records' +1Bh, SL's +1Ah)
 # A lock failed (locks.py; DSCLOG2's LOCK_SITE, site 241): LOCK_BARRED's offset in the tail, the header's +2114,
 # and the checks it put out of reach, +2116
@@ -1159,6 +1160,12 @@ class RavGameData(game.GameData):
             return None
         name = super().creature_name(index)
         return name if any(super(RavGameData, self).creature_name(i) == name for i in range(game.PARTY_SIZE)) else None
+
+    def breaks_at_once(self, combatant: int) -> str:
+        if not 0 <= combatant < game.THINGS:
+            return ""
+        obj = self.guest.read(self.ds * 16 + RAV_THING_OBJECT + combatant * RAV_POSITION_SIZE, 2)
+        return "the Elder Brain's tank" if obj == struct.pack("<h", ELDER_BRAIN_TANK) else ""
 
     def illusion(self, index: int) -> bool:
         return self.mislead_caster(index) is not None

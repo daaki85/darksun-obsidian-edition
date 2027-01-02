@@ -1240,6 +1240,19 @@ class PassTests(unittest.TestCase):
         self.assertFalse(data.in_combat())
         ravlog.restore_layout()
 
+    def test_the_elder_brains_tank_is_named_and_breaks(self):
+        """Any attack on it runs the script that breaks it ("Shandra misses ? (16 vs 20+)", issue 2120). Another thing with a
+        picture that moves (kind 5) is in the way."""
+        ravlog.apply_layout()
+        self.addCleanup(ravlog.restore_layout)
+        g, ds = FakeGuest(), 0x4982
+        data = ravlog.RavGameData(g, ds)
+        for thing, obj in ((101, ravlog.ELDER_BRAIN_TANK), (22, 5167)):
+            g.mem[(data.load_seg + game.COMBATANTS_SEG) * 16 + game.COMBATANTS_OFF + thing * 3] = 5
+            struct.pack_into("<h", g.mem, ds * 16 + ravlog.RAV_THING_OBJECT + thing * ravlog.RAV_POSITION_SIZE, obj)
+        self.assertEqual([data.target_name(t) for t in (101, 22)], ["the Elder Brain's tank", game.SCENERY])
+        self.assertEqual([bool(data.breaks_at_once(t)) for t in (101, 22, -1)], [True, False, False])
+
     def test_stone_to_flesh_is_no_new_stone(self):
         """Stone to Flesh (78) frees by giving Petrified for no time: its record is left out of the effects the log
         goes by, so only the old stone's end is said. Flesh to Stone's (79) stays."""

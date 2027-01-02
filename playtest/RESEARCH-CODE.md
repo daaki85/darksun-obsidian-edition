@@ -398,6 +398,9 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   that checkout's `obsidian-edition/settings.json` (`"engine": "gog", "recompiled": false, "autosave": false`), then
   `loadsave.sh` and `xdotool key --window W F5`: the dice log's `Quick save: ... (the QUICK page, slot N)` line and the
   folder's SAVQ0N.SAV times show the slot written. A fresh `tools/build_all.sh MOD` (about 4 minutes) matches the helper first.
+- **The Loader held up, on purpose** ([log](logs/2027-01-02-round-five-faults.md)): `kill -STOP` on the dice log's pid, then `-CONT`, shows what it makes of a
+  change it didn't see (a load, a rest, experience). Shattered Lands' loads needed 14 seconds, Wake's 6. F2 opens LOAD with slot 1 chosen and Return loads it,
+  so copy the save over `SAVE01.SAV` first. F9 opens nothing with `"quick_save": false`.
 - **Two games at once** ([log](logs/2026-12-22-continual-lanterns.md)): one checkout allows one dice log, so the
   second game runs from a git worktree, with its own `PLAYTEST_WORK` and `PT_DISPLAY`. Put `game_dir` in that worktree's
   `obsidian-edition/settings.json`: without it the log panel comes up with no letters, date or buttons.

@@ -1724,12 +1724,16 @@ class GameData:
         """combatant_name for what a blow is struck at: SCENERY for a thing on the map with no name of its own (the
         arena's bone fence, a door), which the game strikes when it stands before the enemy."""
         from . import locks
-        name = self.combatant_name(combatant)
+        name = self.breaks_at_once(combatant) or self.combatant_name(combatant)
         if name != "?" or not 0 <= combatant < THINGS:
             return name
         kind = self.guest.read((self.load_seg + COMBATANTS_SEG) * 16 + COMBATANTS_OFF + combatant * 3, 1)
         obj = self.guest.read(self.ds * 16 + locks.THING_OBJECT + combatant * locks.THING_SIZE, 2)
-        return SCENERY if kind in (b"\0", b"\1") and any(obj) else name
+        return SCENERY if kind in (b"\0", b"\1", b"\5") and any(obj) else name  # (5: one with a picture that moves)
+
+    def breaks_at_once(self, combatant: int) -> str:
+        """The name of a thing that any attack breaks, whatever its d20 (the sequel's: RavGameData); "" for anything else."""
+        return ""
 
     def thing_name(self, thing: int) -> str:
         """The name of an item among the things on the map (the Bowyer's archery target, shot at as a foe is); "" for none."""

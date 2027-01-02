@@ -281,6 +281,16 @@ class AttackTests(unittest.TestCase):
         log.describe(self.attack(18, 8, 4, 5, 9, after_f1=9, hit_bonus=1))
         self.assertEqual(floated, [(0x29, "Miss")])
 
+    def test_a_thing_that_any_attack_breaks(self):
+        from unittest import mock
+        from dsloader import combatlog
+        log = make_game()
+        with mock.patch.object(log.game, "breaks_at_once", return_value="the Elder Brain's tank"), \
+                mock.patch.object(log.game, "combatant_name", return_value="?"):
+            line = log.describe(self.attack(5, 11, 2, 6, 10, after_f1=8, hit_bonus=-3))[0]
+        self.assertTrue(line.endswith("-> HIT (it breaks)"), line)
+        self.assertTrue(combatlog.shorten(line, combatlog.SHORT).endswith(" hits the Elder Brain's tank (it breaks)"))
+
     def test_a_miss_told_with_a_doubled_blow_floats(self):
         """The line on the check it brings comes after the attack's two: the miss floats all the same."""
         log, floated = make_game(), []
@@ -5308,6 +5318,7 @@ class LoadSeenTests(unittest.TestCase):
                     if not log._party_check(now=at[0]):
                         out += log.tracker.check(at[0])
             return out
+        look.at = at
         return look
 
     def test_levels_not_told_again_after_a_way_out(self):
@@ -5371,6 +5382,51 @@ class LoadSeenTests(unittest.TestCase):
             self.assertEqual(log._party_changed_at > at, load, later)
             self.assertEqual(not log._panel.log.lines, load, later)
             self.assertEqual(not log.itemwatch._started, load, later)
+
+    def test_a_load_whose_map_no_look_saw(self):
+        """The Loader held up while a later save of the same party was loaded: no look saw its map read, and its XP was paid
+        as a gain with the prime requisites' bonus, which the next save kept (issue 2122: Ashara +95,614). The clock tells,
+        in the save's area or another. What play, a fight, a road, a rest and a wait put on the clock meanwhile is no
+        load, and XP earned by then has its bonus."""
+        hour = 3600
+        for what, gone, region, held, fight, load in (
+                ("a later save", 9000, 3, 1, False, True), ("one in the same area", 9000, 2, 1, False, True),
+                ("one made soon after", 200, 2, 6, False, True), ("one from days later", 90 * hour + 700, 3, 6, False, True),
+                ("one loaded in a fight", 9000, 2, 6, True, True),
+                ("play", 9, 2, 6, False, False), ("a long hold", 90, 2, 60, False, False), ("a way out", 9, 3, 6, False, False),
+                ("a road", 4 * hour + 9, 3, 6, False, False), ("a rest", 8 * hour + 9, 2, 1, False, False),
+                ("a wait until dusk", hour + 2200, 2, 1, False, False), ("rounds of a fight", 240, 2, 3, True, False)):
+            with self.subTest(what):
+                log, clock, here = make_game(), [5000], [2]
+                log.guest.mem[SHEETS + game.SHEET_ABILITIES] = 18
+                log.game.region = lambda here=here: here[0]
+                log.game.in_combat = lambda fight=fight: fight
+                look = self._watched(log, clock)
+                self._xp(log, 264566, 9, 100)
+                self.assertEqual(look(5, 1), [])
+                look.at[0] += held
+                clock[0], here[0] = 5000 + gone, region
+                self._xp(log, 265566, 9, 100)
+                lines = look(10, 1)
+                self.assertEqual(lines, [] if load else ["XP gained:", "  Dag +1,100 XP (+100 bonus: Gladiator, STR 18)"])
+                self.assertEqual(struct.unpack_from("<I", log.guest.mem, SHEETS)[0], 265566 if load else 265666)
+                self._xp(log, 266666, 9, 100)  # (and what is earned after it)
+                self.assertTrue(look(2, 1)[1].endswith("bonus: Gladiator, STR 18)"))
+
+    def test_a_pass_held_up_as_a_save_loads_still_lets_it_settle(self):
+        """The pass that sees the load may have begun before it: the next one, LOAD_SETTLE later, tells nothing yet (played,
+        2027-01-02: "Ashara now 74/74 HP, was 80/80")."""
+        log, clock = make_game(), [5000]
+        look = self._watched(log, clock)
+        look(5, 1)
+        clock[0] = 9000
+        from unittest import mock
+        with mock.patch.object(log.game, "game_time", side_effect=lambda: clock[0]):
+            at = look.at[0]
+            self.assertTrue(log._party_check(at))
+            self.assertTrue(log._party_check(at + 6))
+            self.assertTrue(log._party_check(at + 8))
+            self.assertFalse(log._party_check(at + 6 + dicelog.LOAD_SETTLE))
 
     def test_someone_who_joins_keeps_the_panels_lines(self):
         log, clock = make_game(), [5000]

@@ -457,6 +457,9 @@ SEEN_SPEAKER = 12 * 16  # ... and one on the screen with it: a talk with replies
 FOLDER_AGAIN = 2.0  # seconds between two looks for the folder the running game plays from (_quick_pass)
 FOLDER_WAIT = 10.0  # ... and how long it is looked for before the player is told that quick saves are off
 ROAD_HOUR, READ_LEAST = 3600, 30  # (_another_saves_map: a road's hours are whole ones; seconds the clock may move besides: it stands still while a map is read)
+# (_load_missed) Game seconds the clock may go on by from one look to the next with no game loaded: READ_LEAST, a fight's round
+# and CLOCK_RUNS for each real second between them (it does 1.5); in a fight FIGHT_RUNS and a round a second
+CLOCK_RUNS, FIGHT_RUNS, FIGHT_ROUND = 2, 600, 60
 LOAD_SETTLE = 3.0  # seconds after the party changes (a game was loaded) when effects are not news
 DRESSER_RETRY = 30.0  # seconds before the party's figures are tried again when the game's files couldn't be read
 # Game seconds between looks past which the clock may be a load's: aging waits a look. (The sequel's caravan takes
@@ -907,6 +910,9 @@ class DiceLog:
         self._empty_lists_at: Optional[float] = None  # (the load whose empty item lists _empty_lists has given back)
         self._screen_seen: Optional[int] = None  # (quicksave.SCREEN_IS at _party_check's last look with no map being read)
         self._before_map: Optional[Tuple[int, int]] = None  # (... and the game's clock and the region then)
+        self._looked_at: Optional[float] = None  # (when that was, and whether in a fight: _load_missed)
+        self._fight_seen = False
+        self._missed_at: Optional[float] = None  # (when _load_missed told a load, until the next pass)
         self._map_read = False  # (a map was being read at _party_check's last look)
         self._map_save = False  # (... and it is known to be a saved game's)
         self._party_clock: Optional[int] = None  # (the game's clock at _party_check's last look: back means a game loaded)
@@ -4064,7 +4070,7 @@ class DiceLog:
         if clock is not None:  # (its own: _forget_undone_picks has read the clock this pass already)
             self._party_clock = clock
         joined = party != self._party and not self._map_loads() and not self._map_read  # (someone who came or left on the map)
-        if self._save_read(party != self._party or back, clock):  # (the same party loaded again: its clock goes back)
+        if self._save_read(party != self._party or back, clock, now):  # (the same party loaded again: its clock goes back)
             if back or not joined:
                 self._panel.log.clear()  # (the last game's lines are none of this one's)
                 self._panel.first = self._fight_at = None
@@ -4075,6 +4081,12 @@ class DiceLog:
             self._tally_drop()
             self.round_order = []  # (nor is the round in view its own: round_status, till one is rolled)
             self._spell_until = 0.0  # (nor a spell rolled before it the doing of hit points changed after)
+        if self._missed_at is not None and now != self._missed_at:
+            # (the pass that saw it may itself have been held up since its NOW was read, its LOAD_SETTLE gone by the next one:
+            # the save's hit points were told as wounds)
+            if self._party_changed_at == self._missed_at and now - self._missed_at >= LOAD_SETTLE:
+                self._party_changed_at = now
+            self._missed_at = None
         if now - self._party_changed_at < LOAD_SETTLE:
             if self.tracker:
                 self.tracker.reset()
@@ -4124,20 +4136,42 @@ class DiceLog:
         gone = now[0] - self._before_map[0]
         return gone % ROAD_HOUR > READ_LEAST or gone < ROAD_HOUR and now[1] == self._before_map[1]
 
-    def _save_read(self, known: bool, clock: Optional[int] = None) -> bool:
+    def _load_missed(self, place: Optional[Tuple[int, int]], now: float) -> bool:
+        """Whether a saved game was read in since the last look with its map's reading missed (MAP_LOADS lasts 0.04 to 0.6
+        seconds, and the Loader may be held up longer), by PLACE, the clock and the region at NOW: the clock moved on by
+        more than it runs in the time between the two looks (CLOCK_RUNS). Not a road's or a rest's whole hours, nor a wait
+        until an hour of the day, which ends on the hour. Up to 3.0.8 the later save's XP was paid as the party's gain,
+        with the prime requisites' bonus (issue 2122)."""
+        last, self._looked_at = self._looked_at, now
+        before, self._fight_seen = self._fight_seen, self.game.in_combat()
+        if last is None or place is None or self._before_map is None:
+            return False
+        spent, gone = max(now - last, 0.0), place[0] - self._before_map[0]
+        if gone <= 0:  # (back: _party_check sees that one by itself)
+            return False
+        if before or self._fight_seen:
+            return gone > FIGHT_RUNS + FIGHT_ROUND * spent
+        most = READ_LEAST + FIGHT_ROUND + CLOCK_RUNS * spent  # (a round: a fight's first or last, its flag seen or not)
+        return gone % ROAD_HOUR > most and place[0] % ROAD_HOUR > most
+
+    def _save_read(self, known: bool, clock: Optional[int] = None, now: float = 0.0) -> bool:
         """Whether a saved game was read in: KNOWN (_party_check's names and clock), or seen by the CLOCK (_another_saves_map),
         or by the party's XP changed over a map read straight from a window (LOAD): the same party's save with a
         later clock (up to 2.21.7 its XP was told as the party's own gain or loss at its next kill, a gain
         with the prime requisites' bonus on it). One known while its map is read is said again once the
-        map is there: the party's records are an older copy till then, for longer than LOAD_SETTLE."""
+        map is there: the party's records are an older copy till then, for longer than LOAD_SETTLE. One whose map's
+        reading no look caught: _load_missed."""
         if self._map_loads():
             self._map_read, self._map_save = True, self._map_save or known
             return known
         window, self._screen_seen = self._screen_seen == quicksave.WINDOW_UP, self.game._word(quicksave.SCREEN_IS)
         place = None if clock is None else (clock, self.game.region())
+        missed = self._load_missed(place, now)
+        if missed:
+            self._missed_at = now
         other, self._before_map = self._another_saves_map(place), place
         if not self._map_read:
-            return known
+            return known or missed
         known, self._map_read, self._map_save = known or self._map_save, False, False
         return known or other or window and self.tracker is not None and self.tracker.another_save()
 
@@ -5221,6 +5255,8 @@ class DiceLog:
         if held and not hit and not why:  # (what let a d20 too low hit)
             hit, why = True, held
         hit = hit and (not why or why == held)
+        if g.breaks_at_once(target_combatant):
+            hit, why = True, "it breaks"
         catch = None  # (Juggling: PROF_CATCH_T)
         if hit and not why and mode is not None and mode > 1:
             catch = self.proficient.caught(g, target_combatant, item_type)
