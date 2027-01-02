@@ -349,6 +349,9 @@ map. The blue labels show pictures from the other game. Use **Add SL** or
 - Wake of the Ravager supplies the **Giant**. Place him, select him and
   press **Edit** to change his name and fighting skills. Use **Scripts**
   to give him a conversation or make him attack.
+- Dark Sun Online: Crimson Sands supplies the **Dragon**, the wingless green one, if you have a copy of that game.
+  Press **Add Crimson Sands** and choose its folder. Its first and last versions both work. Place and edit him as you would the
+  Giant. Players without the game see a braxat in his place, with the name and numbers you gave him.
 
 ### Paint the Grey Isles
 

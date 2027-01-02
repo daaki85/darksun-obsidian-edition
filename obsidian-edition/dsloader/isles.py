@@ -4,7 +4,7 @@ import struct
 from functools import lru_cache
 from pathlib import Path
 
-from . import art, dataitems, game, icons, islesrules, ravager, ravdress, ravportraits
+from . import art, crimsonsands, dataitems, game, icons, islesrules, ravager, ravdress, ravportraits
 
 ROOT = Path(__file__).resolve().parents[1] / "art" / "grey-isles"
 # Object numbers, not picture numbers. SL object 84 wears picture 280.
@@ -39,6 +39,8 @@ MORE_FIGURES = {"heir-well": (78, 131), "survivor-well": (114, 131), "chief-gian
                 "cipac": (32, 131), "white-jaguar": (166, 521)}  # (the house guard with empty hands: the maze's prisoner)
 # Horrors of the silt and what hunts the floaters: on the records of the silt spawn's and the floater's.
 SILT_FIGURES = {"white-horror": (119, 523), "red-horror": (157, 523), "black-horror": (157, 523), "razorwing": (177, 422)}
+# Read from the player's own copy of Crimson Sands (crimsonsands.py). Its name in a layout is "ssi/dragon".
+BROUGHT = {"dragon": (151, 198)}
 ART_BASES.update(OUTER_FIGURES)
 ART_BASES.update(SILT_FIGURES)
 ART_BASES.update(MORE_FIGURES)
@@ -52,7 +54,7 @@ BEARERS = ("guard", "cipac", "silt-spearman", "silt-leader", "shaman", "druid", 
 BLOWS = {"red-horror": (9, 12, 5, 4, 10, 8), "black-horror": (7, 10, 4, 4, 9, 7), "white-horror": (10, 12, 5, 4, 12, 9),
          "razorwing": (7, 9, 4, 4, 8, 8), "silt-spawn": (7, 9, 4, 4, 8, 7), "wall-walker": (6, 9, 4, 4, 8, 7),
          "wood-golem": (11, 14, 6, 4, 13, 10), "obsidian-golem": (10, 13, 5, 4, 13, 10)}
-PLACED = {*BEARERS, *BLOWS}
+PLACED = {*BEARERS, *BLOWS, *BROUGHT}
 # Figures drawn lying down: placed on a bed or the ground, talked to from beside it, no shadow thrown (no_shadow).
 LYING = ("heir", "survivor")
 # The heir and Toma never leave their beds, so they only toss and turn: the frame and its wait, over and over,
@@ -84,7 +86,7 @@ LIMITS = {"level": (1, 30), "hp": (1, 32767), "ac": (-20, 10), "thac0": (-20, 20
 
 
 def base_object(stock, name):
-    return {**BASES, **ART_BASES}[name][stock.game == "wotr"]
+    return {**BASES, **ART_BASES, **BROUGHT}[name][stock.game == "wotr"]
 
 
 @lru_cache(maxsize=2)
@@ -106,8 +108,8 @@ def chunk(path, rav, source=6):
 
 
 def key(ref):
-    if ref["art"] == "ssi/giant":
-        return "giant"
+    if ref["art"] in ("ssi/giant", "ssi/dragon"):
+        return ref["art"][len("ssi/"):]
     name = ref["art"][len("grey-isles/"):]
     if name not in FIGURES or ref["art"] != "grey-isles/" + name:
         raise ValueError(f"Unknown creature art {ref['art']}")
@@ -263,6 +265,8 @@ def anchors(path, mtime):
 
 
 def bank(name, rav=False):
+    if name in BROUGHT:
+        return crimsonsands.points()
     # New SL poses have their own feet. Wake still uses the original banks.
     shared, own = (anchors(path, path.stat().st_mtime_ns) for path in (ROOT / "anchors.json", ROOT / "sl" / "anchors.json"))
     return shared[name] if name not in own or (rav and (ROOT / "wr" / name / "base.chunk").exists()) else own[name]
@@ -297,7 +301,7 @@ def no_shadow(data):
 
 
 def picture(name, part, rav):
-    data = chunk(f"*/{name}/{part}.chunk", rav)
+    data = crimsonsands.picture(part, rav) if name in BROUGHT else chunk(f"*/{name}/{part}.chunk", rav)
     count, = struct.unpack_from("<H", data, 4)
     if count != len(bank(name, rav)[part]):
         raise ValueError(f"Incomplete picture bank for {name}")
@@ -367,6 +371,8 @@ def build(imports, ref, change=False):
     name = key(ref)
     rav = imports.stock.game == "wotr"
     base_object(imports.stock, name)
+    if name in BROUGHT and not crimsonsands.find():
+        name = crimsonsands.STAND_IN
     part = "change" if change else "base"
     obj = imports.allocate(f"figure {name} {part}", creature=True)
     pic = imports.figures.setdefault((name, part), obj)

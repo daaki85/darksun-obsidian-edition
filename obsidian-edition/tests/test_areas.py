@@ -703,7 +703,7 @@ class AreaChecks:
                          {"silt-spawn", "silt-runner", "silt-spearman", "silt-leader", "wood-golem", "chief-giant",
                           "captain", "obsidian-golem", "jaguar", "white-jaguar", "braxat", "salt-trader", "survivor", "heir",
                           "heir-well", "survivor-well", "salt-guard", "cell-guard", "meorty", "court-guard",
-                          "white-horror", "red-horror", "black-horror", "razorwing"})
+                          "white-horror", "red-horror", "black-horror", "razorwing", "dragon"})
         for n, ref in imports.refs.items():
             name = isles.key(ref)
             rules = isles.profile(ref)
