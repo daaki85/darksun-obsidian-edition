@@ -24,3 +24,6 @@ Loader starts them, the dice log on. Memory edits for the test only, nothing sav
    missile slot and nothing else. The original gives every new thri-kreen the chatkcha alone (DSUN 67213h); the mod's choice swaps only the long sword (`weaponchoice.finish_new`).
 9. **A thief's tenth hit die** (`loadsave.sh fountain-user`): Jenna made a dwarf fighter 8 and thief 9, CON 20, 319,000 XP, in memory (never saved). The ambush's XP made the
    fighter 9 and the thief 11. The total was 25, the most 60 = (25 + 5 x 19 dice) / 2; with nine thief dice it would be 57.
+10. **After Daaki's card on a thri-kreen's first weapon** (the weapon chosen, beside the chatkcha): a thri-kreen fighter with the pick chosen has it in the right hand and the
+    chatkcha in the missile slot; one with the bow chosen has the bow in the missile slot, 20 arrows, and the chatkcha in the backpack. The dice log tells both. (On a fresh
+    start the mouse is DOSBox's only after a click with the X pointer over its window: `xdotool mousemove` there, then click.)
