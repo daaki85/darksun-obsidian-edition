@@ -81,9 +81,9 @@ Obsidian Edition 3.0.9 ([release notes](release-notes/v3.0.9.md)). With Dark Sun
 - **Fixed: the bow from the Rainbow spell** says it takes two hands in its box (Wake of the Ravager on Dark Sun Recompiled; its title and text are Recompiled's fix, its issue 563).
 - **Fixed: the message about a wrong folder** asked only for DSUN.EXE with GOG's DOSBox chosen, if Dark Sun Recompiled was installed too. It asks for what the chosen engine needs.
 
-**The manual after Codex's rule-by-rule review** (both games, branch `claude/manual-rule-findings`; issue #2099, its first 76 findings)
+**The manual after Codex's rule-by-rule review** (both games, branch `claude/manual-rule-findings`; issue #2099, its first 86 findings)
 
-- **Docs**: about seventy rules on the pages for kits, classes, weapon specs and magic are complete or clearer now: who else a rule covers, where it stops, and what differs
+- **Docs**: about eighty rules on the pages for kits, classes, weapon specs and magic and in the player's guide are complete or clearer now: who else a rule covers, where it stops, and what differs
   between the games. Among them: a gladiator can't become a grand master, a Battle Mage with a second class casts in no armour, a Wilderness Avenger gives up Cure Light Wounds,
   Mind Bar stops only spells and the two Dominations, and an enemy can save against Sanctuary.
 - **Docs: left as it was** until it is seen in play: whether Wake's Cloudkill and Blade Barrier heed a save. Where the game and not the manual is wrong, the manual keeps the rule.
