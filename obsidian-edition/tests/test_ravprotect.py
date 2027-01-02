@@ -165,7 +165,7 @@ class ProtectionTests(unittest.TestCase):
                         self.assertEqual(counts, bool(type_table()[typ * 15 + 0x0B] & 0x80))
                     if typ != ROBE:
                         self.assertEqual(other, 3)
-                for spell, against in ((5, True), (0xEB, False)):
+                for spell, against in ((5, True), (0xEB, False), (319, False), (320, True), (341, True), (342, False)):
                     got, si = self.save(mu, spell)
                     expect = max(l_plus, r_plus) + (cloak if want["cloak"] and cloak else 0) \
                         + (1 if robe == 2 or (robe == 1 and against) else 0)

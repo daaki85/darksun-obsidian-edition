@@ -740,10 +740,16 @@ def missile_to_hit(kid: int, kind: Optional[int], outdoors: bool) -> int:
     return int(kid == SCOUT and outdoors and kind in SCOUT_MISSILE_KINDS)
 
 
+def cast_spell(spell: int) -> bool:
+    """Whether SPELL is a wizard's or priest's, the game's or a new one, not a psionic power or a monster's own
+    (SAVE_SPELL)."""
+    return 0 <= spell <= SPELL_LAST or spell in NEW_WIZARD_SPELLS or spell in NEW_PRIEST_SPELLS
+
+
 def save(kid: int, spell: int) -> int:
     """Added to a saving throw against SPELL (KIT_SAVE): a Sentinel's -1 against a wizard's or
     priest's spell, a Myrmidon's -4 against a charm."""
-    if kid == SENTINEL and 0 <= spell <= SPELL_LAST:
+    if kid == SENTINEL and cast_spell(spell):
         return -1
     if kid == MYRMIDON and spell in CHARMS:
         return -4

@@ -285,7 +285,7 @@ Preservers can cast these from class level 3.
 
 | Spell | What it does |
 |---|---|
-| Acid Arrow | Does 2d4 acid damage, with no save. The acid does 2d4 more each round after that, for one round and one more for every three levels. |
+| Acid Arrow | Does 2d4 acid damage, with no save. The acid does 2d4 more in each round after that, one round for every three levels. |
 | Blur | Attackers have −2 to hit you, and you have +1 on saves, for three rounds and one more per level. |
 | ***Cat's Grace*** | Adds 1d8 DEX to a thief, 1d4 to a priest and 1d6 to anyone else, up to 24, for an hour per level. With several classes, the best die counts. A second casting replaces the first. |
 | Detect Invisibility | Lets you see invisible creatures, for five rounds per level. |

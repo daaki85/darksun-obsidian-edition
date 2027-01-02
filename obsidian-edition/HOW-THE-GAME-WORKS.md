@@ -446,7 +446,7 @@ number of uses, called charges:
 | No Attack (Stinking Cloud) | Can't attack or cast harmful spells |
 | No spell use, Feeblemind | Can't cast spells. Feeblemind also makes INT and WIS 3, and nothing ends it (the mod: it stops psionic powers too, and Heal cures it and brings INT and WIS back) |
 | Blind | AC 4 worse, −2 initiative, can't cast spells that need sight |
-| Acid (Acid Arrow) | Meant to do 2d4 acid damage at the start of each round, but it never does any after the first hit (the mod: [it does](GAME-BUGS.md#spells-and-psionics)) |
+| Acid (Acid Arrow) | 2d4 acid damage as each of its turns starts, but none if it can take no turn (the mod: [at the start of each round](GAME-BUGS.md#spells-and-psionics)) |
 | Poisoned | Fatal: a failed save against a deadly poison kills at once (1000 damage), in a fight too |
 | Cloak of Fear | Whoever hits the wearer has Cause Fear cast on them, once |
 

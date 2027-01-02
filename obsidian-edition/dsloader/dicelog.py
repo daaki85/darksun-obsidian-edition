@@ -152,7 +152,7 @@ SPELL_DURATION_RETURN = bytes.fromhex("83c406660fbfc0665a66")
 # makes its time rounds as charges and spends one at each round's start)
 CHARGE_USED_RETURN = bytes.fromhex("83c4048946fe8b4608")
 ACID = 1
-ROUND_SECONDS = 60  # (DSCLOG's ACID_ROUNDS: an Acid's time in rounds, 1 a started minute, at most 127)
+ROUND_SECONDS = 60  # (DSCLOG's ACID_ROUNDS: an Acid's time in rounds, its full minutes, at most 127)
 # A confused creature's turn (its routine's first argument is the creature): d10, 1 it runs
 # off, 2-6 it does nothing, 7-9 it fights for a side picked with a d2 (as a berserk creature
 # always does), 10 it acts normally
@@ -5970,9 +5970,11 @@ class DiceLog:
                 return [f"    {g.spell_name(spell)} lasts {game.game_time(units)}" + (f" ({dice[2:]})" if dice else "")]
             by = self._by_level(level, how, sum(faces) if fixed else None)
             if acid:
-                rounds = min(max(-(-units // ROUND_SECONDS), 1), 0x7F)
+                rounds = min(units // ROUND_SECONDS, 0x7F)
+                if not rounds:
+                    return []
                 return [f"    {g.spell_name(spell)} burns {rounds} round{'' if rounds == 1 else 's'} more, "
-                        f"2d4 at the start of each ({game.game_time(units)}: {by}{dice})"]
+                        f"2d4 at the start of each (caster level {level}: 1 for every 3 levels)"]
             return [f"    {g.spell_name(spell)} lasts {game.game_time(units)} ({by}{dice})"]
         charges = g.spell_charges(spell, level, sum(faces))
         if charges is not None:  # lasts until used up (blows taken, images struck...)

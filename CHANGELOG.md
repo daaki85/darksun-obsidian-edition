@@ -18,6 +18,14 @@ merged, that heading becomes "## Pull request #N (merged DATE)", with "merged
 DATE" a link to the pull request. A release's entry starts with the line
 "Obsidian Edition X", its release notes linked after it in brackets.
 
+**Acid Arrow burns once a round** (both games, branch `claude/acid-arrow-burns`, for the release after 3.0.9; issue #2099, finding 160)
+
+- **Fixed: Acid Arrow** burns 2d4 in each round after the hit, one round for every three caster levels, as in the *Player's Handbook*. The game's own burn at the start of the target's turn and the
+  mod's at the start of the round both counted, and the mod's went on for a round too many: an 11th-level caster's arrow could burn eight times instead of three.
+- **Fixed: a Sentinel's −1 and the Ashen Robe's +1** on saves against spells count for the spells the mod adds too, such as Spook and Fogbolt.
+- **Docs**: what the game's Acid does without the mod, put right on four pages.
+- **Dev**: new DSCLOG and DSCLOG2 (`ACID_ROUNDS`, `SAVE_SPELL`); a patch of each program, `acid_turn`.
+
 **Cloudkill and Blade Barrier by the book** (both games, branch `claude/cloudkill-blade-by-book`, for the release after 3.0.9; Daaki's picks, 2027-01-02; issue #2099, findings 70 and 71)
 
 - **Changed: Cloudkill** has the *Player's Handbook*'s levels: below 5 no save and death, 5 a save at −4 or death, 6 a save or death, above 6 the whole 1d10 each round with no save. Before, it
