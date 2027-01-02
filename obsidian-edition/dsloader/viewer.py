@@ -825,7 +825,12 @@ class Viewer:
                                             "At night, a wall keeps whoever stands behind it in the dark (needs Full color light, and "
                                             "Richer map colors)", variable=self.recompiled_relief, command=self._options_changed)
         relief.pack(anchor="w", pady=(4, 0))
-        self.wide_controls: List[tk.Widget] = [glide, light, lift, rich, sun, relief]  # (greyed out with the wide view off: _wide_controls_state)
+        self.recompiled_hd2d = tk.BooleanVar(value=settings.get(launch.HD2D_SETTING) is True)
+        hd2d = ttk.Checkbutton(part, text="HD-2D view, by ElWardoLoco: walls and trees stand up in 3D, and you see the map from an angle. "
+                                          "F7 changes the angle. The first start with it takes up to two minutes longer.",
+                               variable=self.recompiled_hd2d, command=self._options_changed)
+        hd2d.pack(anchor="w", pady=(4, 0))
+        self.wide_controls: List[tk.Widget] = [glide, light, lift, rich, sun, relief, hd2d]  # (greyed out with the wide view off: _wide_controls_state)
         self.light_controls: List[tk.Widget] = [lift, rich, sun, relief]  # (and with the full color light off)
         self.recompiled_zoom = self._choice_row(part, "Map zoom at the start", ZOOM_CHOICES,
                                                 settings.get(launch.ZOOM_SETTING))
@@ -843,6 +848,13 @@ class Viewer:
         ttk.Checkbutton(part, text="Show FPS: shows the frames per second in the corner of the picture. F12 turns "
                                    "it on or off while you play.",
                         variable=self.recompiled_fps, command=self._options_changed).pack(anchor="w", pady=(6, 0))
+        self.recompiled_stereo = tk.BooleanVar(value=settings.get(launch.STEREO_SETTING) is not False)
+        ttk.Checkbutton(part, text="Stereo sound: you hear attacks and spells from their side of the picture. Those "
+                                   "farther away are quieter.", variable=self.recompiled_stereo,
+                        command=self._options_changed).pack(anchor="w", pady=(6, 0))
+        self.recompiled_echo = tk.BooleanVar(value=settings.get(launch.ECHO_SETTING) is not False)
+        ttk.Checkbutton(part, text="Underground echo: sounds echo a little in caves, tunnels and sewers",
+                        variable=self.recompiled_echo, command=self._options_changed).pack(anchor="w", pady=(4, 0))
         # the MT-32's ROMs (launch.MT32_SETTING) and the GUS patches (launch.GUS_SETTING): either
         # music, from the player's own files
         self.mt32_roms = settings.get(launch.MT32_SETTING) if isinstance(
@@ -1021,7 +1033,8 @@ class Viewer:
         program reads its own switches as it starts."""
         waits = {str(var) for var in (self.engine, self.steady_pace, self.sl_interface, self.recompiled_wide,
                                       self.recompiled_glide, self.recompiled_light, self.recompiled_lift,
-                                      self.recompiled_rich, self.recompiled_sun, self.recompiled_relief, self.recompiled_fps, self.recompiled_full_log,
+                                      self.recompiled_rich, self.recompiled_sun, self.recompiled_relief, self.recompiled_hd2d, self.recompiled_stereo, self.recompiled_echo,
+                                      self.recompiled_fps, self.recompiled_full_log,
                                       *(var for key, var in self.content_vars.items() if key in launch.WAITING))}
         under_a_heading = {str(var) for var in (self.combat_log_level, self.floating_text, self.game_speed, self.picture)}
         for part in self.sections.values():
@@ -1293,10 +1306,11 @@ class Viewer:
         for var in (self.monster_info, self.starting_gear, self.strong_spells, self.death_rules, self.species_enemy, self.proficiencies, self.steady_pace,
                     self.hit_chance, self.hit_hover, self.aoo_count, self.night_tint, self.move_back, self.quick_save, self.autosave,
                     self.sl_interface, self.recompiled_wide, self.recompiled_glide, self.recompiled_light, self.recompiled_lift, self.recompiled_rich, self.recompiled_sun,
-                    self.recompiled_relief,
+                    self.recompiled_relief, self.recompiled_stereo, self.recompiled_echo,
                     self.tell_new_release):
             var.set(True)
         self.recompiled_fps.set(False)
+        self.recompiled_hd2d.set(False)
         self.recompiled_full_log.set(False)
         self._wide_controls_state()  # (the wide view on again: its controls with it; a variable set here runs no command)
         self.recompiled_zoom.set(self._labelled(ZOOM_CHOICES, ""))
@@ -1340,6 +1354,8 @@ class Viewer:
         dice log is attached, else Shattered Lands'."""
         from . import ravlog
         if isinstance(self.dice, ravlog.RavDiceLog):
+            if not self.dice.attached and self.ds is not None and self.dice.guest.ds != self.ds:
+                self.dice.know_game(self.ds)  # (another Loader follows the game: its records read right all the same, #2100)
             return ravlog.RavGameData(self.dice.guest, self.ds, self._rules() & ~self.dice.rules_held)
         return game.GameData(self.guest, self.ds, self._rules())
 
@@ -2349,7 +2365,8 @@ class Viewer:
                   launch.WIDE_VIEW_SETTING: self.recompiled_wide.get(), launch.GLIDE_SETTING: self.recompiled_glide.get(),
                   launch.LIGHT_SETTING: self.recompiled_light.get(), launch.LIFT_SETTING: self.recompiled_lift.get(),
                   launch.RICH_SETTING: self.recompiled_rich.get(), launch.SUN_SETTING: self.recompiled_sun.get(),
-                  launch.RELIEF_SETTING: self.recompiled_relief.get(),
+                  launch.RELIEF_SETTING: self.recompiled_relief.get(), launch.HD2D_SETTING: self.recompiled_hd2d.get(),
+                  launch.STEREO_SETTING: self.recompiled_stereo.get(), launch.ECHO_SETTING: self.recompiled_echo.get(),
                   launch.ZOOM_SETTING: ZOOM_CHOICES.get(self.recompiled_zoom.get(), ""),
                   launch.RIM_SETTING: RIM_CHOICES.get(self.recompiled_rim.get(), ""),
                   launch.FPS_SETTING: self.recompiled_fps.get(), launch.FULL_LOG_SETTING: self.recompiled_full_log.get(),

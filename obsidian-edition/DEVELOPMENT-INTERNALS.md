@@ -498,8 +498,8 @@ names. So the gap holds code, `SPEC_OF_SHEET`, `FIG_OF` and `GHOST_DRAW` (1,424 
 there takes their place: move one of them out first.
 
 **Now** (the committed build's figures: `test_dsclog2_room` fails when this page gives another's):
-`IMAGE_END` 63,312, so 2,224 bytes of the segment free, 176 past `MARGIN`; `UMB_NEED` 8,138 paragraphs of the 8,182 (`UMB_PLAIN`) and `UMB_KEPT` 8,421 of the 9,718 (`UMB_ROOM`);
-the tail 65,504 bytes of its own 65,536, so 32 free. The segment and the tail's own 64 KB are the nearest limits, then `UMB_NEED`: 44 paragraphs, 704 bytes, for both together. A port that needs more of the segment
+`IMAGE_END` 63,344, so 2,192 bytes of the segment free, 144 past `MARGIN`; `UMB_NEED` 8,141 paragraphs of the 8,182 (`UMB_PLAIN`) and `UMB_KEPT` 8,424 of the 9,718 (`UMB_ROOM`);
+the tail 65,520 bytes of its own 65,536, so 16 free. The segment and the tail's own 64 KB are the nearest limits, then `UMB_NEED`: 41 paragraphs, 656 bytes, for both together. A port that needs more of the segment
 moves a table or a routine to the tail first.
 
 **To make room for a port**: put a table or buffer that only a few routines read in the tail (a
@@ -958,6 +958,9 @@ variable set by hand, else by its `dsun.ini`, else by its built-in default.
 | Richer map colors off | `DS_WIDE_RICH=0` | |
 | Moving shadows off | `DS_WIDE_SUN=0` | |
 | Lifelike light off | `DS_WIDE_RELIEF=0` | |
+| HD-2D view | `DS_HD2D=2` (the camera it starts with, 1 to 5) | |
+| Stereo sound off | `DS_SOUND_STEREO=0` | `stereo=0` |
+| Underground echo off | `DS_SOUND_ECHO=0` | `echo=0` |
 | Map zoom at the start | `DS_WIDE_ZOOM` (2-5) | `zoom=` (the last zoom) |
 | Wake of the Ravager's map edge | `DS_RAV_RIM_HZ` (20 or 15) | |
 | Show FPS | `DS_FPS=1 since T`, or `0 since T` when clicked off again. T is when the box was last clicked (`launch.FPS_SINCE`); F12 in the game goes over it until the next click. Clicked off, it leaves a `DS_FPS` set by hand as it is | `fps=1` |
@@ -1447,7 +1450,7 @@ a long hold cuts out the sound. So while the gate holds the game still (`ItemGat
 between two lists during its wait (dragged in the inventory, given away). So every change to the lists is worked out from what is
 read while the gate is held: `ring.held` holds it, then reads. The helpers that write the lists (`ring.unlink`,
 `pickpocket.party_list`, `_take`, `_link`, `npcitems.add_to`, `buyback.to_pack`) read again, whatever the caller passes in. A step
-that runs every pass (the spell arrows' strays, Semyon's Thornwall) looks first without the gate, and holds it only with something to
+that runs every pass (the spell arrows' strays, Semyon's Spellthorn) looks first without the gate, and holds it only with something to
 do.
 
 **Hold it before what can't be done twice** (`itemgate.hold`), so that a refusal leaves nothing half done: before Pick Pockets' d100,
@@ -1703,7 +1706,7 @@ room for 16 yes-or-no answers.
 | Flags | What |
 |---|---|
 | 396 | Kraxis appeared with Dragonsbane (`kraxis.py`) |
-| 756-758 | Semyon's shipment: told of, Thornwall put on the rack, a party member carrying it (`semyon.py`) |
+| 756-758 | Semyon's shipment: told of, Spellthorn put on the rack, a party member carrying it (`semyon.py`) |
 | 759 | a party member killed Scar in the arena (the champions' bout due) |
 | 760-763 | the pens' defiler: met, friendly, cold, his scrolls and gear given (`kalzith.py`) |
 | 764-765 | Semyon: placed in the pens, met (`semyon.py`) |

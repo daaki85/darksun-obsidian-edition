@@ -13,6 +13,7 @@ In **Readable layout**, each line starts with the result. `● Gerakis hits Aren
 Turn on **Show details** to see how the game worked out the result.
 To read the lines as they appear in **Save...** and in reports, turn off **Readable layout**.
 Events start on the left. Results start two spaces in and details four spaces in.
+With **Show details** off you don't see those details. At the end of a fight, each member's part is one of them.
 
 The tables below explain the lines as they stand without **Readable layout**. In the examples, X acts on Y. What comes after an arrow is the result.
 
@@ -40,14 +41,15 @@ The tables below explain the lines as they stand without **Readable layout**. In
 | `(The Loader blocked a faulty change to the game's memory: ...)` | The Loader refused to make an unsafe change. Please put this line in a report. |
 | `Loader error in the dice log: ...; it carries on` | The log may have a gap here. Please report it if it comes back. `(12 rolls came too fast to record)` is a gap too. |
 
-If an item vanishes in either game, the log warns you: `Obsidian Dagger is gone from Ar'Anda's left hand: ... An item report is saved in ...`. The line names the item's last place and the file. Please [send us the report](SAVES.md#crash-freeze-and-item-reports).
+If an item vanishes in either game, the log can warn you: `Obsidian Dagger is gone from Ar'Anda's left hand: ... An item report is saved in ...`. The line names the item's last place and the file. Please [send us the report](SAVES.md#crash-freeze-and-item-reports).
+If most of your items vanish at once, the Loader can take it for a loaded game and say nothing. Please tell us about that too.
 
 ## Fights
 
 | Line | Meaning |
 |---|---|
 | `Round 2: K'ratchek 32, Cermak 31, Cilla 30, Gerakis 26, Slig 26` | A new round, and the order everybody acts in, highest first. Above the log, the same names stand under Now, Still to act, Done and Down. The details show each [initiative](PLAYER-GUIDE.md#initiative), such as `Gerakis 26 = 20 + 6 (0-9 roll), tie broken by 38 (0-199 roll)`. If logging begins in the middle of a fight, some rolls are missing. When the log doesn't know the round, the line begins with `Initiative:`. |
-| `    Skel. Warrior 30 = 30 for surprise, no roll` | In Wake of the Ravager, enemies who surprise the party don't roll in the first round. They count as 30 and win ties. |
+| `    Skel. Warrior 30 = 30 for surprise, no roll` | In Wake of the Ravager, enemies who surprise the party don't roll in the first round. Each has 30 plus its DEX adjustment, and wins ties. |
 | `Rounds 4-5 go by at once: no one in the fight can act` | Nobody could act, so the game played these rounds at once. The next list shows the order now. |
 | `X attacks Y with Long Sword +1 (1d8+1): d20 = 14, needs 12+ (45%), hits AC 1, target AC 3 -> HIT` | The sword does one eight-sided die plus 1. The roll of 14 is more than the 12 needed, so it hits. It would have hit even armour class (AC) 1, which is harder than the target's 3. |
 | `    THAC0 19, +1 Blessed, +2 STR, +1 weapon = 15` | How the attacker got to a THAC0 of 15, the roll needed to hit AC 0. Every bonus lowers it. Take the target's AC off it, and you have the roll needed here. See [hitting](PLAYER-GUIDE.md#hitting). |
@@ -64,18 +66,18 @@ If an item vanishes in either game, the log warns you: `Obsidian Dagger is gone 
 | `    X makes an extra attack with the double spear on Z, beside Y (weapon spec: for 1 less damage)` | One more attack this round, on a second enemy. It does 1 less damage. |
 | `    X twirls the double spear: Y is at -1 to hit and damage this round and the next` | The first attack with a double spear on an intelligent enemy. Its attacks name `the double spear's twirl` while it lasts. |
 | `    THAC0 ... . AC 5, 1 better as Y parries with the lotulis = 4` | Y is specialized in the lotulis, so a melee attack meets a better AC. A Swashbuckler who chose the dagger parries with it the same way. |
-| `Y's saving throw vs a stinkpot from X (paralysis/poison/death): d20 = 7, needs 14 (35% to save) -> failed: nauseated` | Whoever is hit by a [stinkpot](PLAYER-GUIDE.md#stinkpots) is nauseated, unless they save. A helpless target gets no save. |
-| `    X's stinkpot bursts on Y: undead, unaffected` | Undead and creatures immune to poison don't feel it. |
+| `Y's saving throw vs a stinkpot from X (paralysis/poison/death): d20 = 7, needs 14 (35% to save) -> failed: nauseated` | Whoever is hit by a [stinkpot](PLAYER-GUIDE.md#stinkpots) is nauseated, unless they save or are immune. A helpless target gets no save. |
+| `    X's stinkpot bursts on Y: undead, unaffected` | Undead and creatures immune to poison are never nauseated, but the pot's damage counts. |
 | `    X's stinkpot: Y is nauseated, -2 to hit for 1d3+1 = 2 + 1 = 3 rounds` | Y's attacks are 2 worse for three rounds. |
 | `    K'ratchek (a thri-kreen of the 7th level or higher) tries to dodge a missile: d20 = 11, needs 9+ -> dodged: no damage` | The missile would have hit. Thri-kreen of level 7 or higher dodge one on a 9 or more. |
-| `    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)` | The target can't move, so the attack hits whatever the roll. It gets no save against poison either, and the poison's damage can come a little later. |
+| `    Paralyzed: the attack hits automatically, for normal damage (AD&D's rule for a held target)` | The target can't move, so the attack hits whatever the roll, unless a mirror image takes the blow. The target gets no save against poison either, and the poison's damage can come a little later. |
 | `  Y takes 10 from Poison (10 damage) and 6 from the hit, now 9/30 HP` | The poison and the blow both did damage, and one line tells what is left. |
 | `Mistra dances: d20 = 3, needs 18 or less (DEX 22 -4) -> +1 to hit and damage, AC 1 better for 15 rounds` | The dance worked. The line shows its bonuses and how long they last. |
 | `Halton fights wild: d20 = 9, needs 11 or less (CON 15 -4) -> 1 more melee attack a round and +3 damage, -3 to hit and AC 3 worse (10 at worst) for the fight` | Wild Fighting worked. Its penalties come whether it works or not. |
 | `Mistra dances: d20 = 20, needs 18 or less (DEX 22 -4) -> stumbles: -1 to hit and damage, AC 1 worse for 3 rounds (d8 = 3)` | The dance failed, and it brings penalties instead. `Mistra's dance is over` comes when they end. |
-| `Chosen with Tab: Guard (50 HP), needs 14+ (35%) - Enter attacks it` | The enemy you chose, its hit points and your chance to hit it. Enter attacks it. The chance can be better from behind, or for an arrow with [Strong Draw](CHARACTERS.md#proficiencies). |
+| `Chosen with Tab: Guard (50 HP), needs 14+ (35%) - Enter attacks it` | The enemy you chose, its hit points and your chance to hit it. [Enter attacks it](PLAYING-WITH-THE-MOD.md#choosing-an-enemy-tab-and-enter). The chance can be better from behind, or for an arrow with [Strong Draw](CHARACTERS.md#proficiencies). |
 | `Look: Mountain Stalker: HP 38/60, AC 4, THAC0 11, chaotic evil.` | What the eye shows of a monster in a fight: health, defence, attack score and alignment. |
-| `Seneca walks out of Templar's reach: an attack of opportunity (1 more this round)` | Seneca walked away from an enemy, and the enemy strikes for free. It can do that once more this round. Shooting or fighting bare-handed beside an enemy brings the same. |
+| `Seneca walks out of Templar's reach: an attack of opportunity (1 more this round)` | Seneca walked away from an enemy, and the enemy strikes for free. It can do that once more this round. [Shooting at someone else or fighting bare-handed](PLAYER-GUIDE.md#moving-in-a-fight) beside an enemy can bring one too. |
 | `Seneca, on Guard, strikes Templar as it steps into reach` | Seneca was on Guard and strikes the first enemy who steps close. |
 | `Squares in reach: hidden (R shows them)` | **R** shows or hides the squares you can reach. |
 | `F10: Ester's move taken back (can walk again)` | The move is undone, and Ester can walk again from where the turn began. |
@@ -89,10 +91,10 @@ A bonus from a [kit](KITS.md) has the kit's name, such as `+1 Healer`. An Arcani
 | Line | Meaning |
 |---|---|
 | `Shocking Grasp damage: 1d8 = [5] +10 = 15 (1d8 + 1 for each caster level: 10 at caster level 20, which counts as 10)` | The die, plus 1 for each of the caster's levels. The damage stops growing at level 10. |
-| `Lex's Magical Stone at Zombie: attack d20 = 9, needs 12+ (45%) (THAC0 16, +1 DEX; target AC 3) -> MISS: the spell does nothing and the 7 damage rolled is lost` | This spell needs an attack roll. It missed, so the damage rolled before it is lost. |
+| `Lex's Magical Stone at Zombie: attack d20 = 9, needs 12+ (45%) (THAC0 16, +1 DEX; target AC 3) -> MISS: the spell does nothing and the 3 damage rolled is lost` | This spell needs an attack roll. It missed, so the damage rolled before it is lost. |
 | `  Slig takes 15 from Shocking Grasp, now 3/18 HP` | What the spell really did, after saves and protection, and the HP left. |
 | `    Blur lasts 23 rounds (caster level 20: 1 for each caster level = 20 + 3 from the dice; dice 3d1)` | How long the effect lasts: one round for each of the caster's levels, and 3 more. |
-| `    Stoneskin has 7 charges (caster level 9: 1 for each 2 caster levels = 4 + 3 from the dice; dice 1d4 = [3])` | Some effects last for a number of uses, not for a time. This one stops seven blows. See [Magic](MAGIC.md). |
+| `    Stoneskin has 7 charges (caster level 9: 1 for each 2 caster levels = 4 + 3 from the dice; dice 1d4 = [3])` | Some effects last for a number of uses, not for a time. This one can stop seven blows, but fire and other magic use up charges too. See [Magic](MAGIC.md#wizard-spells). |
 | `    Acid Arrow burns 3 rounds more, 2d4 at the start of each (...)` | The first hit is over, and three more rounds of acid follow. |
 | `    Acid on Slig: 2d4 = [3 + 1] = 4 acid damage` | One of those later rounds. Lines like it tell how many images or charges are left of other spells. |
 | `    Stoneskin on Celgor: the blow stopped, one charge used, 5 left` | A charge stopped this hit. Five remain. |
@@ -128,7 +130,7 @@ A bonus from a [kit](KITS.md) has the kit's name, such as `+1 Healer`. An Arcani
 | `X gives Blessed to Y, Z: +1 to hit, +1 on saves` | Both get the effect. `Blessed ends on Y` comes when it's over. |
 | `X gives Paralyzed to Y, in place of the one it had: ...` | The new effect takes the old one's place. |
 
-On a save, a 1 always fails and a 20 always works. Some targets get no roll: `none allowed (cannot save) -> failed` and `not needed (saves automatically) -> saved`. A save can stop the damage or halve it, as in `saved: half damage, 19 of 38`. The HP line shows what was really lost. A cloud asks for another save each round, and its line names no caster.
+On a save, a 1 always fails and a 20 always works. But sometimes no save is allowed, and then even a 20 fails: `none allowed (cannot save) -> failed`. Some targets don't need to roll: `not needed (saves automatically) -> saved`. A save can stop the damage or halve it, as in `saved: half damage, 19 of 38`. The HP line shows what was really lost. A cloud asks for another save each round, and its line names no caster.
 
 ## Checks, thief skills and searches
 
@@ -136,7 +138,7 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 |---|---|
 | `X DEX check: d20 = 9, needs 16 or less (DEX 16) -> success` | The roll must be no higher than the score. A 20 always fails. |
 | `Daaki CHA check: 0-19 = 15, needs 16 or less (CHA 20 - 4) -> success` | A check in the story. This one takes 4 off Charisma, and its roll starts at 0. |
-| `Daaki shoots at the archery target (15 squares from the target, 8 from the Bowyer): 0-20 = 2, needs under 14 (DEX 21 - 15 / 2), or 4 or less for the centre -> the centre: the Bowyer's reward, 6 Arrows +2` | A shot into the centre earns the Bowyer's reward, once a game. Stand more than 13 squares from the target and within 25 of the Bowyer. |
+| `Daaki shoots at the archery target (15 squares from the target, 8 from the Bowyer): 0-20 = 2, needs under 14 (DEX 21 - 15 / 2), or 4 or less for the centre -> the centre: the Bowyer's reward, 6 Arrows +2` | A shot into the centre earns the Bowyer's reward, once a game. Stand more than 13 squares from the target and less than 25 from the Bowyer. |
 | `Cilla tries to open locks: d100 = 35, needs 42 or less -> success` | A roll of 42 or less opens the lock, so the chance is 42%. **Show details** explains where the 42 comes from. |
 | `Cilla tries to climb walls: d100 = 40 -> failure (an effect stops it)` | An effect on Cilla rules the skill out, whatever the roll. |
 | `Zulak uses Graft Weapon: power check d20 = 14, needs 11 or less -> it fails` | The power works on an 11 or less. A failure still costs half the points. The details show where the number comes from. |
@@ -154,15 +156,15 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 | `Darok has learned Identify Weakness.` | A new level brought a [proficiency](CHARACTERS.md#proficiencies). |
 | `Darok uses Identify Weakness: d20 = 7, needs 12 or less (WIS 14 - 2) -> double damage and -4 to hit in round 1` | A proficiency's check as a fight starts. `x2 Identify Weakness` then stands on the damage lines of the first round. `-> fails` means that it does nothing in this fight. |
 | `Zombie's save against paralysis: d20 = 3, needs 12+ -> failed, enraged this fight: 2 worse to hit, AC 1 worse, +1 damage` | A gladiator taunted Zombie, and it lost its temper. |
-| `Cilla uses Tumbling: d20 = 9, needs 17 or less (DEX 17) -> AC 4 better against Zombie's attack` | A thief who hasn't acted yet dodges the first attack of the round. |
+| `Cilla uses Tumbling: d20 = 9, needs 17 or less (DEX 17) -> AC 4 better against Zombie's attack` | A thief who hasn't acted yet has an AC 4 better against the first melee attack of the round. The attack can still hit. |
 | `Cilla uses Close-quarter Fighting: d20 = 9, needs 17 or less (DEX 17) -> +2 to hit this fight with fists and piercing or bludgeoning melee weapons` | A thief's check as a fight starts indoors or underground. `+2 Close-quarter Fighting` then stands among the bonuses of Cilla's attacks. |
-| `    Juggling: d20 = 9, needs 15 or less (DEX 17 - 2) -> caught, no damage` | A dart, chatkcha, sling stone or dagger would have hit the thief. The attack's line above it ends in `miss (Juggling)`. |
+| `    Juggling: d20 = 9, needs 15 or less (DEX 17 - 2) -> caught, no damage` | A dart, chatkcha, thrown dagger, sling stone or staff sling pot would have hit the thief. The attack's line above it ends in `miss (Juggling)`. |
 | `Jenna uses Tend Wounds: d20 = 3, needs 12 or less (WIS 14 - 2) -> heals 3d3 each: Lex +9, Wulf +2` | A Seeker or a Rescuer treats the party after a fight. |
-| `Sirrus uses Harness Subconscious: d20 = 9, needs 13 or less (WIS 14 - 1) -> wakes with 60 PSP, 10 more than a rest gives` | A psionicist's check after a rest. Meditative Focus is rolled at the same time, and `+ 1 Meditative Focus` then stands in the line of each power's score. |
+| `Sirrus uses Harness Subconscious: d20 = 9, needs 13 or less (WIS 14 - 1) -> wakes with 60 PSP, 10 more than a rest gives` | A psionicist's check after a rest. Meditative Focus has a separate check at the same time. If it succeeds, a bonus such as `+ 1 Meditative Focus` stands in the line of a power's score. |
 | `Sirrus uses Power Manipulation: d20 = 6, needs 12 or less (INT 16 - 4) -> 3 more damage dice for 5 more PSP` | A psionicist's power worked, and this check gave it more damage dice. |
 | `Taru becomes a wyvern, healed 12 HP: d6 = 4, 40% of the 30 lost (2 left today)` | The druid changes shape and gets back 40% of the lost HP. Two changes are left today. |
 | `  Daaki moves silently to get away: d100 = 12, needs 55 or less -> success` | The theft failed, but nobody noticed. Daaki may try again. |
-| `Cilla fast-talks Tobrian: d20 = 9, needs 10 or less (CHA 13, Tobrian's WIS 17 -3) -> talks their way out of it` | A caught thief tries to talk their way out of trouble. The roll must be no higher than Charisma, less what a wise listener takes off it. |
+| `Cilla fast-talks Tobrian: d20 = 9, needs 10 or less (CHA 13, Tobrian's WIS 17 -3) -> talks their way out of it` | A caught thief tries to talk their way out of trouble. The roll must be no higher than the thief's Charisma, which the listener's INT and WIS and the thief's kit [can raise or lower](PLAYER-GUIDE.md#fast-talking). |
 | `Cilla tries to open locks: d100 = 40 -> failure (Cilla already failed this lock, and can try again after gaining a thief level)` | Let another thief try, or come back after Cilla's next thief level. |
 | `Tezral hides in shadows: d100 = 21, needs 27 or less (54, halved in daylight) -> hidden` | Daylight halved the chance before the roll. |
 | `Cilla sneaks past Merzol to his hay, hiding in shadows: d100 = 42, needs 50 or less (50, not halved in daylight for the Elven Shadow-walker) -> hidden` | Cilla, the thief of [the ready-made party](CHARACTERS.md#the-ready-made-party), keeps her full chance to hide in daylight. |
@@ -200,8 +202,8 @@ On a save, a 1 always fails and a 20 always works. Some targets get no roll: `no
 | `Fight over: 3 rounds, 4 kills; the party dealt 61 damage and took 19` | What the whole fight came to, spells too. Only hit points that were really lost count, and only foes count as kills. Lines such as `Seneca: 2 of 2 attacks hit, 30 dealt, 1 kill` tell each member's part. In the arena every wave has a summary. |
 | `Fight lost, with the whole party down: 2 rounds, 1 kill; the party dealt 12 damage and took 88` | The same for a fight the party lost. |
 | `XP for Slig (worth 270):` | The kills the XP is for, and what they are worth. `Slig x2 (worth 540)` is two of them. For a quest or a find the line is `XP gained:`. |
-| `  Gerakis +67 XP` | The member's share of the experience points. Each member has a line. |
-| `  Dag +137 XP (+12 bonus: Fighter, STR 17)` | 12 of the 137 are the bonus for a high score, which goes to one of Dag's classes. The combat log in the game shows only `Dag +137 (+12 bonus)`. |
+| `  Gerakis +67 XP` | The member's share of the experience points. Members who get nothing have no line. |
+| `  Dag +137 XP (+12 bonus: Fighter, STR 17)` | 12 of the 137 are the bonus for a high score, which goes to one of Dag's classes. The combat log in the game shows only `Dag +137 (+12 bonus)`, or `Dag +137` when it is set to **Least**. |
 | `  Mirch +105 XP (+5 bonus, Fighter: STR 18)` | Mirch is a Fighter/Thief, and only the Fighter earned the bonus. The combat log names the class at its Detail setting. The 105 goes into Mirch's one XP total, which the two classes share. |
 | `Lex's XP held at the cap: 374,999 (749,999 shared by 2 classes); 15 not counted` | Lex has reached the most XP that count. The last number is what was lost. |
 | `Dag changes class from Gladiator to Preserver (1st level)` | Dag learns the new class from its 1st level on. |
@@ -260,7 +262,7 @@ See [falling, dying and raising the dead](PLAYER-GUIDE.md#falling-dying-and-rais
 | `Jenna falls Out Cold, bleeding at -3 HP (dies at -10)` | Jenna is Out Cold with 3 points below 0. She loses 1 more each round, so without help she dies in seven rounds. |
 | `Jenna takes 4 more damage, bleeding at -8 HP` | Something hit Jenna while she was down, which costs her points too. |
 | `Jenna takes 30 more damage, now at -33 HP` | What hit Jenna while she was down killed her, for example the poison of the same sting. |
-| `Lex binds Jenna's wounds: Jenna stays at -8` | Lex spent the round beside Jenna and stopped the bleeding. She is still Out Cold. |
+| `Lex binds Jenna's wounds: Jenna stays at -8` | Lex had a turn after Jenna fell, didn't attack, cast or use a power, and was beside her when the round ended. That stops the bleeding, but she is still Out Cold. |
 | `Raising Cenna from the dead: d100 = 88, needs 98 or less (CON 17) -> survives` | Raise Dead worked, because the roll was 98 or less. On a 99 or 100 the line would have been `Cenna is gone for good`, and nothing could bring Cenna back. |
 | `Cenna is raised with 1 less CON and 3 hit points less at full health, and can't act until a rest, Heal or Free Action` | This is what coming back costs. |
 | `Cenna can't attack until a rest, Heal or Free Action` | Cenna was raised from the dead and is still too weak. `Cenna can act again` tells you when that is over. |
@@ -273,20 +275,20 @@ See [falling, dying and raising the dead](PLAYER-GUIDE.md#falling-dying-and-rais
 | `Quick save: not made, because the game was busy` | There is no new save. Wait a moment and press F5 again. Other lines like it give other reasons. |
 | `Quick load: no quick save or autosave yet` | There is nothing on QUICK to load. |
 | `Cilla's torch burns out.` | The light is gone. Take another if you need it. |
-| `Cilla takes the Ring of Protection +1 (+1 AC, +1 on saves) from the dead prisoner's body.` | Who has the ring now, and what it does. |
+| `Cilla takes the Ring of Protection +1 (+1 AC, +1 on saves) from the dead prisoner's body.` | The ring is in Cilla's backpack now. The line says what it does once you put it on, but [magical armour and a second ring](PLAYER-GUIDE.md#protection) can change that. |
 | `Message: Long Sword is broken !` | A message that the game shows. |
 | `Dreamwalker reads the scroll of Magic Missile: d100 = 37, needs 60 or less (INT 14) -> learnt` | A roll of 60 or less learns the spell. When a spell can't be learned at all, the line gives the reason. |
 | `Xan can't learn Armor from the scroll: not one of a Shinobi's spells (the scroll is kept)` | The spell isn't one for Xan's kit. The scroll stays. |
-| `Zed can't learn Shield from the scroll: not one of a thief's spells (the scroll is kept)` | In Wake, a thief from level 21 without the Shinobi kit can learn only [illusions](MAGIC.md#a-thiefs-illusions-in-wake). The spellbook stays. |
+| `Zed can't learn Shield from the scroll: not one of a thief's spells (the scroll is kept)` | In Wake, a thief from level 21 without the Shinobi kit can learn only [illusions](MAGIC.md#a-thiefs-illusions-in-wake), unless the thief is a preserver too. The spellbook stays. |
 | `Xan reads the scroll of Shield: read languages d100 = 70, needs 35 or less -> can't read it (the scroll is used up)` | Xan failed to read it, and the scroll is gone. |
-| `The shocking arrows go back to Lex from Jenna: only a Spellarcher carries them (7 arrows)` | Only a Spellarcher can carry these arrows, so they go back to Lex. The number is how many arrows went back. |
+| `The shocking arrows go back to Lex from Jenna: only a Spellarcher carries them (7 arrows)` | Only a Spellarcher can shoot these arrows, so they go back to Lex, who had room for them. The number is how many arrows went back. |
 | `Gerakis's chill arrows are put away in the backpack: only a Spellarcher readies them (24 arrows)` | Only a Spellarcher can use these arrows, so they are in the pack now. |
 | `Daaki adds one to the chill arrows in the quiver (1 of 24 now): a 1st-level slot used; ...` | A Spellarcher made an arrow. The line shows how many are in the stack and which slot it cost. |
 | `Daaki can't weave spell arrows in armour.` | Take the armour off first. |
 | `Gerakis specializes in the long sword and the double spear.` | The ready-made party gets the mod's weapon specs, gear and kits. This line tells one of those changes. `Cermak is an Arcanist.` and `Cilla knows Armor.` are two more. |
 | `Gerakis's Leg Armor is now counted as worn (it had been counted as held, and gave no AC)` | An older version of the mod had stored it wrongly. Now it protects Gerakis. |
 | `Tamar, a Healer, knows the spells of the sphere of the cosmos: Abjure, Cloak of Bravery, ...` | The spells that the kit adds to an older character. |
-| `AC of Gerakis against Wild Mul: 8 (base 10, armor -1, DEX -1, other +0)` | How the game worked out this AC. This line and the rolls below it show only with **Show unlabeled rolls** on. |
+| `AC of Gerakis against Wild Mul: 8 (base 10, armor -1, DEX -1, other +0)` | How the game worked out this AC. This line shows only with **Show unlabeled rolls** on, and so do the ones below it, apart from those that start with `Dice:`. |
 | `Dice: 1d8 = [3] = 3` | Dice that the log couldn't match to anything. |
 | `Script roll: 0-9 = 4 (script position 1234)` | A roll in the story. It starts at 0. |
 | `    X's Bone Club can't break` | Clubs and quarterstaffs never break. |
@@ -299,13 +301,13 @@ These lines come only in [Wake of the Ravager](RAVAGER.md). The ones about Shatt
 | Line | Meaning |
 |---|---|
 | `Thy'rokh has a Grove Warden's AC: 1 better for every 3 druid levels.` | A kit's bonus for one of the ready-made party. |
-| `X starts with a gythka +1 for the weapon spec chosen, in place of the Longsword` | The first weapon is of the kind you [chose](WEAPON-SPECS.md) for this character. In Wake it is a +1. |
+| `X starts with a gythka +1 for the weapon spec chosen, in place of the Longsword` | The first weapon is of the kind you [chose](WEAPON-SPECS.md) for this character. In Wake it is a +1, but a bow is a plain one that comes with +1 arrows. |
 | `X starts with leather armour in place of the Ring Armor: a Ravager wears light armour only` | The kit can't wear the usual armour, so X gets another. |
 | `Lex brings 454 ceramic pieces from Shattered Lands (the party's money: 1,810)` | Lex came from Shattered Lands with a share of the party's money. The brackets show the total. |
 | `Lex brings the story so far from Shattered Lands` | The new game now remembers what the party did in Shattered Lands. |
 | `Salesperson stocks 3 of the mod's new items` | This save is older than the mod's items, so the seller gets some now. |
-| `Prismatic Spray strikes Draxan: 1d8 = 5, a blue ray: turned to stone, unless it saves` | The colour of the ray that hits, and what it does. One target can be hit by two rays. |
-| `Prismatic Spray blinds Terrannus too, 2d4 rounds: 7 hit dice, under 8 (no save)` | The spray also blinds creatures with fewer than 8 hit dice. |
+| `Prismatic Spray strikes Draxan: 1d8 = 5, a blue ray: turned to stone, unless it saves` | The colour of the ray that hits, and what it does. One target in eight is hit by two rays, but whoever falls to the first takes no second one. |
+| `Prismatic Spray blinds Terrannus too, 2d4 rounds: 7 hit dice, under 8 (no save)` | The spray also blinds creatures with fewer than 8 hit dice, if they are still up after the rays. |
 | `    Death Spell on Int. Devourer, an intellect devourer: d100 = 12, works on 25 or less -> it works` | The spell kills an intellect devourer only one time in four. |
 | `Y's saving throw vs Mass Charm from X (...): on X's side -> unaffected` | The spell leaves the caster's side alone. |
 | `    Int. Devourer can't touch Terrannus: Protection from Evil keeps an intellect devourer at bay` | The protection stops the creature's blow. |

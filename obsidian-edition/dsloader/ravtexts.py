@@ -136,6 +136,12 @@ FIXED: Dict[int, str] = {
     220: 'CONJURE GREATER WATER ELEMENTAL:  The priest opens a gate to the elemental plane and summons a greater water elemental to fight for the caster in battle.',
 }
 
+# The Turn Undead button's description (SPIN 1000, which the sequel lacks; ravager's turn_info patches): Shattered
+# Lands' text without "May be used once per creature", which neither game keeps to.
+TURN_UNDEAD_SPIN = 1000
+TURN_UNDEAD = ("TURN UNDEAD:  Allows a priest to turn or destroy undead creatures. The higher the priest's level, "
+               "the greater the effect.")
+
 
 def chunks() -> Dict[Tuple[str, int], bytes]:
     """The SPIN chunks, in the game's form (the text and CR LF)."""
@@ -143,4 +149,5 @@ def chunks() -> Dict[Tuple[str, int], bytes]:
     texts = {spell: sl[number] for spell, number in SHARED.items()}
     texts.update(FIXED)
     texts.update(OWN)
+    texts[TURN_UNDEAD_SPIN - 1] = TURN_UNDEAD
     return {("SPIN", spell + 1): text.encode("ascii") + b"\r\n" for spell, text in texts.items()}

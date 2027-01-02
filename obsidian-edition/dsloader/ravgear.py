@@ -111,7 +111,7 @@ PLAIN: Dict[str, Gear] = {
 
 # The magic weapons: the plain ones' (or the sequel's own) with a plus. Their pictures: the mod's
 # Shattered Lands magic weapons of the same kind and material where there is one (Headsman's metal
-# great axe, Linebreaker's metal polearm, the old Thornwall's bone polearm, Emberlash's obsidian cahulaks,
+# great axe, Linebreaker's metal polearm, the old Spellthorn's bone polearm, Emberlash's obsidian cahulaks,
 # Deepbiter's stone pick, Windlash's staff sling), else the plain one's, every other pixel of its blade
 # or head in a cycled run (a +3's whole blade): never the fire by default (the user's ask, 2026-11-29), but
 # the colour the sequel's own of the kind shines in (its Great Axe's violet, its Cahulaks' fire), else one of
@@ -515,7 +515,7 @@ def mended(item: bytes) -> Optional[Tuple[int, int, int]]:
     plus, = struct.unpack_from("b", item, ITEM_PLUS)
     want = OLD_ART.get((-picture, kind, plus))
     if want is not None and name >= ravager.NAMES_GAME and kind not in (GEAR[ROBE].type, SEQUEL_RING):
-        want = None  # (Shattered Lands' Linebreaker, Thornwall, Deepbiter or Windlash, each by its name)
+        want = None  # (Shattered Lands' Linebreaker, Spellthorn, Deepbiter or Windlash, each by its name)
     if name == ravager.FINE_BOW_NAME and -picture != FINE_BOW:
         want = FINE_BOW
     want = ravitems.OLD_PAPERS.get(-picture, want)

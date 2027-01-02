@@ -11,7 +11,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from dsloader import tracker as tracker_module
-from dsloader import combatlog, dance, dicelog, game, gamepatch, itemgate, monsters, resistance, names, prismatic, ravpriest, textlog, wild
+from dsloader import combatlog, dance, dicelog, fighttally, game, gamepatch, itemgate, monsters, resistance, names, prismatic, ravpriest, textlog, wild
 from dsloader.dicelog import AcDetail, DiceLog, Entry, KIND_AC, KIND_ROLL, KIND_SAVE
 from dsloader.textlog import KIND_MESSAGE, KIND_PORTRAIT, KIND_TEXT, TextBuffer
 from dsloader.tracker import PartyTracker
@@ -280,6 +280,16 @@ class AttackTests(unittest.TestCase):
         log.describe(self.attack(5, 11, 2, 6, 10, after_f1=8, hit_bonus=-3, m1a=1))
         log.describe(self.attack(18, 8, 4, 5, 9, after_f1=9, hit_bonus=1))
         self.assertEqual(floated, [(0x29, "Miss")])
+
+    def test_a_thing_that_any_attack_breaks(self):
+        from unittest import mock
+        from dsloader import combatlog
+        log = make_game()
+        with mock.patch.object(log.game, "breaks_at_once", return_value="the Elder Brain's tank"), \
+                mock.patch.object(log.game, "combatant_name", return_value="?"):
+            line = log.describe(self.attack(5, 11, 2, 6, 10, after_f1=8, hit_bonus=-3))[0]
+        self.assertTrue(line.endswith("-> HIT (it breaks)"), line)
+        self.assertTrue(combatlog.shorten(line, combatlog.SHORT).endswith(" hits the Elder Brain's tank (it breaks)"))
 
     def test_a_miss_told_with_a_doubled_blow_floats(self):
         """The line on the check it brings comes after the attack's two: the miss floats all the same."""
@@ -2430,6 +2440,59 @@ class SaveTests(unittest.TestCase):
         struct.pack_into("<h", m, stalker, -16)
         self.assertEqual(log.hp_changes(1.3), ["  Mountain Stalker now -16 HP (-19)"])
         self.assertEqual(log.unhurt(1.3 + dicelog.HIT_WAIT, force=True), [])
+
+    def resisted(self, now=1.0):
+        """A log in which one member's punch for 8 took none of a creature's 1 HP and the next one's turn has come."""
+        log = make_game()
+        m = log.guest.mem
+        stalker = CREATURES + STALKER * game.CREATURE_SIZE
+        struct.pack_into("<h", m, stalker, 1)
+        log.hp_changes(0.5)
+        turn = [1]
+        log.game.whose_turn = lambda: turn[0]
+        log._hit(STALKER, 8, now)
+        self.assertEqual(log.hp_changes(now + 0.02), [])
+        turn[0] = 3
+        self.assertEqual(log.hp_changes(now + 0.5), [])
+        return log, m, stalker
+
+    def test_a_kill_after_a_resisted_hit(self):
+        """Issue 2097: a punch that took nothing, then the next member's killing blow within HIT_WAIT: the punch is told
+        as that first, so the damage and the kill are the second one's."""
+        log, m, stalker = self.resisted()
+        log._hit(STALKER, 28, 2.0)
+        self.assertEqual(log._last_blow(STALKER, 1), 28)  # (the number over the map: the last blow's alone)
+        struct.pack_into("<h", m, stalker, 0)
+        told = log.hp_changes(2.1)
+        self.assertEqual(told, ["  Mountain Stalker takes none of the 8 damage: a protection or resistance took it",
+                                "  Mountain Stalker now 0 HP (-1)"])
+        self.assertNotIn(STALKER, log._hits)
+        tally = fighttally.FightTally({"Terrannus", "Gerakis"}.__contains__)
+        tally.feed(["Round 1: Terrannus 31", "  Terrannus hits Mountain Stalker for 8: 1d1 = [1]",
+                    "  Gerakis hits Mountain Stalker for 28: 1d12 = [7]", *told, "Mountain Stalker is killed"])
+        self.assertEqual(tally.end()[1:], ["    Gerakis: 1 dealt, 1 kill"])
+
+    def test_a_spells_kill_after_a_resisted_hit(self):
+        log, m, stalker = self.resisted()
+        log._spell_cast(FIREBALL, 2.0)
+        struct.pack_into("<h", m, stalker, 0)
+        told = log.hp_changes(2.1)
+        self.assertIn("takes none of the 8 damage", told[0])
+        self.assertIn("takes 1 from Fireball", told[1])
+
+    def test_an_earlier_hit_taken_late(self):
+        """With no later hit, a fall is the waiting hit's, its turn passed or not (a slow game); nor are two hits seen in
+        one fall, with no look between them, the last one's alone."""
+        log, m, stalker = self.resisted()
+        struct.pack_into("<h", m, stalker, 0)
+        self.assertEqual(log.hp_changes(2.1), ["  Mountain Stalker now 0 HP (-1)"])
+        struct.pack_into("<h", m, stalker, 20)
+        log.hp_changes(3.0)
+        log._hit(STALKER, 8, 4.0)
+        log.game.whose_turn = lambda: 5
+        log._hit(STALKER, 28, 4.0)
+        struct.pack_into("<h", m, stalker, 0)
+        self.assertEqual(log.hp_changes(4.1), ["  Mountain Stalker now 0 HP (-20)"])
 
     def test_stoneskin_stopped_blow(self):
         """A Stoneskin charge used just after a hit: the blow stopped, its roll taken off the hits, so
@@ -5255,6 +5318,7 @@ class LoadSeenTests(unittest.TestCase):
                     if not log._party_check(now=at[0]):
                         out += log.tracker.check(at[0])
             return out
+        look.at = at
         return look
 
     def test_levels_not_told_again_after_a_way_out(self):
@@ -5318,6 +5382,51 @@ class LoadSeenTests(unittest.TestCase):
             self.assertEqual(log._party_changed_at > at, load, later)
             self.assertEqual(not log._panel.log.lines, load, later)
             self.assertEqual(not log.itemwatch._started, load, later)
+
+    def test_a_load_whose_map_no_look_saw(self):
+        """The Loader held up while a later save of the same party was loaded: no look saw its map read, and its XP was paid
+        as a gain with the prime requisites' bonus, which the next save kept (issue 2122: Ashara +95,614). The clock tells,
+        in the save's area or another. What play, a fight, a road, a rest and a wait put on the clock meanwhile is no
+        load, and XP earned by then has its bonus."""
+        hour = 3600
+        for what, gone, region, held, fight, load in (
+                ("a later save", 9000, 3, 1, False, True), ("one in the same area", 9000, 2, 1, False, True),
+                ("one made soon after", 200, 2, 6, False, True), ("one from days later", 90 * hour + 700, 3, 6, False, True),
+                ("one loaded in a fight", 9000, 2, 6, True, True),
+                ("play", 9, 2, 6, False, False), ("a long hold", 90, 2, 60, False, False), ("a way out", 9, 3, 6, False, False),
+                ("a road", 4 * hour + 9, 3, 6, False, False), ("a rest", 8 * hour + 9, 2, 1, False, False),
+                ("a wait until dusk", hour + 2200, 2, 1, False, False), ("rounds of a fight", 240, 2, 3, True, False)):
+            with self.subTest(what):
+                log, clock, here = make_game(), [5000], [2]
+                log.guest.mem[SHEETS + game.SHEET_ABILITIES] = 18
+                log.game.region = lambda here=here: here[0]
+                log.game.in_combat = lambda fight=fight: fight
+                look = self._watched(log, clock)
+                self._xp(log, 264566, 9, 100)
+                self.assertEqual(look(5, 1), [])
+                look.at[0] += held
+                clock[0], here[0] = 5000 + gone, region
+                self._xp(log, 265566, 9, 100)
+                lines = look(10, 1)
+                self.assertEqual(lines, [] if load else ["XP gained:", "  Dag +1,100 XP (+100 bonus: Gladiator, STR 18)"])
+                self.assertEqual(struct.unpack_from("<I", log.guest.mem, SHEETS)[0], 265566 if load else 265666)
+                self._xp(log, 266666, 9, 100)  # (and what is earned after it)
+                self.assertTrue(look(2, 1)[1].endswith("bonus: Gladiator, STR 18)"))
+
+    def test_a_pass_held_up_as_a_save_loads_still_lets_it_settle(self):
+        """The pass that sees the load may have begun before it: the next one, LOAD_SETTLE later, tells nothing yet (played,
+        2027-01-02: "Ashara now 74/74 HP, was 80/80")."""
+        log, clock = make_game(), [5000]
+        look = self._watched(log, clock)
+        look(5, 1)
+        clock[0] = 9000
+        from unittest import mock
+        with mock.patch.object(log.game, "game_time", side_effect=lambda: clock[0]):
+            at = look.at[0]
+            self.assertTrue(log._party_check(at))
+            self.assertTrue(log._party_check(at + 6))
+            self.assertTrue(log._party_check(at + 8))
+            self.assertFalse(log._party_check(at + 6 + dicelog.LOAD_SETTLE))
 
     def test_someone_who_joins_keeps_the_panels_lines(self):
         log, clock = make_game(), [5000]

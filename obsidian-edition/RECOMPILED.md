@@ -237,6 +237,9 @@ one. DOSBox doesn't use these options. All of them are on at first, except where
   soft shadows away from it. Uneven ground catches the light, wet ground glints, and lava glows. At night, whoever stands behind a wall is
   in the dark, which matters [when you attack](PLAYER-GUIDE.md#hitting). Without it, light goes through walls again.
   It needs **Full color light** and **Richer map colors**.
+- **HD-2D view** (off), by ElWardoLoco of the [Preserver Engine project](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/CREDITS.md): walls, trees and tents stand up in 3D, and you see the map from an angle. **F7** goes from one angle to the
+  next, and one of them is the normal view. The game plays the same in all of them. The first start with it takes up to two minutes longer,
+  because the program makes the 3D maps from your game files. It needs a graphics card with OpenGL 3.3.
 - **Map zoom at the start** (the last one used): 2x, 3x, 4x or 5x. The wheel still zooms while you play.
 - **Wake of the Ravager's map edge** (every frame): how often the outer part of the sequel's map is drawn. If the map runs slowly on your
   computer, choose 20 or 15 times a second.
@@ -244,6 +247,9 @@ one. DOSBox doesn't use these options. All of them are on at first, except where
   your screen can show. **Game** is how many new ones the game made in that second: up to about 70 while the party walks, and few when little moves.
   **F12** switches them on and off while you play, and so does a controller's left stick pressed with RT held. That lasts until you click
   this option again.
+- **Stereo sound**: you hear each attack, scream and spell from the left or the right, where it happens in the picture. Those farther away are
+  quieter. Music, talk, doors and menus stay in the middle. Without it, every sound comes from the middle, as loud near as far away.
+- **Underground echo**: sounds echo a little in caves, mines, tunnels and sewers. Outdoors and in houses they don't.
 - **MT-32 ROMs** (none): the Roland MT-32 was a music device. If you have its ROM files, **Choose a folder...** plays the music as it did.
   **No ROMs** forgets the folder.
 - **GUS patches** (none): Shattered Lands also came with music for the Gravis UltraSound card, which needs that card's patch files (`.pat`).

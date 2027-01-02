@@ -1,7 +1,7 @@
-"""Codex's #943: Thornwall's shipment with a write refused part way. The free list's head had moved on
-before Thornwall's record and the rack's link were written, so a refusal left item 60 in no list, one
+"""Codex's #943: Spellthorn's shipment with a write refused part way. The free list's head had moved on
+before Spellthorn's record and the rack's link were written, so a refusal left item 60 in no list, one
 spare record fewer, and (with 21 spare, ring's reserve) no shipment ever after. Now a refused write puts
-back everything written before it, and the next pass ships Thornwall."""
+back everything written before it, and the next pass ships Spellthorn."""
 
 import os
 import struct
@@ -52,7 +52,7 @@ class RefusedShipmentTests(unittest.TestCase):
         self.assertEqual(refused, [at])
 
     def test_refused_then_shipped(self):
-        cases = {"Thornwall's record": test_ring.ITEMS + 60 * game.ITEM_SIZE,
+        cases = {"Spellthorn's record": test_ring.ITEMS + 60 * game.ITEM_SIZE,
                  "the rack's contents head": test_ring.THINGS + 301 * 3}
         for name, at in cases.items():
             with self.subTest(refused=name):

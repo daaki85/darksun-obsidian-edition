@@ -672,8 +672,8 @@ them. Choose **Story → Quests** to add your own.
    and `set Ring back`. The editor offers to make each new one.
 2. On **Quests**, choose **New** and give the quest a **Name**. **Place** is
    shown beside it. Leave it empty for the map's own name.
-3. **While open, the Journal says** tells what the party was asked, and no
-   more than they know. **Once finished, it says** tells how it ended.
+3. Under **While open, the Journal says**, write what the party was asked, and no
+   more than they know. Under **Once finished, it says**, write how it ended.
 4. **Open once any of these is set** takes `Asked`. **Finished once any of
    these is set** takes `Ring back`. Put commas between several.
 5. **Steps to count** is for progress. With `Ring found, Hides 3` the
@@ -772,8 +772,8 @@ Type part of a name to narrow the list, or type **mod** to see the mod's.
 - In a talk the mod's items go by name: `give mod/Headsman +2, metal`. They need
   **New items** on the Loader's Options tab. While it is off, the party finds a
   plain item of the same kind instead.
-- A few items share a picture, and the game tells them apart by it. `if has` then
-  answers for either of them.
+- `if has` knows an item by the number of its picture. If two items share a
+  picture, it answers for either of them.
 
 ### Chests, shops and what a foe carries
 
@@ -962,8 +962,9 @@ After three blades the guard offers the gate. The speaker needs at least
 Strength plus two. If they fail, talk again to try again.
 
 The list beside the text shows each line and where its answers go.
-Click a line to edit it. You can write up to 128 lines with up to eight
-answers each. For a message after a fight, put `if dead Raiders` above
+Click a line to edit it. You can write up to 128 lines with up to 20
+answers each, of which at most eight can show at once. If every answer has a test, the editor adds a "Goodbye.",
+which is one of the eight. With more than twelve different tests on a line, all its answers count. For a message after a fight, put `if dead Raiders` above
 the message on a trigger. Give every enemy in that fight the group
 name `Raiders`. The editor adds a counter for their deaths.
 
@@ -990,7 +991,9 @@ named, so play those with [Test from here](#try-it-from-any-square).
 
 ![Try the talk: handing over the third blade, with the story and the party's items on the right](docs/area-editor/try-the-talk.png)
 
-### Every instruction
+<a id="every-instruction"></a>
+
+### The common instructions
 
 These go under a line, an answer or a trigger, one to a row, as those in the
 examples above do. **Add** writes most of them for you.

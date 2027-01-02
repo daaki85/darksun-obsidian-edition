@@ -27,7 +27,7 @@ Find your character's race below. [How the party looks](PLAYING-WITH-THE-MOD.md#
   woman, one for each class.
 - **Every other race** has an outfit for each combination of classes, with something of each class in it. A dwarf who is a
   Cleric/Fighter, for example, wears a warrior's bone shoulder guards over a cleric's cream linen.
-- **Every thri-kreen** has the same painting. On the map only its weapons and shield change.
+- **Every thri-kreen** has the same painting. On the map only its weapons, shield and lights change.
 - **A combination of classes with no outfit** keeps the original figure on the map. The ready-made
   party's elf [Cilla](#cilla) has a dedicated outfit for her three classes.
 - **The creation screen** changes the painting and the small figure when you pick a race, a sex or a class. Until you pick a class, you

@@ -655,17 +655,17 @@ class DataTests(unittest.TestCase):
             self.assertRegex(name, rb"^RGN[0-9A-F]{2}\.GFF$")
         self.assertIn(b"\x09RGN??.GFF", data)  # (any region's: a "?" stands for any letter)
 
-    def test_thornwall(self):
-        """Thornwall is a double spear +1. The bone polearm +1 it was up to 3.0.8, in a saved game, keeps
+    def test_spellthorn(self):
+        """Spellthorn is a double spear +1. The bone polearm +1 it was up to 3.0.8, in a saved game, keeps
         its old picture's name, and an unnamed polearm +1 is neither."""
-        item = worldgear.weapon(*worldgear.THORNWALL_1)
+        item = worldgear.weapon(*worldgear.SPELLTHORN_1)
         self.assertEqual((struct.unpack_from("<H", item, game.ITEM_TYPE)[0], item[game.ITEM_PLUS]), (game.DOUBLE_SPEAR_TYPE, 1))
-        self.assertEqual((struct.unpack_from("<H", item, 6)[0], icons.which(item)), (worldgear.PLUS_VALUE, "Thornwall"))
+        self.assertEqual((struct.unpack_from("<H", item, 6)[0], icons.which(item)), (worldgear.PLUS_VALUE, "Spellthorn"))
         old = bytearray(item)
         struct.pack_into("<H", old, game.ITEM_TYPE, worldgear.BONE_POLEARM)
-        self.assertEqual(icons.which(bytes(old)), "Thornwall Polearm")
+        self.assertEqual(icons.which(bytes(old)), "Spellthorn Polearm")
         struct.pack_into("<H", old, game.ITEM_NAME, 0)
-        self.assertNotIn(icons.which(bytes(old)), ("Thornwall", "Thornwall Polearm"))
+        self.assertNotIn(icons.which(bytes(old)), ("Spellthorn", "Spellthorn Polearm"))
 
     def test_in_place_of_one(self):
         """The slave pens' weapon rack (a thing, its number first in its record): a new object, the
@@ -683,7 +683,7 @@ class DataTests(unittest.TestCase):
         recs, _ = d.records(out[("RDFF", worldgear.PENS_RACK_OBJECT)])
         self.assertEqual(struct.unpack_from("<h", recs[0].data)[0], -worldgear.PENS_RACK_OBJECT)
         self.assertEqual(recs[0].data[2:], rack_head[2:])
-        # (Thornwall comes later, once Semyon has told of it: semyon.ship)
+        # (Spellthorn comes later, once Semyon has told of it: semyon.ship)
         items = d.items_of(out[("RDFF", worldgear.PENS_RACK_OBJECT)])
         self.assertEqual(items[:3], [polearm, staff, polearm])
         self.assertEqual([struct.unpack_from("<H", r, game.ITEM_TYPE)[0] for r in items[3:]], [game.METAL_JAVELIN_TYPE])

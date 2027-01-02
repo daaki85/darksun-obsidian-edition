@@ -2988,8 +2988,9 @@ class MultiHpTests(unittest.TestCase):
     hit points, each die with CON's bonus, a warrior's on every die if a class is a warrior's."""
     SHEETS, CREATURES = 0x8000, 0x8800
     RULES = 170
-    GROUPS = {9: 1, 11: 2, 17: 3, 7: 0}  # fighter, preserver, thief, druid
-    LAST_DIE = {0: 9, 1: 9, 2: 10, 3: 10}
+    GROUPS = {9: 1, 11: 2, 12: 3, 17: 3, 7: 0}  # fighter, preserver, psionicist, thief, druid
+    GROUP_DICE = {0: 9, 1: 9, 2: 10, 3: 9}  # (the games' own table: thieves and psionicists share a group)
+    LAST_DIE = {9: 9, 11: 10, 12: 9, 17: 10, 7: 9}  # (by class: a thief's tenth die counts too, HD_CON's rule)
     CON_BONUS = {3: -2, 5: -1, 9: 0, 15: 1, 16: 2, 17: 3, 18: 4, 19: 5, 20: 5}
 
     def setUp(self):
@@ -3007,7 +3008,7 @@ class MultiHpTests(unittest.TestCase):
         mu.mem_write(GAME_DS * 16 + 0x1661, struct.pack("<HH", 0, self.SHEETS))
         mu.mem_write(GAME_DS * 16 + 0x1665, struct.pack("<HH", 0, self.CREATURES))
         table = (GAME_DS - (0x4356 - game.LEVEL_HP_SEG)) * 16
-        for group, last in self.LAST_DIE.items():
+        for group, last in self.GROUP_DICE.items():
             mu.mem_write(table + group * 4 + 1, bytes([last]))
         for cls, group in self.GROUPS.items():
             mu.mem_write(table + 0x10 + cls, bytes([group]))
@@ -3035,7 +3036,8 @@ class MultiHpTests(unittest.TestCase):
         for classes, levels, before, race in (((9,), (9,), (9,), 2), ((9, 11), (9, 10), (9, 10), 2),
                                               ((9, 11, 17), (9, 10, 10), (9, 10, 10), 2),
                                               ((9, 11, 17), (1, 1, 1), (1, 1, 1), 2),
-                                              ((11, 17), (5, 6), (5, 6), 2), ((7, 11), (8, 7), (9, 8), 2),
+                                              ((11, 17), (5, 6), (5, 6), 2), ((11, 17), (10, 10), (10, 10), 2),
+                                              ((12, 17), (11, 12), (11, 12), 2), ((7, 11), (8, 7), (9, 8), 2),
                                               ((11, 9), (6, 3), (6, 3), game.HUMAN)):
             for base in (3, 47, 123, 250):
                 s = bytearray(sheet(*classes, race=race))

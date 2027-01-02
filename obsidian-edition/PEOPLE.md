@@ -72,7 +72,7 @@ Two prisoners are tied up in the arena. The one beside the vulture dies whatever
 
 If he lives through that fight, he goes off to find more members. On your next visit to the slave pens he is in a pen above Celgor's. Some of your answers among the bones send him away before the fight, and then he never comes to the pens.
 
-In the pens he tells you who carries keys, which grain pots hide his gem and what the Alliance is planning. If you attack him, he fights back. With **New items** on, he also tells you about a shipment of weapons. Ask him **“Seen anything useful?”** From then on the pens' weapon rack holds **Thornwall**, a double spear +1, which only gladiators can use. Once you have it, and before you leave the pens for good, tell him **“We found what was in that crate.”** Each member gets **250 XP**, once.
+In the pens he tells you who carries keys, which grain pots hide his gem and what the Alliance is planning. If you attack him, he fights back. With **New items** on, he also tells you about a shipment of weapons. Ask him **“Seen anything useful?”** From then on the pens' weapon rack holds **Spellthorn**, a double spear +1, which only gladiators can use. Once you have it, and before you leave the pens for good, tell him **“We found what was in that crate.”** Each member gets **250 XP**, once.
 
 ### Breaking out with Scar
 
@@ -131,7 +131,7 @@ The Soldier Kanks here are weaker than the level 6 ones in the Far Sands, whose 
 
 ## The cooked vulture
 
-Hit the arena's vulture and its feathers come off. Cook it at the campfire in the pens. Then take it to Dinos and tell him **“We cooked the vulture from the arena.”** He sits you all down to eat. Everyone gets **100 XP** and is as well as after a full rest, and the unconscious wake up. No time passes. Eating it without him does nothing.
+Hit the arena's vulture and its feathers come off. Cook it at the campfire in the pens. Then take it to Dinos and tell him **“We cooked the vulture from the arena.”** He sits you all down to eat. Everyone gets **100 XP** and all their hit points, PSP and spells back, and the unconscious wake up. But it isn't a rest: it cures no disease or poison, and no time passes. Eating it without him does nothing.
 
 ## Legcrusher at the fountain
 

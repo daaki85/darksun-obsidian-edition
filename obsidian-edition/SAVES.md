@@ -109,7 +109,7 @@ Recompiled also saves a freeze report if its window stops responding for eight s
 - **When the game freezes**, press **Freeze report** in the Loader before you close the game, and send the whole zip. It has your
   newest saves in it. The Loader keeps the last 20.
 - **When an item vanishes** from the whole party with nothing to explain it, the Loader writes an item report by itself. An item
-  that acid or Detonate destroys is reported too.
+  that acid or Detonate destroys is reported too. If most of your items vanish at once, there may be no report. Please tell us all the same.
 
 ## Updating
 

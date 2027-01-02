@@ -238,6 +238,7 @@ The save for the Roost is `ravager-roost`, and for the street `ravager-after-amb
   - **To arm a member**: `ravsetitem.py ITEM OBJ[:PLUS[:SLOT[:COUNT]]]` before the fight (`14 700::2 13 701::1:24`: a bow in the bow's place, 24 arrows in the
     quiver). Or make the weapon already in the bow's place another on the member's turn (`ravsetitem.py 3 706`, a staff sling; `3 703:::24`, darts): it is used
     at once.
+  - **An item in a pack or on the body changes the same way**, and keeps its place: an item's box needs no free cell ([log](logs/2027-01-01-round-four-faults.md)).
   - **The objects**: 700 bow, 701 arrows, 703 darts, 704 chatkcha, 705 sling, 706 staff sling, 707 throwing dagger, 708 net, 6981 the Rainbow.
   - **Computer Control** shoots with a bow given this way. A Draxan's sheet made race 8 in memory gets the thri-kreen's paralysing bite, which can lose the
     party the fight: raise the party's levels (`ravkits.py levels M 18`) so it saves ([log](logs/2026-12-08-thri-kreen-missile-dodge.md)).
@@ -294,6 +295,10 @@ The save for the Roost is `ravager-roost`, and for the street `ravager-after-amb
 - **A cast is spoiled** (USE's icons crossed out) when the caster was hit earlier that round ("YOU WERE HIT") or moved: AC -10 and no step before a cast. Or set
   the caster's byte at the load segment + 3C4Fh:0B2h + the member to 0, then press LEVEL ([log](logs/2026-12-26-beast-form-study.md), with a way to end a timed
   effect at once).
+- **Saves for a test** ([log](logs/2027-01-02-manual-review-faults.md)): write the sheet's five at +31h (1 always saves but on a 1, 40 never), but don't paralyze
+  that creature: it then fails every save. Foes of one kind share a sheet.
+- **Turn Undead's icon** is at (157,146), under SPELLS LEFT, for a cleric; a right click describes it. Out of a fight it is there too.
+- **Blade Barrier** is a wall: a click for each end. It acts on whoever stands in it as their turn or the round starts.
 - **The USE screen's LEVEL** goes round only the levels the caster has spells of, and keeps its level between openings. Give it 2.5 s between clicks.
   `ravknow.py N` writes the slots again when a level shows 0.
 - **Targets**: an offensive single-target spell won't take an ally ("INVALID TARGET"), and Hold Person found NO TARGET on a Draxan.
@@ -689,7 +694,7 @@ Each was visited for a picture of the mod that changed. Squares are (column, row
   the jump to (16, 27) to select the northern camera bounds. [Room coordinates and stock comparisons](logs/2026-11-27-ravager-racks-and-polearms.md)
 - **Mines 3 diners and Elderbrain.** Use sector 2 at (84, 73) for the meal and the serving callback on object 5075 for the slump. Use sector 11 at (14, 45) with
   the barrier down, then the sword on the tank for the destruction. Its intact and breaking pictures are RESOURCE.GFF 11008 and 11016. [Fixtures, captures and
-  rewards](logs/2026-11-27-ravager-mines-diners-and-elderbrain.md)
+  rewards](logs/2026-11-27-ravager-mines-diners-and-elderbrain.md); [the quick way there with the right palette, and the scene's pace](logs/2027-01-02-elderbrain-tank.md)
 - **Pavis and the Mines 3 loot chest** ([playtest](logs/2026-11-27-ravager-basin-and-chests.md)). Temple square (109, 45) brings the party to the scribe.
   Dismiss Jestris’s greeting and use the sword on Pavis to see him leave his paper at the desk. For the Mines chest, the first-visit script sends the party to
   the entrance. A revisit to sector 11 at (35, 47) reaches its chamber. If a direct-room fixture leaves the party white, restore the display with the region’s

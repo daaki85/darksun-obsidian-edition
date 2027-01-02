@@ -12162,13 +12162,19 @@ th_site:
         pop bx
         jmp .done                       ; (a touch on one's own side: as the game has it)
 .thac0: movsx ax, byte [es:bx + TH_THAC0]
-        pop bx
         cmp si, TH_ACID
         jne .own
+        mov ax, [es:bx + 4]
+        call kit_sheet_ax               ; (ES:BX the caster's sheet)
         mov ax, 21
         movzx cx, byte [cs:th_level]
-        sub ax, cx                      ; (a fighter's of the cast's level)
-.own:   mov [cs:th_thac0], ax
+        sub ax, cx                      ; (a fighter's of the cast's level ...)
+        call kit_is_b
+        db KIT_SCHOLAR
+        jne .own
+        inc ax                          ; (... a Scholar's 1 worse, as its own THAC0: kits.thac0)
+.own:   pop bx
+        mov [cs:th_thac0], ax
         xor ax, ax
         cmp word [cs:th_caster], IMAGE_PARTY
         jb .diff
@@ -12979,14 +12985,15 @@ rest_pre:
         mov word [bp - 6], 0            ; (the move replaced)
         cmp word [bp + 6], 0
         jne .iret
+        call pp_fighting
+        jne .iret
+        or byte [cs:spread_due], REST_DUE ; (the eye still up after it, or after a wait: the walk arrow)
         cmp byte [bp + 9], 0            ; (no rest but a wait: WAIT_FAR)
         je .rest
         push word wait_far
         jmp tail_site
 .rest:  test word [cs:rules_hi], RULE_HI_REST
         jz .iret
-        call pp_fighting
-        jne .iret
         sti
         pushad
         push es
@@ -15379,7 +15386,10 @@ con_share_t:                           ; (CON_SHARE, the tail's: TAIL_CALL, GS t
         mov dl, 1
 .dice:  shl bx, 2
         mov al, [fs:bx + 1]
-        cmp al, [es:si + 0x1E]
+        cmp byte [es:si + 0x1B], THIEF_CLASS   ; (a thief's dice go to 10th, its group's to 9th: HD_CON)
+        jne .last
+        mov al, 10
+.last:  cmp al, [es:si + 0x1E]
         jbe .count
         mov al, [es:si + 0x1E]
 .count: movzx ax, al
@@ -23602,8 +23612,8 @@ wp_page_button:
 .ret:   ret
 
 ; KIT_ROW: kit row AX of the kit page clicked (KIT_NONE: NO KIT), as the game's spheres: with none chosen
-; (KIT_OPEN), the row's kit chosen; the one chosen, taken back (the rows all in use, the sheet KIT_OPEN);
-; another, nothing. A Healer only with the water sphere marked (kits.HEALER_SPHERE). A Battle Mage or an
+; (KIT_OPEN) or NO KIT, the row's kit chosen; the one chosen, taken back (the rows all in use, the sheet KIT_OPEN);
+; another, while a kit is chosen, nothing. A Healer only with the water sphere marked (kits.HEALER_SPHERE). A Battle Mage or an
 ; Arcanist chosen or taken back: its hit points and PSP rolled again (KIT_REROLL). Then the
 ; THAC0 with the kit, and the age, drawn again beside them (DSCLOG's KIT_REDRAW). DS the game's.
 kit_row:
@@ -23625,18 +23635,17 @@ kit_row:
         mov [cs:wp_classes_seen], eax
         pop eax
         mov dh, [es:bx + KIT_BYTE]
-        cmp dh, KIT_OPEN        ; none chosen: this one (a Healer only with the water sphere)
-        jne .chosen
-        push ax
+        cmp dl, dh
+        je .back
+        or dh, dh               ; (signed: KIT_OPEN is -1)
+        jg kit_marks            ; another, while a kit is chosen: out of use (nothing)
+        push ax                 ; none chosen, or NO KIT: this one (a Healer only with the water sphere)
         call kit_class
         call healer_barred
         pop ax
         jc kit_marks
         jmp .put
-.chosen:
-        cmp dl, dh              ; another, while one is chosen: out of use (nothing)
-        jne kit_marks
-        mov dl, KIT_OPEN        ; the one chosen: taken back, the rest in use again
+.back:  mov dl, KIT_OPEN        ; the one chosen: taken back, the rest in use again
 .put:   call kit_rolls_due      ; (a Battle Mage or an Arcanist before or after: KIT_REROLL)
         mov [es:bx + KIT_BYTE], dl
         inc word [cs:kit_rows_taken]
@@ -23685,8 +23694,8 @@ kit_marks:
         je .chosen
         push 3                  ; not chosen: greyed while another is, as the game's spheres
         call wp_button_op
-        cmp dl, KIT_OPEN
-        jne .grey
+        or dl, dl               ; (signed: neither KIT_OPEN, -1, nor NO KIT, 0, keeps the rest out of use)
+        jg .grey
         push ax                 ; (a Healer's row greyed without the water sphere)
         mov al, [cs:km_class]
         xchg dl, dh
@@ -24475,7 +24484,8 @@ spread_tick:
         push word spread_call
         call tail_call
         ret
-spread_due  db 0
+spread_due  db 0                        ; (1 the party to spread out; + REST_DUE: a rest or a wait is over)
+REST_DUE    equ 2
 section tail
 spread_call:
         push word on_map
@@ -24490,10 +24500,19 @@ spread_call:
         sub ax, FS_SEG_GAP
         mov es, ax
         cmp word [es:0x19], 0
+        mov al, [POINTER_MODE]
         jne .fight                      ; (a fight: after it)
-        cmp byte [gs:spread_due], 0
-        je .out
-        mov byte [gs:spread_due], 0
+        xor ah, ah
+        xchg ah, [gs:spread_due]
+        test ah, REST_DUE               ; (the eye after a rest or a wait, once the map is back: the walk arrow, as
+        jz .spread                      ;   SL's MAP_TURN_FAR)
+        cmp al, TALK_MODE
+        jne .spread
+        push ax
+        call walk_arrow
+        pop ax
+.spread: test ah, 1
+        jz .out
         cmp byte [PARTY_APART], 0
         jne .view                       ; (spread already)
         mov ax, ds
@@ -24501,7 +24520,7 @@ spread_call:
         mov [cs:spread_far + 2], ax
         push word 1
         call far [cs:spread_far]
-        add sp, 2
+        pop cx
 .view:  cmp word [WHOSE_TURN], 3
         ja .out                         ; (nobody of the party's)
         imul bx, [WHOSE_TURN], FR_STRIDE
@@ -24516,14 +24535,14 @@ spread_call:
         sub dx, SPREAD_TOP
         cmp dx, 200 - SPREAD_TOP
         jb .out
-.off:   mov dx, ds
-        sub dx, DGROUP - CENTRE_SEG
-        mov [cs:spread_far2 + 2], dx
-        pushf
+.off:   pushf
         cli                             ; (drawing)
         push word 1
         push si
         push ax
+        mov ax, ds
+        sub ax, DGROUP - CENTRE_SEG
+        mov [cs:spread_far2 + 2], ax
         call far [cs:spread_far2]       ; (the game's centring keeps it inside the map)
         add sp, 6
         popf
@@ -24532,9 +24551,9 @@ spread_call:
         pop ds
         popad
 .ret:   ret
-.fight: cmp word [POINTER_MODE], TALK_MODE ; (a member the computer plays, with the eye or the sword up: the
+.fight: cmp al, TALK_MODE               ; (a member the computer plays, with the eye or the sword up: the
         je .who                         ;   walk arrow put back by the game's own routine, 18C9:2535h, 203C5h,
-        cmp word [POINTER_MODE], SWORD_MODE ; as SL's MAP_TURN_FAR: the computer does nothing till it is)
+        cmp al, SWORD_MODE              ;   as SL's MAP_TURN_FAR: the computer does nothing till it is)
         jne .out
 .who:   cmp word [WHOSE_TURN], 3
         ja .out
@@ -24543,13 +24562,16 @@ spread_call:
         mov es, [CREATURES_PTR + 2]
         test byte [es:bx + CREATURE_FLAGS], BY_COMPUTER
         jz .out
+        call walk_arrow
+        jmp .out
+walk_arrow:
         mov ax, ds
         sub ax, DGROUP - 0x18C9
         mov [cs:walk_far + 2], ax
         push word 1
         call far [cs:walk_far]
         pop cx
-        jmp .out
+        ret
 walk_far dw 0x2535, 0
 spread_far dw 0x2A, 0
 spread_far2 dw CENTRE_OFF, 0

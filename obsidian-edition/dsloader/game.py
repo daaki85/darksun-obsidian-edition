@@ -1250,7 +1250,7 @@ def con_share(sheet: bytes, bonus: int, groups: Dict[int, int], last_die: Dict[i
     more than one class, as Demihuman Deities (TSR 1998) has them: each hit die so far with CON's
     bonus on it, in the total the game keeps (the sheet's +0Ah: the dice), the total divided by the
     classes. BONUS is a warrior's (LEVEL_HP_CON_BONUS for CON), on every die if a class is a
-    warrior's (group 1), else at most +2; GROUPS each class's hit point group, LAST_DIE each group's
+    warrior's (group 1), else at most +2; GROUPS each class's hit point group, LAST_DIE each class's
     last level that rolls a die. That is (total + bonus x dice) / classes less total / classes,
     the total as the game scales it for lost levels. One class: None (the game's own)."""
     n = class_share(sheet)
@@ -1263,7 +1263,7 @@ def con_share(sheet: bytes, bonus: int, groups: Dict[int, int], last_die: Dict[i
         total = int(total * levels / before)
     classes = [(c, sheet[SHEET_LEVELS + i]) for i, c in enumerate(sheet[SHEET_CLASSES:SHEET_CLASSES + 3])
                if 0 < c < 32 and groups.get(c) is not None]
-    dice = sum(min(level, last_die.get(groups[c], level)) for c, level in classes)
+    dice = sum(min(level, last_die.get(c, level)) for c, level in classes)
     if not any(groups[c] == WARRIOR_GROUP for c, _ in classes):
         bonus = min(bonus, 2)
     return int((total + bonus * dice) / n) - int(total / n)
@@ -1724,12 +1724,16 @@ class GameData:
         """combatant_name for what a blow is struck at: SCENERY for a thing on the map with no name of its own (the
         arena's bone fence, a door), which the game strikes when it stands before the enemy."""
         from . import locks
-        name = self.combatant_name(combatant)
+        name = self.breaks_at_once(combatant) or self.combatant_name(combatant)
         if name != "?" or not 0 <= combatant < THINGS:
             return name
         kind = self.guest.read((self.load_seg + COMBATANTS_SEG) * 16 + COMBATANTS_OFF + combatant * 3, 1)
         obj = self.guest.read(self.ds * 16 + locks.THING_OBJECT + combatant * locks.THING_SIZE, 2)
-        return SCENERY if kind in (b"\0", b"\1") and any(obj) else name
+        return SCENERY if kind in (b"\0", b"\1", b"\5") and any(obj) else name  # (5: one with a picture that moves)
+
+    def breaks_at_once(self, combatant: int) -> str:
+        """The name of a thing that any attack breaks, whatever its d20 (the sequel's: RavGameData); "" for anything else."""
+        return ""
 
     def thing_name(self, thing: int) -> str:
         """The name of an item among the things on the map (the Bowyer's archery target, shot at as a foe is); "" for none."""
@@ -3470,7 +3474,9 @@ class GameData:
         group = self.level_hp_group(cls)
         if group is None:
             return None
-        return LevelHp(*self.guest.read((self.load_seg + LEVEL_HP_SEG) * 16 + group * 4, 3))
+        rule = LevelHp(*self.guest.read((self.load_seg + LEVEL_HP_SEG) * 16 + group * 4, 3))
+        # (a thief rolls a die to 10th, where the game's group, the psionicists' too, stops at 9th: the helpers' HD_CON)
+        return rule._replace(dice_levels=10) if cls == THIEF and rule.dice_levels == 9 else rule
 
     def level_hp_minimum(self, con: int) -> int:
         return self.guest.read((self.load_seg + LEVEL_HP_SEG) * 16 + 0x38 + min(max(con, 0), 25), 1)[0]

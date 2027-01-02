@@ -190,16 +190,19 @@ Dark Sun Recompiled uses none of these. They are greyed out if you opened the Lo
 
 | Loader label | Default | Takes effect | More |
 |---|---|---|---|
-| Wide view: shows more of the map, in a 16:9 window. When it is off, you see only the original 4:3 picture. | on. When it is off, the next eight settings are greyed out | next start | [Recompiled](RECOMPILED.md#its-options) |
+| Wide view: shows more of the map, in a 16:9 window. When it is off, you see only the original 4:3 picture. | on. When it is off, the next nine settings are greyed out | next start | [Recompiled](RECOMPILED.md#its-options) |
 | Smooth scrolling: the wide map glides between the game's scroll steps | on | next start | [Recompiled](RECOMPILED.md#its-options) |
 | Full color light: night, rooms, torches and lanterns in more than the game's 256 colors. At night lights also reach farther than in DOSBox, and whoever stands in one is easier to hit, friend or foe. | on. When it is off, the next four settings are greyed out | next start | [Recompiled](RECOMPILED.md#its-options) |
 | Lighter map in Wake of the Ravager: ground, walls and objects closer to Shattered Lands (needs Full color light) | on | next start (of the sequel) | [Recompiled](RECOMPILED.md#its-options) |
 | Richer map colors: glowing lava and fires, deeper water, taller cliffs, varied sand and stone (needs Full color light) | on | next start | [Recompiled](RECOMPILED.md#its-options) |
 | Moving shadows: outdoors, they follow the sun by day and a moon by night (needs Full color light, and Day and night) | on | next start | [Recompiled](RECOMPILED.md#its-options) |
 | Lifelike light: walls, people and objects stop it, uneven ground catches it, and lava glows. At night, a wall keeps whoever stands behind it in the dark (needs Full color light, and Richer map colors) | on | next start | [Recompiled](RECOMPILED.md#its-options) |
+| HD-2D view, by ElWardoLoco: walls and trees stand up in 3D, and you see the map from an angle. F7 changes the angle. The first start with it takes up to two minutes longer. | off | next start | [Recompiled](RECOMPILED.md#its-options) |
 | Map zoom at the start | the last one used | next start | 2x, 3x, 4x or 5x: [Recompiled](RECOMPILED.md#its-options) |
 | Wake of the Ravager's map edge | every frame | next start (of the sequel) | [Recompiled](RECOMPILED.md#its-options) |
 | Show FPS: shows the frames per second in the corner of the picture. F12 turns it on or off while you play. | off | next start | [Recompiled](RECOMPILED.md#its-options) |
+| Stereo sound: you hear attacks and spells from their side of the picture. Those farther away are quieter. | on | next start | [Recompiled](RECOMPILED.md#its-options) |
+| Underground echo: sounds echo a little in caves, tunnels and sewers | on | next start | [Recompiled](RECOMPILED.md#its-options) |
 | MT-32 ROMs | none (then the `mt32roms=` line of the program's `dsun.ini` decides) | next start | **Choose a folder...**, **No ROMs**: [Recompiled](RECOMPILED.md#its-options) |
 | GUS patches | none (then the `guspatches=` line of the program's `dsun.ini` decides). This is for Shattered Lands only, because Wake of the Ravager's music is on its CD | next start | **Choose a folder...**, **Choose a .cfg file...**, **No patches**: [Recompiled](RECOMPILED.md#its-options) |
 | Full log: writes every line to dsun.log, for a bug report. The file grows large. | off | next start | [Recompiled](RECOMPILED.md#its-options) |

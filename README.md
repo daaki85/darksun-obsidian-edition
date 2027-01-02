@@ -77,9 +77,9 @@ Your download has these pages too: press the Loader's **Help** button.
 
 ## What's new
 
-**Obsidian Edition 3.0.8** is out. In both games five classes gain proficiencies as they level up, and many of the
-people you fight have kits and weapon specs too. The Grey Isles are harder
-([release notes](release-notes/v3.0.8.md)).
+**Obsidian Edition 3.0.9** is out. Dark Sun Recompiled can show the map in 3D, in a view made by ElWardoLoco. In both games
+dwarves, halflings, half-giants and thri-kreen move as far as the AD&D books say, and thieves learn two new proficiencies
+([release notes](release-notes/v3.0.9.md)).
 
 **3.0.0** was the last big one. The mod now needs both games, whichever one you play. Shattered Lands got two new journeys: the
 Grey Isles, in four acts, and the City of Draj, once the game's last battle is won. In both games druids can fight in

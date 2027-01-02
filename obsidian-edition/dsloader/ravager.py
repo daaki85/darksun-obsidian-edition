@@ -1561,6 +1561,14 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("pp_text_info", 0x97702, bytes.fromhex("1e68082d"), _site(184, 4)),
     Patch("pp_info", 0x97716, bytes.fromhex("a1779d"), _site(185, 3)),
     Patch("pp_hand", 0x630F8, bytes.fromhex("8b7606"), _site(186, 3)),
+    # A right click on Turn Undead: the button asks the description box (9A94Eh) for 149h + the element, meant to
+    # show its icon and SPIN 1000 (9A9D4h) as in Shattered Lands. But every number from 140h up is taken for an
+    # item's power before it gets there ("cmp ax,140h / jb", 9A9C5h), so the box said UNKNOWN, and with the
+    # mod's new spells it showed theirs (Sunstrike's and its neighbours'). Asked for 8001h + the element, and let
+    # through by a signed jump, no spell and no item has its number. SPIN 1000 is ravtexts.TURN_UNDEAD.
+    Patch("turn_info_ask", 0x97719, bytes.fromhex("054901"), bytes.fromhex("050180")),
+    Patch("turn_info_pass", 0x9A9C8, b"\x72", b"\x7c"),
+    Patch("turn_info_icon", 0x9A9E2, bytes.fromhex("81ee4801"), bytes.fromhex("81ee0080")),
     Patch("pp_pointer", 0x20586, bytes.fromhex("bea34a"), _site(127, 3)),
     # ... and a Spellarcher's arrows buttons beside it (SL's PP_EXTRAS: spellarrows.py), in those same sites,
     # with DSCLOG2's site 240 where the USE screen, closing (9654Dh, SL's 884B3h), lets go of Turn Undead's
@@ -2602,6 +2610,19 @@ PATCHES: Tuple[Patch, ...] = (
         "8bc76bc031c41ec91903d8268a471fb4008bd883fb07773dd1e32effa7c10966680000ffff6a025757"), bytes.fromhex(
         "2e8e06e901266b84340c31c41ec91901c3260fb65f1f80e307d1e32effa7c109906aff6a006a025757")),
     Patch("tarr_turns", 0x8A183, bytes.fromhex("1c061c061c06"), bytes.fromhex("1e061e061e06")),
+    # The Tarrasque's death scene (89D95h) has 33 pictures with 400 ms after each, and the game's delay is over in about
+    # 15 (dos/rav_scene_wait.asm): the first 14 were gone before one was seen. Its three waits are 4 ticks of the BIOS
+    # clock now, about a quarter of a second, by the second way to wait that scene_wait adds
+    Patch("scene_wait", 0x64FA, bytes.fromhex(
+        "558bec83ec0456e8bbff8bf033d28b5e0633c950528b160639a10439e8c0f45b5903c813da895efe894efceb1c3bde731683"
+        "7efe0177087223837efc00721d836efc00835efe018bf3e879ff8bd833d23b56fe72d875053b46fc72d15e8be55dcb"), bytes.fromhex(
+        "5589e583ec04568b5e0684ff7836e8b4ff89c6a10439f7660601f083d2008956fe8946fceb0c39f37306836efe01722989de"
+        "e890ff89c3837efe0077e93b46fc72e4eb1580e77f6a4007268b0e6c0026a16c0029c839d872f65ec9cb9090909090")),
+    Patch("tarr_pictures", 0x89ED4, bytes.fromhex("689001"), bytes.fromhex("680480")),
+    Patch("tarr_pictures2", 0x89FD8, bytes.fromhex("689001"), bytes.fromhex("680480")),
+    Patch("tarr_pictures3", 0x8A050, bytes.fromhex("689001"), bytes.fromhex("680480")),
+    # ... and so has the breaking of the Elderbrain's tank (8A191h): 29 pictures, each to stay as long
+    Patch("tank_pictures", 0x8A2E2, bytes.fromhex("689001"), bytes.fromhex("680480")),
     # ... a blow asks whether its attacker is in an Anti-Magic Shell by the attacker's thing, as it asks of the target
     Patch("blow_shell", 0x5CF2F, bytes((0x0E,)), bytes((0x18,))),
     # ... Acid Arrow, Pebble to Boulder, Magic Stone, Condense and power 115h with no creature behind them (a trap, a
@@ -4054,7 +4075,7 @@ BOX_TALL = (1050, 2036, 2075, 2078, 2087, 2236, 2238, 2239, 2308, 2312, 2313, 23
             22446, 22492, 22508, 22534, 22558, 22574, 22576, 22672, 22678, 22680, 22682, 22684, 22686, 22688, 22690,
             22692, 22694, 22696, 22698, 22700, 22702, 22704, 22706, 22708, 22710, 22712, 22714, 22716, 22718, 22720,
             22722, 22724,
-            22762)  # (Thornwall's double spear)
+            22762)  # (Spellthorn's double spear)
 
 
 def box_copies(chunks: gff.Chunks) -> gff.Chunks:

@@ -1,6 +1,7 @@
 """Both helpers' SPREAD_TICK (the view, the walk arrow) and DSCLOG2's ROLL_MAX_HP, run in an emulated CPU. A fight over (or a game
 loaded): the view goes to the leader when they are off the screen, and stays when they are on it. A
-member the computer plays, with the eye or the sword on the pointer: the walk arrow put back. A level gained in
+member the computer plays, with the eye or the sword on the pointer: the walk arrow put back; so too the eye after
+a rest or a wait. A level gained in
 Wake of the Ravager: the most hit points are worked out with the new level among the levels ever had, which are
 then put back, as the game compares the two for the spell pick. Needs nasm and unicorn, else skipped."""
 
@@ -42,8 +43,8 @@ class Helper:
     def reg(self, name):
         return self.mu.reg_read(getattr(r, "UC_X86_REG_" + name.upper()))
 
-    def run(self, name, stack, calls, **regs):
-        """NAME run with the words STACK on its stack until it leaves for the first of them; each far call to a
+    def run(self, name, stack, calls, back=None, **regs):
+        """NAME run with the words STACK on its stack until it leaves for the first of them (or for BACK); each far call to a
         place of CALLS ({linear: what to do, given the call's words}) made there. The order of the calls."""
         mu, made = self.mu, []
         mu.mem_write(SS * 16 + SP, struct.pack(f"<{len(stack)}H", *stack))
@@ -62,7 +63,7 @@ class Helper:
                 mu.reg_write(r.UC_X86_REG_CS, back & 0xFFFF)
                 mu.reg_write(r.UC_X86_REG_IP, ip & 0xFFFF)
                 continue
-            if step and self.reg("ip") == stack[0]:
+            if step and self.reg("ip") in (stack[0], back):
                 return made
             mu.emu_start(here, 0, count=1)
         raise AssertionError(f"{name} never came back")
@@ -109,13 +110,14 @@ class ViewAfterAFight:
         """Whoever's turn it was is not of the party: the view left alone."""
         self.assertIsNone(self.view((888, 1316), (1728, 1368), leader=9))
 
-    def arrow(self, mode, member=1, computer=True, fight=1):
-        """The pointer's modes asked for in MEMBER's turn, the pointer's being MODE."""
+    def arrow(self, mode, member=1, computer=True, fight=1, due=0, left=0):
+        """The pointer's modes asked for in MEMBER's turn, the pointer's being MODE. DUE, LEFT: SPREAD_DUE before and after."""
         h, ds = Helper(self.ASM), GAME_DS * 16
         h.word(TSR * 16 + h.sym["pointer_ds"], GAME_DS)
         h.word(ds + self.SCREEN, 1)
         h.word(ds + self.TURN, member)
         h.word(ds + self.MODE, mode)
+        h.mu.mem_write(TSR * 16 + h.sym["spread_due"], bytes((due,)))
         h.word((GAME_DS - self.FIGHT) * 16 + 0x19, fight)
         h.mu.mem_write(ds + self.CREATURES_AT, struct.pack("<2H", 0x10, CREATURES))
         size, flags = self.CREATURE
@@ -125,6 +127,7 @@ class ViewAfterAFight:
         gap, off = self.WALK
         made = h.run("spread_tick", (BACK,), {(GAME_DS - gap) * 16 + off: lambda: None})
         self.assertEqual(h.reg("sp"), SP + 2)
+        self.assertEqual(h.mu.mem_read(TSR * 16 + h.sym["spread_due"], 1)[0], left)
         return [words[0] for _, words in made]
 
     def test_the_computers_turn_gets_the_walk_arrow(self):
@@ -143,10 +146,32 @@ class ViewAfterAFight:
         self.assertEqual(self.arrow(2, computer=False), [])
         self.assertEqual(self.arrow(4, member=5), [])  # (an enemy's)
         self.assertEqual(self.arrow(4, fight=0), [])
+        self.assertEqual(self.arrow(2, fight=0), [])
+
+    def rest(self, mode=0, fight=0):
+        """SPREAD_DUE after REST_PRE has begun a wait of an hour, of the game's MODE."""
+        h, bp = Helper(self.ASM), SP + 0x40
+        h.word((GAME_DS - self.FIGHT) * 16 + 0x19, fight)
+        h.mu.mem_write(GAME_DS * 16 + self.CLOCK, struct.pack("<2H", 0, CREATURES))
+        h.mu.mem_write(SS * 16 + bp + 6, struct.pack("<2H", mode, 0x101))
+        h.run("rest_pre", (BACK, CODE, 0x0202), {}, back=BACK + self.OVER, bp=bp)  # (a wait goes past the rest)
+        return h.mu.mem_read(TSR * 16 + h.sym["spread_due"], 1)[0]
+
+    def test_a_rest_is_noted(self):
+        self.assertEqual(self.rest(), 2)
+        self.assertEqual(self.rest(mode=1), 0)  # (a healer's, not a night's)
+        self.assertEqual(self.rest(fight=1), 0)  # (refused)
+
+    def test_the_eye_after_a_rest_gets_the_walk_arrow(self):
+        self.assertEqual(self.arrow(2, fight=0, due=2), [1])
+        for mode in (0, 1, 3, 4, 5):  # (the sword, a thing held: the player's)
+            with self.subTest(mode):
+                self.assertEqual(self.arrow(mode, fight=0, due=2), [])
 
 
 class ShatteredLands(ViewAfterAFight, unittest.TestCase):
     ASM, SCREEN, TURN, CAMERA = "dsclog.asm", 0x0BC9, 0x4979, 0x1178
+    CLOCK, OVER = 0x9B72, 0x8099E - 0x80678
     THINGS, STRIDE, X, FIGHT = 0x6694, 0x20, 9, 0x4356 - 0x377E
     MODE, CREATURES_AT, CREATURE, WALK = 0x11B8, 0x1665, (0x3A, 0x21), (0x4356 - 0x0AC0, 0xD597)
     CENTRE, SPREAD = (0x4356 - 0x191F, 0x0281), (0x4356 - 0x1587, 0x3109)
@@ -154,6 +179,7 @@ class ShatteredLands(ViewAfterAFight, unittest.TestCase):
 
 class WakeOfTheRavager(ViewAfterAFight, unittest.TestCase):
     ASM, SCREEN, TURN, CAMERA = "dsclog2.asm", 0x0DAB, 0x426D, 0x1408
+    CLOCK, OVER = 0x9C0C, 0x8D070 - 0x8CA85
     THINGS, STRIDE, X, FIGHT = 0x67BB, 0x25, 0x0A, 0x47E0 - 0x3C10
     MODE, CREATURES_AT, CREATURE, WALK = 0x1440, 0x19C9, (0x31, 0x18), (0x47E0 - 0x18C9, 0x2535)
     CENTRE, SPREAD = (0x47E0 - 0x1C5F, 0x01F3), (0x47E0 - 0x46BD, 0x002A)

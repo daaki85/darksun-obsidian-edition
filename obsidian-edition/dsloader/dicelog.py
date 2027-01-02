@@ -457,6 +457,9 @@ SEEN_SPEAKER = 12 * 16  # ... and one on the screen with it: a talk with replies
 FOLDER_AGAIN = 2.0  # seconds between two looks for the folder the running game plays from (_quick_pass)
 FOLDER_WAIT = 10.0  # ... and how long it is looked for before the player is told that quick saves are off
 ROAD_HOUR, READ_LEAST = 3600, 30  # (_another_saves_map: a road's hours are whole ones; seconds the clock may move besides: it stands still while a map is read)
+# (_load_missed) Game seconds the clock may go on by from one look to the next with no game loaded: READ_LEAST, a fight's round
+# and CLOCK_RUNS for each real second between them (it does 1.5); in a fight FIGHT_RUNS and a round a second
+CLOCK_RUNS, FIGHT_RUNS, FIGHT_ROUND = 2, 600, 60
 LOAD_SETTLE = 3.0  # seconds after the party changes (a game was loaded) when effects are not news
 DRESSER_RETRY = 30.0  # seconds before the party's figures are tried again when the game's files couldn't be read
 # Game seconds between looks past which the clock may be a load's: aging waits a look. (The sequel's caravan takes
@@ -907,6 +910,9 @@ class DiceLog:
         self._empty_lists_at: Optional[float] = None  # (the load whose empty item lists _empty_lists has given back)
         self._screen_seen: Optional[int] = None  # (quicksave.SCREEN_IS at _party_check's last look with no map being read)
         self._before_map: Optional[Tuple[int, int]] = None  # (... and the game's clock and the region then)
+        self._looked_at: Optional[float] = None  # (when that was, and whether in a fight: _load_missed)
+        self._fight_seen = False
+        self._missed_at: Optional[float] = None  # (when _load_missed told a load, until the next pass)
         self._map_read = False  # (a map was being read at _party_check's last look)
         self._map_save = False  # (... and it is known to be a saved game's)
         self._party_clock: Optional[int] = None  # (the game's clock at _party_check's last look: back means a game loaded)
@@ -2674,7 +2680,7 @@ class DiceLog:
         quiet(lambda: kalzith.stock(self.game, new_spells))  # (once a game, by its flag)
         quiet(lambda: semyon.watch(self.game))  # (killed: never put in the pens)
         quiet(lambda: kurzak.watch(self.game))  # (Legcrusher killed: Kurzak's lines about him missing)
-        quiet(lambda: semyon.ship(self.game))  # (Thornwall onto the pens' rack, once he has told of it)
+        quiet(lambda: semyon.ship(self.game))  # (Spellthorn onto the pens' rack, once he has told of it)
         quiet(lambda: semyon.found(self.game))  # (and his word on it, once the party has it)
         if self.vulture_on:
             out += quiet(lambda: vulture.meal(self.game))  # (Dinos's script has set its flag: XP and a full rest)
@@ -3436,13 +3442,13 @@ class DiceLog:
                            and (spell_on or hp - before > 1 and g.in_combat()), now)
             poison = self._poison_taken(index, max(before - hp, 0), now)
             if poison:  # (a Poisoner's poison on a helpless target, alone or with hits after it)
-                hit, resisted, unhurt = self._hits_seen(index, before - hp - poison, hp) \
+                hit, resisted, unhurt = self._hits_seen(index, before - hp - poison, hp, spell_on) \
                     if before - hp > poison else (0, "", [])
                 also = f" and {hit} from the hit" if hit else ""
                 out.append(f"  {who} takes {poison} from {g.spell_name(kits.POISON_POWER)}{also}, {left}")
                 continue
             hit, resisted, unhurt = (0, "", []) if spell_on and hp > 0 and self._power_first(index, before - hp) \
-                else self._hits_seen(index, max(before - hp, 0), hp)
+                else self._hits_seen(index, max(before - hp, 0), hp, spell_on)
             for rolled in unhurt:
                 reason = self._weapon_reason(index) or "a protection or resistance took it"
                 out.append(f"  {who} takes none of the {rolled} damage: {reason}")
@@ -3497,7 +3503,10 @@ class DiceLog:
     def _last_blow(self, index: int, lost: int) -> int:
         """What the blow that took creature INDEX's last LOST hit points did: its weapon hits still waiting for the fall, in all;
         a spell's only when it was no more than that, else 0 (its save and protections aren't known here)."""
-        hits = (self._hits.get(index) or {}).get("hits") or []
+        hits = ((self._hits.get(index) or {}).get("hits") or [])
+        passed = self._passed_over(index)
+        if hits[passed:]:  # (a blow of an earlier turn that took nothing is no part of this one)
+            hits = hits[passed:]
         if hits:
             return max(sum(hits), lost)
         return 0 if self._last_damage is not None and self._last_damage[1] > lost else lost
@@ -3574,7 +3583,30 @@ class DiceLog:
         return bool(hits and self._recent_damage and 0 < lost == self._recent_damage[-1][1]
                     and lost < min(hits) and not self._weapon_reason(index))
 
-    def _hits_seen(self, index: int, lost: int, hp: int) -> Tuple[int, str, List[int]]:
+    def _passed_over(self, index: int) -> int:
+        """How many of the first hits waiting on creature INDEX were struck in a turn that ended with its HP as they
+        were (unhurt's look): the game takes a hit's HP off before the next turn, so they took none (issue 2097)."""
+        entry = self._hits.get(index) or {}
+        hits, passed = entry.get("hits", []), entry.get("passed")
+        if passed is None or not hits:
+            return 0
+        return sum(at <= passed for at in entry.get("times", [])[-len(hits):])
+
+    def _hits_seen(self, index: int, lost: int, hp: int, spell: bool = False) -> Tuple[int, str, List[int]]:
+        """_waiting_hits' answer, the hits of earlier turns that took nothing told first: a fall is the later hits', or a
+        SPELL's being cast. With neither, or a fall of just what those hits rolled, a slow game may take their HP off only now."""
+        entry, passed = self._hits.get(index), self._passed_over(index)
+        over: List[int] = []
+        if entry and lost and passed and (spell or passed < len(entry["hits"])) \
+                and (hp <= 0 or not self._hits_prefix(entry["hits"][:passed], lost)):
+            over = entry["hits"][:passed]
+            del entry["hits"][:passed]
+            if not entry["hits"]:
+                del self._hits[index]
+        taken, note, unhurt = self._waiting_hits(index, lost, hp)
+        return taken, note, over + unhurt
+
+    def _waiting_hits(self, index: int, lost: int, hp: int) -> Tuple[int, str, List[int]]:
         """The weapon hits a fall of LOST HP (to HP) took in, in the order they landed: (their
         damage, a note when one did less than its roll: resisted, and the hits before them that
         took none: immune, when the fall is just the later ones')."""
@@ -3649,6 +3681,11 @@ class DiceLog:
         (up to 2.21.7 "takes none of the 17 damage", then "(-17)")."""
         out = []
         for index, entry in list(self._hits.items()):
+            turn = self.game.whose_turn()  # (read before the HP: the turn had passed already as they were read)
+            if turn is not None and turn != entry["turn"] and entry["hp"] is not None:
+                rec = self.game.creature(index)
+                if len(rec) >= 2 and struct.unpack_from("<h", rec, 0)[0] == entry["hp"]:
+                    entry["passed"] = now
             if not force:
                 waited = now - entry["at"]
                 if waited < HIT_WAIT:
@@ -4033,7 +4070,7 @@ class DiceLog:
         if clock is not None:  # (its own: _forget_undone_picks has read the clock this pass already)
             self._party_clock = clock
         joined = party != self._party and not self._map_loads() and not self._map_read  # (someone who came or left on the map)
-        if self._save_read(party != self._party or back, clock):  # (the same party loaded again: its clock goes back)
+        if self._save_read(party != self._party or back, clock, now):  # (the same party loaded again: its clock goes back)
             if back or not joined:
                 self._panel.log.clear()  # (the last game's lines are none of this one's)
                 self._panel.first = self._fight_at = None
@@ -4044,6 +4081,12 @@ class DiceLog:
             self._tally_drop()
             self.round_order = []  # (nor is the round in view its own: round_status, till one is rolled)
             self._spell_until = 0.0  # (nor a spell rolled before it the doing of hit points changed after)
+        if self._missed_at is not None and now != self._missed_at:
+            # (the pass that saw it may itself have been held up since its NOW was read, its LOAD_SETTLE gone by the next one:
+            # the save's hit points were told as wounds)
+            if self._party_changed_at == self._missed_at and now - self._missed_at >= LOAD_SETTLE:
+                self._party_changed_at = now
+            self._missed_at = None
         if now - self._party_changed_at < LOAD_SETTLE:
             if self.tracker:
                 self.tracker.reset()
@@ -4093,20 +4136,42 @@ class DiceLog:
         gone = now[0] - self._before_map[0]
         return gone % ROAD_HOUR > READ_LEAST or gone < ROAD_HOUR and now[1] == self._before_map[1]
 
-    def _save_read(self, known: bool, clock: Optional[int] = None) -> bool:
+    def _load_missed(self, place: Optional[Tuple[int, int]], now: float) -> bool:
+        """Whether a saved game was read in since the last look with its map's reading missed (MAP_LOADS lasts 0.04 to 0.6
+        seconds, and the Loader may be held up longer), by PLACE, the clock and the region at NOW: the clock moved on by
+        more than it runs in the time between the two looks (CLOCK_RUNS). Not a road's or a rest's whole hours, nor a wait
+        until an hour of the day, which ends on the hour. Up to 3.0.8 the later save's XP was paid as the party's gain,
+        with the prime requisites' bonus (issue 2122)."""
+        last, self._looked_at = self._looked_at, now
+        before, self._fight_seen = self._fight_seen, self.game.in_combat()
+        if last is None or place is None or self._before_map is None:
+            return False
+        spent, gone = max(now - last, 0.0), place[0] - self._before_map[0]
+        if gone <= 0:  # (back: _party_check sees that one by itself)
+            return False
+        if before or self._fight_seen:
+            return gone > FIGHT_RUNS + FIGHT_ROUND * spent
+        most = READ_LEAST + FIGHT_ROUND + CLOCK_RUNS * spent  # (a round: a fight's first or last, its flag seen or not)
+        return gone % ROAD_HOUR > most and place[0] % ROAD_HOUR > most
+
+    def _save_read(self, known: bool, clock: Optional[int] = None, now: float = 0.0) -> bool:
         """Whether a saved game was read in: KNOWN (_party_check's names and clock), or seen by the CLOCK (_another_saves_map),
         or by the party's XP changed over a map read straight from a window (LOAD): the same party's save with a
         later clock (up to 2.21.7 its XP was told as the party's own gain or loss at its next kill, a gain
         with the prime requisites' bonus on it). One known while its map is read is said again once the
-        map is there: the party's records are an older copy till then, for longer than LOAD_SETTLE."""
+        map is there: the party's records are an older copy till then, for longer than LOAD_SETTLE. One whose map's
+        reading no look caught: _load_missed."""
         if self._map_loads():
             self._map_read, self._map_save = True, self._map_save or known
             return known
         window, self._screen_seen = self._screen_seen == quicksave.WINDOW_UP, self.game._word(quicksave.SCREEN_IS)
         place = None if clock is None else (clock, self.game.region())
+        missed = self._load_missed(place, now)
+        if missed:
+            self._missed_at = now
         other, self._before_map = self._another_saves_map(place), place
         if not self._map_read:
-            return known
+            return known or missed
         known, self._map_read, self._map_save = known or self._map_save, False, False
         return known or other or window and self.tracker is not None and self.tracker.another_save()
 
@@ -5190,6 +5255,8 @@ class DiceLog:
         if held and not hit and not why:  # (what let a d20 too low hit)
             hit, why = True, held
         hit = hit and (not why or why == held)
+        if g.breaks_at_once(target_combatant):
+            hit, why = True, "it breaks"
         catch = None  # (Juggling: PROF_CATCH_T)
         if hit and not why and mode is not None and mode > 1:
             catch = self.proficient.caught(g, target_combatant, item_type)

@@ -75,8 +75,8 @@ goes back to the disciplines. It is kept at `DS:EA6h`, with the spheres' own rou
 `PROBE_WP_SPHERE_CLICK` gets its clicks, and `PROBE_WP_SHOWN` lets the game close it when another class is clicked.
 
 **A click on a row.** `KIT_ROW` puts the kit in the creation sheet's `+43h`, and `KIT_MARKS` marks the rows. As with the game's
-spheres, the other rows are out of use (greyed) while one is chosen. The one chosen, clicked again, is taken back (`KIT_OPEN`),
-and all the rows are in use again.
+spheres, the other rows are out of use (greyed) while a kit is chosen. The one chosen, clicked again, is taken back (`KIT_OPEN`),
+and all the rows are in use again. NO KIT marked keeps none of them out of use: one click takes a kit in its place.
 
 **Kept with the character.** The game keeps the whole sheet when DONE is pressed, so `+43h` is in the roster's CHAR record (the
 sheet at its `+4Eh`). It also keeps the creation sheet from one character to the next, so two things clear the kit:
