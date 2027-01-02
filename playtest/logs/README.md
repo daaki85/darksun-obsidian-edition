@@ -1083,6 +1083,7 @@ schedules and diffs a log made or used. The 2.22.0 of the December logs was rele
 | [2027-01-02](2027-01-02-manual-review-faults.md) | The manual review's game faults: Turn Undead's description, a Scholar's Acid Arrow, the kit list, a thief's tenth hit die, Cloudkill and Blade Barrier |
 | [2027-01-02](2027-01-02-spellthorn.md) | Spellthorn, once Thornwall: an old save, Alagorn's story and the item box in both games |
 | [2027-01-02](2027-01-02-stereo-and-echo.md) | Stereo sound and the underground echo on Recompiled, both games |
+| [2027-01-02](2027-01-02-cloudkill-and-blade-barrier.md) | Cloudkill by level and Blade Barrier's one save, in both games; the round's start taken for a turn's |
 
 ## files/
 

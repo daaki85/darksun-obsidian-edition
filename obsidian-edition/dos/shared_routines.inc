@@ -5875,8 +5875,8 @@ CLOUD_HARD  equ 4
 ; still in it; [BP+10h] 1 as a turn starts, 0 as the area is made or the creature walks), by way of a wrapper for one still
 ; in it ([BP+8] there the spell, where the other has the area). (Its way back would say it outright, but Dark Sun
 ; Recompiled has none there.) The blades rise (BLADE_RISING, CLOUD_SAVE's) on a creature new in them as they are
-; made: after a cast in this round (BLADE_BY, the combatant whose turn that was), any but the one whose turn it is,
-; who walked in, or the caster. A save then (CLOUD_KILL) sets BLADE_SAVED in the creature's byte of TU_FAILED. Its next
+; made: after a cast in this round (BLADE_BY, the combatant whose turn that was), and not the one whose turn it is, who
+; has walked in, unless that is the caster. A save then (CLOUD_KILL) sets BLADE_SAVED in the creature's byte of TU_FAILED. Its next
 ; turn's start makes that BLADE_LEAVES, which lasts till the next round starts (PROBE_MOVE, CAH_MOVE); either, no damage.
 BLADE_SAVED  equ 0x80                   ; (TU_FAILED's are the party's four, bits 0 to 3)
 BLADE_LEAVES equ 0x40
