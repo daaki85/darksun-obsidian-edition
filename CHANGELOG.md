@@ -79,6 +79,12 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed: the bow from the Rainbow spell** says it takes two hands in its box (Wake of the Ravager on Dark Sun Recompiled; its title and text are Recompiled's fix, its issue 563).
 - **Fixed: the message about a wrong folder** asked only for DSUN.EXE with GOG's DOSBox chosen, if Dark Sun Recompiled was installed too. It asks for what the chosen engine needs.
 
+**Thornwall is called Spellthorn** (both games, branch `claude/spellthorn-rename`; Daaki's name and story, 2027-01-01)
+
+- **Changed**: the wooden double spear +1 from the slave pens' weapon rack has a new name and a new story, which Alagorn tells in Daaki's words. Its item box in Dark Sun Recompiled
+  has a line of it: the double spear's rule leaves no room for more, and the old line never showed.
+- **Changed: older saves**: items keep a name's number, so the one a saved game holds is renamed too. A bone polearm +1 stays a polearm. There is no second one, and Semyon's reward works as before.
+
 **"Pehtucl is dead." has to be worked out** (Shattered Lands, branch `claude/mirlon-directions-check`; Daaki's idea and card, 2027-01-01)
 
 - **Changed**: Mirlon can be told of Pehtucl's death only once the party has heard his directions and seen that they lead to Pehtucl's room. Whoever is talking makes one Intelligence

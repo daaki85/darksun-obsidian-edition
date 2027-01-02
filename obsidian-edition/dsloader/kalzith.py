@@ -665,7 +665,7 @@ def script_chunks(gpldata: bytes, kalzith: bool = True, semyon: bool = True,
     # when on, a save made with Kalzith had the chest's command naming Semyon's talk once he was off)
     from . import semyon as sm, pehtuclchest
     out[("GPL ", SCRIPT)] = conversation()
-    out[("GPL ", sm.SCRIPT)] = sm.conversation(thornwall=magic)
+    out[("GPL ", sm.SCRIPT)] = sm.conversation(spellthorn=magic)
     out[("GPL ", pehtuclchest.SCRIPT)] = pehtuclchest.script()
     if ENTRIES in chunks:
         entries = chunks[ENTRIES]
