@@ -110,6 +110,25 @@ def dragon_source(path):
 
 
 class DragonTests(unittest.TestCase):
+    def test_dragon_redraw(self):
+        from dsloader import art, isles, nighttint, picturelimit, ravshine
+        for rav in (False, True):
+            name = isles.key({"art": "obsidian/dragon"})
+            motion = isles.motion(name, rav)
+            for part, size in (("base", 15), ("combat", 11)):
+                bank = isles.picture(name, part, rav)
+                self.assertTrue(picturelimit.fits(bank, rav))
+                self.assertEqual(picturelimit.shown(motion, part == "combat"), set(range(size)))
+                frames = set()
+                for i, (x, y) in enumerate(isles.bank(name, rav)[part]):
+                    width, height, rows = art.decode_frame(bank, i)
+                    self.assertTrue(0 <= x < width and 0 <= y < height)
+                    colours = {p for row in rows for p in row if p is not None}
+                    self.assertTrue(colours)
+                    self.assertFalse(colours & (ravshine.CYCLED if rav else nighttint.CYCLED))
+                    frames.add(tuple(map(tuple, rows)))
+                self.assertEqual(len(frames), size)
+
     def test_local_import(self):
         import struct
         from zipfile import ZipFile
@@ -2207,7 +2226,7 @@ class AreaChecks:
             picker = ssiart.Catalogue(stock, imports.palette, self.dst)
             local = {"ssi/giant"} if self.game == "wotr" else {
                 "ssi/cold-campfire", "ssi/lit-campfire", "ssi/magic-circle"}
-            self.assertEqual(set(picker.ids), local)
+            self.assertEqual(set(picker.ids), local | {"obsidian/dragon"})
             missing = "ssi/giant" if self.game == "sl" else "ssi/lit-campfire"
             with self.assertRaisesRegex(ValueError, "Needs "):
                 stock.build(dict(self.layout, objects=[[None, [32, 32, 0, 0, {"art": missing}]]]))
@@ -2221,6 +2240,11 @@ class AreaChecks:
             window.switch("Objects")
             window.art_source("ssi")
             self.assertNotIn("ssi/dragon", window.source.ids)
+            window.brush.set("Dragon")
+            window.find()
+            self.assertIn("Obsidian Edition", window.status.get())
+            window.press(SimpleNamespace(x=4, y=4))
+            self.assertEqual(window.layout["objects"][-1][1][-1], {"art": "obsidian/dragon"})
             path = Path(tmp)/"client.zip"
             with dragon_source(path), patch.object(editor.filedialog, "askopenfilename", return_value=str(path)):
                 window.import_dragon()
@@ -2240,6 +2264,11 @@ class AreaChecks:
             rav = self.game == "wotr"
             self.assertEqual(imports.chunks["SCMD", obj], isles.motion("dragon", rav))
             self.assertEqual(imports.chunks[("CBMP", obj) if rav else ("BMP ", obj+1)], zdragon.picture("combat", rav))
+            redraw = next(n for n, r in imports.refs.items() if r == {"art": "obsidian/dragon"})
+            self.assertNotEqual(obj, redraw)
+            self.assertEqual(imports.chunks["BMP ", redraw], isles.picture("green-dragon", "base", rav))
+            self.assertEqual(imports.chunks["SCMD", redraw], isles.motion("green-dragon", rav))
+            self.assertIn(b"Dragon\0", imports.chunks["RDFF", redraw])
 
     @patch("dsloader.zdragon.installed", return_value=False)
     def test_unused_picker(self, installed):
@@ -2248,7 +2277,7 @@ class AreaChecks:
         window = self.editor_window()
         window.switch("Objects")
         window.art_source("ssi")
-        self.assertEqual(set(window.source.names.values()), {"Giant", "Cold Campfire", "Lit Campfire", "Magic Circle"})
+        self.assertEqual(set(window.source.names.values()), {"Giant", "Cold Campfire", "Lit Campfire", "Magic Circle", "Dragon"})
         for x, query in ((4, "Giant"), (70, "Lit Campfire")):
             window.brush.set(query)
             window.find()

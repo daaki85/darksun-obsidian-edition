@@ -14,6 +14,8 @@ from zipfile import BadZipFile, ZipFile, ZIP_DEFLATED
 from . import art, gff, icons, picturelimit
 
 NAME = "ssi/dragon"
+REDRAW = "obsidian/dragon"
+FIGURES = {NAME: "dragon", REDRAW: "green-dragon"}
 NUMBER = 4856
 FILE = Path(__file__).resolve().parents[1] / "art" / "grey-isles" / "zdragon.zip"
 # The pair of pictures, independent of the rest of OBJEX (which varies by client).

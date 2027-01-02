@@ -59,7 +59,7 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-- **Area editor** (both games, 2027-01-02). [Import Dragon](obsidian-edition/AREA-EDITOR.md#use-ssis-unused-pictures) makes the figure ElWardoLoco found in *Crimson Sands* available on your maps.
+- **Area editor** (both games, 2027-01-02). [Dragon](obsidian-edition/AREA-EDITOR.md#use-ssis-unused-pictures) comes with 26 new poses. **Import Dragon** adds the original figure ElWardoLoco found in *Crimson Sands* as **Dragon (DSO)**.
 
 **"Pehtucl is dead." has to be worked out** (Shattered Lands, branch `claude/mirlon-directions-check`; Daaki's idea and card, 2027-01-01)
 

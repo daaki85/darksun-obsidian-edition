@@ -52,7 +52,7 @@ BEARERS = ("guard", "cipac", "silt-spearman", "silt-leader", "shaman", "druid", 
 BLOWS = {"red-horror": (9, 12, 5, 4, 10, 8), "black-horror": (7, 10, 4, 4, 9, 7), "white-horror": (10, 12, 5, 4, 12, 9),
          "razorwing": (7, 9, 4, 4, 8, 8), "silt-spawn": (7, 9, 4, 4, 8, 7), "wall-walker": (6, 9, 4, 4, 8, 7),
          "wood-golem": (11, 14, 6, 4, 13, 10), "obsidian-golem": (10, 13, 5, 4, 13, 10)}
-PLACED = {*BEARERS, *BLOWS, "dragon"}
+PLACED = {*BEARERS, *BLOWS, *zdragon.FIGURES.values()}
 # Figures drawn lying down: placed on a bed or the ground, talked to from beside it, no shadow thrown (no_shadow).
 LYING = ("heir", "survivor")
 # The heir and Toma never leave their beds, so they only toss and turn: the frame and its wait, over and over,
@@ -62,7 +62,7 @@ TOSSING = ((0, 60), (1, 10), (2, 30), (3, 20), (4, 110), (5, 20), (4, 20), (3, 4
 RESTLESS = {"heir": TOSSING, "survivor": TOSSING}
 FIGURES = (*BASES, *ART_BASES)
 # Optional SSI figures stay out of the Isles picker. Local records supply editable defaults.
-SSI_BASES = {"dragon": (151, 198)}  # Mountain Stalker, Beasthead Giant
+SSI_BASES = dict.fromkeys(zdragon.FIGURES.values(), (151, 198))  # Mountain Stalker, Beasthead Giant
 MORE_FACES = ("salt-trader", "salt-guard", "survivor", "shaman", "relic-trader")
 EXTRA_FACES = ("captain", "son", "giant-chief", "elder", "ruler", "watcher")
 DRAJ_FACES = ("kalkin", "maxtlixoco", "tionaca", "chimali", "tectuktitlay",  # (some have no figure of our own)
@@ -110,8 +110,8 @@ def chunk(path, rav, source=6):
 def key(ref):
     if ref["art"] == "ssi/giant":
         return "giant"
-    if ref["art"] == zdragon.NAME:
-        return "dragon"
+    if ref["art"] in zdragon.FIGURES:
+        return zdragon.FIGURES[ref["art"]]
     name = ref["art"][len("grey-isles/"):]
     if name not in FIGURES or ref["art"] != "grey-isles/" + name:
         raise ValueError(f"Unknown creature art {ref['art']}")
@@ -139,7 +139,7 @@ def profile(ref):
     # The village hatchling shares the picture, but is not one of the captives.
     if name == "young" and isinstance(ref.get("stats"), dict) and ref["stats"].get("name") == "Ssurran Young":
         return islesrules.PENS_YOUNG
-    return None if ref["art"].startswith("ssi/") else islesrules.PROFILES.get(name)
+    return islesrules.PROFILES.get(name) if ref["art"].startswith("grey-isles/") else None
 
 
 def stats(stock, ref):
@@ -149,7 +149,8 @@ def stats(stock, ref):
     rav = stock.game == "wotr"
     a = ravager.creature_field if rav else int
     b = ravager.sheet_field if rav else int
-    out = dict(name=key(ref).title(), level=s[b(game.SHEET_LEVELS)], hp=struct.unpack_from("<h", c)[0],
+    name = "Dragon" if ref["art"] in zdragon.FIGURES else key(ref).title()
+    out = dict(name=name, level=s[b(game.SHEET_LEVELS)], hp=struct.unpack_from("<h", c)[0],
                ac=struct.unpack_from("b", s, b(game.SHEET_BASE_AC))[0],
                thac0=struct.unpack_from("b", c, a(game.CREATURE_THAC0))[0],
                attacks=s[b(game.SHEET_NATURAL_HALVES)] or s[b(game.SHEET_ATTACKS)] or 2,

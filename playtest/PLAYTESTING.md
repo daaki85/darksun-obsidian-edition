@@ -1117,6 +1117,8 @@ move with the pointer, so read the place again just before the click (`labels.pl
   than 0 in Ravager, and check new BMP numbers against RESOURCE as well as the object file, with SL's combat picture among them.
 - On a temporary map with `fill`, set `"open": true` for a walk or a fight. Otherwise the whole grid blocks sight and feet.
   The [Dragon test](logs/2027-01-02-zdragon.md) used `{"art":"ssi/dragon"}` and `figfilm.py check DIR Dragon=dragon`.
+  For the [redraw](logs/2027-01-02-dragon-redraw.md), use `{"art":"obsidian/dragon"}` and `Dragon=green-dragon`.
+  In a copy of Wake area 50, place the figure at (26, 69) and arrive at (22, 70) for a clear view on open ground.
 - **Borrowed speakers** ([log](logs/2026-12-17-area-import-scripts.md)): look at the camera again after you change the pointer to the eye.
 
 ### Fights on a new map

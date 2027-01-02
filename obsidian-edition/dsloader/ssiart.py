@@ -1,4 +1,4 @@
-"""SSI pictures without stock placements. Read only from the owner's installations."""
+"""SSI pictures without stock placements, plus the Obsidian dragon redraw."""
 import struct
 
 from . import art, icons, isles, ravdress, zdragon
@@ -17,11 +17,13 @@ CAMPFIRE = 8103
 
 def key(ref):
     name = ref.get("art") if isinstance(ref, dict) else None
-    if isinstance(name, str) and (name in PICTURES or name == zdragon.NAME):
+    if isinstance(name, str) and (name in PICTURES or name in zdragon.FIGURES):
         return name
 
 
 def label(name):
+    if name == zdragon.NAME:
+        return "Dragon (DSO)"
     return name.split("/")[1].replace("-", " ").title()
 
 
@@ -66,7 +68,7 @@ def motion(script):
 def build(imports, ref):
     from . import areaart
     name = ref["art"]
-    if name == zdragon.NAME:
+    if name in zdragon.FIGURES:
         return isles.build(imports, ref)
     game, bmp, frame = PICTURES[name]
     stock = imports.stock
@@ -125,6 +127,8 @@ class Catalogue:
         if zdragon.installed():
             self.pictures[zdragon.NAME] = ("dso", zdragon.NUMBER, None)
             available.append("dso")
+        self.pictures[zdragon.REDRAW] = ("obsidian", None, None)
+        available.append("obsidian")
         for i, (name, (game, _, _)) in enumerate(self.pictures.items(), 1):
             if game in available:
                 self.ids[name] = i

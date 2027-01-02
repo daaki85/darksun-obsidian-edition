@@ -262,6 +262,8 @@ chest), with the area and the square. Areas ending in h are in hex; the others a
 
 No water, jugs or waterskins seen near (65, 60) on the two [temporary Dragon maps](logs/2027-01-02-zdragon.md)
 (SL 98 and Wake 91). Those placements exist only in the test copies.
+The [redraw test](logs/2027-01-02-dragon-redraw.md) also showed no water, jugs or waterskins
+at (26, 69) in a copy of Wake area 50. Barrels stand west of the path.
 
 ### Water in Shattered Lands
 
